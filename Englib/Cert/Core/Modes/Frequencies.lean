@@ -245,11 +245,15 @@ def verifyModeFrequencies (c : ModeFrequenciesLit) : Except String VerifiedModeF
   else
     throw "the check failed"
 
+/-- `verifyModeFrequencies` of a certificate's JSON value. -/
+def verifyModeFrequenciesOfJson (j : Json) : Except String VerifiedModeFrequencies := do
+  let c ← fromJson? (α := ModeFrequenciesLit) j
+  verifyModeFrequencies c
+
 /-- Parse a JSON string and `verifyModeFrequencies` it. -/
 def verifyModeFrequenciesJson (s : String) : Except String VerifiedModeFrequencies := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ModeFrequenciesLit) j
-  verifyModeFrequencies c
+  verifyModeFrequenciesOfJson j
 
 end Englib.Cert
 
@@ -263,8 +267,8 @@ namespace Englib.Cert.Kinds.CoreModeFrequencies
 open Englib.Run Englib.Cert
 
 /-- Checks `mode-frequencies` certificates. -/
-def checkModeFrequencies : KindCheck := .simple fun contents => do
-  let V ← verifyModeFrequenciesJson contents
+def checkModeFrequencies : KindCheck := .json fun j => do
+  let V ← verifyModeFrequenciesOfJson j
   let claims := V.claims.map fun (k, lo, hi) =>
     s!"frequency {k} in [{showDec lo 6}, {showDecUp hi 6}) Hz"
   let shapes := V.shapes.map fun (k, _, _, _, mac) =>

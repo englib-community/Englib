@@ -90,11 +90,15 @@ def verifyBuildTime (cert : BuildTimeLit) : Except String VerifiedBuildTime := d
     throw s!"build: {Additive.layersQ h t} layers take \
       {showShort (Additive.buildTimeQ h t tau)}, more than the {showShort T} claimed"
 
+/-- `verifyBuildTime` of a certificate's JSON value. -/
+def verifyBuildTimeOfJson (j : Json) : Except String VerifiedBuildTime := do
+  let cert ← fromJson? (α := BuildTimeLit) j
+  verifyBuildTime cert
+
 /-- Parse a JSON string and `verifyBuildTime` it. -/
 def verifyBuildTimeJson (s : String) : Except String VerifiedBuildTime := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := BuildTimeLit) j
-  verifyBuildTime cert
+  verifyBuildTimeOfJson j
 
 end Englib.Cert
 
@@ -108,8 +112,8 @@ namespace Englib.Cert.Kinds.ManufacturingBuildTime
 open Englib.Run Englib.Cert
 
 /-- Checks `build-time` certificates. -/
-def checkBuildTime : KindCheck := .simple fun contents => do
-  let V ← verifyBuildTimeJson contents
+def checkBuildTime : KindCheck := .json fun j => do
+  let V ← verifyBuildTimeOfJson j
   pure ("time-ok",
     s!"  ({Additive.layersQ V.h V.t} layers; ",
     ["one time per layer: real layers take longer as their area grows",

@@ -132,11 +132,15 @@ def verifyBarError (c : BarErrorLit) : Except String VerifiedBarError := do
   else
     throw "the check failed"
 
+/-- `verifyBarError` of a certificate's JSON value. -/
+def verifyBarErrorOfJson (j : Json) : Except String VerifiedBarError := do
+  let c ← fromJson? (α := BarErrorLit) j
+  verifyBarError c
+
 /-- Parse a JSON string and `verifyBarError` it. -/
 def verifyBarErrorJson (s : String) : Except String VerifiedBarError := do
   let j ← Json.parse s
-  let c ← fromJson? (α := BarErrorLit) j
-  verifyBarError c
+  verifyBarErrorOfJson j
 
 end Englib.Cert
 
@@ -150,8 +154,8 @@ namespace Englib.Cert.Kinds.CoreBarError
 open Englib.Run Englib.Cert
 
 /-- Checks `bar-error` certificates. -/
-def checkBarError : KindCheck := .simple fun contents => do
-  let V ← verifyBarErrorJson contents
+def checkBarError : KindCheck := .json fun j => do
+  let V ← verifyBarErrorOfJson j
   pure ("error-bounded",
     s!"  (every exact solution is within {showDecUp V.tol 9} of the finite element solution, \
       at every point of the bar, {V.B.N} elements; the smallest bound this check can prove \

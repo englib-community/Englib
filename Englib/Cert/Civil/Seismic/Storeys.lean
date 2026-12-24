@@ -101,11 +101,15 @@ def verifyStoreys (c : StoreysLit) : Except String VerifiedStoreys := do
           {showShort ((b.shearQ i).abs / b.drift i)} (now {showShort (b.stiffness i)})"
     throw "refused"
 
+/-- `verifyStoreys` of a certificate's JSON value. -/
+def verifyStoreysOfJson (j : Json) : Except String VerifiedStoreys := do
+  let c ← fromJson? (α := StoreysLit) j
+  verifyStoreys c
+
 /-- Parse a JSON string and `verifyStoreys` it. -/
 def verifyStoreysJson (s : String) : Except String VerifiedStoreys := do
   let j ← Json.parse s
-  let c ← fromJson? (α := StoreysLit) j
-  verifyStoreys c
+  verifyStoreysOfJson j
 
 end Englib.Cert
 

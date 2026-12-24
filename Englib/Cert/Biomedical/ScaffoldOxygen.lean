@@ -92,11 +92,15 @@ def verifyScaffold (c : ScaffoldLit) : Except String VerifiedScaffold := do
       times what diffusion brings to the middle (at most 1 is allowed).\
       {adviseFail f xs 1 true}"
 
+/-- `verifyScaffold` of a certificate's JSON value. -/
+def verifyScaffoldOfJson (j : Json) : Except String VerifiedScaffold := do
+  let c ← fromJson? (α := ScaffoldLit) j
+  verifyScaffold c
+
 /-- Parse a JSON string and `verifyScaffold` it. -/
 def verifyScaffoldJson (s : String) : Except String VerifiedScaffold := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ScaffoldLit) j
-  verifyScaffold c
+  verifyScaffoldOfJson j
 
 end Englib.Cert
 
@@ -110,8 +114,8 @@ namespace Englib.Cert.Kinds.BiomedicalScaffoldOxygen
 open Englib.Run Englib.Cert
 
 /-- Checks `scaffold` certificates. -/
-def checkScaffold : KindCheck := .simple fun contents => do
-  let V ← verifyScaffoldJson contents
+def checkScaffold : KindCheck := .json fun j => do
+  let V ← verifyScaffoldOfJson j
   pure ("oxygen-everywhere",
     s!"  ({showShort V.L} m thick; {(fun (f, xs) => adviseOk f xs 1 true
       "oxygen need over supply") (scaffoldModel V.C₀ V.Q V.D V.L)}; ",

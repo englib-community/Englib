@@ -127,6 +127,7 @@ still needed (the kinds a requirements certificate may point to). -/
 def simpleKind (kind contents : String) : Option SimpleResult :=
   match (allKinds.find? (·.kind == kind)).map (·.check) with
   | some (KindCheck.simple f) => some (f contents)
+  | some (KindCheck.json f) => some (Json.parse contents >>= f)
   | _ => none
 
 /-- The help text. -/

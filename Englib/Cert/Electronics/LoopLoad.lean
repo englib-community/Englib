@@ -93,11 +93,15 @@ def verifyLoopLoad (cert : LoopLoadLit) : Except String VerifiedLoopLoad := do
       {showShort (CurrentLoop.maxLoadQ Vs Vmin I1)} kΩ \
       the supply can drive at {showShort I1} mA"
 
+/-- `verifyLoopLoad` of a certificate's JSON value. -/
+def verifyLoopLoadOfJson (j : Json) : Except String VerifiedLoopLoad := do
+  let cert ← fromJson? (α := LoopLoadLit) j
+  verifyLoopLoad cert
+
 /-- Parse a JSON string and `verifyLoopLoad` it. -/
 def verifyLoopLoadJson (s : String) : Except String VerifiedLoopLoad := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := LoopLoadLit) j
-  verifyLoopLoad cert
+  verifyLoopLoadOfJson j
 
 end Englib.Cert
 
@@ -111,8 +115,8 @@ namespace Englib.Cert.Kinds.ElectronicsLoopLoad
 open Englib.Run Englib.Cert
 
 /-- Checks `loop-load` certificates. -/
-def checkLoopLoad : KindCheck := .simple fun contents => do
-  let V ← verifyLoopLoadJson contents
+def checkLoopLoad : KindCheck := .json fun j => do
+  let V ← verifyLoopLoadOfJson j
   pure ("load-ok",
     s!"  (largest {showShort (CurrentLoop.maxLoadQ V.Vs V.Vmin V.I1)} kΩ; ",
     ["the loop resistance includes wiring, receivers and barriers",

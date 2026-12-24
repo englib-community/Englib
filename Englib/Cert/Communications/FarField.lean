@@ -87,11 +87,15 @@ def verifyFarField (c : FarFieldLit) : Except String VerifiedFarField := do
     throw s!"far field: starts at {showShort (Antenna.farFieldQ D w)} m, beyond the \
       {showShort r} m given"
 
+/-- `verifyFarField` of a certificate's JSON value. -/
+def verifyFarFieldOfJson (j : Json) : Except String VerifiedFarField := do
+  let c ← fromJson? (α := FarFieldLit) j
+  verifyFarField c
+
 /-- Parse a JSON string and `verifyFarField` it. -/
 def verifyFarFieldJson (s : String) : Except String VerifiedFarField := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FarFieldLit) j
-  verifyFarField c
+  verifyFarFieldOfJson j
 
 end Englib.Cert
 
@@ -105,8 +109,8 @@ namespace Englib.Cert.Kinds.CommunicationsFarField
 open Englib.Run Englib.Cert
 
 /-- Checks `far-field` certificates. -/
-def checkFarField : KindCheck := .simple fun contents => do
-  let V ← verifyFarFieldJson contents
+def checkFarField : KindCheck := .json fun j => do
+  let V ← verifyFarFieldOfJson j
   pure ("far-field",
     s!"  (from {showShort (Antenna.farFieldQ V.D V.w)} m on; ",
     ["the Fraunhofer criterion: a phase error of at most π/8 across the antenna",

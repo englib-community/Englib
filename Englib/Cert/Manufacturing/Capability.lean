@@ -179,11 +179,15 @@ def verifyMachines (c : MachinesLit) : Except String VerifiedMachines := do
       ({needs.size} values checked)"⟩
   else throw "machines: the check does not close (a problem in the checker: please report)"
 
+/-- `verifyMachines` of a certificate's JSON value. -/
+def verifyMachinesOfJson (j : Json) : Except String VerifiedMachines := do
+  let c ← fromJson? (α := MachinesLit) j
+  verifyMachines c
+
 /-- Parse a JSON string and `verifyMachines` it. -/
 def verifyMachinesJson (s : String) : Except String VerifiedMachines := do
   let j ← Json.parse s
-  let c ← fromJson? (α := MachinesLit) j
-  verifyMachines c
+  verifyMachinesOfJson j
 
 end Englib.Cert
 
@@ -197,8 +201,8 @@ namespace Englib.Cert.Kinds.ManufacturingCapability
 open Englib.Run Englib.Cert
 
 /-- Checks `machines` certificates. -/
-def checkMachines : KindCheck := .simple fun contents => do
-  let V ← verifyMachinesJson contents
+def checkMachines : KindCheck := .json fun j => do
+  let V ← verifyMachinesOfJson j
   pure ("within-machine-limits", s!"  ({V.text}; ",
     ["each machine's limits (from its maker or the shop)", "each part's values"])
 

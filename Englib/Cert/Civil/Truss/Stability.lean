@@ -348,11 +348,15 @@ def verifyStability (c : StabilityCert) : Except String VerifiedStability := do
     else throw "mechanism: displacement field is zero"
   | _, _, _ => throw "give exactly one of rightInverse, mechanism, assembly"
 
+/-- `verifyStability` of a certificate's JSON value. -/
+def verifyStabilityOfJson (j : Json) : Except String VerifiedStability := do
+  let c ← fromJson? (α := StabilityCert) j
+  verifyStability c
+
 /-- Parse a JSON string and `verifyStability` it. -/
 def verifyStabilityJson (s : String) : Except String VerifiedStability := do
   let j ← Json.parse s
-  let c ← fromJson? (α := StabilityCert) j
-  verifyStability c
+  verifyStabilityOfJson j
 
 end Parse
 

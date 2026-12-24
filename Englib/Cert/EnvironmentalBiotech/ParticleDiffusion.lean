@@ -101,11 +101,15 @@ def verifyParticleDiffusion (cert : ParticleDiffusionLit) :
       {showShort (Constants.boltzmann * T / (6 * TrigBounds.piLo * eta * r))} m²/s, below the \
       {showShort Dmin} claimed"
 
+/-- `verifyParticleDiffusion` of a certificate's JSON value. -/
+def verifyParticleDiffusionOfJson (j : Json) : Except String VerifiedParticleDiffusion := do
+  let cert ← fromJson? (α := ParticleDiffusionLit) j
+  verifyParticleDiffusion cert
+
 /-- Parse a JSON string and `verifyParticleDiffusion` it. -/
 def verifyParticleDiffusionJson (s : String) : Except String VerifiedParticleDiffusion := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ParticleDiffusionLit) j
-  verifyParticleDiffusion cert
+  verifyParticleDiffusionOfJson j
 
 end Englib.Cert
 
@@ -119,8 +123,8 @@ namespace Englib.Cert.Kinds.EnvironmentalBiotechParticleDiffusion
 open Englib.Run Englib.Cert
 
 /-- Checks `particle-diffusion` certificates. -/
-def checkParticleDiffusion : KindCheck := .simple fun contents => do
-  let V ← verifyParticleDiffusionJson contents
+def checkParticleDiffusion : KindCheck := .json fun j => do
+  let V ← verifyParticleDiffusionOfJson j
   pure ("diffusion-ok",
     s!"  (about {showShort (Constants.boltzmann * V.T / (6 * TrigBounds.piHi * V.eta * V.r))} \
       m²/s; ",

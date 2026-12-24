@@ -154,11 +154,15 @@ def fitAdvice (V : VerifiedFit) : String :=
   s!"{V.name} at {showShort V.d} mm: {clearText V.fit}; the design asks for \
     {rangeText V.lo V.hi}{cheaper}"
 
+/-- `verifyFit` of a certificate's JSON value. -/
+def verifyFitOfJson (j : Json) : Except String VerifiedFit := do
+  let c ← fromJson? (α := FitLit) j
+  verifyFit c
+
 /-- Parse a JSON string and `verifyFit` it. -/
 def verifyFitJson (s : String) : Except String VerifiedFit := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FitLit) j
-  verifyFit c
+  verifyFitOfJson j
 
 end Englib.Cert
 
@@ -172,8 +176,8 @@ namespace Englib.Cert.Kinds.MechanicalMachineFits
 open Englib.Run Englib.Cert
 
 /-- Checks `fit` certificates. -/
-def checkFit : KindCheck := .simple fun contents => do
-  let V ← verifyFitJson contents
+def checkFit : KindCheck := .json fun j => do
+  let V ← verifyFitOfJson j
   pure ("fit-within-limits", s!"  ({fitAdvice V}; ",
     ["the clearance the design needs", "the parts are made within their tolerances",
       "temperature and wear are allowed for in the clearance needed"])

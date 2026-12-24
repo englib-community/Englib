@@ -83,11 +83,15 @@ def verifyAeration (c : AerationLit) : Except String VerifiedAeration := do
     throw s!"the oxygen settles at {showDec (Aeration.steadyQ kLa Cs our) 2} mg/L, below \
       {showDec cmin 2} mg/L; kLa must be at least {showDecUp (our / (Cs - cmin)) 1} per hour"
 
+/-- `verifyAeration` of a certificate's JSON value. -/
+def verifyAerationOfJson (j : Json) : Except String VerifiedAeration := do
+  let c ← fromJson? (α := AerationLit) j
+  verifyAeration c
+
 /-- Parse a JSON string and `verifyAeration` it. -/
 def verifyAerationJson (s : String) : Except String VerifiedAeration := do
   let j ← Json.parse s
-  let c ← fromJson? (α := AerationLit) j
-  verifyAeration c
+  verifyAerationOfJson j
 
 end Englib.Cert
 
@@ -101,8 +105,8 @@ namespace Englib.Cert.Kinds.IndustrialBiotechAeration
 open Englib.Run Englib.Cert
 
 /-- Checks `aeration` certificates. -/
-def checkAeration : KindCheck := .simple fun contents => do
-  let V ← verifyAerationJson contents
+def checkAeration : KindCheck := .json fun j => do
+  let V ← verifyAerationOfJson j
   pure ("enough-oxygen",
     s!"  (kLa {V.kLa} per hour; ",
     ["kLa measured in the tank", "largest uptake of the culture"])

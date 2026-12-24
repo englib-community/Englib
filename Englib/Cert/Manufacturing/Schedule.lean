@@ -105,11 +105,15 @@ def verifySchedule (c : ScheduleLit) : Except String VerifiedSchedule := do
     unless decide (p.Path critical) do throw "critical: two tasks in a row are not dependent"
     throw s!"critical: the chain takes {p.chain critical}, not {finish}"
 
+/-- `verifySchedule` of a certificate's JSON value. -/
+def verifyScheduleOfJson (j : Json) : Except String VerifiedSchedule := do
+  let c ← fromJson? (α := ScheduleLit) j
+  verifySchedule c
+
 /-- Parse a JSON string and `verifySchedule` it. -/
 def verifyScheduleJson (s : String) : Except String VerifiedSchedule := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ScheduleLit) j
-  verifySchedule c
+  verifyScheduleOfJson j
 
 end Englib.Cert
 

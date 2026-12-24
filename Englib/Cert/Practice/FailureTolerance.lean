@@ -227,11 +227,15 @@ def verifyFailureTolerance (c : FailureToleranceLit) :
     {routes.length - 1} (one more route than failures is needed)"
   else throw "routes: a route does not go from the source to the target"
 
+/-- `verifyFailureTolerance` of a certificate's JSON value. -/
+def verifyFailureToleranceOfJson (j : Json) : Except String VerifiedFailureTolerance := do
+  let c ← fromJson? (α := FailureToleranceLit) j
+  verifyFailureTolerance c
+
 /-- Parse a JSON string and `verifyFailureTolerance` it. -/
 def verifyFailureToleranceJson (s : String) : Except String VerifiedFailureTolerance := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FailureToleranceLit) j
-  verifyFailureTolerance c
+  verifyFailureToleranceOfJson j
 
 end Englib.Cert
 
@@ -245,8 +249,8 @@ namespace Englib.Cert.Kinds.PracticeFailureTolerance
 open Englib.Run Englib.Cert
 
 /-- Checks `failure-tolerance` certificates. -/
-def checkFailureTolerance : KindCheck := .simple fun contents => do
-  let V ← verifyFailureToleranceJson contents
+def checkFailureTolerance : KindCheck := .json fun j => do
+  let V ← verifyFailureToleranceOfJson j
   let what := if V.ofLinks then "links" else "parts"
   let cutLen := match V.linkCut, V.partCut with
     | some c, _ => some c.1.length

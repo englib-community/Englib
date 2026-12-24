@@ -323,11 +323,15 @@ def verifyDCPowerFlow (c : DCPowerFlowLit) : Except String VerifiedDCPowerFlow :
     else throw "certificate invalid"
   else throw "internal error: susceptance (please report)"
 
+/-- `verifyDCPowerFlow` of a certificate's JSON value. -/
+def verifyDCPowerFlowOfJson (j : Json) : Except String VerifiedDCPowerFlow := do
+  let c ← fromJson? (α := DCPowerFlowLit) j
+  verifyDCPowerFlow c
+
 /-- Parse a JSON string and `verifyDCPowerFlow` it. -/
 def verifyDCPowerFlowJson (s : String) : Except String VerifiedDCPowerFlow := do
   let j ← Json.parse s
-  let c ← fromJson? (α := DCPowerFlowLit) j
-  verifyDCPowerFlow c
+  verifyDCPowerFlowOfJson j
 
 end Parse
 

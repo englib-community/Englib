@@ -197,11 +197,15 @@ def verifyFlowBalance (c : FlowBalanceLit) : Except String VerifiedFlowBalance :
   else
     throw "the check failed"
 
+/-- `verifyFlowBalance` of a certificate's JSON value. -/
+def verifyFlowBalanceOfJson (j : Json) : Except String VerifiedFlowBalance := do
+  let c ← fromJson? (α := FlowBalanceLit) j
+  verifyFlowBalance c
+
 /-- Parse a JSON string and `verifyFlowBalance` it. -/
 def verifyFlowBalanceJson (s : String) : Except String VerifiedFlowBalance := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FlowBalanceLit) j
-  verifyFlowBalance c
+  verifyFlowBalanceOfJson j
 
 end Englib.Cert
 

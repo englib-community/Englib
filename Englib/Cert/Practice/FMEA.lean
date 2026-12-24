@@ -185,11 +185,15 @@ def fmeaAdvice (V : VerifiedFmea) : String :=
   s!"{V.n} parts, {V.m} failure modes, {actions} with an action; highest risk numbers \
     (after actions): {", ".intercalate (top.map fun x => s!"\"{x.part}\" {x.mode} {risk x}")}"
 
+/-- `verifyFmea` of a certificate's JSON value. -/
+def verifyFmeaOfJson (j : Json) : Except String VerifiedFmea := do
+  let c ← fromJson? (α := FmeaLit) j
+  verifyFmea c
+
 /-- Parse a JSON string and `verifyFmea` it. -/
 def verifyFmeaJson (s : String) : Except String VerifiedFmea := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FmeaLit) j
-  verifyFmea c
+  verifyFmeaOfJson j
 
 end Englib.Cert
 
@@ -203,8 +207,8 @@ namespace Englib.Cert.Kinds.PracticeFMEA
 open Englib.Run Englib.Cert
 
 /-- Checks `fmea` certificates. -/
-def checkFmea : KindCheck := .simple fun contents => do
-  let V ← verifyFmeaJson contents
+def checkFmea : KindCheck := .json fun j => do
+  let V ← verifyFmeaOfJson j
   pure ("complete-fmea", s!"  ({fmeaAdvice V}; ",
     ["every way each part can fail is listed", "the ratings are right",
       "each action works as rated"])

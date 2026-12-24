@@ -172,11 +172,15 @@ def boltsAdvice (V : VerifiedBolts) : String :=
   s!"{V.count} × {V.threadName} class {V.className} hold {showShort (roundSig cap false)} N; \
     the load uses {showShort (roundSig (V.load / cap * 100) true)}%{lighter}"
 
+/-- `verifyBolts` of a certificate's JSON value. -/
+def verifyBoltsOfJson (j : Json) : Except String VerifiedBolts := do
+  let c ← fromJson? (α := BoltsLit) j
+  verifyBolts c
+
 /-- Parse a JSON string and `verifyBolts` it. -/
 def verifyBoltsJson (s : String) : Except String VerifiedBolts := do
   let j ← Json.parse s
-  let c ← fromJson? (α := BoltsLit) j
-  verifyBolts c
+  verifyBoltsOfJson j
 
 end Englib.Cert
 
@@ -190,8 +194,8 @@ namespace Englib.Cert.Kinds.MechanicalMachineBolts
 open Englib.Run Englib.Cert
 
 /-- Checks `bolts` certificates. -/
-def checkBolts : KindCheck := .simple fun contents => do
-  let V ← verifyBoltsJson contents
+def checkBolts : KindCheck := .json fun j => do
+  let V ← verifyBoltsOfJson j
   pure ("bolts-hold", s!"  ({boltsAdvice V}; ",
     ["the bolts bought match their catalog size and class", "tension only, shared equally",
       "the safety factor from the rule followed"])

@@ -94,11 +94,15 @@ def verifyGrade (c : GradeLit) : Except String VerifiedGrade := do
     throw s!"climbing needs {showDecUp (Grade.forceQ m g f s) 0} N, but only {showDec F 0} N are \
       available{beyondText (Grade.forceQ m g f s) F}.{adviseFail fm xs F true}"
 
+/-- `verifyGrade` of a certificate's JSON value. -/
+def verifyGradeOfJson (j : Json) : Except String VerifiedGrade := do
+  let c ← fromJson? (α := GradeLit) j
+  verifyGrade c
+
 /-- Parse a JSON string and `verifyGrade` it. -/
 def verifyGradeJson (s : String) : Except String VerifiedGrade := do
   let j ← Json.parse s
-  let c ← fromJson? (α := GradeLit) j
-  verifyGrade c
+  verifyGradeOfJson j
 
 end Englib.Cert
 
@@ -112,8 +116,8 @@ namespace Englib.Cert.Kinds.AutomotiveGrade
 open Englib.Run Englib.Cert
 
 /-- Checks `grade` certificates. -/
-def checkGrade : KindCheck := .simple fun contents => do
-  let V ← verifyGradeJson contents
+def checkGrade : KindCheck := .json fun j => do
+  let V ← verifyGradeOfJson j
   pure ("climbs",
     s!"  (grade {showShort V.s}; \
       {(fun (f, xs) => adviseOk f xs V.F true "force needed") (gradeModel V.m V.g V.f V.s)}; ",

@@ -109,6 +109,7 @@ partial def render : Json → Format
   | arr elems  =>
     let elems := Format.joinSep (elems.map render).toList ("," ++ Format.line);
     Format.bracket "[" elems "]"
+  | blob b => render (blob b).force
   | obj kvs =>
     let renderKV : String → Json → Format := fun k v =>
       Format.group (renderString k ++ ":" ++ Format.line ++ render v);
@@ -204,6 +205,8 @@ where
           let q := q.pushKind .arrayEnd
           go (acc ++ "[")
             (elems.foldr (init := q) fun e acc => acc.pushKind .arrayElem |>.pushValue e)
+        | blob b =>
+          go acc (q.pushKind .json |>.pushValue (blob b).force)
         | obj kvs =>
           let q := q.pushKind .objectEnd
           go (acc ++ "{") (kvs.foldr (init := q) fun k j acc =>

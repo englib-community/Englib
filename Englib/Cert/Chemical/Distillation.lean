@@ -80,11 +80,15 @@ def verifyColumn (c : ColumnLit) : Except String VerifiedColumn := do
     unless decide p.PossibleQ do throw "this column cannot work (too little reflux?)"
     throw "not enough stages (or a wrong place for the feed)"
 
+/-- `verifyColumn` of a certificate's JSON value. -/
+def verifyColumnOfJson (j : Json) : Except String VerifiedColumn := do
+  let c ← fromJson? (α := ColumnLit) j
+  verifyColumn c
+
 /-- Parse a JSON string and `verifyColumn` it. -/
 def verifyColumnJson (s : String) : Except String VerifiedColumn := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ColumnLit) j
-  verifyColumn c
+  verifyColumnOfJson j
 
 end Englib.Cert
 

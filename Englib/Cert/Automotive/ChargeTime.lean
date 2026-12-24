@@ -93,11 +93,15 @@ def verifyChargeTime (cert : ChargeTimeLit) : Except String VerifiedChargeTime :
       claimed. \
       {showShort (E / (T * eta))} kW does it"
 
+/-- `verifyChargeTime` of a certificate's JSON value. -/
+def verifyChargeTimeOfJson (j : Json) : Except String VerifiedChargeTime := do
+  let cert ← fromJson? (α := ChargeTimeLit) j
+  verifyChargeTime cert
+
 /-- Parse a JSON string and `verifyChargeTime` it. -/
 def verifyChargeTimeJson (s : String) : Except String VerifiedChargeTime := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ChargeTimeLit) j
-  verifyChargeTime cert
+  verifyChargeTimeOfJson j
 
 end Englib.Cert
 
@@ -111,8 +115,8 @@ namespace Englib.Cert.Kinds.AutomotiveChargeTime
 open Englib.Run Englib.Cert
 
 /-- Checks `charge-time` certificates. -/
-def checkChargeTime : KindCheck := .simple fun contents => do
-  let V ← verifyChargeTimeJson contents
+def checkChargeTime : KindCheck := .json fun j => do
+  let V ← verifyChargeTimeOfJson j
   pure ("within",
     s!"  ({showShort (ChargeTime.timeQ V.E V.P V.eta)} h; ",
     ["constant power: charging slows near full, so the bulk of a charge only",

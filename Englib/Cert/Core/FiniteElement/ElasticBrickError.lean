@@ -355,11 +355,15 @@ def verifyElasticBrick (c : ElasticBrickLit) : Except String VerifiedElasticBric
   else
     throw "the check failed"
 
+/-- `verifyElasticBrick` of a certificate's JSON value. -/
+def verifyElasticBrickOfJson (j : Json) : Except String VerifiedElasticBrick := do
+  let c ← fromJson? (α := ElasticBrickLit) j
+  verifyElasticBrick c
+
 /-- Parse a JSON string and `verifyElasticBrick` it. -/
 def verifyElasticBrickJson (s : String) : Except String VerifiedElasticBrick := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ElasticBrickLit) j
-  verifyElasticBrick c
+  verifyElasticBrickOfJson j
 
 end Englib.Cert
 
@@ -373,8 +377,8 @@ namespace Englib.Cert.Kinds.CoreElasticBrickError
 open Englib.Run Englib.Cert
 
 /-- Checks `elastic-brick-error` certificates. -/
-def checkElasticBrick : KindCheck := .simple fun contents => do
-  let lit ← (Json.parse contents >>= fromJson? (α := ElasticBrickLit))
+def checkElasticBrick : KindCheck := .json fun j => do
+  let lit ← (fromJson? (α := ElasticBrickLit) j)
   let V ← verifyElasticBrick lit
   pure ("error-bounded",
     s!"  (the energy of the error of every true displacement, \

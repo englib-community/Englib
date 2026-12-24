@@ -81,11 +81,15 @@ def verifyConveyor (c : ConveyorLit) : Except String VerifiedConveyor := do
     throw s!"the belt carries {showDec (Conveyor.flowQ ρ A v) 2} kg/s; a speed of at least {
       showDecUp (Q / (ρ * A)) 3} m/s is needed"
 
+/-- `verifyConveyor` of a certificate's JSON value. -/
+def verifyConveyorOfJson (j : Json) : Except String VerifiedConveyor := do
+  let c ← fromJson? (α := ConveyorLit) j
+  verifyConveyor c
+
 /-- Parse a JSON string and `verifyConveyor` it. -/
 def verifyConveyorJson (s : String) : Except String VerifiedConveyor := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ConveyorLit) j
-  verifyConveyor c
+  verifyConveyorOfJson j
 
 end Englib.Cert
 
@@ -99,8 +103,8 @@ namespace Englib.Cert.Kinds.OtherEngineeringConveyor
 open Englib.Run Englib.Cert
 
 /-- Checks `conveyor` certificates. -/
-def checkConveyor : KindCheck := .simple fun contents => do
-  let V ← verifyConveyorJson contents
+def checkConveyor : KindCheck := .json fun j => do
+  let V ← verifyConveyorOfJson j
   pure ("enough-flow",
     s!"  ({V.v} m/s; ",
     ["bulk density of the material", "filled cross-section of the belt"])

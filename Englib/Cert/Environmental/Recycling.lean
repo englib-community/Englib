@@ -84,11 +84,15 @@ def verifyRecycling (c : RecyclingLit) : Except String VerifiedRecycling := do
       more (now \
       {showShort ((List.ofFn r).sum)} of {showShort ((List.ofFn g).sum)})"
 
+/-- `verifyRecycling` of a certificate's JSON value. -/
+def verifyRecyclingOfJson (j : Json) : Except String VerifiedRecycling := do
+  let c ← fromJson? (α := RecyclingLit) j
+  verifyRecycling c
+
 /-- Parse a JSON string and `verifyRecycling` it. -/
 def verifyRecyclingJson (s : String) : Except String VerifiedRecycling := do
   let j ← Json.parse s
-  let c ← fromJson? (α := RecyclingLit) j
-  verifyRecycling c
+  verifyRecyclingOfJson j
 
 end Englib.Cert
 
@@ -102,8 +106,8 @@ namespace Englib.Cert.Kinds.EnvironmentalRecycling
 open Englib.Run Englib.Cert
 
 /-- Checks `recycling` certificates. -/
-def checkRecycling : KindCheck := .simple fun contents => do
-  let V ← verifyRecyclingJson contents
+def checkRecycling : KindCheck := .json fun j => do
+  let V ← verifyRecyclingOfJson j
   pure ("target-reached",
     s!"  ({V.n} streams; ",
     ["weighbridge records of the streams"])

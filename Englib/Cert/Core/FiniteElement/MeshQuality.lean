@@ -180,11 +180,15 @@ def verifyMesh (c : MeshLit) : Except String VerifiedMesh := do
       elemWhy s C minA maxA k (corners N e)
     throw "internal: mesh"
 
+/-- `verifyMesh` of a certificate's JSON value. -/
+def verifyMeshOfJson (j : Json) : Except String VerifiedMesh := do
+  let cert ← fromJson? (α := MeshLit) j
+  verifyMesh cert
+
 /-- Parse a JSON string and `verifyMesh` it. -/
 def verifyMeshJson (s : String) : Except String VerifiedMesh := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := MeshLit) j
-  verifyMesh cert
+  verifyMeshOfJson j
 
 end Englib.Cert
 
@@ -198,8 +202,8 @@ namespace Englib.Cert.Kinds.CoreFiniteElementMeshQuality
 open Englib.Run Englib.Cert
 
 /-- Checks `mesh-quality` certificates. -/
-def checkMesh : KindCheck := .simple fun contents => do
-  let V ← verifyMeshJson contents
+def checkMesh : KindCheck := .json fun j => do
+  let V ← verifyMeshOfJson j
   let shape := match V.shape with
     | .tri => "triangles" | .quad => "quadrilaterals" | .tet => "tetrahedra"
   let what := ["positive Jacobians"] ++

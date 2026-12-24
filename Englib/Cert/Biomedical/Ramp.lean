@@ -75,11 +75,15 @@ def verifyRamp (c : RampLit) : Except String VerifiedRamp := do
     unless decide (0 < s ∧ 0 < L) do throw "run, maxSlope: must be positive"
     throw s!"the ramp is too steep; it must be at least {showDecUp (Ramp.minRunQ h s) 2} m long"
 
+/-- `verifyRamp` of a certificate's JSON value. -/
+def verifyRampOfJson (j : Json) : Except String VerifiedRamp := do
+  let c ← fromJson? (α := RampLit) j
+  verifyRamp c
+
 /-- Parse a JSON string and `verifyRamp` it. -/
 def verifyRampJson (s : String) : Except String VerifiedRamp := do
   let j ← Json.parse s
-  let c ← fromJson? (α := RampLit) j
-  verifyRamp c
+  verifyRampOfJson j
 
 end Englib.Cert
 
@@ -93,8 +97,8 @@ namespace Englib.Cert.Kinds.BiomedicalRamp
 open Englib.Run Englib.Cert
 
 /-- Checks `ramp` certificates. -/
-def checkRamp : KindCheck := .simple fun contents => do
-  let V ← verifyRampJson contents
+def checkRamp : KindCheck := .json fun j => do
+  let V ← verifyRampOfJson j
   pure ("within-slope",
     s!"  ({V.L} m long; ",
     ["largest slope from the accessibility rule that applies"])

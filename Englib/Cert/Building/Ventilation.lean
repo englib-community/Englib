@@ -99,11 +99,15 @@ def verifyVentilation (c : VentilationLit) : Except String VerifiedVentilation :
     throw s!"flow: {showShort Q} m³/h, less than the {showShort need} m³/h required (set by the \
       {which}){beyondText Q need}"
 
+/-- `verifyVentilation` of a certificate's JSON value. -/
+def verifyVentilationOfJson (j : Json) : Except String VerifiedVentilation := do
+  let c ← fromJson? (α := VentilationLit) j
+  verifyVentilation c
+
 /-- Parse a JSON string and `verifyVentilation` it. -/
 def verifyVentilationJson (s : String) : Except String VerifiedVentilation := do
   let j ← Json.parse s
-  let c ← fromJson? (α := VentilationLit) j
-  verifyVentilation c
+  verifyVentilationOfJson j
 
 end Englib.Cert
 
@@ -117,8 +121,8 @@ namespace Englib.Cert.Kinds.BuildingVentilation
 open Englib.Run Englib.Cert
 
 /-- Checks `ventilation-flow` certificates. -/
-def checkVentilation : KindCheck := .simple fun contents => do
-  let V ← verifyVentilationJson contents
+def checkVentilation : KindCheck := .json fun j => do
+  let V ← verifyVentilationOfJson j
   pure ("flow-ok",
     s!"  ({showShort V.Q} m³/h, {showShort (Ventilation.requiredQ V.n V.V V.q V.p)} " ++
       s!"m³/h required; ",

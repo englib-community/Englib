@@ -104,11 +104,15 @@ def verifyClash (c : ClashLit) : Except String VerifiedClash := do
             throw s!"boxes {i.val} and {j.val} are listed but do not clash"
     throw "the list of clashes is not right"
 
+/-- `verifyClash` of a certificate's JSON value. -/
+def verifyClashOfJson (j : Json) : Except String VerifiedClash := do
+  let c ← fromJson? (α := ClashLit) j
+  verifyClash c
+
 /-- Parse a JSON string and `verifyClash` it. -/
 def verifyClashJson (s : String) : Except String VerifiedClash := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ClashLit) j
-  verifyClash c
+  verifyClashOfJson j
 
 end Englib.Cert
 
@@ -122,8 +126,8 @@ namespace Englib.Cert.Kinds.BuildingClash
 open Englib.Run Englib.Cert
 
 /-- Checks `clash` certificates. -/
-def checkClash : KindCheck := .simple fun contents => do
-  let V ← verifyClashJson contents
+def checkClash : KindCheck := .json fun j => do
+  let V ← verifyClashOfJson j
   pure ("list-exact",
     s!"  ({V.n} boxes, {V.pairs.length} clashes; ",
     ["boxes taken from the model"])

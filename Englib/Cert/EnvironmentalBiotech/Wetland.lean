@@ -98,11 +98,15 @@ def verifyWetlandOutflow (cert : WetlandOutflowLit) : Except String VerifiedWetl
     throw s!"outflow: up to {showShort (C0 * ExpBounds.expHiQ (-(k * A / Q)))}, above the \
       {showShort C} claimed. A larger wetland lowers it"
 
+/-- `verifyWetlandOutflow` of a certificate's JSON value. -/
+def verifyWetlandOutflowOfJson (j : Json) : Except String VerifiedWetlandOutflow := do
+  let cert ← fromJson? (α := WetlandOutflowLit) j
+  verifyWetlandOutflow cert
+
 /-- Parse a JSON string and `verifyWetlandOutflow` it. -/
 def verifyWetlandOutflowJson (s : String) : Except String VerifiedWetlandOutflow := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := WetlandOutflowLit) j
-  verifyWetlandOutflow cert
+  verifyWetlandOutflowOfJson j
 
 end Englib.Cert
 
@@ -116,8 +120,8 @@ namespace Englib.Cert.Kinds.EnvironmentalBiotechWetland
 open Englib.Run Englib.Cert
 
 /-- Checks `wetland-outflow` certificates. -/
-def checkWetlandOutflow : KindCheck := .simple fun contents => do
-  let V ← verifyWetlandOutflowJson contents
+def checkWetlandOutflow : KindCheck := .json fun j => do
+  let V ← verifyWetlandOutflowOfJson j
   pure ("clean",
     s!"  (outflow ≤ {showShort (V.C0 * ExpBounds.expHiQ (-(V.k * V.A / V.Q)))}; ",
     ["plug flow and first-order removal to zero: real wetlands keep a background level",

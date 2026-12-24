@@ -165,11 +165,15 @@ def verifyPcmm (cert : PcmmLit) : Except String VerifiedPcmm := do
       else some s!"{n} {showShort x} < {showShort y} ({colourName (colour x y)})"
     throw s!"requirements not met (SAND2007-5948, Section 5.1): {"; ".intercalate short}"
 
+/-- `verifyPcmm` of a certificate's JSON value. -/
+def verifyPcmmOfJson (j : Json) : Except String VerifiedPcmm := do
+  let cert ← fromJson? (α := PcmmLit) j
+  verifyPcmm cert
+
 /-- Parse a JSON string and `verifyPcmm` it. -/
 def verifyPcmmJson (s : String) : Except String VerifiedPcmm := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := PcmmLit) j
-  verifyPcmm cert
+  verifyPcmmOfJson j
 
 /-! ### NASA-STD-7009B assessments -/
 
@@ -277,11 +281,15 @@ def verifyNasaCredibility (cert : NasaCredibilityLit) : Except String VerifiedNa
     throw s!"thresholds not reached (NASA-STD-7009B, 4.3.8 and [M&S 43e]): \
       {"; ".intercalate gaps}"
 
+/-- `verifyNasaCredibility` of a certificate's JSON value. -/
+def verifyNasaCredibilityOfJson (j : Json) : Except String VerifiedNasaCredibility := do
+  let cert ← fromJson? (α := NasaCredibilityLit) j
+  verifyNasaCredibility cert
+
 /-- Parse a JSON string and `verifyNasaCredibility` it. -/
 def verifyNasaCredibilityJson (s : String) : Except String VerifiedNasaCredibility := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := NasaCredibilityLit) j
-  verifyNasaCredibility cert
+  verifyNasaCredibilityOfJson j
 
 /-! ### Risk-informed credibility (FDA 2023 guidance) -/
 
@@ -423,11 +431,15 @@ def verifyRiskCredibility (cert : RiskCredibilityLit) :
     else throw "internal: grid"
   else throw "internal: grid"
 
+/-- `verifyRiskCredibility` of a certificate's JSON value. -/
+def verifyRiskCredibilityOfJson (j : Json) : Except String VerifiedRiskCredibility := do
+  let cert ← fromJson? (α := RiskCredibilityLit) j
+  verifyRiskCredibility cert
+
 /-- Parse a JSON string and `verifyRiskCredibility` it. -/
 def verifyRiskCredibilityJson (s : String) : Except String VerifiedRiskCredibility := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := RiskCredibilityLit) j
-  verifyRiskCredibility cert
+  verifyRiskCredibilityOfJson j
 
 end Englib.Cert
 
@@ -441,8 +453,8 @@ namespace Englib.Cert.Kinds.CoreCredibility
 open Englib.Run Englib.Cert
 
 /-- Checks `pcmm` certificates. -/
-def checkPcmm : KindCheck := .simple fun contents => do
-  let V ← verifyPcmmJson contents
+def checkPcmm : KindCheck := .json fun j => do
+  let V ← verifyPcmmOfJson j
   let scores := ", ".intercalate (V.a.map showShort)
   pure ("meets",
     s!"  ({V.application}: assessed [{scores}], {V.evidence} evidence references; ",
@@ -453,8 +465,8 @@ def checkPcmm : KindCheck := .simple fun contents => do
         Section 4.1)"])
 
 /-- Checks `nasa-credibility` certificates. -/
-def checkNasaCredibility : KindCheck := .simple fun contents => do
-  let V ← verifyNasaCredibilityJson contents
+def checkNasaCredibility : KindCheck := .json fun j => do
+  let V ← verifyNasaCredibilityOfJson j
   let levels := ", ".intercalate (V.a.map toString)
   pure ("meets",
     s!"  ({V.application}: {V.assessment} assessment, levels [{levels}], {V.evidence} evidence \
@@ -466,8 +478,8 @@ def checkNasaCredibility : KindCheck := .simple fun contents => do
         checked separately"])
 
 /-- Checks `risk-informed-credibility` certificates. -/
-def checkRiskCredibility : KindCheck := .simple fun contents => do
-  let V ← verifyRiskCredibilityJson contents
+def checkRiskCredibility : KindCheck := .json fun j => do
+  let V ← verifyRiskCredibilityOfJson j
   let below := V.factors.filter fun f =>
     (f.2.goal.any (· < f.2.commensurate)) || (f.2.assessed.any (· < f.2.commensurate))
   pure ("consistent",

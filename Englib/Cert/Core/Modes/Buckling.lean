@@ -186,9 +186,9 @@ namespace Englib.Cert.Kinds.CoreBucklingModes
 open Englib.Run Englib.Cert
 
 /-- Checks `buckling` certificates. -/
-def checkBuckling : KindCheck := .simple fun contents => do
-  let V ← verifyBucklingJson contents
-  let lit ← (Json.parse contents >>= fromJson? (α := BucklingLit))
+def checkBuckling : KindCheck := .json fun j => do
+  let V ← verifyBucklingOfJson j
+  let lit ← (fromJson? (α := BucklingLit) j)
   let W ← verifyBucklingModes lit
   let modes := match W with
     | some W => String.join (W.claims.map fun (c : Nat × Rat × Rat) =>

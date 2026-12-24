@@ -87,11 +87,15 @@ def verifyCarbonAbatement (c : CarbonAbatementLit) : Except String VerifiedCarbo
     throw s!"abatement: {showShort (CarbonPrice.abatementCostQ C t)} per tonne, above the price of \
       {showShort p}"
 
+/-- `verifyCarbonAbatement` of a certificate's JSON value. -/
+def verifyCarbonAbatementOfJson (j : Json) : Except String VerifiedCarbonAbatement := do
+  let c ← fromJson? (α := CarbonAbatementLit) j
+  verifyCarbonAbatement c
+
 /-- Parse a JSON string and `verifyCarbonAbatement` it. -/
 def verifyCarbonAbatementJson (s : String) : Except String VerifiedCarbonAbatement := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CarbonAbatementLit) j
-  verifyCarbonAbatement c
+  verifyCarbonAbatementOfJson j
 
 end Englib.Cert
 
@@ -105,8 +109,8 @@ namespace Englib.Cert.Kinds.FinanceCarbonAbatement
 open Englib.Run Englib.Cert
 
 /-- Checks `carbon-abatement` certificates. -/
-def checkCarbonAbatement : KindCheck := .simple fun contents => do
-  let V ← verifyCarbonAbatementJson contents
+def checkCarbonAbatement : KindCheck := .json fun j => do
+  let V ← verifyCarbonAbatementOfJson j
   pure ("pays",
     s!"  ({showShort (CarbonPrice.abatementCostQ V.C V.t)} per tonne; ",
     ["cost and tonnes over the same life, both discounted the same way",

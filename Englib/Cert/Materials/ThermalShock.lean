@@ -97,11 +97,15 @@ def verifyThermalShock (c : ThermalShockLit) : Except String VerifiedThermalShoc
     throw s!"the jump is {showDec ΔT 1} K, but the material survives at most \
       {showDec (ThermalShock.maxJumpQ σf ν E α) 1} K.{adviseFail f xs σf true}"
 
+/-- `verifyThermalShock` of a certificate's JSON value. -/
+def verifyThermalShockOfJson (j : Json) : Except String VerifiedThermalShock := do
+  let c ← fromJson? (α := ThermalShockLit) j
+  verifyThermalShock c
+
 /-- Parse a JSON string and `verifyThermalShock` it. -/
 def verifyThermalShockJson (s : String) : Except String VerifiedThermalShock := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ThermalShockLit) j
-  verifyThermalShock c
+  verifyThermalShockOfJson j
 
 end Englib.Cert
 
@@ -115,8 +119,8 @@ namespace Englib.Cert.Kinds.MaterialsThermalShock
 open Englib.Run Englib.Cert
 
 /-- Checks `thermal-shock` certificates. -/
-def checkThermalShock : KindCheck := .simple fun contents => do
-  let V ← verifyThermalShockJson contents
+def checkThermalShock : KindCheck := .json fun j => do
+  let V ← verifyThermalShockOfJson j
   pure ("survives",
     s!"  (jump {showShort V.ΔT} K; {(fun (f, xs) => adviseOk f xs V.σf true
       "thermal stress") (thermalShockModel V.E V.α V.ν V.ΔT)}; ",

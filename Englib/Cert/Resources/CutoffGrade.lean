@@ -93,11 +93,15 @@ def verifyCutoffGrade (cert : CutoffGradeLit) : Except String VerifiedCutoffGrad
       price \
       of {showShort (C / (r * g))} makes it pay"
 
+/-- `verifyCutoffGrade` of a certificate's JSON value. -/
+def verifyCutoffGradeOfJson (j : Json) : Except String VerifiedCutoffGrade := do
+  let cert ← fromJson? (α := CutoffGradeLit) j
+  verifyCutoffGrade cert
+
 /-- Parse a JSON string and `verifyCutoffGrade` it. -/
 def verifyCutoffGradeJson (s : String) : Except String VerifiedCutoffGrade := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := CutoffGradeLit) j
-  verifyCutoffGrade cert
+  verifyCutoffGradeOfJson j
 
 end Englib.Cert
 
@@ -111,8 +115,8 @@ namespace Englib.Cert.Kinds.ResourcesCutoffGrade
 open Englib.Run Englib.Cert
 
 /-- Checks `cutoff-grade` certificates. -/
-def checkCutoffGrade : KindCheck := .simple fun contents => do
-  let V ← verifyCutoffGradeJson contents
+def checkCutoffGrade : KindCheck := .json fun j => do
+  let V ← verifyCutoffGradeOfJson j
   pure ("pays",
     s!"  (cut-off {showShort (Cutoff.cutoffQ V.C V.P V.r)}; ",
     ["processing cost only: mining, royalties and capital are not counted",

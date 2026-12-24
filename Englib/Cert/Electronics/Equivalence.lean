@@ -348,12 +348,17 @@ def verifyLogicEquivalence (c : LogicEquivalenceLit) :
   else
     throw (combDifference L R namesL)
 
+/-- `verifyLogicEquivalence` of a certificate's JSON value. -/
+def verifyLogicEquivalenceOfJson (j : Json) :
+    Except String (VerifiedLogicEquivalence ⊕ VerifiedSeqEquivalence) := do
+  let c ← fromJson? (α := LogicEquivalenceLit) j
+  verifyLogicEquivalence c
+
 /-- Parse a JSON string and `verifyLogicEquivalence` it. -/
 def verifyLogicEquivalenceJson (s : String) :
     Except String (VerifiedLogicEquivalence ⊕ VerifiedSeqEquivalence) := do
   let j ← Json.parse s
-  let c ← fromJson? (α := LogicEquivalenceLit) j
-  verifyLogicEquivalence c
+  verifyLogicEquivalenceOfJson j
 
 end Englib.Cert
 

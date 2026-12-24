@@ -94,11 +94,15 @@ def verifyRolloverThreshold (cert : RolloverThresholdLit) :
     throw s!"threshold: {showShort (Rollover.thresholdQ g t h)} m/s², less than the {showShort a} \
       claimed. A wider track or a lower centre of mass raises it"
 
+/-- `verifyRolloverThreshold` of a certificate's JSON value. -/
+def verifyRolloverThresholdOfJson (j : Json) : Except String VerifiedRolloverThreshold := do
+  let cert ← fromJson? (α := RolloverThresholdLit) j
+  verifyRolloverThreshold cert
+
 /-- Parse a JSON string and `verifyRolloverThreshold` it. -/
 def verifyRolloverThresholdJson (s : String) : Except String VerifiedRolloverThreshold := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := RolloverThresholdLit) j
-  verifyRolloverThreshold cert
+  verifyRolloverThresholdOfJson j
 
 end Englib.Cert
 
@@ -112,8 +116,8 @@ namespace Englib.Cert.Kinds.AutomotiveRollover
 open Englib.Run Englib.Cert
 
 /-- Checks `rollover-threshold` certificates. -/
-def checkRolloverThreshold : KindCheck := .simple fun contents => do
-  let V ← verifyRolloverThresholdJson contents
+def checkRolloverThreshold : KindCheck := .json fun j => do
+  let V ← verifyRolloverThresholdOfJson j
   pure ("stays-down",
     s!"  (threshold {showShort (Rollover.thresholdQ V.g V.t V.h)} m/s²; ",
     ["a rigid body on a flat road: suspension roll and tyre deflection lower the real threshold",

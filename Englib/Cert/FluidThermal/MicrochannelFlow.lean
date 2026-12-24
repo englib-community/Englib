@@ -99,11 +99,15 @@ def verifyMicrochannelFlow (cert : MicrochannelFlowLit) :
     throw s!"flow: about {showShort (dp * TrigBounds.piLo * r ^ 4 / (8 * mu * L))} m³/s, less than \
       the {showShort Qmin} claimed. Twice the radius gives sixteen times more"
 
+/-- `verifyMicrochannelFlow` of a certificate's JSON value. -/
+def verifyMicrochannelFlowOfJson (j : Json) : Except String VerifiedMicrochannelFlow := do
+  let cert ← fromJson? (α := MicrochannelFlowLit) j
+  verifyMicrochannelFlow cert
+
 /-- Parse a JSON string and `verifyMicrochannelFlow` it. -/
 def verifyMicrochannelFlowJson (s : String) : Except String VerifiedMicrochannelFlow := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := MicrochannelFlowLit) j
-  verifyMicrochannelFlow cert
+  verifyMicrochannelFlowOfJson j
 
 end Englib.Cert
 
@@ -117,8 +121,8 @@ namespace Englib.Cert.Kinds.FluidThermalMicrochannelFlow
 open Englib.Run Englib.Cert
 
 /-- Checks `microchannel-flow` certificates. -/
-def checkMicrochannelFlow : KindCheck := .simple fun contents => do
-  let V ← verifyMicrochannelFlowJson contents
+def checkMicrochannelFlow : KindCheck := .json fun j => do
+  let V ← verifyMicrochannelFlowOfJson j
   pure ("flow-ok",
     s!"  (flow ≥ {showShort (V.dp * TrigBounds.piLo * V.r ^ 4 / (8 * V.mu * V.L))} m³/s; ",
     ["steady laminar flow of a Newtonian liquid in a long round channel",

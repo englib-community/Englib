@@ -160,11 +160,15 @@ def verify (c : TrussCert) : Except String VerifiedTruss := do
         plus the reaction add up to {showShort sum}, not 0"
     | none => throw "nodal equilibrium fails"
 
+/-- `verify` of a certificate's JSON value. -/
+def verifyOfJson (j : Json) : Except String VerifiedTruss := do
+  let c ← fromJson? (α := TrussCert) j
+  verify c
+
 /-- Parse a JSON string and `verify` it. -/
 def verifyJson (s : String) : Except String VerifiedTruss := do
   let j ← Json.parse s
-  let c ← fromJson? (α := TrussCert) j
-  verify c
+  verifyOfJson j
 
 /-- Bool checker. -/
 def checkJson (s : String) : Bool := (verifyJson s).toBool

@@ -126,11 +126,15 @@ def verifyComposite (c : CompositeLit) : Except String VerifiedComposite := do
     throw s!"maxModulus: the Voigt estimate (rule of mixtures) is {showShort v}, above the \
       {showShort (hi.getD 0)} claimed"
 
+/-- `verifyComposite` of a certificate's JSON value. -/
+def verifyCompositeOfJson (j : Json) : Except String VerifiedComposite := do
+  let c ← fromJson? (α := CompositeLit) j
+  verifyComposite c
+
 /-- Parse a JSON string and `verifyComposite` it. -/
 def verifyCompositeJson (s : String) : Except String VerifiedComposite := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CompositeLit) j
-  verifyComposite c
+  verifyCompositeOfJson j
 
 end Englib.Cert
 
@@ -144,8 +148,8 @@ namespace Englib.Cert.Kinds.MaterialsComposites
 open Englib.Run Englib.Cert
 
 /-- Checks `composite-modulus` certificates. -/
-def checkComposite : KindCheck := .simple fun contents => do
-  let C ← verifyCompositeJson contents
+def checkComposite : KindCheck := .json fun j => do
+  let C ← verifyCompositeOfJson j
   pure ("modulus-bounded",
     s!"  (Reuss {showShort (Composite.reussQ C.φ C.E)}, Voigt " ++
       s!"{showShort (Composite.voigtQ C.φ C.E)}; ",

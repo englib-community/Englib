@@ -145,11 +145,15 @@ def verifyValidation (c : ValidationLit) : Except String VerifiedValidation := d
     else throw "out of range: the application uses another program or library"
   else throw "out of range: the application omits a parameter of the benchmarks"
 
+/-- `verifyValidation` of a certificate's JSON value. -/
+def verifyValidationOfJson (j : Json) : Except String VerifiedValidation := do
+  let c ← fromJson? (α := ValidationLit) j
+  verifyValidation c
+
 /-- Parse a JSON string and `verifyValidation` it. -/
 def verifyValidationJson (s : String) : Except String VerifiedValidation := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ValidationLit) j
-  verifyValidation c
+  verifyValidationOfJson j
 
 end Parse
 

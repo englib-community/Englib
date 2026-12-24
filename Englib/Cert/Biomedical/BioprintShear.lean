@@ -93,11 +93,15 @@ def verifyBioprintShear (cert : BioprintShearLit) : Except String VerifiedBiopri
     throw s!"shear: about {showShort (4 * mu * Q / (TrigBounds.piLo * r ^ 3))} Pa, above the \
       {showShort tmax} Pa claimed. Half the flow halves it"
 
+/-- `verifyBioprintShear` of a certificate's JSON value. -/
+def verifyBioprintShearOfJson (j : Json) : Except String VerifiedBioprintShear := do
+  let cert ← fromJson? (α := BioprintShearLit) j
+  verifyBioprintShear cert
+
 /-- Parse a JSON string and `verifyBioprintShear` it. -/
 def verifyBioprintShearJson (s : String) : Except String VerifiedBioprintShear := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := BioprintShearLit) j
-  verifyBioprintShear cert
+  verifyBioprintShearOfJson j
 
 end Englib.Cert
 
@@ -111,8 +115,8 @@ namespace Englib.Cert.Kinds.BiomedicalBioprintShear
 open Englib.Run Englib.Cert
 
 /-- Checks `bioprint-shear` certificates. -/
-def checkBioprintShear : KindCheck := .simple fun contents => do
-  let V ← verifyBioprintShearJson contents
+def checkBioprintShear : KindCheck := .json fun j => do
+  let V ← verifyBioprintShearOfJson j
   pure ("shear-ok",
     s!"  (shear ≤ {showShort (4 * V.mu * V.Q / (TrigBounds.piLo * V.r ^ 3))} Pa; ",
     ["a Newtonian ink in a long round nozzle: most bioinks thin with shear and lower it",

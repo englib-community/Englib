@@ -112,11 +112,15 @@ def verifyMassSensor (c : MassSensorLit) : Except String VerifiedMassSensor := d
     throw s!"mass: the added mass is between {showShort (c / sensorPiHi ^ 2)} and \
       {showShort (c / sensorPiLo ^ 2)} kg, not within {showShort lo} to {showShort hi} kg"
 
+/-- `verifyMassSensor` of a certificate's JSON value. -/
+def verifyMassSensorOfJson (j : Json) : Except String VerifiedMassSensor := do
+  let c ← fromJson? (α := MassSensorLit) j
+  verifyMassSensor c
+
 /-- Parse a JSON string and `verifyMassSensor` it. -/
 def verifyMassSensorJson (s : String) : Except String VerifiedMassSensor := do
   let j ← Json.parse s
-  let c ← fromJson? (α := MassSensorLit) j
-  verifyMassSensor c
+  verifyMassSensorOfJson j
 
 end Englib.Cert
 
@@ -130,8 +134,8 @@ namespace Englib.Cert.Kinds.NanotechnologyMassSensor
 open Englib.Run Englib.Cert
 
 /-- Checks `mass-sensor` certificates. -/
-def checkMassSensor : KindCheck := .simple fun contents => do
-  let V ← verifyMassSensorJson contents
+def checkMassSensor : KindCheck := .json fun j => do
+  let V ← verifyMassSensorOfJson j
   pure ("mass-in-range",
     s!"  (about {showShort (sensorCore V.k V.f0 V.f1 / sensorPiLo ^ 2)} kg added; ",
     ["a spring and a mass: the stiffness unchanged by the added mass",

@@ -112,11 +112,15 @@ def verifyBoiler (c : BoilerLit) : Except String VerifiedBoiler := do
     throw s!"heat: the steam flow needs {(B.flow * B.gain).floor} kW, not within the tolerance \
       of {B.heat}"
 
+/-- `verifyBoiler` of a certificate's JSON value. -/
+def verifyBoilerOfJson (j : Json) : Except String VerifiedBoiler := do
+  let c ← fromJson? (α := BoilerLit) j
+  verifyBoiler c
+
 /-- Parse a JSON string and `verifyBoiler` it. -/
 def verifyBoilerJson (s : String) : Except String VerifiedBoiler := do
   let j ← Json.parse s
-  let c ← fromJson? (α := BoilerLit) j
-  verifyBoiler c
+  verifyBoilerOfJson j
 
 /-- Raw (untrusted) turbine certificate. -/
 structure TurbineLit where
@@ -183,11 +187,15 @@ def verifyTurbine (c : TurbineLit) : Except String VerifiedTurbine := do
     throw s!"power: the steam gives {(U.flow * U.drop).floor} kW, not within the tolerance \
       of {U.power}"
 
+/-- `verifyTurbine` of a certificate's JSON value. -/
+def verifyTurbineOfJson (j : Json) : Except String VerifiedTurbine := do
+  let c ← fromJson? (α := TurbineLit) j
+  verifyTurbine c
+
 /-- Parse a JSON string and `verifyTurbine` it. -/
 def verifyTurbineJson (s : String) : Except String VerifiedTurbine := do
   let j ← Json.parse s
-  let c ← fromJson? (α := TurbineLit) j
-  verifyTurbine c
+  verifyTurbineOfJson j
 
 /-- Raw (untrusted) wet turbine certificate. -/
 structure WetTurbineLit where
@@ -265,11 +273,15 @@ def verifyWetTurbine (c : WetTurbineLit) : Except String VerifiedWetTurbine := d
     throw s!"power: the steam gives about {(U.powerAt e).floor} kW, not within the tolerance \
       of {U.power}"
 
+/-- `verifyWetTurbine` of a certificate's JSON value. -/
+def verifyWetTurbineOfJson (j : Json) : Except String VerifiedWetTurbine := do
+  let c ← fromJson? (α := WetTurbineLit) j
+  verifyWetTurbine c
+
 /-- Parse a JSON string and `verifyWetTurbine` it. -/
 def verifyWetTurbineJson (s : String) : Except String VerifiedWetTurbine := do
   let j ← Json.parse s
-  let c ← fromJson? (α := WetTurbineLit) j
-  verifyWetTurbine c
+  verifyWetTurbineOfJson j
 
 end Englib.Cert
 
@@ -283,22 +295,22 @@ namespace Englib.Cert.Kinds.CoreWaterBalance
 open Englib.Run Englib.Cert
 
 /-- Checks `boiler` certificates. -/
-def checkBoiler : KindCheck := .simple fun contents => do
-  let V ← verifyBoilerJson contents
+def checkBoiler : KindCheck := .json fun j => do
+  let V ← verifyBoilerOfJson j
   pure ("heat-balance",
     s!"  ({V.data.flow} kg/s from {V.data.heat} kW; ",
     ["measured pressures, temperatures, flow", "heat losses"])
 
 /-- Checks `turbine` certificates. -/
-def checkTurbine : KindCheck := .simple fun contents => do
-  let V ← verifyTurbineJson contents
+def checkTurbine : KindCheck := .json fun j => do
+  let V ← verifyTurbineOfJson j
   pure ("power-balance",
     s!"  ({V.data.flow} kg/s, {V.data.power} kW; ",
     ["measured pressures, temperatures, flow"])
 
 /-- Checks `wet-turbine` certificates. -/
-def checkWetTurbine : KindCheck := .simple fun contents => do
-  let V ← verifyWetTurbineJson contents
+def checkWetTurbine : KindCheck := .json fun j => do
+  let V ← verifyWetTurbineOfJson j
   pure ("power-balance",
     s!"  ({V.data.flow} kg/s, {V.data.power} kW, wet outlet; ",
     ["measured pressures, temperatures, flow, outlet dryness"])

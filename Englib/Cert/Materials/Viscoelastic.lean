@@ -99,11 +99,15 @@ def verifyCreep (c : CreepLit) : Except String VerifiedCreep := do
       than the {showShort εmax} claimed{beyondText hi εmax} (it tends to σ/E = \
       {showShort (σ / E)})"
 
+/-- `verifyCreep` of a certificate's JSON value. -/
+def verifyCreepOfJson (j : Json) : Except String VerifiedCreep := do
+  let c ← fromJson? (α := CreepLit) j
+  verifyCreep c
+
 /-- Parse a JSON string and `verifyCreep` it. -/
 def verifyCreepJson (s : String) : Except String VerifiedCreep := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CreepLit) j
-  verifyCreep c
+  verifyCreepOfJson j
 
 end Englib.Cert
 
@@ -117,8 +121,8 @@ namespace Englib.Cert.Kinds.MaterialsViscoelastic
 open Englib.Run Englib.Cert
 
 /-- Checks `creep-strain` certificates. -/
-def checkCreep : KindCheck := .simple fun contents => do
-  let C ← verifyCreepJson contents
+def checkCreep : KindCheck := .json fun j => do
+  let C ← verifyCreepOfJson j
   pure ("creep-ok",
     s!"  (strain at most {showShort (creepHi C.σ C.E C.τ C.t)} until {showShort C.t}, " ++
       s!"{showShort C.εmax} claimed; ",

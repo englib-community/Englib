@@ -120,11 +120,15 @@ def verifyLPOptimal (c : LPOptimalLit) : Except String VerifiedLPOptimal := do
     throw s!"the gap is {showDecUp (MatQ.dot cost x - MatQ.dot b y) 6}; at most {
       showDec ε 6} was claimed"
 
+/-- `verifyLPOptimal` of a certificate's JSON value. -/
+def verifyLPOptimalOfJson (j : Json) : Except String VerifiedLPOptimal := do
+  let c ← fromJson? (α := LPOptimalLit) j
+  verifyLPOptimal c
+
 /-- Parse a JSON string and `verifyLPOptimal` it. -/
 def verifyLPOptimalJson (s : String) : Except String VerifiedLPOptimal := do
   let j ← Json.parse s
-  let c ← fromJson? (α := LPOptimalLit) j
-  verifyLPOptimal c
+  verifyLPOptimalOfJson j
 
 end Englib.Cert
 
@@ -138,8 +142,8 @@ namespace Englib.Cert.Kinds.CoreLinearProgram
 open Englib.Run Englib.Cert
 
 /-- Checks `lp-optimal` certificates. -/
-def checkLpOptimal : KindCheck := .simple fun contents => do
-  let V ← verifyLPOptimalJson contents
+def checkLpOptimal : KindCheck := .json fun j => do
+  let V ← verifyLPOptimalOfJson j
   pure ("optimal-within-gap",
     s!"  (cost {showDec (MatQ.dot V.c V.x) 4}; ",
     ["the model A, b, c describes the real problem"])

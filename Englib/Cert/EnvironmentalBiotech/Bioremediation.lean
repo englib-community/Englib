@@ -100,11 +100,15 @@ def verifyRemediation (c : RemediationLit) : Except String VerifiedRemediation :
     throw s!"the target may not be reached at {showDec t 1} days; it is surely reached by \
       {showDecUp (hi / k) 1} days"
 
+/-- `verifyRemediation` of a certificate's JSON value. -/
+def verifyRemediationOfJson (j : Json) : Except String VerifiedRemediation := do
+  let c ← fromJson? (α := RemediationLit) j
+  verifyRemediation c
+
 /-- Parse a JSON string and `verifyRemediation` it. -/
 def verifyRemediationJson (s : String) : Except String VerifiedRemediation := do
   let j ← Json.parse s
-  let c ← fromJson? (α := RemediationLit) j
-  verifyRemediation c
+  verifyRemediationOfJson j
 
 end Englib.Cert
 
@@ -118,8 +122,8 @@ namespace Englib.Cert.Kinds.EnvironmentalBiotechBioremediation
 open Englib.Run Englib.Cert
 
 /-- Checks `remediation` certificates. -/
-def checkRemediation : KindCheck := .simple fun contents => do
-  let V ← verifyRemediationJson contents
+def checkRemediation : KindCheck := .json fun j => do
+  let V ← verifyRemediationOfJson j
   pure ("target-reached",
     s!"  (at {V.t} days; ",
     ["decay rate measured on the site", "start level"])

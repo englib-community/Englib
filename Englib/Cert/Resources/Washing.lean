@@ -87,11 +87,15 @@ def verifyWashStages (cert : WashStagesLit) : Except String VerifiedWashStages :
       claimed. \
       Each more wash divides it by {showShort (1 + r)}"
 
+/-- `verifyWashStages` of a certificate's JSON value. -/
+def verifyWashStagesOfJson (j : Json) : Except String VerifiedWashStages := do
+  let cert ← fromJson? (α := WashStagesLit) j
+  verifyWashStages cert
+
 /-- Parse a JSON string and `verifyWashStages` it. -/
 def verifyWashStagesJson (s : String) : Except String VerifiedWashStages := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := WashStagesLit) j
-  verifyWashStages cert
+  verifyWashStagesOfJson j
 
 end Englib.Cert
 
@@ -105,8 +109,8 @@ namespace Englib.Cert.Kinds.ResourcesWashing
 open Englib.Run Englib.Cert
 
 /-- Checks `wash-stages` certificates. -/
-def checkWashStages : KindCheck := .simple fun contents => do
-  let V ← verifyWashStagesJson contents
+def checkWashStages : KindCheck := .json fun j => do
+  let V ← verifyWashStagesOfJson j
   pure ("within",
     s!"  (left {showShort (Washing.leftQ V.r V.n)}; ",
     ["ideal mixing at each wash and the same liquor retained each time",

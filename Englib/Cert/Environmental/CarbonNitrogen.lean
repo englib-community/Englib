@@ -122,11 +122,15 @@ def verifyCarbonNitrogen (cert : CarbonNitrogenLit) : Except String VerifiedCarb
       to \
       {showShort hi}"
 
+/-- `verifyCarbonNitrogen` of a certificate's JSON value. -/
+def verifyCarbonNitrogenOfJson (j : Json) : Except String VerifiedCarbonNitrogen := do
+  let cert ← fromJson? (α := CarbonNitrogenLit) j
+  verifyCarbonNitrogen cert
+
 /-- Parse a JSON string and `verifyCarbonNitrogen` it. -/
 def verifyCarbonNitrogenJson (s : String) : Except String VerifiedCarbonNitrogen := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := CarbonNitrogenLit) j
-  verifyCarbonNitrogen cert
+  verifyCarbonNitrogenOfJson j
 
 end Englib.Cert
 
@@ -140,8 +144,8 @@ namespace Englib.Cert.Kinds.EnvironmentalCarbonNitrogen
 open Englib.Run Englib.Cert
 
 /-- Checks `carbon-nitrogen` certificates. -/
-def checkCarbonNitrogen : KindCheck := .simple fun contents => do
-  let V ← verifyCarbonNitrogenJson contents
+def checkCarbonNitrogen : KindCheck := .json fun j => do
+  let V ← verifyCarbonNitrogenOfJson j
   pure ("in-range",
     s!"  (C:N {showShort (CarbonNitrogen.ratioQ V.m1 V.c1 V.n1 V.m2 V.c2 V.n2)}; ",
     ["totals on a dry basis: the carbon microbes can use is less in woody material",

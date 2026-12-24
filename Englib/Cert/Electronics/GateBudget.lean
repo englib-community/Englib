@@ -88,11 +88,15 @@ def verifyGateBudget (cert : GateBudgetLit) : Except String VerifiedGateBudget :
     throw s!"budget: {n} gates at {showShort p} use {showShort (n * p)} of error, more than the \
       {showShort (1 - s)} allowed. At most {((1 - s) / p).floor} gates fit"
 
+/-- `verifyGateBudget` of a certificate's JSON value. -/
+def verifyGateBudgetOfJson (j : Json) : Except String VerifiedGateBudget := do
+  let cert ← fromJson? (α := GateBudgetLit) j
+  verifyGateBudget cert
+
 /-- Parse a JSON string and `verifyGateBudget` it. -/
 def verifyGateBudgetJson (s : String) : Except String VerifiedGateBudget := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := GateBudgetLit) j
-  verifyGateBudget cert
+  verifyGateBudgetOfJson j
 
 end Englib.Cert
 
@@ -106,8 +110,8 @@ namespace Englib.Cert.Kinds.ElectronicsGateBudget
 open Englib.Run Englib.Cert
 
 /-- Checks `gate-budget` certificates. -/
-def checkGateBudget : KindCheck := .simple fun contents => do
-  let V ← verifyGateBudgetJson contents
+def checkGateBudget : KindCheck := .json fun j => do
+  let V ← verifyGateBudgetOfJson j
   pure ("budget-ok",
     s!"  (error budget {showShort (V.n * V.p)}; ",
     ["independent gate errors, each failing the run: correlated errors and leakage are not covered",

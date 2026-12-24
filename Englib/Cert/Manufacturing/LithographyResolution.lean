@@ -112,11 +112,15 @@ def verifyLithographyResolution (cert : LithographyResolutionLit) :
     throw s!"depth of focus: {showShort (Lithography.depthOfFocusQ k2 w NA)} nm, less than the \
       {showShort D} nm claimed"
 
+/-- `verifyLithographyResolution` of a certificate's JSON value. -/
+def verifyLithographyResolutionOfJson (j : Json) : Except String VerifiedLithographyResolution := do
+  let cert ← fromJson? (α := LithographyResolutionLit) j
+  verifyLithographyResolution cert
+
 /-- Parse a JSON string and `verifyLithographyResolution` it. -/
 def verifyLithographyResolutionJson (s : String) : Except String VerifiedLithographyResolution := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := LithographyResolutionLit) j
-  verifyLithographyResolution cert
+  verifyLithographyResolutionOfJson j
 
 end Englib.Cert
 
@@ -130,8 +134,8 @@ namespace Englib.Cert.Kinds.ManufacturingLithographyResolution
 open Englib.Run Englib.Cert
 
 /-- Checks `lithography-resolution` certificates. -/
-def checkLithographyResolution : KindCheck := .simple fun contents => do
-  let V ← verifyLithographyResolutionJson contents
+def checkLithographyResolution : KindCheck := .json fun j => do
+  let V ← verifyLithographyResolutionOfJson j
   pure ("prints",
     s!"  (resolution {showShort (Lithography.resolutionQ V.k1 V.w V.NA)} nm; ",
     ["the Rayleigh scaling with process factors k₁, k₂ measured for this process and resist",

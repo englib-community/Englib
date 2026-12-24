@@ -99,11 +99,15 @@ def verifyPlanetTemperature (cert : PlanetTemperatureLit) :
     throw s!"temperature: the sunlight absorbed, {showShort (S * (1 - a) / 4)} W/m², is more than \
       the {showShort (eps * Constants.stefanLo * Tmax ^ 4)} W/m² radiated at {showShort Tmax} K"
 
+/-- `verifyPlanetTemperature` of a certificate's JSON value. -/
+def verifyPlanetTemperatureOfJson (j : Json) : Except String VerifiedPlanetTemperature := do
+  let cert ← fromJson? (α := PlanetTemperatureLit) j
+  verifyPlanetTemperature cert
+
 /-- Parse a JSON string and `verifyPlanetTemperature` it. -/
 def verifyPlanetTemperatureJson (s : String) : Except String VerifiedPlanetTemperature := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := PlanetTemperatureLit) j
-  verifyPlanetTemperature cert
+  verifyPlanetTemperatureOfJson j
 
 end Englib.Cert
 
@@ -117,8 +121,8 @@ namespace Englib.Cert.Kinds.EnvironmentalPlanetTemperature
 open Englib.Run Englib.Cert
 
 /-- Checks `planet-temperature` certificates. -/
-def checkPlanetTemperature : KindCheck := .simple fun contents => do
-  let V ← verifyPlanetTemperatureJson contents
+def checkPlanetTemperature : KindCheck := .json fun j => do
+  let V ← verifyPlanetTemperatureOfJson j
   pure ("temperature-ok",
     s!"  (absorbed {showShort (V.S * (1 - V.a) / 4)} W/m²; ",
     ["a sphere at one uniform temperature: no atmosphere layers, no day and night",

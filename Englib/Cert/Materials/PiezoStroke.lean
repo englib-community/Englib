@@ -93,11 +93,15 @@ def verifyPiezoStroke (cert : PiezoStrokeLit) : Except String VerifiedPiezoStrok
     let need := if d * Vv ≤ 0 then "" else s!" {(x / (d * Vv)).ceil} layers reach it"
     throw s!"stroke: {showShort got} m, less than the {showShort x} m claimed.{need}"
 
+/-- `verifyPiezoStroke` of a certificate's JSON value. -/
+def verifyPiezoStrokeOfJson (j : Json) : Except String VerifiedPiezoStroke := do
+  let cert ← fromJson? (α := PiezoStrokeLit) j
+  verifyPiezoStroke cert
+
 /-- Parse a JSON string and `verifyPiezoStroke` it. -/
 def verifyPiezoStrokeJson (s : String) : Except String VerifiedPiezoStroke := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := PiezoStrokeLit) j
-  verifyPiezoStroke cert
+  verifyPiezoStrokeOfJson j
 
 end Englib.Cert
 
@@ -111,8 +115,8 @@ namespace Englib.Cert.Kinds.MaterialsPiezoStroke
 open Englib.Run Englib.Cert
 
 /-- Checks `piezo-stroke` certificates. -/
-def checkPiezoStroke : KindCheck := .simple fun contents => do
-  let V ← verifyPiezoStrokeJson contents
+def checkPiezoStroke : KindCheck := .json fun j => do
+  let V ← verifyPiezoStrokeOfJson j
   pure ("stroke-ok",
     s!"  ({showShort (Piezo.strokeQ V.n V.d V.Vv)} m; ",
     ["free stroke: a load or a stiff mount reduces it",

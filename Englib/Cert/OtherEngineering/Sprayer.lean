@@ -94,11 +94,15 @@ def verifySprayer (c : SprayerLit) : Except String VerifiedSprayer := do
       L/ha allowed{beyondText r (R * litresPerHectare)}.\
       {adviseFail f xs (R * litresPerHectare) true}"
 
+/-- `verifySprayer` of a certificate's JSON value. -/
+def verifySprayerOfJson (j : Json) : Except String VerifiedSprayer := do
+  let c ← fromJson? (α := SprayerLit) j
+  verifySprayer c
+
 /-- Parse a JSON string and `verifySprayer` it. -/
 def verifySprayerJson (s : String) : Except String VerifiedSprayer := do
   let j ← Json.parse s
-  let c ← fromJson? (α := SprayerLit) j
-  verifySprayer c
+  verifySprayerOfJson j
 
 end Englib.Cert
 
@@ -112,8 +116,8 @@ namespace Englib.Cert.Kinds.OtherEngineeringSprayer
 open Englib.Run Englib.Cert
 
 /-- Checks `sprayer` certificates. -/
-def checkSprayer : KindCheck := .simple fun contents => do
-  let V ← verifySprayerJson contents
+def checkSprayer : KindCheck := .json fun j => do
+  let V ← verifySprayerOfJson j
   pure ("within-rate",
     s!"  ({showShort V.v} m/s; {(fun (f, xs) => adviseOk f xs (V.R * litresPerHectare) true
       "rate in L/ha") (sprayerModel V.q V.v V.w)}; ",

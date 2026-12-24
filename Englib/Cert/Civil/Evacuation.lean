@@ -207,11 +207,15 @@ def verifyEvacuation (c : EvacuationLit) : Except String VerifiedEvacuation := d
     evacWhyNot B f T names
     throw "the schedule does not evacuate the building"
 
+/-- `verifyEvacuation` of a certificate's JSON value. -/
+def verifyEvacuationOfJson (j : Json) : Except String VerifiedEvacuation := do
+  let c ← fromJson? (α := EvacuationLit) j
+  verifyEvacuation c
+
 /-- Parse a JSON string and `verifyEvacuation` it. -/
 def verifyEvacuationJson (s : String) : Except String VerifiedEvacuation := do
   let j ← Json.parse s
-  let c ← fromJson? (α := EvacuationLit) j
-  verifyEvacuation c
+  verifyEvacuationOfJson j
 
 end Englib.Cert
 
@@ -225,8 +229,8 @@ namespace Englib.Cert.Kinds.CivilEvacuation
 open Englib.Run Englib.Cert
 
 /-- Checks `evacuation` certificates. -/
-def checkEvacuation : KindCheck := .simple fun contents => do
-  let V ← verifyEvacuationJson contents
+def checkEvacuation : KindCheck := .json fun j => do
+  let V ← verifyEvacuationOfJson j
   let people := ((List.finRange V.n).map V.B.init).sum
   pure ("evacuates",
     s!"  (everyone, {showShort people} people, reaches a place of safety within {V.T} steps \

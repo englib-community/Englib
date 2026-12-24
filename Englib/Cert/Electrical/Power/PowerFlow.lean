@@ -210,11 +210,15 @@ def verifyPowerFlow (c : PowerFlowLit) : Except String VerifiedPowerFlow := do
     diagnose (2 * n) sys names ""
     throw "the Krawczyk test fails on the box"
 
+/-- `verifyPowerFlow` of a certificate's JSON value. -/
+def verifyPowerFlowOfJson (j : Json) : Except String VerifiedPowerFlow := do
+  let c ← fromJson? (α := PowerFlowLit) j
+  verifyPowerFlow c
+
 /-- Parse a JSON string and `verifyPowerFlow` it. -/
 def verifyPowerFlowJson (s : String) : Except String VerifiedPowerFlow := do
   let j ← Json.parse s
-  let c ← fromJson? (α := PowerFlowLit) j
-  verifyPowerFlow c
+  verifyPowerFlowOfJson j
 
 end Englib.Cert
 

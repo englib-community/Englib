@@ -88,11 +88,15 @@ def verifyVessel (c : VesselLit) : Except String VerifiedVessel := do
     throw s!"the hoop stress is {showDec v.hoop 2}, above the allowable {showDec allow 2}; the \
       thickness must be at least {showDecUp (v.p * v.r / allow) 2}"
 
+/-- `verifyVessel` of a certificate's JSON value. -/
+def verifyVesselOfJson (j : Json) : Except String VerifiedVessel := do
+  let c ← fromJson? (α := VesselLit) j
+  verifyVessel c
+
 /-- Parse a JSON string and `verifyVessel` it. -/
 def verifyVesselJson (s : String) : Except String VerifiedVessel := do
   let j ← Json.parse s
-  let c ← fromJson? (α := VesselLit) j
-  verifyVessel c
+  verifyVesselOfJson j
 
 end Englib.Cert
 
@@ -106,8 +110,8 @@ namespace Englib.Cert.Kinds.MechanicalPressureThinVessel
 open Englib.Run Englib.Cert
 
 /-- Checks `vessel` certificates. -/
-def checkVessel : KindCheck := .simple fun contents => do
-  let V ← verifyVesselJson contents
+def checkVessel : KindCheck := .json fun j => do
+  let V ← verifyVesselOfJson j
   pure ("within-allowable",
     s!"  (hoop stress {V.v.hoop}; ",
     ["allowable stress from the design code", "measured thickness"])

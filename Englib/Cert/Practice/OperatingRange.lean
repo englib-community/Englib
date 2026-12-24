@@ -156,11 +156,15 @@ def verifyOperatingRange (c : OperatingRangeLit) : Except String VerifiedOperati
     pure ⟨l, h, c.parts.size, (tight.map (·.2)).getD ""⟩
   else throw "operating range: the check does not close (a problem in the checker: please report)"
 
+/-- `verifyOperatingRange` of a certificate's JSON value. -/
+def verifyOperatingRangeOfJson (j : Json) : Except String VerifiedOperatingRange := do
+  let c ← fromJson? (α := OperatingRangeLit) j
+  verifyOperatingRange c
+
 /-- Parse a JSON string and `verifyOperatingRange` it. -/
 def verifyOperatingRangeJson (s : String) : Except String VerifiedOperatingRange := do
   let j ← Json.parse s
-  let c ← fromJson? (α := OperatingRangeLit) j
-  verifyOperatingRange c
+  verifyOperatingRangeOfJson j
 
 end Englib.Cert
 
@@ -174,8 +178,8 @@ namespace Englib.Cert.Kinds.PracticeOperatingRange
 open Englib.Run Englib.Cert
 
 /-- Checks `operating-range` certificates. -/
-def checkOperatingRange : KindCheck := .simple fun contents => do
-  let V ← verifyOperatingRangeJson contents
+def checkOperatingRange : KindCheck := .json fun j => do
+  let V ← verifyOperatingRangeOfJson j
   pure ("rated-for-environment", s!"  ({V.parts} parts, {V.pairs.length} ratings checked, each \
     covering its place; least room: {V.tightest}; ",
     ["ratings from the datasheets", "the conditions of each place (measured or specified)"])

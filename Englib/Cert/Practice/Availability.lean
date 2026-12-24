@@ -186,11 +186,15 @@ def availabilityAdvice (V : VerifiedAvailability) : String :=
     {showShort (V.target * 100)}%), down {downText (1 - all) V.timeUnit}; the weakest part is \
     {w.name}{f}"
 
+/-- `verifyAvailability` of a certificate's JSON value. -/
+def verifyAvailabilityOfJson (j : Json) : Except String VerifiedAvailability := do
+  let c ← fromJson? (α := AvailabilityLit) j
+  verifyAvailability c
+
 /-- Parse a JSON string and `verifyAvailability` it. -/
 def verifyAvailabilityJson (s : String) : Except String VerifiedAvailability := do
   let j ← Json.parse s
-  let c ← fromJson? (α := AvailabilityLit) j
-  verifyAvailability c
+  verifyAvailabilityOfJson j
 
 end Englib.Cert
 
@@ -204,8 +208,8 @@ namespace Englib.Cert.Kinds.PracticeAvailability
 open Englib.Run Englib.Cert
 
 /-- Checks `availability` certificates. -/
-def checkAvailability : KindCheck := .simple fun contents => do
-  let V ← verifyAvailabilityJson contents
+def checkAvailability : KindCheck := .json fun j => do
+  let V ← verifyAvailabilityOfJson j
   pure ("available-enough", s!"  ({availabilityAdvice V}; ",
     ["the MTBF and MTTR of each part (field data or datasheets)", "failures are independent \
       and switching to a copy always works", "every part the system needs is listed"])

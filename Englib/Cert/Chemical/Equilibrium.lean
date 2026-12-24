@@ -88,11 +88,15 @@ def verifyChemicalEquilibrium (c : ChemicalEquilibriumLit) :
       throw "data: negative amount, wrong sign, or a species both reactant and product"
     throw "the reaction does not stop inside the bracket"
 
+/-- `verifyChemicalEquilibrium` of a certificate's JSON value. -/
+def verifyChemicalEquilibriumOfJson (j : Json) : Except String VerifiedChemicalEquilibrium := do
+  let c ← fromJson? (α := ChemicalEquilibriumLit) j
+  verifyChemicalEquilibrium c
+
 /-- Parse a JSON string and `verifyChemicalEquilibrium` it. -/
 def verifyChemicalEquilibriumJson (s : String) : Except String VerifiedChemicalEquilibrium := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ChemicalEquilibriumLit) j
-  verifyChemicalEquilibrium c
+  verifyChemicalEquilibriumOfJson j
 
 end Englib.Cert
 

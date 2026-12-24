@@ -131,11 +131,15 @@ def verifyModeResiduals (c : ModeResidualsLit) : Except String VerifiedModeResid
     pure ⟨m, entries, hm, modes.toList⟩
   else throw "internal: model"
 
+/-- `verifyModeResiduals` of a certificate's JSON value. -/
+def verifyModeResidualsOfJson (j : Json) : Except String VerifiedModeResiduals := do
+  let cert ← fromJson? (α := ModeResidualsLit) j
+  verifyModeResiduals cert
+
 /-- Parse a JSON string and `verifyModeResiduals` it. -/
 def verifyModeResidualsJson (s : String) : Except String VerifiedModeResiduals := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ModeResidualsLit) j
-  verifyModeResiduals cert
+  verifyModeResidualsOfJson j
 
 end Englib.Cert
 
@@ -149,8 +153,8 @@ namespace Englib.Cert.Kinds.CoreModesResiduals
 open Englib.Run Englib.Cert
 
 /-- Checks `mode-residuals` certificates. -/
-def checkModeResiduals : KindCheck := .simple fun contents => do
-  let V ← verifyModeResidualsJson contents
+def checkModeResiduals : KindCheck := .json fun j => do
+  let V ← verifyModeResidualsOfJson j
   let k := V.modes.length
   let modes := s!"{k} mode{if k == 1 then "" else "s"}"
   pure ("frequencies enclosed",

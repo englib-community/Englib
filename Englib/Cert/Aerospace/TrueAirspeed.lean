@@ -97,11 +97,15 @@ def verifyTrueAirspeed (c : TrueAirspeedLit) : Except String VerifiedTrueAirspee
       limit of {showShort vmax}. An equivalent airspeed of \
       {showShort (SqrtBounds.lo (vmax ^ 2 * rho / rho0))} keeps it"
 
+/-- `verifyTrueAirspeed` of a certificate's JSON value. -/
+def verifyTrueAirspeedOfJson (j : Json) : Except String VerifiedTrueAirspeed := do
+  let c ← fromJson? (α := TrueAirspeedLit) j
+  verifyTrueAirspeed c
+
 /-- Parse a JSON string and `verifyTrueAirspeed` it. -/
 def verifyTrueAirspeedJson (s : String) : Except String VerifiedTrueAirspeed := do
   let j ← Json.parse s
-  let c ← fromJson? (α := TrueAirspeedLit) j
-  verifyTrueAirspeed c
+  verifyTrueAirspeedOfJson j
 
 end Englib.Cert
 
@@ -115,8 +119,8 @@ namespace Englib.Cert.Kinds.AerospaceTrueAirspeed
 open Englib.Run Englib.Cert
 
 /-- Checks `true-airspeed` certificates. -/
-def checkTrueAirspeed : KindCheck := .simple fun contents => do
-  let V ← verifyTrueAirspeedJson contents
+def checkTrueAirspeed : KindCheck := .json fun j => do
+  let V ← verifyTrueAirspeedOfJson j
   pure ("within-limit",
     s!"  (at most {showShort (SqrtBounds.hi (V.eas ^ 2 * V.rho0 / V.rho))}; ",
     ["incompressible relation: at high Mach numbers use the compressible one",

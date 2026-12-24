@@ -179,11 +179,15 @@ def verifyGuccione (cert : GuccioneLit) : Except String VerifiedGuccione := do
     else throw "internal: points"
   else throw "internal: material"
 
+/-- `verifyGuccione` of a certificate's JSON value. -/
+def verifyGuccioneOfJson (j : Json) : Except String VerifiedGuccione := do
+  let cert ← fromJson? (α := GuccioneLit) j
+  verifyGuccione cert
+
 /-- Parse a JSON string and `verifyGuccione` it. -/
 def verifyGuccioneJson (s : String) : Except String VerifiedGuccione := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := GuccioneLit) j
-  verifyGuccione cert
+  verifyGuccioneOfJson j
 
 /-! ### Uniaxial fibre stretch of an incompressible block -/
 
@@ -259,11 +263,15 @@ def verifyGuccioneUniaxial (cert : GuccioneUniaxialLit) :
   if h : ∀ pt ∈ pts, UniOk P Ta tol pt then pure ⟨P, Ta, tol, pts, h⟩
   else throw "internal: points"
 
+/-- `verifyGuccioneUniaxial` of a certificate's JSON value. -/
+def verifyGuccioneUniaxialOfJson (j : Json) : Except String VerifiedGuccioneUniaxial := do
+  let cert ← fromJson? (α := GuccioneUniaxialLit) j
+  verifyGuccioneUniaxial cert
+
 /-- Parse a JSON string and `verifyGuccioneUniaxial` it. -/
 def verifyGuccioneUniaxialJson (s : String) : Except String VerifiedGuccioneUniaxial := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := GuccioneUniaxialLit) j
-  verifyGuccioneUniaxial cert
+  verifyGuccioneUniaxialOfJson j
 
 end Englib.Cert
 
@@ -277,8 +285,8 @@ namespace Englib.Cert.Kinds.BiomedicalGuccioneStress
 open Englib.Run Englib.Cert Englib.Guccione
 
 /-- Checks `guccione-stress` certificates. -/
-def checkGuccione : KindCheck := .simple fun contents => do
-  let V ← verifyGuccioneJson contents
+def checkGuccione : KindCheck := .json fun j => do
+  let V ← verifyGuccioneOfJson j
   let js := V.points.map fun p => det p.F
   let jlo := js.foldl min (js.headD 1)
   let jhi := js.foldl max (js.headD 1)
@@ -292,8 +300,8 @@ def checkGuccione : KindCheck := .simple fun contents => do
       "F must be given in fibre coordinates (e1 along the fibres)"])
 
 /-- Checks `guccione-uniaxial` certificates. -/
-def checkGuccioneUniaxial : KindCheck := .simple fun contents => do
-  let V ← verifyGuccioneUniaxialJson contents
+def checkGuccioneUniaxial : KindCheck := .json fun j => do
+  let V ← verifyGuccioneUniaxialOfJson j
   let ls := V.points.map (·.1)
   pure ("stress-ok",
     s!"  ({V.points.length} stretches from {showShort (ls.foldl min (ls.headD 1))} to \

@@ -100,11 +100,15 @@ def verifyDragPower (cert : DragPowerLit) : Except String VerifiedDragPower := d
     throw s!"power: {showShort got} W, above the {showShort Pmax} W claimed{beyondText got Pmax}. \
       Twice the speed takes eight times the power"
 
+/-- `verifyDragPower` of a certificate's JSON value. -/
+def verifyDragPowerOfJson (j : Json) : Except String VerifiedDragPower := do
+  let cert ← fromJson? (α := DragPowerLit) j
+  verifyDragPower cert
+
 /-- Parse a JSON string and `verifyDragPower` it. -/
 def verifyDragPowerJson (s : String) : Except String VerifiedDragPower := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := DragPowerLit) j
-  verifyDragPower cert
+  verifyDragPowerOfJson j
 
 end Englib.Cert
 
@@ -118,8 +122,8 @@ namespace Englib.Cert.Kinds.FluidThermalDragPower
 open Englib.Run Englib.Cert
 
 /-- Checks `drag-power` certificates. -/
-def checkDragPower : KindCheck := .simple fun contents => do
-  let V ← verifyDragPowerJson contents
+def checkDragPower : KindCheck := .json fun j => do
+  let V ← verifyDragPowerOfJson j
   pure ("power-ok",
     s!"  ({showShort (Drag.powerQ V.rho V.Cd V.A V.v)} W; ",
     ["a drag coefficient constant over the speeds covered",

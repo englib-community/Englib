@@ -161,11 +161,15 @@ def verifyOrderOfAccuracy (cert : OrderOfAccuracyLit) : Except String VerifiedOr
       not within {showShort tol} of the formal order {showShort pf}. A mismatch points to a \
       coding mistake, a mistake in the exact solution, or meshes outside the asymptotic range"
 
+/-- `verifyOrderOfAccuracy` of a certificate's JSON value. -/
+def verifyOrderOfAccuracyOfJson (j : Json) : Except String VerifiedOrderOfAccuracy := do
+  let cert ← fromJson? (α := OrderOfAccuracyLit) j
+  verifyOrderOfAccuracy cert
+
 /-- Parse a JSON string and `verifyOrderOfAccuracy` it. -/
 def verifyOrderOfAccuracyJson (s : String) : Except String VerifiedOrderOfAccuracy := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := OrderOfAccuracyLit) j
-  verifyOrderOfAccuracy cert
+  verifyOrderOfAccuracyOfJson j
 
 /-- The rule of the `grid-convergence` kind (`Englib.Core.Verification.GridConvergence`). -/
 def gciRule : String := "gci-v1"
@@ -239,11 +243,15 @@ def verifyGridConvergence (cert : GridConvergenceLit) : Except String VerifiedGr
       throw s!"uncertainty: {showShort U} is below the GCI of the rule gci-v1, {need} \
         ({c.describe}, factor of safety {showShort c.fs})"
 
+/-- `verifyGridConvergence` of a certificate's JSON value. -/
+def verifyGridConvergenceOfJson (j : Json) : Except String VerifiedGridConvergence := do
+  let cert ← fromJson? (α := GridConvergenceLit) j
+  verifyGridConvergence cert
+
 /-- Parse a JSON string and `verifyGridConvergence` it. -/
 def verifyGridConvergenceJson (s : String) : Except String VerifiedGridConvergence := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := GridConvergenceLit) j
-  verifyGridConvergence cert
+  verifyGridConvergenceOfJson j
 
 end Englib.Cert
 
@@ -257,8 +265,8 @@ namespace Englib.Cert.Kinds.CoreVerification
 open Englib.Run Englib.Cert Englib.Verification
 
 /-- Checks `order-of-accuracy` certificates. -/
-def checkOrderOfAccuracy : KindCheck := .simple fun contents => do
-  let V ← verifyOrderOfAccuracyJson contents
+def checkOrderOfAccuracy : KindCheck := .json fun j => do
+  let V ← verifyOrderOfAccuracyOfJson j
   let few := if V.levels < 4 then
       ["at least four meshes, to show the asymptotic range: this study has " ++ toString V.levels]
     else []
@@ -271,8 +279,8 @@ def checkOrderOfAccuracy : KindCheck := .simple fun contents => do
       "round-off and iterative errors at most 1% of the finest discretization error"])
 
 /-- Checks `grid-convergence` certificates. -/
-def checkGridConvergence : KindCheck := .simple fun contents => do
-  let V ← verifyGridConvergenceJson contents
+def checkGridConvergence : KindCheck := .json fun j => do
+  let V ← verifyGridConvergenceOfJson j
   let detail : String := match V with
     | .two r pf f₁ f₂ U _ =>
         s!"  (two meshes: GCI = {showShort (3 * (f₂ - f₁).abs / (r ^ pf - 1))} ≤ U = \

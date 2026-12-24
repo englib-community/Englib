@@ -91,11 +91,15 @@ def verifyEirp (c : EirpLit) : Except String VerifiedEirp := do
     throw s!"EIRP: {showShort (Antenna.eirpQ P G L)}, above the limit of {showShort lim}. A power \
       of at most {showShort (lim - G + L)} meets it"
 
+/-- `verifyEirp` of a certificate's JSON value. -/
+def verifyEirpOfJson (j : Json) : Except String VerifiedEirp := do
+  let c ← fromJson? (α := EirpLit) j
+  verifyEirp c
+
 /-- Parse a JSON string and `verifyEirp` it. -/
 def verifyEirpJson (s : String) : Except String VerifiedEirp := do
   let j ← Json.parse s
-  let c ← fromJson? (α := EirpLit) j
-  verifyEirp c
+  verifyEirpOfJson j
 
 end Englib.Cert
 
@@ -109,8 +113,8 @@ namespace Englib.Cert.Kinds.CommunicationsEirp
 open Englib.Run Englib.Cert
 
 /-- Checks `eirp-limit` certificates. -/
-def checkEirp : KindCheck := .simple fun contents => do
-  let V ← verifyEirpJson contents
+def checkEirp : KindCheck := .json fun j => do
+  let V ← verifyEirpOfJson j
   pure ("within-limit",
     s!"  (EIRP {showShort (Antenna.eirpQ V.P V.G V.L)}; ",
     ["gain in the direction of the limit: the peak gain covers every direction",

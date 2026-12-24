@@ -222,11 +222,15 @@ def verifySOSLyapunov (c : SOSLyapunovLit) : Except String VerifiedSOSLyapunov :
   if h : cert.Valid f then pure ⟨n, m₁, m₂, f, cert, h⟩
   else throw "certificate invalid"
 
+/-- `verifySOSLyapunov` of a certificate's JSON value. -/
+def verifySOSLyapunovOfJson (j : Json) : Except String VerifiedSOSLyapunov := do
+  let c ← fromJson? (α := SOSLyapunovLit) j
+  verifySOSLyapunov c
+
 /-- Parse a JSON string and `verifySOSLyapunov` it. -/
 def verifySOSLyapunovJson (s : String) : Except String VerifiedSOSLyapunov := do
   let j ← Json.parse s
-  let c ← fromJson? (α := SOSLyapunovLit) j
-  verifySOSLyapunov c
+  verifySOSLyapunovOfJson j
 
 /-- Validate a raw region-of-attraction certificate, naming the first condition that fails. -/
 def verifySOSRegion (c : SOSRegionLit) : Except String VerifiedSOSRegion := do
@@ -267,11 +271,15 @@ def verifySOSRegion (c : SOSRegionLit) : Except String VerifiedSOSRegion := do
   if h : cert.Valid f then pure ⟨n, m₁, m₂, m₃, f, cert, h⟩
   else throw "certificate invalid"
 
+/-- `verifySOSRegion` of a certificate's JSON value. -/
+def verifySOSRegionOfJson (j : Json) : Except String VerifiedSOSRegion := do
+  let c ← fromJson? (α := SOSRegionLit) j
+  verifySOSRegion c
+
 /-- Parse a JSON string and `verifySOSRegion` it. -/
 def verifySOSRegionJson (s : String) : Except String VerifiedSOSRegion := do
   let j ← Json.parse s
-  let c ← fromJson? (α := SOSRegionLit) j
-  verifySOSRegion c
+  verifySOSRegionOfJson j
 
 end Parse
 

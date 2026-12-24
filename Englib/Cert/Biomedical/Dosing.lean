@@ -89,11 +89,15 @@ def verifyDosing (c : DosingLit) : Except String VerifiedDosing := do
     throw s!"only {showShort left} may be left, less than {showShort p.low}\
       {beyondText left p.low}{fix}"
 
+/-- `verifyDosing` of a certificate's JSON value. -/
+def verifyDosingOfJson (j : Json) : Except String VerifiedDosing := do
+  let c ← fromJson? (α := DosingLit) j
+  verifyDosing c
+
 /-- Parse a JSON string and `verifyDosing` it. -/
 def verifyDosingJson (s : String) : Except String VerifiedDosing := do
   let j ← Json.parse s
-  let c ← fromJson? (α := DosingLit) j
-  verifyDosing c
+  verifyDosingOfJson j
 
 end Englib.Cert
 

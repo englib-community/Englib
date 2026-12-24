@@ -333,11 +333,15 @@ def verifySinglePoints (c : SinglePointsLit) : Except String VerifiedSinglePoint
     pure ⟨n, net, toFin s, toFin t, W, h, text⟩
   else throw internal
 
+/-- `verifySinglePoints` of a certificate's JSON value. -/
+def verifySinglePointsOfJson (j : Json) : Except String VerifiedSinglePoints := do
+  let c ← fromJson? (α := SinglePointsLit) j
+  verifySinglePoints c
+
 /-- Parse a JSON string and `verifySinglePoints` it. -/
 def verifySinglePointsJson (s : String) : Except String VerifiedSinglePoints := do
   let j ← Json.parse s
-  let c ← fromJson? (α := SinglePointsLit) j
-  verifySinglePoints c
+  verifySinglePointsOfJson j
 
 end Englib.Cert
 
@@ -351,8 +355,8 @@ namespace Englib.Cert.Kinds.PracticeSinglePoints
 open Englib.Run Englib.Cert
 
 /-- Checks `single-points` certificates. -/
-def checkSinglePoints : KindCheck := .simple fun contents => do
-  let V ← verifySinglePointsJson contents
+def checkSinglePoints : KindCheck := .json fun j => do
+  let V ← verifySinglePointsOfJson j
   pure ("single-points-exact", s!"  ({V.text}; ",
     ["the list of parts and links is complete", "a failed part stops carrying; it does not \
       make new links"])

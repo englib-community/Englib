@@ -132,11 +132,15 @@ def verifyTrilateration (c : TrilaterationLit) : Except String VerifiedTrilatera
       {showShort (Position.distSqQ x y bx by_)} and {showShort (Position.distSqQ x y cx cy)} \
       (squared) from A, B and C, not {showShort dA}, {showShort dB} and {showShort dC}"
 
+/-- `verifyTrilateration` of a certificate's JSON value. -/
+def verifyTrilaterationOfJson (j : Json) : Except String VerifiedTrilateration := do
+  let c ← fromJson? (α := TrilaterationLit) j
+  verifyTrilateration c
+
 /-- Parse a JSON string and `verifyTrilateration` it. -/
 def verifyTrilaterationJson (s : String) : Except String VerifiedTrilateration := do
   let j ← Json.parse s
-  let c ← fromJson? (α := TrilaterationLit) j
-  verifyTrilateration c
+  verifyTrilaterationOfJson j
 
 end Englib.Cert
 
@@ -150,8 +154,8 @@ namespace Englib.Cert.Kinds.GeomaticTrilateration
 open Englib.Run Englib.Cert
 
 /-- Checks `trilateration` certificates. -/
-def checkTrilateration : KindCheck := .simple fun contents => do
-  let V ← verifyTrilaterationJson contents
+def checkTrilateration : KindCheck := .json fun j => do
+  let V ← verifyTrilaterationOfJson j
   pure ("fixed",
     s!"  (point {showShort V.x}, {showShort V.y}; ",
     ["exact distances in a plane: with measurement errors, use a least-squares fit",

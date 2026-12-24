@@ -408,11 +408,15 @@ def verifyFloatErrorBound (c : FloatErrorBoundLit) : Except String VerifiedFloat
       throw s!"bound: the proved bound on the rounding error of the {algo.name} in \
         {fmtText} is {showShort err}, above the claimed {showShort bound}"
 
+/-- `verifyFloatErrorBound` of a certificate's JSON value. -/
+def verifyFloatErrorBoundOfJson (j : Json) : Except String VerifiedFloatErrorBound := do
+  let c ← fromJson? (α := FloatErrorBoundLit) j
+  verifyFloatErrorBound c
+
 /-- Parse a JSON string and `verifyFloatErrorBound` it. -/
 def verifyFloatErrorBoundJson (s : String) : Except String VerifiedFloatErrorBound := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FloatErrorBoundLit) j
-  verifyFloatErrorBound c
+  verifyFloatErrorBoundOfJson j
 
 end Englib.Cert
 
@@ -426,8 +430,8 @@ namespace Englib.Cert.Kinds.CoreFloatError
 open Englib.Run Englib.Cert
 
 /-- Checks `float-error-bound` certificates. -/
-def checkFloatErrorBound : KindCheck := .simple fun contents => do
-  let V ← verifyFloatErrorBoundJson contents
+def checkFloatErrorBound : KindCheck := .json fun j => do
+  let V ← verifyFloatErrorBoundOfJson j
   pure ("bounded",
     s!"  (every run of the {V.algo.name} in {V.format}, sums in any order, is within \
       {showShort V.bound} of the exact result; proved bound {showShort V.err}; ",

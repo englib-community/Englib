@@ -89,11 +89,15 @@ def verifyCarrierDensity (cert : CarrierDensityLit) : Except String VerifiedCarr
     throw s!"electrons: about {showShort ((N + SqrtBounds.lo q) / 2)}, less than the \
       {showShort nmin} claimed"
 
+/-- `verifyCarrierDensity` of a certificate's JSON value. -/
+def verifyCarrierDensityOfJson (j : Json) : Except String VerifiedCarrierDensity := do
+  let cert ← fromJson? (α := CarrierDensityLit) j
+  verifyCarrierDensity cert
+
 /-- Parse a JSON string and `verifyCarrierDensity` it. -/
 def verifyCarrierDensityJson (s : String) : Except String VerifiedCarrierDensity := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := CarrierDensityLit) j
-  verifyCarrierDensity cert
+  verifyCarrierDensityOfJson j
 
 end Englib.Cert
 
@@ -107,8 +111,8 @@ namespace Englib.Cert.Kinds.MaterialsCarrierDensity
 open Englib.Run Englib.Cert
 
 /-- Checks `carrier-density` certificates. -/
-def checkCarrierDensity : KindCheck := .simple fun contents => do
-  let V ← verifyCarrierDensityJson contents
+def checkCarrierDensity : KindCheck := .json fun j => do
+  let V ← verifyCarrierDensityOfJson j
   pure ("electrons-ok",
     s!"  (n ≥ {showShort ((V.N + SqrtBounds.lo (V.N ^ 2 + 4 * V.ni ^ 2)) / 2)}; ",
     ["full ionisation and non-degenerate statistics",

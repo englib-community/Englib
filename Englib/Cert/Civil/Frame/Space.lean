@@ -258,11 +258,15 @@ def verifySpaceFrame (c : SpaceFrameLit) : Except String VerifiedSpaceFrame := d
         "reactions: a reaction acts where no support restrains the node"
   else throw s!"members: a node is out of range (n = {n})"
 
+/-- `verifySpaceFrame` of a certificate's JSON value. -/
+def verifySpaceFrameOfJson (j : Json) : Except String VerifiedSpaceFrame := do
+  let c ← fromJson? (α := SpaceFrameLit) j
+  verifySpaceFrame c
+
 /-- Parse a JSON string and `verifySpaceFrame` it. -/
 def verifySpaceFrameJson (s : String) : Except String VerifiedSpaceFrame := do
   let j ← Json.parse s
-  let c ← fromJson? (α := SpaceFrameLit) j
-  verifySpaceFrame c
+  verifySpaceFrameOfJson j
 
 end Englib.Cert
 
@@ -276,8 +280,8 @@ namespace Englib.Cert.Kinds.CivilFrameSpace
 open Englib.Run Englib.Cert
 
 /-- Checks `space-frame` certificates. -/
-def checkSpaceFrame : KindCheck := .simple fun contents => do
-  let V ← verifySpaceFrameJson contents
+def checkSpaceFrame : KindCheck := .json fun j => do
+  let V ← verifySpaceFrameOfJson j
   pure ("balanced-and-strong",
     s!"  (equilibrium of every member and node, six components each, and strength of \
       {V.m} members in their own axes; ",

@@ -236,11 +236,15 @@ def verifyPolygonSection (c : PolygonSectionLit) : Except String VerifiedPolygon
       | none => "holes: a hole is not a simple ring")
   else throw (simpleWhy "outer" ⟨n, outer⟩)
 
+/-- `verifyPolygonSection` of a certificate's JSON value. -/
+def verifyPolygonSectionOfJson (j : Json) : Except String VerifiedPolygonSection := do
+  let c ← fromJson? (α := PolygonSectionLit) j
+  verifyPolygonSection c
+
 /-- Parse a JSON string and `verifyPolygonSection` it. -/
 def verifyPolygonSectionJson (s : String) : Except String VerifiedPolygonSection := do
   let j ← Json.parse s
-  let c ← fromJson? (α := PolygonSectionLit) j
-  verifyPolygonSection c
+  verifyPolygonSectionOfJson j
 
 end Englib.Cert
 
@@ -254,8 +258,8 @@ namespace Englib.Cert.Kinds.CoreStructurePolygonSection
 open Englib.Run Englib.Cert
 
 /-- Checks `polygon-section` certificates. -/
-def checkPolygonSection : KindCheck := .simple fun contents => do
-  let V ← verifyPolygonSectionJson contents
+def checkPolygonSection : KindCheck := .json fun j => do
+  let V ← verifyPolygonSectionOfJson j
   pure ("properties-exact",
     s!"  (area {showShort V.area}, centroid ({showShort V.cy}, {showShort V.cz}), \
       Iy {showShort V.Iy}, Iz {showShort V.Iz}, Iyz {showShort V.Iyz}, exact; {V.h} holes; \

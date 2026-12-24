@@ -145,11 +145,15 @@ def verifyShaftStrength (c : ShaftStrengthLit) : Except String VerifiedShaftStre
     pure ⟨a, data, h, (data.map (shaftPercent a)).foldl max 0⟩
   else throw "a section fails the test"
 
+/-- `verifyShaftStrength` of a certificate's JSON value. -/
+def verifyShaftStrengthOfJson (j : Json) : Except String VerifiedShaftStrength := do
+  let c ← fromJson? (α := ShaftStrengthLit) j
+  verifyShaftStrength c
+
 /-- Parse a JSON string and `verifyShaftStrength` it. -/
 def verifyShaftStrengthJson (s : String) : Except String VerifiedShaftStrength := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ShaftStrengthLit) j
-  verifyShaftStrength c
+  verifyShaftStrengthOfJson j
 
 end Englib.Cert
 
@@ -163,8 +167,8 @@ namespace Englib.Cert.Kinds.MechanicalStrengthShaftStress
 open Englib.Run Englib.Cert
 
 /-- Checks `shaft-strength` certificates. -/
-def checkShaftStrength : KindCheck := .simple fun contents => do
-  let V ← verifyShaftStrengthJson contents
+def checkShaftStrength : KindCheck := .json fun j => do
+  let V ← verifyShaftStrengthOfJson j
   pure ("within-allowed",
     s!"  (von Mises stress within the allowed {showShort V.allowed} at every point of " ++
       s!"{V.sections.length} sections; the worst reaches about {showShort V.worst}%; ",

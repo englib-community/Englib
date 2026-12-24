@@ -94,11 +94,15 @@ def verifyIrrigation (c : IrrigationLit) : Except String VerifiedIrrigation := d
       {showDec (e * W + Pe) 1} mm; apply at least \
       {showDecUp (Irrigation.grossQ Kc ET₀ Pe e) 1} mm"
 
+/-- `verifyIrrigation` of a certificate's JSON value. -/
+def verifyIrrigationOfJson (j : Json) : Except String VerifiedIrrigation := do
+  let c ← fromJson? (α := IrrigationLit) j
+  verifyIrrigation c
+
 /-- Parse a JSON string and `verifyIrrigation` it. -/
 def verifyIrrigationJson (s : String) : Except String VerifiedIrrigation := do
   let j ← Json.parse s
-  let c ← fromJson? (α := IrrigationLit) j
-  verifyIrrigation c
+  verifyIrrigationOfJson j
 
 end Englib.Cert
 
@@ -112,8 +116,8 @@ namespace Englib.Cert.Kinds.OtherEngineeringIrrigation
 open Englib.Run Englib.Cert
 
 /-- Checks `irrigation` certificates. -/
-def checkIrrigation : KindCheck := .simple fun contents => do
-  let V ← verifyIrrigationJson contents
+def checkIrrigation : KindCheck := .json fun j => do
+  let V ← verifyIrrigationOfJson j
   pure ("need-covered",
     s!"  ({V.W} mm applied; ",
     ["reference evapotranspiration", "crop coefficient", "effective rain"])

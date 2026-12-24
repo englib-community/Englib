@@ -81,11 +81,15 @@ def verifyBiogas (c : BiogasLit) : Except String VerifiedBiogas := do
     unless decide (0 < B * H) do throw "methaneYield, heatingValue: must be positive"
     throw s!"the feed gives {showDec (Biogas.energyQ VS B H) 0} MJ; {showDec E 0} MJ are needed"
 
+/-- `verifyBiogas` of a certificate's JSON value. -/
+def verifyBiogasOfJson (j : Json) : Except String VerifiedBiogas := do
+  let c ← fromJson? (α := BiogasLit) j
+  verifyBiogas c
+
 /-- Parse a JSON string and `verifyBiogas` it. -/
 def verifyBiogasJson (s : String) : Except String VerifiedBiogas := do
   let j ← Json.parse s
-  let c ← fromJson? (α := BiogasLit) j
-  verifyBiogas c
+  verifyBiogasOfJson j
 
 end Englib.Cert
 
@@ -99,8 +103,8 @@ namespace Englib.Cert.Kinds.EnvironmentalBiotechBiogas
 open Englib.Run Englib.Cert
 
 /-- Checks `biogas` certificates. -/
-def checkBiogas : KindCheck := .simple fun contents => do
-  let V ← verifyBiogasJson contents
+def checkBiogas : KindCheck := .json fun j => do
+  let V ← verifyBiogasOfJson j
   pure ("enough-energy",
     s!"  ({V.VS} kg fed; ",
     ["methane yield measured on the feed"])

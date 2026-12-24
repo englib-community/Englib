@@ -97,11 +97,15 @@ def verifySolarGain (cert : SolarGainLit) : Except String VerifiedSolarGain := d
     let got := SolarGain.gainQ f gv A I
     throw s!"gain: {showShort got} W, more than the {showShort Q} W claimed{beyondText got Q}"
 
+/-- `verifySolarGain` of a certificate's JSON value. -/
+def verifySolarGainOfJson (j : Json) : Except String VerifiedSolarGain := do
+  let cert ← fromJson? (α := SolarGainLit) j
+  verifySolarGain cert
+
 /-- Parse a JSON string and `verifySolarGain` it. -/
 def verifySolarGainJson (s : String) : Except String VerifiedSolarGain := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := SolarGainLit) j
-  verifySolarGain cert
+  verifySolarGainOfJson j
 
 end Englib.Cert
 
@@ -115,8 +119,8 @@ namespace Englib.Cert.Kinds.BuildingSolarGain
 open Englib.Run Englib.Cert
 
 /-- Checks `solar-gain` certificates. -/
-def checkSolarGain : KindCheck := .simple fun contents => do
-  let V ← verifySolarGainJson contents
+def checkSolarGain : KindCheck := .json fun j => do
+  let V ← verifySolarGainOfJson j
   pure ("within",
     s!"  ({showShort (SolarGain.gainQ V.f V.gv V.A V.I)} W; ",
     ["instantaneous gain; the cooling load it causes lags behind it",

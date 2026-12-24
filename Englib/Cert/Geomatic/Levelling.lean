@@ -104,11 +104,15 @@ def verifyLevelling (c : LevellingLit) : Except String VerifiedLevelling := do
       tolerance of {showShort (k * 1000)} mm × √{showShort L} km (about \
       {showShort (k * 1000 * SqrtBounds.hi L)} mm). The loop must be measured again"
 
+/-- `verifyLevelling` of a certificate's JSON value. -/
+def verifyLevellingOfJson (j : Json) : Except String VerifiedLevelling := do
+  let c ← fromJson? (α := LevellingLit) j
+  verifyLevelling c
+
 /-- Parse a JSON string and `verifyLevelling` it. -/
 def verifyLevellingJson (s : String) : Except String VerifiedLevelling := do
   let j ← Json.parse s
-  let c ← fromJson? (α := LevellingLit) j
-  verifyLevelling c
+  verifyLevellingOfJson j
 
 end Englib.Cert
 
@@ -122,8 +126,8 @@ namespace Englib.Cert.Kinds.GeomaticLevelling
 open Englib.Run Englib.Cert
 
 /-- Checks `levelling-loop` certificates. -/
-def checkLevelling : KindCheck := .simple fun contents => do
-  let V ← verifyLevellingJson contents
+def checkLevelling : KindCheck := .json fun j => do
+  let V ← verifyLevellingOfJson j
   pure ("loop-closes",
     s!"  (misclosure {showShort (Levelling.misclosureQ V.d * 1000)} mm over " ++
       s!"{showShort (List.ofFn V.l).sum} km; ",

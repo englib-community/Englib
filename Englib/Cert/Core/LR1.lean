@@ -297,6 +297,10 @@ def verifyCfgLR1 (cert : CfgLR1Lit) : Except String VerifiedCfgLR1 := do
     return ⟨G, g.start, c, h, lr1Of_memSound null first prodsOf items goto table⟩
   else throw (cfgLR1Error g c)
 
+/-- `verifyCfgLR1` of a certificate's JSON value. -/
+def verifyCfgLR1OfJson (j : Json) : Except String VerifiedCfgLR1 := do
+  verifyCfgLR1 (← fromJson? (α := CfgLR1Lit) j)
+
 /-- Parse a JSON string and `verifyCfgLR1` it. -/
 def verifyCfgLR1Json (s : String) : Except String VerifiedCfgLR1 := do
   verifyCfgLR1 (← fromJson? (α := CfgLR1Lit) (← Json.parse s))
@@ -313,8 +317,8 @@ namespace Englib.Cert.Kinds.CoreLR1
 open Englib.Run Englib.Cert
 
 /-- Checks `cfg-lr1` certificates. -/
-def checkCfgLR1 : KindCheck := .simple fun contents => do
-  let V ← verifyCfgLR1Json contents
+def checkCfgLR1 : KindCheck := .json fun j => do
+  let V ← verifyCfgLR1OfJson j
   pure ("unambiguous",
     s!"  (LR(1): every string of tokens has at most one parse tree; {V.G.prods.size} \
       productions, {V.c.nS} states; ",

@@ -165,11 +165,15 @@ def verifyRoot (c : RootLit) : Except String VerifiedRoot := do
   else
     throw s!"unknown: input {k} does not exist"
 
+/-- `verifyRoot` of a certificate's JSON value. -/
+def verifyRootOfJson (j : Json) : Except String VerifiedRoot := do
+  let c ← fromJson? (α := RootLit) j
+  verifyRoot c
+
 /-- Parse a JSON string and `verifyRoot` it. -/
 def verifyRootJson (s : String) : Except String VerifiedRoot := do
   let j ← Json.parse s
-  let c ← fromJson? (α := RootLit) j
-  verifyRoot c
+  verifyRootOfJson j
 
 end Englib.Cert
 
@@ -183,8 +187,8 @@ namespace Englib.Cert.Kinds.CoreEquationsRoot
 open Englib.Run Englib.Cert
 
 /-- Checks `root` certificates. -/
-def checkRoot : KindCheck := .simple fun contents => do
-  let V ← verifyRootJson contents
+def checkRoot : KindCheck := .json fun j => do
+  let V ← verifyRootOfJson j
   pure (if V.unique then "unique-root-in-range" else "root-in-range",
     s!"  ({if V.unique then "the only root" else "a root"} lies in [{
       showDec (V.box[V.k]'V.hk).lo 9}, {showDecUp (V.box[V.k]'V.hk).hi 9}]; ",

@@ -390,10 +390,14 @@ def verifyLogicArithmetic (c : LogicArithmeticLit) : Except String VerifiedLogic
         {left.length} terms are left (for example {(left.take 3).map show1}). Either the \
         netlist does not compute the formula, or the formula is written wrongly"
 
+/-- `verifyLogicArithmetic` of a certificate's JSON value. -/
+def verifyLogicArithmeticOfJson (j : Json) : Except String VerifiedLogicArithmetic := do
+  verifyLogicArithmetic (← fromJson? (α := LogicArithmeticLit) j)
+
 /-- Validate a `logic-arithmetic` certificate given as JSON text. -/
 def verifyLogicArithmeticJson (s : String) : Except String VerifiedLogicArithmetic := do
   let j ← Json.parse s
-  verifyLogicArithmetic (← fromJson? (α := LogicArithmeticLit) j)
+  verifyLogicArithmeticOfJson j
 
 end Englib.Cert
 

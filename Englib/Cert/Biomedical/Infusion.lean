@@ -109,11 +109,15 @@ def verifyInfusion (c : InfusionLit) : Except String VerifiedInfusion := do
     throw s!"dose: {showShort d} mg/kg in {showShort t} h, outside {showShort lo} to \
       {showShort hi} mg/kg.{need}"
 
+/-- `verifyInfusion` of a certificate's JSON value. -/
+def verifyInfusionOfJson (j : Json) : Except String VerifiedInfusion := do
+  let c ← fromJson? (α := InfusionLit) j
+  verifyInfusion c
+
 /-- Parse a JSON string and `verifyInfusion` it. -/
 def verifyInfusionJson (s : String) : Except String VerifiedInfusion := do
   let j ← Json.parse s
-  let c ← fromJson? (α := InfusionLit) j
-  verifyInfusion c
+  verifyInfusionOfJson j
 
 end Englib.Cert
 
@@ -127,8 +131,8 @@ namespace Englib.Cert.Kinds.BiomedicalInfusion
 open Englib.Run Englib.Cert
 
 /-- Checks `infusion-dose` certificates. -/
-def checkInfusion : KindCheck := .simple fun contents => do
-  let V ← verifyInfusionJson contents
+def checkInfusion : KindCheck := .json fun j => do
+  let V ← verifyInfusionOfJson j
   pure ("dose-in-range",
     s!"  ({showShort (Infusion.doseQ V.r V.C V.W V.t)} mg/kg; ",
     ["a model only, not medical advice",

@@ -94,11 +94,15 @@ def verifyFibre (c : FibreLit) : Except String VerifiedFibre := do
       {showDec (s + m) 2} dBm (sensitivity plus margin); the longest link is \
       {showDec (FibreLink.maxLengthQ P α S s m) 2} km"
 
+/-- `verifyFibre` of a certificate's JSON value. -/
+def verifyFibreOfJson (j : Json) : Except String VerifiedFibre := do
+  let c ← fromJson? (α := FibreLit) j
+  verifyFibre c
+
 /-- Parse a JSON string and `verifyFibre` it. -/
 def verifyFibreJson (s : String) : Except String VerifiedFibre := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FibreLit) j
-  verifyFibre c
+  verifyFibreOfJson j
 
 end Englib.Cert
 
@@ -112,8 +116,8 @@ namespace Englib.Cert.Kinds.CommunicationsFibreLink
 open Englib.Run Englib.Cert
 
 /-- Checks `fibre` certificates. -/
-def checkFibre : KindCheck := .simple fun contents => do
-  let V ← verifyFibreJson contents
+def checkFibre : KindCheck := .json fun j => do
+  let V ← verifyFibreOfJson j
   pure ("link-works",
     s!"  ({V.L} km; ",
     ["measured losses", "datasheet of the receiver"])

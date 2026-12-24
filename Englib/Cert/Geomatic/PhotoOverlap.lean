@@ -98,11 +98,15 @@ def verifyPhotoOverlap (cert : PhotoOverlapLit) : Except String VerifiedPhotoOve
       {showShort (p * 100)}% \
       claimed. A shorter base raises it"
 
+/-- `verifyPhotoOverlap` of a certificate's JSON value. -/
+def verifyPhotoOverlapOfJson (j : Json) : Except String VerifiedPhotoOverlap := do
+  let cert ← fromJson? (α := PhotoOverlapLit) j
+  verifyPhotoOverlap cert
+
 /-- Parse a JSON string and `verifyPhotoOverlap` it. -/
 def verifyPhotoOverlapJson (s : String) : Except String VerifiedPhotoOverlap := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := PhotoOverlapLit) j
-  verifyPhotoOverlap cert
+  verifyPhotoOverlapOfJson j
 
 end Englib.Cert
 
@@ -116,8 +120,8 @@ namespace Englib.Cert.Kinds.GeomaticPhotoOverlap
 open Englib.Run Englib.Cert
 
 /-- Checks `photo-overlap` certificates. -/
-def checkPhotoOverlap : KindCheck := .simple fun contents => do
-  let V ← verifyPhotoOverlapJson contents
+def checkPhotoOverlap : KindCheck := .json fun j => do
+  let V ← verifyPhotoOverlapOfJson j
   pure ("covers",
     s!"  (overlap {showShort (Overlap.overlapQ V.B V.s V.H V.f * 100)}%; ",
     ["vertical photographs over flat ground: relief and tilt change the overlap",

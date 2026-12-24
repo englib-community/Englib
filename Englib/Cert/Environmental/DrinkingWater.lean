@@ -130,11 +130,15 @@ def verifyDrinkingWater (c : DrinkingWaterLit) : Except String VerifiedDrinkingW
         throw s!"{cl.ref.clause}: not met ({clauseText cl})"
     throw "check failed"
 
+/-- `verifyDrinkingWater` of a certificate's JSON value. -/
+def verifyDrinkingWaterOfJson (j : Json) : Except String VerifiedDrinkingWater := do
+  let c ← fromJson? (α := DrinkingWaterLit) j
+  verifyDrinkingWater c
+
 /-- Parse a JSON string and `verifyDrinkingWater` it. -/
 def verifyDrinkingWaterJson (s : String) : Except String VerifiedDrinkingWater := do
   let j ← Json.parse s
-  let c ← fromJson? (α := DrinkingWaterLit) j
-  verifyDrinkingWater c
+  verifyDrinkingWaterOfJson j
 
 end Englib.Cert
 
@@ -148,8 +152,8 @@ namespace Englib.Cert.Kinds.EnvironmentalDrinkingWater
 open Englib.Run Englib.Cert
 
 /-- Checks `drinking-water` certificates. -/
-def checkDrinkingWater : KindCheck := .simple fun contents => do
-  let V ← verifyDrinkingWaterJson contents
+def checkDrinkingWater : KindCheck := .json fun j => do
+  let V ← verifyDrinkingWaterOfJson j
   pure ("complies",
     s!"  ({V.regulation.name}, {V.sample.conc.length} parameters; ",
     ["the sample taken and analysed as the directive requires, at its point of compliance",

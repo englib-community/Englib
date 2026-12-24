@@ -100,11 +100,15 @@ def verifyForwardRate (c : ForwardRateLit) : Except String VerifiedForwardRate :
     throw s!"forward rate: {showShort (Parity.forwardQ S i j)}, outside {showShort lo} to \
       {showShort hi}"
 
+/-- `verifyForwardRate` of a certificate's JSON value. -/
+def verifyForwardRateOfJson (j : Json) : Except String VerifiedForwardRate := do
+  let c ← fromJson? (α := ForwardRateLit) j
+  verifyForwardRate c
+
 /-- Parse a JSON string and `verifyForwardRate` it. -/
 def verifyForwardRateJson (s : String) : Except String VerifiedForwardRate := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ForwardRateLit) j
-  verifyForwardRate c
+  verifyForwardRateOfJson j
 
 end Englib.Cert
 
@@ -118,8 +122,8 @@ namespace Englib.Cert.Kinds.FinanceForwardRate
 open Englib.Run Englib.Cert
 
 /-- Checks `forward-rate` certificates. -/
-def checkForwardRate : KindCheck := .simple fun contents => do
-  let V ← verifyForwardRateJson contents
+def checkForwardRate : KindCheck := .json fun j => do
+  let V ← verifyForwardRateOfJson j
   pure ("in-range",
     s!"  (forward {showShort (Parity.forwardQ V.S V.i V.j)}; ",
     ["covered interest parity: no transaction costs, no limits on moving capital",

@@ -100,11 +100,15 @@ def verifyOrderCost (cert : OrderCostLit) : Except String VerifiedOrderCost := d
     throw s!"cost: {showShort got} per year, above the {showShort C} claimed{beyondText got C}. \
       The best quantity is about {showShort (SqrtBounds.lo (2 * D * S / H))}"
 
+/-- `verifyOrderCost` of a certificate's JSON value. -/
+def verifyOrderCostOfJson (j : Json) : Except String VerifiedOrderCost := do
+  let cert ← fromJson? (α := OrderCostLit) j
+  verifyOrderCost cert
+
 /-- Parse a JSON string and `verifyOrderCost` it. -/
 def verifyOrderCostJson (s : String) : Except String VerifiedOrderCost := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := OrderCostLit) j
-  verifyOrderCost cert
+  verifyOrderCostOfJson j
 
 end Englib.Cert
 
@@ -118,8 +122,8 @@ namespace Englib.Cert.Kinds.ManufacturingOrderCost
 open Englib.Run Englib.Cert
 
 /-- Checks `order-cost` certificates. -/
-def checkOrderCost : KindCheck := .simple fun contents => do
-  let V ← verifyOrderCostJson contents
+def checkOrderCost : KindCheck := .json fun j => do
+  let V ← verifyOrderCostOfJson j
   pure ("cost-ok",
     s!"  ({showShort (Inventory.costQ V.D V.S V.H V.Q)} per year; ",
     ["steady demand, instant delivery, no shortages and no quantity discounts",

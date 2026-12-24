@@ -91,11 +91,15 @@ def verifyBinding (cert : BindingLit) : Except String VerifiedBinding := do
     throw s!"binding: {showShort (got * 100)}% of the sites, less than the {showShort (f * 100)}% \
       claimed.{need}"
 
+/-- `verifyBinding` of a certificate's JSON value. -/
+def verifyBindingOfJson (j : Json) : Except String VerifiedBinding := do
+  let cert ← fromJson? (α := BindingLit) j
+  verifyBinding cert
+
 /-- Parse a JSON string and `verifyBinding` it. -/
 def verifyBindingJson (s : String) : Except String VerifiedBinding := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := BindingLit) j
-  verifyBinding cert
+  verifyBindingOfJson j
 
 end Englib.Cert
 
@@ -109,8 +113,8 @@ namespace Englib.Cert.Kinds.IndustrialBiotechBinding
 open Englib.Run Englib.Cert
 
 /-- Checks `binding-fraction` certificates. -/
-def checkBinding : KindCheck := .simple fun contents => do
-  let V ← verifyBindingJson contents
+def checkBinding : KindCheck := .json fun j => do
+  let V ← verifyBindingOfJson j
   pure ("bound",
     s!"  ({showShort (Biosensor.boundQ V.KD V.c * 100)}% bound; ",
     ["Langmuir binding at equilibrium: one kind of site, no rebinding limits",

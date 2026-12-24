@@ -97,11 +97,15 @@ def verifyEnzyme (c : EnzymeLit) : Except String VerifiedEnzyme := do
       " No substrate concentration reaches it: the rate stays below vmax"
     throw s!"rate: {showShort got}, less than the {showShort v} claimed{beyondText got v}.{need}"
 
+/-- `verifyEnzyme` of a certificate's JSON value. -/
+def verifyEnzymeOfJson (j : Json) : Except String VerifiedEnzyme := do
+  let c ← fromJson? (α := EnzymeLit) j
+  verifyEnzyme c
+
 /-- Parse a JSON string and `verifyEnzyme` it. -/
 def verifyEnzymeJson (s : String) : Except String VerifiedEnzyme := do
   let j ← Json.parse s
-  let c ← fromJson? (α := EnzymeLit) j
-  verifyEnzyme c
+  verifyEnzymeOfJson j
 
 end Englib.Cert
 
@@ -115,8 +119,8 @@ namespace Englib.Cert.Kinds.IndustrialBiotechEnzyme
 open Englib.Run Englib.Cert
 
 /-- Checks `enzyme-rate` certificates. -/
-def checkEnzyme : KindCheck := .simple fun contents => do
-  let V ← verifyEnzymeJson contents
+def checkEnzyme : KindCheck := .json fun j => do
+  let V ← verifyEnzymeOfJson j
   pure ("rate-ok",
     s!"  ({showShort (Enzyme.rateQ ⟨V.Vm, V.Km⟩ V.S)}; ",
     ["Michaelis-Menten kinetics: no inhibition, no substrate depletion",

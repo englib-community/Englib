@@ -95,11 +95,15 @@ def verifyCurvatureCorrection (cert : CurvatureCorrectionLit) :
     throw s!"correction: {showShort (Curvature.correctionQ kr d R)} m, above the {showShort c} m \
       claimed. Shorter sights reduce it"
 
+/-- `verifyCurvatureCorrection` of a certificate's JSON value. -/
+def verifyCurvatureCorrectionOfJson (j : Json) : Except String VerifiedCurvatureCorrection := do
+  let cert ← fromJson? (α := CurvatureCorrectionLit) j
+  verifyCurvatureCorrection cert
+
 /-- Parse a JSON string and `verifyCurvatureCorrection` it. -/
 def verifyCurvatureCorrectionJson (s : String) : Except String VerifiedCurvatureCorrection := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := CurvatureCorrectionLit) j
-  verifyCurvatureCorrection cert
+  verifyCurvatureCorrectionOfJson j
 
 end Englib.Cert
 
@@ -113,8 +117,8 @@ namespace Englib.Cert.Kinds.GeomaticCurvatureCorrection
 open Englib.Run Englib.Cert
 
 /-- Checks `curvature-correction` certificates. -/
-def checkCurvatureCorrection : KindCheck := .simple fun contents => do
-  let V ← verifyCurvatureCorrectionJson contents
+def checkCurvatureCorrection : KindCheck := .json fun j => do
+  let V ← verifyCurvatureCorrectionOfJson j
   pure ("within",
     s!"  ({showShort (Curvature.correctionQ V.kr V.d V.R)} m; ",
     ["a spherical Earth and small angles",

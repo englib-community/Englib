@@ -88,11 +88,15 @@ def verifyAdcResolution (cert : AdcResolutionLit) : Except String VerifiedAdcRes
     throw s!"step: {showShort (Quantizer.lsb F b)} with {b} bits, larger than the {showShort q} \
       claimed. Each more bit halves it"
 
+/-- `verifyAdcResolution` of a certificate's JSON value. -/
+def verifyAdcResolutionOfJson (j : Json) : Except String VerifiedAdcResolution := do
+  let cert ← fromJson? (α := AdcResolutionLit) j
+  verifyAdcResolution cert
+
 /-- Parse a JSON string and `verifyAdcResolution` it. -/
 def verifyAdcResolutionJson (s : String) : Except String VerifiedAdcResolution := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := AdcResolutionLit) j
-  verifyAdcResolution cert
+  verifyAdcResolutionOfJson j
 
 end Englib.Cert
 
@@ -106,8 +110,8 @@ namespace Englib.Cert.Kinds.ElectronicsAdcResolution
 open Englib.Run Englib.Cert
 
 /-- Checks `adc-resolution` certificates. -/
-def checkAdcResolution : KindCheck := .simple fun contents => do
-  let V ← verifyAdcResolutionJson contents
+def checkAdcResolution : KindCheck := .json fun j => do
+  let V ← verifyAdcResolutionOfJson j
   pure ("resolution-ok",
     s!"  (step {showShort (Quantizer.lsb V.F V.b)}; ",
     ["an ideal converter: noise, offset and nonlinearity make the effective bits fewer",

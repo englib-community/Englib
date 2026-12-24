@@ -112,11 +112,15 @@ def verifyTransfer (c : TransferLit) : Except String VerifiedTransfer := do
     throw s!"push: the transfer needs up to {showShort hi} m/s, more than the \
       {showShort b} m/s available{beyondText hi b}"
 
+/-- `verifyTransfer` of a certificate's JSON value. -/
+def verifyTransferOfJson (j : Json) : Except String VerifiedTransfer := do
+  let c ← fromJson? (α := TransferLit) j
+  verifyTransfer c
+
 /-- Parse a JSON string and `verifyTransfer` it. -/
 def verifyTransferJson (s : String) : Except String VerifiedTransfer := do
   let j ← Json.parse s
-  let c ← fromJson? (α := TransferLit) j
-  verifyTransfer c
+  verifyTransferOfJson j
 
 end Englib.Cert
 
@@ -130,8 +134,8 @@ namespace Englib.Cert.Kinds.AerospaceTransfer
 open Englib.Run Englib.Cert
 
 /-- Checks `orbit-transfer` certificates. -/
-def checkTransfer : KindCheck := .simple fun contents => do
-  let V ← verifyTransferJson contents
+def checkTransfer : KindCheck := .json fun j => do
+  let V ← verifyTransferOfJson j
   pure ("transfer-ok",
     s!"  (push at most {showShort (transferHi V.μ V.r V.R)} m/s, " ++
       s!"{showShort V.budget} m/s available; ",

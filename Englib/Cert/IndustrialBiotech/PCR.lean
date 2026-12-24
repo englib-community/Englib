@@ -82,11 +82,15 @@ def verifyPcr (c : PcrLit) : Except String VerifiedPcr := do
     throw s!"after {c.cycles} cycles there are {showDec (PCR.copiesQ N₀ e c.cycles) 0} copies; {
       showDec T 0} are needed"
 
+/-- `verifyPcr` of a certificate's JSON value. -/
+def verifyPcrOfJson (j : Json) : Except String VerifiedPcr := do
+  let c ← fromJson? (α := PcrLit) j
+  verifyPcr c
+
 /-- Parse a JSON string and `verifyPcr` it. -/
 def verifyPcrJson (s : String) : Except String VerifiedPcr := do
   let j ← Json.parse s
-  let c ← fromJson? (α := PcrLit) j
-  verifyPcr c
+  verifyPcrOfJson j
 
 end Englib.Cert
 
@@ -100,8 +104,8 @@ namespace Englib.Cert.Kinds.IndustrialBiotechPCR
 open Englib.Run Englib.Cert
 
 /-- Checks `pcr` certificates. -/
-def checkPcr : KindCheck := .simple fun contents => do
-  let V ← verifyPcrJson contents
+def checkPcr : KindCheck := .json fun j => do
+  let V ← verifyPcrOfJson j
   pure ("target-reached",
     s!"  ({V.n} cycles; ",
     ["efficiency measured on the assay"])

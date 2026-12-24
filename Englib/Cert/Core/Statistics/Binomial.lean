@@ -110,12 +110,17 @@ def verifyFailureProbabilityBound (c : FailureProbabilityBoundLit) :
         {showShort d.bound} (a larger bound, or more trials, may)"
   else throw s!"bound: {showShort d.bound} must be between 0 and 1"
 
+/-- `verifyFailureProbabilityBound` of a certificate's JSON value. -/
+def verifyFailureProbabilityBoundOfJson (j : Json) :
+    Except String VerifiedFailureProbabilityBound := do
+  let c ← fromJson? (α := FailureProbabilityBoundLit) j
+  verifyFailureProbabilityBound c
+
 /-- Parse a JSON string and `verifyFailureProbabilityBound` it. -/
 def verifyFailureProbabilityBoundJson (s : String) :
     Except String VerifiedFailureProbabilityBound := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FailureProbabilityBoundLit) j
-  verifyFailureProbabilityBound c
+  verifyFailureProbabilityBoundOfJson j
 
 end Englib.Cert
 
@@ -129,8 +134,8 @@ namespace Englib.Cert.Kinds.CoreStatisticsBinomial
 open Englib.Run Englib.Cert
 
 /-- Checks `failure-probability-bound` certificates. -/
-def checkFailureProbabilityBound : KindCheck := .simple fun contents => do
-  let V ← verifyFailureProbabilityBoundJson contents
+def checkFailureProbabilityBound : KindCheck := .json fun j => do
+  let V ← verifyFailureProbabilityBoundOfJson j
   let d := V.data
   pure ("bounded",
     s!"  (failure probability at most {showShort d.bound} at confidence \

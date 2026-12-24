@@ -92,11 +92,15 @@ def verifyDrawbarPower (cert : DrawbarPowerLit) : Except String VerifiedDrawbarP
     throw s!"power: {showShort (Tractive.engineQ F v eta)} W needed, more than the {showShort P} W \
       available"
 
+/-- `verifyDrawbarPower` of a certificate's JSON value. -/
+def verifyDrawbarPowerOfJson (j : Json) : Except String VerifiedDrawbarPower := do
+  let cert ← fromJson? (α := DrawbarPowerLit) j
+  verifyDrawbarPower cert
+
 /-- Parse a JSON string and `verifyDrawbarPower` it. -/
 def verifyDrawbarPowerJson (s : String) : Except String VerifiedDrawbarPower := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := DrawbarPowerLit) j
-  verifyDrawbarPower cert
+  verifyDrawbarPowerOfJson j
 
 end Englib.Cert
 
@@ -110,8 +114,8 @@ namespace Englib.Cert.Kinds.OtherEngineeringDrawbarPower
 open Englib.Run Englib.Cert
 
 /-- Checks `drawbar-power` certificates. -/
-def checkDrawbarPower : KindCheck := .simple fun contents => do
-  let V ← verifyDrawbarPowerJson contents
+def checkDrawbarPower : KindCheck := .json fun j => do
+  let V ← verifyDrawbarPowerOfJson j
   pure ("enough",
     s!"  ({showShort (Tractive.engineQ V.F V.v V.eta)} W needed; ",
     ["steady pull on level ground",

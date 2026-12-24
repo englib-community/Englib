@@ -181,11 +181,15 @@ def verifyLogicLevels (c : LogicLevelsLit) : Except String VerifiedLogicLevels :
     pure ⟨n, outs, ins, m, h, s!"{n} links, each read right and never overdriven{t}"⟩
   else throw "logic-levels: the check does not close (a problem in the checker: please report)"
 
+/-- `verifyLogicLevels` of a certificate's JSON value. -/
+def verifyLogicLevelsOfJson (j : Json) : Except String VerifiedLogicLevels := do
+  let c ← fromJson? (α := LogicLevelsLit) j
+  verifyLogicLevels c
+
 /-- Parse a JSON string and `verifyLogicLevels` it. -/
 def verifyLogicLevelsJson (s : String) : Except String VerifiedLogicLevels := do
   let j ← Json.parse s
-  let c ← fromJson? (α := LogicLevelsLit) j
-  verifyLogicLevels c
+  verifyLogicLevelsOfJson j
 
 end Englib.Cert
 
@@ -199,8 +203,8 @@ namespace Englib.Cert.Kinds.ElectronicsLogicLevels
 open Englib.Run Englib.Cert
 
 /-- Checks `logic-levels` certificates. -/
-def checkLogicLevels : KindCheck := .simple fun contents => do
-  let V ← verifyLogicLevelsJson contents
+def checkLogicLevels : KindCheck := .json fun j => do
+  let V ← verifyLogicLevelsOfJson j
   pure ("levels-ok", s!"  ({V.text}; ",
     ["the levels from the datasheets, at the real load current", "every link is listed"])
 

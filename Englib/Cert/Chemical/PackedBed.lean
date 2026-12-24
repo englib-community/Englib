@@ -118,11 +118,15 @@ def verifyPackedBed (c : PackedBedLit) : Except String VerifiedPackedBed := do
       claimed{beyondText drop Δp}. Larger particles, a shorter bed or a slower flow (a wider \
       vessel) lower it"
 
+/-- `verifyPackedBed` of a certificate's JSON value. -/
+def verifyPackedBedOfJson (j : Json) : Except String VerifiedPackedBed := do
+  let c ← fromJson? (α := PackedBedLit) j
+  verifyPackedBed c
+
 /-- Parse a JSON string and `verifyPackedBed` it. -/
 def verifyPackedBedJson (s : String) : Except String VerifiedPackedBed := do
   let j ← Json.parse s
-  let c ← fromJson? (α := PackedBedLit) j
-  verifyPackedBed c
+  verifyPackedBedOfJson j
 
 end Englib.Cert
 
@@ -136,8 +140,8 @@ namespace Englib.Cert.Kinds.ChemicalPackedBed
 open Englib.Run Englib.Cert
 
 /-- Checks `packed-bed` certificates. -/
-def checkPackedBed : KindCheck := .simple fun contents => do
-  let V ← verifyPackedBedJson contents
+def checkPackedBed : KindCheck := .json fun j => do
+  let V ← verifyPackedBedOfJson j
   pure ("drop-ok",
     s!"  ({showShort (bedDrop V.μ V.ρ V.ε V.d V.v V.L)} Pa, {showShort V.Δp} Pa allowed; ",
     ["Ergun's equation (empirical, constants 150 and 1.75), particles of one size",

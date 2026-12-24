@@ -97,11 +97,15 @@ def verifyLineLoss (cert : LineLossLit) : Except String VerifiedLineLoss := do
     let got := R * (P ^ 2 + Qr ^ 2) / Vr ^ 2
     throw s!"loss: {showShort got} W, more than the {showShort L} W claimed{beyondText got L}"
 
+/-- `verifyLineLoss` of a certificate's JSON value. -/
+def verifyLineLossOfJson (j : Json) : Except String VerifiedLineLoss := do
+  let cert ← fromJson? (α := LineLossLit) j
+  verifyLineLoss cert
+
 /-- Parse a JSON string and `verifyLineLoss` it. -/
 def verifyLineLossJson (s : String) : Except String VerifiedLineLoss := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := LineLossLit) j
-  verifyLineLoss cert
+  verifyLineLossOfJson j
 
 end Englib.Cert
 
@@ -115,8 +119,8 @@ namespace Englib.Cert.Kinds.ElectricalLineLoss
 open Englib.Run Englib.Cert
 
 /-- Checks `line-loss` certificates. -/
-def checkLineLoss : KindCheck := .simple fun contents => do
-  let V ← verifyLineLossJson contents
+def checkLineLoss : KindCheck := .json fun j => do
+  let V ← verifyLineLossOfJson j
   pure ("loss-ok",
     s!"  (loss {showShort (V.R * (V.P ^ 2 + V.Qr ^ 2) / V.Vr ^ 2)} W; ",
     ["a short line (series resistance and reactance only); three phases add a factor",

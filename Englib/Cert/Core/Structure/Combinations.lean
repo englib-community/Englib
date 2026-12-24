@@ -100,11 +100,15 @@ def verifyCombinations (c : CombinationsLit) : Except String VerifiedCombination
           showDec (C j) 3}"
     throw "a point fails the check"
 
+/-- `verifyCombinations` of a certificate's JSON value. -/
+def verifyCombinationsOfJson (j : Json) : Except String VerifiedCombinations := do
+  let c ← fromJson? (α := CombinationsLit) j
+  verifyCombinations c
+
 /-- Parse a JSON string and `verifyCombinations` it. -/
 def verifyCombinationsJson (s : String) : Except String VerifiedCombinations := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CombinationsLit) j
-  verifyCombinations c
+  verifyCombinationsOfJson j
 
 end Englib.Cert
 
@@ -118,8 +122,8 @@ namespace Englib.Cert.Kinds.CoreCombinations
 open Englib.Run Englib.Cert
 
 /-- Checks `combinations` certificates. -/
-def checkCombinations : KindCheck := .simple fun contents => do
-  let V ← verifyCombinationsJson contents
+def checkCombinations : KindCheck := .json fun j => do
+  let V ← verifyCombinationsOfJson j
   pure ("all-combinations",
     s!"  ({V.p} points, {V.a} actions; ",
     ["effects from a linear analysis of the structure",

@@ -82,11 +82,15 @@ def verifyBraking (c : BrakingLit) : Except String VerifiedBraking := do
     throw s!"the car needs {showShort p.stopping} to stop, more than {showShort p.distance}\
       {beyondText p.stopping p.distance}.{adviseFail f xs p.distance true}"
 
+/-- `verifyBraking` of a certificate's JSON value. -/
+def verifyBrakingOfJson (j : Json) : Except String VerifiedBraking := do
+  let c ← fromJson? (α := BrakingLit) j
+  verifyBraking c
+
 /-- Parse a JSON string and `verifyBraking` it. -/
 def verifyBrakingJson (s : String) : Except String VerifiedBraking := do
   let j ← Json.parse s
-  let c ← fromJson? (α := BrakingLit) j
-  verifyBraking c
+  verifyBrakingOfJson j
 
 end Englib.Cert
 

@@ -94,11 +94,15 @@ def verifyPassageTime (cert : PassageTimeLit) : Except String VerifiedPassageTim
     throw s!"passage: {showShort (Passage.timeQ d v c)} h, more than the {showShort T} h claimed. \
       A speed of {showShort (d / T - c)} arrives on time"
 
+/-- `verifyPassageTime` of a certificate's JSON value. -/
+def verifyPassageTimeOfJson (j : Json) : Except String VerifiedPassageTime := do
+  let cert ← fromJson? (α := PassageTimeLit) j
+  verifyPassageTime cert
+
 /-- Parse a JSON string and `verifyPassageTime` it. -/
 def verifyPassageTimeJson (s : String) : Except String VerifiedPassageTime := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := PassageTimeLit) j
-  verifyPassageTime cert
+  verifyPassageTimeOfJson j
 
 end Englib.Cert
 
@@ -112,8 +116,8 @@ namespace Englib.Cert.Kinds.MaritimePassageTime
 open Englib.Run Englib.Cert
 
 /-- Checks `passage-time` certificates. -/
-def checkPassageTime : KindCheck := .simple fun contents => do
-  let V ← verifyPassageTimeJson contents
+def checkPassageTime : KindCheck := .json fun j => do
+  let V ← verifyPassageTimeOfJson j
   pure ("on-time",
     s!"  ({showShort (Passage.timeQ V.d V.v V.c)} h; ",
     ["a steady current along the track; cross currents and leeway lengthen the passage",

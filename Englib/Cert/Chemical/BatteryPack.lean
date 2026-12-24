@@ -111,11 +111,15 @@ def verifyBatteryPack (cert : BatteryPackLit) : Except String VerifiedBatteryPac
     throw s!"time: {showShort (BatteryPack.runtimeQ p cap I)} h at {showShort I} A, less than the \
       {showShort hrs} h claimed"
 
+/-- `verifyBatteryPack` of a certificate's JSON value. -/
+def verifyBatteryPackOfJson (j : Json) : Except String VerifiedBatteryPack := do
+  let cert ← fromJson? (α := BatteryPackLit) j
+  verifyBatteryPack cert
+
 /-- Parse a JSON string and `verifyBatteryPack` it. -/
 def verifyBatteryPackJson (s : String) : Except String VerifiedBatteryPack := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := BatteryPackLit) j
-  verifyBatteryPack cert
+  verifyBatteryPackOfJson j
 
 end Englib.Cert
 
@@ -129,8 +133,8 @@ namespace Englib.Cert.Kinds.ChemicalBatteryPack
 open Englib.Run Englib.Cert
 
 /-- Checks `battery-pack` certificates. -/
-def checkBatteryPack : KindCheck := .simple fun contents => do
-  let V ← verifyBatteryPackJson contents
+def checkBatteryPack : KindCheck := .json fun j => do
+  let V ← verifyBatteryPackOfJson j
   pure ("pack-ok",
     s!"  ({showShort (BatteryPack.energyQ V.s V.p V.v V.cap)} Wh; ",
     ["nominal voltage and capacity: both fall with the current, the temperature and age",

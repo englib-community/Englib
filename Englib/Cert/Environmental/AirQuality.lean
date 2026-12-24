@@ -117,11 +117,15 @@ def verifyAirQuality (c : AirQualityLit) : Except String VerifiedAirQuality := d
           {showShort l.value} µg/m³, more than the {l.allowed} allowed"
     throw "check failed"
 
+/-- `verifyAirQuality` of a certificate's JSON value. -/
+def verifyAirQualityOfJson (j : Json) : Except String VerifiedAirQuality := do
+  let c ← fromJson? (α := AirQualityLit) j
+  verifyAirQuality c
+
 /-- Parse a JSON string and `verifyAirQuality` it. -/
 def verifyAirQualityJson (s : String) : Except String VerifiedAirQuality := do
   let j ← Json.parse s
-  let c ← fromJson? (α := AirQualityLit) j
-  verifyAirQuality c
+  verifyAirQualityOfJson j
 
 end Englib.Cert
 
@@ -135,8 +139,8 @@ namespace Englib.Cert.Kinds.EnvironmentalAirQuality
 open Englib.Run Englib.Cert
 
 /-- Checks `air-quality` certificates. -/
-def checkAirQuality : KindCheck := .simple fun contents => do
-  let V ← verifyAirQualityJson contents
+def checkAirQuality : KindCheck := .json fun j => do
+  let V ← verifyAirQualityOfJson j
   pure ("complies",
     s!"  ({V.regulation.name}, {V.series.values.length} averages; ",
     ["the averages measured or modelled as the directive requires (siting, methods)",

@@ -180,11 +180,15 @@ def verifyFrameRemoval (c : FrameRemovalLit) : Except String VerifiedFrameRemova
     out := out ++ [← verifyRemovalScenario c k sc]
   pure ⟨c.members.size, out⟩
 
+/-- `verifyFrameRemoval` of a certificate's JSON value. -/
+def verifyFrameRemovalOfJson (j : Json) : Except String VerifiedFrameRemoval := do
+  let c ← fromJson? (α := FrameRemovalLit) j
+  verifyFrameRemoval c
+
 /-- Parse a JSON string and `verifyFrameRemoval` it. -/
 def verifyFrameRemovalJson (s : String) : Except String VerifiedFrameRemoval := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FrameRemovalLit) j
-  verifyFrameRemoval c
+  verifyFrameRemovalOfJson j
 
 /-- A joint (raw). -/
 structure FrameJointLit where
@@ -314,11 +318,15 @@ def verifyFrameDuctile (c : FrameDuctileLit) : Except String VerifiedFrameDuctil
     else throw "overstrength: must not be negative"
   else throw s!"members: a node is out of range (n = {n})"
 
+/-- `verifyFrameDuctile` of a certificate's JSON value. -/
+def verifyFrameDuctileOfJson (j : Json) : Except String VerifiedFrameDuctile := do
+  let c ← fromJson? (α := FrameDuctileLit) j
+  verifyFrameDuctile c
+
 /-- Parse a JSON string and `verifyFrameDuctile` it. -/
 def verifyFrameDuctileJson (s : String) : Except String VerifiedFrameDuctile := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FrameDuctileLit) j
-  verifyFrameDuctile c
+  verifyFrameDuctileOfJson j
 
 end Englib.Cert
 
@@ -332,8 +340,8 @@ namespace Englib.Cert.Kinds.CivilFrameRobust
 open Englib.Run Englib.Cert
 
 /-- Checks `frame-removal` certificates. -/
-def checkFrameRemoval : KindCheck := .simple fun contents => do
-  let V ← verifyFrameRemovalJson contents
+def checkFrameRemoval : KindCheck := .json fun j => do
+  let V ← verifyFrameRemovalOfJson j
   pure ("stands",
     s!"  ({V.scenarios.length} scenarios, the frame stands in each by the static theorem: \
       {", ".intercalate (V.scenarios.map (·.name))}; ",
@@ -342,8 +350,8 @@ def checkFrameRemoval : KindCheck := .simple fun contents => do
       "buckling, deflections and second-order effects are checked elsewhere"])
 
 /-- Checks `frame-ductile` certificates. -/
-def checkFrameDuctile : KindCheck := .simple fun contents => do
-  let V ← verifyFrameDuctileJson contents
+def checkFrameDuctile : KindCheck := .json fun j => do
+  let V ← verifyFrameDuctileOfJson j
   pure ("ductile",
     s!"  (every one of {V.m} members yields in bending before its shear strength is reached, \
       with overstrength {showShort V.γ}; {V.joints.size} joints with stronger columns; ",

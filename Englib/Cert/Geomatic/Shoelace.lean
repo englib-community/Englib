@@ -82,11 +82,15 @@ def verifyParcel (c : ParcelLit) : Except String VerifiedParcel := do
     throw s!"the area is {(Shoelace.twiceAreaQ x y).abs / 2} m² (about \
       {showDec ((Shoelace.twiceAreaQ x y).abs / 2) 2}), not {A}"
 
+/-- `verifyParcel` of a certificate's JSON value. -/
+def verifyParcelOfJson (j : Json) : Except String VerifiedParcel := do
+  let c ← fromJson? (α := ParcelLit) j
+  verifyParcel c
+
 /-- Parse a JSON string and `verifyParcel` it. -/
 def verifyParcelJson (s : String) : Except String VerifiedParcel := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ParcelLit) j
-  verifyParcel c
+  verifyParcelOfJson j
 
 end Englib.Cert
 
@@ -100,8 +104,8 @@ namespace Englib.Cert.Kinds.GeomaticShoelace
 open Englib.Run Englib.Cert
 
 /-- Checks `parcel-area` certificates. -/
-def checkParcelArea : KindCheck := .simple fun contents => do
-  let V ← verifyParcelJson contents
+def checkParcelArea : KindCheck := .json fun j => do
+  let V ← verifyParcelOfJson j
   pure ("area-exact",
     s!"  ({V.n} corners, {V.A} m²; ",
     ["surveyed coordinates"])

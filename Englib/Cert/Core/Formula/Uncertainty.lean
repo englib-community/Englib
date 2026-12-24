@@ -197,11 +197,15 @@ def verifyUncertainty (c : UncertaintyLit) : Except String VerifiedUncertainty :
   else throw "formula: an input has no slope range"
   else throw "inputs: an estimate is outside its range"
 
+/-- `verifyUncertainty` of a certificate's JSON value. -/
+def verifyUncertaintyOfJson (j : Json) : Except String VerifiedUncertainty := do
+  let c ← fromJson? (α := UncertaintyLit) j
+  verifyUncertainty c
+
 /-- Parse a JSON string and `verifyUncertainty` it. -/
 def verifyUncertaintyJson (s : String) : Except String VerifiedUncertainty := do
   let j ← Json.parse s
-  let c ← fromJson? (α := UncertaintyLit) j
-  verifyUncertainty c
+  verifyUncertaintyOfJson j
 
 end Englib.Cert
 
@@ -215,8 +219,8 @@ namespace Englib.Cert.Kinds.CoreFormulaUncertainty
 open Englib.Run Englib.Cert
 
 /-- Checks `measurement-uncertainty` certificates. -/
-def checkUncertainty : KindCheck := .simple fun contents => do
-  let V ← verifyUncertaintyJson contents
+def checkUncertainty : KindCheck := .json fun j => do
+  let V ← verifyUncertaintyOfJson j
   let n := V.box.size
   let gum := (List.ofFn fun (j : Fin n) => (fun j : Nat => uncC V.box V.f j ^ 2 * V.u j ^ 2) j).sum
   let what := if V.independent then

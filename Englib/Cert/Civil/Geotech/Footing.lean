@@ -119,11 +119,15 @@ def verifyFooting (c : FootingLit) : Except String VerifiedFooting := do
       {beyondText s f.settlement}.\
       {(fun (_, fs, xs) => adviseFail fs xs f.settlement true) (footingModels f)}"
 
+/-- `verifyFooting` of a certificate's JSON value. -/
+def verifyFootingOfJson (j : Json) : Except String VerifiedFooting := do
+  let c ← fromJson? (α := FootingLit) j
+  verifyFooting c
+
 /-- Parse a JSON string and `verifyFooting` it. -/
 def verifyFootingJson (s : String) : Except String VerifiedFooting := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FootingLit) j
-  verifyFooting c
+  verifyFootingOfJson j
 
 end Englib.Cert
 

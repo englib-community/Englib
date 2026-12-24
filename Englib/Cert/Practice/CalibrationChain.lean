@@ -138,11 +138,15 @@ def verifyCalibrationChain (c : CalibrationChainLit) :
   else throw "calibration-chain: the check does not close (a problem in the checker: please \
     report)"
 
+/-- `verifyCalibrationChain` of a certificate's JSON value. -/
+def verifyCalibrationChainOfJson (j : Json) : Except String VerifiedCalibrationChain := do
+  let c ← fromJson? (α := CalibrationChainLit) j
+  verifyCalibrationChain c
+
 /-- Parse a JSON string and `verifyCalibrationChain` it. -/
 def verifyCalibrationChainJson (s : String) : Except String VerifiedCalibrationChain := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CalibrationChainLit) j
-  verifyCalibrationChain c
+  verifyCalibrationChainOfJson j
 
 end Englib.Cert
 
@@ -156,8 +160,8 @@ namespace Englib.Cert.Kinds.PracticeCalibrationChain
 open Englib.Run Englib.Cert
 
 /-- Checks `calibration-chain` certificates. -/
-def checkCalibrationChain : KindCheck := .simple fun contents => do
-  let V ← verifyCalibrationChainJson contents
+def checkCalibrationChain : KindCheck := .json fun j => do
+  let V ← verifyCalibrationChainOfJson j
   pure ("chain-within-limits", s!"  ({V.text}; ",
     ["each step's uncertainty (from its calibration certificate)", "the steps are \
       independent", "no step of the chain is left out"])

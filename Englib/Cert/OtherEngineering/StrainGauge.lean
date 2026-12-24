@@ -91,11 +91,15 @@ def verifyStrainGauge (cert : StrainGaugeLit) : Except String VerifiedStrainGaug
     unless decide (F ≠ 0 ∧ R ≠ 0) do throw "gaugeFactor, resistance: must not be zero"
     throw s!"strain: {showShort (StrainGauge.strainQ F dR R)}, not the {showShort eps} claimed"
 
+/-- `verifyStrainGauge` of a certificate's JSON value. -/
+def verifyStrainGaugeOfJson (j : Json) : Except String VerifiedStrainGauge := do
+  let cert ← fromJson? (α := StrainGaugeLit) j
+  verifyStrainGauge cert
+
 /-- Parse a JSON string and `verifyStrainGauge` it. -/
 def verifyStrainGaugeJson (s : String) : Except String VerifiedStrainGauge := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := StrainGaugeLit) j
-  verifyStrainGauge cert
+  verifyStrainGaugeOfJson j
 
 end Englib.Cert
 
@@ -109,8 +113,8 @@ namespace Englib.Cert.Kinds.OtherEngineeringStrainGauge
 open Englib.Run Englib.Cert
 
 /-- Checks `strain-gauge` certificates. -/
-def checkStrainGauge : KindCheck := .simple fun contents => do
-  let V ← verifyStrainGaugeJson contents
+def checkStrainGauge : KindCheck := .json fun j => do
+  let V ← verifyStrainGaugeOfJson j
   pure ("consistent",
     s!"  (strain {showShort (StrainGauge.strainQ V.F V.dR V.R)}; ",
     ["a linear gauge and small strains",

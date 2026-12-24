@@ -134,11 +134,15 @@ def verifyHelmert (c : HelmertLit) : Except String VerifiedHelmert := do
       at about {showShort (SqrtBounds.lo worst)} m). A blunder in one point, or parameters \
       fitted to other points"
 
+/-- `verifyHelmert` of a certificate's JSON value. -/
+def verifyHelmertOfJson (j : Json) : Except String VerifiedHelmert := do
+  let c ← fromJson? (α := HelmertLit) j
+  verifyHelmert c
+
 /-- Parse a JSON string and `verifyHelmert` it. -/
 def verifyHelmertJson (s : String) : Except String VerifiedHelmert := do
   let j ← Json.parse s
-  let c ← fromJson? (α := HelmertLit) j
-  verifyHelmert c
+  verifyHelmertOfJson j
 
 end Englib.Cert
 
@@ -152,8 +156,8 @@ namespace Englib.Cert.Kinds.GeomaticHelmert
 open Englib.Run Englib.Cert
 
 /-- Checks `helmert-fit` certificates. -/
-def checkHelmert : KindCheck := .simple fun contents => do
-  let V ← verifyHelmertJson contents
+def checkHelmert : KindCheck := .json fun j => do
+  let V ← verifyHelmertOfJson j
   pure ("fit-ok",
     s!"  ({V.n} control points within {showShort V.tol} m; ",
     ["a plane similarity transformation: no distortion between the systems",

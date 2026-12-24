@@ -101,11 +101,15 @@ def verifyDetection (c : DetectionLit) : Except String VerifiedDetection := do
     throw s!"detection: the limit is {showShort (Detection.limitQ kf s m)}, above the \
       {showShort x} claimed detected. A steeper calibration or a quieter blank lowers it"
 
+/-- `verifyDetection` of a certificate's JSON value. -/
+def verifyDetectionOfJson (j : Json) : Except String VerifiedDetection := do
+  let c ← fromJson? (α := DetectionLit) j
+  verifyDetection c
+
 /-- Parse a JSON string and `verifyDetection` it. -/
 def verifyDetectionJson (s : String) : Except String VerifiedDetection := do
   let j ← Json.parse s
-  let c ← fromJson? (α := DetectionLit) j
-  verifyDetection c
+  verifyDetectionOfJson j
 
 end Englib.Cert
 
@@ -119,8 +123,8 @@ namespace Englib.Cert.Kinds.EnvironmentalBiotechDetection
 open Englib.Run Englib.Cert
 
 /-- Checks `detection-limit` certificates. -/
-def checkDetection : KindCheck := .simple fun contents => do
-  let V ← verifyDetectionJson contents
+def checkDetection : KindCheck := .json fun j => do
+  let V ← verifyDetectionOfJson j
   pure ("detected",
     s!"  (limit {showShort (Detection.limitQ V.kf V.s V.m)}; ",
     ["a linear calibration at low concentrations",

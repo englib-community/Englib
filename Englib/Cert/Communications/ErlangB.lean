@@ -90,11 +90,15 @@ def verifyErlang (c : ErlangLit) : Except String VerifiedErlang := do
     throw s!"with {n} lines about {showDec (100 * B) 2} % of the calls are blocked, above the \
       target of {showDec (100 * b) 2} %{hint}"
 
+/-- `verifyErlang` of a certificate's JSON value. -/
+def verifyErlangOfJson (j : Json) : Except String VerifiedErlang := do
+  let c ← fromJson? (α := ErlangLit) j
+  verifyErlang c
+
 /-- Parse a JSON string and `verifyErlang` it. -/
 def verifyErlangJson (s : String) : Except String VerifiedErlang := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ErlangLit) j
-  verifyErlang c
+  verifyErlangOfJson j
 
 end Englib.Cert
 
@@ -108,8 +112,8 @@ namespace Englib.Cert.Kinds.CommunicationsErlangB
 open Englib.Run Englib.Cert
 
 /-- Checks `erlang` certificates. -/
-def checkErlang : KindCheck := .simple fun contents => do
-  let V ← verifyErlangJson contents
+def checkErlang : KindCheck := .json fun j => do
+  let V ← verifyErlangOfJson j
   pure ("enough-lines",
     s!"  ({V.n} lines; ",
     ["measured traffic in the busy hour"])

@@ -99,11 +99,15 @@ def verifyPVString (c : PVStringLit) : Except String VerifiedPVString := do
       above the limit of {showDec vmax 1} V; at most {Photovoltaic.maxSeriesQ vmax cold} modules \
       fit"
 
+/-- `verifyPVString` of a certificate's JSON value. -/
+def verifyPVStringOfJson (j : Json) : Except String VerifiedPVString := do
+  let c ← fromJson? (α := PVStringLit) j
+  verifyPVString c
+
 /-- Parse a JSON string and `verifyPVString` it. -/
 def verifyPVStringJson (s : String) : Except String VerifiedPVString := do
   let j ← Json.parse s
-  let c ← fromJson? (α := PVStringLit) j
-  verifyPVString c
+  verifyPVStringOfJson j
 
 end Englib.Cert
 
@@ -117,8 +121,8 @@ namespace Englib.Cert.Kinds.ElectricalPowerPhotovoltaic
 open Englib.Run Englib.Cert
 
 /-- Checks `pv-string` certificates. -/
-def checkPvString : KindCheck := .simple fun contents => do
-  let V ← verifyPVStringJson contents
+def checkPvString : KindCheck := .json fun j => do
+  let V ← verifyPVStringOfJson j
   pure ("within-limit",
     s!"  ({V.n} modules, limit {V.vmax} V; ",
     ["datasheet values", "coldest cell temperature on site"])

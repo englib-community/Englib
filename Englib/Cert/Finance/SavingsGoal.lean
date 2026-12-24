@@ -92,11 +92,15 @@ def verifySavingsGoal (c : SavingsGoalLit) : Except String VerifiedSavingsGoal :
     throw s!"savings: {showShort got} after {n} periods, short of the goal of {showShort goal}\
       {beyondText got goal}"
 
+/-- `verifySavingsGoal` of a certificate's JSON value. -/
+def verifySavingsGoalOfJson (j : Json) : Except String VerifiedSavingsGoal := do
+  let c ← fromJson? (α := SavingsGoalLit) j
+  verifySavingsGoal c
+
 /-- Parse a JSON string and `verifySavingsGoal` it. -/
 def verifySavingsGoalJson (s : String) : Except String VerifiedSavingsGoal := do
   let j ← Json.parse s
-  let c ← fromJson? (α := SavingsGoalLit) j
-  verifySavingsGoal c
+  verifySavingsGoalOfJson j
 
 end Englib.Cert
 
@@ -110,8 +114,8 @@ namespace Englib.Cert.Kinds.FinanceSavingsGoal
 open Englib.Run Englib.Cert
 
 /-- Checks `savings-goal` certificates. -/
-def checkSavingsGoal : KindCheck := .simple fun contents => do
-  let V ← verifySavingsGoalJson contents
+def checkSavingsGoal : KindCheck := .json fun j => do
+  let V ← verifySavingsGoalOfJson j
   pure ("goal-reached",
     s!"  ({showShort (Savings.compoundQ V.P V.r V.n)} after {V.n} periods; ",
     ["a constant rate, compounded each period, with no fees or taxes",

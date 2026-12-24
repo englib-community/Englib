@@ -90,11 +90,15 @@ def verifyCoulombBlockade (cert : CoulombBlockadeLit) : Except String VerifiedCo
       than {showShort (r * (Constants.boltzmann * T))} J. A smaller island or a lower \
       temperature helps"
 
+/-- `verifyCoulombBlockade` of a certificate's JSON value. -/
+def verifyCoulombBlockadeOfJson (j : Json) : Except String VerifiedCoulombBlockade := do
+  let cert ← fromJson? (α := CoulombBlockadeLit) j
+  verifyCoulombBlockade cert
+
 /-- Parse a JSON string and `verifyCoulombBlockade` it. -/
 def verifyCoulombBlockadeJson (s : String) : Except String VerifiedCoulombBlockade := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := CoulombBlockadeLit) j
-  verifyCoulombBlockade cert
+  verifyCoulombBlockadeOfJson j
 
 end Englib.Cert
 
@@ -108,8 +112,8 @@ namespace Englib.Cert.Kinds.NanotechnologyCoulombBlockade
 open Englib.Run Englib.Cert
 
 /-- Checks `coulomb-blockade` certificates. -/
-def checkCoulombBlockade : KindCheck := .simple fun contents => do
-  let V ← verifyCoulombBlockadeJson contents
+def checkCoulombBlockade : KindCheck := .json fun j => do
+  let V ← verifyCoulombBlockadeOfJson j
   pure ("blocks",
     s!"  ({showShort (CoulombBlockade.chargingQ Constants.elementaryCharge V.C)} J; ",
     ["the classical charging energy, with tunnel resistances well above the resistance quantum",

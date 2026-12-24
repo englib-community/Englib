@@ -94,11 +94,15 @@ def verifyBoxGap (cert : BoxGapLit) : Except String VerifiedBoxGap := do
     throw s!"gap: {showShort (Box.levelQ c L (n + 1) - Box.levelQ c L n)}, less than the \
       {showShort g} claimed. A smaller box widens it"
 
+/-- `verifyBoxGap` of a certificate's JSON value. -/
+def verifyBoxGapOfJson (j : Json) : Except String VerifiedBoxGap := do
+  let cert ← fromJson? (α := BoxGapLit) j
+  verifyBoxGap cert
+
 /-- Parse a JSON string and `verifyBoxGap` it. -/
 def verifyBoxGapJson (s : String) : Except String VerifiedBoxGap := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := BoxGapLit) j
-  verifyBoxGap cert
+  verifyBoxGapOfJson j
 
 end Englib.Cert
 
@@ -112,8 +116,8 @@ namespace Englib.Cert.Kinds.NanotechnologyBoxGap
 open Englib.Run Englib.Cert
 
 /-- Checks `box-gap` certificates. -/
-def checkBoxGap : KindCheck := .simple fun contents => do
-  let V ← verifyBoxGapJson contents
+def checkBoxGap : KindCheck := .json fun j => do
+  let V ← verifyBoxGapOfJson j
   pure ("gap-ok",
     s!"  (gap {showShort (Box.levelQ V.c V.L (V.n + 1) - Box.levelQ V.c V.L V.n)}; ",
     ["an infinitely deep box: finite barriers lower the levels",

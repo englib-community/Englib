@@ -91,11 +91,15 @@ def verifyFieldCapacity (cert : FieldCapacityLit) : Except String VerifiedFieldC
     throw s!"rate: {showShort (FieldCapacity.rateQ w v e)} m²/h, less than the {showShort a} \
       claimed"
 
+/-- `verifyFieldCapacity` of a certificate's JSON value. -/
+def verifyFieldCapacityOfJson (j : Json) : Except String VerifiedFieldCapacity := do
+  let cert ← fromJson? (α := FieldCapacityLit) j
+  verifyFieldCapacity cert
+
 /-- Parse a JSON string and `verifyFieldCapacity` it. -/
 def verifyFieldCapacityJson (s : String) : Except String VerifiedFieldCapacity := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := FieldCapacityLit) j
-  verifyFieldCapacity cert
+  verifyFieldCapacityOfJson j
 
 end Englib.Cert
 
@@ -109,8 +113,8 @@ namespace Englib.Cert.Kinds.OtherEngineeringFieldCapacity
 open Englib.Run Englib.Cert
 
 /-- Checks `field-capacity` certificates. -/
-def checkFieldCapacity : KindCheck := .simple fun contents => do
-  let V ← verifyFieldCapacityJson contents
+def checkFieldCapacity : KindCheck := .json fun j => do
+  let V ← verifyFieldCapacityOfJson j
   pure ("covers",
     s!"  ({showShort (FieldCapacity.rateQ V.w V.v V.e)} m²/h; ",
     ["the field efficiency measured or taken from the method used for this machine and field",

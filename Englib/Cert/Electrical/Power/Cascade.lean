@@ -177,11 +177,15 @@ def verifyGridCascade (c : GridCascadeLit) : Except String VerifiedGridCascade :
       throw s!"stages[{k}]: {showShort shed} of load shed, above maxShed {showShort maxShed}"
   else throw "lines: every susceptance must be > 0"
 
+/-- `verifyGridCascade` of a certificate's JSON value. -/
+def verifyGridCascadeOfJson (j : Json) : Except String VerifiedGridCascade := do
+  let c ← fromJson? (α := GridCascadeLit) j
+  verifyGridCascade c
+
 /-- Parse a JSON string and `verifyGridCascade` it. -/
 def verifyGridCascadeJson (s : String) : Except String VerifiedGridCascade := do
   let j ← Json.parse s
-  let c ← fromJson? (α := GridCascadeLit) j
-  verifyGridCascade c
+  verifyGridCascadeOfJson j
 
 end Englib.Cert
 
@@ -195,8 +199,8 @@ namespace Englib.Cert.Kinds.ElectricalPowerCascade
 open Englib.Run Englib.Cert
 
 /-- Checks `grid-cascade` certificates. -/
-def checkGridCascade : KindCheck := .simple fun contents => do
-  let V ← verifyGridCascadeJson contents
+def checkGridCascade : KindCheck := .json fun j => do
+  let V ← verifyGridCascadeOfJson j
   let lostAt (t : DCGrid.Stage V.grid) : Nat :=
     ((List.finRange V.grid.graph.numEdges).filter (t.out ·)).length
   let (lines, shed) := match V.stages.getLast? with

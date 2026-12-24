@@ -95,11 +95,15 @@ def verifyPoiseuilleFlow (cert : PoiseuilleFlowLit) : Except String VerifiedPois
     throw s!"flow: about {showShort (TrigBounds.piLo * G * R ^ 4 / (8 * mu))} m³/s, less than the \
       {showShort Qmin} claimed"
 
+/-- `verifyPoiseuilleFlow` of a certificate's JSON value. -/
+def verifyPoiseuilleFlowOfJson (j : Json) : Except String VerifiedPoiseuilleFlow := do
+  let cert ← fromJson? (α := PoiseuilleFlowLit) j
+  verifyPoiseuilleFlow cert
+
 /-- Parse a JSON string and `verifyPoiseuilleFlow` it. -/
 def verifyPoiseuilleFlowJson (s : String) : Except String VerifiedPoiseuilleFlow := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := PoiseuilleFlowLit) j
-  verifyPoiseuilleFlow cert
+  verifyPoiseuilleFlowOfJson j
 
 end Englib.Cert
 
@@ -113,8 +117,8 @@ namespace Englib.Cert.Kinds.FluidThermalPoiseuilleFlow
 open Englib.Run Englib.Cert
 
 /-- Checks `poiseuille-flow` certificates. -/
-def checkPoiseuilleFlow : KindCheck := .simple fun contents => do
-  let V ← verifyPoiseuilleFlowJson contents
+def checkPoiseuilleFlow : KindCheck := .json fun j => do
+  let V ← verifyPoiseuilleFlowOfJson j
   pure ("flow-ok",
     s!"  (flow ≥ {showShort (TrigBounds.piLo * V.G * V.R ^ 4 / (8 * V.mu))} m³/s; ",
     ["laminar flow: the Reynolds number must stay below the transition, another check",

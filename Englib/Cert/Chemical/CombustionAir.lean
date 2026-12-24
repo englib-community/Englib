@@ -101,11 +101,15 @@ def verifyCombustionAir (c : CombustionAirLit) : Except String VerifiedCombustio
     throw s!"air: {showShort (s / need)} times the oxygen needed, less than the {showShort n} \
       claimed. {showShort (n * need)} mol O₂ per mol of fuel is needed"
 
+/-- `verifyCombustionAir` of a certificate's JSON value. -/
+def verifyCombustionAirOfJson (j : Json) : Except String VerifiedCombustionAir := do
+  let c ← fromJson? (α := CombustionAirLit) j
+  verifyCombustionAir c
+
 /-- Parse a JSON string and `verifyCombustionAir` it. -/
 def verifyCombustionAirJson (s : String) : Except String VerifiedCombustionAir := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CombustionAirLit) j
-  verifyCombustionAir c
+  verifyCombustionAirOfJson j
 
 end Englib.Cert
 
@@ -119,8 +123,8 @@ namespace Englib.Cert.Kinds.ChemicalCombustionAir
 open Englib.Run Englib.Cert
 
 /-- Checks `combustion-air` certificates. -/
-def checkCombustionAir : KindCheck := .simple fun contents => do
-  let V ← verifyCombustionAirJson contents
+def checkCombustionAir : KindCheck := .json fun j => do
+  let V ← verifyCombustionAirOfJson j
   pure ("air-ok",
     s!"  (air ratio {showShort (V.s / Combustion.oxygenQ V.x V.y V.z)}; ",
     ["complete burning to CO2 and H2O; mixing is another check",

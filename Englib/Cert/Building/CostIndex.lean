@@ -92,11 +92,15 @@ def verifyCostIndex (cert : CostIndexLit) : Except String VerifiedCostIndex := d
     throw s!"cost: {showShort got} at the second date, above the budget of {showShort B}\
       {beyondText got B}"
 
+/-- `verifyCostIndex` of a certificate's JSON value. -/
+def verifyCostIndexOfJson (j : Json) : Except String VerifiedCostIndex := do
+  let cert ← fromJson? (α := CostIndexLit) j
+  verifyCostIndex cert
+
 /-- Parse a JSON string and `verifyCostIndex` it. -/
 def verifyCostIndexJson (s : String) : Except String VerifiedCostIndex := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := CostIndexLit) j
-  verifyCostIndex cert
+  verifyCostIndexOfJson j
 
 end Englib.Cert
 
@@ -110,8 +114,8 @@ namespace Englib.Cert.Kinds.BuildingCostIndex
 open Englib.Run Englib.Cert
 
 /-- Checks `cost-index` certificates. -/
-def checkCostIndex : KindCheck := .simple fun contents => do
-  let V ← verifyCostIndexJson contents
+def checkCostIndex : KindCheck := .json fun j => do
+  let V ← verifyCostIndexOfJson j
   pure ("within",
     s!"  ({showShort (CostIndex.updateQ V.C V.I0 V.I1)}; ",
     ["an index matching the kind of work and the region",

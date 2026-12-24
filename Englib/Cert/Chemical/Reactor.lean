@@ -118,11 +118,15 @@ def verifyReactor (c : ReactorLit) : Except String VerifiedReactor := do
       the {showShort (X * 100)}% claimed. A longer residence time, {if plug then "" else
         "more tanks in a row, "}or a faster reaction (warmer) converts more"
 
+/-- `verifyReactor` of a certificate's JSON value. -/
+def verifyReactorOfJson (j : Json) : Except String VerifiedReactor := do
+  let c ← fromJson? (α := ReactorLit) j
+  verifyReactor c
+
 /-- Parse a JSON string and `verifyReactor` it. -/
 def verifyReactorJson (s : String) : Except String VerifiedReactor := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ReactorLit) j
-  verifyReactor c
+  verifyReactorOfJson j
 
 end Englib.Cert
 
@@ -136,8 +140,8 @@ namespace Englib.Cert.Kinds.ChemicalReactor
 open Englib.Run Englib.Cert
 
 /-- Checks `reactor-conversion` certificates. -/
-def checkReactor : KindCheck := .simple fun contents => do
-  let V ← verifyReactorJson contents
+def checkReactor : KindCheck := .json fun j => do
+  let V ← verifyReactorOfJson j
   let conv := 1 - reactorLeft V.plug V.n V.k V.τ
   pure ("conversion-ok",
     s!"  (at least {showShort (conv * 100)}% converted, {showShort (V.X * 100)}% claimed; ",

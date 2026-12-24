@@ -83,11 +83,15 @@ def verifyAlohaThroughput (cert : AlohaThroughputLit) : Except String VerifiedAl
     throw s!"throughput: about {showShort (G * ExpBounds.expLoQ (-(2 * G)))}, less than the \
       {showShort S} claimed. Pure ALOHA never passes 1/(2e), about 0.184"
 
+/-- `verifyAlohaThroughput` of a certificate's JSON value. -/
+def verifyAlohaThroughputOfJson (j : Json) : Except String VerifiedAlohaThroughput := do
+  let cert ← fromJson? (α := AlohaThroughputLit) j
+  verifyAlohaThroughput cert
+
 /-- Parse a JSON string and `verifyAlohaThroughput` it. -/
 def verifyAlohaThroughputJson (s : String) : Except String VerifiedAlohaThroughput := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := AlohaThroughputLit) j
-  verifyAlohaThroughput cert
+  verifyAlohaThroughputOfJson j
 
 end Englib.Cert
 
@@ -101,8 +105,8 @@ namespace Englib.Cert.Kinds.CommunicationsAlohaThroughput
 open Englib.Run Englib.Cert
 
 /-- Checks `aloha-throughput` certificates. -/
-def checkAlohaThroughput : KindCheck := .simple fun contents => do
-  let V ← verifyAlohaThroughputJson contents
+def checkAlohaThroughput : KindCheck := .json fun j => do
+  let V ← verifyAlohaThroughputOfJson j
   pure ("throughput-ok",
     s!"  (S ≥ {showShort (V.G * ExpBounds.expLoQ (-(2 * V.G)))}; ",
     ["Poisson offered load, both frames lost in a collision, no capture",

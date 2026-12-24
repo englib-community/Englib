@@ -96,11 +96,15 @@ def verifyMooringWind (cert : MooringWindLit) : Except String VerifiedMooringWin
       throw "coefficient, density, area, wind: must not be negative"
     throw s!"load: {showShort (Mooring.windLoadQ Cd rho A v)} N, above the capacity {showShort F} N"
 
+/-- `verifyMooringWind` of a certificate's JSON value. -/
+def verifyMooringWindOfJson (j : Json) : Except String VerifiedMooringWind := do
+  let cert ← fromJson? (α := MooringWindLit) j
+  verifyMooringWind cert
+
 /-- Parse a JSON string and `verifyMooringWind` it. -/
 def verifyMooringWindJson (s : String) : Except String VerifiedMooringWind := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := MooringWindLit) j
-  verifyMooringWind cert
+  verifyMooringWindOfJson j
 
 end Englib.Cert
 
@@ -114,8 +118,8 @@ namespace Englib.Cert.Kinds.MaritimeMooringWind
 open Englib.Run Englib.Cert
 
 /-- Checks `mooring-wind` certificates. -/
-def checkMooringWind : KindCheck := .simple fun contents => do
-  let V ← verifyMooringWindJson contents
+def checkMooringWind : KindCheck := .json fun j => do
+  let V ← verifyMooringWindOfJson j
   pure ("holds",
     s!"  ({showShort (Mooring.windLoadQ V.Cd V.rho V.A V.v)} N; ",
     ["steady wind and one coefficient: gusts, current and waves add their own loads",

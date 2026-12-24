@@ -86,11 +86,15 @@ def verifyCompoundReturn (cert : CompoundReturnLit) : Except String VerifiedComp
     throw s!"return: {showShort (got * 100)}% compounded, less than the {showShort (R * 100)}% \
       claimed"
 
+/-- `verifyCompoundReturn` of a certificate's JSON value. -/
+def verifyCompoundReturnOfJson (j : Json) : Except String VerifiedCompoundReturn := do
+  let cert ← fromJson? (α := CompoundReturnLit) j
+  verifyCompoundReturn cert
+
 /-- Parse a JSON string and `verifyCompoundReturn` it. -/
 def verifyCompoundReturnJson (s : String) : Except String VerifiedCompoundReturn := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := CompoundReturnLit) j
-  verifyCompoundReturn cert
+  verifyCompoundReturnOfJson j
 
 end Englib.Cert
 
@@ -104,8 +108,8 @@ namespace Englib.Cert.Kinds.FinanceCompoundReturn
 open Englib.Run Englib.Cert
 
 /-- Checks `compound-return` certificates. -/
-def checkCompoundReturn : KindCheck := .simple fun contents => do
-  let V ← verifyCompoundReturnJson contents
+def checkCompoundReturn : KindCheck := .json fun j => do
+  let V ← verifyCompoundReturnOfJson j
   pure ("return-ok",
     s!"  ({showShort (Returns.compoundQ V.r1 V.r2 * 100)}%; ",
     ["returns with everything reinvested, over successive periods",

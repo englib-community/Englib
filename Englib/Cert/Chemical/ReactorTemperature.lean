@@ -106,11 +106,15 @@ def verifyReactorTemperature (cert : ReactorTemperatureLit) :
     throw s!"temperature: {showShort ((T0 + u * Tc + J * X) / (1 + u))} K, above the \
       {showShort Tmax} K claimed"
 
+/-- `verifyReactorTemperature` of a certificate's JSON value. -/
+def verifyReactorTemperatureOfJson (j : Json) : Except String VerifiedReactorTemperature := do
+  let cert ← fromJson? (α := ReactorTemperatureLit) j
+  verifyReactorTemperature cert
+
 /-- Parse a JSON string and `verifyReactorTemperature` it. -/
 def verifyReactorTemperatureJson (s : String) : Except String VerifiedReactorTemperature := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ReactorTemperatureLit) j
-  verifyReactorTemperature cert
+  verifyReactorTemperatureOfJson j
 
 end Englib.Cert
 
@@ -124,8 +128,8 @@ namespace Englib.Cert.Kinds.ChemicalReactorTemperature
 open Englib.Run Englib.Cert
 
 /-- Checks `reactor-temperature` certificates. -/
-def checkReactorTemperature : KindCheck := .simple fun contents => do
-  let V ← verifyReactorTemperatureJson contents
+def checkReactorTemperature : KindCheck := .json fun j => do
+  let V ← verifyReactorTemperatureOfJson j
   pure ("temperature-ok",
     s!"  ({showShort ((V.T0 + V.u * V.Tc + V.J * V.X) / (1 + V.u))} K; ",
     ["a steady, well-mixed tank: start-up and runaway between steady states are other checks",

@@ -158,11 +158,15 @@ def verifyRadioDecay (c : RadioDecayLit) : Except String VerifiedRadioDecay := d
       (whole half-lives counted), more than the {showShort limit} {c.unit} allowed\
       {beyondText left limit}{biggestLeft names xs t left}{fix}"
 
+/-- `verifyRadioDecay` of a certificate's JSON value. -/
+def verifyRadioDecayOfJson (j : Json) : Except String VerifiedRadioDecay := do
+  let c ← fromJson? (α := RadioDecayLit) j
+  verifyRadioDecay c
+
 /-- Parse a JSON string and `verifyRadioDecay` it. -/
 def verifyRadioDecayJson (s : String) : Except String VerifiedRadioDecay := do
   let j ← Json.parse s
-  let c ← fromJson? (α := RadioDecayLit) j
-  verifyRadioDecay c
+  verifyRadioDecayOfJson j
 
 end Englib.Cert
 
@@ -176,8 +180,8 @@ namespace Englib.Cert.Kinds.ResourcesNuclearDecay
 open Englib.Run Englib.Cert
 
 /-- Checks `radioactive-decay` certificates. -/
-def checkRadioactiveDecay : KindCheck := .simple fun contents => do
-  let V ← verifyRadioDecayJson contents
+def checkRadioactiveDecay : KindCheck := .json fun j => do
+  let V ← verifyRadioDecayOfJson j
   pure ("decayed-below-limit", s!"  ({V.text}; ",
     ["the amounts at the start (measured or computed)", "the half-lives",
       "no substance is made by the decay of another"])

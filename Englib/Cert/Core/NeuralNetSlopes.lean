@@ -191,11 +191,15 @@ def verifySlopes (c : SlopesLit) : Except String VerifiedSlopes := do
     slopesWhy r.2 n L mono
     throw "internal: slopes"
 
+/-- `verifySlopes` of a certificate's JSON value. -/
+def verifySlopesOfJson (j : Json) : Except String VerifiedSlopes := do
+  let cert ← fromJson? (α := SlopesLit) j
+  verifySlopes cert
+
 /-- Parse a JSON string and `verifySlopes` it. -/
 def verifySlopesJson (s : String) : Except String VerifiedSlopes := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := SlopesLit) j
-  verifySlopes cert
+  verifySlopesOfJson j
 
 end Englib.Cert
 
@@ -209,8 +213,8 @@ namespace Englib.Cert.Kinds.CoreNeuralNetSlopes
 open Englib.Run Englib.Cert
 
 /-- Checks `net-graph-slopes` certificates. -/
-def checkSlopes : KindCheck := .simple fun contents => do
-  let V ← verifySlopesJson contents
+def checkSlopes : KindCheck := .json fun j => do
+  let V ← verifySlopesOfJson j
   let what := (if V.L.size > 0 then ["Lipschitz"] else []) ++
     (if V.mono.length > 0 then [s!"{V.mono.length} monotone"] else [])
   pure ("slopes bounded",

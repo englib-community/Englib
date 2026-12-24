@@ -85,11 +85,15 @@ def verifyHorizonRange (cert : HorizonRangeLit) : Except String VerifiedHorizonR
     throw s!"distance: {showShort (d ^ 2)} m² squared, beyond the horizon's \
       {showShort (Horizon.reachSqQ R h)} m². Raise the eye"
 
+/-- `verifyHorizonRange` of a certificate's JSON value. -/
+def verifyHorizonRangeOfJson (j : Json) : Except String VerifiedHorizonRange := do
+  let cert ← fromJson? (α := HorizonRangeLit) j
+  verifyHorizonRange cert
+
 /-- Parse a JSON string and `verifyHorizonRange` it. -/
 def verifyHorizonRangeJson (s : String) : Except String VerifiedHorizonRange := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := HorizonRangeLit) j
-  verifyHorizonRange cert
+  verifyHorizonRangeOfJson j
 
 end Englib.Cert
 
@@ -103,8 +107,8 @@ namespace Englib.Cert.Kinds.GeomaticHorizonRange
 open Englib.Run Englib.Cert
 
 /-- Checks `horizon-range` certificates. -/
-def checkHorizonRange : KindCheck := .simple fun contents => do
-  let V ← verifyHorizonRangeJson contents
+def checkHorizonRange : KindCheck := .json fun j => do
+  let V ← verifyHorizonRangeOfJson j
   pure ("visible",
     s!"  (horizon² {showShort (Horizon.reachSqQ V.R V.h)} m²; ",
     ["the geometric horizon on a sphere: refraction usually lengthens it",

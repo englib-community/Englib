@@ -127,11 +127,15 @@ def verifyLinearSystem (c : LinearSystemLit) : Except String VerifiedLinearSyste
           showDecUp ((v i).abs + ρ / (1 - q)) 6}; the limit is {showDec (lim i) 6}"
     throw "the check failed"
 
+/-- `verifyLinearSystem` of a certificate's JSON value. -/
+def verifyLinearSystemOfJson (j : Json) : Except String VerifiedLinearSystem := do
+  let c ← fromJson? (α := LinearSystemLit) j
+  verifyLinearSystem c
+
 /-- Parse a JSON string and `verifyLinearSystem` it. -/
 def verifyLinearSystemJson (s : String) : Except String VerifiedLinearSystem := do
   let j ← Json.parse s
-  let c ← fromJson? (α := LinearSystemLit) j
-  verifyLinearSystem c
+  verifyLinearSystemOfJson j
 
 end Englib.Cert
 
@@ -145,8 +149,8 @@ namespace Englib.Cert.Kinds.CoreLinearSystem
 open Englib.Run Englib.Cert
 
 /-- Checks `linear-system` certificates. -/
-def checkLinearSystem : KindCheck := .simple fun contents => do
-  let V ← verifyLinearSystemJson contents
+def checkLinearSystem : KindCheck := .json fun j => do
+  let V ← verifyLinearSystemOfJson j
   pure ("error-bounded",
     s!"  ({V.n} unknowns, error at most {showDecUp (V.ρ / (1 - V.q)) 9}; ",
     ["the model K and f describe the real system"])

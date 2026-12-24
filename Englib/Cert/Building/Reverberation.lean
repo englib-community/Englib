@@ -106,11 +106,15 @@ def verifyReverb (c : ReverbLit) : Except String VerifiedReverb := do
       s, above {showDec T 2} s; the absorption must be at least \
       {showDecUp (Reverberation.sabine * V / T) 1} m² (now {showDec A 1} m²)"
 
+/-- `verifyReverb` of a certificate's JSON value. -/
+def verifyReverbOfJson (j : Json) : Except String VerifiedReverb := do
+  let c ← fromJson? (α := ReverbLit) j
+  verifyReverb c
+
 /-- Parse a JSON string and `verifyReverb` it. -/
 def verifyReverbJson (s : String) : Except String VerifiedReverb := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ReverbLit) j
-  verifyReverb c
+  verifyReverbOfJson j
 
 end Englib.Cert
 
@@ -124,8 +128,8 @@ namespace Englib.Cert.Kinds.BuildingReverberation
 open Englib.Run Englib.Cert
 
 /-- Checks `reverberation` certificates. -/
-def checkReverberation : KindCheck := .simple fun contents => do
-  let V ← verifyReverbJson contents
+def checkReverberation : KindCheck := .json fun j => do
+  let V ← verifyReverbOfJson j
   pure ("within-target",
     s!"  ({V.n} surfaces, target {V.T} s; ",
     ["absorption coefficients of the materials", "room geometry"])

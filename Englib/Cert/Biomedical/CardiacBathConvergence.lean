@@ -303,11 +303,15 @@ def verifyCardiacBath (cert : CardiacBathLit) : Except String VerifiedCardiacBat
     field "phiE" (phiLo g T c) (phiHi g T c) (phiLo g T f) (phiHi g T f)
     throw "internal: the check failed for a reason not found"
 
+/-- `verifyCardiacBath` of a certificate's JSON value. -/
+def verifyCardiacBathOfJson (j : Json) : Except String VerifiedCardiacBath := do
+  let cert ← fromJson? (α := CardiacBathLit) j
+  verifyCardiacBath cert
+
 /-- Parse a JSON string and `verifyCardiacBath` it. -/
 def verifyCardiacBathJson (s : String) : Except String VerifiedCardiacBath := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := CardiacBathLit) j
-  verifyCardiacBath cert
+  verifyCardiacBathOfJson j
 
 end Englib.Cert
 
@@ -321,8 +325,8 @@ namespace Englib.Cert.Kinds.BiomedicalCardiacBathConvergence
 open Englib.Run Englib.Cert Englib.Cert.CardiacBath
 
 /-- Checks `cardiac-bath-convergence` certificates. -/
-def checkCardiacBath : KindCheck := .simple fun contents => do
-  let V ← verifyCardiacBathJson contents
+def checkCardiacBath : KindCheck := .json fun j => do
+  let V ← verifyCardiacBathOfJson j
   let errs := ", ".intercalate (V.levels.map fun L =>
     s!"h = {showShort L.h}: V {showShort (vHi V.T L)}, phiE {showShort (phiHi V.ground V.T L)}")
   pure ("converges",

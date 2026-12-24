@@ -524,11 +524,15 @@ def verifyTrajectory (c : TrajectoryLit) : Except String VerifiedTrajectory := d
       throw "internal: the step checks did not repeat (please report)"
   else throw "times: give at least two times"
 
+/-- `verifyTrajectory` of a certificate's JSON value. -/
+def verifyTrajectoryOfJson (j : Json) : Except String VerifiedTrajectory := do
+  let c ← fromJson? (α := TrajectoryLit) j
+  verifyTrajectory c
+
 /-- Parse a JSON string and `verifyTrajectory` it. -/
 def verifyTrajectoryJson (s : String) : Except String VerifiedTrajectory := do
   let j ← Json.parse s
-  let c ← fromJson? (α := TrajectoryLit) j
-  verifyTrajectory c
+  verifyTrajectoryOfJson j
 
 end Englib.Cert
 
@@ -542,8 +546,8 @@ namespace Englib.Cert.Kinds.CoreTrajectory
 open Englib.Run Englib.Cert
 
 /-- Checks `trajectory` certificates. -/
-def checkTrajectory : KindCheck := .simple fun contents => do
-  let V ← verifyTrajectoryJson contents
+def checkTrajectory : KindCheck := .json fun j => do
+  let V ← verifyTrajectoryOfJson j
   pure ("trajectory-within-limits",
     s!"  (every true solution stays within {showDecUp V.worst 9} of the path in every value{
       if V.coords.isSome then " (errors measured in the new coordinates" ++

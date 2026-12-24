@@ -88,11 +88,15 @@ def verifyChipYield (c : ChipYieldLit) : Except String VerifiedChipYield := do
     throw s!"yield: at most {showShort (got * 100)}% of the dies are free of defects, less than \
       the {showShort (Y * 100)}% claimed. A smaller die or a cleaner process raises it"
 
+/-- `verifyChipYield` of a certificate's JSON value. -/
+def verifyChipYieldOfJson (j : Json) : Except String VerifiedChipYield := do
+  let c ← fromJson? (α := ChipYieldLit) j
+  verifyChipYield c
+
 /-- Parse a JSON string and `verifyChipYield` it. -/
 def verifyChipYieldJson (s : String) : Except String VerifiedChipYield := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ChipYieldLit) j
-  verifyChipYield c
+  verifyChipYieldOfJson j
 
 end Englib.Cert
 
@@ -106,8 +110,8 @@ namespace Englib.Cert.Kinds.NanotechnologyChipYield
 open Englib.Run Englib.Cert
 
 /-- Checks `chip-yield` certificates. -/
-def checkChipYield : KindCheck := .simple fun contents => do
-  let V ← verifyChipYieldJson contents
+def checkChipYield : KindCheck := .json fun j => do
+  let V ← verifyChipYieldOfJson j
   pure ("yield-ok",
     s!"  (at least {showShort (ExpBounds.expLoQ (-(V.D * V.A)) * 100)}% good; ",
     ["defects independent and uniform (Poisson): clustered defects give higher yields",

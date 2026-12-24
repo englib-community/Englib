@@ -86,11 +86,15 @@ def verifyBragg (c : BraggLit) : Except String VerifiedBragg := do
           showDec (Bragg.thicknessQ w (n i)) 3} nm"
     throw "a layer fails the check"
 
+/-- `verifyBragg` of a certificate's JSON value. -/
+def verifyBraggOfJson (j : Json) : Except String VerifiedBragg := do
+  let c ← fromJson? (α := BraggLit) j
+  verifyBragg c
+
 /-- Parse a JSON string and `verifyBragg` it. -/
 def verifyBraggJson (s : String) : Except String VerifiedBragg := do
   let j ← Json.parse s
-  let c ← fromJson? (α := BraggLit) j
-  verifyBragg c
+  verifyBraggOfJson j
 
 end Englib.Cert
 
@@ -104,8 +108,8 @@ namespace Englib.Cert.Kinds.NanotechnologyBragg
 open Englib.Run Englib.Cert
 
 /-- Checks `bragg` certificates. -/
-def checkBragg : KindCheck := .simple fun contents => do
-  let V ← verifyBraggJson contents
+def checkBragg : KindCheck := .json fun j => do
+  let V ← verifyBraggOfJson j
   pure ("quarter-wave",
     s!"  ({V.k} layers; ",
     ["refractive indices measured at the wavelength"])

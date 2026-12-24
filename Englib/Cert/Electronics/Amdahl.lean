@@ -87,11 +87,15 @@ def verifyAmdahl (cert : AmdahlLit) : Except String VerifiedAmdahl := do
     throw s!"speed-up: {showShort (Parallel.speedupQ p n)} on {showShort n} processors, less than \
       the {showShort s} claimed. No number of processors gives more than {showShort (1 / (1 - p))}"
 
+/-- `verifyAmdahl` of a certificate's JSON value. -/
+def verifyAmdahlOfJson (j : Json) : Except String VerifiedAmdahl := do
+  let cert ← fromJson? (α := AmdahlLit) j
+  verifyAmdahl cert
+
 /-- Parse a JSON string and `verifyAmdahl` it. -/
 def verifyAmdahlJson (s : String) : Except String VerifiedAmdahl := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := AmdahlLit) j
-  verifyAmdahl cert
+  verifyAmdahlOfJson j
 
 end Englib.Cert
 
@@ -105,8 +109,8 @@ namespace Englib.Cert.Kinds.ElectronicsAmdahl
 open Englib.Run Englib.Cert
 
 /-- Checks `amdahl-speedup` certificates. -/
-def checkAmdahl : KindCheck := .simple fun contents => do
-  let V ← verifyAmdahlJson contents
+def checkAmdahl : KindCheck := .json fun j => do
+  let V ← verifyAmdahlOfJson j
   pure ("speedup-ok",
     s!"  (speed-up {showShort (Parallel.speedupQ V.p V.n)}; ",
     ["a fixed problem size and perfect sharing of the parallel part",

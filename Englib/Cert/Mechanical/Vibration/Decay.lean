@@ -136,11 +136,15 @@ def verifyDecay (c : DecayLit) : Except String VerifiedDecay := do
     else throw "certificate invalid (check the signs of D1, D2)"
   else throw "Minv · M ≠ I"
 
+/-- `verifyDecay` of a certificate's JSON value. -/
+def verifyDecayOfJson (j : Json) : Except String VerifiedDecay := do
+  let c ← fromJson? (α := DecayLit) j
+  verifyDecay c
+
 /-- Parse a JSON string and `verifyDecay` it. -/
 def verifyDecayJson (s : String) : Except String VerifiedDecay := do
   let j ← Json.parse s
-  let c ← fromJson? (α := DecayLit) j
-  verifyDecay c
+  verifyDecayOfJson j
 
 end Parse
 

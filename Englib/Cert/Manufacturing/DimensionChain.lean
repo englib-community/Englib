@@ -272,11 +272,15 @@ def verifyDimChain (c : DimChainLit) : Except String VerifiedDimChain := do
   else
     throw "the check failed"
 
+/-- `verifyDimChain` of a certificate's JSON value. -/
+def verifyDimChainOfJson (j : Json) : Except String VerifiedDimChain := do
+  let c ← fromJson? (α := DimChainLit) j
+  verifyDimChain c
+
 /-- Parse a JSON string and `verifyDimChain` it. -/
 def verifyDimChainJson (s : String) : Except String VerifiedDimChain := do
   let j ← Json.parse s
-  let c ← fromJson? (α := DimChainLit) j
-  verifyDimChain c
+  verifyDimChainOfJson j
 
 end Englib.Cert
 

@@ -192,7 +192,42 @@ end JsonNumber
 /-- String order, as a `Bool`. -/
 def strLt (a b : String) := Decidable.decide (a < b)
 
-/-- A [JSON](https://www.json.org/json-en.html) value. -/
+/-- A numeric array kept in its binary form (an array in a file beside a certificate, read by
+`Cert.Arrays`), whose elements are read one at a time: the lengths of its remaining axes, their
+strides in elements, the position of its first element, and the exact value `(num, den)` of the
+element at a position (`den` positive, the fraction in lowest terms). As JSON it is the nested
+array of its elements, an integer as a number and any other value as the string `"num/den"`
+(`Json.force`): the value the array would have if written in the certificate. -/
+structure Blob where
+  /-- The lengths of the axes (empty: one number). -/
+  shape : List Nat
+  /-- The stride of each axis, in elements. -/
+  strides : List Nat
+  /-- The position of the first element. -/
+  base : Nat
+  /-- The exact value of the element at a position. -/
+  get : Nat → Int × Nat
+
+instance : Inhabited Blob := ⟨⟨[], [], 0, fun _ => (0, 1)⟩⟩
+
+namespace Blob
+
+/-- The number of elements along the first axis (`0` for a single number). -/
+def length (b : Blob) : Nat := b.shape.headD 0
+
+/-- The subarray at position `i` of the first axis. -/
+def sub (b : Blob) (i : Nat) : Blob :=
+  { b with shape := b.shape.tail, strides := b.strides.tail,
+           base := b.base + i * b.strides.headD 0 }
+
+/-- The value of a single number (no axes left). -/
+def value? (b : Blob) : Option (Int × Nat) :=
+  if b.shape.isEmpty then some (b.get b.base) else none
+
+end Blob
+
+/-- A [JSON](https://www.json.org/json-en.html) value; `blob` is a numeric array kept in its
+binary form, which reads as the nested array of its elements (`Json.force`). -/
 inductive Json where
   | null
   | bool (b : Bool)
@@ -200,11 +235,27 @@ inductive Json where
   | str (s : String)
   | arr (elems : Array Json)
   | obj (kvPairs : Std.TreeMap.Raw String Json)
+  | blob (b : Blob)
   deriving Inhabited
 
 namespace Json
 
+/-- The JSON value of an exact fraction `(num, den)`: a number if `den = 1`, else the string
+`"num/den"`. -/
+def ofFraction (v : Int × Nat) : Json :=
+  if v.2 == 1 then num ⟨v.1, 0⟩ else str s!"{v.1}/{v.2}"
+
+/-- A `blob` as the JSON it stands for, one level: a number, or the array of its subarrays
+(each still a `blob`); any other value unchanged. -/
+def force : Json → Json
+  | blob b => match b.value? with
+    | some v => ofFraction v
+    | none => arr ((Array.range b.length).map fun i => blob (b.sub i))
+  | j => j
+
 private partial def beq' : Json → Json → Bool
+  | blob a, j      => beq' (blob a).force j
+  | j,      blob b => beq' j (blob b).force
   | null,   null   => true
   | bool a, bool b => a == b
   | num a,  num b  => a == b
@@ -226,6 +277,7 @@ instance : BEq Json where
   beq := private beq'
 
 private partial def hash' : Json → UInt64
+  | blob b => hash' (blob b).force
   | null   => 11
   | bool b => mixHash 13 <| hash b
   | num n  => mixHash 17 <| hash n
@@ -259,24 +311,28 @@ def getObj? : Json → Except String (Std.TreeMap.Raw String Json compare)
   | _       => throw "object expected"
 
 /-- The elements of an array; fails with "array expected" on anything else. -/
-def getArr? : Json → Except String (Array Json)
+def getArr? (j : Json) : Except String (Array Json) :=
+  match j.force with
   | arr a => return a
   | _     => throw "array expected"
 
 /-- A string; fails with "String expected" on anything else. -/
-def getStr? : Json → Except String String
+def getStr? (j : Json) : Except String String :=
+  match j.force with
   | str s => return s
   | _     => throw "String expected"
 
 /-- A natural number written without decimals or exponent that leaves decimals; fails with "Natural
 number expected" on anything else. -/
-def getNat? : Json → Except String Nat
+def getNat? (j : Json) : Except String Nat :=
+  match j.force with
   | (n : Nat) => return n
   | _         => throw "Natural number expected"
 
 /-- An integer written without decimals or exponent that leaves decimals; fails with "Integer
 expected" on anything else. -/
-def getInt? : Json → Except String Int
+def getInt? (j : Json) : Except String Int :=
+  match j.force with
   | (i : Int) => return i
   | _         => throw "Integer expected"
 
@@ -286,7 +342,8 @@ def getBool? : Json → Except String Bool
   | _          => throw "Bool expected"
 
 /-- A number; fails with "number expected" on anything else. -/
-def getNum? : Json → Except String JsonNumber
+def getNum? (j : Json) : Except String JsonNumber :=
+  match j.force with
   | num n => return n
   | _     => throw "number expected"
 

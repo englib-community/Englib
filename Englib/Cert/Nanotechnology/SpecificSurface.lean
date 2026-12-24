@@ -87,11 +87,15 @@ def verifySpecificSurface (cert : SpecificSurfaceLit) : Except String VerifiedSp
     throw s!"surface: {showShort (3 / (rho * r))} per mass, less than the {showShort S} claimed. \
       A radius of {showShort (3 / (rho * S))} reaches it"
 
+/-- `verifySpecificSurface` of a certificate's JSON value. -/
+def verifySpecificSurfaceOfJson (j : Json) : Except String VerifiedSpecificSurface := do
+  let cert ← fromJson? (α := SpecificSurfaceLit) j
+  verifySpecificSurface cert
+
 /-- Parse a JSON string and `verifySpecificSurface` it. -/
 def verifySpecificSurfaceJson (s : String) : Except String VerifiedSpecificSurface := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := SpecificSurfaceLit) j
-  verifySpecificSurface cert
+  verifySpecificSurfaceOfJson j
 
 end Englib.Cert
 
@@ -105,8 +109,8 @@ namespace Englib.Cert.Kinds.NanotechnologySpecificSurface
 open Englib.Run Englib.Cert
 
 /-- Checks `specific-surface` certificates. -/
-def checkSpecificSurface : KindCheck := .simple fun contents => do
-  let V ← verifySpecificSurfaceJson contents
+def checkSpecificSurface : KindCheck := .json fun j => do
+  let V ← verifySpecificSurfaceOfJson j
   pure ("surface-ok",
     s!"  ({showShort (3 / (V.rho * V.r))} per mass; ",
     ["smooth, dense spheres of one size: pores add surface, clumping hides it",

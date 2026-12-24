@@ -90,11 +90,15 @@ def verifySteel (c : SteelLit) : Except String VerifiedSteel := do
     else throw s!"{R.ref.clause}: impact energy is below {R.impactFor s} J"
   else throw s!"{R.ref.clause}: elongation is below {R.elongation}"
 
+/-- `verifySteel` of a certificate's JSON value. -/
+def verifySteelOfJson (j : Json) : Except String VerifiedSteel := do
+  let c ← fromJson? (α := SteelLit) j
+  verifySteel c
+
 /-- Parse a JSON string and `verifySteel` it. -/
 def verifySteelJson (s : String) : Except String VerifiedSteel := do
   let j ← Json.parse s
-  let c ← fromJson? (α := SteelLit) j
-  verifySteel c
+  verifySteelOfJson j
 
 /-- Raw factors on flaws. -/
 structure FlawLit where
@@ -178,11 +182,15 @@ def verifyCircuit (c : CircuitLit) : Except String VerifiedCircuit := do
     else throw s!"{R.flawRef.clause}: a load factor on flaws is too small"
   else throw s!"{R.pressureRef.clause}: a pressure reached is too high"
 
+/-- `verifyCircuit` of a certificate's JSON value. -/
+def verifyCircuitOfJson (j : Json) : Except String VerifiedCircuit := do
+  let c ← fromJson? (α := CircuitLit) j
+  verifyCircuit c
+
 /-- Parse a JSON string and `verifyCircuit` it. -/
 def verifyCircuitJson (s : String) : Except String VerifiedCircuit := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CircuitLit) j
-  verifyCircuit c
+  verifyCircuitOfJson j
 
 end Englib.Cert
 

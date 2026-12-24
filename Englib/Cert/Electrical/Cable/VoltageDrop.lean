@@ -109,11 +109,15 @@ def verifyCables (c : CablesLit) : Except String VerifiedCables := do
           {showDecUp need 2} mm²"
     throw "a circuit fails the check"
 
+/-- `verifyCables` of a certificate's JSON value. -/
+def verifyCablesOfJson (j : Json) : Except String VerifiedCables := do
+  let c ← fromJson? (α := CablesLit) j
+  verifyCables c
+
 /-- Parse a JSON string and `verifyCables` it. -/
 def verifyCablesJson (s : String) : Except String VerifiedCables := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CablesLit) j
-  verifyCables c
+  verifyCablesOfJson j
 
 end Englib.Cert
 
@@ -127,8 +131,8 @@ namespace Englib.Cert.Kinds.ElectricalCableVoltageDrop
 open Englib.Run Englib.Cert
 
 /-- Checks `cables` certificates. -/
-def checkCables : KindCheck := .simple fun contents => do
-  let V ← verifyCablesJson contents
+def checkCables : KindCheck := .json fun j => do
+  let V ← verifyCablesOfJson j
   pure ("within-limit",
     s!"  ({V.n} circuits; ",
     ["resistivity at the working temperature", "lengths", "largest currents"])

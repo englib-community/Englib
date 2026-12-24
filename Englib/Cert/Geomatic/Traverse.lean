@@ -87,11 +87,15 @@ def verifyTraverse (c : TraverseLit) : Except String VerifiedTraverse := do
           showDec (Traverse.correctedQ d l i) 4} m"
     throw "the traverse fails the check"
 
+/-- `verifyTraverse` of a certificate's JSON value. -/
+def verifyTraverseOfJson (j : Json) : Except String VerifiedTraverse := do
+  let c ← fromJson? (α := TraverseLit) j
+  verifyTraverse c
+
 /-- Parse a JSON string and `verifyTraverse` it. -/
 def verifyTraverseJson (s : String) : Except String VerifiedTraverse := do
   let j ← Json.parse s
-  let c ← fromJson? (α := TraverseLit) j
-  verifyTraverse c
+  verifyTraverseOfJson j
 
 end Englib.Cert
 
@@ -105,8 +109,8 @@ namespace Englib.Cert.Kinds.GeomaticTraverse
 open Englib.Run Englib.Cert
 
 /-- Checks `traverse` certificates. -/
-def checkTraverse : KindCheck := .simple fun contents => do
-  let V ← verifyTraverseJson contents
+def checkTraverse : KindCheck := .json fun j => do
+  let V ← verifyTraverseOfJson j
   pure ("closes",
     s!"  ({V.n} legs; ",
     ["measured angles and distances"])

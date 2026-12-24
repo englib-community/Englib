@@ -166,11 +166,15 @@ def verifyReluFloat (c : ReluFloatLit) : Except String VerifiedReluFloat := do
     for c in cells I.l I.u I.ks do reluFloatWhy P I.net c I.A I.B
     throw "internal: bounds"
 
+/-- `verifyReluFloat` of a certificate's JSON value. -/
+def verifyReluFloatOfJson (j : Json) : Except String VerifiedReluFloat := do
+  let cert ← fromJson? (α := ReluFloatLit) j
+  verifyReluFloat cert
+
 /-- Parse a JSON string and `verifyReluFloat` it. -/
 def verifyReluFloatJson (s : String) : Except String VerifiedReluFloat := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ReluFloatLit) j
-  verifyReluFloat cert
+  verifyReluFloatOfJson j
 
 end Englib.Cert
 
@@ -184,8 +188,8 @@ namespace Englib.Cert.Kinds.CoreNeuralNetFloat
 open Englib.Run Englib.Cert
 
 /-- Checks `relu-float-bounds` certificates. -/
-def checkReluFloat : KindCheck := .simple fun contents => do
-  let V ← verifyReluFloatJson contents
+def checkReluFloat : KindCheck := .json fun j => do
+  let V ← verifyReluFloatOfJson j
   let train := if V.I.trained then "inside the range of the training inputs"
     else "training range not given"
   let (pn, fmt, out) := V.names

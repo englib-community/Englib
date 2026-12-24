@@ -81,11 +81,15 @@ def verifyRepetitionCode (cert : RepetitionCodeLit) : Except String VerifiedRepe
     unless decide (0 ≤ p ∧ p ≤ 1 / 2) do throw "flip: must be between 0 and 1/2"
     throw s!"error: {showShort (Repetition.errorQ p)}, above the {showShort e} claimed"
 
+/-- `verifyRepetitionCode` of a certificate's JSON value. -/
+def verifyRepetitionCodeOfJson (j : Json) : Except String VerifiedRepetitionCode := do
+  let cert ← fromJson? (α := RepetitionCodeLit) j
+  verifyRepetitionCode cert
+
 /-- Parse a JSON string and `verifyRepetitionCode` it. -/
 def verifyRepetitionCodeJson (s : String) : Except String VerifiedRepetitionCode := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := RepetitionCodeLit) j
-  verifyRepetitionCode cert
+  verifyRepetitionCodeOfJson j
 
 end Englib.Cert
 
@@ -99,8 +103,8 @@ namespace Englib.Cert.Kinds.CommunicationsRepetitionCode
 open Englib.Run Englib.Cert
 
 /-- Checks `repetition-code` certificates. -/
-def checkRepetitionCode : KindCheck := .simple fun contents => do
-  let V ← verifyRepetitionCodeJson contents
+def checkRepetitionCode : KindCheck := .json fun j => do
+  let V ← verifyRepetitionCodeOfJson j
   pure ("error-ok",
     s!"  (error {showShort (Repetition.errorQ V.p)}; ",
     ["independent flips of the three copies; bursts flip them together",

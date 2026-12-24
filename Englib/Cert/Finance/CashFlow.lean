@@ -114,11 +114,15 @@ def verifyCashFlow (c : CashFlowLit) : Except String VerifiedCashFlow := do
         exact h, conv, hconv⟩
     else throw "certificate invalid (bracket)"
 
+/-- `verifyCashFlow` of a certificate's JSON value. -/
+def verifyCashFlowOfJson (j : Json) : Except String VerifiedCashFlow := do
+  let c ← fromJson? (α := CashFlowLit) j
+  verifyCashFlow c
+
 /-- Parse a JSON string and `verifyCashFlow` it. -/
 def verifyCashFlowJson (s : String) : Except String VerifiedCashFlow := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CashFlowLit) j
-  verifyCashFlow c
+  verifyCashFlowOfJson j
 
 end Parse
 

@@ -82,11 +82,15 @@ def verifyAmplifier (c : AmplifierLit) : Except String VerifiedAmplifier := do
       s!"{showShort (1 / p.worstHigh)}, beyond the limits {showShort p.low} and " ++
       s!"{showShort p.high}")
 
+/-- `verifyAmplifier` of a certificate's JSON value. -/
+def verifyAmplifierOfJson (j : Json) : Except String VerifiedAmplifier := do
+  let c ← fromJson? (α := AmplifierLit) j
+  verifyAmplifier c
+
 /-- Parse a JSON string and `verifyAmplifier` it. -/
 def verifyAmplifierJson (s : String) : Except String VerifiedAmplifier := do
   let j ← Json.parse s
-  let c ← fromJson? (α := AmplifierLit) j
-  verifyAmplifier c
+  verifyAmplifierOfJson j
 
 end Englib.Cert
 

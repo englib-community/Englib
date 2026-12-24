@@ -217,11 +217,15 @@ def verifyFrame (c : FrameLit) : Except String VerifiedFrame := do
   unless c.kind = "frame" do throw s!"kind: expected \"frame\", got \"{c.kind}\""
   verifyFrameAt c 1
 
+/-- `verifyFrame` of a certificate's JSON value. -/
+def verifyFrameOfJson (j : Json) : Except String VerifiedFrame := do
+  let c ← fromJson? (α := FrameLit) j
+  verifyFrame c
+
 /-- Parse a JSON string and `verifyFrame` it. -/
 def verifyFrameJson (s : String) : Except String VerifiedFrame := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FrameLit) j
-  verifyFrame c
+  verifyFrameOfJson j
 
 end Englib.Cert
 

@@ -87,11 +87,15 @@ def verifyOxideReduction (cert : OxideReductionLit) : Except String VerifiedOxid
     throw s!"reduction: ΔG = {showShort (Ellingham.gibbsQ dH dS T)} J/mol at {showShort T} K. It \
       runs from {showShort (Ellingham.minTempQ dH dS)} K"
 
+/-- `verifyOxideReduction` of a certificate's JSON value. -/
+def verifyOxideReductionOfJson (j : Json) : Except String VerifiedOxideReduction := do
+  let cert ← fromJson? (α := OxideReductionLit) j
+  verifyOxideReduction cert
+
 /-- Parse a JSON string and `verifyOxideReduction` it. -/
 def verifyOxideReductionJson (s : String) : Except String VerifiedOxideReduction := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := OxideReductionLit) j
-  verifyOxideReduction cert
+  verifyOxideReductionOfJson j
 
 end Englib.Cert
 
@@ -105,8 +109,8 @@ namespace Englib.Cert.Kinds.ResourcesOxideReduction
 open Englib.Run Englib.Cert
 
 /-- Checks `oxide-reduction` certificates. -/
-def checkOxideReduction : KindCheck := .simple fun contents => do
-  let V ← verifyOxideReductionJson contents
+def checkOxideReduction : KindCheck := .json fun j => do
+  let V ← verifyOxideReductionOfJson j
   pure ("runs",
     s!"  (from {showShort (Ellingham.minTempQ V.dH V.dS)} K; ",
     ["ΔH and ΔS taken constant over the temperatures covered",

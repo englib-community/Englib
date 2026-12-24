@@ -144,11 +144,15 @@ def verifyWater (c : WaterLit) : Except String VerifiedWater := do
     else throw "not steam of region 2 (273.15 to 1073.15 K, up to 100 MPa, below the \
       saturation pressure or the boundary B23)"
 
+/-- `verifyWater` of a certificate's JSON value. -/
+def verifyWaterOfJson (j : Json) : Except String VerifiedWater := do
+  let c ← fromJson? (α := WaterLit) j
+  verifyWater c
+
 /-- Parse a JSON string and `verifyWater` it. -/
 def verifyWaterJson (s : String) : Except String VerifiedWater := do
   let j ← Json.parse s
-  let c ← fromJson? (α := WaterLit) j
-  verifyWater c
+  verifyWaterOfJson j
 
 end Englib.Cert
 
@@ -162,8 +166,8 @@ namespace Englib.Cert.Kinds.CoreWater
 open Englib.Run Englib.Cert
 
 /-- Checks `water` certificates. -/
-def checkWater : KindCheck := .simple fun contents => do
-  let V ← verifyWaterJson contents
+def checkWater : KindCheck := .json fun j => do
+  let V ← verifyWaterOfJson j
   pure ("iapws-if97",
     s!"  ({if V.liquid then "liquid" else "steam"} at {V.p} MPa, {V.T} K; ",
     ["the measured pressure and temperature"])

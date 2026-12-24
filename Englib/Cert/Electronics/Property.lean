@@ -197,10 +197,14 @@ def verifyLogicProperty (c : LogicPropertyLit) : Except String VerifiedLogicProp
       steps in a row, they also hold at the next step. This often means they hold only from \
       reset: add an invariant (a fact true in every state reached after reset)"
 
+/-- `verifyLogicProperty` of a certificate's JSON value. -/
+def verifyLogicPropertyOfJson (j : Json) : Except String VerifiedLogicProperty := do
+  verifyLogicProperty (← fromJson? (α := LogicPropertyLit) j)
+
 /-- Validate a `logic-property` certificate given as JSON text. -/
 def verifyLogicPropertyJson (s : String) : Except String VerifiedLogicProperty := do
   let j ← Json.parse s
-  verifyLogicProperty (← fromJson? (α := LogicPropertyLit) j)
+  verifyLogicPropertyOfJson j
 
 end Englib.Cert
 

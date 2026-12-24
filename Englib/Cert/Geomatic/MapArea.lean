@@ -95,11 +95,15 @@ def verifyMapArea (c : MapAreaLit) : Except String VerifiedMapArea := do
     throw s!"area: {showShort (S ^ 2 * (a * b))} on the ground, outside {showShort lo} to \
       {showShort hi}. Check the scale and the units"
 
+/-- `verifyMapArea` of a certificate's JSON value. -/
+def verifyMapAreaOfJson (j : Json) : Except String VerifiedMapArea := do
+  let c ← fromJson? (α := MapAreaLit) j
+  verifyMapArea c
+
 /-- Parse a JSON string and `verifyMapArea` it. -/
 def verifyMapAreaJson (s : String) : Except String VerifiedMapArea := do
   let j ← Json.parse s
-  let c ← fromJson? (α := MapAreaLit) j
-  verifyMapArea c
+  verifyMapAreaOfJson j
 
 end Englib.Cert
 
@@ -113,8 +117,8 @@ namespace Englib.Cert.Kinds.GeomaticMapArea
 open Englib.Run Englib.Cert
 
 /-- Checks `map-area` certificates. -/
-def checkMapArea : KindCheck := .simple fun contents => do
-  let V ← verifyMapAreaJson contents
+def checkMapArea : KindCheck := .json fun j => do
+  let V ← verifyMapAreaOfJson j
   pure ("in-range",
     s!"  ({showShort (V.S ^ 2 * (V.a * V.b))} on the ground; ",
     ["a flat map of a small area: projections change the scale across a large map",

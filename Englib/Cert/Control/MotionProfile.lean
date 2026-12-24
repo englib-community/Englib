@@ -91,11 +91,15 @@ def verifyMotionProfile (c : MotionProfileLit) : Except String VerifiedMotionPro
     throw s!"the move takes {showDecUp tm 3} s, more than the {showDec T 3} s allowed.\
       {adviseFail f #[("top speed", v), ("acceleration", a)] T true}"
 
+/-- `verifyMotionProfile` of a certificate's JSON value. -/
+def verifyMotionProfileOfJson (j : Json) : Except String VerifiedMotionProfile := do
+  let c ← fromJson? (α := MotionProfileLit) j
+  verifyMotionProfile c
+
 /-- Parse a JSON string and `verifyMotionProfile` it. -/
 def verifyMotionProfileJson (s : String) : Except String VerifiedMotionProfile := do
   let j ← Json.parse s
-  let c ← fromJson? (α := MotionProfileLit) j
-  verifyMotionProfile c
+  verifyMotionProfileOfJson j
 
 end Englib.Cert
 
@@ -109,8 +113,8 @@ namespace Englib.Cert.Kinds.ControlMotionProfile
 open Englib.Run Englib.Cert
 
 /-- Checks `motion-profile` certificates. -/
-def checkMotionProfile : KindCheck := .simple fun contents => do
-  let V ← verifyMotionProfileJson contents
+def checkMotionProfile : KindCheck := .json fun j => do
+  let V ← verifyMotionProfileOfJson j
   pure ("within-time",
     s!"  ({V.d} m; ",
     ["speed and acceleration limits of the axis"])

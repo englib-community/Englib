@@ -212,11 +212,15 @@ def verifyTopo (c : TopoLit) : Except String VerifiedTopo := do
   else
     throw "the check failed"
 
+/-- `verifyTopo` of a certificate's JSON value. -/
+def verifyTopoOfJson (j : Json) : Except String VerifiedTopo := do
+  let c ← fromJson? (α := TopoLit) j
+  verifyTopo c
+
 /-- Parse a JSON string and `verifyTopo` it. -/
 def verifyTopoJson (s : String) : Except String VerifiedTopo := do
   let j ← Json.parse s
-  let c ← fromJson? (α := TopoLit) j
-  verifyTopo c
+  verifyTopoOfJson j
 
 end Englib.Cert
 

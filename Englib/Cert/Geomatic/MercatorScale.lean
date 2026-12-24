@@ -80,11 +80,15 @@ def verifyMercatorScale (cert : MercatorScaleLit) : Except String VerifiedMercat
     unless decide (0 < TrigBounds.cosLoQ phi) do throw "latitude: too close to a pole to bound"
     throw s!"scale: about {showShort (1 / TrigBounds.cosLoQ phi)}, above the {showShort S} claimed"
 
+/-- `verifyMercatorScale` of a certificate's JSON value. -/
+def verifyMercatorScaleOfJson (j : Json) : Except String VerifiedMercatorScale := do
+  let cert ← fromJson? (α := MercatorScaleLit) j
+  verifyMercatorScale cert
+
 /-- Parse a JSON string and `verifyMercatorScale` it. -/
 def verifyMercatorScaleJson (s : String) : Except String VerifiedMercatorScale := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := MercatorScaleLit) j
-  verifyMercatorScale cert
+  verifyMercatorScaleOfJson j
 
 end Englib.Cert
 
@@ -98,8 +102,8 @@ namespace Englib.Cert.Kinds.GeomaticMercatorScale
 open Englib.Run Englib.Cert
 
 /-- Checks `mercator-scale` certificates. -/
-def checkMercatorScale : KindCheck := .simple fun contents => do
-  let V ← verifyMercatorScaleJson contents
+def checkMercatorScale : KindCheck := .json fun j => do
+  let V ← verifyMercatorScaleOfJson j
   pure ("within",
     s!"  (scale ≤ {showShort (1 / TrigBounds.cosLoQ V.phi)}; ",
     ["the spherical Mercator projection: the ellipsoidal one differs slightly",

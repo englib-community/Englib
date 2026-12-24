@@ -98,11 +98,15 @@ def verifyMonodGrowth (cert : MonodGrowthLit) : Except String VerifiedMonodGrowt
       " No concentration reaches it: the rate stays below muMax"
     throw s!"growth: {showShort got} per hour, less than the {showShort r} claimed.{need}"
 
+/-- `verifyMonodGrowth` of a certificate's JSON value. -/
+def verifyMonodGrowthOfJson (j : Json) : Except String VerifiedMonodGrowth := do
+  let cert ← fromJson? (α := MonodGrowthLit) j
+  verifyMonodGrowth cert
+
 /-- Parse a JSON string and `verifyMonodGrowth` it. -/
 def verifyMonodGrowthJson (s : String) : Except String VerifiedMonodGrowth := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := MonodGrowthLit) j
-  verifyMonodGrowth cert
+  verifyMonodGrowthOfJson j
 
 end Englib.Cert
 
@@ -116,8 +120,8 @@ namespace Englib.Cert.Kinds.IndustrialBiotechMonodGrowth
 open Englib.Run Englib.Cert
 
 /-- Checks `monod-growth` certificates. -/
-def checkMonodGrowth : KindCheck := .simple fun contents => do
-  let V ← verifyMonodGrowthJson contents
+def checkMonodGrowth : KindCheck := .json fun j => do
+  let V ← verifyMonodGrowthOfJson j
   pure ("growth-ok",
     s!"  ({showShort (Monod.rateQ V.mu V.Ks V.S)} per hour; ",
     ["Monod kinetics with one limiting substrate; no inhibition",

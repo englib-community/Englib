@@ -95,11 +95,15 @@ def verifyHallPetch (cert : HallPetchLit) : Except String VerifiedHallPetch := d
     throw s!"yield: about {showShort (s0 + k / SqrtBounds.hi d)} MPa, less than the \
       {showShort smin} MPa claimed. Finer grains raise it"
 
+/-- `verifyHallPetch` of a certificate's JSON value. -/
+def verifyHallPetchOfJson (j : Json) : Except String VerifiedHallPetch := do
+  let cert ← fromJson? (α := HallPetchLit) j
+  verifyHallPetch cert
+
 /-- Parse a JSON string and `verifyHallPetch` it. -/
 def verifyHallPetchJson (s : String) : Except String VerifiedHallPetch := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := HallPetchLit) j
-  verifyHallPetch cert
+  verifyHallPetchOfJson j
 
 end Englib.Cert
 
@@ -113,8 +117,8 @@ namespace Englib.Cert.Kinds.MaterialsHallPetch
 open Englib.Run Englib.Cert
 
 /-- Checks `hall-petch` certificates. -/
-def checkHallPetch : KindCheck := .simple fun contents => do
-  let V ← verifyHallPetchJson contents
+def checkHallPetch : KindCheck := .json fun j => do
+  let V ← verifyHallPetchOfJson j
   pure ("yield-ok",
     s!"  (σ ≥ {showShort (V.s0 + V.k / SqrtBounds.hi V.d)} MPa; ",
     ["σ₀ and k fitted for this alloy and temper; the law fails for nanometre grains",

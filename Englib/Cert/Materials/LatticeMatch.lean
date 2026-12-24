@@ -101,11 +101,15 @@ def verifyLatticeMatch (cert : LatticeMatchLit) : Except String VerifiedLatticeM
     throw s!"lattice: {showShort got}, off the substrate's {showShort a} by \
       {showShort (got - a).abs}, more than {showShort tol}.{need}"
 
+/-- `verifyLatticeMatch` of a certificate's JSON value. -/
+def verifyLatticeMatchOfJson (j : Json) : Except String VerifiedLatticeMatch := do
+  let cert ← fromJson? (α := LatticeMatchLit) j
+  verifyLatticeMatch cert
+
 /-- Parse a JSON string and `verifyLatticeMatch` it. -/
 def verifyLatticeMatchJson (s : String) : Except String VerifiedLatticeMatch := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := LatticeMatchLit) j
-  verifyLatticeMatch cert
+  verifyLatticeMatchOfJson j
 
 end Englib.Cert
 
@@ -119,8 +123,8 @@ namespace Englib.Cert.Kinds.MaterialsLatticeMatch
 open Englib.Run Englib.Cert
 
 /-- Checks `lattice-match` certificates. -/
-def checkLatticeMatch : KindCheck := .simple fun contents => do
-  let V ← verifyLatticeMatchJson contents
+def checkLatticeMatch : KindCheck := .json fun j => do
+  let V ← verifyLatticeMatchOfJson j
   pure ("matched",
     s!"  (lattice {showShort (Vegard.latticeQ V.aA V.aB V.x)}; ",
     ["Vegard's law: real alloys bow away from the straight line",

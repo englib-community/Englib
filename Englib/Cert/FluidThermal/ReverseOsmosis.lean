@@ -109,11 +109,15 @@ def verifyReverseOsmosis (cert : ReverseOsmosisLit) : Except String VerifiedReve
     throw s!"flux: {showShort got} m/s against an osmotic pressure of {showShort osm} Pa, less \
       than the {showShort J} m/s claimed.{need}"
 
+/-- `verifyReverseOsmosis` of a certificate's JSON value. -/
+def verifyReverseOsmosisOfJson (j : Json) : Except String VerifiedReverseOsmosis := do
+  let cert ← fromJson? (α := ReverseOsmosisLit) j
+  verifyReverseOsmosis cert
+
 /-- Parse a JSON string and `verifyReverseOsmosis` it. -/
 def verifyReverseOsmosisJson (s : String) : Except String VerifiedReverseOsmosis := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ReverseOsmosisLit) j
-  verifyReverseOsmosis cert
+  verifyReverseOsmosisOfJson j
 
 end Englib.Cert
 
@@ -127,8 +131,8 @@ namespace Englib.Cert.Kinds.FluidThermalReverseOsmosis
 open Englib.Run Englib.Cert
 
 /-- Checks `reverse-osmosis` certificates. -/
-def checkReverseOsmosis : KindCheck := .simple fun contents => do
-  let V ← verifyReverseOsmosisJson contents
+def checkReverseOsmosis : KindCheck := .json fun j => do
+  let V ← verifyReverseOsmosisOfJson j
   pure ("flux-ok",
     s!"  (osmotic pressure {showShort (Osmosis.pressureQ V.i V.c Constants.molarGas V.T)} Pa; ",
     ["dilute solution (van 't Hoff); concentration at the membrane surface, so polarisation \

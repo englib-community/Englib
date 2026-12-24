@@ -88,11 +88,15 @@ def verifyConcreteSection (c : ConcreteSectionLit) : Except String VerifiedConcr
     if p.steelStrain < p.yield / p.modulus then throw "the concrete fails before the steel yields"
     throw s!"the section carries {p.capacity}, less than the moment {p.moment}"
 
+/-- `verifyConcreteSection` of a certificate's JSON value. -/
+def verifyConcreteSectionOfJson (j : Json) : Except String VerifiedConcreteSection := do
+  let c ← fromJson? (α := ConcreteSectionLit) j
+  verifyConcreteSection c
+
 /-- Parse a JSON string and `verifyConcreteSection` it. -/
 def verifyConcreteSectionJson (s : String) : Except String VerifiedConcreteSection := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ConcreteSectionLit) j
-  verifyConcreteSection c
+  verifyConcreteSectionOfJson j
 
 end Englib.Cert
 

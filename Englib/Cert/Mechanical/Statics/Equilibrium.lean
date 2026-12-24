@@ -127,11 +127,15 @@ def verifyEquilibrium (c : EquilibriumLit) : Except String VerifiedEquilibrium :
   if h : Wrench.BalancedQ τF τM ws then pure ⟨n, ws, ap.length, τF, τM, h⟩
   else throw "certificate invalid"
 
+/-- `verifyEquilibrium` of a certificate's JSON value. -/
+def verifyEquilibriumOfJson (j : Json) : Except String VerifiedEquilibrium := do
+  let c ← fromJson? (α := EquilibriumLit) j
+  verifyEquilibrium c
+
 /-- Parse a JSON string and `verifyEquilibrium` it. -/
 def verifyEquilibriumJson (s : String) : Except String VerifiedEquilibrium := do
   let j ← Json.parse s
-  let c ← fromJson? (α := EquilibriumLit) j
-  verifyEquilibrium c
+  verifyEquilibriumOfJson j
 
 end Parse
 

@@ -172,11 +172,15 @@ def verifyFeatureControl (c : FeatureControlLit) : Except String VerifiedFeature
   else
     throw "the check failed"
 
+/-- `verifyFeatureControl` of a certificate's JSON value. -/
+def verifyFeatureControlOfJson (j : Json) : Except String VerifiedFeatureControl := do
+  let c ← fromJson? (α := FeatureControlLit) j
+  verifyFeatureControl c
+
 /-- Parse a JSON string and `verifyFeatureControl` it. -/
 def verifyFeatureControlJson (s : String) : Except String VerifiedFeatureControl := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FeatureControlLit) j
-  verifyFeatureControl c
+  verifyFeatureControlOfJson j
 
 end Englib.Cert
 

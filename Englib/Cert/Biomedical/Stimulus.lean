@@ -99,11 +99,15 @@ def verifyStimulus (c : StimulusLit) : Except String VerifiedStimulus := do
       " No width reaches it: the limit is not above the rheobase"
     throw s!"current: the threshold is {showShort got}, above the limit of {showShort Imax}.{need}"
 
+/-- `verifyStimulus` of a certificate's JSON value. -/
+def verifyStimulusOfJson (j : Json) : Except String VerifiedStimulus := do
+  let c ← fromJson? (α := StimulusLit) j
+  verifyStimulus c
+
 /-- Parse a JSON string and `verifyStimulus` it. -/
 def verifyStimulusJson (s : String) : Except String VerifiedStimulus := do
   let j ← Json.parse s
-  let c ← fromJson? (α := StimulusLit) j
-  verifyStimulus c
+  verifyStimulusOfJson j
 
 end Englib.Cert
 
@@ -117,8 +121,8 @@ namespace Englib.Cert.Kinds.BiomedicalStimulus
 open Englib.Run Englib.Cert
 
 /-- Checks `stimulus-current` certificates. -/
-def checkStimulus : KindCheck := .simple fun contents => do
-  let V ← verifyStimulusJson contents
+def checkStimulus : KindCheck := .json fun j => do
+  let V ← verifyStimulusOfJson j
   pure ("threshold-reached",
     s!"  (threshold {showShort (StrengthDuration.currentQ V.Irh V.chron V.t)}; ",
     ["Lapicque's strength-duration curve fitted to this nerve or muscle",

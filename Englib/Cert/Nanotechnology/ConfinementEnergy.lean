@@ -95,11 +95,15 @@ def verifyConfinementEnergy (cert : ConfinementEnergyLit) :
       the \
       {showShort E} J claimed. A wider box lowers it"
 
+/-- `verifyConfinementEnergy` of a certificate's JSON value. -/
+def verifyConfinementEnergyOfJson (j : Json) : Except String VerifiedConfinementEnergy := do
+  let cert ← fromJson? (α := ConfinementEnergyLit) j
+  verifyConfinementEnergy cert
+
 /-- Parse a JSON string and `verifyConfinementEnergy` it. -/
 def verifyConfinementEnergyJson (s : String) : Except String VerifiedConfinementEnergy := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ConfinementEnergyLit) j
-  verifyConfinementEnergy cert
+  verifyConfinementEnergyOfJson j
 
 end Englib.Cert
 
@@ -113,8 +117,8 @@ namespace Englib.Cert.Kinds.NanotechnologyConfinementEnergy
 open Englib.Run Englib.Cert
 
 /-- Checks `confinement-energy` certificates. -/
-def checkConfinementEnergy : KindCheck := .simple fun contents => do
-  let V ← verifyConfinementEnergyJson contents
+def checkConfinementEnergy : KindCheck := .json fun j => do
+  let V ← verifyConfinementEnergyOfJson j
   pure ("within",
     s!"  ({showShort ((V.n : Rat) ^ 2 * Constants.planck ^ 2 / (8 * V.m * V.L ^ 2))} J; ",
     ["an infinitely deep one-dimensional box: real wells are finite",

@@ -237,6 +237,10 @@ def verifyMealyEquivalence (cert : MealyEquivalenceLit) :
           \"{cert.inputs.getD i "?"}\" {next}"
   throw "relation: the check failed"
 
+/-- `verifyMealyEquivalence` of a certificate's JSON value. -/
+def verifyMealyEquivalenceOfJson (j : Json) : Except String VerifiedMealyEquivalence := do
+  verifyMealyEquivalence (← fromJson? (α := MealyEquivalenceLit) j)
+
 /-- Parse a JSON string and `verifyMealyEquivalence` it. -/
 def verifyMealyEquivalenceJson (s : String) : Except String VerifiedMealyEquivalence := do
   verifyMealyEquivalence (← fromJson? (α := MealyEquivalenceLit) (← Json.parse s))
@@ -253,8 +257,8 @@ namespace Englib.Cert.Kinds.CoreMealy
 open Englib.Run Englib.Cert
 
 /-- Checks `mealy-equivalence` certificates. -/
-def checkMealyEquivalence : KindCheck := .simple fun contents => do
-  let V ← verifyMealyEquivalenceJson contents
+def checkMealyEquivalence : KindCheck := .json fun j => do
+  let V ← verifyMealyEquivalenceOfJson j
   let what := if V.claim == .conforms then
     "the right machine gives the same outputs on every input sequence the left one allows"
   else "the two machines give the same outputs on every input sequence"

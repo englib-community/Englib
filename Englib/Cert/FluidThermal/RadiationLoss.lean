@@ -104,11 +104,15 @@ def verifyRadiationLoss (cert : RadiationLossLit) : Except String VerifiedRadiat
     throw s!"loss: up to {showShort got} W, above the {showShort Qmax} W \
       claimed{beyondText got Qmax}"
 
+/-- `verifyRadiationLoss` of a certificate's JSON value. -/
+def verifyRadiationLossOfJson (j : Json) : Except String VerifiedRadiationLoss := do
+  let cert ← fromJson? (α := RadiationLossLit) j
+  verifyRadiationLoss cert
+
 /-- Parse a JSON string and `verifyRadiationLoss` it. -/
 def verifyRadiationLossJson (s : String) : Except String VerifiedRadiationLoss := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := RadiationLossLit) j
-  verifyRadiationLoss cert
+  verifyRadiationLossOfJson j
 
 end Englib.Cert
 
@@ -122,8 +126,8 @@ namespace Englib.Cert.Kinds.FluidThermalRadiationLoss
 open Englib.Run Englib.Cert
 
 /-- Checks `radiation-loss` certificates. -/
-def checkRadiationLoss : KindCheck := .simple fun contents => do
-  let V ← verifyRadiationLossJson contents
+def checkRadiationLoss : KindCheck := .json fun j => do
+  let V ← verifyRadiationLossOfJson j
   pure ("loss-ok",
     s!"  ({showShort (Radiation.netQ V.eps Constants.stefanHi V.A V.T1 V.T2)} W; ",
     ["a grey surface seeing only large surroundings at one temperature",

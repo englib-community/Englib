@@ -95,11 +95,15 @@ def verifyTunnelCurrent (cert : TunnelCurrentLit) : Except String VerifiedTunnel
     throw s!"current: at least {showShort got} across {showShort d}, above the {showShort Imax} \
       claimed. Each extra 1/(2κ) of gap divides it by e"
 
+/-- `verifyTunnelCurrent` of a certificate's JSON value. -/
+def verifyTunnelCurrentOfJson (j : Json) : Except String VerifiedTunnelCurrent := do
+  let cert ← fromJson? (α := TunnelCurrentLit) j
+  verifyTunnelCurrent cert
+
 /-- Parse a JSON string and `verifyTunnelCurrent` it. -/
 def verifyTunnelCurrentJson (s : String) : Except String VerifiedTunnelCurrent := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := TunnelCurrentLit) j
-  verifyTunnelCurrent cert
+  verifyTunnelCurrentOfJson j
 
 end Englib.Cert
 
@@ -113,8 +117,8 @@ namespace Englib.Cert.Kinds.NanotechnologyTunnelCurrent
 open Englib.Run Englib.Cert
 
 /-- Checks `tunnel-current` certificates. -/
-def checkTunnelCurrent : KindCheck := .simple fun contents => do
-  let V ← verifyTunnelCurrentJson contents
+def checkTunnelCurrent : KindCheck := .json fun j => do
+  let V ← verifyTunnelCurrentOfJson j
   pure ("current-ok",
     s!"  (at most {showShort (V.I0 * ExpBounds.expHiQ (-(2 * V.kappa * V.d)))}; ",
     ["a rectangular barrier with one decay constant; image forces and bias change it",

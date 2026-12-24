@@ -122,11 +122,15 @@ def verifyCalibrationLine (cert : CalibrationLineLit) : Except String VerifiedCa
       {showShort (Calibration.valueQ r1 y1 r2 y2 rb)} over the span, outside {showShort lo} to \
       {showShort hi}"
 
+/-- `verifyCalibrationLine` of a certificate's JSON value. -/
+def verifyCalibrationLineOfJson (j : Json) : Except String VerifiedCalibrationLine := do
+  let cert ← fromJson? (α := CalibrationLineLit) j
+  verifyCalibrationLine cert
+
 /-- Parse a JSON string and `verifyCalibrationLine` it. -/
 def verifyCalibrationLineJson (s : String) : Except String VerifiedCalibrationLine := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := CalibrationLineLit) j
-  verifyCalibrationLine cert
+  verifyCalibrationLineOfJson j
 
 end Englib.Cert
 
@@ -140,8 +144,8 @@ namespace Englib.Cert.Kinds.OtherEngineeringCalibrationLine
 open Englib.Run Englib.Cert
 
 /-- Checks `calibration-line` certificates. -/
-def checkCalibrationLine : KindCheck := .simple fun contents => do
-  let V ← verifyCalibrationLineJson contents
+def checkCalibrationLine : KindCheck := .json fun j => do
+  let V ← verifyCalibrationLineOfJson j
   pure ("in-range",
     s!"  ({showShort (Calibration.valueQ V.r1 V.y1 V.r2 V.y2 V.ra)} to " ++
       s!"{showShort (Calibration.valueQ V.r1 V.y1 V.r2 V.y2 V.rb)}; ",

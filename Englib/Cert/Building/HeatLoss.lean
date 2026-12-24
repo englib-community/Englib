@@ -111,11 +111,15 @@ def verifyHeatLoss (c : HeatLossLit) : Except String VerifiedHeatLoss := do
         of at least {showShort (p.totalQ p.cold)}, or less loss (more insulation)"
     throw s!"an inside surface is colder than {p.dew}"
 
+/-- `verifyHeatLoss` of a certificate's JSON value. -/
+def verifyHeatLossOfJson (j : Json) : Except String VerifiedHeatLoss := do
+  let c ← fromJson? (α := HeatLossLit) j
+  verifyHeatLoss c
+
 /-- Parse a JSON string and `verifyHeatLoss` it. -/
 def verifyHeatLossJson (s : String) : Except String VerifiedHeatLoss := do
   let j ← Json.parse s
-  let c ← fromJson? (α := HeatLossLit) j
-  verifyHeatLoss c
+  verifyHeatLossOfJson j
 
 end Englib.Cert
 

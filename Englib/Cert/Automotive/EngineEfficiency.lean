@@ -91,11 +91,15 @@ def verifyEngineEfficiency (c : EngineEfficiencyLit) : Except String VerifiedEng
     throw s!"efficiency: {showShort (got * 100)}%, less than the {showShort (eta * 100)}% \
       claimed.{need}"
 
+/-- `verifyEngineEfficiency` of a certificate's JSON value. -/
+def verifyEngineEfficiencyOfJson (j : Json) : Except String VerifiedEngineEfficiency := do
+  let c ← fromJson? (α := EngineEfficiencyLit) j
+  verifyEngineEfficiency c
+
 /-- Parse a JSON string and `verifyEngineEfficiency` it. -/
 def verifyEngineEfficiencyJson (s : String) : Except String VerifiedEngineEfficiency := do
   let j ← Json.parse s
-  let c ← fromJson? (α := EngineEfficiencyLit) j
-  verifyEngineEfficiency c
+  verifyEngineEfficiencyOfJson j
 
 end Englib.Cert
 
@@ -109,8 +113,8 @@ namespace Englib.Cert.Kinds.AutomotiveEngineEfficiency
 open Englib.Run Englib.Cert
 
 /-- Checks `engine-efficiency` certificates. -/
-def checkEngineEfficiency : KindCheck := .simple fun contents => do
-  let V ← verifyEngineEfficiencyJson contents
+def checkEngineEfficiency : KindCheck := .json fun j => do
+  let V ← verifyEngineEfficiencyOfJson j
   pure ("efficiency-ok",
     s!"  ({showShort (FuelUse.efficiencyQ V.b V.H * 100)}%; ",
     ["consumption measured at one operating point",

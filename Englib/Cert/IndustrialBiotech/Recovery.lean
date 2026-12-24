@@ -91,11 +91,15 @@ def verifyRecovery (c : RecoveryLit) : Except String VerifiedRecovery := do
       the {showShort (Y * 100)}% claimed. The weakest step is step {worst + 1} \
       ({showShort (ys.getD worst 0 * 100)}%)"
 
+/-- `verifyRecovery` of a certificate's JSON value. -/
+def verifyRecoveryOfJson (j : Json) : Except String VerifiedRecovery := do
+  let c ← fromJson? (α := RecoveryLit) j
+  verifyRecovery c
+
 /-- Parse a JSON string and `verifyRecovery` it. -/
 def verifyRecoveryJson (s : String) : Except String VerifiedRecovery := do
   let j ← Json.parse s
-  let c ← fromJson? (α := RecoveryLit) j
-  verifyRecovery c
+  verifyRecoveryOfJson j
 
 end Englib.Cert
 
@@ -109,8 +113,8 @@ namespace Englib.Cert.Kinds.IndustrialBiotechRecovery
 open Englib.Run Englib.Cert
 
 /-- Checks `downstream-recovery` certificates. -/
-def checkRecovery : KindCheck := .simple fun contents => do
-  let V ← verifyRecoveryJson contents
+def checkRecovery : KindCheck := .json fun j => do
+  let V ← verifyRecoveryOfJson j
   pure ("recovery-ok",
     s!"  ({showShort (Recovery.overallQ V.y * 100)}% over {V.n} steps; ",
     ["each step's yield measured on its own; steps independent",

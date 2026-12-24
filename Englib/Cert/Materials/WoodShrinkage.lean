@@ -108,11 +108,15 @@ def verifyWoodShrinkage (cert : WoodShrinkageLit) : Except String VerifiedWoodSh
     throw s!"shrinkage: {showShort got}, more than the {showShort Smax} claimed\
       {beyondText got Smax}"
 
+/-- `verifyWoodShrinkage` of a certificate's JSON value. -/
+def verifyWoodShrinkageOfJson (j : Json) : Except String VerifiedWoodShrinkage := do
+  let cert ← fromJson? (α := WoodShrinkageLit) j
+  verifyWoodShrinkage cert
+
 /-- Parse a JSON string and `verifyWoodShrinkage` it. -/
 def verifyWoodShrinkageJson (s : String) : Except String VerifiedWoodShrinkage := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := WoodShrinkageLit) j
-  verifyWoodShrinkage cert
+  verifyWoodShrinkageOfJson j
 
 end Englib.Cert
 
@@ -126,8 +130,8 @@ namespace Englib.Cert.Kinds.MaterialsWoodShrinkage
 open Englib.Run Englib.Cert
 
 /-- Checks `wood-shrinkage` certificates. -/
-def checkWoodShrinkage : KindCheck := .simple fun contents => do
-  let V ← verifyWoodShrinkageJson contents
+def checkWoodShrinkage : KindCheck := .json fun j => do
+  let V ← verifyWoodShrinkageOfJson j
   pure ("shrinkage-ok",
     s!"  ({showShort (WoodMoisture.shrinkQ V.D V.s V.f V.m V.m2)}; ",
     ["shrinkage in proportion to moisture below the fibre saturation point",

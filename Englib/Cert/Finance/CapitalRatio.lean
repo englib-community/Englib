@@ -108,11 +108,15 @@ def verifyCapitalRatio (c : CapitalRatioLit) : Except String VerifiedCapitalRati
       ({showShort R}), below the minimum of {showShort (k * 100)}%. It needs \
       {showShort (k * R - C)} more capital, or less risk-weighted assets"
 
+/-- `verifyCapitalRatio` of a certificate's JSON value. -/
+def verifyCapitalRatioOfJson (j : Json) : Except String VerifiedCapitalRatio := do
+  let c ← fromJson? (α := CapitalRatioLit) j
+  verifyCapitalRatio c
+
 /-- Parse a JSON string and `verifyCapitalRatio` it. -/
 def verifyCapitalRatioJson (s : String) : Except String VerifiedCapitalRatio := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CapitalRatioLit) j
-  verifyCapitalRatio c
+  verifyCapitalRatioOfJson j
 
 end Englib.Cert
 
@@ -126,8 +130,8 @@ namespace Englib.Cert.Kinds.FinanceCapitalRatio
 open Englib.Run Englib.Cert
 
 /-- Checks `capital-ratio` certificates. -/
-def checkCapitalRatio : KindCheck := .simple fun contents => do
-  let V ← verifyCapitalRatioJson contents
+def checkCapitalRatio : KindCheck := .json fun j => do
+  let V ← verifyCapitalRatioOfJson j
   pure ("ratio-ok",
     s!"  ({showShort (CapitalRatio.ratioQ V.C V.w V.a * 100)}%, minimum " ++
       s!"{showShort (V.k * 100)}%; ",

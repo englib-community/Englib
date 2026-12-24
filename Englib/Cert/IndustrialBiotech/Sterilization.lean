@@ -78,11 +78,15 @@ def verifySterilization (c : SterilizationLit) : Except String VerifiedSteriliza
     throw s!"after {n} reductions {showDecUp (Sterilization.survivorsQ N₀ n) 8} survive; at most {
       showDec T 8} are allowed"
 
+/-- `verifySterilization` of a certificate's JSON value. -/
+def verifySterilizationOfJson (j : Json) : Except String VerifiedSterilization := do
+  let c ← fromJson? (α := SterilizationLit) j
+  verifySterilization c
+
 /-- Parse a JSON string and `verifySterilization` it. -/
 def verifySterilizationJson (s : String) : Except String VerifiedSterilization := do
   let j ← Json.parse s
-  let c ← fromJson? (α := SterilizationLit) j
-  verifySterilization c
+  verifySterilizationOfJson j
 
 end Englib.Cert
 
@@ -96,8 +100,8 @@ namespace Englib.Cert.Kinds.IndustrialBiotechSterilization
 open Englib.Run Englib.Cert
 
 /-- Checks `sterilization` certificates. -/
-def checkSterilization : KindCheck := .simple fun contents => do
-  let V ← verifySterilizationJson contents
+def checkSterilization : KindCheck := .json fun j => do
+  let V ← verifySterilizationOfJson j
   pure ("target-reached",
     s!"  ({V.n} reductions; ",
     ["D-value measured for the organism and the conditions"])

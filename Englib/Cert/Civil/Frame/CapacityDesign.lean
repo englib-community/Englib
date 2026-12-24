@@ -482,11 +482,15 @@ def verifyFrameCD (c : FrameCDLit) : Except String VerifiedFrameCD := do
       throw "the design does not pass"
   else throw s!"members: a node is out of range (n = {n})"
 
+/-- `verifyFrameCD` of a certificate's JSON value. -/
+def verifyFrameCDOfJson (j : Json) : Except String VerifiedFrameCD := do
+  let c ← fromJson? (α := FrameCDLit) j
+  verifyFrameCD c
+
 /-- Parse a JSON string and `verifyFrameCD` it. -/
 def verifyFrameCDJson (s : String) : Except String VerifiedFrameCD := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FrameCDLit) j
-  verifyFrameCD c
+  verifyFrameCDOfJson j
 
 end Englib.Cert
 
@@ -500,8 +504,8 @@ namespace Englib.Cert.Kinds.CivilFrameCapacityDesign
 open Englib.Run Englib.Cert
 
 /-- Checks `frame-capacity-design` certificates. -/
-def checkFrameCD : KindCheck := .simple fun contents => do
-  let V ← verifyFrameCDJson contents
+def checkFrameCD : KindCheck := .json fun j => do
+  let V ← verifyFrameCDOfJson j
   pure ("holds",
     s!"  (each of the {V.D.parts.length} protected parts holds in every state of the frame in \
       equilibrium with the loads whose {V.f} fuses are within their overstrength, each demand \

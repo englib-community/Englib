@@ -153,11 +153,15 @@ def verifyFaultSpread (c : FaultSpreadLit) : Except String VerifiedFaultSpread :
     pure ⟨n, net, S, h, ((List.range n).filter (seen.getD · false)).length, hazards.length⟩
   else throw "fault spread: the check does not close (a problem in the checker: please report)"
 
+/-- `verifyFaultSpread` of a certificate's JSON value. -/
+def verifyFaultSpreadOfJson (j : Json) : Except String VerifiedFaultSpread := do
+  let c ← fromJson? (α := FaultSpreadLit) j
+  verifyFaultSpread c
+
 /-- Parse a JSON string and `verifyFaultSpread` it. -/
 def verifyFaultSpreadJson (s : String) : Except String VerifiedFaultSpread := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FaultSpreadLit) j
-  verifyFaultSpread c
+  verifyFaultSpreadOfJson j
 
 end Englib.Cert
 
@@ -171,8 +175,8 @@ namespace Englib.Cert.Kinds.PracticeFaultSpread
 open Englib.Run Englib.Cert
 
 /-- Checks `fault-spread` certificates. -/
-def checkFaultSpread : KindCheck := .simple fun contents => do
-  let V ← verifyFaultSpreadJson contents
+def checkFaultSpread : KindCheck := .json fun j => do
+  let V ← verifyFaultSpreadOfJson j
   pure ("faults-contained", s!"  ({V.n} parts; a fault can reach {V.counts.1} of them; it \
     reaches no hazard ({V.counts.2} listed); ",
     ["every way a fault can spread is drawn as an arrow", "each barrier stops faults as drawn"])

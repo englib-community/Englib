@@ -97,11 +97,15 @@ def verifyLakeBalance (cert : LakeBalanceLit) : Except String VerifiedLakeBalanc
     let got := LakeBalance.concentrationQ W Q k Vl
     throw s!"concentration: {showShort got} g/m³, above the {showShort C} claimed{beyondText got C}"
 
+/-- `verifyLakeBalance` of a certificate's JSON value. -/
+def verifyLakeBalanceOfJson (j : Json) : Except String VerifiedLakeBalance := do
+  let cert ← fromJson? (α := LakeBalanceLit) j
+  verifyLakeBalance cert
+
 /-- Parse a JSON string and `verifyLakeBalance` it. -/
 def verifyLakeBalanceJson (s : String) : Except String VerifiedLakeBalance := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := LakeBalanceLit) j
-  verifyLakeBalance cert
+  verifyLakeBalanceOfJson j
 
 end Englib.Cert
 
@@ -115,8 +119,8 @@ namespace Englib.Cert.Kinds.EnvironmentalLakeBalance
 open Englib.Run Englib.Cert
 
 /-- Checks `lake-balance` certificates. -/
-def checkLakeBalance : KindCheck := .simple fun contents => do
-  let V ← verifyLakeBalanceJson contents
+def checkLakeBalance : KindCheck := .json fun j => do
+  let V ← verifyLakeBalanceOfJson j
   pure ("within",
     s!"  ({showShort (LakeBalance.concentrationQ V.W V.Q V.k V.Vl)} g/m³; ",
     ["steady state of one mixed tank: stratification and sediments need more boxes",

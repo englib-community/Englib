@@ -115,11 +115,15 @@ def verifyWetSteam (c : WetSteamLit) : Except String VerifiedWetSteam := do
     unless decide (0 ≤ x ∧ x ≤ 1) do throw "dryness: must be between 0 and 1"
     throw "temperature: wet steam is covered from 273.15 K to 623.15 K only"
 
+/-- `verifyWetSteam` of a certificate's JSON value. -/
+def verifyWetSteamOfJson (j : Json) : Except String VerifiedWetSteam := do
+  let c ← fromJson? (α := WetSteamLit) j
+  verifyWetSteam c
+
 /-- Parse a JSON string and `verifyWetSteam` it. -/
 def verifyWetSteamJson (s : String) : Except String VerifiedWetSteam := do
   let j ← Json.parse s
-  let c ← fromJson? (α := WetSteamLit) j
-  verifyWetSteam c
+  verifyWetSteamOfJson j
 
 end Englib.Cert
 
@@ -133,8 +137,8 @@ namespace Englib.Cert.Kinds.CoreWaterWet
 open Englib.Run Englib.Cert
 
 /-- Checks `wet-steam` certificates. -/
-def checkWetSteam : KindCheck := .simple fun contents => do
-  let V ← verifyWetSteamJson contents
+def checkWetSteam : KindCheck := .json fun j => do
+  let V ← verifyWetSteamOfJson j
   pure ("iapws-if97",
     s!"  (wet steam at {V.T} K, dryness {V.x}; ",
     ["the measured temperature and dryness"])

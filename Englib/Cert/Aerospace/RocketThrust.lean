@@ -104,11 +104,15 @@ def verifyRocketThrust (cert : RocketThrustLit) : Except String VerifiedRocketTh
     throw s!"thrust: {showShort got} N at {showShort pa} Pa, less than the {showShort F} N \
       claimed{beyondText got F}"
 
+/-- `verifyRocketThrust` of a certificate's JSON value. -/
+def verifyRocketThrustOfJson (j : Json) : Except String VerifiedRocketThrust := do
+  let cert ← fromJson? (α := RocketThrustLit) j
+  verifyRocketThrust cert
+
 /-- Parse a JSON string and `verifyRocketThrust` it. -/
 def verifyRocketThrustJson (s : String) : Except String VerifiedRocketThrust := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := RocketThrustLit) j
-  verifyRocketThrust cert
+  verifyRocketThrustOfJson j
 
 end Englib.Cert
 
@@ -122,8 +126,8 @@ namespace Englib.Cert.Kinds.AerospaceRocketThrust
 open Englib.Run Englib.Cert
 
 /-- Checks `rocket-thrust` certificates. -/
-def checkRocketThrust : KindCheck := .simple fun contents => do
-  let V ← verifyRocketThrustJson contents
+def checkRocketThrust : KindCheck := .json fun j => do
+  let V ← verifyRocketThrustOfJson j
   pure ("thrust-ok",
     s!"  ({showShort (RocketThrust.thrustQ V.m V.ve V.pe V.pa V.Ae)} N; ",
     ["one-dimensional exhaust at the exit plane, without flow separation",

@@ -105,11 +105,15 @@ def verifyVortex (c : VortexLit) : Except String VerifiedVortex := do
       {showShort (crit / k)} m/s, but it reaches {showShort U} m/s. A stiffer structure \
       (higher frequency), helical strakes or dampers are the usual answers"
 
+/-- `verifyVortex` of a certificate's JSON value. -/
+def verifyVortexOfJson (j : Json) : Except String VerifiedVortex := do
+  let c ← fromJson? (α := VortexLit) j
+  verifyVortex c
+
 /-- Parse a JSON string and `verifyVortex` it. -/
 def verifyVortexJson (s : String) : Except String VerifiedVortex := do
   let j ← Json.parse s
-  let c ← fromJson? (α := VortexLit) j
-  verifyVortex c
+  verifyVortexOfJson j
 
 end Englib.Cert
 
@@ -123,8 +127,8 @@ namespace Englib.Cert.Kinds.FluidThermalFluidVortexShedding
 open Englib.Run Englib.Cert
 
 /-- Checks `vortex-shedding` certificates. -/
-def checkVortex : KindCheck := .simple fun contents => do
-  let V ← verifyVortexJson contents
+def checkVortex : KindCheck := .json fun j => do
+  let V ← verifyVortexOfJson j
   pure ("no-resonance",
     s!"  (critical speed {showShort (VortexShedding.criticalSpeedQ V.fn V.D V.St)} m/s, " ++
       s!"wind up to {showShort V.U} m/s, margin {showShort V.k}; ",

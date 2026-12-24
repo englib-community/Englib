@@ -214,11 +214,15 @@ def verifyGasHeating (c : GasHeatingLit) : Except String VerifiedGasHeating := d
     throw s!"heat: the gas takes between {showShort lo} and {showShort hi} W, which is not \
       within {showShort tol} W of the {showShort heat} W claimed{beyondText heat lo}"
 
+/-- `verifyGasHeating` of a certificate's JSON value. -/
+def verifyGasHeatingOfJson (j : Json) : Except String VerifiedGasHeating := do
+  let c ← fromJson? (α := GasHeatingLit) j
+  verifyGasHeating c
+
 /-- Parse a JSON string and `verifyGasHeating` it. -/
 def verifyGasHeatingJson (s : String) : Except String VerifiedGasHeating := do
   let j ← Json.parse s
-  let c ← fromJson? (α := GasHeatingLit) j
-  verifyGasHeating c
+  verifyGasHeatingOfJson j
 
 end Englib.Cert
 
@@ -232,8 +236,8 @@ namespace Englib.Cert.Kinds.CoreGasMixture
 open Englib.Run Englib.Cert
 
 /-- Checks `gas-heating` certificates. -/
-def checkGasHeating : KindCheck := .simple fun contents => do
-  let V ← verifyGasHeatingJson contents
+def checkGasHeating : KindCheck := .json fun j => do
+  let V ← verifyGasHeatingOfJson j
   let lo := gasHeatLo V.m V.n V.T1 V.T2
   let hi := gasHeatHi V.m V.n V.T1 V.T2
   let ent := match V.entropy with

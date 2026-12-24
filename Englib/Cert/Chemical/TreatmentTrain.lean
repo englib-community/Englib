@@ -89,11 +89,15 @@ def verifyTreatmentTrain (c : TreatmentTrainLit) : Except String VerifiedTreatme
       {showShort (R * 100)}% claimed. {showShort (Treatment.passingQ η * 100)}% passes, and at \
       most {showShort ((1 - R) * 100)}% may"
 
+/-- `verifyTreatmentTrain` of a certificate's JSON value. -/
+def verifyTreatmentTrainOfJson (j : Json) : Except String VerifiedTreatmentTrain := do
+  let c ← fromJson? (α := TreatmentTrainLit) j
+  verifyTreatmentTrain c
+
 /-- Parse a JSON string and `verifyTreatmentTrain` it. -/
 def verifyTreatmentTrainJson (s : String) : Except String VerifiedTreatmentTrain := do
   let j ← Json.parse s
-  let c ← fromJson? (α := TreatmentTrainLit) j
-  verifyTreatmentTrain c
+  verifyTreatmentTrainOfJson j
 
 end Englib.Cert
 
@@ -107,8 +111,8 @@ namespace Englib.Cert.Kinds.ChemicalTreatmentTrain
 open Englib.Run Englib.Cert
 
 /-- Checks `treatment-train` certificates. -/
-def checkTreatmentTrain : KindCheck := .simple fun contents => do
-  let V ← verifyTreatmentTrainJson contents
+def checkTreatmentTrain : KindCheck := .json fun j => do
+  let V ← verifyTreatmentTrainOfJson j
   pure ("removal-ok",
     s!"  ({showShort (Treatment.removalQ V.eta * 100)}% over {V.n} stages; ",
     ["stages act independently: each removal measured on the water it receives",

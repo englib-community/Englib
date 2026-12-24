@@ -110,11 +110,15 @@ def verifyCornering (c : CorneringLit) : Except String VerifiedCornering := do
       for a track of {showShort b} m): the speed squared may reach only \
       {showShort (g * r * (b / 2) / h)}, against {showShort (v ^ 2)}"
 
+/-- `verifyCornering` of a certificate's JSON value. -/
+def verifyCorneringOfJson (j : Json) : Except String VerifiedCornering := do
+  let c ← fromJson? (α := CorneringLit) j
+  verifyCornering c
+
 /-- Parse a JSON string and `verifyCornering` it. -/
 def verifyCorneringJson (s : String) : Except String VerifiedCornering := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CorneringLit) j
-  verifyCornering c
+  verifyCorneringOfJson j
 
 end Englib.Cert
 
@@ -128,8 +132,8 @@ namespace Englib.Cert.Kinds.AutomotiveCornering
 open Englib.Run Englib.Cert
 
 /-- Checks `cornering` certificates. -/
-def checkCornering : KindCheck := .simple fun contents => do
-  let V ← verifyCorneringJson contents
+def checkCornering : KindCheck := .json fun j => do
+  let V ← verifyCorneringOfJson j
   pure ("holds-the-curve",
     s!"  ({showShort (V.v * 36 / 10)} km/h in a curve of {showShort V.r} m; ",
     ["flat curve, steady speed, rigid car: no springs, no bank, no wind",

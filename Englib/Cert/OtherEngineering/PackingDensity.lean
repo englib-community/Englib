@@ -102,11 +102,15 @@ def verifyPackingDensity (cert : PackingDensityLit) : Except String VerifiedPack
       {showShort lo} to {showShort hi}), void ratio {showShort (Packing.voidRatioQ n)} \
       (claimed at most {showShort emax})"
 
+/-- `verifyPackingDensity` of a certificate's JSON value. -/
+def verifyPackingDensityOfJson (j : Json) : Except String VerifiedPackingDensity := do
+  let cert ← fromJson? (α := PackingDensityLit) j
+  verifyPackingDensity cert
+
 /-- Parse a JSON string and `verifyPackingDensity` it. -/
 def verifyPackingDensityJson (s : String) : Except String VerifiedPackingDensity := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := PackingDensityLit) j
-  verifyPackingDensity cert
+  verifyPackingDensityOfJson j
 
 end Englib.Cert
 
@@ -120,8 +124,8 @@ namespace Englib.Cert.Kinds.OtherEngineeringPackingDensity
 open Englib.Run Englib.Cert
 
 /-- Checks `packing-density` certificates. -/
-def checkPackingDensity : KindCheck := .simple fun contents => do
-  let V ← verifyPackingDensityJson contents
+def checkPackingDensity : KindCheck := .json fun j => do
+  let V ← verifyPackingDensityOfJson j
   pure ("packing-ok",
     s!"  (bulk {showShort (Packing.bulkQ V.rs V.n)} kg/m³; ",
     ["dry material: water in the pores adds to the bulk density",

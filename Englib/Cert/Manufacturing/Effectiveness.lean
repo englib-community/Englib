@@ -93,11 +93,15 @@ def verifyEffectiveness (cert : EffectivenessLit) : Except String VerifiedEffect
     throw s!"OEE: {showShort (OEE.oeeQ a p q * 100)}%, less than the {showShort (m * 100)}% \
       claimed. The lowest factor is {showShort (min (min a p) q * 100)}%"
 
+/-- `verifyEffectiveness` of a certificate's JSON value. -/
+def verifyEffectivenessOfJson (j : Json) : Except String VerifiedEffectiveness := do
+  let cert ← fromJson? (α := EffectivenessLit) j
+  verifyEffectiveness cert
+
 /-- Parse a JSON string and `verifyEffectiveness` it. -/
 def verifyEffectivenessJson (s : String) : Except String VerifiedEffectiveness := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := EffectivenessLit) j
-  verifyEffectiveness cert
+  verifyEffectivenessOfJson j
 
 end Englib.Cert
 
@@ -111,8 +115,8 @@ namespace Englib.Cert.Kinds.ManufacturingEffectiveness
 open Englib.Run Englib.Cert
 
 /-- Checks `equipment-effectiveness` certificates. -/
-def checkEffectiveness : KindCheck := .simple fun contents => do
-  let V ← verifyEffectivenessJson contents
+def checkEffectiveness : KindCheck := .json fun j => do
+  let V ← verifyEffectivenessOfJson j
   pure ("oee-ok",
     s!"  (OEE {showShort (OEE.oeeQ V.a V.p V.q * 100)}%; ",
     ["the three factors measured over the same planned time",

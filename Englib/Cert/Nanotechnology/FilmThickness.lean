@@ -93,11 +93,15 @@ def verifyFilmThickness (cert : FilmThicknessLit) : Except String VerifiedFilmTh
     throw s!"thickness: {showShort (Deposition.thicknessQ g t)} nm, outside {showShort lo} to \
       {showShort hi} nm"
 
+/-- `verifyFilmThickness` of a certificate's JSON value. -/
+def verifyFilmThicknessOfJson (j : Json) : Except String VerifiedFilmThickness := do
+  let cert ← fromJson? (α := FilmThicknessLit) j
+  verifyFilmThickness cert
+
 /-- Parse a JSON string and `verifyFilmThickness` it. -/
 def verifyFilmThicknessJson (s : String) : Except String VerifiedFilmThickness := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := FilmThicknessLit) j
-  verifyFilmThickness cert
+  verifyFilmThicknessOfJson j
 
 end Englib.Cert
 
@@ -111,8 +115,8 @@ namespace Englib.Cert.Kinds.NanotechnologyFilmThickness
 open Englib.Run Englib.Cert
 
 /-- Checks `film-thickness` certificates. -/
-def checkFilmThickness : KindCheck := .simple fun contents => do
-  let V ← verifyFilmThicknessJson contents
+def checkFilmThickness : KindCheck := .json fun j => do
+  let V ← verifyFilmThicknessOfJson j
   pure ("in-range",
     s!"  ({showShort (Deposition.thicknessQ V.g V.t)} nm; ",
     ["a constant rate: nucleation delay and drift are measured separately",

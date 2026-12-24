@@ -87,11 +87,15 @@ def verifyEgress (c : EgressLit) : Except String VerifiedEgress := do
     throw s!"exits: {showShort W} wide serve {showShort (Egress.capacityQ W w)} people, fewer than \
       the {showShort P} occupants. They need {showShort (P * w - W)} more width"
 
+/-- `verifyEgress` of a certificate's JSON value. -/
+def verifyEgressOfJson (j : Json) : Except String VerifiedEgress := do
+  let c ← fromJson? (α := EgressLit) j
+  verifyEgress c
+
 /-- Parse a JSON string and `verifyEgress` it. -/
 def verifyEgressJson (s : String) : Except String VerifiedEgress := do
   let j ← Json.parse s
-  let c ← fromJson? (α := EgressLit) j
-  verifyEgress c
+  verifyEgressOfJson j
 
 end Englib.Cert
 
@@ -105,8 +109,8 @@ namespace Englib.Cert.Kinds.BuildingEgress
 open Englib.Run Englib.Cert
 
 /-- Checks `egress-width` certificates. -/
-def checkEgress : KindCheck := .simple fun contents => do
-  let V ← verifyEgressJson contents
+def checkEgress : KindCheck := .json fun j => do
+  let V ← verifyEgressOfJson j
   pure ("exits-ok",
     s!"  (serve {showShort (Egress.capacityQ V.W V.w)} people; ",
     ["the width per person from the code that applies (cited by the author)",

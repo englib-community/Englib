@@ -230,11 +230,15 @@ def verifyNiederer (cert : NiedererLit) : Except String VerifiedNiederer := do
       {showShort gci} ms (0.2 mm: {showShort f₂} ms, 0.1 mm: {showShort f₁} ms, dt = \
       {showShort dtF} ms, order {pf}, factor of safety 3), above the claimed {showShort U} ms"
 
+/-- `verifyNiederer` of a certificate's JSON value. -/
+def verifyNiedererOfJson (j : Json) : Except String VerifiedNiederer := do
+  let cert ← fromJson? (α := NiedererLit) j
+  verifyNiederer cert
+
 /-- Parse a JSON string and `verifyNiederer` it. -/
 def verifyNiedererJson (s : String) : Except String VerifiedNiederer := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := NiedererLit) j
-  verifyNiederer cert
+  verifyNiedererOfJson j
 
 end Englib.Cert
 
@@ -248,8 +252,8 @@ namespace Englib.Cert.Kinds.BiomedicalNiedererBenchmark
 open Englib.Run Englib.Cert Englib.NiedererBenchmark
 
 /-- Checks `niederer-benchmark` certificates. -/
-def checkNiederer : KindCheck := .simple fun contents => do
-  let V ← verifyNiedererJson contents
+def checkNiederer : KindCheck := .json fun j => do
+  let V ← verifyNiedererOfJson j
   let gci := Verification.GridConvergence.fsOther * (V.f₂ - V.f₁).abs / (2 ^ V.pf - 1)
   let fineTs := (V.runs.filter (·.1 == fineSpacings.2)).map (·.2.2)
   let spread := fineTs.foldl max (fineTs.headD 0) - fineTs.foldl min (fineTs.headD 0)

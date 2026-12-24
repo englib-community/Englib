@@ -98,11 +98,15 @@ def verifyLightTie (cert : LightTieLit) : Except String VerifiedLightTie := do
     let got := LightTie.massQ rho sigma L F
     throw s!"mass: {showShort got} kg, above the {showShort M} kg claimed{beyondText got M}"
 
+/-- `verifyLightTie` of a certificate's JSON value. -/
+def verifyLightTieOfJson (j : Json) : Except String VerifiedLightTie := do
+  let cert ← fromJson? (α := LightTieLit) j
+  verifyLightTie cert
+
 /-- Parse a JSON string and `verifyLightTie` it. -/
 def verifyLightTieJson (s : String) : Except String VerifiedLightTie := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := LightTieLit) j
-  verifyLightTie cert
+  verifyLightTieOfJson j
 
 end Englib.Cert
 
@@ -116,8 +120,8 @@ namespace Englib.Cert.Kinds.AerospaceLightTie
 open Englib.Run Englib.Cert
 
 /-- Checks `light-tie` certificates. -/
-def checkLightTie : KindCheck := .simple fun contents => do
-  let V ← verifyLightTieJson contents
+def checkLightTie : KindCheck := .json fun j => do
+  let V ← verifyLightTieOfJson j
   pure ("light",
     s!"  ({showShort (LightTie.massQ V.rho V.sigma V.L V.F)} kg; ",
     ["tension only: members in bending or buckling need other indices",

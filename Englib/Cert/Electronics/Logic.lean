@@ -124,11 +124,15 @@ def verifyLogic (c : LogicLit) : Except String VerifiedLogic := do
   if h : p.checkB = true then pure ⟨p, h⟩
   else throw (logicDifference p)
 
+/-- `verifyLogic` of a certificate's JSON value. -/
+def verifyLogicOfJson (j : Json) : Except String VerifiedLogic := do
+  let c ← fromJson? (α := LogicLit) j
+  verifyLogic c
+
 /-- Parse a JSON string and `verifyLogic` it. -/
 def verifyLogicJson (s : String) : Except String VerifiedLogic := do
   let j ← Json.parse s
-  let c ← fromJson? (α := LogicLit) j
-  verifyLogic c
+  verifyLogicOfJson j
 
 end Englib.Cert
 

@@ -432,11 +432,15 @@ def verifyRobust (c : RobustLit) : Except String VerifiedRobust := do
       throw (robustFixes f (c.inputs.map (·.name)) low high depth box ++
         if aged then " (The ranges include each input's drift over the service life.)" else "")
 
+/-- `verifyRobust` of a certificate's JSON value. -/
+def verifyRobustOfJson (j : Json) : Except String VerifiedRobust := do
+  let c ← fromJson? (α := RobustLit) j
+  verifyRobust c
+
 /-- Parse a JSON string and `verifyRobust` it. -/
 def verifyRobustJson (s : String) : Except String VerifiedRobust := do
   let j ← Json.parse s
-  let c ← fromJson? (α := RobustLit) j
-  verifyRobust c
+  verifyRobustOfJson j
 
 end Englib.Cert
 
@@ -450,9 +454,9 @@ namespace Englib.Cert.Kinds.CoreRobust
 open Englib.Run Englib.Cert
 
 /-- Checks `robust` certificates. -/
-def checkRobust : KindCheck := .simple fun contents => do
-  let V ← verifyRobustJson contents
-  let lit ← (Json.parse contents >>= fromJson? (α := RobustLit))
+def checkRobust : KindCheck := .json fun j => do
+  let V ← verifyRobustOfJson j
+  let lit ← (fromJson? (α := RobustLit) j)
   let margins := if lit.margins == some true then
     s!"; {(robustMargins V (lit.inputs.map (·.name))).text}" else ""
   let aged := lit.inputs.filter (·.drift.isSome)

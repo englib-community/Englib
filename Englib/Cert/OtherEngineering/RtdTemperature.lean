@@ -93,11 +93,15 @@ def verifyRtdTemperature (cert : RtdTemperatureLit) : Except String VerifiedRtdT
       than \
       the {showShort T} claimed"
 
+/-- `verifyRtdTemperature` of a certificate's JSON value. -/
+def verifyRtdTemperatureOfJson (j : Json) : Except String VerifiedRtdTemperature := do
+  let cert ← fromJson? (α := RtdTemperatureLit) j
+  verifyRtdTemperature cert
+
 /-- Parse a JSON string and `verifyRtdTemperature` it. -/
 def verifyRtdTemperatureJson (s : String) : Except String VerifiedRtdTemperature := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := RtdTemperatureLit) j
-  verifyRtdTemperature cert
+  verifyRtdTemperatureOfJson j
 
 end Englib.Cert
 
@@ -111,8 +115,8 @@ namespace Englib.Cert.Kinds.OtherEngineeringRtdTemperature
 open Englib.Run Englib.Cert
 
 /-- Checks `rtd-temperature` certificates. -/
-def checkRtdTemperature : KindCheck := .simple fun contents => do
-  let V ← verifyRtdTemperatureJson contents
+def checkRtdTemperature : KindCheck := .json fun j => do
+  let V ← verifyRtdTemperatureOfJson j
   pure ("reads",
     s!"  ({showShort (Rtd.temperatureQ V.R0 V.alpha V.R)} K; ",
     ["the linear law: over wide ranges the standard curve of the sensor's class applies",

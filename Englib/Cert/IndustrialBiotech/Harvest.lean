@@ -87,11 +87,15 @@ def verifyHarvest (cert : HarvestLit) : Except String VerifiedHarvest := do
     throw s!"harvest: {showShort h}, above the largest growth {showShort (r * k / 4)}: the \
       population would always shrink"
 
+/-- `verifyHarvest` of a certificate's JSON value. -/
+def verifyHarvestOfJson (j : Json) : Except String VerifiedHarvest := do
+  let cert ← fromJson? (α := HarvestLit) j
+  verifyHarvest cert
+
 /-- Parse a JSON string and `verifyHarvest` it. -/
 def verifyHarvestJson (s : String) : Except String VerifiedHarvest := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := HarvestLit) j
-  verifyHarvest cert
+  verifyHarvestOfJson j
 
 end Englib.Cert
 
@@ -105,8 +109,8 @@ namespace Englib.Cert.Kinds.IndustrialBiotechHarvest
 open Englib.Run Englib.Cert
 
 /-- Checks `sustainable-harvest` certificates. -/
-def checkHarvest : KindCheck := .simple fun contents => do
-  let V ← verifyHarvestJson contents
+def checkHarvest : KindCheck := .json fun j => do
+  let V ← verifyHarvestOfJson j
   pure ("sustainable",
     s!"  (largest growth {showShort (V.r * V.k / 4)}; ",
     ["logistic growth with fixed r and K",

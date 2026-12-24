@@ -573,11 +573,15 @@ def verifyTriRec (c : TriErrorLit) : Except String (Option VerifiedTriRec) := do
   else
     throw "recovered: the check failed"
 
+/-- `verifyTriError` of a certificate's JSON value. -/
+def verifyTriErrorOfJson (j : Json) : Except String VerifiedTriError := do
+  let c ← fromJson? (α := TriErrorLit) j
+  verifyTriError c
+
 /-- Parse a JSON string and `verifyTriError` it. -/
 def verifyTriErrorJson (s : String) : Except String VerifiedTriError := do
   let j ← Json.parse s
-  let c ← fromJson? (α := TriErrorLit) j
-  verifyTriError c
+  verifyTriErrorOfJson j
 
 end Englib.Cert
 
@@ -591,8 +595,8 @@ namespace Englib.Cert.Kinds.CoreTriError
 open Englib.Run Englib.Cert
 
 /-- Checks `tri-error` certificates. -/
-def checkTriError : KindCheck := .simple fun contents => do
-  let lit ← (Json.parse contents >>= fromJson? (α := TriErrorLit))
+def checkTriError : KindCheck := .json fun j => do
+  let lit ← (fromJson? (α := TriErrorLit) j)
   let V ← verifyTriError lit
   let G ← verifyTriGoal lit
   let L ← verifyTriLower lit

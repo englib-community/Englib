@@ -133,11 +133,15 @@ def verifyPlasticCollapse (c : PlasticCollapseLit) : Except String VerifiedPlast
     unless decide (0 ≤ req) do throw "required: must not be negative"
     throw s!"the static factor {showDec μ 4} is below the required {showDec req 4}"
 
+/-- `verifyPlasticCollapse` of a certificate's JSON value. -/
+def verifyPlasticCollapseOfJson (j : Json) : Except String VerifiedPlasticCollapse := do
+  let c ← fromJson? (α := PlasticCollapseLit) j
+  verifyPlasticCollapse c
+
 /-- Parse a JSON string and `verifyPlasticCollapse` it. -/
 def verifyPlasticCollapseJson (s : String) : Except String VerifiedPlasticCollapse := do
   let j ← Json.parse s
-  let c ← fromJson? (α := PlasticCollapseLit) j
-  verifyPlasticCollapse c
+  verifyPlasticCollapseOfJson j
 
 end Englib.Cert
 
@@ -151,8 +155,8 @@ namespace Englib.Cert.Kinds.CorePlasticCollapse
 open Englib.Run Englib.Cert
 
 /-- Checks `plastic-collapse` certificates. -/
-def checkPlasticCollapse : KindCheck := .simple fun contents => do
-  let V ← verifyPlasticCollapseJson contents
+def checkPlasticCollapse : KindCheck := .json fun j => do
+  let V ← verifyPlasticCollapseOfJson j
   pure ("carries-required",
     s!"  (collapse factor between {showDec V.μ 4} and {showDecUp V.upper 4}; ",
     ["capacities of the members", "ductility of the members", "separate buckling checks"])

@@ -176,6 +176,10 @@ def verifyLQR (c : LQRLit) : Except String VerifiedLQR := do
   if h : cert.Valid G Q R then pure ⟨n, m, G, Q, R, cert, h⟩
   else throw "certificate invalid"
 
+/-- `verifyLQR` of a certificate's JSON value. -/
+def verifyLQROfJson (j : Json) : Except String VerifiedLQR := do
+  verifyLQR (← fromJson? (α := LQRLit) j)
+
 /-- Parse a JSON string and `verifyLQR` it. -/
 def verifyLQRJson (s : String) : Except String VerifiedLQR := do
   verifyLQR (← fromJson? (α := LQRLit) (← Json.parse s))
@@ -194,8 +198,8 @@ namespace Englib.Cert.Kinds.ControlLQR
 open Englib.Run Englib.Cert
 
 /-- Checks `dlti-lqr` certificates. -/
-def checkDltiLqr : KindCheck := .simple fun contents => do
-  let V ← verifyLQRJson contents
+def checkDltiLqr : KindCheck := .json fun j => do
+  let V ← verifyLQROfJson j
   pure ("near-optimal",
     s!"  (the gain F is within the factor 1 + {exactText V.cert.gap} of the best: from every \
       starting state x0 it costs at most x0' P x0, and no input that brings the state to \

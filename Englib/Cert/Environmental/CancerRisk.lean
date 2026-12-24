@@ -116,11 +116,15 @@ def verifyCancerRisk (cert : CancerRiskLit) : Except String VerifiedCancerRisk :
     throw s!"risk: {showShort (CancerRisk.riskQ SF C IR EF ED BW AT)}, above the {showShort R} \
       claimed"
 
+/-- `verifyCancerRisk` of a certificate's JSON value. -/
+def verifyCancerRiskOfJson (j : Json) : Except String VerifiedCancerRisk := do
+  let cert ← fromJson? (α := CancerRiskLit) j
+  verifyCancerRisk cert
+
 /-- Parse a JSON string and `verifyCancerRisk` it. -/
 def verifyCancerRiskJson (s : String) : Except String VerifiedCancerRisk := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := CancerRiskLit) j
-  verifyCancerRisk cert
+  verifyCancerRiskOfJson j
 
 end Englib.Cert
 
@@ -134,8 +138,8 @@ namespace Englib.Cert.Kinds.EnvironmentalCancerRisk
 open Englib.Run Englib.Cert
 
 /-- Checks `cancer-risk` certificates. -/
-def checkCancerRisk : KindCheck := .simple fun contents => do
-  let V ← verifyCancerRiskJson contents
+def checkCancerRisk : KindCheck := .json fun j => do
+  let V ← verifyCancerRiskOfJson j
   pure ("within",
     s!"  (risk {showShort (CancerRisk.riskQ V.SF V.C V.IR V.EF V.ED V.BW V.AT)}; ",
     ["the linear low-dose model with the authority's slope factor and exposure values",

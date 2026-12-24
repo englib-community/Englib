@@ -93,11 +93,15 @@ def verifySlopeReduction (cert : SlopeReductionLit) : Except String VerifiedSlop
     throw s!"horizontal: about {showShort (SqrtBounds.lo q)}, outside {showShort lo} to \
       {showShort hi}"
 
+/-- `verifySlopeReduction` of a certificate's JSON value. -/
+def verifySlopeReductionOfJson (j : Json) : Except String VerifiedSlopeReduction := do
+  let cert ← fromJson? (α := SlopeReductionLit) j
+  verifySlopeReduction cert
+
 /-- Parse a JSON string and `verifySlopeReduction` it. -/
 def verifySlopeReductionJson (s : String) : Except String VerifiedSlopeReduction := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := SlopeReductionLit) j
-  verifySlopeReduction cert
+  verifySlopeReductionOfJson j
 
 end Englib.Cert
 
@@ -111,8 +115,8 @@ namespace Englib.Cert.Kinds.GeomaticSlopeReduction
 open Englib.Run Englib.Cert
 
 /-- Checks `slope-reduction` certificates. -/
-def checkSlopeReduction : KindCheck := .simple fun contents => do
-  let V ← verifySlopeReductionJson contents
+def checkSlopeReduction : KindCheck := .json fun j => do
+  let V ← verifySlopeReductionOfJson j
   pure ("in-range",
     s!"  (horizontal about {showShort (SqrtBounds.lo (V.s ^ 2 - V.h ^ 2))}; ",
     ["a straight line of sight: refraction and Earth curvature matter over long lines",

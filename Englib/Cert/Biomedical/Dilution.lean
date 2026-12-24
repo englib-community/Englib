@@ -117,11 +117,15 @@ def verifyDilution (c : DilutionLit) : Except String VerifiedDilution := do
     throw s!"flow: {showShort f} L/s ({showShort (f * 60)} L/min), outside {showShort lo} to \
       {showShort hi} L/s; the area under the curve is {showShort a} mg·s/L"
 
+/-- `verifyDilution` of a certificate's JSON value. -/
+def verifyDilutionOfJson (j : Json) : Except String VerifiedDilution := do
+  let c ← fromJson? (α := DilutionLit) j
+  verifyDilution c
+
 /-- Parse a JSON string and `verifyDilution` it. -/
 def verifyDilutionJson (s : String) : Except String VerifiedDilution := do
   let j ← Json.parse s
-  let c ← fromJson? (α := DilutionLit) j
-  verifyDilution c
+  verifyDilutionOfJson j
 
 end Englib.Cert
 
@@ -135,8 +139,8 @@ namespace Englib.Cert.Kinds.BiomedicalDilution
 open Englib.Run Englib.Cert
 
 /-- Checks `dye-dilution` certificates. -/
-def checkDilution : KindCheck := .simple fun contents => do
-  let V ← verifyDilutionJson contents
+def checkDilution : KindCheck := .json fun j => do
+  let V ← verifyDilutionOfJson j
   pure ("flow-in-range",
     s!"  ({showShort (Dilution.flowQ V.m V.Δt V.c)} L/s from {V.n} samples; ",
     ["the indicator well mixed and fully counted; recirculation removed",

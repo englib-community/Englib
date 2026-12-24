@@ -97,11 +97,15 @@ def verifyDcMotorSpeed (cert : DcMotorSpeedLit) : Except String VerifiedDcMotorS
     throw s!"speed: {showShort (Vs / k - R * T / k ^ 2)} rad/s under {showShort T} N·m, less \
       than the {showShort w} rad/s claimed"
 
+/-- `verifyDcMotorSpeed` of a certificate's JSON value. -/
+def verifyDcMotorSpeedOfJson (j : Json) : Except String VerifiedDcMotorSpeed := do
+  let cert ← fromJson? (α := DcMotorSpeedLit) j
+  verifyDcMotorSpeed cert
+
 /-- Parse a JSON string and `verifyDcMotorSpeed` it. -/
 def verifyDcMotorSpeedJson (s : String) : Except String VerifiedDcMotorSpeed := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := DcMotorSpeedLit) j
-  verifyDcMotorSpeed cert
+  verifyDcMotorSpeedOfJson j
 
 end Englib.Cert
 
@@ -115,8 +119,8 @@ namespace Englib.Cert.Kinds.ElectricalDcMotorSpeed
 open Englib.Run Englib.Cert
 
 /-- Checks `dc-motor-speed` certificates. -/
-def checkDcMotorSpeed : KindCheck := .simple fun contents => do
-  let V ← verifyDcMotorSpeedJson contents
+def checkDcMotorSpeed : KindCheck := .json fun j => do
+  let V ← verifyDcMotorSpeedOfJson j
   pure ("speed-ok",
     s!"  ({showShort (V.Vs / V.k - V.R * V.T / V.k ^ 2)} rad/s; ",
     ["a steady state; brush drop, friction and armature reaction are not counted",

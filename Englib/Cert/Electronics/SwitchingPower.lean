@@ -98,11 +98,15 @@ def verifySwitchingPower (cert : SwitchingPowerLit) : Except String VerifiedSwit
     throw s!"power: {showShort got} W, more than the {showShort P} W claimed{beyondText got P}. \
       Half the voltage takes a quarter"
 
+/-- `verifySwitchingPower` of a certificate's JSON value. -/
+def verifySwitchingPowerOfJson (j : Json) : Except String VerifiedSwitchingPower := do
+  let cert ← fromJson? (α := SwitchingPowerLit) j
+  verifySwitchingPower cert
+
 /-- Parse a JSON string and `verifySwitchingPower` it. -/
 def verifySwitchingPowerJson (s : String) : Except String VerifiedSwitchingPower := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := SwitchingPowerLit) j
-  verifySwitchingPower cert
+  verifySwitchingPowerOfJson j
 
 end Englib.Cert
 
@@ -116,8 +120,8 @@ namespace Englib.Cert.Kinds.ElectronicsSwitchingPower
 open Englib.Run Englib.Cert
 
 /-- Checks `switching-power` certificates. -/
-def checkSwitchingPower : KindCheck := .simple fun contents => do
-  let V ← verifySwitchingPowerJson contents
+def checkSwitchingPower : KindCheck := .json fun j => do
+  let V ← verifySwitchingPowerOfJson j
   pure ("power-ok",
     s!"  ({showShort (Switching.powerQ V.a V.C V.Vdd V.f)} W; ",
     ["dynamic power only: leakage and short-circuit currents add to it",

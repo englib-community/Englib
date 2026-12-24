@@ -86,11 +86,15 @@ def verifyCooling (c : CoolingLit) : Except String VerifiedCooling := do
     else throw s!"{R.oxidationRef.clause}: oxidation is not within the limit {R.limits.oxidation}"
   else throw s!"{R.claddingRef.clause}: cladding is not within the limit {R.limits.cladding} °C"
 
+/-- `verifyCooling` of a certificate's JSON value. -/
+def verifyCoolingOfJson (j : Json) : Except String VerifiedCooling := do
+  let c ← fromJson? (α := CoolingLit) j
+  verifyCooling c
+
 /-- Parse a JSON string and `verifyCooling` it. -/
 def verifyCoolingJson (s : String) : Except String VerifiedCooling := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CoolingLit) j
-  verifyCooling c
+  verifyCoolingOfJson j
 
 end Englib.Cert
 

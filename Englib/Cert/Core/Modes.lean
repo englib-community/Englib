@@ -154,11 +154,15 @@ def verifyFrequencyBands (c : FrequencyBandsLit) : Except String VerifiedFrequen
   else
     throw "the check failed"
 
+/-- `verifyFrequencyBands` of a certificate's JSON value. -/
+def verifyFrequencyBandsOfJson (j : Json) : Except String VerifiedFrequencyBands := do
+  let c ← fromJson? (α := FrequencyBandsLit) j
+  verifyFrequencyBands c
+
 /-- Parse a JSON string and `verifyFrequencyBands` it. -/
 def verifyFrequencyBandsJson (s : String) : Except String VerifiedFrequencyBands := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FrequencyBandsLit) j
-  verifyFrequencyBands c
+  verifyFrequencyBandsOfJson j
 
 end Englib.Cert
 
@@ -172,8 +176,8 @@ namespace Englib.Cert.Kinds.CoreModes
 open Englib.Run Englib.Cert
 
 /-- Checks `frequency-bands` certificates. -/
-def checkFrequencyBands : KindCheck := .simple fun contents => do
-  let V ← verifyFrequencyBandsJson contents
+def checkFrequencyBands : KindCheck := .json fun j => do
+  let V ← verifyFrequencyBandsOfJson j
   let above := match V.above with
     | some f => s!"every natural frequency is above {showDec f 6} Hz"
     | none => "no lower limit asked"

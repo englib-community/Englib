@@ -121,11 +121,15 @@ def verifyContainment (c : ContainmentLit) : Except String VerifiedContainment :
     else throw "data: volume and air temperature must be positive, the rest not negative"
   else throw "conditions: internal error"
 
+/-- `verifyContainment` of a certificate's JSON value. -/
+def verifyContainmentOfJson (j : Json) : Except String VerifiedContainment := do
+  let c ← fromJson? (α := ContainmentLit) j
+  verifyContainment c
+
 /-- Parse a JSON string and `verifyContainment` it. -/
 def verifyContainmentJson (s : String) : Except String VerifiedContainment := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ContainmentLit) j
-  verifyContainment c
+  verifyContainmentOfJson j
 
 end Englib.Cert
 

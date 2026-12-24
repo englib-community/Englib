@@ -204,11 +204,15 @@ def budgetAdvice (V : VerifiedBudget) : String :=
     s!"\"{V.names i}\" {showShort (b.total i)} {V.unit}")
   s!"{V.n} items; {V.quantity}: {tops}{tight}"
 
+/-- `verifyBudget` of a certificate's JSON value. -/
+def verifyBudgetOfJson (j : Json) : Except String VerifiedBudget := do
+  let c ← fromJson? (α := BudgetLit) j
+  verifyBudget c
+
 /-- Parse a JSON string and `verifyBudget` it. -/
 def verifyBudgetJson (s : String) : Except String VerifiedBudget := do
   let j ← Json.parse s
-  let c ← fromJson? (α := BudgetLit) j
-  verifyBudget c
+  verifyBudgetOfJson j
 
 end Englib.Cert
 
@@ -222,8 +226,8 @@ namespace Englib.Cert.Kinds.PracticeBudget
 open Englib.Run Englib.Cert
 
 /-- Checks `budget` certificates. -/
-def checkBudget : KindCheck := .simple fun contents => do
-  let V ← verifyBudgetJson contents
+def checkBudget : KindCheck := .json fun j => do
+  let V ← verifyBudgetOfJson j
   pure ("within-allocation", s!"  ({budgetAdvice V}; ",
     ["own values of the items (weighed, measured or from datasheets)", "margins chosen"])
 

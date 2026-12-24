@@ -88,11 +88,15 @@ def verifyDoseAccumulation (cert : DoseAccumulationLit) :
     unless decide (0 ≤ r ∧ r < 1) do throw "retained: must be at least 0 and below 1"
     throw s!"peak: up to {showShort (d / (1 - r))}, above the {showShort cmax} claimed"
 
+/-- `verifyDoseAccumulation` of a certificate's JSON value. -/
+def verifyDoseAccumulationOfJson (j : Json) : Except String VerifiedDoseAccumulation := do
+  let cert ← fromJson? (α := DoseAccumulationLit) j
+  verifyDoseAccumulation cert
+
 /-- Parse a JSON string and `verifyDoseAccumulation` it. -/
 def verifyDoseAccumulationJson (s : String) : Except String VerifiedDoseAccumulation := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := DoseAccumulationLit) j
-  verifyDoseAccumulation cert
+  verifyDoseAccumulationOfJson j
 
 end Englib.Cert
 
@@ -106,8 +110,8 @@ namespace Englib.Cert.Kinds.BiomedicalDoseAccumulation
 open Englib.Run Englib.Cert
 
 /-- Checks `dose-accumulation` certificates. -/
-def checkDoseAccumulation : KindCheck := .simple fun contents => do
-  let V ← verifyDoseAccumulationJson contents
+def checkDoseAccumulation : KindCheck := .json fun j => do
+  let V ← verifyDoseAccumulationOfJson j
   pure ("peak-ok",
     s!"  (steady peak {showShort (V.d / (1 - V.r))}; ",
     ["linear, one-compartment kinetics with instant absorption and equal intervals",

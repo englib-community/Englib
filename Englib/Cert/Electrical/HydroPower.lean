@@ -110,11 +110,15 @@ def verifyHydroPower (cert : HydroPowerLit) : Except String VerifiedHydroPower :
     let got := Hydro.powerQ eta rho g Qf (Hydro.netHeadQ H k Qf)
     throw s!"power: {showShort got} W, less than the {showShort P} W claimed{beyondText got P}"
 
+/-- `verifyHydroPower` of a certificate's JSON value. -/
+def verifyHydroPowerOfJson (j : Json) : Except String VerifiedHydroPower := do
+  let cert ← fromJson? (α := HydroPowerLit) j
+  verifyHydroPower cert
+
 /-- Parse a JSON string and `verifyHydroPower` it. -/
 def verifyHydroPowerJson (s : String) : Except String VerifiedHydroPower := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := HydroPowerLit) j
-  verifyHydroPower cert
+  verifyHydroPowerOfJson j
 
 end Englib.Cert
 
@@ -128,8 +132,8 @@ namespace Englib.Cert.Kinds.ElectricalHydroPower
 open Englib.Run Englib.Cert
 
 /-- Checks `hydro-power` certificates. -/
-def checkHydroPower : KindCheck := .simple fun contents => do
-  let V ← verifyHydroPowerJson contents
+def checkHydroPower : KindCheck := .json fun j => do
+  let V ← verifyHydroPowerOfJson j
   pure ("power-ok",
     s!"  ({showShort (Hydro.powerQ V.eta V.rho V.g V.Qf (Hydro.netHeadQ V.H V.k V.Qf))} W; ",
     ["one efficiency over the flows covered; real turbines lose efficiency at part flow",

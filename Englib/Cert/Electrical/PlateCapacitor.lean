@@ -92,11 +92,15 @@ def verifyPlateCapacitor (cert : PlateCapacitorLit) : Except String VerifiedPlat
     throw s!"capacitance: {showShort got} F, less than the {showShort C} F \
       claimed{beyondText got C}"
 
+/-- `verifyPlateCapacitor` of a certificate's JSON value. -/
+def verifyPlateCapacitorOfJson (j : Json) : Except String VerifiedPlateCapacitor := do
+  let cert ← fromJson? (α := PlateCapacitorLit) j
+  verifyPlateCapacitor cert
+
 /-- Parse a JSON string and `verifyPlateCapacitor` it. -/
 def verifyPlateCapacitorJson (s : String) : Except String VerifiedPlateCapacitor := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := PlateCapacitorLit) j
-  verifyPlateCapacitor cert
+  verifyPlateCapacitorOfJson j
 
 end Englib.Cert
 
@@ -110,8 +114,8 @@ namespace Englib.Cert.Kinds.ElectricalPlateCapacitor
 open Englib.Run Englib.Cert
 
 /-- Checks `plate-capacitor` certificates. -/
-def checkPlateCapacitor : KindCheck := .simple fun contents => do
-  let V ← verifyPlateCapacitorJson contents
+def checkPlateCapacitor : KindCheck := .json fun j => do
+  let V ← verifyPlateCapacitorOfJson j
   pure ("capacitance-ok",
     s!"  ({showShort (Electromagnetics.plateQ V.eps V.A V.d)} F; ",
     ["plates large against the gap: fringing fields add capacitance",

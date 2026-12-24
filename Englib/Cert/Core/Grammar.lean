@@ -343,6 +343,10 @@ def verifyCfgLL1 (cert : CfgLL1Lit) : Except String VerifiedCfgLL1 := do
   if h : c.check g.G g.start = true then return ⟨g.G, g.start, c, h⟩
   else throw (cfgLL1Error g c)
 
+/-- `verifyCfgLL1` of a certificate's JSON value. -/
+def verifyCfgLL1OfJson (j : Json) : Except String VerifiedCfgLL1 := do
+  verifyCfgLL1 (← fromJson? (α := CfgLL1Lit) j)
+
 /-- Parse a JSON string and `verifyCfgLL1` it. -/
 def verifyCfgLL1Json (s : String) : Except String VerifiedCfgLL1 := do
   verifyCfgLL1 (← fromJson? (α := CfgLL1Lit) (← Json.parse s))
@@ -394,6 +398,10 @@ def verifyCfgAmbiguous (cert : CfgAmbiguousLit) : Except String VerifiedCfgAmbig
     if h₂ : derive g.G [.n g.start] q₂ = some w.toList then
       return ⟨g.G, g.start, w.toList, q₁, q₂, hne, h₁, h₂⟩
   throw "derivations: the check failed"
+
+/-- `verifyCfgAmbiguous` of a certificate's JSON value. -/
+def verifyCfgAmbiguousOfJson (j : Json) : Except String VerifiedCfgAmbiguous := do
+  verifyCfgAmbiguous (← fromJson? (α := CfgAmbiguousLit) j)
 
 /-- Parse a JSON string and `verifyCfgAmbiguous` it. -/
 def verifyCfgAmbiguousJson (s : String) : Except String VerifiedCfgAmbiguous := do
@@ -471,6 +479,10 @@ def verifyCfgUseful (cert : CfgUsefulLit) : Except String VerifiedCfgUseful := d
   if h : c.check g.G g.start = true then return ⟨g.G, g.start, c, h⟩
   else throw (cfgUsefulError g c)
 
+/-- `verifyCfgUseful` of a certificate's JSON value. -/
+def verifyCfgUsefulOfJson (j : Json) : Except String VerifiedCfgUseful := do
+  verifyCfgUseful (← fromJson? (α := CfgUsefulLit) j)
+
 /-- Parse a JSON string and `verifyCfgUseful` it. -/
 def verifyCfgUsefulJson (s : String) : Except String VerifiedCfgUseful := do
   verifyCfgUseful (← fromJson? (α := CfgUsefulLit) (← Json.parse s))
@@ -487,8 +499,8 @@ namespace Englib.Cert.Kinds.CoreGrammar
 open Englib.Run Englib.Cert
 
 /-- Checks `cfg-ll1` certificates. -/
-def checkCfgLL1 : KindCheck := .simple fun contents => do
-  let V ← verifyCfgLL1Json contents
+def checkCfgLL1 : KindCheck := .json fun j => do
+  let V ← verifyCfgLL1OfJson j
   pure ("unambiguous",
     s!"  (LL(1): every string of tokens has at most one parse tree; {V.G.prods.size} \
       productions; ",
@@ -498,16 +510,16 @@ def checkCfgLL1 : KindCheck := .simple fun contents => do
       "the grammar describes the language intended (a question of review)"])
 
 /-- Checks `cfg-ambiguous` certificates. -/
-def checkCfgAmbiguous : KindCheck := .simple fun contents => do
-  let V ← verifyCfgAmbiguousJson contents
+def checkCfgAmbiguous : KindCheck := .json fun j => do
+  let V ← verifyCfgAmbiguousOfJson j
   pure ("ambiguous",
     s!"  (a string of {V.w.length} tokens has two parse trees; ",
     ["a parser may still read it one way, by rules outside the grammar (precedence, the order \
        of alternatives, a longest match)"])
 
 /-- Checks `cfg-useful` certificates. -/
-def checkCfgUseful : KindCheck := .simple fun contents => do
-  let V ← verifyCfgUsefulJson contents
+def checkCfgUseful : KindCheck := .json fun j => do
+  let V ← verifyCfgUsefulOfJson j
   pure ("useful",
     s!"  (every one of the {V.G.prods.size} productions is used in some derivation of a string \
       of tokens: no useless or unreachable rule; ",

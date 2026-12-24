@@ -84,11 +84,15 @@ def verifyBill (c : BillLit) : Except String VerifiedBill := do
     throw s!"the bill may cost {showShort cost}, more than the budget {showShort p.budget}\
       {beyondText cost p.budget}. Fix: cut at least {showShort (cost - p.budget)}.{bigText}"
 
+/-- `verifyBill` of a certificate's JSON value. -/
+def verifyBillOfJson (j : Json) : Except String VerifiedBill := do
+  let c ← fromJson? (α := BillLit) j
+  verifyBill c
+
 /-- Parse a JSON string and `verifyBill` it. -/
 def verifyBillJson (s : String) : Except String VerifiedBill := do
   let j ← Json.parse s
-  let c ← fromJson? (α := BillLit) j
-  verifyBill c
+  verifyBillOfJson j
 
 end Englib.Cert
 
@@ -102,8 +106,8 @@ namespace Englib.Cert.Kinds.BuildingQuantities
 open Englib.Run Englib.Cert
 
 /-- Checks `bill` certificates. -/
-def checkBill : KindCheck := .simple fun contents => do
-  let V ← verifyBillJson contents
+def checkBill : KindCheck := .json fun j => do
+  let V ← verifyBillOfJson j
   pure ("within-budget",
     s!"  ({V.n} items, budget {V.data.budget}; ",
     ["largest quantities", "largest prices"])

@@ -195,11 +195,15 @@ def verifyDivider (c : DividerLit) : Except String VerifiedDivider := do
       showDecUp (Divider.outQ Vs a₁ b₂) 3} V; the window is {showDec lo 3} V to {showDec hi 3} V\
       {fix}"
 
+/-- `verifyDivider` of a certificate's JSON value. -/
+def verifyDividerOfJson (j : Json) : Except String VerifiedDivider := do
+  let c ← fromJson? (α := DividerLit) j
+  verifyDivider c
+
 /-- Parse a JSON string and `verifyDivider` it. -/
 def verifyDividerJson (s : String) : Except String VerifiedDivider := do
   let j ← Json.parse s
-  let c ← fromJson? (α := DividerLit) j
-  verifyDivider c
+  verifyDividerOfJson j
 
 end Englib.Cert
 

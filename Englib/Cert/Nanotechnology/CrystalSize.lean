@@ -99,11 +99,15 @@ def verifyCrystalSize (cert : CrystalSizeLit) : Except String VerifiedCrystalSiz
     let got := Scherrer.sizeQ k w beta ct
     throw s!"size: {showShort got}, above the {showShort Lmax} claimed{beyondText got Lmax}"
 
+/-- `verifyCrystalSize` of a certificate's JSON value. -/
+def verifyCrystalSizeOfJson (j : Json) : Except String VerifiedCrystalSize := do
+  let cert ← fromJson? (α := CrystalSizeLit) j
+  verifyCrystalSize cert
+
 /-- Parse a JSON string and `verifyCrystalSize` it. -/
 def verifyCrystalSizeJson (s : String) : Except String VerifiedCrystalSize := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := CrystalSizeLit) j
-  verifyCrystalSize cert
+  verifyCrystalSizeOfJson j
 
 end Englib.Cert
 
@@ -117,8 +121,8 @@ namespace Englib.Cert.Kinds.NanotechnologyCrystalSize
 open Englib.Run Englib.Cert
 
 /-- Checks `crystal-size` certificates. -/
-def checkCrystalSize : KindCheck := .simple fun contents => do
-  let V ← verifyCrystalSizeJson contents
+def checkCrystalSize : KindCheck := .json fun j => do
+  let V ← verifyCrystalSizeOfJson j
   pure ("size-ok",
     s!"  ({showShort (Scherrer.sizeQ V.k V.w V.beta V.ct)}; ",
     ["instrument broadening removed from the width; strain broadening not separated",

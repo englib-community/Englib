@@ -78,11 +78,15 @@ def verifyCrack (c : CrackLit) : Except String VerifiedCrack := do
     throw s!"a crack of {showDec (1000 * k.size) 2} mm may grow suddenly; at this stress the \
       crack must stay below {showDec (1000 * crit) 2} mm"
 
+/-- `verifyCrack` of a certificate's JSON value. -/
+def verifyCrackOfJson (j : Json) : Except String VerifiedCrack := do
+  let c ← fromJson? (α := CrackLit) j
+  verifyCrack c
+
 /-- Parse a JSON string and `verifyCrack` it. -/
 def verifyCrackJson (s : String) : Except String VerifiedCrack := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CrackLit) j
-  verifyCrack c
+  verifyCrackOfJson j
 
 end Englib.Cert
 
@@ -96,8 +100,8 @@ namespace Englib.Cert.Kinds.MaterialsFracture
 open Englib.Run Englib.Cert
 
 /-- Checks `crack` certificates. -/
-def checkCrack : KindCheck := .simple fun contents => do
-  let V ← verifyCrackJson contents
+def checkCrack : KindCheck := .json fun j => do
+  let V ← verifyCrackOfJson j
   pure ("below-critical",
     s!"  (crack {V.c.size} m; ",
     ["toughness test of the material", "inspection that finds cracks of this size"])

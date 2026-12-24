@@ -406,6 +406,10 @@ def verifyIntegerRanges (cert : IntegerRangesLit) : Except String VerifiedIntege
   else
     throw ((irSplitError P cert.variables label P.rangeCell t).getD "the check failed")
 
+/-- `verifyIntegerRanges` of a certificate's JSON value. -/
+def verifyIntegerRangesOfJson (j : Json) : Except String VerifiedIntegerRanges := do
+  verifyIntegerRanges (← fromJson? (α := IntegerRangesLit) j)
+
 /-- Parse a JSON string and `verifyIntegerRanges` it. -/
 def verifyIntegerRangesJson (s : String) : Except String VerifiedIntegerRanges := do
   verifyIntegerRanges (← fromJson? (α := IntegerRangesLit) (← Json.parse s))
@@ -475,6 +479,10 @@ def verifyIntegerCases (cert : IntegerCasesLit) : Except String VerifiedIntegerC
     throw ((icSplitError T cert.variables caseName T.rangeCell (List.range cases.size) t).getD
       "the check failed")
 
+/-- `verifyIntegerCases` of a certificate's JSON value. -/
+def verifyIntegerCasesOfJson (j : Json) : Except String VerifiedIntegerCases := do
+  verifyIntegerCases (← fromJson? (α := IntegerCasesLit) j)
+
 /-- Parse a JSON string and `verifyIntegerCases` it. -/
 def verifyIntegerCasesJson (s : String) : Except String VerifiedIntegerCases := do
   verifyIntegerCases (← fromJson? (α := IntegerCasesLit) (← Json.parse s))
@@ -500,8 +508,8 @@ namespace Englib.Cert.Kinds.CoreIntRange
 open Englib.Run Englib.Cert
 
 /-- Checks `integer-ranges` certificates. -/
-def checkIntegerRanges : KindCheck := .simple fun contents => do
-  let V ← verifyIntegerRangesJson contents
+def checkIntegerRanges : KindCheck := .json fun j => do
+  let V ← verifyIntegerRangesOfJson j
   let loop := if V.P.next.isEmpty then "" else
     s!", at every pass of the loop ({V.P.next.size} state variables)"
   pure ("no overflow",
@@ -511,8 +519,8 @@ def checkIntegerRanges : KindCheck := .simple fun contents => do
        the language computes it, is not checked"])
 
 /-- Checks `integer-cases` certificates. -/
-def checkIntegerCases : KindCheck := .simple fun contents => do
-  let V ← verifyIntegerCasesJson contents
+def checkIntegerCases : KindCheck := .json fun j => do
+  let V ← verifyIntegerCasesOfJson j
   pure ("exactly one case",
     s!"  (no gap and no overlap at any integer point of the domain; {V.T.cases.size} cases, \
       {irPieces V.t}; ",

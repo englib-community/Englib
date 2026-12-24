@@ -71,9 +71,18 @@ instance : ToJson String.Slice := ⟨fun s => s.copy⟩
 instance : FromJson System.FilePath := ⟨fun j => System.FilePath.mk <$> Json.getStr? j⟩
 instance : ToJson System.FilePath := ⟨fun p => p.toString⟩
 
-/-- An array, each element decoded; fails with "expected JSON array, got '…'" on anything else. -/
+/-- An array, each element decoded; fails with "expected JSON array, got '…'" on anything else.
+A `blob` is decoded one element at a time, without building its JSON array. -/
 protected def Array.fromJson? [FromJson α] : Json → Except String (Array α)
   | Json.arr a => a.mapM fromJson?
+  | Json.blob b =>
+    if b.shape.isEmpty then throw s!"expected JSON array, got '{Json.blob b}'"
+    else do
+      let n := b.length
+      let mut out : Array α := Array.mkEmpty n
+      for i in [0:n] do
+        out := out.push (← fromJson? (Json.blob (b.sub i)))
+      return out
   | j          => throw s!"expected JSON array, got '{j}'"
 
 instance [FromJson α] : FromJson (Array α) where

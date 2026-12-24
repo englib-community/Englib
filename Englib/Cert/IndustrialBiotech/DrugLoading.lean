@@ -87,11 +87,15 @@ def verifyDrugLoading (cert : DrugLoadingLit) : Except String VerifiedDrugLoadin
     throw s!"content: {showShort (Nanocarrier.contentQ d cm * 100)}% drug, less than the \
       {showShort (f * 100)}% claimed"
 
+/-- `verifyDrugLoading` of a certificate's JSON value. -/
+def verifyDrugLoadingOfJson (j : Json) : Except String VerifiedDrugLoading := do
+  let cert ← fromJson? (α := DrugLoadingLit) j
+  verifyDrugLoading cert
+
 /-- Parse a JSON string and `verifyDrugLoading` it. -/
 def verifyDrugLoadingJson (s : String) : Except String VerifiedDrugLoading := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := DrugLoadingLit) j
-  verifyDrugLoading cert
+  verifyDrugLoadingOfJson j
 
 end Englib.Cert
 
@@ -105,8 +109,8 @@ namespace Englib.Cert.Kinds.IndustrialBiotechDrugLoading
 open Englib.Run Englib.Cert
 
 /-- Checks `drug-loading` certificates. -/
-def checkDrugLoading : KindCheck := .simple fun contents => do
-  let V ← verifyDrugLoadingJson contents
+def checkDrugLoading : KindCheck := .json fun j => do
+  let V ← verifyDrugLoadingOfJson j
   pure ("content-ok",
     s!"  ({showShort (Nanocarrier.contentQ V.d V.cm * 100)}% drug; ",
     ["masses measured after washing off the free drug",

@@ -87,11 +87,15 @@ def verifyLapseStability (cert : LapseStabilityLit) : Except String VerifiedLaps
     throw s!"lapse: {showShort G} K/m, more than the dry adiabatic \
       {showShort (LapseRate.dryAdiabaticQ g cp)} K/m: a lifted parcel rises on its own"
 
+/-- `verifyLapseStability` of a certificate's JSON value. -/
+def verifyLapseStabilityOfJson (j : Json) : Except String VerifiedLapseStability := do
+  let cert ← fromJson? (α := LapseStabilityLit) j
+  verifyLapseStability cert
+
 /-- Parse a JSON string and `verifyLapseStability` it. -/
 def verifyLapseStabilityJson (s : String) : Except String VerifiedLapseStability := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := LapseStabilityLit) j
-  verifyLapseStability cert
+  verifyLapseStabilityOfJson j
 
 end Englib.Cert
 
@@ -105,8 +109,8 @@ namespace Englib.Cert.Kinds.FluidThermalLapseStability
 open Englib.Run Englib.Cert
 
 /-- Checks `lapse-stability` certificates. -/
-def checkLapseStability : KindCheck := .simple fun contents => do
-  let V ← verifyLapseStabilityJson contents
+def checkLapseStability : KindCheck := .json fun j => do
+  let V ← verifyLapseStabilityOfJson j
   pure ("stable",
     s!"  (dry adiabatic {showShort (LapseRate.dryAdiabaticQ V.g V.cp)} K/m; ",
     ["dry air: moisture that condenses lowers the parcel's lapse rate",

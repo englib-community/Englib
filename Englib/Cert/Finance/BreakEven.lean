@@ -83,11 +83,15 @@ def verifyBreakEven (c : BreakEvenLit) : Except String VerifiedBreakEven := do
     throw s!"the break-even quantity is {showDecUp (BreakEven.quantityQ p v F) 1}; the plan is {
       showDec q 1}"
 
+/-- `verifyBreakEven` of a certificate's JSON value. -/
+def verifyBreakEvenOfJson (j : Json) : Except String VerifiedBreakEven := do
+  let c ← fromJson? (α := BreakEvenLit) j
+  verifyBreakEven c
+
 /-- Parse a JSON string and `verifyBreakEven` it. -/
 def verifyBreakEvenJson (s : String) : Except String VerifiedBreakEven := do
   let j ← Json.parse s
-  let c ← fromJson? (α := BreakEvenLit) j
-  verifyBreakEven c
+  verifyBreakEvenOfJson j
 
 end Englib.Cert
 
@@ -101,8 +105,8 @@ namespace Englib.Cert.Kinds.FinanceBreakEven
 open Englib.Run Englib.Cert
 
 /-- Checks `break-even` certificates. -/
-def checkBreakEven : KindCheck := .simple fun contents => do
-  let V ← verifyBreakEvenJson contents
+def checkBreakEven : KindCheck := .json fun j => do
+  let V ← verifyBreakEvenOfJson j
   pure ("no-loss",
     s!"  ({V.q} units; ",
     ["prices and costs from the business plan"])

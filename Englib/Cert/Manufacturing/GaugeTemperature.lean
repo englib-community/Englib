@@ -104,11 +104,15 @@ def verifyGaugeTemperature (cert : GaugeTemperatureLit) :
     throw s!"error: {showShort (Precision.readingQ L aPart aScale dT - L)} mm at {showShort dT} \
       K from the reference, more than the {showShort tol} mm claimed"
 
+/-- `verifyGaugeTemperature` of a certificate's JSON value. -/
+def verifyGaugeTemperatureOfJson (j : Json) : Except String VerifiedGaugeTemperature := do
+  let cert ← fromJson? (α := GaugeTemperatureLit) j
+  verifyGaugeTemperature cert
+
 /-- Parse a JSON string and `verifyGaugeTemperature` it. -/
 def verifyGaugeTemperatureJson (s : String) : Except String VerifiedGaugeTemperature := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := GaugeTemperatureLit) j
-  verifyGaugeTemperature cert
+  verifyGaugeTemperatureOfJson j
 
 end Englib.Cert
 
@@ -122,8 +126,8 @@ namespace Englib.Cert.Kinds.ManufacturingGaugeTemperature
 open Englib.Run Englib.Cert
 
 /-- Checks `gauge-temperature` certificates. -/
-def checkGaugeTemperature : KindCheck := .simple fun contents => do
-  let V ← verifyGaugeTemperatureJson contents
+def checkGaugeTemperature : KindCheck := .json fun j => do
+  let V ← verifyGaugeTemperatureOfJson j
   pure ("within",
     s!"  (error {showShort (Precision.readingQ V.L V.aPart V.aScale V.dT - V.L)} mm; ",
     ["part and scale at one uniform temperature; gradients add errors",

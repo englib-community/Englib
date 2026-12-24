@@ -70,7 +70,8 @@ def RatLit.ofString? (s : String) : Option RatLit := do
 
 /-- A rational from JSON, in any of its three forms: a number (its exact decimal value, at most
 `maxDecimalPlaces` decimal places), a string `"n/d"` or `"n"`, or an object `{"num", "den"}`
-(deprecated, still read for older certificates). -/
+(deprecated, still read for older certificates); or an element of an array from a file
+(`Json.blob`), read directly. -/
 def RatLit.fromJson? (j : Json) : Except String RatLit :=
   match j with
   | .num n =>
@@ -80,6 +81,9 @@ def RatLit.fromJson? (j : Json) : Except String RatLit :=
   | .str s => match RatLit.ofString? s with
     | some r => pure r
     | none => throw s!"expected a fraction such as \"3/4\" or \"-2\", got \"{s}\""
+  | .blob b => match b.value? with
+    | some (n, d) => pure ⟨n, d⟩
+    | none => throw "expected a fraction such as \"3/4\" or \"-2\", got an array"
   | j => do
     let num ← (j.getObjValAs? Int "num").mapError fun e => "Englib.Cert.RatLit.num: " ++ e
     let den ← (j.getObjValAs? Nat "den").mapError fun e => "Englib.Cert.RatLit.den: " ++ e
@@ -430,11 +434,15 @@ still needed, or the reason it is refused. -/
 abbrev SimpleResult := Except String (String × String × List String)
 
 /-- How a kind is checked: `simple` returns a verdict, a message and the evidence still needed
-(and may serve as evidence for a requirements certificate); `custom` reports its own JSON fields,
-given the kind, the file's contents and the report function. -/
+(and may serve as evidence for a requirements certificate), from the certificate's text; `json`
+the same from its JSON value; `custom` reports its own JSON fields, given the kind, the file's
+contents and the report function. -/
 inductive KindCheck where
   /-- A verdict, a message and the evidence still needed. -/
   | simple (f : String → SimpleResult)
+  /-- The same from the certificate's JSON value, read once, its arrays from files kept in their
+  binary form (`Json.blob`): no text is made of them. -/
+  | json (f : Json → SimpleResult)
   /-- Its own report. -/
   | custom (f : String → String → Report → IO Unit)
 

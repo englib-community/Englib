@@ -115,11 +115,15 @@ def verifyHazard (c : HazardLit) : Except String VerifiedHazard := do
     throw s!"the hazard index is {showDec (hazardIndex C R IR EF ED BW AT) 3}, above 1.\
       {adviseFail f #[("intake", IR), ("days per year", EF), ("years", ED)] 1 true}"
 
+/-- `verifyHazard` of a certificate's JSON value. -/
+def verifyHazardOfJson (j : Json) : Except String VerifiedHazard := do
+  let c ← fromJson? (α := HazardLit) j
+  verifyHazard c
+
 /-- Parse a JSON string and `verifyHazard` it. -/
 def verifyHazardJson (s : String) : Except String VerifiedHazard := do
   let j ← Json.parse s
-  let c ← fromJson? (α := HazardLit) j
-  verifyHazard c
+  verifyHazardOfJson j
 
 end Englib.Cert
 
@@ -133,8 +137,8 @@ namespace Englib.Cert.Kinds.EnvironmentalHazardQuotient
 open Englib.Run Englib.Cert
 
 /-- Checks `hazard` certificates. -/
-def checkHazard : KindCheck := .simple fun contents => do
-  let V ← verifyHazardJson contents
+def checkHazard : KindCheck := .json fun j => do
+  let V ← verifyHazardOfJson j
   pure ("index-below-one",
     s!"  ({V.n} chemicals; ",
     ["measured concentrations", "reference doses and exposure values from the method followed"])

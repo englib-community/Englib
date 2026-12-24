@@ -96,11 +96,15 @@ def verifyLagoon (c : LagoonLit) : Except String VerifiedLagoon := do
     throw s!"outflow: {showShort got} mg/L, above the target of {showShort Ct} mg/L\
       {beyondText got Ct}.{need}"
 
+/-- `verifyLagoon` of a certificate's JSON value. -/
+def verifyLagoonOfJson (j : Json) : Except String VerifiedLagoon := do
+  let c ← fromJson? (α := LagoonLit) j
+  verifyLagoon c
+
 /-- Parse a JSON string and `verifyLagoon` it. -/
 def verifyLagoonJson (s : String) : Except String VerifiedLagoon := do
   let j ← Json.parse s
-  let c ← fromJson? (α := LagoonLit) j
-  verifyLagoon c
+  verifyLagoonOfJson j
 
 end Englib.Cert
 
@@ -114,8 +118,8 @@ namespace Englib.Cert.Kinds.EnvironmentalBiotechLagoon
 open Englib.Run Englib.Cert
 
 /-- Checks `lagoon-outflow` certificates. -/
-def checkLagoon : KindCheck := .simple fun contents => do
-  let V ← verifyLagoonJson contents
+def checkLagoon : KindCheck := .json fun j => do
+  let V ← verifyLagoonOfJson j
   pure ("target-met",
     s!"  ({showShort (Lagoon.outQ V.C0 V.k V.tau)} mg/L out; ",
     ["one well-mixed tank with first-order decay: short-circuiting and cold weather lower k",

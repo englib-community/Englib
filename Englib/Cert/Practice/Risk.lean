@@ -100,11 +100,15 @@ def verifyRisk (c : RiskLit) : Except String VerifiedRisk := do
       {beyondText p.bound p.limit}.{biggestCause p}\
       {(fun (f, xs) => adviseFail f xs p.limit true) (riskModel p)}"
 
+/-- `verifyRisk` of a certificate's JSON value. -/
+def verifyRiskOfJson (j : Json) : Except String VerifiedRisk := do
+  let c ← fromJson? (α := RiskLit) j
+  verifyRisk c
+
 /-- Parse a JSON string and `verifyRisk` it. -/
 def verifyRiskJson (s : String) : Except String VerifiedRisk := do
   let j ← Json.parse s
-  let c ← fromJson? (α := RiskLit) j
-  verifyRisk c
+  verifyRiskOfJson j
 
 end Englib.Cert
 
@@ -118,8 +122,8 @@ namespace Englib.Cert.Kinds.PracticeRisk
 open Englib.Run Englib.Cert
 
 /-- Checks `risk` certificates. -/
-def checkRisk : KindCheck := .simple fun contents => do
-  let V ← verifyRiskJson contents
+def checkRisk : KindCheck := .json fun j => do
+  let V ← verifyRiskOfJson j
   pure ("below-limit",
     s!"  ({V.n} parts; {(fun (f, xs) => adviseOk f xs V.data.limit true "chance")
       (riskModel V.data)}; ",

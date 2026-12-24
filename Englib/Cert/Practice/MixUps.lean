@@ -153,11 +153,15 @@ def verifyMixUps (c : MixUpsLit) : Except String VerifiedMixUps := do
       can go in the wrong way round"⟩
   else throw "mix-ups: the check does not close (a problem in the checker: please report)"
 
+/-- `verifyMixUps` of a certificate's JSON value. -/
+def verifyMixUpsOfJson (j : Json) : Except String VerifiedMixUps := do
+  let c ← fromJson? (α := MixUpsLit) j
+  verifyMixUps c
+
 /-- Parse a JSON string and `verifyMixUps` it. -/
 def verifyMixUpsJson (s : String) : Except String VerifiedMixUps := do
   let j ← Json.parse s
-  let c ← fromJson? (α := MixUpsLit) j
-  verifyMixUps c
+  verifyMixUpsOfJson j
 
 end Englib.Cert
 
@@ -171,8 +175,8 @@ namespace Englib.Cert.Kinds.PracticeMixUps
 open Englib.Run Englib.Cert
 
 /-- Checks `mix-ups` certificates. -/
-def checkMixUps : KindCheck := .simple fun contents => do
-  let V ← verifyMixUpsJson contents
+def checkMixUps : KindCheck := .json fun j => do
+  let V ← verifyMixUpsOfJson j
   pure ("no-mix-ups", s!"  ({V.text}; ",
     ["each fit key really keeps other parts out", "the zones list every part within reach"])
 

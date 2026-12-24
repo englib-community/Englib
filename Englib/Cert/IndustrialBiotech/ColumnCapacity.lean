@@ -91,11 +91,15 @@ def verifyColumnCapacity (cert : ColumnCapacityLit) : Except String VerifiedColu
     throw s!"capacity: {showShort (ColumnCapacity.loadQ f q Vc)} g per cycle, less than the \
       {showShort m} g of product"
 
+/-- `verifyColumnCapacity` of a certificate's JSON value. -/
+def verifyColumnCapacityOfJson (j : Json) : Except String VerifiedColumnCapacity := do
+  let cert ← fromJson? (α := ColumnCapacityLit) j
+  verifyColumnCapacity cert
+
 /-- Parse a JSON string and `verifyColumnCapacity` it. -/
 def verifyColumnCapacityJson (s : String) : Except String VerifiedColumnCapacity := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ColumnCapacityLit) j
-  verifyColumnCapacity cert
+  verifyColumnCapacityOfJson j
 
 end Englib.Cert
 
@@ -109,8 +113,8 @@ namespace Englib.Cert.Kinds.IndustrialBiotechColumnCapacity
 open Englib.Run Englib.Cert
 
 /-- Checks `column-capacity` certificates. -/
-def checkColumnCapacity : KindCheck := .simple fun contents => do
-  let V ← verifyColumnCapacityJson contents
+def checkColumnCapacity : KindCheck := .json fun j => do
+  let V ← verifyColumnCapacityOfJson j
   pure ("binds",
     s!"  ({showShort (ColumnCapacity.loadQ V.f V.q V.Vc)} g per cycle; ",
     ["the dynamic binding capacity at the residence time used",

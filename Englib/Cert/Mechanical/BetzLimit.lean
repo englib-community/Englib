@@ -90,11 +90,15 @@ def verifyBetzLimit (cert : BetzLimitLit) : Except String VerifiedBetzLimit := d
     throw s!"power: {showShort P} W claimed, above the Betz limit of {showShort lim} W\
       {beyondText P lim}"
 
+/-- `verifyBetzLimit` of a certificate's JSON value. -/
+def verifyBetzLimitOfJson (j : Json) : Except String VerifiedBetzLimit := do
+  let cert ← fromJson? (α := BetzLimitLit) j
+  verifyBetzLimit cert
+
 /-- Parse a JSON string and `verifyBetzLimit` it. -/
 def verifyBetzLimitJson (s : String) : Except String VerifiedBetzLimit := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := BetzLimitLit) j
-  verifyBetzLimit cert
+  verifyBetzLimitOfJson j
 
 end Englib.Cert
 
@@ -108,8 +112,8 @@ namespace Englib.Cert.Kinds.MechanicalBetzLimit
 open Englib.Run Englib.Cert
 
 /-- Checks `betz-limit` certificates. -/
-def checkBetzLimit : KindCheck := .simple fun contents => do
-  let V ← verifyBetzLimitJson contents
+def checkBetzLimit : KindCheck := .json fun j => do
+  let V ← verifyBetzLimitOfJson j
   pure ("plausible",
     s!"  (Betz limit {showShort (16 / 27 * (V.rho * V.A * V.v ^ 3 / 2))} W; ",
     ["an ideal rotor in uniform wind: real rotors stay well below the limit",

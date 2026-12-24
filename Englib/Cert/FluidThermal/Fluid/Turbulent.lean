@@ -117,11 +117,15 @@ def verifyPipeLoss (c : PipeLossLit) : Except String VerifiedPipeLoss := do
     else throw "out of range: a parameter of the tests is missing"
   else throw "data: a value has the wrong sign"
 
+/-- `verifyPipeLoss` of a certificate's JSON value. -/
+def verifyPipeLossOfJson (j : Json) : Except String VerifiedPipeLoss := do
+  let c ← fromJson? (α := PipeLossLit) j
+  verifyPipeLoss c
+
 /-- Parse a JSON string and `verifyPipeLoss` it. -/
 def verifyPipeLossJson (s : String) : Except String VerifiedPipeLoss := do
   let j ← Json.parse s
-  let c ← fromJson? (α := PipeLossLit) j
-  verifyPipeLoss c
+  verifyPipeLossOfJson j
 
 end Englib.Cert
 

@@ -121,6 +121,10 @@ def verifySmallGain (c : SmallGainLit) : Except String VerifiedSmallGain := do
     pure ⟨V₁.n, V₂.n, V₁.m, V₁.p, G₁, G₂, c₁, c₂, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩
   else throw "certificate invalid (internal)"
 
+/-- `verifySmallGain` of a certificate's JSON value. -/
+def verifySmallGainOfJson (j : Json) : Except String VerifiedSmallGain := do
+  verifySmallGain (← fromJson? (α := SmallGainLit) j)
+
 /-- Parse a JSON string and `verifySmallGain` it. -/
 def verifySmallGainJson (s : String) : Except String VerifiedSmallGain := do
   verifySmallGain (← fromJson? (α := SmallGainLit) (← Json.parse s))
@@ -139,8 +143,8 @@ namespace Englib.Cert.Kinds.ControlSmallGain
 open Englib.Run Englib.Cert
 
 /-- Checks `dlti-small-gain` certificates. -/
-def checkDltiSmallGain : KindCheck := .simple fun contents => do
-  let V ← verifySmallGainJson contents
+def checkDltiSmallGain : KindCheck := .json fun j => do
+  let V ← verifySmallGainOfJson j
   let sq (r : Rat) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
   pure ("loop-gain-below-one",
     s!"  (gains γ₁ ≤ {sq V.c₁.gamma2} and γ₂ ≤ {sq V.c₂.gamma2}, loop gain \

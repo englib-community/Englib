@@ -116,11 +116,15 @@ def verifyFlame (c : FlameLit) : Except String VerifiedFlame := do
       temperature may hold less enthalpy than the fuel and air ({showShort ph} J against \
       {showShort hh} J per mole of fuel)"
 
+/-- `verifyFlame` of a certificate's JSON value. -/
+def verifyFlameOfJson (j : Json) : Except String VerifiedFlame := do
+  let c ← fromJson? (α := FlameLit) j
+  verifyFlame c
+
 /-- Parse a JSON string and `verifyFlame` it. -/
 def verifyFlameJson (s : String) : Except String VerifiedFlame := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FlameLit) j
-  verifyFlame c
+  verifyFlameOfJson j
 
 end Englib.Cert
 
@@ -134,8 +138,8 @@ namespace Englib.Cert.Kinds.ChemicalFlameTemperature
 open Englib.Run Englib.Cert
 
 /-- Checks `flame-temperature` certificates. -/
-def checkFlame : KindCheck := .simple fun contents => do
-  let V ← verifyFlameJson contents
+def checkFlame : KindCheck := .json fun j => do
+  let V ← verifyFlameOfJson j
   pure ("flame-bracketed",
     s!"  ({V.f.gas.name}, air ratio {showShort V.n}: flame between {showShort V.Tlo} K and " ++
       s!"{showShort V.Thi} K; ",

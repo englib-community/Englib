@@ -100,11 +100,15 @@ def verifyTorsionBox (c : TorsionBoxLit) : Except String VerifiedTorsionBox := d
       {showDec (τa / pascalsPerMPa) 2} MPa allowed{beyondText τ (τa / pascalsPerMPa)}.\
       {adviseFail f xs (τa / pascalsPerMPa) true}"
 
+/-- `verifyTorsionBox` of a certificate's JSON value. -/
+def verifyTorsionBoxOfJson (j : Json) : Except String VerifiedTorsionBox := do
+  let c ← fromJson? (α := TorsionBoxLit) j
+  verifyTorsionBox c
+
 /-- Parse a JSON string and `verifyTorsionBox` it. -/
 def verifyTorsionBoxJson (s : String) : Except String VerifiedTorsionBox := do
   let j ← Json.parse s
-  let c ← fromJson? (α := TorsionBoxLit) j
-  verifyTorsionBox c
+  verifyTorsionBoxOfJson j
 
 end Englib.Cert
 
@@ -118,8 +122,8 @@ namespace Englib.Cert.Kinds.AerospaceThinWall
 open Englib.Run Englib.Cert
 
 /-- Checks `torsion-box` certificates. -/
-def checkTorsionBox : KindCheck := .simple fun contents => do
-  let V ← verifyTorsionBoxJson contents
+def checkTorsionBox : KindCheck := .json fun j => do
+  let V ← verifyTorsionBoxOfJson j
   pure ("within-allowable",
     s!"  (wall {showShort V.t} m; {(fun (f, xs) => adviseOk f xs (V.τa / pascalsPerMPa) true
       "shear stress in MPa") (torsionModel V.T V.A V.t)}; ",

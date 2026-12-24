@@ -96,11 +96,15 @@ def verifyTrim (c : TrimLit) : Except String VerifiedTrim := do
       claimed{beyondText ch.abs t}. The moments add up to {showShort m} t·m; moving weight \
       towards the centre of flotation lowers it"
 
+/-- `verifyTrim` of a certificate's JSON value. -/
+def verifyTrimOfJson (j : Json) : Except String VerifiedTrim := do
+  let c ← fromJson? (α := TrimLit) j
+  verifyTrim c
+
 /-- Parse a JSON string and `verifyTrim` it. -/
 def verifyTrimJson (s : String) : Except String VerifiedTrim := do
   let j ← Json.parse s
-  let c ← fromJson? (α := TrimLit) j
-  verifyTrim c
+  verifyTrimOfJson j
 
 end Englib.Cert
 
@@ -114,8 +118,8 @@ namespace Englib.Cert.Kinds.MaritimeTrim
 open Englib.Run Englib.Cert
 
 /-- Checks `trim-change` certificates. -/
-def checkTrim : KindCheck := .simple fun contents => do
-  let V ← verifyTrimJson contents
+def checkTrim : KindCheck := .json fun j => do
+  let V ← verifyTrimOfJson j
   pure ("trim-ok",
     s!"  (trim change {showShort (Trim.changeQ V.w V.d V.mct).abs} cm, at most " ++
       s!"{showShort V.t} cm claimed; ",

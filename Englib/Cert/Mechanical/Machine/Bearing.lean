@@ -108,11 +108,15 @@ def verifyBearing (c : BearingLit) : Except String VerifiedBearing := do
     throw s!"the duty uses {showDec (100 * Bearing.damageQ C p N P) 1} % of the rated life, more \
       than {showDec (100 * D) 1} %"
 
+/-- `verifyBearing` of a certificate's JSON value. -/
+def verifyBearingOfJson (j : Json) : Except String VerifiedBearing := do
+  let c ← fromJson? (α := BearingLit) j
+  verifyBearing c
+
 /-- Parse a JSON string and `verifyBearing` it. -/
 def verifyBearingJson (s : String) : Except String VerifiedBearing := do
   let j ← Json.parse s
-  let c ← fromJson? (α := BearingLit) j
-  verifyBearing c
+  verifyBearingOfJson j
 
 end Englib.Cert
 
@@ -126,8 +130,8 @@ namespace Englib.Cert.Kinds.MechanicalMachineBearing
 open Englib.Run Englib.Cert
 
 /-- Checks `bearing` certificates. -/
-def checkBearing : KindCheck := .simple fun contents => do
-  let V ← verifyBearingJson contents
+def checkBearing : KindCheck := .json fun j => do
+  let V ← verifyBearingOfJson j
   pure ("within-life",
     s!"  ({V.n} loads; ",
     ["catalogue rating", "measured duty"])

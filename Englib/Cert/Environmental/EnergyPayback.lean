@@ -111,11 +111,15 @@ def verifyPayback (c : PaybackLit) : Except String VerifiedPayback := do
     throw s!"return: over {showShort N} years the device gives back {showShort ret} times the \
       energy it cost, less than the {showShort R} claimed{beyondText ret R}"
 
+/-- `verifyPayback` of a certificate's JSON value. -/
+def verifyPaybackOfJson (j : Json) : Except String VerifiedPayback := do
+  let c ← fromJson? (α := PaybackLit) j
+  verifyPayback c
+
 /-- Parse a JSON string and `verifyPayback` it. -/
 def verifyPaybackJson (s : String) : Except String VerifiedPayback := do
   let j ← Json.parse s
-  let c ← fromJson? (α := PaybackLit) j
-  verifyPayback c
+  verifyPaybackOfJson j
 
 end Englib.Cert
 
@@ -129,8 +133,8 @@ namespace Englib.Cert.Kinds.EnvironmentalEnergyPayback
 open Englib.Run Englib.Cert
 
 /-- Checks `energy-payback` certificates. -/
-def checkPayback : KindCheck := .simple fun contents => do
-  let V ← verifyPaybackJson contents
+def checkPayback : KindCheck := .json fun j => do
+  let V ← verifyPaybackOfJson j
   pure ("payback-ok",
     s!"  (payback {showShort (EnergyPayback.paybackQ V.Ein V.Ey)} years, return " ++
       s!"{showShort (EnergyPayback.returnRatioQ V.Ein V.Ey V.N)} over " ++

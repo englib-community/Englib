@@ -110,11 +110,15 @@ def verifyOxygenSag (c : OxygenSagLit) : Except String VerifiedOxygenSag := do
     throw s!"deficit: at least {showShort got} mg/L after {showShort t} d, more than the \
       {showShort Dmax} mg/L claimed"
 
+/-- `verifyOxygenSag` of a certificate's JSON value. -/
+def verifyOxygenSagOfJson (j : Json) : Except String VerifiedOxygenSag := do
+  let c ← fromJson? (α := OxygenSagLit) j
+  verifyOxygenSag c
+
 /-- Parse a JSON string and `verifyOxygenSag` it. -/
 def verifyOxygenSagJson (s : String) : Except String VerifiedOxygenSag := do
   let j ← Json.parse s
-  let c ← fromJson? (α := OxygenSagLit) j
-  verifyOxygenSag c
+  verifyOxygenSagOfJson j
 
 end Englib.Cert
 
@@ -128,8 +132,8 @@ namespace Englib.Cert.Kinds.EnvironmentalOxygenSag
 open Englib.Run Englib.Cert
 
 /-- Checks `oxygen-sag` certificates. -/
-def checkOxygenSag : KindCheck := .simple fun contents => do
-  let V ← verifyOxygenSagJson contents
+def checkOxygenSag : KindCheck := .json fun j => do
+  let V ← verifyOxygenSagOfJson j
   pure ("deficit-ok",
     s!"  (deficit at {showShort V.t} d; ",
     ["Streeter-Phelps: one discharge, steady flow, plug flow, first-order rates",

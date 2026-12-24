@@ -76,11 +76,15 @@ def verifyAld (c : AldLit) : Except String VerifiedAld := do
     throw s!"{n} cycles grow {showDec (n * g) 2} nm, less than {showDec t 2} nm; \
       {AtomicLayer.cyclesQ t g} cycles are needed"
 
+/-- `verifyAld` of a certificate's JSON value. -/
+def verifyAldOfJson (j : Json) : Except String VerifiedAld := do
+  let c ← fromJson? (α := AldLit) j
+  verifyAld c
+
 /-- Parse a JSON string and `verifyAld` it. -/
 def verifyAldJson (s : String) : Except String VerifiedAld := do
   let j ← Json.parse s
-  let c ← fromJson? (α := AldLit) j
-  verifyAld c
+  verifyAldOfJson j
 
 end Englib.Cert
 
@@ -94,8 +98,8 @@ namespace Englib.Cert.Kinds.NanotechnologyAtomicLayer
 open Englib.Run Englib.Cert
 
 /-- Checks `ald` certificates. -/
-def checkAld : KindCheck := .simple fun contents => do
-  let V ← verifyAldJson contents
+def checkAld : KindCheck := .json fun j => do
+  let V ← verifyAldOfJson j
   pure ("target-reached",
     s!"  ({V.n} cycles; ",
     ["growth per cycle measured on the tool"])

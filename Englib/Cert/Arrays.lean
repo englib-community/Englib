@@ -35,16 +35,21 @@ little-endian data with `"dtype"` and `"shape"` given in the reference. Types:
 Infinities and NaNs are refused. The checker reads the file, refuses it unless its SHA-256 is
 the one given, and puts in the place of the reference the array it holds, each value exact (an
 integer, or the fraction `n/d` of a binary floating-point number), nested by its shape
-(row-major). Then the
-certificate is checked as if it had been written with these values: the meaning of every kind
-is unchanged.
+(row-major). Then the certificate is checked as if it had been written with these values: the
+meaning of every kind is unchanged.
+
+The array is kept in its binary form (`Json.blob`, a view of the file's bytes) and its elements
+are read one at a time as the certificate is decoded, without making JSON text or a JSON tree
+of them: the memory used is that of the file and of the numbers the kind keeps.
 
 The file's path is relative to the certificate's folder, without `..`: a certificate and its
 arrays travel together.
 
 ## Main definitions
 
-* `Cert.Arrays.resolve`: a certificate's text with every reference replaced by its array.
+* `Cert.Arrays.resolveJson`: a certificate's JSON value with every reference replaced by its
+  array, in binary form.
+* `Cert.Arrays.resolve`: the same as text, for the kinds that read the certificate's text.
 -/
 
 @[expose] public section
@@ -125,60 +130,49 @@ def readBits (b : ByteArray) (off n : Nat) (little : Bool) : Nat := Id.run do
     v := v * 256 + (b.get! i).toNat
   return v
 
-/-- `out` followed by the exact number `± n · 2^q` in JSON (`Float.Binary.decode`): an integer as
-a number, otherwise the string `"n'/2^k"` in lowest terms (`n'` is `n` without the factors 2 that
-`2^q` cancels). -/
-def pushDyadic (out : String) (neg : Bool) (n : Nat) (q : Int) : String :=
-  let sign := if neg && n != 0 then "-" else ""
-  if 0 ≤ q then out ++ sign ++ toString (n * 2 ^ q.toNat)
+/-- The exact value `± n · 2^q` (`Float.Binary.decode`) as a fraction `(num, den)` in lowest
+terms: `n'` without the factors 2 that `2^q` cancels, over the power of 2 left. -/
+def dyadic (neg : Bool) (n : Nat) (q : Int) : Int × Nat :=
+  let sgn : Int → Int := fun v => if neg then -v else v
+  if 0 ≤ q then (sgn (n * 2 ^ q.toNat : Nat), 1)
   else Id.run do
-    -- cancel the factors 2 of `n` against those of the denominator `2^(-q)`
     let mut m := n
     let mut k := (-q).toNat
     while k > 0 && m != 0 && m % 2 == 0 do
       m := m / 2
       k := k - 1
-    if k == 0 || m == 0 then return out ++ sign ++ toString m
-    return out ++ "\"" ++ sign ++ toString m ++ "/" ++ toString (2 ^ k) ++ "\""
+    if k == 0 || m == 0 then return (sgn m, 1)
+    return (sgn m, 2 ^ k)
 
-/-- `out` followed by the element at `i` (in elements), exact, or why not. -/
-def pushElement (out : String) (t : DType) (little : Bool) (b : ByteArray) (off i : Nat) :
-    Except String String := do
+/-- The element at `i` (in elements) as an exact fraction `(num, den)`, or why not. -/
+def elementValue (t : DType) (little : Bool) (b : ByteArray) (off i : Nat) :
+    Except String (Int × Nat) := do
   let bits := readBits b (off + i * t.size) t.size little
   match t with
   | .float B => match B.decodeParts bits with
-    | some (neg, n, q) => pure (pushDyadic out neg n q)
+    | some (neg, n, q) => pure (dyadic neg n q)
     | none => throw s!"element {i} is an infinity or a NaN"
   | .e4m3 => match Float.Binary.decodeE4M3Parts bits with
-    | some (neg, n, q) => pure (pushDyadic out neg n q)
+    | some (neg, n, q) => pure (dyadic neg n q)
     | none => throw s!"element {i} is a NaN"
   | .void _ => throw "the element type is not known: give \"dtype\""
   | .sint n =>
-    let v : Int := if bits < 2 ^ (8 * n - 1) then bits else (bits : Int) - 2 ^ (8 * n)
-    pure (out ++ toString v)
-  | .uint _ => pure (out ++ toString bits)
+    pure (if bits < 2 ^ (8 * n - 1) then bits else (bits : Int) - 2 ^ (8 * n), 1)
+  | .uint _ => pure (bits, 1)
 
-/-- `out` followed by the subarray of the elements that starts at `base`, as JSON text, along
-`axes` (the length and the stride of each). -/
-def nestAt (t : DType) (little : Bool) (b : ByteArray) (off : Nat) (out : String) :
-    List (Nat × Nat) → Nat → Except String String
-  | [], base => pushElement out t little b off base
-  | (n, s) :: rest, base => do
-    let mut o := out.push '['
-    for i in [0:n] do
-      if i > 0 then o := o.push ','
-      o ← nestAt t little b off o rest (base + i * s)
-    pure (o.push ']')
-
-/-- The elements as JSON text, nested by `shape`, row-major (or column-major if `fortran`). -/
-def nest (t : DType) (little fortran : Bool) (b : ByteArray) (off : Nat) (shape : List Nat) :
-    Except String String :=
-  let k := shape.length
-  -- the stride of each axis, in elements
-  let strides : List Nat :=
-    if fortran then (List.range k).map fun a => (shape.take a).foldl (· * ·) 1
-    else (List.range k).map fun a => (shape.drop (a + 1)).foldl (· * ·) 1
-  nestAt t little b off "" (shape.zip strides) 0
+/-- Why the element at `i` is not a number, if it is not: what `elementValue` refuses, found
+without computing the fraction. -/
+def elementCheck (t : DType) (little : Bool) (b : ByteArray) (off i : Nat) :
+    Except String Unit := do
+  match t with
+  | .float B =>
+    if (B.decodeParts (readBits b (off + i * t.size) t.size little)).isNone then
+      throw s!"element {i} is an infinity or a NaN"
+  | .e4m3 =>
+    if (Float.Binary.decodeE4M3Parts (readBits b (off + i * t.size) t.size little)).isNone then
+      throw s!"element {i} is a NaN"
+  | .void _ => throw "the element type is not known: give \"dtype\""
+  | .sint _ | .uint _ => pure ()
 
 /-- The text between the first `open` after `key` and the next `close`, in a NumPy header. -/
 def field (h key : String) (stop : Char) : Option String := do
@@ -212,7 +206,7 @@ def npyHeader (b : ByteArray) : Except String (DType × Bool × Bool × List Nat
   pure (t, little, fortran, shape, hstart + hlen)
 
 /-- The array a reference stands for, as JSON text, after checking its file's SHA-256. -/
-def load (dir : System.FilePath) (r : Json) : IO (Except String String) := do
+def load (dir : System.FilePath) (r : Json) : IO (Except String Json) := do
   let some kv := r.getObj?.toOption | return .error "not an object"
   let keys := kv.toList.map (·.1)
   if let some k := keys.find? (fun k => !["file", "sha256", "dtype", "shape"].contains k) then
@@ -262,7 +256,16 @@ def load (dir : System.FilePath) (r : Json) : IO (Except String String) := do
     unless off + n * t.size == bytes.size do
       return .error s!"{f}: {bytes.size - off} bytes of data, the shape {shape} needs \
         {n * t.size}"
-    return (nest t little fortran bytes off shape).mapError fun e => s!"{f}: {e}"
+    -- every element is looked at once here, so that a value that is not a number is refused now
+    for i in [0:n] do
+      if let .error e := elementCheck t little bytes off i then return .error s!"{f}: {e}"
+    let k := shape.length
+    let strides : List Nat :=
+      if fortran then (List.range k).map fun a => (shape.take a).foldl (· * ·) 1
+      else (List.range k).map fun a => (shape.drop (a + 1)).foldl (· * ·) 1
+    let get : Nat → Int × Nat := fun i =>
+      (elementValue t little bytes off i).toOption.getD (0, 1)
+    return .ok (.blob ⟨shape, strides, 0, get⟩)
 
 /-- Whether a JSON value is a file reference (an object with `"file"` and `"sha256"`). -/
 def isRef (j : Json) : Bool :=
@@ -276,35 +279,27 @@ partial def hasRef : Json → Bool
   | .obj kv => isRef (.obj kv) || kv.toList.any (fun p => hasRef p.2)
   | _ => false
 
-/-- `out` followed by `j` as compact JSON text, with every file reference replaced by its
-array. -/
-partial def expand (dir : System.FilePath) (out : String) (j : Json) :
-    IO (Except String String) := do
+/-- `j` with every file reference replaced by its array, kept in binary form (`Json.blob`). -/
+partial def expand (dir : System.FilePath) (j : Json) : IO (Except String Json) := do
   if isRef j then
-    return (← load dir j).map (out ++ ·)
+    return ← load dir j
   match j with
   | .arr a => do
-    let mut o := out.push '['
-    let mut first := true
+    let mut o : Array Json := Array.mkEmpty a.size
     for x in a do
-      unless first do o := o.push ','
-      first := false
-      match ← expand dir o x with
-      | .ok y => o := y
+      match ← expand dir x with
+      | .ok y => o := o.push y
       | .error e => return .error e
-    return .ok (o.push ']')
+    return .ok (.arr o)
   | .obj kv => do
-    let mut o := out.push '{'
-    let mut first := true
+    let mut o := kv
     for (k, v) in kv.toList do
-      unless first do o := o.push ','
-      first := false
-      o := Json.renderString k o |>.push ':'
-      match ← expand dir o v with
-      | .ok y => o := y
-      | .error e => return .error e
-    return .ok (o.push '}')
-  | _ => return .ok (out ++ j.compress)
+      if hasRef v then
+        match ← expand dir v with
+        | .ok y => o := o.insert k y
+        | .error e => return .error e
+    return .ok (.obj o)
+  | _ => return .ok j
 
 /-- Whether the bytes from `i` on hold `"sha256"` (the bytes `22 73 68 61 32 35 36 22`). -/
 def shaAt (b : ByteArray) (i : Nat) : Bool :=
@@ -321,16 +316,29 @@ termination_by b.size - i
 /-- Whether the text holds the key `"sha256"`. -/
 def mentionsSha (s : String) : Bool := findSha s.toUTF8 0
 
+/-- **A certificate's JSON value with every file reference replaced by its array** (files
+relative to `dir`), each array kept in its binary form (`Json.blob`): its elements are read when
+the certificate is decoded, one at a time, without text. -/
+def resolveJson (dir : System.FilePath) (contents : String) : IO (Except String Json) := do
+  match Json.parse contents with
+  | .error e => return .error e
+  | .ok j =>
+    if !mentionsSha contents || !(hasRef j) then return .ok j
+    match ← expand dir j with
+    | .ok y => return .ok y
+    | .error e => return .error s!"file reference: {e}"
+
 /-- **A certificate's text with every file reference replaced by its array** (files relative to
-`dir`); the text unchanged if it has no reference (no `"sha256"` in it). -/
+`dir`); the text unchanged if it has no reference (no `"sha256"` in it). For the kinds that read
+the certificate's text: the arrays are written out as JSON. -/
 def resolve (dir : System.FilePath) (contents : String) : IO (Except String String) := do
   if !mentionsSha contents then return .ok contents
   match Json.parse contents with
   | .error _ => return .ok contents
   | .ok j =>
     if !(hasRef j) then return .ok contents
-    match ← expand dir "" j with
-    | .ok y => return .ok y
+    match ← expand dir j with
+    | .ok y => return .ok y.compress
     | .error e => return .error s!"file reference: {e}"
 
 end Englib.Cert.Arrays

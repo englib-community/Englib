@@ -109,11 +109,15 @@ def verifyErrorAccumulation (c : ErrorAccumulationLit) :
       throw s!"bound: the error may reach {showShort err} {over}, above the claimed \
         {showShort bound}"
 
+/-- `verifyErrorAccumulation` of a certificate's JSON value. -/
+def verifyErrorAccumulationOfJson (j : Json) : Except String VerifiedErrorAccumulation := do
+  let c ← fromJson? (α := ErrorAccumulationLit) j
+  verifyErrorAccumulation c
+
 /-- Parse a JSON string and `verifyErrorAccumulation` it. -/
 def verifyErrorAccumulationJson (s : String) : Except String VerifiedErrorAccumulation := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ErrorAccumulationLit) j
-  verifyErrorAccumulation c
+  verifyErrorAccumulationOfJson j
 
 end Englib.Cert
 

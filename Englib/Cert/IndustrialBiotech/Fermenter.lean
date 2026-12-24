@@ -96,11 +96,15 @@ def verifyFermenter (c : FermenterLit) : Except String VerifiedFermenter := do
     throw s!"productivity: {showShort got} per hour, less than the {showShort r} claimed\
       {beyondText got r}. A cycle of at most {showShort (P / r)} h reaches it"
 
+/-- `verifyFermenter` of a certificate's JSON value. -/
+def verifyFermenterOfJson (j : Json) : Except String VerifiedFermenter := do
+  let c ← fromJson? (α := FermenterLit) j
+  verifyFermenter c
+
 /-- Parse a JSON string and `verifyFermenter` it. -/
 def verifyFermenterJson (s : String) : Except String VerifiedFermenter := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FermenterLit) j
-  verifyFermenter c
+  verifyFermenterOfJson j
 
 end Englib.Cert
 
@@ -114,8 +118,8 @@ namespace Englib.Cert.Kinds.IndustrialBiotechFermenter
 open Englib.Run Englib.Cert
 
 /-- Checks `fermenter-productivity` certificates. -/
-def checkFermenter : KindCheck := .simple fun contents => do
-  let V ← verifyFermenterJson contents
+def checkFermenter : KindCheck := .json fun j => do
+  let V ← verifyFermenterOfJson j
   pure ("productivity-ok",
     s!"  ({showShort (Fermenter.productivityQ V.P V.t V.t0)} per hour; ",
     ["every batch the same: product and times as given",

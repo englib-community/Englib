@@ -109,11 +109,15 @@ def verifyJoists (c : JoistsLit) : Except String VerifiedJoists := do
           {showDec (1000 * (L i / n i)) 1} mm"
     throw "a joist fails the check"
 
+/-- `verifyJoists` of a certificate's JSON value. -/
+def verifyJoistsOfJson (j : Json) : Except String VerifiedJoists := do
+  let c ← fromJson? (α := JoistsLit) j
+  verifyJoists c
+
 /-- Parse a JSON string and `verifyJoists` it. -/
 def verifyJoistsJson (s : String) : Except String VerifiedJoists := do
   let j ← Json.parse s
-  let c ← fromJson? (α := JoistsLit) j
-  verifyJoists c
+  verifyJoistsOfJson j
 
 end Englib.Cert
 
@@ -127,8 +131,8 @@ namespace Englib.Cert.Kinds.CivilTimberJoist
 open Englib.Run Englib.Cert
 
 /-- Checks `joists` certificates. -/
-def checkJoists : KindCheck := .simple fun contents => do
-  let V ← verifyJoistsJson contents
+def checkJoists : KindCheck := .json fun j => do
+  let V ← verifyJoistsOfJson j
   pure ("within-limit",
     s!"  ({V.k} joists; ",
     ["loads", "modulus of the timber grade", "sections"])

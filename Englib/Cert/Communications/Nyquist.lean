@@ -84,11 +84,15 @@ def verifyNyquist (c : NyquistLit) : Except String VerifiedNyquist := do
     throw s!"bit rate: {showShort B} Hz with {k} bits per symbol carries at most \
       {showShort top} bit/s, less than the {showShort R} bit/s claimed{beyondText top R}.{need}"
 
+/-- `verifyNyquist` of a certificate's JSON value. -/
+def verifyNyquistOfJson (j : Json) : Except String VerifiedNyquist := do
+  let c ← fromJson? (α := NyquistLit) j
+  verifyNyquist c
+
 /-- Parse a JSON string and `verifyNyquist` it. -/
 def verifyNyquistJson (s : String) : Except String VerifiedNyquist := do
   let j ← Json.parse s
-  let c ← fromJson? (α := NyquistLit) j
-  verifyNyquist c
+  verifyNyquistOfJson j
 
 end Englib.Cert
 
@@ -102,8 +106,8 @@ namespace Englib.Cert.Kinds.CommunicationsNyquist
 open Englib.Run Englib.Cert
 
 /-- Checks `nyquist-rate` certificates. -/
-def checkNyquist : KindCheck := .simple fun contents => do
-  let V ← verifyNyquistJson contents
+def checkNyquist : KindCheck := .json fun j => do
+  let V ← verifyNyquistOfJson j
   pure ("rate-fits",
     s!"  ({showShort V.R} bit/s, at most {showShort (Nyquist.rateQ V.B V.k)} bit/s; ",
     ["a noiseless channel: noise limits the number of levels (Shannon)",

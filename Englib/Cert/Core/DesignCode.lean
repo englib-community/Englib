@@ -182,11 +182,15 @@ def verifyDesignCode (c : DesignCodeLit) : Except String VerifiedDesignCode := d
   pure ⟨⟨c.rule.issuer, c.rule.identifier, c.rule.edition, "", j, force⟩, box,
     c.inputs.map (·.name), checks⟩
 
+/-- `verifyDesignCode` of a certificate's JSON value. -/
+def verifyDesignCodeOfJson (j : Json) : Except String VerifiedDesignCode := do
+  let c ← fromJson? (α := DesignCodeLit) j
+  verifyDesignCode c
+
 /-- Parse a JSON string and `verifyDesignCode` it. -/
 def verifyDesignCodeJson (s : String) : Except String VerifiedDesignCode := do
   let j ← Json.parse s
-  let c ← fromJson? (α := DesignCodeLit) j
-  verifyDesignCode c
+  verifyDesignCodeOfJson j
 
 end Englib.Cert
 
@@ -200,8 +204,8 @@ namespace Englib.Cert.Kinds.CoreDesignCode
 open Englib.Run Englib.Cert
 
 /-- Checks `design-code` certificates. -/
-def checkDesignCode : KindCheck := .simple fun contents => do
-  let V ← verifyDesignCodeJson contents
+def checkDesignCode : KindCheck := .json fun j => do
+  let V ← verifyDesignCodeOfJson j
   let clauses := V.checks.map fun c => s!"{c.name} ({c.clause})"
   pure ("complies-as-transcribed",
     s!"  ({V.checks.length} checks of {V.ref.identifier}, {V.ref.edition}, hold for every \

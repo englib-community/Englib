@@ -490,11 +490,15 @@ def verifyControllability (c : ControllabilityLit) : Except String VerifiedContr
     parts := parts.push s!"observable: the first {n} outputs give the starting state"
   pure ⟨n, A, ctrl, obs, "; ".intercalate parts.toList⟩
 
+/-- `verifyControllability` of a certificate's JSON value. -/
+def verifyControllabilityOfJson (j : Json) : Except String VerifiedControllability := do
+  let c ← fromJson? (α := ControllabilityLit) j
+  verifyControllability c
+
 /-- Parse a JSON string and `verifyControllability` it. -/
 def verifyControllabilityJson (s : String) : Except String VerifiedControllability := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ControllabilityLit) j
-  verifyControllability c
+  verifyControllabilityOfJson j
 
 end Englib.Cert
 
@@ -508,8 +512,8 @@ namespace Englib.Cert.Kinds.CoreDynamicsControllability
 open Englib.Run Englib.Cert
 
 /-- Checks `controllability` certificates. -/
-def checkControllability : KindCheck := .simple fun contents => do
-  let V ← verifyControllabilityJson contents
+def checkControllability : KindCheck := .json fun j => do
+  let V ← verifyControllabilityOfJson j
   pure ("controllability-ok", s!"  ({V.text}; ",
     ["the model (A, B, C) describes the real system", "time is in whole steps (discrete time)"])
 

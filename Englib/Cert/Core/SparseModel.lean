@@ -229,11 +229,15 @@ def verifySparseModel (c : SparseModelLit) : Except String VerifiedSparseModel :
         {showShort P.eps}"
     | none => throw "the model does not fit"
 
+/-- `verifySparseModel` of a certificate's JSON value. -/
+def verifySparseModelOfJson (j : Json) : Except String VerifiedSparseModel := do
+  let c ← fromJson? (α := SparseModelLit) j
+  verifySparseModel c
+
 /-- Parse a JSON string and `verifySparseModel` it. -/
 def verifySparseModelJson (s : String) : Except String VerifiedSparseModel := do
   let j ← Json.parse s
-  let c ← fromJson? (α := SparseModelLit) j
-  verifySparseModel c
+  verifySparseModelOfJson j
 
 /-- The model as a formula, for messages. -/
 def VerifiedSparseModel.formula (V : VerifiedSparseModel) : String :=
@@ -255,8 +259,8 @@ namespace Englib.Cert.Kinds.CoreSparseModel
 open Englib.Run Englib.Cert
 
 /-- Checks `sparse-model` certificates. -/
-def checkSparseModel : KindCheck := .simple fun contents => do
-  let V ← verifySparseModelJson contents
+def checkSparseModel : KindCheck := .json fun j => do
+  let V ← verifySparseModelOfJson j
   let s := (SparseModel.support V.coef).length
   let what := match V.level with
     | 0 => "fits"

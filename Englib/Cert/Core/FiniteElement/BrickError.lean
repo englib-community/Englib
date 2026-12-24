@@ -242,11 +242,15 @@ def verifyBrickError (c : BrickErrorLit) : Except String VerifiedBrickError := d
   else
     throw "the check failed"
 
+/-- `verifyBrickError` of a certificate's JSON value. -/
+def verifyBrickErrorOfJson (j : Json) : Except String VerifiedBrickError := do
+  let c ← fromJson? (α := BrickErrorLit) j
+  verifyBrickError c
+
 /-- Parse a JSON string and `verifyBrickError` it. -/
 def verifyBrickErrorJson (s : String) : Except String VerifiedBrickError := do
   let j ← Json.parse s
-  let c ← fromJson? (α := BrickErrorLit) j
-  verifyBrickError c
+  verifyBrickErrorOfJson j
 
 end Englib.Cert
 
@@ -260,8 +264,8 @@ namespace Englib.Cert.Kinds.CoreBrickError
 open Englib.Run Englib.Cert
 
 /-- Checks `brick-error` certificates. -/
-def checkBrickError : KindCheck := .simple fun contents => do
-  let V ← verifyBrickErrorJson contents
+def checkBrickError : KindCheck := .json fun j => do
+  let V ← verifyBrickErrorOfJson j
   pure ("error-bounded",
     s!"  (the energy of the error of every exact solution, \
       Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²), is at most {showDecUp V.tol 9}², \

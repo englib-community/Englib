@@ -103,11 +103,15 @@ def verifyPortfolioRisk (cert : PortfolioRiskLit) : Except String VerifiedPortfo
     throw s!"variance: {showShort (Portfolio.varianceQ w s1 s2 rho)}, above \
       {showShort (v ^ 2)}, the square of the volatility claimed"
 
+/-- `verifyPortfolioRisk` of a certificate's JSON value. -/
+def verifyPortfolioRiskOfJson (j : Json) : Except String VerifiedPortfolioRisk := do
+  let cert ← fromJson? (α := PortfolioRiskLit) j
+  verifyPortfolioRisk cert
+
 /-- Parse a JSON string and `verifyPortfolioRisk` it. -/
 def verifyPortfolioRiskJson (s : String) : Except String VerifiedPortfolioRisk := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := PortfolioRiskLit) j
-  verifyPortfolioRisk cert
+  verifyPortfolioRiskOfJson j
 
 end Englib.Cert
 
@@ -121,8 +125,8 @@ namespace Englib.Cert.Kinds.FinancePortfolioRisk
 open Englib.Run Englib.Cert
 
 /-- Checks `portfolio-risk` certificates. -/
-def checkPortfolioRisk : KindCheck := .simple fun contents => do
-  let V ← verifyPortfolioRiskJson contents
+def checkPortfolioRisk : KindCheck := .json fun j => do
+  let V ← verifyPortfolioRiskOfJson j
   pure ("risk-ok",
     s!"  (variance {showShort (Portfolio.varianceQ V.w V.s1 V.s2 V.rho)}; ",
     ["variance as the measure of risk; fat tails and crisis correlations are not in it",

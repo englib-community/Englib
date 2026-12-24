@@ -95,11 +95,15 @@ def verifyBallast (cert : BallastLit) : Except String VerifiedBallast := do
         empty tanks"
     throw s!"ballast: {showShort need} kg needed, more than the {showShort B} kg the tanks hold"
 
+/-- `verifyBallast` of a certificate's JSON value. -/
+def verifyBallastOfJson (j : Json) : Except String VerifiedBallast := do
+  let cert ← fromJson? (α := BallastLit) j
+  verifyBallast cert
+
 /-- Parse a JSON string and `verifyBallast` it. -/
 def verifyBallastJson (s : String) : Except String VerifiedBallast := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := BallastLit) j
-  verifyBallast cert
+  verifyBallastOfJson j
 
 end Englib.Cert
 
@@ -113,8 +117,8 @@ namespace Englib.Cert.Kinds.MaritimeBallast
 open Englib.Run Englib.Cert
 
 /-- Checks `ballast-capacity` certificates. -/
-def checkBallast : KindCheck := .simple fun contents => do
-  let V ← verifyBallastJson contents
+def checkBallast : KindCheck := .json fun j => do
+  let V ← verifyBallastOfJson j
   pure ("ballast-ok",
     s!"  ({showShort (Submersible.ballastQ V.rho V.V V.m)} kg needed; ",
     ["a rigid hull: compression at depth lowers the volume",

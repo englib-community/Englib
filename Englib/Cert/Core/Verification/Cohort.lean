@@ -180,11 +180,15 @@ def verifyCohort (cert : CohortLit) : Except String VerifiedCohort := do
     throw s!"maxCov: the coefficient of variation of the errors on mesh \"{cert.mesh}\" is \
       about {approxCov es}, above {showShort (c?.getD 0)} (or the mean error is zero)"
 
+/-- `verifyCohort` of a certificate's JSON value. -/
+def verifyCohortOfJson (j : Json) : Except String VerifiedCohort := do
+  let cert ← fromJson? (α := CohortLit) j
+  verifyCohort cert
+
 /-- Parse a JSON string and `verifyCohort` it. -/
 def verifyCohortJson (s : String) : Except String VerifiedCohort := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := CohortLit) j
-  verifyCohort cert
+  verifyCohortOfJson j
 
 /-- The report: for each mesh but the reference, its largest error and case; the coarsest mesh
 the first case alone accepts and the coarsest the cohort accepts (for messages only). -/

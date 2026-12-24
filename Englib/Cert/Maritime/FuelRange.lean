@@ -90,11 +90,15 @@ def verifyFuelRange (cert : FuelRangeLit) : Except String VerifiedFuelRange := d
     unless decide (0 < c) do throw "consumption: must be positive"
     throw s!"range: {showShort (Endurance.rangeQ v F c)} nmi, less than the {showShort D} claimed"
 
+/-- `verifyFuelRange` of a certificate's JSON value. -/
+def verifyFuelRangeOfJson (j : Json) : Except String VerifiedFuelRange := do
+  let cert ← fromJson? (α := FuelRangeLit) j
+  verifyFuelRange cert
+
 /-- Parse a JSON string and `verifyFuelRange` it. -/
 def verifyFuelRangeJson (s : String) : Except String VerifiedFuelRange := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := FuelRangeLit) j
-  verifyFuelRange cert
+  verifyFuelRangeOfJson j
 
 end Englib.Cert
 
@@ -108,8 +112,8 @@ namespace Englib.Cert.Kinds.MaritimeFuelRange
 open Englib.Run Englib.Cert
 
 /-- Checks `fuel-range` certificates. -/
-def checkFuelRange : KindCheck := .simple fun contents => do
-  let V ← verifyFuelRangeJson contents
+def checkFuelRange : KindCheck := .json fun j => do
+  let V ← verifyFuelRangeOfJson j
   pure ("reaches",
     s!"  ({showShort (Endurance.rangeQ V.v V.F V.c)} nmi; ",
     ["constant speed and consumption: weather and fouling shorten the range",

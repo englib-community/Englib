@@ -89,11 +89,15 @@ def verifyStretchResistance (cert : StretchResistanceLit) :
     throw s!"resistance: {showShort got} ohm at a stretch of {showShort s}, above the \
       {showShort Rmax} ohm claimed"
 
+/-- `verifyStretchResistance` of a certificate's JSON value. -/
+def verifyStretchResistanceOfJson (j : Json) : Except String VerifiedStretchResistance := do
+  let cert ← fromJson? (α := StretchResistanceLit) j
+  verifyStretchResistance cert
+
 /-- Parse a JSON string and `verifyStretchResistance` it. -/
 def verifyStretchResistanceJson (s : String) : Except String VerifiedStretchResistance := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := StretchResistanceLit) j
-  verifyStretchResistance cert
+  verifyStretchResistanceOfJson j
 
 end Englib.Cert
 
@@ -107,8 +111,8 @@ namespace Englib.Cert.Kinds.MaterialsStretchResistance
 open Englib.Run Englib.Cert
 
 /-- Checks `stretch-resistance` certificates. -/
-def checkStretchResistance : KindCheck := .simple fun contents => do
-  let V ← verifyStretchResistanceJson contents
+def checkStretchResistance : KindCheck := .json fun j => do
+  let V ← verifyStretchResistanceOfJson j
   pure ("resistance-ok",
     s!"  ({showShort (Stretchable.resistanceQ V.R0 V.s)} ohm; ",
     ["constant volume and resistivity: cracks and percolation in real inks raise it more",

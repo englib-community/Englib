@@ -104,11 +104,15 @@ def verifySpring (c : SpringLit) : Except String VerifiedSpring := do
     throw s!"the spring moves by {showShort p.stretch}, more than the room {showShort p.room}\
       {beyondText p.stretch p.room}.{adviseFail ft xs p.room true}"
 
+/-- `verifySpring` of a certificate's JSON value. -/
+def verifySpringOfJson (j : Json) : Except String VerifiedSpring := do
+  let c ← fromJson? (α := SpringLit) j
+  verifySpring c
+
 /-- Parse a JSON string and `verifySpring` it. -/
 def verifySpringJson (s : String) : Except String VerifiedSpring := do
   let j ← Json.parse s
-  let c ← fromJson? (α := SpringLit) j
-  verifySpring c
+  verifySpringOfJson j
 
 end Englib.Cert
 

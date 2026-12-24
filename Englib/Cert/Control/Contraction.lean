@@ -47,11 +47,15 @@ def verifyContraction (c : SectorLit) : Except String VerifiedSector := do
     throw s!"kind: expected \"dlti-contraction\", got \"{c.kind}\""
   verifySector { c with kind := "dlti-sector" }
 
+/-- `verifyContraction` of a certificate's JSON value. -/
+def verifyContractionOfJson (j : Json) : Except String VerifiedSector := do
+  let c ← fromJson? (α := SectorLit) j
+  verifyContraction c
+
 /-- Parse a JSON string and `verifyContraction` it. -/
 def verifyContractionJson (s : String) : Except String VerifiedSector := do
   let j ← Json.parse s
-  let c ← fromJson? (α := SectorLit) j
-  verifyContraction c
+  verifyContractionOfJson j
 
 end Englib.Cert
 

@@ -83,11 +83,15 @@ def verifyPID (c : PIDLit) : Except String VerifiedPID := do
     if p.ki ≤ 0 then throw "ki is not positive: the error may stay"
     throw "the loop may be unstable: ki is too large"
 
+/-- `verifyPID` of a certificate's JSON value. -/
+def verifyPIDOfJson (j : Json) : Except String VerifiedPID := do
+  let c ← fromJson? (α := PIDLit) j
+  verifyPID c
+
 /-- Parse a JSON string and `verifyPID` it. -/
 def verifyPIDJson (s : String) : Except String VerifiedPID := do
   let j ← Json.parse s
-  let c ← fromJson? (α := PIDLit) j
-  verifyPID c
+  verifyPIDOfJson j
 
 end Englib.Cert
 

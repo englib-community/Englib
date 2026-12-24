@@ -87,11 +87,15 @@ def verifyEscape (c : EscapeLit) : Except String VerifiedEscape := do
     throw s!"escape: v² = {showShort (v ^ 2)}, below 2μ/r = {showShort (2 * mu / r)}. The escape \
       speed there is about {showShort (SqrtBounds.hi (2 * mu / r))}"
 
+/-- `verifyEscape` of a certificate's JSON value. -/
+def verifyEscapeOfJson (j : Json) : Except String VerifiedEscape := do
+  let c ← fromJson? (α := EscapeLit) j
+  verifyEscape c
+
 /-- Parse a JSON string and `verifyEscape` it. -/
 def verifyEscapeJson (s : String) : Except String VerifiedEscape := do
   let j ← Json.parse s
-  let c ← fromJson? (α := EscapeLit) j
-  verifyEscape c
+  verifyEscapeOfJson j
 
 end Englib.Cert
 
@@ -105,8 +109,8 @@ namespace Englib.Cert.Kinds.AerospaceEscape
 open Englib.Run Englib.Cert
 
 /-- Checks `escape-speed` certificates. -/
-def checkEscape : KindCheck := .simple fun contents => do
-  let V ← verifyEscapeJson contents
+def checkEscape : KindCheck := .json fun j => do
+  let V ← verifyEscapeOfJson j
   pure ("escapes",
     s!"  (escape speed about {showShort (SqrtBounds.hi (2 * V.mu / V.r))}; ",
     ["one spherical planet, nothing else: no drag, no other bodies"])

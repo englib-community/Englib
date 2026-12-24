@@ -78,11 +78,15 @@ def verifySampling (c : SamplingLit) : Except String VerifiedSampling := do
       throw "good batches are refused too often"
     throw "bad batches are accepted too often"
 
+/-- `verifySampling` of a certificate's JSON value. -/
+def verifySamplingOfJson (j : Json) : Except String VerifiedSampling := do
+  let c ← fromJson? (α := SamplingLit) j
+  verifySampling c
+
 /-- Parse a JSON string and `verifySampling` it. -/
 def verifySamplingJson (s : String) : Except String VerifiedSampling := do
   let j ← Json.parse s
-  let c ← fromJson? (α := SamplingLit) j
-  verifySampling c
+  verifySamplingOfJson j
 
 end Englib.Cert
 

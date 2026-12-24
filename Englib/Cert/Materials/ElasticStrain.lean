@@ -107,11 +107,15 @@ def verifyElasticStrain (cert : ElasticStrainLit) : Except String VerifiedElasti
     throw s!"strains: {showShort e1}, {showShort e2}, {showShort e3}; one is larger than the \
       {showShort em} claimed"
 
+/-- `verifyElasticStrain` of a certificate's JSON value. -/
+def verifyElasticStrainOfJson (j : Json) : Except String VerifiedElasticStrain := do
+  let cert ← fromJson? (α := ElasticStrainLit) j
+  verifyElasticStrain cert
+
 /-- Parse a JSON string and `verifyElasticStrain` it. -/
 def verifyElasticStrainJson (s : String) : Except String VerifiedElasticStrain := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ElasticStrainLit) j
-  verifyElasticStrain cert
+  verifyElasticStrainOfJson j
 
 end Englib.Cert
 
@@ -125,8 +129,8 @@ namespace Englib.Cert.Kinds.MaterialsElasticStrain
 open Englib.Run Englib.Cert
 
 /-- Checks `elastic-strain` certificates. -/
-def checkElasticStrain : KindCheck := .simple fun contents => do
-  let V ← verifyElasticStrainJson contents
+def checkElasticStrain : KindCheck := .json fun j => do
+  let V ← verifyElasticStrainOfJson j
   pure ("strain-ok",
     s!"  (ε₁ {showShort (Elastic.strainQ V.E V.nu V.s1 V.s2 V.s3)}; ",
     ["linear, isotropic and elastic: yield, creep and anisotropy are other checks",

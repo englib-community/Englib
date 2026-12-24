@@ -228,11 +228,15 @@ def verifyBuckling (c : BucklingLit) : Except String VerifiedBuckling := do
       throw s!"required factor {showDec required 4} is above the certified {showDec lam 4}"
     throw "K or KG is not symmetric (the factorisation does not give back the matrix)"
 
+/-- `verifyBuckling` of a certificate's JSON value. -/
+def verifyBucklingOfJson (j : Json) : Except String VerifiedBuckling := do
+  let c ← fromJson? (α := BucklingLit) j
+  verifyBuckling c
+
 /-- Parse a JSON string and `verifyBuckling` it. -/
 def verifyBucklingJson (s : String) : Except String VerifiedBuckling := do
   let j ← Json.parse s
-  let c ← fromJson? (α := BucklingLit) j
-  verifyBuckling c
+  verifyBucklingOfJson j
 
 end Englib.Cert
 

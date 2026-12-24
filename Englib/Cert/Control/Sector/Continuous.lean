@@ -154,11 +154,15 @@ def verifyCTSector (c : CTSectorLit) : Except String VerifiedCTSector := do
     else throw "certificate invalid"
   else throw "P is not invertible (internal: the inverse found does not check)"
 
+/-- `verifyCTSector` of a certificate's JSON value. -/
+def verifyCTSectorOfJson (j : Json) : Except String VerifiedCTSector := do
+  let c ← fromJson? (α := CTSectorLit) j
+  verifyCTSector c
+
 /-- Parse a JSON string and `verifyCTSector` it. -/
 def verifyCTSectorJson (s : String) : Except String VerifiedCTSector := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CTSectorLit) j
-  verifyCTSector c
+  verifyCTSectorOfJson j
 
 end Parse
 

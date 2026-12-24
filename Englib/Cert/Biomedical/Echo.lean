@@ -92,11 +92,15 @@ def verifyEcho (c : EchoLit) : Except String VerifiedEcho := do
       {showShort (e * 100)}% claimed{beyondText got e}. A matching layer with an impedance near \
       the geometric mean of the two lets more through"
 
+/-- `verifyEcho` of a certificate's JSON value. -/
+def verifyEchoOfJson (j : Json) : Except String VerifiedEcho := do
+  let c ← fromJson? (α := EchoLit) j
+  verifyEcho c
+
 /-- Parse a JSON string and `verifyEcho` it. -/
 def verifyEchoJson (s : String) : Except String VerifiedEcho := do
   let j ← Json.parse s
-  let c ← fromJson? (α := EchoLit) j
-  verifyEcho c
+  verifyEchoOfJson j
 
 end Englib.Cert
 
@@ -110,8 +114,8 @@ namespace Englib.Cert.Kinds.BiomedicalEcho
 open Englib.Run Englib.Cert
 
 /-- Checks `ultrasound-echo` certificates. -/
-def checkEcho : KindCheck := .simple fun contents => do
-  let V ← verifyEchoJson contents
+def checkEcho : KindCheck := .json fun j => do
+  let V ← verifyEchoOfJson j
   pure ("echo-ok",
     s!"  ({showShort (Imaging.echoQ V.y V.z * 100)}% sent back; ",
     ["waves straight at a flat border",

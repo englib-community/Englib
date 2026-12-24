@@ -89,11 +89,15 @@ def verifySterileRelease (cert : SterileReleaseLit) : Except String VerifiedSter
       {showShort (f * 100)}% \
       claimed"
 
+/-- `verifySterileRelease` of a certificate's JSON value. -/
+def verifySterileReleaseOfJson (j : Json) : Except String VerifiedSterileRelease := do
+  let cert ← fromJson? (α := SterileReleaseLit) j
+  verifySterileRelease cert
+
 /-- Parse a JSON string and `verifySterileRelease` it. -/
 def verifySterileReleaseJson (s : String) : Except String VerifiedSterileRelease := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := SterileReleaseLit) j
-  verifySterileRelease cert
+  verifySterileReleaseOfJson j
 
 end Englib.Cert
 
@@ -107,8 +111,8 @@ namespace Englib.Cert.Kinds.EnvironmentalBiotechSterileInsect
 open Englib.Run Englib.Cert
 
 /-- Checks `sterile-release` certificates. -/
-def checkSterileRelease : KindCheck := .simple fun contents => do
-  let V ← verifySterileReleaseJson contents
+def checkSterileRelease : KindCheck := .json fun j => do
+  let V ← verifySterileReleaseOfJson j
   pure ("within",
     s!"  (fertile {showShort (SterileInsect.fertileQ V.W V.S * 100)}%; ",
     ["equal competitiveness and full mixing: released males are often less competitive",

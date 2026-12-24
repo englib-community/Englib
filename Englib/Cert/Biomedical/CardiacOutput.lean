@@ -94,11 +94,15 @@ def verifyCardiacOutput (c : CardiacOutputLit) : Except String VerifiedCardiacOu
     throw s!"flow: {showShort got} L/min, less than the {showShort Q} L/min claimed\
       {beyondText got Q}"
 
+/-- `verifyCardiacOutput` of a certificate's JSON value. -/
+def verifyCardiacOutputOfJson (j : Json) : Except String VerifiedCardiacOutput := do
+  let c ← fromJson? (α := CardiacOutputLit) j
+  verifyCardiacOutput c
+
 /-- Parse a JSON string and `verifyCardiacOutput` it. -/
 def verifyCardiacOutputJson (s : String) : Except String VerifiedCardiacOutput := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CardiacOutputLit) j
-  verifyCardiacOutput c
+  verifyCardiacOutputOfJson j
 
 end Englib.Cert
 

@@ -290,11 +290,15 @@ def verifyLyapunov (c : LyapunovLit) : Except String VerifiedLyapunov := do
   else throw "certificate invalid"
   else throw "P is not invertible (internal: the inverse found does not check)"
 
+/-- `verifyLyapunov` of a certificate's JSON value. -/
+def verifyLyapunovOfJson (j : Json) : Except String VerifiedLyapunov := do
+  let c ← fromJson? (α := LyapunovLit) j
+  verifyLyapunov c
+
 /-- Parse a JSON string and `verifyLyapunov` it. -/
 def verifyLyapunovJson (s : String) : Except String VerifiedLyapunov := do
   let j ← Json.parse s
-  let c ← fromJson? (α := LyapunovLit) j
-  verifyLyapunov c
+  verifyLyapunovOfJson j
 
 /-- Validate a raw continuous-time Lyapunov certificate. -/
 def verifyCTLyapunov (c : CTLyapunovLit) : Except String VerifiedCTLyapunov := do
@@ -334,11 +338,15 @@ def verifyCTLyapunov (c : CTLyapunovLit) : Except String VerifiedCTLyapunov := d
     else throw "certificate invalid"
   else throw "P is not invertible (internal: the inverse found does not check)"
 
+/-- `verifyCTLyapunov` of a certificate's JSON value. -/
+def verifyCTLyapunovOfJson (j : Json) : Except String VerifiedCTLyapunov := do
+  let c ← fromJson? (α := CTLyapunovLit) j
+  verifyCTLyapunov c
+
 /-- Parse a JSON string and `verifyCTLyapunov` it. -/
 def verifyCTLyapunovJson (s : String) : Except String VerifiedCTLyapunov := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CTLyapunovLit) j
-  verifyCTLyapunov c
+  verifyCTLyapunovOfJson j
 
 /-- Validate a raw common Lyapunov certificate for a switched system. -/
 def verifySwitched (c : SwitchedLyapunovLit) : Except String VerifiedSwitched := do
@@ -387,11 +395,15 @@ def verifySwitched (c : SwitchedLyapunovLit) : Except String VerifiedSwitched :=
     else throw "certificate invalid"
   else throw "P is not invertible (internal: the inverse found does not check)"
 
+/-- `verifySwitched` of a certificate's JSON value. -/
+def verifySwitchedOfJson (j : Json) : Except String VerifiedSwitched := do
+  let c ← fromJson? (α := SwitchedLyapunovLit) j
+  verifySwitched c
+
 /-- Parse a JSON string and `verifySwitched` it. -/
 def verifySwitchedJson (s : String) : Except String VerifiedSwitched := do
   let j ← Json.parse s
-  let c ← fromJson? (α := SwitchedLyapunovLit) j
-  verifySwitched c
+  verifySwitchedOfJson j
 
 end Parse
 

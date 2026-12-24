@@ -142,11 +142,15 @@ def verifyFrequency (c : FrequencyLit) : Except String VerifiedFrequency := do
       else throw "trialVector: φᵀ M φ must be > 0"
   else throw "certificate invalid"
 
+/-- `verifyFrequency` of a certificate's JSON value. -/
+def verifyFrequencyOfJson (j : Json) : Except String VerifiedFrequency := do
+  let c ← fromJson? (α := FrequencyLit) j
+  verifyFrequency c
+
 /-- Parse a JSON string and `verifyFrequency` it. -/
 def verifyFrequencyJson (s : String) : Except String VerifiedFrequency := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FrequencyLit) j
-  verifyFrequency c
+  verifyFrequencyOfJson j
 
 end Parse
 

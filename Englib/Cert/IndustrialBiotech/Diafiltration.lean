@@ -92,11 +92,15 @@ def verifyDiafiltration (cert : DiafiltrationLit) : Except String VerifiedDiafil
     throw s!"left: up to {showShort (C0 * ExpBounds.expHiQ (-(N * s)))}, above the {showShort C} \
       claimed. More diavolumes lower it"
 
+/-- `verifyDiafiltration` of a certificate's JSON value. -/
+def verifyDiafiltrationOfJson (j : Json) : Except String VerifiedDiafiltration := do
+  let cert ← fromJson? (α := DiafiltrationLit) j
+  verifyDiafiltration cert
+
 /-- Parse a JSON string and `verifyDiafiltration` it. -/
 def verifyDiafiltrationJson (s : String) : Except String VerifiedDiafiltration := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := DiafiltrationLit) j
-  verifyDiafiltration cert
+  verifyDiafiltrationOfJson j
 
 end Englib.Cert
 
@@ -110,8 +114,8 @@ namespace Englib.Cert.Kinds.IndustrialBiotechDiafiltration
 open Englib.Run Englib.Cert
 
 /-- Checks `diafiltration` certificates. -/
-def checkDiafiltration : KindCheck := .simple fun contents => do
-  let V ← verifyDiafiltrationJson contents
+def checkDiafiltration : KindCheck := .json fun j => do
+  let V ← verifyDiafiltrationOfJson j
   pure ("washed",
     s!"  (left ≤ {showShort (V.C0 * ExpBounds.expHiQ (-(V.N * V.s)))}; ",
     ["constant-volume diafiltration in a well-mixed tank with a constant sieving coefficient",

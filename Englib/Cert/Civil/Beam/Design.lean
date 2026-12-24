@@ -195,11 +195,15 @@ def profileNote (contents : String) (d : Beam.Design) : String :=
         else s!"{p}, the lightest {cat.ref.name} that passes{other}; "
       | none => s!"{p}{other}; "
 
+/-- `verifyBeam` of a certificate's JSON value. -/
+def verifyBeamOfJson (j : Json) : Except String VerifiedBeam := do
+  let c ← fromJson? (α := BeamLit) j
+  verifyBeam c
+
 /-- Parse a JSON string and `verifyBeam` it. -/
 def verifyBeamJson (s : String) : Except String VerifiedBeam := do
   let j ← Json.parse s
-  let c ← fromJson? (α := BeamLit) j
-  verifyBeam c
+  verifyBeamOfJson j
 
 end Englib.Cert
 

@@ -132,11 +132,15 @@ def verifyInsulation (c : InsulationLit) : Except String VerifiedInsulation := d
     throw s!"heat loss: the pipe may lose up to {showShort hi} W/m, more than the \
       {showShort q} W/m claimed{beyondText hi q}.{hint}"
 
+/-- `verifyInsulation` of a certificate's JSON value. -/
+def verifyInsulationOfJson (j : Json) : Except String VerifiedInsulation := do
+  let c ← fromJson? (α := InsulationLit) j
+  verifyInsulation c
+
 /-- Parse a JSON string and `verifyInsulation` it. -/
 def verifyInsulationJson (s : String) : Except String VerifiedInsulation := do
   let j ← Json.parse s
-  let c ← fromJson? (α := InsulationLit) j
-  verifyInsulation c
+  verifyInsulationOfJson j
 
 end Englib.Cert
 
@@ -150,8 +154,8 @@ namespace Englib.Cert.Kinds.FluidThermalHeatInsulation
 open Englib.Run Englib.Cert
 
 /-- Checks `pipe-insulation` certificates. -/
-def checkInsulation : KindCheck := .simple fun contents => do
-  let V ← verifyInsulationJson contents
+def checkInsulation : KindCheck := .json fun j => do
+  let V ← verifyInsulationOfJson j
   pure ("loss-ok",
     s!"  (at most {showShort (lossHi V.k V.t V.a V.r V.ΔT)} W/m, " ++
       s!"{showShort V.q} W/m claimed; ",

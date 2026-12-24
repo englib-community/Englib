@@ -314,11 +314,15 @@ def verifySpannerSwing (c : SpannerSwingLit) : Except String VerifiedSpannerSwin
       s!"{n} bolts, each with room to swing its spanner{t}"⟩
   else throw "spanner-swing: the check does not close (a problem in the checker: please report)"
 
+/-- `verifySpannerSwing` of a certificate's JSON value. -/
+def verifySpannerSwingOfJson (j : Json) : Except String VerifiedSpannerSwing := do
+  let c ← fromJson? (α := SpannerSwingLit) j
+  verifySpannerSwing c
+
 /-- Parse a JSON string and `verifySpannerSwing` it. -/
 def verifySpannerSwingJson (s : String) : Except String VerifiedSpannerSwing := do
   let j ← Json.parse s
-  let c ← fromJson? (α := SpannerSwingLit) j
-  verifySpannerSwing c
+  verifySpannerSwingOfJson j
 
 end Englib.Cert
 
@@ -332,8 +336,8 @@ namespace Englib.Cert.Kinds.PracticeSpannerSwing
 open Englib.Run Englib.Cert
 
 /-- Checks `spanner-swing` certificates. -/
-def checkSpannerSwing : KindCheck := .simple fun contents => do
-  let V ← verifySpannerSwingJson contents
+def checkSpannerSwing : KindCheck := .json fun j => do
+  let V ← verifySpannerSwingOfJson j
   pure ("spanner-swing-ok", s!"  ({V.text}; ",
     ["the spanner sizes (from the maker)", "every obstacle at the spanner's height is listed",
       "the bolts point the same way"])

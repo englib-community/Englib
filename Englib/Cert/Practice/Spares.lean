@@ -162,11 +162,15 @@ def sparesAdvice (V : VerifiedSpares) : String :=
   s!"enough spares: every stock lasts with a chance of at least {chanceText all} (asked: \
     {chanceText V.target}); the weakest part is {w.name}{f}"
 
+/-- `verifySpares` of a certificate's JSON value. -/
+def verifySparesOfJson (j : Json) : Except String VerifiedSpares := do
+  let c ← fromJson? (α := SparesLit) j
+  verifySpares c
+
 /-- Parse a JSON string and `verifySpares` it. -/
 def verifySparesJson (s : String) : Except String VerifiedSpares := do
   let j ← Json.parse s
-  let c ← fromJson? (α := SparesLit) j
-  verifySpares c
+  verifySparesOfJson j
 
 end Englib.Cert
 
@@ -180,8 +184,8 @@ namespace Englib.Cert.Kinds.PracticeSpares
 open Englib.Run Englib.Cert
 
 /-- Checks `spares` certificates. -/
-def checkSpares : KindCheck := .simple fun contents => do
-  let V ← verifySparesJson contents
+def checkSpares : KindCheck := .json fun j => do
+  let V ← verifySparesOfJson j
   pure ("spares-enough", s!"  ({sparesAdvice V}; ",
     ["the failure rates (field data or datasheets)", "failures are random, at a steady rate, \
       and independent", "no refill during the period"])

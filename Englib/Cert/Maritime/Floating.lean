@@ -84,11 +84,15 @@ def verifyFloating (c : FloatingLit) : Except String VerifiedFloating := do
     if b.draft < b.breadth / 2 * b.tilt then throw "the bottom comes out of the water"
     throw s!"the metacentric height {b.metacentric} is below the margin {b.margin}"
 
+/-- `verifyFloating` of a certificate's JSON value. -/
+def verifyFloatingOfJson (j : Json) : Except String VerifiedFloating := do
+  let c ← fromJson? (α := FloatingLit) j
+  verifyFloating c
+
 /-- Parse a JSON string and `verifyFloating` it. -/
 def verifyFloatingJson (s : String) : Except String VerifiedFloating := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FloatingLit) j
-  verifyFloating c
+  verifyFloatingOfJson j
 
 end Englib.Cert
 

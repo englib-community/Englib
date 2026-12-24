@@ -142,11 +142,15 @@ def verifyWorkerDose (c : WorkerDoseLit) : Except String VerifiedWorkerDose := d
     if v.Covers g then checkLimits R.months r v.ref.clause v.limits T
   if h : T.CheckQ R r g u then pure ⟨R, T, r, g, u, h⟩ else throw "certificate invalid"
 
+/-- `verifyWorkerDose` of a certificate's JSON value. -/
+def verifyWorkerDoseOfJson (j : Json) : Except String VerifiedWorkerDose := do
+  let c ← fromJson? (α := WorkerDoseLit) j
+  verifyWorkerDose c
+
 /-- Parse a JSON string and `verifyWorkerDose` it. -/
 def verifyWorkerDoseJson (s : String) : Except String VerifiedWorkerDose := do
   let j ← Json.parse s
-  let c ← fromJson? (α := WorkerDoseLit) j
-  verifyWorkerDose c
+  verifyWorkerDoseOfJson j
 
 end Parse
 

@@ -86,11 +86,15 @@ def verifyClockBias (cert : ClockBiasLit) : Except String VerifiedClockBias := d
     throw s!"clock: an error of {showShort ((rho - d) / Constants.speedOfLight)} s, larger than \
       the {showShort bmax} s claimed"
 
+/-- `verifyClockBias` of a certificate's JSON value. -/
+def verifyClockBiasOfJson (j : Json) : Except String VerifiedClockBias := do
+  let cert ← fromJson? (α := ClockBiasLit) j
+  verifyClockBias cert
+
 /-- Parse a JSON string and `verifyClockBias` it. -/
 def verifyClockBiasJson (s : String) : Except String VerifiedClockBias := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ClockBiasLit) j
-  verifyClockBias cert
+  verifyClockBiasOfJson j
 
 end Englib.Cert
 
@@ -104,8 +108,8 @@ namespace Englib.Cert.Kinds.GeomaticClockBias
 open Englib.Run Englib.Cert
 
 /-- Checks `clock-bias` certificates. -/
-def checkClockBias : KindCheck := .simple fun contents => do
-  let V ← verifyClockBiasJson contents
+def checkClockBias : KindCheck := .json fun j => do
+  let V ← verifyClockBiasOfJson j
   pure ("bias-ok",
     s!"  ({showShort ((V.rho - V.d) / Constants.speedOfLight)} s; ",
     ["the reading corrected for the atmosphere and the satellite clock",

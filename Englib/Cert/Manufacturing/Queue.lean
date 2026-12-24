@@ -92,11 +92,15 @@ def verifyQueue (c : QueueLit) : Except String VerifiedQueue := do
     throw s!"the share lost is {showShort p.shareQ}, more than {showShort p.lost}\
       {beyondText p.shareQ p.lost}{fix}"
 
+/-- `verifyQueue` of a certificate's JSON value. -/
+def verifyQueueOfJson (j : Json) : Except String VerifiedQueue := do
+  let c ← fromJson? (α := QueueLit) j
+  verifyQueue c
+
 /-- Parse a JSON string and `verifyQueue` it. -/
 def verifyQueueJson (s : String) : Except String VerifiedQueue := do
   let j ← Json.parse s
-  let c ← fromJson? (α := QueueLit) j
-  verifyQueue c
+  verifyQueueOfJson j
 
 end Englib.Cert
 

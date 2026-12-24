@@ -95,11 +95,15 @@ def verifyTurnRadius (cert : TurnRadiusLit) : Except String VerifiedTurnRadius :
     throw s!"radius: about {showShort (v ^ 2 / (g * SqrtBounds.lo (n ^ 2 - 1)))} m, more than the \
       {showShort Rm} m claimed. A higher load factor tightens it"
 
+/-- `verifyTurnRadius` of a certificate's JSON value. -/
+def verifyTurnRadiusOfJson (j : Json) : Except String VerifiedTurnRadius := do
+  let cert ← fromJson? (α := TurnRadiusLit) j
+  verifyTurnRadius cert
+
 /-- Parse a JSON string and `verifyTurnRadius` it. -/
 def verifyTurnRadiusJson (s : String) : Except String VerifiedTurnRadius := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := TurnRadiusLit) j
-  verifyTurnRadius cert
+  verifyTurnRadiusOfJson j
 
 end Englib.Cert
 
@@ -113,8 +117,8 @@ namespace Englib.Cert.Kinds.AerospaceTurnRadius
 open Englib.Run Englib.Cert
 
 /-- Checks `turn-radius` certificates. -/
-def checkTurnRadius : KindCheck := .simple fun contents => do
-  let V ← verifyTurnRadiusJson contents
+def checkTurnRadius : KindCheck := .json fun j => do
+  let V ← verifyTurnRadiusOfJson j
   pure ("within",
     s!"  (radius ≤ {showShort (V.v ^ 2 / (V.g * SqrtBounds.lo (V.n ^ 2 - 1)))} m; ",
     ["a steady, level, coordinated turn",

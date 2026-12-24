@@ -101,11 +101,15 @@ def verifyFuelCo2 (c : FuelCo2Lit) : Except String VerifiedFuelCo2 := do
     throw s!"CO₂: {showShort got}, above the cap of {showShort E}{beyondText got E}. At most \
       {showShort (E * Mc / (cs * Mco2))} of fuel stays within it"
 
+/-- `verifyFuelCo2` of a certificate's JSON value. -/
+def verifyFuelCo2OfJson (j : Json) : Except String VerifiedFuelCo2 := do
+  let c ← fromJson? (α := FuelCo2Lit) j
+  verifyFuelCo2 c
+
 /-- Parse a JSON string and `verifyFuelCo2` it. -/
 def verifyFuelCo2Json (s : String) : Except String VerifiedFuelCo2 := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FuelCo2Lit) j
-  verifyFuelCo2 c
+  verifyFuelCo2OfJson j
 
 end Englib.Cert
 
@@ -119,8 +123,8 @@ namespace Englib.Cert.Kinds.EnvironmentalFuelCo2
 open Englib.Run Englib.Cert
 
 /-- Checks `fuel-co2` certificates. -/
-def checkFuelCo2 : KindCheck := .simple fun contents => do
-  let V ← verifyFuelCo2Json contents
+def checkFuelCo2 : KindCheck := .json fun j => do
+  let V ← verifyFuelCo2OfJson j
   pure ("within-cap",
     s!"  ({showShort (Combustion.co2Q V.m V.cs V.Mco2 V.Mc)} CO₂; ",
     ["all the carbon burnt to CO2: unburnt carbon and CO lower the figure",

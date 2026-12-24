@@ -92,11 +92,15 @@ def verifyDrift (c : DriftLit) : Except String VerifiedDrift := do
       if l.box i < reach then throw s!"state {i}: one step can reach {reach}, outside the box"
     throw "a tolerance, a disturbance or a start is negative"
 
+/-- `verifyDrift` of a certificate's JSON value. -/
+def verifyDriftOfJson (j : Json) : Except String VerifiedDrift := do
+  let c ← fromJson? (α := DriftLit) j
+  verifyDrift c
+
 /-- Parse a JSON string and `verifyDrift` it. -/
 def verifyDriftJson (s : String) : Except String VerifiedDrift := do
   let j ← Json.parse s
-  let c ← fromJson? (α := DriftLit) j
-  verifyDrift c
+  verifyDriftOfJson j
 
 end Englib.Cert
 

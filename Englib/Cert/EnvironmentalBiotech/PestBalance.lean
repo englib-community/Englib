@@ -99,11 +99,15 @@ def verifyPestBalance (cert : PestBalanceLit) : Except String VerifiedPestBalanc
     throw s!"pest: {showShort (PredatorPrey.pestStarQ b cv d)} at balance, above the {showShort P} \
       claimed"
 
+/-- `verifyPestBalance` of a certificate's JSON value. -/
+def verifyPestBalanceOfJson (j : Json) : Except String VerifiedPestBalance := do
+  let cert ← fromJson? (α := PestBalanceLit) j
+  verifyPestBalance cert
+
 /-- Parse a JSON string and `verifyPestBalance` it. -/
 def verifyPestBalanceJson (s : String) : Except String VerifiedPestBalance := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := PestBalanceLit) j
-  verifyPestBalance cert
+  verifyPestBalanceOfJson j
 
 end Englib.Cert
 
@@ -117,8 +121,8 @@ namespace Englib.Cert.Kinds.EnvironmentalBiotechPestBalance
 open Englib.Run Englib.Cert
 
 /-- Checks `pest-balance` certificates. -/
-def checkPestBalance : KindCheck := .simple fun contents => do
-  let V ← verifyPestBalanceJson contents
+def checkPestBalance : KindCheck := .json fun j => do
+  let V ← verifyPestBalanceOfJson j
   pure ("pest-held",
     s!"  (pest at {showShort (PredatorPrey.pestStarQ V.b V.cv V.d)}; ",
     ["Lotka-Volterra: the populations cycle around the balance point rather than settle",

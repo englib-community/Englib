@@ -97,11 +97,15 @@ def verifyHull (c : HullLit) : Except String VerifiedHull := do
           section modulus, or a loading that lowers the still-water moment, is needed"
     throw "hull-girder: refused"
 
+/-- `verifyHull` of a certificate's JSON value. -/
+def verifyHullOfJson (j : Json) : Except String VerifiedHull := do
+  let c ← fromJson? (α := HullLit) j
+  verifyHull c
+
 /-- Parse a JSON string and `verifyHull` it. -/
 def verifyHullJson (s : String) : Except String VerifiedHull := do
   let j ← Json.parse s
-  let c ← fromJson? (α := HullLit) j
-  verifyHull c
+  verifyHullOfJson j
 
 end Englib.Cert
 
@@ -115,8 +119,8 @@ namespace Englib.Cert.Kinds.MaritimeHullGirder
 open Englib.Run Englib.Cert
 
 /-- Checks `hull-girder` certificates. -/
-def checkHull : KindCheck := .simple fun contents => do
-  let V ← verifyHullJson contents
+def checkHull : KindCheck := .json fun j => do
+  let V ← verifyHullOfJson j
   let worst := V.cases.foldl (fun m p => max m (HullGirder.stressQ p.1 p.2 V.Z)) 0
   pure ("girder-ok",
     s!"  ({V.cases.length} load cases, highest stress {showShort (worst / 1000000)} MPa, " ++

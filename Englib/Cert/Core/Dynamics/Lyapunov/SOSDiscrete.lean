@@ -130,11 +130,15 @@ def verifyDTSOS (c : DTSOSLit) : Except String VerifiedDTSOS := do
   if h : cert.Valid f then pure ⟨n, m₁, m₂, m₃, f, cert, h⟩
   else throw "certificate invalid"
 
+/-- `verifyDTSOS` of a certificate's JSON value. -/
+def verifyDTSOSOfJson (j : Json) : Except String VerifiedDTSOS := do
+  let c ← fromJson? (α := DTSOSLit) j
+  verifyDTSOS c
+
 /-- Parse a JSON string and `verifyDTSOS` it. -/
 def verifyDTSOSJson (s : String) : Except String VerifiedDTSOS := do
   let j ← Json.parse s
-  let c ← fromJson? (α := DTSOSLit) j
-  verifyDTSOS c
+  verifyDTSOSOfJson j
 
 end Englib.Cert
 

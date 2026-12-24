@@ -87,11 +87,15 @@ def verifyCushion (cert : CushionLit) : Except String VerifiedCushion := do
     throw s!"cushion: {showShort (Submersible.cushionQ W A)} Pa needed, more than the \
       {showShort p} Pa claimed. An area of {showShort (W / p)} m² is enough"
 
+/-- `verifyCushion` of a certificate's JSON value. -/
+def verifyCushionOfJson (j : Json) : Except String VerifiedCushion := do
+  let cert ← fromJson? (α := CushionLit) j
+  verifyCushion cert
+
 /-- Parse a JSON string and `verifyCushion` it. -/
 def verifyCushionJson (s : String) : Except String VerifiedCushion := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := CushionLit) j
-  verifyCushion cert
+  verifyCushionOfJson j
 
 end Englib.Cert
 
@@ -105,8 +109,8 @@ namespace Englib.Cert.Kinds.MaritimeCushion
 open Englib.Run Englib.Cert
 
 /-- Checks `hover-cushion` certificates. -/
-def checkCushion : KindCheck := .simple fun contents => do
-  let V ← verifyCushionJson contents
+def checkCushion : KindCheck := .json fun j => do
+  let V ← verifyCushionOfJson j
   pure ("pressure-ok",
     s!"  ({showShort (Submersible.cushionQ V.W V.A)} Pa; ",
     ["static lift: the air escaping under the skirt needs flow, which is another check",

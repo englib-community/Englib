@@ -93,11 +93,15 @@ def verifyCrewDuration (cert : CrewDurationLit) : Except String VerifiedCrewDura
     throw s!"duration: {showShort (Crew.durationQ Q n p)} days, more than the {showShort T} \
       claimed. {showShort (Q / (p * T))} crews would do it"
 
+/-- `verifyCrewDuration` of a certificate's JSON value. -/
+def verifyCrewDurationOfJson (j : Json) : Except String VerifiedCrewDuration := do
+  let cert ← fromJson? (α := CrewDurationLit) j
+  verifyCrewDuration cert
+
 /-- Parse a JSON string and `verifyCrewDuration` it. -/
 def verifyCrewDurationJson (s : String) : Except String VerifiedCrewDuration := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := CrewDurationLit) j
-  verifyCrewDuration cert
+  verifyCrewDurationOfJson j
 
 end Englib.Cert
 
@@ -111,8 +115,8 @@ namespace Englib.Cert.Kinds.BuildingCrewDuration
 open Englib.Run Englib.Cert
 
 /-- Checks `crew-duration` certificates. -/
-def checkCrewDuration : KindCheck := .simple fun contents => do
-  let V ← verifyCrewDurationJson contents
+def checkCrewDuration : KindCheck := .json fun j => do
+  let V ← verifyCrewDurationOfJson j
   pure ("on-time",
     s!"  ({showShort (Crew.durationQ V.Q V.n V.p)} days; ",
     ["work that can be shared without crews getting in each other's way",

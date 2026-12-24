@@ -97,11 +97,15 @@ def verifyGroundSample (c : GroundSampleLit) : Except String VerifiedGroundSampl
     throw s!"ground sample distance: {showShort (got * 100)} cm at {showShort H} m, more than \
       the {showShort (g * 100)} cm claimed{beyondText got g}.{top}"
 
+/-- `verifyGroundSample` of a certificate's JSON value. -/
+def verifyGroundSampleOfJson (j : Json) : Except String VerifiedGroundSample := do
+  let c ← fromJson? (α := GroundSampleLit) j
+  verifyGroundSample c
+
 /-- Parse a JSON string and `verifyGroundSample` it. -/
 def verifyGroundSampleJson (s : String) : Except String VerifiedGroundSample := do
   let j ← Json.parse s
-  let c ← fromJson? (α := GroundSampleLit) j
-  verifyGroundSample c
+  verifyGroundSampleOfJson j
 
 end Englib.Cert
 
@@ -115,8 +119,8 @@ namespace Englib.Cert.Kinds.GeomaticGroundSample
 open Englib.Run Englib.Cert
 
 /-- Checks `ground-sample` certificates. -/
-def checkGroundSample : KindCheck := .simple fun contents => do
-  let V ← verifyGroundSampleJson contents
+def checkGroundSample : KindCheck := .json fun j => do
+  let V ← verifyGroundSampleOfJson j
   pure ("gsd-ok",
     s!"  ({showShort (Photogrammetry.gsdQ V.H V.p V.f * 100)} cm per pixel at " ++
       s!"{showShort V.H} m; ",

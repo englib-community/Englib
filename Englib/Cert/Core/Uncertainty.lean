@@ -123,11 +123,15 @@ def verifyTolerance (c : ToleranceLit) : Except String VerifiedTolerance := do
       s!"{showShort (t.middleQ + t.worstQ)}, beyond the limits {showShort t.low} and " ++
       s!"{showShort t.high}.{toleranceFixes w nom tol t.low t.high}")
 
+/-- `verifyTolerance` of a certificate's JSON value. -/
+def verifyToleranceOfJson (j : Json) : Except String VerifiedTolerance := do
+  let c ← fromJson? (α := ToleranceLit) j
+  verifyTolerance c
+
 /-- Parse a JSON string and `verifyTolerance` it. -/
 def verifyToleranceJson (s : String) : Except String VerifiedTolerance := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ToleranceLit) j
-  verifyTolerance c
+  verifyToleranceOfJson j
 
 end Englib.Cert
 

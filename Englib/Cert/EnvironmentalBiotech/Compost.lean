@@ -96,11 +96,15 @@ def verifyCompost (c : CompostLit) : Except String VerifiedCompost := do
     throw s!"the C:N ratio is {showDec (Compost.ratioQ m C N) 2}; the range is {showDec lo 2} to {
       showDec hi 2}"
 
+/-- `verifyCompost` of a certificate's JSON value. -/
+def verifyCompostOfJson (j : Json) : Except String VerifiedCompost := do
+  let c ← fromJson? (α := CompostLit) j
+  verifyCompost c
+
 /-- Parse a JSON string and `verifyCompost` it. -/
 def verifyCompostJson (s : String) : Except String VerifiedCompost := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CompostLit) j
-  verifyCompost c
+  verifyCompostOfJson j
 
 end Englib.Cert
 
@@ -114,8 +118,8 @@ namespace Englib.Cert.Kinds.EnvironmentalBiotechCompost
 open Englib.Run Englib.Cert
 
 /-- Checks `compost` certificates. -/
-def checkCompost : KindCheck := .simple fun contents => do
-  let V ← verifyCompostJson contents
+def checkCompost : KindCheck := .json fun j => do
+  let V ← verifyCompostOfJson j
   pure ("in-range",
     s!"  ({V.k} ingredients; ",
     ["carbon and nitrogen measured on the ingredients"])

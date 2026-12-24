@@ -12,7 +12,9 @@ stiffness (``Δt² Σⱼ |Kᵢⱼ| < 4 mᵢ`` for every row).
 
 Results:
 - accepted: 90 % of the largest step the row bound proves;
-- refused: a step 2 % above the true limit (found here by power iteration: not a proof).
+- refused: a step 2 % above the true limit (found here by power iteration: not a proof);
+- with ``--write``, the accepted certificate again with its arrays in NumPy files (float64
+  masses and stiffness, int32 positions), as a large model would give them.
 The row bound is compared with the true limit, and the scheme is run in Python at both steps:
 a test of the producer, not a proof; the certificate is the proof.
 
@@ -33,8 +35,8 @@ import sys
 from fractions import Fraction
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import (ENGLIB_HOME, check, explicit_step_certificate, row_bound_step,
-                         upper_triplets)
+from englib_cert import (ENGLIB_HOME, array_file, check, explicit_step_certificate,
+                         row_bound_step, upper_triplets)
 
 #: Steel: Young's modulus (Pa), Poisson's ratio, density (kg/m³).
 E_MOD, NU, RHO = 210e9, 0.3, 7850.0
@@ -131,6 +133,23 @@ BAD = {"explicit_step_plate_over": explicit_step_certificate(
     MASS, TRIP, step=Fraction(f"{float(OVER):.3e}"), name="steel plate, step above the limit")}
 
 
+ARRAYS = "arrays"  # the folder of the NumPy files, beside the certificates
+
+
+def with_files(c, directory):
+    """``c`` with its masses and stiffness in NumPy files written to ``directory/arrays``."""
+    (directory / ARRAYS).mkdir(parents=True, exist_ok=True)
+    rows, cols, values = TRIP
+    out = dict(c)
+    out["mass"] = array_file(directory, f"{ARRAYS}/plate_mass.npy", list(MASS))
+    out["stiffness"] = {
+        "rows": array_file(directory, f"{ARRAYS}/plate_rows.npy", list(rows), "int32"),
+        "cols": array_file(directory, f"{ARRAYS}/plate_cols.npy", list(cols), "int32"),
+        "values": array_file(directory, f"{ARRAYS}/plate_values.npy", list(values))}
+    out["name"] = c["name"] + ", arrays in NumPy files"
+    return out
+
+
 def main() -> int:
     step = Fraction(GOOD["explicit_step_plate"]["step"])
     print(f"{N} unknowns, {len(TRIP[0])} stiffness entries in the upper triangle")
@@ -139,13 +158,15 @@ def main() -> int:
     print(f"largest |u| over 3000 steps: {run(float(step)):.2e} m at the certified step, "
           f"{run(float(OVER)):.2e} m at 1.02 × the limit")
     ok_all = True
-    results = check(list(GOOD.values()) + list(BAD.values()))
+    out = ENGLIB_HOME / "examples" / "certificates"
+    if "--write" in sys.argv:
+        GOOD["explicit_step_plate_npy"] = with_files(GOOD["explicit_step_plate"], out)
+    results = check(list(GOOD.values()) + list(BAD.values()), base=out)
     names = list(GOOD) + [f"(should fail) {k}" for k in BAD]
     for name, res in zip(names, results):
         print(f"{name:40s} {res.verdict if res.ok else 'REFUSED: ' + str(res.error)[:110]}")
         ok_all &= res.ok != name.startswith("(should fail)")
     if "--write" in sys.argv:
-        out = ENGLIB_HOME / "examples" / "certificates"
         for prefix, certs in (("valid", GOOD), ("invalid", BAD)):
             for name, c in certs.items():
                 (out / f"{prefix}_{name}.json").write_text(json.dumps(c) + "\n")

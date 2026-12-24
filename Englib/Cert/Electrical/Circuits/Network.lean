@@ -194,11 +194,15 @@ def verifyElectricCircuit (c : ElectricCircuitLit) : Except String VerifiedElect
     else throw "branches: every resistance must be positive"
   else throw s!"ground: node {c.ground} out of range (n = {n})"
 
+/-- `verifyElectricCircuit` of a certificate's JSON value. -/
+def verifyElectricCircuitOfJson (j : Json) : Except String VerifiedElectricCircuit := do
+  let c ← fromJson? (α := ElectricCircuitLit) j
+  verifyElectricCircuit c
+
 /-- Parse a JSON string and `verifyElectricCircuit` it. -/
 def verifyElectricCircuitJson (s : String) : Except String VerifiedElectricCircuit := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ElectricCircuitLit) j
-  verifyElectricCircuit c
+  verifyElectricCircuitOfJson j
 
 end Englib.Cert
 

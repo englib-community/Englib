@@ -81,11 +81,15 @@ def verifyContour (c : ContourLit) : Except String VerifiedContour := do
     unless decide (0 ≤ t ∧ t ≤ 1) do throw "fraction: must be between 0 and 1"
     throw s!"the height there is {showDec (Contour.heightQ z₁ z₂ t) 3} m, not {showDec z 3} m"
 
+/-- `verifyContour` of a certificate's JSON value. -/
+def verifyContourOfJson (j : Json) : Except String VerifiedContour := do
+  let c ← fromJson? (α := ContourLit) j
+  verifyContour c
+
 /-- Parse a JSON string and `verifyContour` it. -/
 def verifyContourJson (s : String) : Except String VerifiedContour := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ContourLit) j
-  verifyContour c
+  verifyContourOfJson j
 
 end Englib.Cert
 
@@ -99,8 +103,8 @@ namespace Englib.Cert.Kinds.GeomaticContour
 open Englib.Run Englib.Cert
 
 /-- Checks `contour` certificates. -/
-def checkContour : KindCheck := .simple fun contents => do
-  let V ← verifyContourJson contents
+def checkContour : KindCheck := .json fun j => do
+  let V ← verifyContourOfJson j
   pure ("height-exact",
     s!"  ({V.z} m; ",
     ["surveyed heights of the two points"])

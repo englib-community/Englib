@@ -104,11 +104,15 @@ def verifyRoute (c : RouteLit) : Except String VerifiedRoute := do
       throw s!"the link from {l.1} to {l.2.1} is shorter than its prices: there is a shorter way"
     throw "refused"
 
+/-- `verifyRoute` of a certificate's JSON value. -/
+def verifyRouteOfJson (j : Json) : Except String VerifiedRoute := do
+  let c ← fromJson? (α := RouteLit) j
+  verifyRoute c
+
 /-- Parse a JSON string and `verifyRoute` it. -/
 def verifyRouteJson (s : String) : Except String VerifiedRoute := do
   let j ← Json.parse s
-  let c ← fromJson? (α := RouteLit) j
-  verifyRoute c
+  verifyRouteOfJson j
 
 end Englib.Cert
 
@@ -122,8 +126,8 @@ namespace Englib.Cert.Kinds.CommunicationsRouting
 open Englib.Run Englib.Cert
 
 /-- Checks `route` certificates. -/
-def checkRoute : KindCheck := .simple fun contents => do
-  let V ← verifyRouteJson contents
+def checkRoute : KindCheck := .json fun j => do
+  let V ← verifyRouteOfJson j
   pure ("shortest-route",
     s!"  (length {Englib.Routing.Network.length V.route}; ",
     ["the links and their lengths"])

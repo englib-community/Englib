@@ -98,11 +98,15 @@ def verifyRocketDeltaV (c : RocketDeltaVLit) : Except String VerifiedRocketDelta
       {showShort (ExpBounds.expHiQ (dv / u))} needed for {showShort dv}. More propellant or a \
       higher exhaust speed helps"
 
+/-- `verifyRocketDeltaV` of a certificate's JSON value. -/
+def verifyRocketDeltaVOfJson (j : Json) : Except String VerifiedRocketDeltaV := do
+  let c ← fromJson? (α := RocketDeltaVLit) j
+  verifyRocketDeltaV c
+
 /-- Parse a JSON string and `verifyRocketDeltaV` it. -/
 def verifyRocketDeltaVJson (s : String) : Except String VerifiedRocketDeltaV := do
   let j ← Json.parse s
-  let c ← fromJson? (α := RocketDeltaVLit) j
-  verifyRocketDeltaV c
+  verifyRocketDeltaVOfJson j
 
 end Englib.Cert
 
@@ -116,8 +120,8 @@ namespace Englib.Cert.Kinds.AerospaceRocketDeltaV
 open Englib.Run Englib.Cert
 
 /-- Checks `rocket-delta-v` certificates. -/
-def checkRocketDeltaV : KindCheck := .simple fun contents => do
-  let V ← verifyRocketDeltaVJson contents
+def checkRocketDeltaV : KindCheck := .json fun j => do
+  let V ← verifyRocketDeltaVOfJson j
   pure ("delta-v-ok",
     s!"  (mass ratio {showShort (V.m0 / V.mf)}; ",
     ["no gravity or drag losses: subtract them from the gain",

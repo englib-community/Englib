@@ -138,11 +138,15 @@ def verifyExplicitStep (c : ExplicitStepLit) : Except String VerifiedExplicitSte
           {showShort (4 * mi)}; the row bound allows steps below about {lim}"
     throw "internal: step"
 
+/-- `verifyExplicitStep` of a certificate's JSON value. -/
+def verifyExplicitStepOfJson (j : Json) : Except String VerifiedExplicitStep := do
+  let cert ← fromJson? (α := ExplicitStepLit) j
+  verifyExplicitStep cert
+
 /-- Parse a JSON string and `verifyExplicitStep` it. -/
 def verifyExplicitStepJson (s : String) : Except String VerifiedExplicitStep := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ExplicitStepLit) j
-  verifyExplicitStep cert
+  verifyExplicitStepOfJson j
 
 end Englib.Cert
 
@@ -156,8 +160,8 @@ namespace Englib.Cert.Kinds.CoreDynamicsExplicitStep
 open Englib.Run Englib.Cert Englib.CentralDiff
 
 /-- Checks `explicit-step` certificates. -/
-def checkStep : KindCheck := .simple fun contents => do
-  let V ← verifyExplicitStepJson contents
+def checkStep : KindCheck := .json fun j => do
+  let V ← verifyExplicitStepOfJson j
   let lim := sciText V.limit
   pure ("stable step",
     s!"  ({V.mass.size} unknowns, {V.entries.length} stiffness entries; step {showShort V.dt}, \

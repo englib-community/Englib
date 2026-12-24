@@ -110,11 +110,15 @@ def verifyChemostatBiomass (cert : ChemostatBiomassLit) :
     throw s!"biomass: {showShort c.xStarQ} at steady state, less than the {showShort X} claimed. \
       A lower dilution rate or a richer feed raises it"
 
+/-- `verifyChemostatBiomass` of a certificate's JSON value. -/
+def verifyChemostatBiomassOfJson (j : Json) : Except String VerifiedChemostatBiomass := do
+  let cert ← fromJson? (α := ChemostatBiomassLit) j
+  verifyChemostatBiomass cert
+
 /-- Parse a JSON string and `verifyChemostatBiomass` it. -/
 def verifyChemostatBiomassJson (s : String) : Except String VerifiedChemostatBiomass := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ChemostatBiomassLit) j
-  verifyChemostatBiomass cert
+  verifyChemostatBiomassOfJson j
 
 end Englib.Cert
 
@@ -128,8 +132,8 @@ namespace Englib.Cert.Kinds.EnvironmentalBiotechChemostatBiomass
 open Englib.Run Englib.Cert
 
 /-- Checks `chemostat-biomass` certificates. -/
-def checkChemostatBiomass : KindCheck := .simple fun contents => do
-  let V ← verifyChemostatBiomassJson contents
+def checkChemostatBiomass : KindCheck := .json fun j => do
+  let V ← verifyChemostatBiomassOfJson j
   pure ("biomass-ok",
     s!"  (steady biomass {showShort (Chemostat.mk V.mu V.Ks V.Y V.D V.Sin).xStarQ}; ",
     ["a well-mixed tank with Monod kinetics and a constant yield",

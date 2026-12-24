@@ -119,11 +119,15 @@ def verifyFatigue (c : FatigueLit) : Except String VerifiedFatigue := do
     else throw "out of range: a parameter of the tests is missing"
   else throw "data: the constant must be positive and the history must not be empty"
 
+/-- `verifyFatigue` of a certificate's JSON value. -/
+def verifyFatigueOfJson (j : Json) : Except String VerifiedFatigue := do
+  let c ← fromJson? (α := FatigueLit) j
+  verifyFatigue c
+
 /-- Parse a JSON string and `verifyFatigue` it. -/
 def verifyFatigueJson (s : String) : Except String VerifiedFatigue := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FatigueLit) j
-  verifyFatigue c
+  verifyFatigueOfJson j
 
 end Englib.Cert
 

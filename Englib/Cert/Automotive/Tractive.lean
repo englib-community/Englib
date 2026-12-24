@@ -102,11 +102,15 @@ def verifyTractive (c : TractiveLit) : Except String VerifiedTractive := do
     throw s!"force: {showShort got} N, less than the {showShort F} N claimed\
       {beyondText got F}.{need}"
 
+/-- `verifyTractive` of a certificate's JSON value. -/
+def verifyTractiveOfJson (j : Json) : Except String VerifiedTractive := do
+  let c ← fromJson? (α := TractiveLit) j
+  verifyTractive c
+
 /-- Parse a JSON string and `verifyTractive` it. -/
 def verifyTractiveJson (s : String) : Except String VerifiedTractive := do
   let j ← Json.parse s
-  let c ← fromJson? (α := TractiveLit) j
-  verifyTractive c
+  verifyTractiveOfJson j
 
 end Englib.Cert
 
@@ -120,8 +124,8 @@ namespace Englib.Cert.Kinds.AutomotiveTractive
 open Englib.Run Englib.Cert
 
 /-- Checks `tractive-force` certificates. -/
-def checkTractive : KindCheck := .simple fun contents => do
-  let V ← verifyTractiveJson contents
+def checkTractive : KindCheck := .json fun j => do
+  let V ← verifyTractiveOfJson j
   pure ("force-ok",
     s!"  ({showShort (Gearing.forceQ V.T V.G V.eta V.r)} N; ",
     ["the torque available at this engine speed",

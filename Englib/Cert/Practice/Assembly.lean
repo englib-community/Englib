@@ -258,11 +258,15 @@ def assemblyAdvice (V : VerifiedAssembly) : String :=
     else s!"to reach {name r.t.val}, take off {", ".intercalate off}, in that order"
   head ++ String.join (reach.map ("; " ++ ·))
 
+/-- `verifyAssembly` of a certificate's JSON value. -/
+def verifyAssemblyOfJson (j : Json) : Except String VerifiedAssembly := do
+  let c ← fromJson? (α := AssemblyLit) j
+  verifyAssembly c
+
 /-- Parse a JSON string and `verifyAssembly` it. -/
 def verifyAssemblyJson (s : String) : Except String VerifiedAssembly := do
   let j ← Json.parse s
-  let c ← fromJson? (α := AssemblyLit) j
-  verifyAssembly c
+  verifyAssemblyOfJson j
 
 end Englib.Cert
 
@@ -276,8 +280,8 @@ namespace Englib.Cert.Kinds.PracticeAssembly
 open Englib.Run Englib.Cert
 
 /-- Checks `assembly` certificates. -/
-def checkAssembly : KindCheck := .simple fun contents => do
-  let V ← verifyAssemblyJson contents
+def checkAssembly : KindCheck := .json fun j => do
+  let V ← verifyAssemblyOfJson j
   pure ("assembly-order-ok", s!"  ({assemblyAdvice V}; ",
     ["every part and every part in the way of another is listed", "there is room to move \
       each part in and out", "tools and lifting are checked elsewhere"])

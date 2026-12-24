@@ -163,11 +163,15 @@ def verifyAreaMetric (cert : AreaMetricLit) : Except String VerifiedAreaMetric :
       throw s!"area metric: {showShort (areaSumQ lo hi ys b rest)}{u}, above maxArea = \
         {showShort m}{u}"
 
+/-- `verifyAreaMetric` of a certificate's JSON value. -/
+def verifyAreaMetricOfJson (j : Json) : Except String VerifiedAreaMetric := do
+  let cert ← fromJson? (α := AreaMetricLit) j
+  verifyAreaMetric cert
+
 /-- Parse a JSON string and `verifyAreaMetric` it. -/
 def verifyAreaMetricJson (s : String) : Except String VerifiedAreaMetric := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := AreaMetricLit) j
-  verifyAreaMetric cert
+  verifyAreaMetricOfJson j
 
 /-! ### Validation comparison (after ASME V&V 20-2009) -/
 
@@ -274,12 +278,17 @@ def verifyValidationComparison (cert : ValidationComparisonLit) :
       {uv}, E = {showShort (S - D)}), above maxModelError = {showShort m}{u}; \
       {hint}"
 
+/-- `verifyValidationComparison` of a certificate's JSON value. -/
+def verifyValidationComparisonOfJson (j : Json) :
+    Except String VerifiedValidationComparison := do
+  let cert ← fromJson? (α := ValidationComparisonLit) j
+  verifyValidationComparison cert
+
 /-- Parse a JSON string and `verifyValidationComparison` it. -/
 def verifyValidationComparisonJson (s : String) :
     Except String VerifiedValidationComparison := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ValidationComparisonLit) j
-  verifyValidationComparison cert
+  verifyValidationComparisonOfJson j
 
 
 /-! ### Paired comparison: RMS error and correlation -/
@@ -394,11 +403,15 @@ def verifyPairedComparison (cert : PairedComparisonLit) :
     throw s!"Pearson's coefficient ≈ {approxPearson xs}, below minCorrelation = \
       {showShort (r?.getD 0)}: the pattern of the measurements is not reproduced"
 
+/-- `verifyPairedComparison` of a certificate's JSON value. -/
+def verifyPairedComparisonOfJson (j : Json) : Except String VerifiedPairedComparison := do
+  let cert ← fromJson? (α := PairedComparisonLit) j
+  verifyPairedComparison cert
+
 /-- Parse a JSON string and `verifyPairedComparison` it. -/
 def verifyPairedComparisonJson (s : String) : Except String VerifiedPairedComparison := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := PairedComparisonLit) j
-  verifyPairedComparison cert
+  verifyPairedComparisonOfJson j
 
 end Englib.Cert
 
@@ -412,8 +425,8 @@ namespace Englib.Cert.Kinds.CoreValidation
 open Englib.Run Englib.Cert Englib.AreaMetric
 
 /-- Checks `area-metric` certificates. -/
-def checkAreaMetric : KindCheck := .simple fun contents => do
-  let V ← verifyAreaMetricJson contents
+def checkAreaMetric : KindCheck := .json fun j => do
+  let V ← verifyAreaMetricOfJson j
   pure ("within",
     s!"  (area metric {showShort (areaSumQ V.lo V.hi V.ys V.b V.rest)} ≤ {showShort V.m}, \
       {V.lo.length} model samples, {V.ys.length} measurements; ",
@@ -424,8 +437,8 @@ def checkAreaMetric : KindCheck := .simple fun contents => do
         itself uncertain"])
 
 /-- Checks `validation-comparison` certificates. -/
-def checkValidationComparison : KindCheck := .simple fun contents => do
-  let V ← verifyValidationComparisonJson contents
+def checkValidationComparison : KindCheck := .json fun j => do
+  let V ← verifyValidationComparisonOfJson j
   let E := V.S - V.D
   let case := if isCase1A V.agg V.S V.D V.un V.ui V.ud then
       "case 1A: |E| ≥ 7 U_val, E estimates the model error"
@@ -441,8 +454,8 @@ def checkValidationComparison : KindCheck := .simple fun contents => do
         separate questions"])
 
 /-- Checks `paired-comparison` certificates. -/
-def checkPairedComparison : KindCheck := .simple fun contents => do
-  let V ← verifyPairedComparisonJson contents
+def checkPairedComparison : KindCheck := .json fun j => do
+  let V ← verifyPairedComparisonOfJson j
   let rms := V.b?.map (fun b => s!"RMS error ≈ {approxRms V.xs} ≤ {showShort b}, ") |>.getD ""
   let cor := V.r?.map (fun r => s!"Pearson r ≈ {approxPearson V.xs} ≥ {showShort r}, ")
     |>.getD ""

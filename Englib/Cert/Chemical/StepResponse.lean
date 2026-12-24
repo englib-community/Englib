@@ -102,11 +102,15 @@ def verifyStepResponse (c : StepResponseLit) : Except String VerifiedStepRespons
     throw s!"response: at least {showShort (got * 100)}% of the change is shown at \
       {showShort t}, less than the {showShort (p * 100)}% claimed. Waiting longer helps"
 
+/-- `verifyStepResponse` of a certificate's JSON value. -/
+def verifyStepResponseOfJson (j : Json) : Except String VerifiedStepResponse := do
+  let c ← fromJson? (α := StepResponseLit) j
+  verifyStepResponse c
+
 /-- Parse a JSON string and `verifyStepResponse` it. -/
 def verifyStepResponseJson (s : String) : Except String VerifiedStepResponse := do
   let j ← Json.parse s
-  let c ← fromJson? (α := StepResponseLit) j
-  verifyStepResponse c
+  verifyStepResponseOfJson j
 
 end Englib.Cert
 
@@ -120,8 +124,8 @@ namespace Englib.Cert.Kinds.ChemicalStepResponse
 open Englib.Run Englib.Cert
 
 /-- Checks `step-response` certificates. -/
-def checkStepResponse : KindCheck := .simple fun contents => do
-  let V ← verifyStepResponseJson contents
+def checkStepResponse : KindCheck := .json fun j => do
+  let V ← verifyStepResponseOfJson j
   pure ("share-reached",
     s!"  (at least {showShort ((1 - ExpBounds.expHiQ (-(V.t / V.tau))) * 100)}%; ",
     ["a first-order process with no dead time, starting at rest",

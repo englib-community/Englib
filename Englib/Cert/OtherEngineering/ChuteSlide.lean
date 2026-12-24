@@ -96,11 +96,15 @@ def verifyChuteSlide (cert : ChuteSlideLit) : Except String VerifiedChuteSlide :
     throw s!"acceleration: {showShort (Chute.accelQ g s c mu)} m/s², less than the {showShort a} \
       claimed. A steeper chute or a smoother liner helps"
 
+/-- `verifyChuteSlide` of a certificate's JSON value. -/
+def verifyChuteSlideOfJson (j : Json) : Except String VerifiedChuteSlide := do
+  let cert ← fromJson? (α := ChuteSlideLit) j
+  verifyChuteSlide cert
+
 /-- Parse a JSON string and `verifyChuteSlide` it. -/
 def verifyChuteSlideJson (s : String) : Except String VerifiedChuteSlide := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ChuteSlideLit) j
-  verifyChuteSlide cert
+  verifyChuteSlideOfJson j
 
 end Englib.Cert
 
@@ -114,8 +118,8 @@ namespace Englib.Cert.Kinds.OtherEngineeringChuteSlide
 open Englib.Run Englib.Cert
 
 /-- Checks `chute-slide` certificates. -/
-def checkChuteSlide : KindCheck := .simple fun contents => do
-  let V ← verifyChuteSlideJson contents
+def checkChuteSlide : KindCheck := .json fun j => do
+  let V ← verifyChuteSlideOfJson j
   pure ("slides",
     s!"  ({showShort (Chute.accelQ V.g V.s V.c V.mu)} m/s²; ",
     ["a sliding block with Coulomb friction: cohesion and internal friction change real flow",

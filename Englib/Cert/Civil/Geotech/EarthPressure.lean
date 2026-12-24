@@ -90,11 +90,15 @@ def verifyRetainingWall (c : RetainingWallLit) : Except String VerifiedRetaining
     throw s!"tipping over: the soil turns the wall with {showDec (push * (w.height / 3)) 1} kN m \
       (with the factor), its weight holds only {showDec (w.weight * w.arm) 1} kN m"
 
+/-- `verifyRetainingWall` of a certificate's JSON value. -/
+def verifyRetainingWallOfJson (j : Json) : Except String VerifiedRetainingWall := do
+  let c ← fromJson? (α := RetainingWallLit) j
+  verifyRetainingWall c
+
 /-- Parse a JSON string and `verifyRetainingWall` it. -/
 def verifyRetainingWallJson (s : String) : Except String VerifiedRetainingWall := do
   let j ← Json.parse s
-  let c ← fromJson? (α := RetainingWallLit) j
-  verifyRetainingWall c
+  verifyRetainingWallOfJson j
 
 end Englib.Cert
 
@@ -108,8 +112,8 @@ namespace Englib.Cert.Kinds.CivilGeotechEarthPressure
 open Englib.Run Englib.Cert
 
 /-- Checks `retaining-wall` certificates. -/
-def checkRetainingWall : KindCheck := .simple fun contents => do
-  let V ← verifyRetainingWallJson contents
+def checkRetainingWall : KindCheck := .json fun j => do
+  let V ← verifyRetainingWallOfJson j
   pure ("stable",
     s!"  (factor {V.w.factor}; ",
     ["soil tests", "friction under the base"])

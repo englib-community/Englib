@@ -85,11 +85,15 @@ def verifyLaplacePressure (cert : LaplacePressureLit) : Except String VerifiedLa
     unless decide (0 < r) do throw "radius: must be positive"
     throw s!"pressure: {showShort (Laplace.pressureQ gam r)} Pa, above the {showShort p} Pa claimed"
 
+/-- `verifyLaplacePressure` of a certificate's JSON value. -/
+def verifyLaplacePressureOfJson (j : Json) : Except String VerifiedLaplacePressure := do
+  let cert ← fromJson? (α := LaplacePressureLit) j
+  verifyLaplacePressure cert
+
 /-- Parse a JSON string and `verifyLaplacePressure` it. -/
 def verifyLaplacePressureJson (s : String) : Except String VerifiedLaplacePressure := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := LaplacePressureLit) j
-  verifyLaplacePressure cert
+  verifyLaplacePressureOfJson j
 
 end Englib.Cert
 
@@ -103,8 +107,8 @@ namespace Englib.Cert.Kinds.NanotechnologyLaplacePressure
 open Englib.Run Englib.Cert
 
 /-- Checks `laplace-pressure` certificates. -/
-def checkLaplacePressure : KindCheck := .simple fun contents => do
-  let V ← verifyLaplacePressureJson contents
+def checkLaplacePressure : KindCheck := .json fun j => do
+  let V ← verifyLaplacePressureOfJson j
   pure ("within",
     s!"  ({showShort (Laplace.pressureQ V.gam V.r)} Pa; ",
     ["a sphere with a constant surface tension",

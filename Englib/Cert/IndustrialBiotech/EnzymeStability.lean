@@ -92,11 +92,15 @@ def verifyEnzymeActivity (cert : EnzymeActivityLit) : Except String VerifiedEnzy
     throw s!"activity: about {showShort (A0 * ExpBounds.expLoQ (-(k * t)))} left, less than the \
       {showShort Amin} claimed"
 
+/-- `verifyEnzymeActivity` of a certificate's JSON value. -/
+def verifyEnzymeActivityOfJson (j : Json) : Except String VerifiedEnzymeActivity := do
+  let cert ← fromJson? (α := EnzymeActivityLit) j
+  verifyEnzymeActivity cert
+
 /-- Parse a JSON string and `verifyEnzymeActivity` it. -/
 def verifyEnzymeActivityJson (s : String) : Except String VerifiedEnzymeActivity := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := EnzymeActivityLit) j
-  verifyEnzymeActivity cert
+  verifyEnzymeActivityOfJson j
 
 end Englib.Cert
 
@@ -110,8 +114,8 @@ namespace Englib.Cert.Kinds.IndustrialBiotechEnzymeStability
 open Englib.Run Englib.Cert
 
 /-- Checks `enzyme-activity` certificates. -/
-def checkEnzymeActivity : KindCheck := .simple fun contents => do
-  let V ← verifyEnzymeActivityJson contents
+def checkEnzymeActivity : KindCheck := .json fun j => do
+  let V ← verifyEnzymeActivityOfJson j
   pure ("keeps",
     s!"  (activity ≥ {showShort (V.A0 * ExpBounds.expLoQ (-(V.k * V.t)))}; ",
     ["first-order inactivation at one temperature: many enzymes decay in phases",

@@ -95,11 +95,15 @@ def verifySpeedometer (c : SpeedometerLit) : Except String VerifiedSpeedometer :
     let got := Tyre.trueSpeedQ v D D2
     throw s!"true speed: {showShort got}, above the {showShort vmax} claimed{beyondText got vmax}"
 
+/-- `verifySpeedometer` of a certificate's JSON value. -/
+def verifySpeedometerOfJson (j : Json) : Except String VerifiedSpeedometer := do
+  let c ← fromJson? (α := SpeedometerLit) j
+  verifySpeedometer c
+
 /-- Parse a JSON string and `verifySpeedometer` it. -/
 def verifySpeedometerJson (s : String) : Except String VerifiedSpeedometer := do
   let j ← Json.parse s
-  let c ← fromJson? (α := SpeedometerLit) j
-  verifySpeedometer c
+  verifySpeedometerOfJson j
 
 end Englib.Cert
 
@@ -113,8 +117,8 @@ namespace Englib.Cert.Kinds.AutomotiveSpeedometer
 open Englib.Run Englib.Cert
 
 /-- Checks `speedometer-error` certificates. -/
-def checkSpeedometer : KindCheck := .simple fun contents => do
-  let V ← verifySpeedometerJson contents
+def checkSpeedometer : KindCheck := .json fun j => do
+  let V ← verifySpeedometerOfJson j
   pure ("within-limit",
     s!"  (true speed {showShort (Tyre.trueSpeedQ V.v V.D V.D2)}; ",
     ["diameters of new tyres at the right pressure: wear makes them smaller",

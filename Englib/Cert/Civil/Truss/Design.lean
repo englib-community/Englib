@@ -107,9 +107,8 @@ structure VerifiedDesign where
 
 section Parse
 
-/-- Parse a JSON string and verify equilibrium, strength and the chosen buckling law. -/
-def verifyDesignJson (s : String) : Except String VerifiedDesign := do
-  let j ← Json.parse s
+/-- `verifyDesign` of a certificate's JSON value. -/
+def verifyDesignOfJson (j : Json) : Except String VerifiedDesign := do
   let c ← fromJson? (α := TrussCert) j
   let dl ← fromJson? (α := DesignLit) j
   unless dl.kind = "truss-design" do
@@ -153,6 +152,11 @@ def verifyDesignJson (s : String) : Except String VerifiedDesign := do
     if h : V.sol.DesignOKQ law props b then pure ⟨V, props, law, b, hpi, h⟩
     else throw "certificate invalid"
   else throw "piSqLower is not a certified lower bound of π²"
+
+/-- Parse a JSON string and verify equilibrium, strength and the chosen buckling law. -/
+def verifyDesignJson (s : String) : Except String VerifiedDesign := do
+  let j ← Json.parse s
+  verifyDesignOfJson j
 
 end Parse
 

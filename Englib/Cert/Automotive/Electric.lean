@@ -101,11 +101,15 @@ def verifyEvRange (c : EvRangeLit) : Except String VerifiedEvRange := do
       {showShort (R / 1000)} km claimed{beyondText got R}. Air drag takes \
       {showShort (share * 100)}% of the energy at this speed: driving slower helps most"
 
+/-- `verifyEvRange` of a certificate's JSON value. -/
+def verifyEvRangeOfJson (j : Json) : Except String VerifiedEvRange := do
+  let c ← fromJson? (α := EvRangeLit) j
+  verifyEvRange c
+
 /-- Parse a JSON string and `verifyEvRange` it. -/
 def verifyEvRangeJson (s : String) : Except String VerifiedEvRange := do
   let j ← Json.parse s
-  let c ← fromJson? (α := EvRangeLit) j
-  verifyEvRange c
+  verifyEvRangeOfJson j
 
 end Englib.Cert
 
@@ -119,8 +123,8 @@ namespace Englib.Cert.Kinds.AutomotiveElectric
 open Englib.Run Englib.Cert
 
 /-- Checks `ev-range` certificates. -/
-def checkEvRange : KindCheck := .simple fun contents => do
-  let V ← verifyEvRangeJson contents
+def checkEvRange : KindCheck := .json fun j => do
+  let V ← verifyEvRangeOfJson j
   pure ("range-ok",
     s!"  ({showShort (Electric.rangeQ V.E V.c V.k V.v / 1000)} km at " ++
       s!"{showShort (V.v * 36 / 10)} km/h, {showShort (V.R / 1000)} km claimed; ",

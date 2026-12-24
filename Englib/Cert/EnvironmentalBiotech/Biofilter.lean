@@ -103,11 +103,15 @@ def verifyBiofilterLoad (cert : BiofilterLoadLit) : Except String VerifiedBiofil
         claimed"
     throw s!"loading: {showShort (Biofilter.loadingQ Q C0 Vb)}, above the {showShort Lmax} claimed"
 
+/-- `verifyBiofilterLoad` of a certificate's JSON value. -/
+def verifyBiofilterLoadOfJson (j : Json) : Except String VerifiedBiofilterLoad := do
+  let cert ← fromJson? (α := BiofilterLoadLit) j
+  verifyBiofilterLoad cert
+
 /-- Parse a JSON string and `verifyBiofilterLoad` it. -/
 def verifyBiofilterLoadJson (s : String) : Except String VerifiedBiofilterLoad := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := BiofilterLoadLit) j
-  verifyBiofilterLoad cert
+  verifyBiofilterLoadOfJson j
 
 end Englib.Cert
 
@@ -121,8 +125,8 @@ namespace Englib.Cert.Kinds.EnvironmentalBiotechBiofilter
 open Englib.Run Englib.Cert
 
 /-- Checks `biofilter-load` certificates. -/
-def checkBiofilterLoad : KindCheck := .simple fun contents => do
-  let V ← verifyBiofilterLoadJson contents
+def checkBiofilterLoad : KindCheck := .json fun j => do
+  let V ← verifyBiofilterLoadOfJson j
   pure ("within",
     s!"  (residence {showShort (Biofilter.residenceQ V.Vb V.Q)} s; ",
     ["design residence time and elimination capacity from the method used and tests on the \

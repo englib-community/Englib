@@ -117,11 +117,15 @@ def verifyHeatExchanger (c : HeatExchangerLit) : Except String VerifiedHeatExcha
     else throw "data: flows and conductance must be positive, and hot above cold"
   else throw "conditions: internal error"
 
+/-- `verifyHeatExchanger` of a certificate's JSON value. -/
+def verifyHeatExchangerOfJson (j : Json) : Except String VerifiedHeatExchanger := do
+  let c ← fromJson? (α := HeatExchangerLit) j
+  verifyHeatExchanger c
+
 /-- Parse a JSON string and `verifyHeatExchanger` it. -/
 def verifyHeatExchangerJson (s : String) : Except String VerifiedHeatExchanger := do
   let j ← Json.parse s
-  let c ← fromJson? (α := HeatExchangerLit) j
-  verifyHeatExchanger c
+  verifyHeatExchangerOfJson j
 
 end Englib.Cert
 

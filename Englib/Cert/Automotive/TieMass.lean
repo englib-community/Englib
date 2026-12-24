@@ -99,11 +99,15 @@ def verifyTieMass (c : TieMassLit) : Except String VerifiedTieMass := do
     throw s!"mass: {showShort got} kg, above the {showShort m} kg claimed{beyondText got m}. A \
       material with ρ/E at most {showShort (m / (k * L ^ 2))} meets it"
 
+/-- `verifyTieMass` of a certificate's JSON value. -/
+def verifyTieMassOfJson (j : Json) : Except String VerifiedTieMass := do
+  let c ← fromJson? (α := TieMassLit) j
+  verifyTieMass c
+
 /-- Parse a JSON string and `verifyTieMass` it. -/
 def verifyTieMassJson (s : String) : Except String VerifiedTieMass := do
   let j ← Json.parse s
-  let c ← fromJson? (α := TieMassLit) j
-  verifyTieMass c
+  verifyTieMassOfJson j
 
 end Englib.Cert
 
@@ -117,8 +121,8 @@ namespace Englib.Cert.Kinds.AutomotiveTieMass
 open Englib.Run Englib.Cert
 
 /-- Checks `stiff-tie-mass` certificates. -/
-def checkTieMass : KindCheck := .simple fun contents => do
-  let V ← verifyTieMassJson contents
+def checkTieMass : KindCheck := .json fun j => do
+  let V ← verifyTieMassOfJson j
   pure ("mass-ok",
     s!"  ({showShort (Lightweight.tieMassQ V.rho V.E V.k V.L)} kg; ",
     ["a straight tie in tension, linear elastic",

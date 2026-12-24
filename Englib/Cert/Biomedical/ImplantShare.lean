@@ -99,11 +99,15 @@ def verifyImplantShare (cert : ImplantShareLit) : Except String VerifiedImplantS
       less \
       than the {showShort (b * 100)}% claimed. A less stiff implant leaves the bone more"
 
+/-- `verifyImplantShare` of a certificate's JSON value. -/
+def verifyImplantShareOfJson (j : Json) : Except String VerifiedImplantShare := do
+  let cert ← fromJson? (α := ImplantShareLit) j
+  verifyImplantShare cert
+
 /-- Parse a JSON string and `verifyImplantShare` it. -/
 def verifyImplantShareJson (s : String) : Except String VerifiedImplantShare := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ImplantShareLit) j
-  verifyImplantShare cert
+  verifyImplantShareOfJson j
 
 end Englib.Cert
 
@@ -117,8 +121,8 @@ namespace Englib.Cert.Kinds.BiomedicalImplantShare
 open Englib.Run Englib.Cert
 
 /-- Checks `implant-share` certificates. -/
-def checkImplantShare : KindCheck := .simple fun contents => do
-  let V ← verifyImplantShareJson contents
+def checkImplantShare : KindCheck := .json fun j => do
+  let V ← verifyImplantShareOfJson j
   pure ("share-ok",
     s!"  (bone {showShort ((1 - StressShielding.implantShareQ V.Ei V.Ai V.Eb V.Ab) * 100)}%; ",
     ["members bonded side by side and strained alike under an axial load",

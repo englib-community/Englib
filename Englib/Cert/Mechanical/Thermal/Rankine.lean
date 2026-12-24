@@ -146,11 +146,15 @@ def verifyRankine (c : RankineLit) : Except String VerifiedRankine := do
     throw s!"efficiency: the cycle is only shown to reach {showShort eff}, below the \
       {showShort me} claimed"
 
+/-- `verifyRankine` of a certificate's JSON value. -/
+def verifyRankineOfJson (j : Json) : Except String VerifiedRankine := do
+  let c ← fromJson? (α := RankineLit) j
+  verifyRankine c
+
 /-- Parse a JSON string and `verifyRankine` it. -/
 def verifyRankineJson (s : String) : Except String VerifiedRankine := do
   let j ← Json.parse s
-  let c ← fromJson? (α := RankineLit) j
-  verifyRankine c
+  verifyRankineOfJson j
 
 end Englib.Cert
 
@@ -164,8 +168,8 @@ namespace Englib.Cert.Kinds.MechanicalThermalRankine
 open Englib.Run Englib.Cert
 
 /-- Checks `rankine-cycle` certificates. -/
-def checkRankine : KindCheck := .simple fun contents => do
-  let V ← verifyRankineJson contents
+def checkRankine : KindCheck := .json fun j => do
+  let V ← verifyRankineOfJson j
   let net := V.C.flow * V.C.netLoQ V.pc V.w
   let eff := V.C.netLoQ V.pc V.w / (V.C.hSteam - V.C.hFeed)
   pure ("cycle-ok",

@@ -98,11 +98,15 @@ def verifyKEff (c : KEffLit) : Except String VerifiedKEff := do
   if h : ImportanceBoundQ M F w lo hi then pure ⟨n, M, F, w, lo, hi, h⟩
   else throw "certificate invalid"
 
+/-- `verifyKEff` of a certificate's JSON value. -/
+def verifyKEffOfJson (j : Json) : Except String VerifiedKEff := do
+  let c ← fromJson? (α := KEffLit) j
+  verifyKEff c
+
 /-- Parse a JSON string and `verifyKEff` it. -/
 def verifyKEffJson (s : String) : Except String VerifiedKEff := do
   let j ← Json.parse s
-  let c ← fromJson? (α := KEffLit) j
-  verifyKEff c
+  verifyKEffOfJson j
 
 end Englib.Cert
 

@@ -144,11 +144,15 @@ def verifyACGrid (c : ACGridLit) : Except String VerifiedACGrid := do
       throw s!"line {j}: the current is above its limit"
     throw "refused"
 
+/-- `verifyACGrid` of a certificate's JSON value. -/
+def verifyACGridOfJson (j : Json) : Except String VerifiedACGrid := do
+  let c ← fromJson? (α := ACGridLit) j
+  verifyACGrid c
+
 /-- Parse a JSON string and `verifyACGrid` it. -/
 def verifyACGridJson (s : String) : Except String VerifiedACGrid := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ACGridLit) j
-  verifyACGrid c
+  verifyACGridOfJson j
 
 end Englib.Cert
 

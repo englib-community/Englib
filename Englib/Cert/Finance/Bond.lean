@@ -102,11 +102,15 @@ def verifyBond (c : BondLit) : Except String VerifiedBond := do
     throw s!"price: at a yield of {showShort (y * 100)}% the bond is worth {showShort got}, less \
       than the {showShort P} claimed{beyondText got P}. Higher yields give lower prices"
 
+/-- `verifyBond` of a certificate's JSON value. -/
+def verifyBondOfJson (j : Json) : Except String VerifiedBond := do
+  let c ← fromJson? (α := BondLit) j
+  verifyBond c
+
 /-- Parse a JSON string and `verifyBond` it. -/
 def verifyBondJson (s : String) : Except String VerifiedBond := do
   let j ← Json.parse s
-  let c ← fromJson? (α := BondLit) j
-  verifyBond c
+  verifyBondOfJson j
 
 end Englib.Cert
 
@@ -120,8 +124,8 @@ namespace Englib.Cert.Kinds.FinanceBond
 open Englib.Run Englib.Cert
 
 /-- Checks `bond-price` certificates. -/
-def checkBond : KindCheck := .simple fun contents => do
-  let V ← verifyBondJson contents
+def checkBond : KindCheck := .json fun j => do
+  let V ← verifyBondOfJson j
   pure ("price-ok",
     s!"  (worth {showShort (Bond.priceQ V.cp V.F V.y V.n)} at " ++
       s!"{showShort (V.y * 100)}%; ",

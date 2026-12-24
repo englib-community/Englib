@@ -89,11 +89,15 @@ def verifyOrbitPeriod (c : OrbitPeriodLit) : Except String VerifiedOrbitPeriod :
     throw s!"period: about {showShort (SqrtBounds.lo (4 * TrigBounds.piHi ^ 2 * r ^ 3 / mu))}, \
       above the {showShort Tmax} claimed. A lower orbit goes round faster"
 
+/-- `verifyOrbitPeriod` of a certificate's JSON value. -/
+def verifyOrbitPeriodOfJson (j : Json) : Except String VerifiedOrbitPeriod := do
+  let c ← fromJson? (α := OrbitPeriodLit) j
+  verifyOrbitPeriod c
+
 /-- Parse a JSON string and `verifyOrbitPeriod` it. -/
 def verifyOrbitPeriodJson (s : String) : Except String VerifiedOrbitPeriod := do
   let j ← Json.parse s
-  let c ← fromJson? (α := OrbitPeriodLit) j
-  verifyOrbitPeriod c
+  verifyOrbitPeriodOfJson j
 
 end Englib.Cert
 
@@ -107,8 +111,8 @@ namespace Englib.Cert.Kinds.CommunicationsOrbitPeriod
 open Englib.Run Englib.Cert
 
 /-- Checks `orbit-period` certificates. -/
-def checkOrbitPeriod : KindCheck := .simple fun contents => do
-  let V ← verifyOrbitPeriodJson contents
+def checkOrbitPeriod : KindCheck := .json fun j => do
+  let V ← verifyOrbitPeriodOfJson j
   pure ("period-ok",
     s!"  (at most {showShort (SqrtBounds.hi (4 * TrigBounds.piHi ^ 2 * V.r ^ 3 / V.mu))}; ",
     ["a circular orbit around one spherical planet: no drag, no flattening",

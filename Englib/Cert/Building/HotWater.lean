@@ -97,11 +97,15 @@ def verifyHotWater (cert : HotWaterLit) : Except String VerifiedHotWater := do
     let got := HotWater.energyQ m c dT eta
     throw s!"energy: {showShort got} J, more than the {showShort E} J claimed{beyondText got E}"
 
+/-- `verifyHotWater` of a certificate's JSON value. -/
+def verifyHotWaterOfJson (j : Json) : Except String VerifiedHotWater := do
+  let cert ← fromJson? (α := HotWaterLit) j
+  verifyHotWater cert
+
 /-- Parse a JSON string and `verifyHotWater` it. -/
 def verifyHotWaterJson (s : String) : Except String VerifiedHotWater := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := HotWaterLit) j
-  verifyHotWater cert
+  verifyHotWaterOfJson j
 
 end Englib.Cert
 
@@ -115,8 +119,8 @@ namespace Englib.Cert.Kinds.BuildingHotWater
 open Englib.Run Englib.Cert
 
 /-- Checks `hot-water` certificates. -/
-def checkHotWater : KindCheck := .simple fun contents => do
-  let V ← verifyHotWaterJson contents
+def checkHotWater : KindCheck := .json fun j => do
+  let V ← verifyHotWaterOfJson j
   pure ("within",
     s!"  ({showShort (HotWater.energyQ V.m V.c V.dT V.eta)} J; ",
     ["storage and distribution losses are not counted",

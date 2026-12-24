@@ -97,11 +97,15 @@ def verifyInstrumentLag (cert : InstrumentLagLit) : Except String VerifiedInstru
     throw s!"lag: the error may still be {showShort (e0 * ExpBounds.expLoQ (-(t / tau)))} after \
       {showShort t}, more than the {showShort tol} claimed. Wait longer"
 
+/-- `verifyInstrumentLag` of a certificate's JSON value. -/
+def verifyInstrumentLagOfJson (j : Json) : Except String VerifiedInstrumentLag := do
+  let cert ← fromJson? (α := InstrumentLagLit) j
+  verifyInstrumentLag cert
+
 /-- Parse a JSON string and `verifyInstrumentLag` it. -/
 def verifyInstrumentLagJson (s : String) : Except String VerifiedInstrumentLag := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := InstrumentLagLit) j
-  verifyInstrumentLag cert
+  verifyInstrumentLagOfJson j
 
 end Englib.Cert
 
@@ -115,8 +119,8 @@ namespace Englib.Cert.Kinds.OtherEngineeringInstrumentLag
 open Englib.Run Englib.Cert
 
 /-- Checks `instrument-lag` certificates. -/
-def checkInstrumentLag : KindCheck := .simple fun contents => do
-  let V ← verifyInstrumentLagJson contents
+def checkInstrumentLag : KindCheck := .json fun j => do
+  let V ← verifyInstrumentLagOfJson j
   pure ("settled",
     s!"  (error at most {showShort (V.e0 * ExpBounds.expHiQ (-(V.t / V.tau)))}; ",
     ["a first-order instrument and a steady value: a changing value leaves a lag error",

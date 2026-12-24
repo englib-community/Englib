@@ -147,11 +147,15 @@ def verifyEndOfLife (c : EndOfLifeLit) : Except String VerifiedEndOfLife := do
       is {countText} (target {pct target}%){big}"⟩
   else throw "end-of-life: the check does not close (a problem in the checker: please report)"
 
+/-- `verifyEndOfLife` of a certificate's JSON value. -/
+def verifyEndOfLifeOfJson (j : Json) : Except String VerifiedEndOfLife := do
+  let c ← fromJson? (α := EndOfLifeLit) j
+  verifyEndOfLife c
+
 /-- Parse a JSON string and `verifyEndOfLife` it. -/
 def verifyEndOfLifeJson (s : String) : Except String VerifiedEndOfLife := do
   let j ← Json.parse s
-  let c ← fromJson? (α := EndOfLifeLit) j
-  verifyEndOfLife c
+  verifyEndOfLifeOfJson j
 
 end Englib.Cert
 
@@ -165,8 +169,8 @@ namespace Englib.Cert.Kinds.PracticeEndOfLife
 open Englib.Run Englib.Cert
 
 /-- Checks `end-of-life` certificates. -/
-def checkEndOfLife : KindCheck := .simple fun contents => do
-  let V ← verifyEndOfLifeJson contents
+def checkEndOfLife : KindCheck := .json fun j => do
+  let V ← verifyEndOfLifeOfJson j
   pure ("target-met", s!"  ({V.text}; ",
     ["each part's mass at the end of life", "each part really goes the way given (a \
       recycler takes it)", "which routes count, from whoever sets the target"])

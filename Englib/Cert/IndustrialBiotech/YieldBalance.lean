@@ -92,11 +92,15 @@ def verifyYieldBalance (cert : YieldBalanceLit) : Except String VerifiedYieldBal
     throw s!"biomass: at most {showShort (YieldBalance.biomassQ X0 Y S0 0)} g/L, less than the \
       {showShort Xt} aimed at. {showShort ((Xt - X0) / Y)} g/L of substrate are needed"
 
+/-- `verifyYieldBalance` of a certificate's JSON value. -/
+def verifyYieldBalanceOfJson (j : Json) : Except String VerifiedYieldBalance := do
+  let cert ← fromJson? (α := YieldBalanceLit) j
+  verifyYieldBalance cert
+
 /-- Parse a JSON string and `verifyYieldBalance` it. -/
 def verifyYieldBalanceJson (s : String) : Except String VerifiedYieldBalance := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := YieldBalanceLit) j
-  verifyYieldBalance cert
+  verifyYieldBalanceOfJson j
 
 end Englib.Cert
 
@@ -110,8 +114,8 @@ namespace Englib.Cert.Kinds.IndustrialBiotechYieldBalance
 open Englib.Run Englib.Cert
 
 /-- Checks `yield-balance` certificates. -/
-def checkYieldBalance : KindCheck := .simple fun contents => do
-  let V ← verifyYieldBalanceJson contents
+def checkYieldBalance : KindCheck := .json fun j => do
+  let V ← verifyYieldBalanceOfJson j
   pure ("reaches",
     s!"  (at most {showShort (YieldBalance.biomassQ V.X0 V.Y V.S0 0)} g/L; ",
     ["a constant yield: maintenance and products lower it",

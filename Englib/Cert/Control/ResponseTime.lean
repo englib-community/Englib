@@ -173,11 +173,15 @@ def verifyResponseTime (c : ResponseTimeLit) : Except String VerifiedResponseTim
     else throw "certificate invalid"
   else throw "period must be positive"
 
+/-- `verifyResponseTime` of a certificate's JSON value. -/
+def verifyResponseTimeOfJson (j : Json) : Except String VerifiedResponseTime := do
+  let c ← fromJson? (α := ResponseTimeLit) j
+  verifyResponseTime c
+
 /-- Parse a JSON string and `verifyResponseTime` it. -/
 def verifyResponseTimeJson (s : String) : Except String VerifiedResponseTime := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ResponseTimeLit) j
-  verifyResponseTime c
+  verifyResponseTimeOfJson j
 
 end Englib.Cert
 

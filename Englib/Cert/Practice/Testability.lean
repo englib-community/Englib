@@ -175,11 +175,15 @@ def testabilityAdvice (V : VerifiedTestability) (tests : Nat) : String :=
     s!"faults no test tells apart: {"; ".intercalate (V.alike.take testShown)}"
   s!"{V.n} faults, {tests} tests, every fault seen by some test; {alike}"
 
+/-- `verifyTestability` of a certificate's JSON value. -/
+def verifyTestabilityOfJson (j : Json) : Except String VerifiedTestability := do
+  let c ← fromJson? (α := TestabilityLit) j
+  verifyTestability c
+
 /-- Parse a JSON string and `verifyTestability` it. -/
 def verifyTestabilityJson (s : String) : Except String VerifiedTestability := do
   let j ← Json.parse s
-  let c ← fromJson? (α := TestabilityLit) j
-  verifyTestability c
+  verifyTestabilityOfJson j
 
 end Englib.Cert
 

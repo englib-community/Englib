@@ -89,11 +89,15 @@ def verifyInsurancePool (c : InsurancePoolLit) : Except String VerifiedInsurance
     throw s!"pool: variance {showShort (Insurance.pooledVarianceQ v n)}, above the \
       {showShort vmax} claimed.{need}"
 
+/-- `verifyInsurancePool` of a certificate's JSON value. -/
+def verifyInsurancePoolOfJson (j : Json) : Except String VerifiedInsurancePool := do
+  let c ← fromJson? (α := InsurancePoolLit) j
+  verifyInsurancePool c
+
 /-- Parse a JSON string and `verifyInsurancePool` it. -/
 def verifyInsurancePoolJson (s : String) : Except String VerifiedInsurancePool := do
   let j ← Json.parse s
-  let c ← fromJson? (α := InsurancePoolLit) j
-  verifyInsurancePool c
+  verifyInsurancePoolOfJson j
 
 end Englib.Cert
 
@@ -107,8 +111,8 @@ namespace Englib.Cert.Kinds.FinanceInsurancePool
 open Englib.Run Englib.Cert
 
 /-- Checks `insurance-pool` certificates. -/
-def checkInsurancePool : KindCheck := .simple fun contents => do
-  let V ← verifyInsurancePoolJson contents
+def checkInsurancePool : KindCheck := .json fun j => do
+  let V ← verifyInsurancePoolOfJson j
   pure ("variance-ok",
     s!"  (variance {showShort (Insurance.pooledVarianceQ V.v V.n)}; ",
     ["independent policies with the same variance: correlated losses (storms, floods) pool much \

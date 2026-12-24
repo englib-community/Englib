@@ -97,11 +97,15 @@ def verifySilo (c : SiloLit) : Except String VerifiedSilo := do
       {showShort (P / 1000)} kPa claimed (it never exceeds {showShort (w / k / 1000)} kPa, however \
       deep)"
 
+/-- `verifySilo` of a certificate's JSON value. -/
+def verifySiloOfJson (j : Json) : Except String VerifiedSilo := do
+  let c ← fromJson? (α := SiloLit) j
+  verifySilo c
+
 /-- Parse a JSON string and `verifySilo` it. -/
 def verifySiloJson (s : String) : Except String VerifiedSilo := do
   let j ← Json.parse s
-  let c ← fromJson? (α := SiloLit) j
-  verifySilo c
+  verifySiloOfJson j
 
 end Englib.Cert
 
@@ -115,8 +119,8 @@ namespace Englib.Cert.Kinds.OtherEngineeringSilo
 open Englib.Run Englib.Cert
 
 /-- Checks `silo-pressure` certificates. -/
-def checkSilo : KindCheck := .simple fun contents => do
-  let V ← verifySiloJson contents
+def checkSilo : KindCheck := .json fun j => do
+  let V ← verifySiloOfJson j
   pure ("pressure-ok",
     s!"  (at most " ++
       s!"{showShort (V.w / V.k * (1 - ExpBounds.expLoQ (-(V.k * V.z))) / 1000)} kPa; ",

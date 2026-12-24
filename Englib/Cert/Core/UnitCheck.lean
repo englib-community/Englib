@@ -321,6 +321,10 @@ def verifyUnitConsistency (cert : UnitConsistencyLit) :
   if h : eqs.all Equation.ok = true then return ⟨eqs, units.size, h⟩
   else throw "the check failed"
 
+/-- `verifyUnitConsistency` of a certificate's JSON value. -/
+def verifyUnitConsistencyOfJson (j : Json) : Except String VerifiedUnitConsistency := do
+  verifyUnitConsistency (← fromJson? (α := UnitConsistencyLit) j)
+
 /-- Parse a JSON string and `verifyUnitConsistency` it. -/
 def verifyUnitConsistencyJson (s : String) : Except String VerifiedUnitConsistency := do
   verifyUnitConsistency (← fromJson? (α := UnitConsistencyLit) (← Json.parse s))
@@ -337,8 +341,8 @@ namespace Englib.Cert.Kinds.CoreUnitCheck
 open Englib.Run Englib.Cert
 
 /-- Checks `unit-consistency` certificates. -/
-def checkUnitConsistency : KindCheck := .simple fun contents => do
-  let V ← verifyUnitConsistencyJson contents
+def checkUnitConsistency : KindCheck := .json fun j => do
+  let V ← verifyUnitConsistencyOfJson j
   let n := V.eqs.foldl (fun a q => a + q.terms.length) 0
   pure ("consistent",
     s!"  (dimensions agree and every coefficient is the one its units require; \

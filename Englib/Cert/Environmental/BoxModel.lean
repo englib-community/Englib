@@ -103,11 +103,15 @@ def verifyBoxModel (cert : BoxModelLit) : Except String VerifiedBoxModel := do
     let got := BoxModel.concentrationQ Cb q L u H
     throw s!"concentration: {showShort got}, above the {showShort C} claimed{beyondText got C}"
 
+/-- `verifyBoxModel` of a certificate's JSON value. -/
+def verifyBoxModelOfJson (j : Json) : Except String VerifiedBoxModel := do
+  let cert ← fromJson? (α := BoxModelLit) j
+  verifyBoxModel cert
+
 /-- Parse a JSON string and `verifyBoxModel` it. -/
 def verifyBoxModelJson (s : String) : Except String VerifiedBoxModel := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := BoxModelLit) j
-  verifyBoxModel cert
+  verifyBoxModelOfJson j
 
 end Englib.Cert
 
@@ -121,8 +125,8 @@ namespace Englib.Cert.Kinds.EnvironmentalBoxModel
 open Englib.Run Englib.Cert
 
 /-- Checks `box-model` certificates. -/
-def checkBoxModel : KindCheck := .simple fun contents => do
-  let V ← verifyBoxModelJson contents
+def checkBoxModel : KindCheck := .json fun j => do
+  let V ← verifyBoxModelOfJson j
   pure ("within",
     s!"  ({showShort (BoxModel.concentrationQ V.Cb V.q V.L V.u V.H)}; ",
     ["one well-mixed box: concentrations near sources are much higher",

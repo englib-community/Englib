@@ -90,11 +90,15 @@ def verifyDiveDepth (cert : DiveDepthLit) : Except String VerifiedDiveDepth := d
     throw s!"pressure: {showShort (DiveDepth.pressureQ rho g d)} Pa, above the allowable \
       {showShort p} Pa. Limit the depth to {showShort (p / (rho * g))} m"
 
+/-- `verifyDiveDepth` of a certificate's JSON value. -/
+def verifyDiveDepthOfJson (j : Json) : Except String VerifiedDiveDepth := do
+  let cert ← fromJson? (α := DiveDepthLit) j
+  verifyDiveDepth cert
+
 /-- Parse a JSON string and `verifyDiveDepth` it. -/
 def verifyDiveDepthJson (s : String) : Except String VerifiedDiveDepth := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := DiveDepthLit) j
-  verifyDiveDepth cert
+  verifyDiveDepthOfJson j
 
 end Englib.Cert
 
@@ -108,8 +112,8 @@ namespace Englib.Cert.Kinds.MaritimeDiveDepth
 open Englib.Run Englib.Cert
 
 /-- Checks `dive-depth` certificates. -/
-def checkDiveDepth : KindCheck := .simple fun contents => do
-  let V ← verifyDiveDepthJson contents
+def checkDiveDepth : KindCheck := .json fun j => do
+  let V ← verifyDiveDepthOfJson j
   pure ("within",
     s!"  ({showShort (DiveDepth.pressureQ V.rho V.g V.d)} Pa; ",
     ["hydrostatic pressure above the surface pressure only",

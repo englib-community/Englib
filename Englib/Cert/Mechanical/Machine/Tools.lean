@@ -166,11 +166,15 @@ def toolsAdvice (V : VerifiedTools) : String :=
     s!"; never used, could leave the kit: {", ".intercalate unused}" else ""
   s!"{V.n} fasteners, {use.length} different tools: {list}{u}"
 
+/-- `verifyTools` of a certificate's JSON value. -/
+def verifyToolsOfJson (j : Json) : Except String VerifiedTools := do
+  let c ← fromJson? (α := ToolsLit) j
+  verifyTools c
+
 /-- Parse a JSON string and `verifyTools` it. -/
 def verifyToolsJson (s : String) : Except String VerifiedTools := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ToolsLit) j
-  verifyTools c
+  verifyToolsOfJson j
 
 end Englib.Cert
 
@@ -184,8 +188,8 @@ namespace Englib.Cert.Kinds.MechanicalMachineTools
 open Englib.Run Englib.Cert
 
 /-- Checks `tools` certificates. -/
-def checkTools : KindCheck := .simple fun contents => do
-  let V ← verifyToolsJson contents
+def checkTools : KindCheck := .json fun j => do
+  let V ← verifyToolsOfJson j
   pure ("toolkit-enough", s!"  ({toolsAdvice V}; ",
     ["every fastener is listed with its thread and head", "there is room to reach each \
       fastener with its tool"])

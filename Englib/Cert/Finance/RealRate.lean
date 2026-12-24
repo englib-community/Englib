@@ -85,11 +85,15 @@ def verifyRealRate (cert : RealRateLit) : Except String VerifiedRealRate := do
     throw s!"real rate: {showShort (RealRate.realQ i p * 100)}%, less than the \
       {showShort (r * 100)}% claimed"
 
+/-- `verifyRealRate` of a certificate's JSON value. -/
+def verifyRealRateOfJson (j : Json) : Except String VerifiedRealRate := do
+  let cert ← fromJson? (α := RealRateLit) j
+  verifyRealRate cert
+
 /-- Parse a JSON string and `verifyRealRate` it. -/
 def verifyRealRateJson (s : String) : Except String VerifiedRealRate := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := RealRateLit) j
-  verifyRealRate cert
+  verifyRealRateOfJson j
 
 end Englib.Cert
 
@@ -103,8 +107,8 @@ namespace Englib.Cert.Kinds.FinanceRealRate
 open Englib.Run Englib.Cert
 
 /-- Checks `real-rate` certificates. -/
-def checkRealRate : KindCheck := .simple fun contents => do
-  let V ← verifyRealRateJson contents
+def checkRealRate : KindCheck := .json fun j => do
+  let V ← verifyRealRateOfJson j
   pure ("rate-ok",
     s!"  (real {showShort (RealRate.realQ V.i V.p * 100)}%; ",
     ["nominal rate and inflation over the same period",

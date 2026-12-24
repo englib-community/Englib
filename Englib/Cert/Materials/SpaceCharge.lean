@@ -98,11 +98,15 @@ def verifySpaceCharge (cert : SpaceChargeLit) : Except String VerifiedSpaceCharg
     let got := SpaceCharge.currentQ eps mu Vv L
     throw s!"current: {showShort got} A/m², less than the {showShort J} claimed{beyondText got J}"
 
+/-- `verifySpaceCharge` of a certificate's JSON value. -/
+def verifySpaceChargeOfJson (j : Json) : Except String VerifiedSpaceCharge := do
+  let cert ← fromJson? (α := SpaceChargeLit) j
+  verifySpaceCharge cert
+
 /-- Parse a JSON string and `verifySpaceCharge` it. -/
 def verifySpaceChargeJson (s : String) : Except String VerifiedSpaceCharge := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := SpaceChargeLit) j
-  verifySpaceCharge cert
+  verifySpaceChargeOfJson j
 
 end Englib.Cert
 
@@ -116,8 +120,8 @@ namespace Englib.Cert.Kinds.MaterialsSpaceCharge
 open Englib.Run Englib.Cert
 
 /-- Checks `space-charge` certificates. -/
-def checkSpaceCharge : KindCheck := .simple fun contents => do
-  let V ← verifySpaceChargeJson contents
+def checkSpaceCharge : KindCheck := .json fun j => do
+  let V ← verifySpaceChargeOfJson j
   pure ("current-ok",
     s!"  ({showShort (SpaceCharge.currentQ V.eps V.mu V.Vv V.L)} A/m²; ",
     ["one carrier type, no traps, ohmic injection: traps lower the current",

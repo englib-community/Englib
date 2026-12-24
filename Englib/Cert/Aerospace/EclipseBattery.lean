@@ -96,11 +96,15 @@ def verifyEclipseBattery (cert : EclipseBatteryLit) : Except String VerifiedEcli
     throw s!"battery: {showShort (EclipseBattery.neededQ P t d eta)} Wh needed, more than the \
       {showShort C} Wh it holds"
 
+/-- `verifyEclipseBattery` of a certificate's JSON value. -/
+def verifyEclipseBatteryOfJson (j : Json) : Except String VerifiedEclipseBattery := do
+  let cert ← fromJson? (α := EclipseBatteryLit) j
+  verifyEclipseBattery cert
+
 /-- Parse a JSON string and `verifyEclipseBattery` it. -/
 def verifyEclipseBatteryJson (s : String) : Except String VerifiedEclipseBattery := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := EclipseBatteryLit) j
-  verifyEclipseBattery cert
+  verifyEclipseBatteryOfJson j
 
 end Englib.Cert
 
@@ -114,8 +118,8 @@ namespace Englib.Cert.Kinds.AerospaceEclipseBattery
 open Englib.Run Englib.Cert
 
 /-- Checks `eclipse-battery` certificates. -/
-def checkEclipseBattery : KindCheck := .simple fun contents => do
-  let V ← verifyEclipseBatteryJson contents
+def checkEclipseBattery : KindCheck := .json fun j => do
+  let V ← verifyEclipseBatteryOfJson j
   pure ("covers",
     s!"  ({showShort (EclipseBattery.neededQ V.P V.t V.d V.eta)} Wh needed; ",
     ["one eclipse at a constant load; ageing reduces the capacity over the mission",

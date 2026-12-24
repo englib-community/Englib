@@ -88,11 +88,15 @@ def verifyRecyclingCap (c : RecyclingCapLit) : Except String VerifiedRecyclingCa
     throw s!"recycling: up to {showShort (m / (1 - r))} can be used in total, more than the bound \
       of {showShort M} claimed"
 
+/-- `verifyRecyclingCap` of a certificate's JSON value. -/
+def verifyRecyclingCapOfJson (j : Json) : Except String VerifiedRecyclingCap := do
+  let c ← fromJson? (α := RecyclingCapLit) j
+  verifyRecyclingCap c
+
 /-- Parse a JSON string and `verifyRecyclingCap` it. -/
 def verifyRecyclingCapJson (s : String) : Except String VerifiedRecyclingCap := do
   let j ← Json.parse s
-  let c ← fromJson? (α := RecyclingCapLit) j
-  verifyRecyclingCap c
+  verifyRecyclingCapOfJson j
 
 end Englib.Cert
 
@@ -106,8 +110,8 @@ namespace Englib.Cert.Kinds.EnvironmentalRecyclingCap
 open Englib.Run Englib.Cert
 
 /-- Checks `recycling-cap` certificates. -/
-def checkRecyclingCap : KindCheck := .simple fun contents => do
-  let V ← verifyRecyclingCapJson contents
+def checkRecyclingCap : KindCheck := .json fun j => do
+  let V ← verifyRecyclingCapOfJson j
   pure ("bound-ok",
     s!"  (at most {showShort (V.m / (1 - V.r))} in total; ",
     ["the same share recovered every round",

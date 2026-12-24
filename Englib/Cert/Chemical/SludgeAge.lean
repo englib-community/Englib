@@ -122,11 +122,15 @@ def verifySludgeAge (cert : SludgeAgeLit) : Except String VerifiedSludgeAge := d
     throw s!"ratio: {showShort (Sludge.foodToMassQ Q S0 Vt X)} per day, above the {showShort fm} \
       claimed"
 
+/-- `verifySludgeAge` of a certificate's JSON value. -/
+def verifySludgeAgeOfJson (j : Json) : Except String VerifiedSludgeAge := do
+  let cert ← fromJson? (α := SludgeAgeLit) j
+  verifySludgeAge cert
+
 /-- Parse a JSON string and `verifySludgeAge` it. -/
 def verifySludgeAgeJson (s : String) : Except String VerifiedSludgeAge := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := SludgeAgeLit) j
-  verifySludgeAge cert
+  verifySludgeAgeOfJson j
 
 end Englib.Cert
 
@@ -140,8 +144,8 @@ namespace Englib.Cert.Kinds.ChemicalSludgeAge
 open Englib.Run Englib.Cert
 
 /-- Checks `sludge-age` certificates. -/
-def checkSludgeAge : KindCheck := .simple fun contents => do
-  let V ← verifySludgeAgeJson contents
+def checkSludgeAge : KindCheck := .json fun j => do
+  let V ← verifySludgeAgeOfJson j
   pure ("sludge-ok",
     s!"  (age {showShort (Sludge.sludgeAgeQ V.Vt V.X V.Qw V.Xw)} days; ",
     ["steady operation; sludge lost with the clarified water is neglected",

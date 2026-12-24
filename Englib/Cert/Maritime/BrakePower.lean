@@ -113,11 +113,15 @@ def verifyBrakePower (cert : BrakePowerLit) : Except String VerifiedBrakePower :
     throw s!"power: {showShort got} kW needed, more than the {showShort P} kW installed\
       {beyondText got P}"
 
+/-- `verifyBrakePower` of a certificate's JSON value. -/
+def verifyBrakePowerOfJson (j : Json) : Except String VerifiedBrakePower := do
+  let cert ← fromJson? (α := BrakePowerLit) j
+  verifyBrakePower cert
+
 /-- Parse a JSON string and `verifyBrakePower` it. -/
 def verifyBrakePowerJson (s : String) : Except String VerifiedBrakePower := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := BrakePowerLit) j
-  verifyBrakePower cert
+  verifyBrakePowerOfJson j
 
 end Englib.Cert
 
@@ -131,8 +135,8 @@ namespace Englib.Cert.Kinds.MaritimeBrakePower
 open Englib.Run Englib.Cert
 
 /-- Checks `brake-power` certificates. -/
-def checkBrakePower : KindCheck := .simple fun contents => do
-  let V ← verifyBrakePowerJson contents
+def checkBrakePower : KindCheck := .json fun j => do
+  let V ← verifyBrakePowerOfJson j
   pure ("power-ok",
     s!"  ({showShort (Propulsion.brakeQ V.R V.v V.eH V.eO V.eR V.eS)} kW; ",
     ["calm water resistance: a sea margin for waves, wind and fouling comes on top",

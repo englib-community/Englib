@@ -92,11 +92,15 @@ def verifyDrySlope (cert : DrySlopeLit) : Except String VerifiedDrySlope := do
     throw s!"slope: gradient {showShort s} steeper than the friction {showShort mu}: safety factor \
       {showShort (mu / s)}, below 1"
 
+/-- `verifyDrySlope` of a certificate's JSON value. -/
+def verifyDrySlopeOfJson (j : Json) : Except String VerifiedDrySlope := do
+  let cert ← fromJson? (α := DrySlopeLit) j
+  verifyDrySlope cert
+
 /-- Parse a JSON string and `verifyDrySlope` it. -/
 def verifyDrySlopeJson (s : String) : Except String VerifiedDrySlope := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := DrySlopeLit) j
-  verifyDrySlope cert
+  verifyDrySlopeOfJson j
 
 end Englib.Cert
 
@@ -110,8 +114,8 @@ namespace Englib.Cert.Kinds.ResourcesDrySlope
 open Englib.Run Englib.Cert
 
 /-- Checks `dry-slope` certificates. -/
-def checkDrySlope : KindCheck := .simple fun contents => do
-  let V ← verifyDrySlopeJson contents
+def checkDrySlope : KindCheck := .json fun j => do
+  let V ← verifyDrySlopeOfJson j
   pure ("stands",
     s!"  (safety {showShort (V.mu / V.s)}; ",
     ["dry, cohesionless and long: water in the slope lowers the safety factor",

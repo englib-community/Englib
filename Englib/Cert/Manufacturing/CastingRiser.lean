@@ -101,11 +101,15 @@ def verifyCastingRiser (cert : CastingRiserLit) : Except String VerifiedCastingR
     throw s!"riser: modulus {showShort (Casting.modulusQ Vr Ar)}, below {showShort f} times the \
       casting's {showShort (Casting.modulusQ Vc Ac)}"
 
+/-- `verifyCastingRiser` of a certificate's JSON value. -/
+def verifyCastingRiserOfJson (j : Json) : Except String VerifiedCastingRiser := do
+  let cert ← fromJson? (α := CastingRiserLit) j
+  verifyCastingRiser cert
+
 /-- Parse a JSON string and `verifyCastingRiser` it. -/
 def verifyCastingRiserJson (s : String) : Except String VerifiedCastingRiser := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := CastingRiserLit) j
-  verifyCastingRiser cert
+  verifyCastingRiserOfJson j
 
 end Englib.Cert
 
@@ -119,8 +123,8 @@ namespace Englib.Cert.Kinds.ManufacturingCastingRiser
 open Englib.Run Englib.Cert
 
 /-- Checks `casting-riser` certificates. -/
-def checkCastingRiser : KindCheck := .simple fun contents => do
-  let V ← verifyCastingRiserJson contents
+def checkCastingRiser : KindCheck := .json fun j => do
+  let V ← verifyCastingRiserOfJson j
   pure ("riser-ok",
     s!"  (moduli {showShort (Casting.modulusQ V.Vc V.Ac)} and " ++
       s!"{showShort (Casting.modulusQ V.Vr V.Ar)}; ",

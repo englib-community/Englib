@@ -106,11 +106,15 @@ def verifySolarEfficiency (cert : SolarEfficiencyLit) : Except String VerifiedSo
     throw s!"efficiency: {showShort (SolarCell.efficiencyQ Pm G A * 100)}%, less than the \
       {showShort (eta * 100)}% claimed"
 
+/-- `verifySolarEfficiency` of a certificate's JSON value. -/
+def verifySolarEfficiencyOfJson (j : Json) : Except String VerifiedSolarEfficiency := do
+  let cert ← fromJson? (α := SolarEfficiencyLit) j
+  verifySolarEfficiency cert
+
 /-- Parse a JSON string and `verifySolarEfficiency` it. -/
 def verifySolarEfficiencyJson (s : String) : Except String VerifiedSolarEfficiency := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := SolarEfficiencyLit) j
-  verifySolarEfficiency cert
+  verifySolarEfficiencyOfJson j
 
 end Englib.Cert
 
@@ -124,8 +128,8 @@ namespace Englib.Cert.Kinds.ElectronicsSolarEfficiency
 open Englib.Run Englib.Cert
 
 /-- Checks `solar-efficiency` certificates. -/
-def checkSolarEfficiency : KindCheck := .simple fun contents => do
-  let V ← verifySolarEfficiencyJson contents
+def checkSolarEfficiency : KindCheck := .json fun j => do
+  let V ← verifySolarEfficiencyOfJson j
   pure ("efficiency-ok",
     s!"  ({showShort (SolarCell.efficiencyQ V.Pm V.G V.A * 100)}%; ",
     ["measured under the test conditions stated (irradiance, spectrum, cell temperature)",

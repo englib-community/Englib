@@ -87,11 +87,15 @@ def verifyCrashPulse (cert : CrashPulseLit) : Except String VerifiedCrashPulse :
       the \
       {showShort amax} claimed. {showShort (v ^ 2 / (2 * amax))} m of crush is enough"
 
+/-- `verifyCrashPulse` of a certificate's JSON value. -/
+def verifyCrashPulseOfJson (j : Json) : Except String VerifiedCrashPulse := do
+  let cert ← fromJson? (α := CrashPulseLit) j
+  verifyCrashPulse cert
+
 /-- Parse a JSON string and `verifyCrashPulse` it. -/
 def verifyCrashPulseJson (s : String) : Except String VerifiedCrashPulse := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := CrashPulseLit) j
-  verifyCrashPulse cert
+  verifyCrashPulseOfJson j
 
 end Englib.Cert
 
@@ -105,8 +109,8 @@ namespace Englib.Cert.Kinds.AutomotiveCrashPulse
 open Englib.Run Englib.Cert
 
 /-- Checks `crash-pulse` certificates. -/
-def checkCrashPulse : KindCheck := .simple fun contents => do
-  let V ← verifyCrashPulseJson contents
+def checkCrashPulse : KindCheck := .json fun j => do
+  let V ← verifyCrashPulseOfJson j
   pure ("gentle",
     s!"  ({showShort (CrashPulse.decelerationQ V.v V.s)} m/s²; ",
     ["a mean over the crush: peaks are higher",

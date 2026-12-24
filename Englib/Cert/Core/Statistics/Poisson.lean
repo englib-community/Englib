@@ -104,11 +104,15 @@ def verifyFailureRateBound (c : FailureRateBoundLit) : Except String VerifiedFai
         {showShort d.bound} (a larger bound, or a longer exposure, may)"
   else throw "exposure: must be > 0, and the bound ≥ 0"
 
+/-- `verifyFailureRateBound` of a certificate's JSON value. -/
+def verifyFailureRateBoundOfJson (j : Json) : Except String VerifiedFailureRateBound := do
+  let c ← fromJson? (α := FailureRateBoundLit) j
+  verifyFailureRateBound c
+
 /-- Parse a JSON string and `verifyFailureRateBound` it. -/
 def verifyFailureRateBoundJson (s : String) : Except String VerifiedFailureRateBound := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FailureRateBoundLit) j
-  verifyFailureRateBound c
+  verifyFailureRateBoundOfJson j
 
 end Englib.Cert
 
@@ -122,8 +126,8 @@ namespace Englib.Cert.Kinds.CoreStatisticsPoisson
 open Englib.Run Englib.Cert
 
 /-- Checks `failure-rate-bound` certificates. -/
-def checkFailureRateBound : KindCheck := .simple fun contents => do
-  let V ← verifyFailureRateBoundJson contents
+def checkFailureRateBound : KindCheck := .json fun j => do
+  let V ← verifyFailureRateBoundOfJson j
   let d := V.data
   pure ("bounded",
     s!"  (failure rate at most {showShort d.bound} per unit of exposure, at confidence \

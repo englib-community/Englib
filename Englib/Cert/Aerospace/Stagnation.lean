@@ -96,11 +96,15 @@ def verifyStagnation (c : StagnationLit) : Except String VerifiedStagnation := d
     throw s!"temperature: the air stopped on the nose reaches {showShort t0} K at Mach \
       {showShort M}, above the {showShort Tmax} K claimed{beyondText t0 Tmax}"
 
+/-- `verifyStagnation` of a certificate's JSON value. -/
+def verifyStagnationOfJson (j : Json) : Except String VerifiedStagnation := do
+  let c ← fromJson? (α := StagnationLit) j
+  verifyStagnation c
+
 /-- Parse a JSON string and `verifyStagnation` it. -/
 def verifyStagnationJson (s : String) : Except String VerifiedStagnation := do
   let j ← Json.parse s
-  let c ← fromJson? (α := StagnationLit) j
-  verifyStagnation c
+  verifyStagnationOfJson j
 
 end Englib.Cert
 
@@ -114,8 +118,8 @@ namespace Englib.Cert.Kinds.AerospaceStagnation
 open Englib.Run Englib.Cert
 
 /-- Checks `stagnation-temperature` certificates. -/
-def checkStagnation : KindCheck := .simple fun contents => do
-  let V ← verifyStagnationJson contents
+def checkStagnation : KindCheck := .json fun j => do
+  let V ← verifyStagnationOfJson j
   pure ("temperature-ok",
     s!"  ({showShort (Stagnation.tempQ V.T V.γ V.M)} K at Mach {showShort V.M}, " ++
       s!"{showShort V.Tmax} K allowed; ",

@@ -94,11 +94,15 @@ def verifyLightDepth (c : LightDepthLit) : Except String VerifiedLightDepth := d
     throw s!"light: at most {showShort got} reaches {showShort z} m, less than the \
       {showShort Ic} claimed{beyondText got Ic}. Clearer water or a shallower depth helps"
 
+/-- `verifyLightDepth` of a certificate's JSON value. -/
+def verifyLightDepthOfJson (j : Json) : Except String VerifiedLightDepth := do
+  let c ← fromJson? (α := LightDepthLit) j
+  verifyLightDepth c
+
 /-- Parse a JSON string and `verifyLightDepth` it. -/
 def verifyLightDepthJson (s : String) : Except String VerifiedLightDepth := do
   let j ← Json.parse s
-  let c ← fromJson? (α := LightDepthLit) j
-  verifyLightDepth c
+  verifyLightDepthOfJson j
 
 end Englib.Cert
 
@@ -112,8 +116,8 @@ namespace Englib.Cert.Kinds.EnvironmentalBiotechLightDepth
 open Englib.Run Englib.Cert
 
 /-- Checks `light-depth` certificates. -/
-def checkLightDepth : KindCheck := .simple fun contents => do
-  let V ← verifyLightDepthJson contents
+def checkLightDepth : KindCheck := .json fun j => do
+  let V ← verifyLightDepthOfJson j
   pure ("light-ok",
     s!"  (at least {showShort (V.I0 * ExpBounds.expLoQ (-(V.k * V.z)))} at " ++
       s!"{showShort V.z} m; ",

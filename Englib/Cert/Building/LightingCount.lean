@@ -104,11 +104,15 @@ def verifyLightingCount (cert : LightingCountLit) : Except String VerifiedLighti
     throw s!"illuminance: {showShort (Lighting.illuminance N phi U M A)} lux, less than the \
       {showShort E} claimed. {Lighting.countQ E A phi U M} luminaires give it"
 
+/-- `verifyLightingCount` of a certificate's JSON value. -/
+def verifyLightingCountOfJson (j : Json) : Except String VerifiedLightingCount := do
+  let cert ← fromJson? (α := LightingCountLit) j
+  verifyLightingCount cert
+
 /-- Parse a JSON string and `verifyLightingCount` it. -/
 def verifyLightingCountJson (s : String) : Except String VerifiedLightingCount := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := LightingCountLit) j
-  verifyLightingCount cert
+  verifyLightingCountOfJson j
 
 end Englib.Cert
 
@@ -122,8 +126,8 @@ namespace Englib.Cert.Kinds.BuildingLightingCount
 open Englib.Run Englib.Cert
 
 /-- Checks `lighting-count` certificates. -/
-def checkLightingCount : KindCheck := .simple fun contents => do
-  let V ← verifyLightingCountJson contents
+def checkLightingCount : KindCheck := .json fun j => do
+  let V ← verifyLightingCountOfJson j
   pure ("lit",
     s!"  ({showShort (Lighting.illuminance V.N V.phi V.U V.M V.A)} lux; ",
     ["the lumen method gives a mean: uniformity and glare are other checks",

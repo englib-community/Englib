@@ -115,11 +115,15 @@ def verifyWheatstone (c : WheatstoneLit) : Except String VerifiedWheatstone := d
     throw s!"output: {showShort (got * 1000)} mV, outside {showShort (lo * 1000)} to \
       {showShort (hi * 1000)} mV. The bridge is balanced when R1 R3 = R2 R4"
 
+/-- `verifyWheatstone` of a certificate's JSON value. -/
+def verifyWheatstoneOfJson (j : Json) : Except String VerifiedWheatstone := do
+  let c ← fromJson? (α := WheatstoneLit) j
+  verifyWheatstone c
+
 /-- Parse a JSON string and `verifyWheatstone` it. -/
 def verifyWheatstoneJson (s : String) : Except String VerifiedWheatstone := do
   let j ← Json.parse s
-  let c ← fromJson? (α := WheatstoneLit) j
-  verifyWheatstone c
+  verifyWheatstoneOfJson j
 
 end Englib.Cert
 
@@ -133,8 +137,8 @@ namespace Englib.Cert.Kinds.OtherEngineeringWheatstone
 open Englib.Run Englib.Cert
 
 /-- Checks `wheatstone-bridge` certificates. -/
-def checkWheatstone : KindCheck := .simple fun contents => do
-  let V ← verifyWheatstoneJson contents
+def checkWheatstone : KindCheck := .json fun j => do
+  let V ← verifyWheatstoneOfJson j
   pure ("output-in-range",
     s!"  ({showShort (Wheatstone.outQ V.E V.R1 V.R2 V.R3 V.R4 * 1000)} mV; ",
     ["an ideal voltmeter drawing no current; leads of no resistance",

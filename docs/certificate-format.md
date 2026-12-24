@@ -648,8 +648,11 @@ beside it (`arrayFile` in `common.schema.json`):
 
 Such files are smaller and quicker to write than decimal text, and nothing is lost in a
 conversion to decimals. A 1000 × 1000 matrix of `float32` takes 4 MB as a `.npy` file, against
-20 MB as exact fractions in JSON. Reading it costs about twice the CPU time for now, as the
-array is turned into text and parsed again.
+20 MB as exact fractions in JSON. The checker never turns the array into text: it keeps the
+file's bytes, looks at each element once to refuse infinities and NaNs, and decodes each one
+when the kind reads it, straight into the exact number the kind keeps. Most kinds read the
+arrays so; a few read the certificate's text, and for those the arrays are written out as JSON
+text first.
 
 In Python, `array_file(folder, name, values, dtype)` writes a `.npy` file (NumPy is not needed)
 and returns the reference; `check(..., base=folder)` checks certificates given as dicts whose

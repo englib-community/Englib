@@ -112,11 +112,15 @@ def verifyStorage (c : StorageLit) : Except String VerifiedStorage := do
       if p.capacity < p.after m then throw s!"after {m} steps the battery is overfull"
     throw "the battery ends less full than it started"
 
+/-- `verifyStorage` of a certificate's JSON value. -/
+def verifyStorageOfJson (j : Json) : Except String VerifiedStorage := do
+  let c ← fromJson? (α := StorageLit) j
+  verifyStorage c
+
 /-- Parse a JSON string and `verifyStorage` it. -/
 def verifyStorageJson (s : String) : Except String VerifiedStorage := do
   let j ← Json.parse s
-  let c ← fromJson? (α := StorageLit) j
-  verifyStorage c
+  verifyStorageOfJson j
 
 end Englib.Cert
 

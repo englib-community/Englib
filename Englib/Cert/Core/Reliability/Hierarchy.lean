@@ -336,11 +336,15 @@ def verifyCapacityDesign (c : CapacityDesignLit) : Except String VerifiedCapacit
             {beyondText lw lo}: it could fail before the fuses"
     throw "the design does not pass"
 
+/-- `verifyCapacityDesign` of a certificate's JSON value. -/
+def verifyCapacityDesignOfJson (j : Json) : Except String VerifiedCapacityDesign := do
+  let c ← fromJson? (α := CapacityDesignLit) j
+  verifyCapacityDesign c
+
 /-- Parse a JSON string and `verifyCapacityDesign` it. -/
 def verifyCapacityDesignJson (s : String) : Except String VerifiedCapacityDesign := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CapacityDesignLit) j
-  verifyCapacityDesign c
+  verifyCapacityDesignOfJson j
 
 end Englib.Cert
 
@@ -354,8 +358,8 @@ namespace Englib.Cert.Kinds.CoreReliabilityHierarchy
 open Englib.Run Englib.Cert
 
 /-- Checks `capacity-design` certificates. -/
-def checkCapacityDesign : KindCheck := .simple fun contents => do
-  let V ← verifyCapacityDesignJson contents
+def checkCapacityDesign : KindCheck := .json fun j => do
+  let V ← verifyCapacityDesignOfJson j
   let amp := if V.groups.isEmpty then "" else
     s!"; the parts of the {V.groups.length} amplified groups hold their demands amplified by Ω"
   let main := match V.states with

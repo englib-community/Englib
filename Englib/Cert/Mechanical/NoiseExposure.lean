@@ -97,11 +97,15 @@ def verifyNoiseDose (c : NoiseDoseLit) : Except String VerifiedNoiseDose := do
     throw s!"{R.ref.clause}: the combined dose is {showShort (R.dose day)}, more than 1 \
       (levels between rows read at the next row up, see the kind's page)"
 
+/-- `verifyNoiseDose` of a certificate's JSON value. -/
+def verifyNoiseDoseOfJson (j : Json) : Except String VerifiedNoiseDose := do
+  let c ← fromJson? (α := NoiseDoseLit) j
+  verifyNoiseDose c
+
 /-- Parse a JSON string and `verifyNoiseDose` it. -/
 def verifyNoiseDoseJson (s : String) : Except String VerifiedNoiseDose := do
   let j ← Json.parse s
-  let c ← fromJson? (α := NoiseDoseLit) j
-  verifyNoiseDose c
+  verifyNoiseDoseOfJson j
 
 end Englib.Cert
 
@@ -115,8 +119,8 @@ namespace Englib.Cert.Kinds.MechanicalNoiseExposure
 open Englib.Run Englib.Cert
 
 /-- Checks `noise-dose` certificates. -/
-def checkNoiseDose : KindCheck := .simple fun contents => do
-  let V ← verifyNoiseDoseJson contents
+def checkNoiseDose : KindCheck := .json fun j => do
+  let V ← verifyNoiseDoseOfJson j
   pure ("complies",
     s!"  (dose {showShort (V.regulation.dose V.day)}; ",
     ["the levels measured as the regulation requires (A-weighting, slow response)",

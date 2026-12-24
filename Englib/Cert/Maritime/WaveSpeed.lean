@@ -90,11 +90,15 @@ def verifyWaveSpeed (cert : WaveSpeedLit) : Except String VerifiedWaveSpeed := d
     throw s!"speed: its square is {showShort (g / kw)} m²/s², outside {showShort (lo ^ 2)} to \
       {showShort (hi ^ 2)}"
 
+/-- `verifyWaveSpeed` of a certificate's JSON value. -/
+def verifyWaveSpeedOfJson (j : Json) : Except String VerifiedWaveSpeed := do
+  let cert ← fromJson? (α := WaveSpeedLit) j
+  verifyWaveSpeed cert
+
 /-- Parse a JSON string and `verifyWaveSpeed` it. -/
 def verifyWaveSpeedJson (s : String) : Except String VerifiedWaveSpeed := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := WaveSpeedLit) j
-  verifyWaveSpeed cert
+  verifyWaveSpeedOfJson j
 
 end Englib.Cert
 
@@ -108,8 +112,8 @@ namespace Englib.Cert.Kinds.MaritimeWaveSpeed
 open Englib.Run Englib.Cert
 
 /-- Checks `wave-speed` certificates. -/
-def checkWaveSpeed : KindCheck := .simple fun contents => do
-  let V ← verifyWaveSpeedJson contents
+def checkWaveSpeed : KindCheck := .json fun j => do
+  let V ← verifyWaveSpeedOfJson j
   pure ("in-range",
     s!"  (speed² {showShort (V.g / V.kw)} m²/s²; ",
     ["deep water (depth more than about half a wavelength) and small, linear waves",

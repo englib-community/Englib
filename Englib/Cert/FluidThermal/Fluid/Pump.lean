@@ -131,11 +131,15 @@ def verifyPump (c : PumpLit) : Except String VerifiedPump := do
       "lo is above hi")
   else throw "out of range: a parameter of the tests is missing"
 
+/-- `verifyPump` of a certificate's JSON value. -/
+def verifyPumpOfJson (j : Json) : Except String VerifiedPump := do
+  let c ← fromJson? (α := PumpLit) j
+  verifyPump c
+
 /-- Parse a JSON string and `verifyPump` it. -/
 def verifyPumpJson (s : String) : Except String VerifiedPump := do
   let j ← Json.parse s
-  let c ← fromJson? (α := PumpLit) j
-  verifyPump c
+  verifyPumpOfJson j
 
 end Englib.Cert
 

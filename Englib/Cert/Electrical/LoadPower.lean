@@ -91,11 +91,15 @@ def verifyLoadPower (cert : LoadPowerLit) : Except String VerifiedLoadPower := d
     throw s!"power: {showShort (MaxPower.powerQ Vs r R)} W, less than the {showShort P} W \
       claimed. No load gets more than {showShort (Vs ^ 2 / (4 * r))} W"
 
+/-- `verifyLoadPower` of a certificate's JSON value. -/
+def verifyLoadPowerOfJson (j : Json) : Except String VerifiedLoadPower := do
+  let cert ← fromJson? (α := LoadPowerLit) j
+  verifyLoadPower cert
+
 /-- Parse a JSON string and `verifyLoadPower` it. -/
 def verifyLoadPowerJson (s : String) : Except String VerifiedLoadPower := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := LoadPowerLit) j
-  verifyLoadPower cert
+  verifyLoadPowerOfJson j
 
 end Englib.Cert
 
@@ -109,8 +113,8 @@ namespace Englib.Cert.Kinds.ElectricalLoadPower
 open Englib.Run Englib.Cert
 
 /-- Checks `load-power` certificates. -/
-def checkLoadPower : KindCheck := .simple fun contents => do
-  let V ← verifyLoadPowerJson contents
+def checkLoadPower : KindCheck := .json fun j => do
+  let V ← verifyLoadPowerOfJson j
   pure ("power-ok",
     s!"  ({showShort (MaxPower.powerQ V.Vs V.r V.R)} W; ",
     ["a linear source with a constant internal resistance (Thévenin)",

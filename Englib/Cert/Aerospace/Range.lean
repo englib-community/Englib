@@ -123,11 +123,15 @@ def verifyRange (c : RangeLit) : Except String VerifiedRange := do
     throw s!"range: the aircraft is only shown to fly {showShort (lo / 1000)} km, less than the \
       {showShort (m / 1000)} km claimed{beyondText m lo}"
 
+/-- `verifyRange` of a certificate's JSON value. -/
+def verifyRangeOfJson (j : Json) : Except String VerifiedRange := do
+  let c ← fromJson? (α := RangeLit) j
+  verifyRange c
+
 /-- Parse a JSON string and `verifyRange` it. -/
 def verifyRangeJson (s : String) : Except String VerifiedRange := do
   let j ← Json.parse s
-  let c ← fromJson? (α := RangeLit) j
-  verifyRange c
+  verifyRangeOfJson j
 
 end Englib.Cert
 
@@ -141,8 +145,8 @@ namespace Englib.Cert.Kinds.AerospaceRange
 open Englib.Run Englib.Cert
 
 /-- Checks `breguet-range` certificates. -/
-def checkRange : KindCheck := .simple fun contents => do
-  let R ← verifyRangeJson contents
+def checkRange : KindCheck := .json fun j => do
+  let R ← verifyRangeOfJson j
   let lo := rangeLo R.V R.c R.LD R.W₀ R.W₁
   pure ("range-ok",
     s!"  (at least {showShort (lo / 1000)} km, {showShort (R.minRange / 1000)} km claimed; ",

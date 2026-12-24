@@ -244,11 +244,15 @@ def verifyReluProof (cert : ReluProofLit) : Except String VerifiedReluProof := d
         throw s!"{w}: {reluLeafError P o.1 o.2.1 o.2.2}"
     throw "the check failed"
 
+/-- `verifyReluProof` of a certificate's JSON value. -/
+def verifyReluProofOfJson (j : Json) : Except String VerifiedReluProof := do
+  let cert ← fromJson? (α := ReluProofLit) j
+  verifyReluProof cert
+
 /-- Parse a JSON string and `verifyReluProof` it. -/
 def verifyReluProofJson (s : String) : Except String VerifiedReluProof := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ReluProofLit) j
-  verifyReluProof cert
+  verifyReluProofOfJson j
 
 end Englib.Cert
 
@@ -262,8 +266,8 @@ namespace Englib.Cert.Kinds.CoreNeuralNetProof
 open Englib.Run Englib.Cert
 
 /-- Checks `relu-proof` certificates. -/
-def checkReluProof : KindCheck := .simple fun contents => do
-  let V ← verifyReluProofJson contents
+def checkReluProof : KindCheck := .json fun j => do
+  let V ← verifyReluProofOfJson j
   let (nLeaves, nLemmas) := reluCount V.t
   pure ("proved",
     s!"  (every input in the box gives objective · output ≤ {showShort V.Q.d}; \

@@ -82,11 +82,15 @@ def verifyLoan (c : LoanLit) : Except String VerifiedLoan := do
     throw s!"a payment of {showDec a 2} does not repay the loan in {n} periods; at least \
       {showDecUp (Loan.paymentQ L r n) 2} is needed"
 
+/-- `verifyLoan` of a certificate's JSON value. -/
+def verifyLoanOfJson (j : Json) : Except String VerifiedLoan := do
+  let c ← fromJson? (α := LoanLit) j
+  verifyLoan c
+
 /-- Parse a JSON string and `verifyLoan` it. -/
 def verifyLoanJson (s : String) : Except String VerifiedLoan := do
   let j ← Json.parse s
-  let c ← fromJson? (α := LoanLit) j
-  verifyLoan c
+  verifyLoanOfJson j
 
 end Englib.Cert
 
@@ -100,8 +104,8 @@ namespace Englib.Cert.Kinds.FinanceLoan
 open Englib.Run Englib.Cert
 
 /-- Checks `loan` certificates. -/
-def checkLoan : KindCheck := .simple fun contents => do
-  let V ← verifyLoanJson contents
+def checkLoan : KindCheck := .json fun j => do
+  let V ← verifyLoanOfJson j
   pure ("repaid",
     s!"  ({V.n} payments; ",
     ["loan contract"])

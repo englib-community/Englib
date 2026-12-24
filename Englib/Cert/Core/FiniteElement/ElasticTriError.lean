@@ -474,11 +474,15 @@ def verifyElasticRec (c : ElasticTriLit) (L? : Option VerifiedElasticLower) :
   else
     throw "recovered: the check failed"
 
+/-- `verifyElasticTri` of a certificate's JSON value. -/
+def verifyElasticTriOfJson (j : Json) : Except String VerifiedElasticTri := do
+  let c ← fromJson? (α := ElasticTriLit) j
+  verifyElasticTri c
+
 /-- Parse a JSON string and `verifyElasticTri` it. -/
 def verifyElasticTriJson (s : String) : Except String VerifiedElasticTri := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ElasticTriLit) j
-  verifyElasticTri c
+  verifyElasticTriOfJson j
 
 end Englib.Cert
 
@@ -492,8 +496,8 @@ namespace Englib.Cert.Kinds.CoreElasticTriError
 open Englib.Run Englib.Cert
 
 /-- Checks `elastic-tri-error` certificates. -/
-def checkElasticTri : KindCheck := .simple fun contents => do
-  let lit ← (Json.parse contents >>= fromJson? (α := ElasticTriLit))
+def checkElasticTri : KindCheck := .json fun j => do
+  let lit ← (fromJson? (α := ElasticTriLit) j)
   let V ← verifyElasticTri lit
   let L ← verifyElasticLower lit V
   let R ← verifyElasticRec lit L

@@ -91,11 +91,15 @@ def verifyRainHarvest (cert : RainHarvestLit) : Except String VerifiedRainHarves
     throw s!"water: {showShort (RainHarvest.collectedQ c A R)} m³, less than the {showShort D} m³ \
       demand"
 
+/-- `verifyRainHarvest` of a certificate's JSON value. -/
+def verifyRainHarvestOfJson (j : Json) : Except String VerifiedRainHarvest := do
+  let cert ← fromJson? (α := RainHarvestLit) j
+  verifyRainHarvest cert
+
 /-- Parse a JSON string and `verifyRainHarvest` it. -/
 def verifyRainHarvestJson (s : String) : Except String VerifiedRainHarvest := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := RainHarvestLit) j
-  verifyRainHarvest cert
+  verifyRainHarvestOfJson j
 
 end Englib.Cert
 
@@ -109,8 +113,8 @@ namespace Englib.Cert.Kinds.BuildingRainHarvest
 open Englib.Run Englib.Cert
 
 /-- Checks `rain-harvest` certificates. -/
-def checkRainHarvest : KindCheck := .simple fun contents => do
-  let V ← verifyRainHarvestJson contents
+def checkRainHarvest : KindCheck := .json fun j => do
+  let V ← verifyRainHarvestOfJson j
   pure ("meets",
     s!"  ({showShort (RainHarvest.collectedQ V.c V.A V.R)} m³; ",
     ["totals over the period: a tank must also bridge the dry months, another check",

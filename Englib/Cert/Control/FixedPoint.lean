@@ -275,11 +275,15 @@ def verifyFixedPoint (c : FixedPointLit) : Except String VerifiedFixedPoint := d
       h.2.2.2.2.1, h.2.2.2.2.2⟩
   else throw "certificate invalid"
 
+/-- `verifyFixedPoint` of a certificate's JSON value. -/
+def verifyFixedPointOfJson (j : Json) : Except String VerifiedFixedPoint := do
+  let c ← fromJson? (α := FixedPointLit) j
+  verifyFixedPoint c
+
 /-- Parse a JSON string and `verifyFixedPoint` it. -/
 def verifyFixedPointJson (s : String) : Except String VerifiedFixedPoint := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FixedPointLit) j
-  verifyFixedPoint c
+  verifyFixedPointOfJson j
 
 end Englib.Cert
 

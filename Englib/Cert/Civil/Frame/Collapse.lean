@@ -139,11 +139,15 @@ def verifyFrameCollapse (c : FrameCollapseLit) : Except String VerifiedFrameColl
       throw s!"the static factor {showDec μ 4} is below the required {showDec req 4}"
   else throw "internal error: the loads are not the factor times the pattern"
 
+/-- `verifyFrameCollapse` of a certificate's JSON value. -/
+def verifyFrameCollapseOfJson (j : Json) : Except String VerifiedFrameCollapse := do
+  let c ← fromJson? (α := FrameCollapseLit) j
+  verifyFrameCollapse c
+
 /-- Parse a JSON string and `verifyFrameCollapse` it. -/
 def verifyFrameCollapseJson (s : String) : Except String VerifiedFrameCollapse := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FrameCollapseLit) j
-  verifyFrameCollapse c
+  verifyFrameCollapseOfJson j
 
 end Englib.Cert
 
@@ -157,8 +161,8 @@ namespace Englib.Cert.Kinds.CivilFrameCollapse
 open Englib.Run Englib.Cert
 
 /-- Checks `frame-collapse` certificates. -/
-def checkFrameCollapse : KindCheck := .simple fun contents => do
-  let V ← verifyFrameCollapseJson contents
+def checkFrameCollapse : KindCheck := .json fun j => do
+  let V ← verifyFrameCollapseOfJson j
   pure ("carries-required",
     s!"  (collapse factor between {showDec V.μ 4} and {showDecUp V.upper 4}, \
       {V.frame.m} members; ",

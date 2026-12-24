@@ -91,11 +91,15 @@ def verifyBoneStrain (cert : BoneStrainLit) : Except String VerifiedBoneStrain :
     let e := Mechanostat.strainQ s E
     throw s!"strain: {showShort e}, outside the band {showShort lo} to {showShort hi}"
 
+/-- `verifyBoneStrain` of a certificate's JSON value. -/
+def verifyBoneStrainOfJson (j : Json) : Except String VerifiedBoneStrain := do
+  let cert ← fromJson? (α := BoneStrainLit) j
+  verifyBoneStrain cert
+
 /-- Parse a JSON string and `verifyBoneStrain` it. -/
 def verifyBoneStrainJson (s : String) : Except String VerifiedBoneStrain := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := BoneStrainLit) j
-  verifyBoneStrain cert
+  verifyBoneStrainOfJson j
 
 end Englib.Cert
 
@@ -109,8 +113,8 @@ namespace Englib.Cert.Kinds.BiomedicalBoneStrain
 open Englib.Run Englib.Cert
 
 /-- Checks `bone-strain` certificates. -/
-def checkBoneStrain : KindCheck := .simple fun contents => do
-  let V ← verifyBoneStrainJson contents
+def checkBoneStrain : KindCheck := .json fun j => do
+  let V ← verifyBoneStrainOfJson j
   pure ("in-band",
     s!"  (strain {showShort (Mechanostat.strainQ V.s V.E)}; ",
     ["the band's ends come from the literature cited with them; they vary between bones",

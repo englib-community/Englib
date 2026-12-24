@@ -72,10 +72,14 @@ def verifySparseSystem (c : SparseSystemLit) : Except String VerifiedSparseSyste
   else
     throw (sparseFailure I)
 
+/-- `verifySparseSystem` of a certificate's JSON value. -/
+def verifySparseSystemOfJson (j : Json) : Except String VerifiedSparseSystem := do
+  verifySparseSystem (← fromJson? (α := SparseSystemLit) j)
+
 /-- Validate a `sparse-system` certificate given as JSON text. -/
 def verifySparseSystemJson (s : String) : Except String VerifiedSparseSystem := do
   let j ← Json.parse s
-  verifySparseSystem (← fromJson? (α := SparseSystemLit) j)
+  verifySparseSystemOfJson j
 
 end Englib.Cert
 
@@ -89,8 +93,8 @@ namespace Englib.Cert.Kinds.CoreSparseSystem
 open Englib.Run Englib.Cert
 
 /-- Checks `sparse-system` certificates. -/
-def checkSparseSystem : KindCheck := .simple fun contents => do
-  let V ← verifySparseSystemJson contents
+def checkSparseSystem : KindCheck := .json fun j => do
+  let V ← verifySparseSystemOfJson j
   pure ("error-bounded",
     s!"  ({V.I.K.size} unknowns, {V.I.nnzK} entries in K, {V.I.nnzL} in the factor; \
       stiffness at least {showDec V.μ 9}, error at most {showDecUp V.I.bound 9} in every \

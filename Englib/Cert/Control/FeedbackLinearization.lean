@@ -233,6 +233,10 @@ def verifyFeedbackLin (c : FeedbackLinLit) : Except String VerifiedFeedbackLin :
   if h : lf.Valid then pure ⟨n, m, r, lf, h, closed⟩
   else throw "certificate invalid (internal)"
 
+/-- `verifyFeedbackLin` of a certificate's JSON value. -/
+def verifyFeedbackLinOfJson (j : Json) : Except String VerifiedFeedbackLin := do
+  verifyFeedbackLin (← fromJson? (α := FeedbackLinLit) j)
+
 /-- Parse a JSON string and `verifyFeedbackLin` it. -/
 def verifyFeedbackLinJson (s : String) : Except String VerifiedFeedbackLin := do
   verifyFeedbackLin (← fromJson? (α := FeedbackLinLit) (← Json.parse s))
@@ -251,8 +255,8 @@ namespace Englib.Cert.Kinds.ControlFeedbackLinearization
 open Englib.Run Englib.Cert
 
 /-- Checks `feedback-linearization` certificates. -/
-def checkFeedbackLinearization : KindCheck := .simple fun contents => do
-  let V ← verifyFeedbackLinJson contents
+def checkFeedbackLinearization : KindCheck := .json fun j => do
+  let V ← verifyFeedbackLinOfJson j
   pure ((if V.closed.isSome then "linearized-and-decaying" else "linearized"),
     s!"  (in the coordinates z = T(x), {V.r} of them, the feedback makes the {V.n}-state \
       system exactly linear, z' = A z + B v, for every motion{if V.closed.isSome then

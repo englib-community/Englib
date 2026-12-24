@@ -82,11 +82,15 @@ def verifyFlash (c : FlashLit) : Except String VerifiedFlash := do
     if 0 < Flash.residualQ f.z f.k f.hi then throw "the share of vapour is above the bracket"
     throw "nothing separates: k is 1 for every substance that is present"
 
+/-- `verifyFlash` of a certificate's JSON value. -/
+def verifyFlashOfJson (j : Json) : Except String VerifiedFlash := do
+  let c ← fromJson? (α := FlashLit) j
+  verifyFlash c
+
 /-- Parse a JSON string and `verifyFlash` it. -/
 def verifyFlashJson (s : String) : Except String VerifiedFlash := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FlashLit) j
-  verifyFlash c
+  verifyFlashOfJson j
 
 end Englib.Cert
 

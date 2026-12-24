@@ -222,11 +222,15 @@ def verifyRCInteraction (c : RCInteractionLit) : Except String VerifiedRCInterac
     else throw "concrete.exponent: must be at least 1"
   else throw "concrete.strainPeak: must be positive"
 
+/-- `verifyRCInteraction` of a certificate's JSON value. -/
+def verifyRCInteractionOfJson (j : Json) : Except String VerifiedRCInteraction := do
+  let c ← fromJson? (α := RCInteractionLit) j
+  verifyRCInteraction c
+
 /-- Parse a JSON string and `verifyRCInteraction` it. -/
 def verifyRCInteractionJson (s : String) : Except String VerifiedRCInteraction := do
   let j ← Json.parse s
-  let c ← fromJson? (α := RCInteractionLit) j
-  verifyRCInteraction c
+  verifyRCInteractionOfJson j
 
 end Englib.Cert
 
@@ -240,8 +244,8 @@ namespace Englib.Cert.Kinds.CivilConcreteInteraction
 open Englib.Run Englib.Cert
 
 /-- Checks `rc-interaction` certificates. -/
-def checkRcInteraction : KindCheck := .simple fun contents => do
-  let V ← verifyRCInteractionJson contents
+def checkRcInteraction : KindCheck := .json fun j => do
+  let V ← verifyRCInteractionOfJson j
   pure ("points-exact",
     s!"  ({V.points.length} planes of strain, each within the strain limits, give exactly \
       the claimed axial forces and moments (integrals of the stresses over the section); ",

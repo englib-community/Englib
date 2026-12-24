@@ -119,11 +119,15 @@ def verifyCantilever (c : CantileverLit) : Except String VerifiedCantilever := d
       {showShort (fmin / 1000)} kHz claimed. A shorter beam (frequency as 1/L²) or a thicker one \
       raises it"
 
+/-- `verifyCantilever` of a certificate's JSON value. -/
+def verifyCantileverOfJson (j : Json) : Except String VerifiedCantilever := do
+  let c ← fromJson? (α := CantileverLit) j
+  verifyCantilever c
+
 /-- Parse a JSON string and `verifyCantilever` it. -/
 def verifyCantileverJson (s : String) : Except String VerifiedCantilever := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CantileverLit) j
-  verifyCantilever c
+  verifyCantileverOfJson j
 
 end Englib.Cert
 
@@ -137,8 +141,8 @@ namespace Englib.Cert.Kinds.NanotechnologyCantilever
 open Englib.Run Englib.Cert
 
 /-- Checks `cantilever-frequency` certificates. -/
-def checkCantilever : KindCheck := .simple fun contents => do
-  let V ← verifyCantileverJson contents
+def checkCantilever : KindCheck := .json fun j => do
+  let V ← verifyCantileverOfJson j
   pure ("frequency-ok",
     s!"  (ω² = {showShort (Cantilever.freqSqQ V.E V.ρ V.a V.w V.t V.L)} rad²/s²; ",
     ["a simple beam fixed at one end; the share of moving mass given",

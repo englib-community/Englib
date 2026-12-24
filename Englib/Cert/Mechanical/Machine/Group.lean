@@ -109,11 +109,15 @@ def verifyJointGroup (c : JointGroupLit) : Except String VerifiedJointGroup := d
       the allowed {showShort allowed}{beyondText stress allowed}. Fix: make every piece at \
       least {showShort (rootUp (sq i / allowed ^ 2))} times larger in area (same layout)"
 
+/-- `verifyJointGroup` of a certificate's JSON value. -/
+def verifyJointGroupOfJson (j : Json) : Except String VerifiedJointGroup := do
+  let c ← fromJson? (α := JointGroupLit) j
+  verifyJointGroup c
+
 /-- Parse a JSON string and `verifyJointGroup` it. -/
 def verifyJointGroupJson (s : String) : Except String VerifiedJointGroup := do
   let j ← Json.parse s
-  let c ← fromJson? (α := JointGroupLit) j
-  verifyJointGroup c
+  verifyJointGroupOfJson j
 
 end Englib.Cert
 

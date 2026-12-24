@@ -89,11 +89,15 @@ def verifyDeadweight (c : DeadweightLit) : Except String VerifiedDeadweight := d
       {showDec (Deadweight.cargoQ Δ L w) 1} t: carry at most that much.\
       {adviseFail f xs x false}"
 
+/-- `verifyDeadweight` of a certificate's JSON value. -/
+def verifyDeadweightOfJson (j : Json) : Except String VerifiedDeadweight := do
+  let c ← fromJson? (α := DeadweightLit) j
+  verifyDeadweight c
+
 /-- Parse a JSON string and `verifyDeadweight` it. -/
 def verifyDeadweightJson (s : String) : Except String VerifiedDeadweight := do
   let j ← Json.parse s
-  let c ← fromJson? (α := DeadweightLit) j
-  verifyDeadweight c
+  verifyDeadweightOfJson j
 
 end Englib.Cert
 
@@ -107,8 +111,8 @@ namespace Englib.Cert.Kinds.MaritimeDeadweight
 open Englib.Run Englib.Cert
 
 /-- Checks `deadweight` certificates. -/
-def checkDeadweight : KindCheck := .simple fun contents => do
-  let V ← verifyDeadweightJson contents
+def checkDeadweight : KindCheck := .json fun j => do
+  let V ← verifyDeadweightOfJson j
   pure ("cargo-fits",
     s!"  ({showShort V.x} t of cargo; {(fun (f, xs) => adviseOk f xs V.x false
       "cargo the ship can take") (deadweightModel V.Δ V.L V.w)}; ",

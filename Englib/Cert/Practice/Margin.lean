@@ -81,11 +81,15 @@ def verifyCapacity (c : CapacityLit) : Except String VerifiedCapacity := do
         throw s!"item {i.val + 1}: the demand is {showDec (100 * (D i / C i)) 1} % of the capacity"
     throw "an item fails the check"
 
+/-- `verifyCapacity` of a certificate's JSON value. -/
+def verifyCapacityOfJson (j : Json) : Except String VerifiedCapacity := do
+  let c ← fromJson? (α := CapacityLit) j
+  verifyCapacity c
+
 /-- Parse a JSON string and `verifyCapacity` it. -/
 def verifyCapacityJson (s : String) : Except String VerifiedCapacity := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CapacityLit) j
-  verifyCapacity c
+  verifyCapacityOfJson j
 
 end Englib.Cert
 
@@ -99,8 +103,8 @@ namespace Englib.Cert.Kinds.PracticeMargin
 open Englib.Run Englib.Cert
 
 /-- Checks `capacity` certificates. -/
-def checkCapacity : KindCheck := .simple fun contents => do
-  let V ← verifyCapacityJson contents
+def checkCapacity : KindCheck := .json fun j => do
+  let V ← verifyCapacityOfJson j
   pure ("within-capacity",
     s!"  ({V.n} items; ",
     ["capacities from the design", "demands from the loads"])

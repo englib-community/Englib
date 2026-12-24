@@ -131,11 +131,15 @@ def verifyBoundedReal (c : BoundedRealLit) : Except String VerifiedBoundedReal :
   if h : cert.Valid G then pure ⟨n, m, p, G, cert, h⟩
   else throw "certificate invalid"
 
+/-- `verifyBoundedReal` of a certificate's JSON value. -/
+def verifyBoundedRealOfJson (j : Json) : Except String VerifiedBoundedReal := do
+  let c ← fromJson? (α := BoundedRealLit) j
+  verifyBoundedReal c
+
 /-- Parse a JSON string and `verifyBoundedReal` it. -/
 def verifyBoundedRealJson (s : String) : Except String VerifiedBoundedReal := do
   let j ← Json.parse s
-  let c ← fromJson? (α := BoundedRealLit) j
-  verifyBoundedReal c
+  verifyBoundedRealOfJson j
 
 end Parse
 

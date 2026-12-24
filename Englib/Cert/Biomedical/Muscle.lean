@@ -93,11 +93,15 @@ def verifyMuscle (c : MuscleLit) : Except String VerifiedMuscle := do
     throw s!"muscle: {showShort got} N needed, more than the {showShort Mmax} N claimed\
       {beyondText got Mmax}"
 
+/-- `verifyMuscle` of a certificate's JSON value. -/
+def verifyMuscleOfJson (j : Json) : Except String VerifiedMuscle := do
+  let c ← fromJson? (α := MuscleLit) j
+  verifyMuscle c
+
 /-- Parse a JSON string and `verifyMuscle` it. -/
 def verifyMuscleJson (s : String) : Except String VerifiedMuscle := do
   let j ← Json.parse s
-  let c ← fromJson? (α := MuscleLit) j
-  verifyMuscle c
+  verifyMuscleOfJson j
 
 end Englib.Cert
 
@@ -111,8 +115,8 @@ namespace Englib.Cert.Kinds.BiomedicalMuscle
 open Englib.Run Englib.Cert
 
 /-- Checks `muscle-force` certificates. -/
-def checkMuscle : KindCheck := .simple fun contents => do
-  let V ← verifyMuscleJson contents
+def checkMuscle : KindCheck := .json fun j => do
+  let V ← verifyMuscleOfJson j
   pure ("force-ok",
     s!"  ({showShort (V.W * (V.b / V.a))} N; ",
     ["a static lever: one muscle, forces parallel, no acceleration",

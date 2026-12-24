@@ -156,11 +156,15 @@ def uncertaintyAdvice (V : VerifiedUncertaintyBudget) : String :=
   s!"expanded uncertainty at most {showShort U} {V.unit} (k = {showShort V.k}), limit \
     {showShort V.limit} {V.unit}; biggest sources: {shareText V.c V.u V.names}"
 
+/-- `verifyUncertaintyBudget` of a certificate's JSON value. -/
+def verifyUncertaintyBudgetOfJson (j : Json) : Except String VerifiedUncertaintyBudget := do
+  let c ← fromJson? (α := UncertaintyBudgetLit) j
+  verifyUncertaintyBudget c
+
 /-- Parse a JSON string and `verifyUncertaintyBudget` it. -/
 def verifyUncertaintyBudgetJson (s : String) : Except String VerifiedUncertaintyBudget := do
   let j ← Json.parse s
-  let c ← fromJson? (α := UncertaintyBudgetLit) j
-  verifyUncertaintyBudget c
+  verifyUncertaintyBudgetOfJson j
 
 end Englib.Cert
 
@@ -174,8 +178,8 @@ namespace Englib.Cert.Kinds.PracticeUncertaintyBudget
 open Englib.Run Englib.Cert
 
 /-- Checks `uncertainty-budget` certificates. -/
-def checkUncertaintyBudget : KindCheck := .simple fun contents => do
-  let V ← verifyUncertaintyBudgetJson contents
+def checkUncertaintyBudget : KindCheck := .json fun j => do
+  let V ← verifyUncertaintyBudgetOfJson j
   pure ("uncertainty-within-limit", s!"  ({uncertaintyAdvice V}; ",
     ["every source of uncertainty is listed", "the sources are independent",
       "each standard uncertainty is right (calibration certificates, resolution, ...)"])

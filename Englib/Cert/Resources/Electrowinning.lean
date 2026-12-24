@@ -110,11 +110,15 @@ def verifyElectrowinningMass (cert : ElectrowinningMassLit) :
     let got := Electrowinning.massQ e I t M z Constants.faraday
     throw s!"mass: {showShort got} g, less than the {showShort m} g claimed{beyondText got m}"
 
+/-- `verifyElectrowinningMass` of a certificate's JSON value. -/
+def verifyElectrowinningMassOfJson (j : Json) : Except String VerifiedElectrowinningMass := do
+  let cert ← fromJson? (α := ElectrowinningMassLit) j
+  verifyElectrowinningMass cert
+
 /-- Parse a JSON string and `verifyElectrowinningMass` it. -/
 def verifyElectrowinningMassJson (s : String) : Except String VerifiedElectrowinningMass := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ElectrowinningMassLit) j
-  verifyElectrowinningMass cert
+  verifyElectrowinningMassOfJson j
 
 end Englib.Cert
 
@@ -128,8 +132,8 @@ namespace Englib.Cert.Kinds.ResourcesElectrowinning
 open Englib.Run Englib.Cert
 
 /-- Checks `electrowinning-mass` certificates. -/
-def checkElectrowinningMass : KindCheck := .simple fun contents => do
-  let V ← verifyElectrowinningMassJson contents
+def checkElectrowinningMass : KindCheck := .json fun j => do
+  let V ← verifyElectrowinningMassOfJson j
   pure ("plates",
     s!"  ({showShort (Electrowinning.massQ V.e V.I V.t V.M V.z Constants.faraday)} g; ",
     ["the current efficiency measured for this cell: side reactions take the rest",

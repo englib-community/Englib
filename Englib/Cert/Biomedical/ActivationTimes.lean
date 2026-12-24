@@ -250,11 +250,15 @@ def verifyActivation (cert : ActivationLit) : Except String VerifiedActivation :
     else throw "internal: velocities"
   else throw "internal: traces"
 
+/-- `verifyActivation` of a certificate's JSON value. -/
+def verifyActivationOfJson (j : Json) : Except String VerifiedActivation := do
+  let cert ← fromJson? (α := ActivationLit) j
+  verifyActivation cert
+
 /-- Parse a JSON string and `verifyActivation` it. -/
 def verifyActivationJson (s : String) : Except String VerifiedActivation := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ActivationLit) j
-  verifyActivation cert
+  verifyActivationOfJson j
 
 end Englib.Cert
 
@@ -268,8 +272,8 @@ namespace Englib.Cert.Kinds.BiomedicalActivationTimes
 open Englib.Run Englib.Cert
 
 /-- Checks `activation-times` certificates. -/
-def checkActivation : KindCheck := .simple fun contents => do
-  let V ← verifyActivationJson contents
+def checkActivation : KindCheck := .json fun j => do
+  let V ← verifyActivationOfJson j
   let acts := ", ".intercalate (V.traces.map fun tr => s!"{tr.name} {showShort (actOf V.θ tr)}")
   pure ("quantities-checked",
     s!"  ({V.traces.length} traces, {V.vels.length} velocities; activation at \

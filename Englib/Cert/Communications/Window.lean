@@ -92,11 +92,15 @@ def verifyWindow (c : WindowLit) : Except String VerifiedWindow := do
       {showShort (u * 100)}% claimed. A window of {showShort (1 + 2 * (tp / tf))} frames keeps \
       it always busy"
 
+/-- `verifyWindow` of a certificate's JSON value. -/
+def verifyWindowOfJson (j : Json) : Except String VerifiedWindow := do
+  let c ← fromJson? (α := WindowLit) j
+  verifyWindow c
+
 /-- Parse a JSON string and `verifyWindow` it. -/
 def verifyWindowJson (s : String) : Except String VerifiedWindow := do
   let j ← Json.parse s
-  let c ← fromJson? (α := WindowLit) j
-  verifyWindow c
+  verifyWindowOfJson j
 
 end Englib.Cert
 
@@ -110,8 +114,8 @@ namespace Englib.Cert.Kinds.CommunicationsWindow
 open Englib.Run Englib.Cert
 
 /-- Checks `link-window` certificates. -/
-def checkWindow : KindCheck := .simple fun contents => do
-  let V ← verifyWindowJson contents
+def checkWindow : KindCheck := .json fun j => do
+  let V ← verifyWindowOfJson j
   pure ("window-ok",
     s!"  (busy {showShort (Window.utilizationQ V.W (V.tp / V.tf) * 100)}% of the time, " ++
       s!"{showShort (V.u * 100)}% claimed; ",

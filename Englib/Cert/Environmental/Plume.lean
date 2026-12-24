@@ -113,11 +113,15 @@ def verifyPlume (c : PlumeLit) : Except String VerifiedPlume := do
       limit of {showShort (C * 1000000)} µg/m³{beyondText hi C}. A taller stack, a higher exit \
       speed (more plume rise) or a lower emission lowers it"
 
+/-- `verifyPlume` of a certificate's JSON value. -/
+def verifyPlumeOfJson (j : Json) : Except String VerifiedPlume := do
+  let c ← fromJson? (α := PlumeLit) j
+  verifyPlume c
+
 /-- Parse a JSON string and `verifyPlume` it. -/
 def verifyPlumeJson (s : String) : Except String VerifiedPlume := do
   let j ← Json.parse s
-  let c ← fromJson? (α := PlumeLit) j
-  verifyPlume c
+  verifyPlumeOfJson j
 
 end Englib.Cert
 
@@ -131,8 +135,8 @@ namespace Englib.Cert.Kinds.EnvironmentalPlume
 open Englib.Run Englib.Cert
 
 /-- Checks `plume-ground` certificates. -/
-def checkPlume : KindCheck := .simple fun contents => do
-  let V ← verifyPlumeJson contents
+def checkPlume : KindCheck := .json fun j => do
+  let V ← verifyPlumeOfJson j
   pure ("below-limit",
     s!"  (at most {showShort (plumeHi V.Q V.u V.σy V.σz V.H * 1000000)} µg/m³, limit " ++
       s!"{showShort (V.C * 1000000)} µg/m³; ",

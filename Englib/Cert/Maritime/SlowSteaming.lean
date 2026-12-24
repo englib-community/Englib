@@ -95,11 +95,15 @@ def verifyVoyage (c : VoyageLit) : Except String VerifiedVoyage := do
       {showShort F} t on board{beyondText need F}. The fuel grows as the square of the speed: \
       {showShort (V * 9 / 10)} kn would use {showShort (SlowSteaming.tripQ k (V * 9 / 10) d)} t"
 
+/-- `verifyVoyage` of a certificate's JSON value. -/
+def verifyVoyageOfJson (j : Json) : Except String VerifiedVoyage := do
+  let c ← fromJson? (α := VoyageLit) j
+  verifyVoyage c
+
 /-- Parse a JSON string and `verifyVoyage` it. -/
 def verifyVoyageJson (s : String) : Except String VerifiedVoyage := do
   let j ← Json.parse s
-  let c ← fromJson? (α := VoyageLit) j
-  verifyVoyage c
+  verifyVoyageOfJson j
 
 end Englib.Cert
 
@@ -113,8 +117,8 @@ namespace Englib.Cert.Kinds.MaritimeSlowSteaming
 open Englib.Run Englib.Cert
 
 /-- Checks `voyage-fuel` certificates. -/
-def checkVoyage : KindCheck := .simple fun contents => do
-  let C ← verifyVoyageJson contents
+def checkVoyage : KindCheck := .json fun j => do
+  let C ← verifyVoyageOfJson j
   pure ("fuel-ok",
     s!"  ({showShort (SlowSteaming.tripQ C.k C.V C.d)} t at {showShort C.V} kn, " ++
       s!"{showShort C.F} t on board; ",

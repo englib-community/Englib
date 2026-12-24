@@ -98,11 +98,15 @@ def verifyStreamMix (cert : StreamMixLit) : Except String VerifiedStreamMix := d
     let got := (m1 * c1 + m2 * c2) / (m1 + m2)
     throw s!"mix: {showShort got}, above the {showShort cmax} claimed{beyondText got cmax}"
 
+/-- `verifyStreamMix` of a certificate's JSON value. -/
+def verifyStreamMixOfJson (j : Json) : Except String VerifiedStreamMix := do
+  let cert ← fromJson? (α := StreamMixLit) j
+  verifyStreamMix cert
+
 /-- Parse a JSON string and `verifyStreamMix` it. -/
 def verifyStreamMixJson (s : String) : Except String VerifiedStreamMix := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := StreamMixLit) j
-  verifyStreamMix cert
+  verifyStreamMixOfJson j
 
 end Englib.Cert
 
@@ -116,8 +120,8 @@ namespace Englib.Cert.Kinds.ChemicalStreamMix
 open Englib.Run Englib.Cert
 
 /-- Checks `stream-mix` certificates. -/
-def checkStreamMix : KindCheck := .simple fun contents => do
-  let V ← verifyStreamMixJson contents
+def checkStreamMix : KindCheck := .json fun j => do
+  let V ← verifyStreamMixOfJson j
   pure ("mix-ok",
     s!"  (mix {showShort ((V.m1 * V.c1 + V.m2 * V.c2) / (V.m1 + V.m2))}; ",
     ["full mixing, no reaction; flows and concentrations on the same basis (mass or volume)",

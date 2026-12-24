@@ -100,11 +100,15 @@ def verifyRegenEnergy (cert : RegenEnergyLit) : Except String VerifiedRegenEnerg
       {showShort E} \
       J claimed"
 
+/-- `verifyRegenEnergy` of a certificate's JSON value. -/
+def verifyRegenEnergyOfJson (j : Json) : Except String VerifiedRegenEnergy := do
+  let cert ← fromJson? (α := RegenEnergyLit) j
+  verifyRegenEnergy cert
+
 /-- Parse a JSON string and `verifyRegenEnergy` it. -/
 def verifyRegenEnergyJson (s : String) : Except String VerifiedRegenEnergy := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := RegenEnergyLit) j
-  verifyRegenEnergy cert
+  verifyRegenEnergyOfJson j
 
 end Englib.Cert
 
@@ -118,8 +122,8 @@ namespace Englib.Cert.Kinds.AutomotiveRegen
 open Englib.Run Englib.Cert
 
 /-- Checks `regen-energy` certificates. -/
-def checkRegenEnergy : KindCheck := .simple fun contents => do
-  let V ← verifyRegenEnergyJson contents
+def checkRegenEnergy : KindCheck := .json fun j => do
+  let V ← verifyRegenEnergyOfJson j
   pure ("returns",
     s!"  ({showShort (Regen.recoveredQ V.eta V.m V.v1 V.v2)} J; ",
     ["the efficiency covers motor, inverter and battery together",

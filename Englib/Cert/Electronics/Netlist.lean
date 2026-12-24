@@ -485,11 +485,15 @@ def verifyLogicSchematic (c : LogicSchematicLit) : Except String VerifiedLogicSc
   else
     throw "the check failed"
 
+/-- `verifyLogicSchematic` of a certificate's JSON value. -/
+def verifyLogicSchematicOfJson (j : Json) : Except String VerifiedLogicSchematic := do
+  let c ← fromJson? (α := LogicSchematicLit) j
+  verifyLogicSchematic c
+
 /-- Parse a JSON string and `verifyLogicSchematic` it. -/
 def verifyLogicSchematicJson (s : String) : Except String VerifiedLogicSchematic := do
   let j ← Json.parse s
-  let c ← fromJson? (α := LogicSchematicLit) j
-  verifyLogicSchematic c
+  verifyLogicSchematicOfJson j
 
 end Englib.Cert
 

@@ -91,11 +91,15 @@ def verifyRunoff (c : RunoffLit) : Except String VerifiedRunoff := do
     throw s!"the composite coefficient is {showDecUp (Runoff.compositeQ C A) 3}, above the \
       limit {showDec L 3}.{adviseFail f xs L true}"
 
+/-- `verifyRunoff` of a certificate's JSON value. -/
+def verifyRunoffOfJson (j : Json) : Except String VerifiedRunoff := do
+  let c ← fromJson? (α := RunoffLit) j
+  verifyRunoff c
+
 /-- Parse a JSON string and `verifyRunoff` it. -/
 def verifyRunoffJson (s : String) : Except String VerifiedRunoff := do
   let j ← Json.parse s
-  let c ← fromJson? (α := RunoffLit) j
-  verifyRunoff c
+  verifyRunoffOfJson j
 
 end Englib.Cert
 
@@ -109,8 +113,8 @@ namespace Englib.Cert.Kinds.EnvironmentalRunoff
 open Englib.Run Englib.Cert
 
 /-- Checks `runoff` certificates. -/
-def checkRunoff : KindCheck := .simple fun contents => do
-  let V ← verifyRunoffJson contents
+def checkRunoff : KindCheck := .json fun j => do
+  let V ← verifyRunoffOfJson j
   pure ("within-limit",
     s!"  ({V.n} surfaces; ",
     ["runoff coefficients from the method followed", "limit from the drainage rule"])

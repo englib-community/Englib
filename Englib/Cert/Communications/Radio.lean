@@ -121,11 +121,15 @@ def verifyRadio (c : RadioLit) : Except String VerifiedRadio := do
       distance costs four times the power: more gain, more power or a shorter hop (a relay) \
       closes it"
 
+/-- `verifyRadio` of a certificate's JSON value. -/
+def verifyRadioOfJson (j : Json) : Except String VerifiedRadio := do
+  let c ← fromJson? (α := RadioLit) j
+  verifyRadio c
+
 /-- Parse a JSON string and `verifyRadio` it. -/
 def verifyRadioJson (s : String) : Except String VerifiedRadio := do
   let j ← Json.parse s
-  let c ← fromJson? (α := RadioLit) j
-  verifyRadio c
+  verifyRadioOfJson j
 
 end Englib.Cert
 
@@ -139,8 +143,8 @@ namespace Englib.Cert.Kinds.CommunicationsRadio
 open Englib.Run Englib.Cert
 
 /-- Checks `radio-link` certificates. -/
-def checkRadio : KindCheck := .simple fun contents => do
-  let V ← verifyRadioJson contents
+def checkRadio : KindCheck := .json fun j => do
+  let V ← verifyRadioOfJson j
   pure ("link-closes",
     s!"  (at least {showShort (friisLo V.P V.Gt V.Gr V.w / V.d ^ 2)} W at " ++
       s!"{showShort (V.d / 1000)} km, {showShort (V.m * V.s)} W needed; ",

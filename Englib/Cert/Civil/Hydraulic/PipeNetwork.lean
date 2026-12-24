@@ -236,11 +236,15 @@ def verifyPipeNetwork (c : PipeNetworkLit) : Except String VerifiedPipeNetwork :
     else throw "certificate invalid"
   else throw "internal error: resistance (please report)"
 
+/-- `verifyPipeNetwork` of a certificate's JSON value. -/
+def verifyPipeNetworkOfJson (j : Json) : Except String VerifiedPipeNetwork := do
+  let c ← fromJson? (α := PipeNetworkLit) j
+  verifyPipeNetwork c
+
 /-- Parse a JSON string and `verifyPipeNetwork` it. -/
 def verifyPipeNetworkJson (s : String) : Except String VerifiedPipeNetwork := do
   let j ← Json.parse s
-  let c ← fromJson? (α := PipeNetworkLit) j
-  verifyPipeNetwork c
+  verifyPipeNetworkOfJson j
 
 end Parse
 

@@ -102,6 +102,10 @@ def verifySlidingMode (c : SlidingModeLit) : Except String VerifiedSlidingMode :
   if h : D.Valid then pure ⟨D, h⟩
   else throw "certificate invalid (internal)"
 
+/-- `verifySlidingMode` of a certificate's JSON value. -/
+def verifySlidingModeOfJson (j : Json) : Except String VerifiedSlidingMode := do
+  verifySlidingMode (← fromJson? (α := SlidingModeLit) j)
+
 /-- Parse a JSON string and `verifySlidingMode` it. -/
 def verifySlidingModeJson (s : String) : Except String VerifiedSlidingMode := do
   verifySlidingMode (← fromJson? (α := SlidingModeLit) (← Json.parse s))
@@ -118,8 +122,8 @@ namespace Englib.Cert.Kinds.ControlSlidingMode
 open Englib.Run Englib.Cert
 
 /-- Checks `sliding-mode` certificates. -/
-def checkSlidingMode : KindCheck := .simple fun contents => do
-  let V ← verifySlidingModeJson contents
+def checkSlidingMode : KindCheck := .json fun j => do
+  let V ← verifySlidingModeOfJson j
   let t := exactText
   pure ("robust-tracking",
     s!"  (for every model error |d| ≤ {t V.D.F}: the sliding variable is within the layer \

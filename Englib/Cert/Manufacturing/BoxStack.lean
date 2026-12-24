@@ -92,11 +92,15 @@ def verifyBoxStack (cert : BoxStackLit) : Except String VerifiedBoxStack := do
       {showShort s} above its strength of {showShort bct}. At most \
       {Packaging.maxStackQ bct s w} boxes"
 
+/-- `verifyBoxStack` of a certificate's JSON value. -/
+def verifyBoxStackOfJson (j : Json) : Except String VerifiedBoxStack := do
+  let cert ← fromJson? (α := BoxStackLit) j
+  verifyBoxStack cert
+
 /-- Parse a JSON string and `verifyBoxStack` it. -/
 def verifyBoxStackJson (s : String) : Except String VerifiedBoxStack := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := BoxStackLit) j
-  verifyBoxStack cert
+  verifyBoxStackOfJson j
 
 end Englib.Cert
 
@@ -110,8 +114,8 @@ namespace Englib.Cert.Kinds.ManufacturingBoxStack
 open Englib.Run Englib.Cert
 
 /-- Checks `box-stack` certificates. -/
-def checkBoxStack : KindCheck := .simple fun contents => do
-  let V ← verifyBoxStackJson contents
+def checkBoxStack : KindCheck := .json fun j => do
+  let V ← verifyBoxStackOfJson j
   pure ("stack-ok",
     s!"  (bottom load {showShort (Packaging.bottomLoad V.n V.w)}; ",
     ["boxes stacked squarely, corners on corners",

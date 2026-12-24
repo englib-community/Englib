@@ -89,11 +89,15 @@ def verifyScreeningHits (cert : ScreeningHitsLit) : Except String VerifiedScreen
       samples, \
       less than the {showShort (q * 100)}% claimed"
 
+/-- `verifyScreeningHits` of a certificate's JSON value. -/
+def verifyScreeningHitsOfJson (j : Json) : Except String VerifiedScreeningHits := do
+  let cert ← fromJson? (α := ScreeningHitsLit) j
+  verifyScreeningHits cert
+
 /-- Parse a JSON string and `verifyScreeningHits` it. -/
 def verifyScreeningHitsJson (s : String) : Except String VerifiedScreeningHits := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ScreeningHitsLit) j
-  verifyScreeningHits cert
+  verifyScreeningHitsOfJson j
 
 end Englib.Cert
 
@@ -107,8 +111,8 @@ namespace Englib.Cert.Kinds.EnvironmentalBiotechScreeningHits
 open Englib.Run Englib.Cert
 
 /-- Checks `screening-hits` certificates. -/
-def checkScreeningHits : KindCheck := .simple fun contents => do
-  let V ← verifyScreeningHitsJson contents
+def checkScreeningHits : KindCheck := .json fun j => do
+  let V ← verifyScreeningHitsOfJson j
   pure ("chance-ok",
     s!"  ({showShort (Screening.hitQ V.p V.n * 100)}% with {V.n} samples; ",
     ["independent samples with the same chance",

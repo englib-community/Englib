@@ -202,11 +202,15 @@ def verifyPotentialNetwork (c : PotentialNetworkLit) :
           showDec l 6}"
     throw "the check failed"
 
+/-- `verifyPotentialNetwork` of a certificate's JSON value. -/
+def verifyPotentialNetworkOfJson (j : Json) : Except String VerifiedPotentialNetwork := do
+  let c ← fromJson? (α := PotentialNetworkLit) j
+  verifyPotentialNetwork c
+
 /-- Parse a JSON string and `verifyPotentialNetwork` it. -/
 def verifyPotentialNetworkJson (s : String) : Except String VerifiedPotentialNetwork := do
   let j ← Json.parse s
-  let c ← fromJson? (α := PotentialNetworkLit) j
-  verifyPotentialNetwork c
+  verifyPotentialNetworkOfJson j
 
 end Englib.Cert
 
@@ -220,8 +224,8 @@ namespace Englib.Cert.Kinds.CorePotentialNetwork
 open Englib.Run Englib.Cert
 
 /-- Checks `potential-network` certificates. -/
-def checkPotentialNetwork : KindCheck := .simple fun contents => do
-  let V ← verifyPotentialNetworkJson contents
+def checkPotentialNetwork : KindCheck := .json fun j => do
+  let V ← verifyPotentialNetworkOfJson j
   pure ("network-within-limits",
     s!"  ({V.n} free nodes, {V.B} branches, error at most {showDecUp (V.ρ / (1 - V.q)) 9}; ",
     ["the network is the right model of the system", "the conductances and sources are right"])

@@ -181,11 +181,15 @@ def verifyModalCombination (c : ModalCombinationLit) :
     | some (R, j) => throw (modalWhy cqc ζ ω j R)
     | none => throw "responses: a bound does not hold"
 
+/-- `verifyModalCombination` of a certificate's JSON value. -/
+def verifyModalCombinationOfJson (j : Json) : Except String VerifiedModalCombination := do
+  let c ← fromJson? (α := ModalCombinationLit) j
+  verifyModalCombination c
+
 /-- Parse a JSON string and `verifyModalCombination` it. -/
 def verifyModalCombinationJson (s : String) : Except String VerifiedModalCombination := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ModalCombinationLit) j
-  verifyModalCombination c
+  verifyModalCombinationOfJson j
 
 end Englib.Cert
 
@@ -199,8 +203,8 @@ namespace Englib.Cert.Kinds.CoreModesCombination
 open Englib.Run Englib.Cert
 
 /-- Checks `modal-combination` certificates. -/
-def checkModalCombination : KindCheck := .simple fun contents => do
-  let V ← verifyModalCombinationJson contents
+def checkModalCombination : KindCheck := .json fun j => do
+  let V ← verifyModalCombinationOfJson j
   pure ("bounds-exact",
     s!"  ({V.responses.length} combined values by {if V.cqc then "CQC" else "SRSS"} lie \
       between their claimed bounds; ",

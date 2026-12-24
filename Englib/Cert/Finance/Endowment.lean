@@ -82,11 +82,15 @@ def verifyEndowment (c : EndowmentLit) : Except String VerifiedEndowment := do
     throw s!"spending: each year the fund is multiplied by {showShort f}, below 1, so it shrinks. \
       With a return of {showShort (g * 100)}% at most {showShort (most * 100)}% can be spent"
 
+/-- `verifyEndowment` of a certificate's JSON value. -/
+def verifyEndowmentOfJson (j : Json) : Except String VerifiedEndowment := do
+  let c ← fromJson? (α := EndowmentLit) j
+  verifyEndowment c
+
 /-- Parse a JSON string and `verifyEndowment` it. -/
 def verifyEndowmentJson (s : String) : Except String VerifiedEndowment := do
   let j ← Json.parse s
-  let c ← fromJson? (α := EndowmentLit) j
-  verifyEndowment c
+  verifyEndowmentOfJson j
 
 end Englib.Cert
 
@@ -100,8 +104,8 @@ namespace Englib.Cert.Kinds.FinanceEndowment
 open Englib.Run Englib.Cert
 
 /-- Checks `endowment-spending` certificates. -/
-def checkEndowment : KindCheck := .simple fun contents => do
-  let V ← verifyEndowmentJson contents
+def checkEndowment : KindCheck := .json fun j => do
+  let V ← verifyEndowmentOfJson j
   pure ("value-kept",
     s!"  (×{showShort ((1 + V.g) * (1 - V.s))} a year; ",
     ["a constant return every year: real returns vary, and a bad year can cut the fund",

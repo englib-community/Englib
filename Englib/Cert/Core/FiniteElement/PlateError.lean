@@ -246,11 +246,15 @@ def verifyPlateError (c : PlateErrorLit) : Except String VerifiedPlateError := d
   else
     throw "the check failed"
 
+/-- `verifyPlateError` of a certificate's JSON value. -/
+def verifyPlateErrorOfJson (j : Json) : Except String VerifiedPlateError := do
+  let c ← fromJson? (α := PlateErrorLit) j
+  verifyPlateError c
+
 /-- Parse a JSON string and `verifyPlateError` it. -/
 def verifyPlateErrorJson (s : String) : Except String VerifiedPlateError := do
   let j ← Json.parse s
-  let c ← fromJson? (α := PlateErrorLit) j
-  verifyPlateError c
+  verifyPlateErrorOfJson j
 
 /-! ### A quantity of interest -/
 
@@ -337,9 +341,9 @@ namespace Englib.Cert.Kinds.CorePlateError
 open Englib.Run Englib.Cert
 
 /-- Checks `plate-error` certificates. -/
-def checkPlateError : KindCheck := .simple fun contents => do
-  let V ← verifyPlateErrorJson contents
-  let lit ← (Json.parse contents >>= fromJson? (α := PlateErrorLit))
+def checkPlateError : KindCheck := .json fun j => do
+  let V ← verifyPlateErrorOfJson j
+  let lit ← (fromJson? (α := PlateErrorLit) j)
   let G ← verifyPlateGoal lit
   let goal := match G with
     | some G => s!"; for every exact solution, Σ ∫ weight · u lies in [{showDec G.lo 9}, \

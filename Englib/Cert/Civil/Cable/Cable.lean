@@ -90,11 +90,15 @@ def verifyCable (c : CableLit) : Except String VerifiedCable := do
       strength {showShort p.strength}{beyondText endPull p.strength}. Fix: a cable with a \
       strength of at least {showShort endPull}, or less pull (then the cable sags more)"
 
+/-- `verifyCable` of a certificate's JSON value. -/
+def verifyCableOfJson (j : Json) : Except String VerifiedCable := do
+  let c ← fromJson? (α := CableLit) j
+  verifyCable c
+
 /-- Parse a JSON string and `verifyCable` it. -/
 def verifyCableJson (s : String) : Except String VerifiedCable := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CableLit) j
-  verifyCable c
+  verifyCableOfJson j
 
 end Englib.Cert
 

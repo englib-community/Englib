@@ -96,11 +96,15 @@ def verifyLandauer (c : LandauerLit) : Except String VerifiedLandauer := do
     throw s!"the conductance is {showDec (Landauer.conductanceQ G₀ T * 1000000) 3} µS, below \
       the {showDec (need * 1000000) 3} µS required{more}"
 
+/-- `verifyLandauer` of a certificate's JSON value. -/
+def verifyLandauerOfJson (j : Json) : Except String VerifiedLandauer := do
+  let c ← fromJson? (α := LandauerLit) j
+  verifyLandauer c
+
 /-- Parse a JSON string and `verifyLandauer` it. -/
 def verifyLandauerJson (s : String) : Except String VerifiedLandauer := do
   let j ← Json.parse s
-  let c ← fromJson? (α := LandauerLit) j
-  verifyLandauer c
+  verifyLandauerOfJson j
 
 end Englib.Cert
 
@@ -114,8 +118,8 @@ namespace Englib.Cert.Kinds.NanotechnologyLandauer
 open Englib.Run Englib.Cert
 
 /-- Checks `landauer` certificates. -/
-def checkLandauer : KindCheck := .simple fun contents => do
-  let V ← verifyLandauerJson contents
+def checkLandauer : KindCheck := .json fun j => do
+  let V ← verifyLandauerOfJson j
   pure ("enough-conductance",
     s!"  ({V.N} channels; ",
     ["transmissions measured or computed for the device"])

@@ -92,11 +92,15 @@ def verifyExpectedLoss (cert : ExpectedLossLit) : Except String VerifiedExpected
     let got := ExpectedLoss.lossQ pd lgd ead
     throw s!"expected loss: {showShort got}, above the {showShort L} claimed{beyondText got L}"
 
+/-- `verifyExpectedLoss` of a certificate's JSON value. -/
+def verifyExpectedLossOfJson (j : Json) : Except String VerifiedExpectedLoss := do
+  let cert ← fromJson? (α := ExpectedLossLit) j
+  verifyExpectedLoss cert
+
 /-- Parse a JSON string and `verifyExpectedLoss` it. -/
 def verifyExpectedLossJson (s : String) : Except String VerifiedExpectedLoss := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ExpectedLossLit) j
-  verifyExpectedLoss cert
+  verifyExpectedLossOfJson j
 
 end Englib.Cert
 
@@ -110,8 +114,8 @@ namespace Englib.Cert.Kinds.FinanceExpectedLoss
 open Englib.Run Englib.Cert
 
 /-- Checks `expected-loss` certificates. -/
-def checkExpectedLoss : KindCheck := .simple fun contents => do
-  let V ← verifyExpectedLossJson contents
+def checkExpectedLoss : KindCheck := .json fun j => do
+  let V ← verifyExpectedLossOfJson j
   pure ("within",
     s!"  (expected loss {showShort (ExpectedLoss.lossQ V.pd V.lgd V.ead)}; ",
     ["the probability, the loss given default and the exposure come from the lender's models",

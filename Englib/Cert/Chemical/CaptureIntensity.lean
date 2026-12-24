@@ -98,11 +98,15 @@ def verifyCaptureIntensity (c : CaptureIntensityLit) : Except String VerifiedCap
     throw s!"intensity: {showShort got} t/MWh, above the {showShort Imax} claimed\
       {beyondText got Imax}"
 
+/-- `verifyCaptureIntensity` of a certificate's JSON value. -/
+def verifyCaptureIntensityOfJson (j : Json) : Except String VerifiedCaptureIntensity := do
+  let c ← fromJson? (α := CaptureIntensityLit) j
+  verifyCaptureIntensity c
+
 /-- Parse a JSON string and `verifyCaptureIntensity` it. -/
 def verifyCaptureIntensityJson (s : String) : Except String VerifiedCaptureIntensity := do
   let j ← Json.parse s
-  let c ← fromJson? (α := CaptureIntensityLit) j
-  verifyCaptureIntensity c
+  verifyCaptureIntensityOfJson j
 
 end Englib.Cert
 
@@ -116,8 +120,8 @@ namespace Englib.Cert.Kinds.ChemicalCaptureIntensity
 open Englib.Run Englib.Cert
 
 /-- Checks `capture-intensity` certificates. -/
-def checkCaptureIntensity : KindCheck := .simple fun contents => do
-  let V ← verifyCaptureIntensityJson contents
+def checkCaptureIntensity : KindCheck := .json fun j => do
+  let V ← verifyCaptureIntensityOfJson j
   pure ("intensity-ok",
     s!"  ({showShort (CarbonCapture.intensityQ V.e V.cap V.p)} t/MWh; ",
     ["stack emissions only: storage leaks and the fuel chain are not counted",

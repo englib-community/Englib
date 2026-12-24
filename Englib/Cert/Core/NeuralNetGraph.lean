@@ -375,11 +375,15 @@ def verifyGraphNet (c : GraphNetLit) : Except String VerifiedGraphNet := do
     for cell in cells l u ks do graphWhy ops.toList cell A B
     throw "internal: bounds"
 
+/-- `verifyGraphNet` of a certificate's JSON value. -/
+def verifyGraphNetOfJson (j : Json) : Except String VerifiedGraphNet := do
+  let cert ← fromJson? (α := GraphNetLit) j
+  verifyGraphNet cert
+
 /-- Parse a JSON string and `verifyGraphNet` it. -/
 def verifyGraphNetJson (s : String) : Except String VerifiedGraphNet := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := GraphNetLit) j
-  verifyGraphNet cert
+  verifyGraphNetOfJson j
 
 end Englib.Cert
 
@@ -393,8 +397,8 @@ namespace Englib.Cert.Kinds.CoreNeuralNetGraph
 open Englib.Run Englib.Cert
 
 /-- Checks `net-graph-bounds` certificates. -/
-def checkGraphNet : KindCheck := .simple fun contents => do
-  let V ← verifyGraphNetJson contents
+def checkGraphNet : KindCheck := .json fun j => do
+  let V ← verifyGraphNetOfJson j
   pure ("bounded",
     s!"  ({V.ops.length} operations, \
       {(Englib.NeuralNet.cells V.l V.u V.ks).length} cells\

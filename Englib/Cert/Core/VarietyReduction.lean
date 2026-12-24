@@ -270,11 +270,15 @@ def verifyVarietyReduction (c : VarietyReductionLit) :
       throw s!"chosen: {count chosen} types are kept, more than maxTypes = {c.maxTypes}"
   else throw "types: none given"
 
+/-- `verifyVarietyReduction` of a certificate's JSON value. -/
+def verifyVarietyReductionOfJson (j : Json) : Except String VerifiedVarietyReduction := do
+  let c ← fromJson? (α := VarietyReductionLit) j
+  verifyVarietyReduction c
+
 /-- Parse a JSON string and `verifyVarietyReduction` it. -/
 def verifyVarietyReductionJson (s : String) : Except String VerifiedVarietyReduction := do
   let j ← Json.parse s
-  let c ← fromJson? (α := VarietyReductionLit) j
-  verifyVarietyReduction c
+  verifyVarietyReductionOfJson j
 
 end Englib.Cert
 
@@ -288,8 +292,8 @@ namespace Englib.Cert.Kinds.CoreVarietyReduction
 open Englib.Run Englib.Cert
 
 /-- Checks `variety-reduction` certificates. -/
-def checkVarietyReduction : KindCheck := .simple fun contents => do
-  let V ← verifyVarietyReductionJson contents
+def checkVarietyReduction : KindCheck := .json fun j => do
+  let V ← verifyVarietyReductionOfJson j
   let gap := if 0 < V.cost then (V.cost - V.lower) / V.cost * 100 else 0
   let tol := match V.tolerance with
     | some (a, b) => s!"; extra cost over the lightest parts within {showShort (a * 100)}% per \

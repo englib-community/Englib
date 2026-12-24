@@ -195,11 +195,15 @@ def verifyReluBounds (cert : ReluBoundsLit) : Except String VerifiedReluBounds :
             a finer split (splits) may tighten it"
     throw "internal: bounds"
 
+/-- `verifyReluBounds` of a certificate's JSON value. -/
+def verifyReluBoundsOfJson (j : Json) : Except String VerifiedReluBounds := do
+  let cert ← fromJson? (α := ReluBoundsLit) j
+  verifyReluBounds cert
+
 /-- Parse a JSON string and `verifyReluBounds` it. -/
 def verifyReluBoundsJson (s : String) : Except String VerifiedReluBounds := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ReluBoundsLit) j
-  verifyReluBounds cert
+  verifyReluBoundsOfJson j
 
 end Englib.Cert
 
@@ -213,8 +217,8 @@ namespace Englib.Cert.Kinds.CoreNeuralNet
 open Englib.Run Englib.Cert
 
 /-- Checks `relu-bounds` certificates. -/
-def checkReluBounds : KindCheck := .simple fun contents => do
-  let V ← verifyReluBoundsJson contents
+def checkReluBounds : KindCheck := .json fun j => do
+  let V ← verifyReluBoundsOfJson j
   let train := if V.trained then "inside the range of the training inputs"
     else "training range not given"
   pure ("bounded",

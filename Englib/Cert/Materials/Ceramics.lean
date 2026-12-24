@@ -112,11 +112,15 @@ def verifyWeibull (c : WeibullLit) : Except String VerifiedWeibull := do
       about {showShort (1 / (1 - lo))} may break). A lower stress or a smaller stressed volume \
       raises it"
 
+/-- `verifyWeibull` of a certificate's JSON value. -/
+def verifyWeibullOfJson (j : Json) : Except String VerifiedWeibull := do
+  let c ← fromJson? (α := WeibullLit) j
+  verifyWeibull c
+
 /-- Parse a JSON string and `verifyWeibull` it. -/
 def verifyWeibullJson (s : String) : Except String VerifiedWeibull := do
   let j ← Json.parse s
-  let c ← fromJson? (α := WeibullLit) j
-  verifyWeibull c
+  verifyWeibullOfJson j
 
 end Englib.Cert
 
@@ -130,8 +134,8 @@ namespace Englib.Cert.Kinds.MaterialsCeramics
 open Englib.Run Englib.Cert
 
 /-- Checks `weibull-survival` certificates. -/
-def checkWeibull : KindCheck := .simple fun contents => do
-  let C ← verifyWeibullJson contents
+def checkWeibull : KindCheck := .json fun j => do
+  let C ← verifyWeibullOfJson j
   pure ("survival-ok",
     s!"  (chance of survival at least " ++
       s!"{showShort (weibullLo C.V₀ C.σ₀ C.m C.V C.σ * 100)}%, " ++

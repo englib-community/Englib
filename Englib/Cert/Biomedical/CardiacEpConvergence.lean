@@ -283,11 +283,15 @@ def verifyCardiacEp (cert : CardiacEpLit) : Except String VerifiedCardiacEp := d
       {showShort (levelHi T c)} and {showShort (levelHi T f)}), not within {showShort tol} of \
       the formal order {showShort pf}"
 
+/-- `verifyCardiacEp` of a certificate's JSON value. -/
+def verifyCardiacEpOfJson (j : Json) : Except String VerifiedCardiacEp := do
+  let cert ← fromJson? (α := CardiacEpLit) j
+  verifyCardiacEp cert
+
 /-- Parse a JSON string and `verifyCardiacEp` it. -/
 def verifyCardiacEpJson (s : String) : Except String VerifiedCardiacEp := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := CardiacEpLit) j
-  verifyCardiacEp cert
+  verifyCardiacEpOfJson j
 
 end Englib.Cert
 
@@ -301,8 +305,8 @@ namespace Englib.Cert.Kinds.BiomedicalCardiacEpConvergence
 open Englib.Run Englib.Cert Englib.Cert.CardiacEp
 
 /-- Checks `cardiac-ep-convergence` certificates. -/
-def checkCardiacEp : KindCheck := .simple fun contents => do
-  let V ← verifyCardiacEpJson contents
+def checkCardiacEp : KindCheck := .json fun j => do
+  let V ← verifyCardiacEpOfJson j
   let errs := ", ".intercalate
     (V.levels.map fun L => s!"h = {showShort L.h}: {showShort (levelHi V.T L)}")
   pure ("converges",

@@ -110,11 +110,15 @@ def verifySettlingCapture (cert : SettlingCaptureLit) : Except String VerifiedSe
     throw s!"settling: the particle sinks at {showShort (rho * g * d ^ 2 / (18 * mu))} m/s, \
       slower than the {showShort (u * H / L)} m/s it needs to be caught"
 
+/-- `verifySettlingCapture` of a certificate's JSON value. -/
+def verifySettlingCaptureOfJson (j : Json) : Except String VerifiedSettlingCapture := do
+  let cert ← fromJson? (α := SettlingCaptureLit) j
+  verifySettlingCapture cert
+
 /-- Parse a JSON string and `verifySettlingCapture` it. -/
 def verifySettlingCaptureJson (s : String) : Except String VerifiedSettlingCapture := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := SettlingCaptureLit) j
-  verifySettlingCapture cert
+  verifySettlingCaptureOfJson j
 
 end Englib.Cert
 
@@ -128,8 +132,8 @@ namespace Englib.Cert.Kinds.FluidThermalSettlingCapture
 open Englib.Run Englib.Cert
 
 /-- Checks `settling-capture` certificates. -/
-def checkSettlingCapture : KindCheck := .simple fun contents => do
-  let V ← verifySettlingCaptureJson contents
+def checkSettlingCapture : KindCheck := .json fun j => do
+  let V ← verifySettlingCaptureOfJson j
   pure ("caught",
     s!"  (sinks at {showShort (V.rho * V.g * V.d ^ 2 / (18 * V.mu))} m/s; ",
     ["Stokes' law: small spheres, Reynolds number well below 1",

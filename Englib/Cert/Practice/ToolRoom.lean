@@ -194,11 +194,15 @@ def verifyToolRoom (c : ToolRoomLit) : Except String VerifiedToolRoom := do
       s!"{n} bolts, each with room for its tool{t}"⟩
   else throw "tool-room: the check does not close (a problem in the checker: please report)"
 
+/-- `verifyToolRoom` of a certificate's JSON value. -/
+def verifyToolRoomOfJson (j : Json) : Except String VerifiedToolRoom := do
+  let c ← fromJson? (α := ToolRoomLit) j
+  verifyToolRoom c
+
 /-- Parse a JSON string and `verifyToolRoom` it. -/
 def verifyToolRoomJson (s : String) : Except String VerifiedToolRoom := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ToolRoomLit) j
-  verifyToolRoom c
+  verifyToolRoomOfJson j
 
 end Englib.Cert
 
@@ -212,8 +216,8 @@ namespace Englib.Cert.Kinds.PracticeToolRoom
 open Englib.Run Englib.Cert
 
 /-- Checks `tool-room` certificates. -/
-def checkToolRoom : KindCheck := .simple fun contents => do
-  let V ← verifyToolRoomJson contents
+def checkToolRoom : KindCheck := .json fun j => do
+  let V ← verifyToolRoomOfJson j
   pure ("tool-room-ok", s!"  ({V.text}; ",
     ["the tool sizes (from the maker)", "every obstacle in the tool's height range is listed",
       "the bolts point the same way"])

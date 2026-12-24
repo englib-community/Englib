@@ -90,11 +90,15 @@ def verifyFollowing (c : FollowingLit) : Except String VerifiedFollowing := do
       throw "the car behind brakes less hard than the car in front: this check does not cover it"
     throw s!"the gap is {showDec g 1} m; at least {showDecUp (v * t) 1} m are needed"
 
+/-- `verifyFollowing` of a certificate's JSON value. -/
+def verifyFollowingOfJson (j : Json) : Except String VerifiedFollowing := do
+  let c ← fromJson? (α := FollowingLit) j
+  verifyFollowing c
+
 /-- Parse a JSON string and `verifyFollowing` it. -/
 def verifyFollowingJson (s : String) : Except String VerifiedFollowing := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FollowingLit) j
-  verifyFollowing c
+  verifyFollowingOfJson j
 
 end Englib.Cert
 
@@ -108,8 +112,8 @@ namespace Englib.Cert.Kinds.AutomotiveFollowing
 open Englib.Run Englib.Cert
 
 /-- Checks `following` certificates. -/
-def checkFollowing : KindCheck := .simple fun contents => do
-  let V ← verifyFollowingJson contents
+def checkFollowing : KindCheck := .json fun j => do
+  let V ← verifyFollowingOfJson j
   pure ("no-collision",
     s!"  (gap {V.g} m; ",
     ["braking of both cars on this road", "reaction time of the driver"])

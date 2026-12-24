@@ -171,11 +171,15 @@ def verifyTradeOff (c : TradeOffLit) : Except String VerifiedTradeOff := do
       {m - 1} other options it is better on at least one point (or equal on all); {bestText}"⟩
   else throw "trade-off: the check does not close (a problem in the checker: please report)"
 
+/-- `verifyTradeOff` of a certificate's JSON value. -/
+def verifyTradeOffOfJson (j : Json) : Except String VerifiedTradeOff := do
+  let c ← fromJson? (α := TradeOffLit) j
+  verifyTradeOff c
+
 /-- Parse a JSON string and `verifyTradeOff` it. -/
 def verifyTradeOffJson (s : String) : Except String VerifiedTradeOff := do
   let j ← Json.parse s
-  let c ← fromJson? (α := TradeOffLit) j
-  verifyTradeOff c
+  verifyTradeOffOfJson j
 
 end Englib.Cert
 
@@ -189,8 +193,8 @@ namespace Englib.Cert.Kinds.PracticeTradeOff
 open Englib.Run Englib.Cert
 
 /-- Checks `trade-off` certificates. -/
-def checkTradeOff : KindCheck := .simple fun contents => do
-  let V ← verifyTradeOffJson contents
+def checkTradeOff : KindCheck := .json fun j => do
+  let V ← verifyTradeOffOfJson j
   pure ("not-beaten", s!"  ({V.text}; ",
     ["each option's values", "no criterion that matters is left out"])
 

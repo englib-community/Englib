@@ -87,11 +87,15 @@ def verifyQueueDelay (cert : QueueDelayLit) : Except String VerifiedQueueDelay :
       throw "service: must be faster than the arrivals, or the queue grows without end"
     throw s!"delay: {showShort (Queue.delayQ l mu)} s, more than the {showShort W} s claimed"
 
+/-- `verifyQueueDelay` of a certificate's JSON value. -/
+def verifyQueueDelayOfJson (j : Json) : Except String VerifiedQueueDelay := do
+  let cert ← fromJson? (α := QueueDelayLit) j
+  verifyQueueDelay cert
+
 /-- Parse a JSON string and `verifyQueueDelay` it. -/
 def verifyQueueDelayJson (s : String) : Except String VerifiedQueueDelay := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := QueueDelayLit) j
-  verifyQueueDelay cert
+  verifyQueueDelayOfJson j
 
 end Englib.Cert
 
@@ -105,8 +109,8 @@ namespace Englib.Cert.Kinds.CommunicationsQueueDelay
 open Englib.Run Englib.Cert
 
 /-- Checks `queue-delay` certificates. -/
-def checkQueueDelay : KindCheck := .simple fun contents => do
-  let V ← verifyQueueDelayJson contents
+def checkQueueDelay : KindCheck := .json fun j => do
+  let V ← verifyQueueDelayOfJson j
   pure ("delay-ok",
     s!"  ({showShort (Queue.delayQ V.l V.mu)} s; ",
     ["Poisson arrivals, exponential service, one server and an infinite buffer",

@@ -94,11 +94,15 @@ def verifyLangmuirUptake (cert : LangmuirUptakeLit) : Except String VerifiedLang
       claimed. \
       The capacity is {showShort qm}"
 
+/-- `verifyLangmuirUptake` of a certificate's JSON value. -/
+def verifyLangmuirUptakeOfJson (j : Json) : Except String VerifiedLangmuirUptake := do
+  let cert ← fromJson? (α := LangmuirUptakeLit) j
+  verifyLangmuirUptake cert
+
 /-- Parse a JSON string and `verifyLangmuirUptake` it. -/
 def verifyLangmuirUptakeJson (s : String) : Except String VerifiedLangmuirUptake := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := LangmuirUptakeLit) j
-  verifyLangmuirUptake cert
+  verifyLangmuirUptakeOfJson j
 
 end Englib.Cert
 
@@ -112,8 +116,8 @@ namespace Englib.Cert.Kinds.EnvironmentalBiotechLangmuir
 open Englib.Run Englib.Cert
 
 /-- Checks `langmuir-uptake` certificates. -/
-def checkLangmuirUptake : KindCheck := .simple fun contents => do
-  let V ← verifyLangmuirUptakeJson contents
+def checkLangmuirUptake : KindCheck := .json fun j => do
+  let V ← verifyLangmuirUptakeOfJson j
   pure ("holds",
     s!"  ({showShort (Langmuir.uptakeQ V.qm V.b V.C)} mg/g; ",
     ["equilibrium on one kind of site: kinetics and competing ions are other checks",

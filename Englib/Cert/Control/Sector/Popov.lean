@@ -156,11 +156,15 @@ def verifyPopov (c : PopovLit) : Except String VerifiedPopov := do
     else throw "certificate invalid"
   else throw "P is not invertible (internal: the inverse found does not check)"
 
+/-- `verifyPopov` of a certificate's JSON value. -/
+def verifyPopovOfJson (j : Json) : Except String VerifiedPopov := do
+  let c ← fromJson? (α := PopovLit) j
+  verifyPopov c
+
 /-- Parse a JSON string and `verifyPopov` it. -/
 def verifyPopovJson (s : String) : Except String VerifiedPopov := do
   let j ← Json.parse s
-  let c ← fromJson? (α := PopovLit) j
-  verifyPopov c
+  verifyPopovOfJson j
 
 end Parse
 

@@ -202,11 +202,15 @@ def verifyQuantNet (c : QuantNetLit) : Except String VerifiedQuantNet := do
     for cell in cells I.l I.u I.ks do quantWhy R acc net cell I.A I.B
     throw "internal: bounds"
 
+/-- `verifyQuantNet` of a certificate's JSON value. -/
+def verifyQuantNetOfJson (j : Json) : Except String VerifiedQuantNet := do
+  let cert ← fromJson? (α := QuantNetLit) j
+  verifyQuantNet cert
+
 /-- Parse a JSON string and `verifyQuantNet` it. -/
 def verifyQuantNetJson (s : String) : Except String VerifiedQuantNet := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := QuantNetLit) j
-  verifyQuantNet cert
+  verifyQuantNetOfJson j
 
 end Englib.Cert
 
@@ -220,8 +224,8 @@ namespace Englib.Cert.Kinds.CoreNeuralNetQuantized
 open Englib.Run Englib.Cert
 
 /-- Checks `quantized-net-bounds` certificates. -/
-def checkQuantNet : KindCheck := .simple fun contents => do
-  let V ← verifyQuantNetJson contents
+def checkQuantNet : KindCheck := .json fun j => do
+  let V ← verifyQuantNetOfJson j
   pure ("bounded",
     s!"  (integer arithmetic, requantisation rounded {V.rounding}, {V.bits}-bit \
       accumulators; {V.net.length} layers, \

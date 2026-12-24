@@ -87,11 +87,15 @@ def verifyUpwindCourant (cert : UpwindCourantLit) : Except String VerifiedUpwind
     unless decide (0 ≤ ν) do throw s!"Courant: {showShort ν}, negative: upwind from the other side"
     throw s!"Courant: {showShort ν}, above 1. A step of at most {showShort (dx / c)} keeps it at 1"
 
+/-- `verifyUpwindCourant` of a certificate's JSON value. -/
+def verifyUpwindCourantOfJson (j : Json) : Except String VerifiedUpwindCourant := do
+  let cert ← fromJson? (α := UpwindCourantLit) j
+  verifyUpwindCourant cert
+
 /-- Parse a JSON string and `verifyUpwindCourant` it. -/
 def verifyUpwindCourantJson (s : String) : Except String VerifiedUpwindCourant := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := UpwindCourantLit) j
-  verifyUpwindCourant cert
+  verifyUpwindCourantOfJson j
 
 end Englib.Cert
 
@@ -105,8 +109,8 @@ namespace Englib.Cert.Kinds.FluidThermalUpwindCourant
 open Englib.Run Englib.Cert
 
 /-- Checks `upwind-courant` certificates. -/
-def checkUpwindCourant : KindCheck := .simple fun contents => do
-  let V ← verifyUpwindCourantJson contents
+def checkUpwindCourant : KindCheck := .json fun j => do
+  let V ← verifyUpwindCourantOfJson j
   pure ("stable",
     s!"  (Courant {showShort (V.c * V.dt / V.dx)}; ",
     ["one-dimensional linear advection with a constant speed on a uniform grid",

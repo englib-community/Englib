@@ -234,11 +234,15 @@ def verifyEquations (c : EquationsLit) : Except String VerifiedEquations := do
   else
     throw "the test failed"
 
+/-- `verifyEquations` of a certificate's JSON value. -/
+def verifyEquationsOfJson (j : Json) : Except String VerifiedEquations := do
+  let c ← fromJson? (α := EquationsLit) j
+  verifyEquations c
+
 /-- Parse a JSON string and `verifyEquations` it. -/
 def verifyEquationsJson (s : String) : Except String VerifiedEquations := do
   let j ← Json.parse s
-  let c ← fromJson? (α := EquationsLit) j
-  verifyEquations c
+  verifyEquationsOfJson j
 
 end Englib.Cert
 
@@ -252,8 +256,8 @@ namespace Englib.Cert.Kinds.CoreEquations
 open Englib.Run Englib.Cert
 
 /-- Checks `equations` certificates. -/
-def checkEquations : KindCheck := .simple fun contents => do
-  let V ← verifyEquationsJson contents
+def checkEquations : KindCheck := .json fun j => do
+  let V ← verifyEquationsOfJson j
   let ranges := V.hull.toList.map fun I => s!"[{showDec I.lo 9}, {showDecUp I.hi 9}]"
   pure ("unique-solution-in-box",
     s!"  (for every value of the parameters, exactly one solution in the box of its piece; {

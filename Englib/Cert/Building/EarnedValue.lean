@@ -93,11 +93,15 @@ def verifyEarnedValue (cert : EarnedValueLit) : Except String VerifiedEarnedValu
     throw s!"forecast: {showShort got} at completion, above the cap of {showShort cap}\
       {beyondText got cap}"
 
+/-- `verifyEarnedValue` of a certificate's JSON value. -/
+def verifyEarnedValueOfJson (j : Json) : Except String VerifiedEarnedValue := do
+  let cert ← fromJson? (α := EarnedValueLit) j
+  verifyEarnedValue cert
+
 /-- Parse a JSON string and `verifyEarnedValue` it. -/
 def verifyEarnedValueJson (s : String) : Except String VerifiedEarnedValue := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := EarnedValueLit) j
-  verifyEarnedValue cert
+  verifyEarnedValueOfJson j
 
 end Englib.Cert
 
@@ -111,8 +115,8 @@ namespace Englib.Cert.Kinds.BuildingEarnedValue
 open Englib.Run Englib.Cert
 
 /-- Checks `earned-value` certificates. -/
-def checkEarnedValue : KindCheck := .simple fun contents => do
-  let V ← verifyEarnedValueJson contents
+def checkEarnedValue : KindCheck := .json fun j => do
+  let V ← verifyEarnedValueOfJson j
   pure ("within-cap",
     s!"  (forecast {showShort (EarnedValue.estimateQ V.B V.EV V.AC)}; ",
     ["the cost performance so far holds to the end",

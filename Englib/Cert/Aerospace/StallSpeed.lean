@@ -96,11 +96,15 @@ def verifyStall (c : StallLit) : Except String VerifiedStall := do
     throw s!"the lift is {showDec (StallSpeed.liftQ ρ v S CL) 0} N, less than the weight \
       {showDec W 0} N{beyondText (StallSpeed.liftQ ρ v S CL) W}.{adviseFail f xs W false}"
 
+/-- `verifyStall` of a certificate's JSON value. -/
+def verifyStallOfJson (j : Json) : Except String VerifiedStall := do
+  let c ← fromJson? (α := StallLit) j
+  verifyStall c
+
 /-- Parse a JSON string and `verifyStall` it. -/
 def verifyStallJson (s : String) : Except String VerifiedStall := do
   let j ← Json.parse s
-  let c ← fromJson? (α := StallLit) j
-  verifyStall c
+  verifyStallOfJson j
 
 end Englib.Cert
 
@@ -114,8 +118,8 @@ namespace Englib.Cert.Kinds.AerospaceStallSpeed
 open Englib.Run Englib.Cert
 
 /-- Checks `stall` certificates. -/
-def checkStall : KindCheck := .simple fun contents => do
-  let V ← verifyStallJson contents
+def checkStall : KindCheck := .json fun j => do
+  let V ← verifyStallOfJson j
   pure ("above-stall",
     s!"  ({showShort V.v} m/s; \
       {(fun (f, xs) => adviseOk f xs V.W false "lift") (stallModel V.ρ V.v V.S V.CL)}; ",

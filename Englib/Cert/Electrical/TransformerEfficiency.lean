@@ -104,11 +104,15 @@ def verifyTransformerEfficiency (cert : TransformerEfficiencyLit) :
       {showShort (eta * 100)}% claimed. The best load is near \
       {showShort (SqrtBounds.lo (i / cu) * 100)}%"
 
+/-- `verifyTransformerEfficiency` of a certificate's JSON value. -/
+def verifyTransformerEfficiencyOfJson (j : Json) : Except String VerifiedTransformerEfficiency := do
+  let cert ← fromJson? (α := TransformerEfficiencyLit) j
+  verifyTransformerEfficiency cert
+
 /-- Parse a JSON string and `verifyTransformerEfficiency` it. -/
 def verifyTransformerEfficiencyJson (s : String) : Except String VerifiedTransformerEfficiency := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := TransformerEfficiencyLit) j
-  verifyTransformerEfficiency cert
+  verifyTransformerEfficiencyOfJson j
 
 end Englib.Cert
 
@@ -122,8 +126,8 @@ namespace Englib.Cert.Kinds.ElectricalTransformerEfficiency
 open Englib.Run Englib.Cert
 
 /-- Checks `transformer-efficiency` certificates. -/
-def checkTransformerEfficiency : KindCheck := .simple fun contents => do
-  let V ← verifyTransformerEfficiencyJson contents
+def checkTransformerEfficiency : KindCheck := .json fun j => do
+  let V ← verifyTransformerEfficiencyOfJson j
   pure ("efficiency-ok",
     s!"  ({showShort (Transformer.efficiencyQ V.S V.i V.cu V.x * 100)}%; ",
     ["unity power factor; the delivered power falls with the power factor",

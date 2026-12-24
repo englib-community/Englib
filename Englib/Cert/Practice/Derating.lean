@@ -207,11 +207,15 @@ def deratingAdvice (V : VerifiedDerating) : String :=
   let w := if V.warnings.isEmpty then "" else s!"; warning: {"; ".intercalate V.warnings}"
   s!"{V.n} rated values, each within its derated rating{mostText}{w}{secondSources V.raw}"
 
+/-- `verifyDerating` of a certificate's JSON value. -/
+def verifyDeratingOfJson (j : Json) : Except String VerifiedDerating := do
+  let c ← fromJson? (α := DeratingLit) j
+  verifyDerating c
+
 /-- Parse a JSON string and `verifyDerating` it. -/
 def verifyDeratingJson (s : String) : Except String VerifiedDerating := do
   let j ← Json.parse s
-  let c ← fromJson? (α := DeratingLit) j
-  verifyDerating c
+  verifyDeratingOfJson j
 
 end Englib.Cert
 
@@ -225,8 +229,8 @@ namespace Englib.Cert.Kinds.PracticeDerating
 open Englib.Run Englib.Cert
 
 /-- Checks `derating` certificates. -/
-def checkDerating : KindCheck := .simple fun contents => do
-  let V ← verifyDeratingJson contents
+def checkDerating : KindCheck := .json fun j => do
+  let V ← verifyDeratingOfJson j
   pure ("within-derated-rating", s!"  ({deratingAdvice V}; ",
     ["ratings from the datasheets", "worst loads from the design", "the derating rule"])
 

@@ -52,7 +52,7 @@ def run (kinds : List KindEntry) (special : String → Option Special) (usage : 
     let raw ← try IO.FS.readFile path catch e => do
       IO.eprintln s!"englib-check: cannot read {path}: {e}"
       return 2
-    let resolved ← Arrays.resolve ((System.FilePath.mk path).parent.getD ".") raw
+    let dir := (System.FilePath.mk path).parent.getD "."
     -- one quick look at the top level (no JSON tree) gives the kind and the field names
     let top := scanTop raw
     let kind := match top with
@@ -75,25 +75,35 @@ def run (kinds : List KindEntry) (special : String → Option Special) (usage : 
             fields ++ extra)
       else
         IO.println s!"{if ok then "OK  " else "FAIL"} {path}{text}"
-    let contents ← match resolved with
-      | .ok c => pure c
-      | .error e =>
-        report false [("kind", kind), ("error", e)] s!": {e}"
-        continue
-    if let some f := unknownField kind contents top then
+    -- a reference to a file does not change the names of the top-level fields
+    if let some f := unknownField kind raw top then
       let e := s!"unknown field \"{f}\" for kind {kind} (check its spelling; the accepted \
         fields are in schemas/)"
       report false [("kind", kind), ("error", e)] s!": {e}"
       continue
-    match (kinds.find? (·.kind == kind)).map (·.check), special kind with
-    | some (KindCheck.simple f), _ =>
-      match f contents with
+    let simple (r : SimpleResult) : IO Unit :=
+      match r with
       | .ok (verdict, msg, evidence) =>
         report true [("kind", kind), ("verdict", verdict),
           ("evidenceNeeded", toJson evidence)]
           (msg ++ s!"evidence still needed: {evidence})")
       | .error e =>
         report false [("kind", kind), ("error", e)] s!": {e}"
+    let entry := (kinds.find? (·.kind == kind)).map (·.check)
+    -- a kind that reads the JSON value gets the arrays from files in binary form
+    if let some (KindCheck.json f) := entry then
+      match ← Arrays.resolveJson dir raw with
+      | .ok j => simple (f j)
+      | .error e => report false [("kind", kind), ("error", e)] s!": {e}"
+      continue
+    let contents ← match ← Arrays.resolve dir raw with
+      | .ok c => pure c
+      | .error e =>
+        report false [("kind", kind), ("error", e)] s!": {e}"
+        continue
+    match entry, special kind with
+    | some (KindCheck.simple f), _ => simple (f contents)
+    | some (KindCheck.json _), _ => pure ()
     | some (KindCheck.custom f), _ => f kind contents report
     | none, some g => g path contents report
     | none, none =>

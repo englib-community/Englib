@@ -115,11 +115,15 @@ def verifyForced (c : ForcedLit) : Except String VerifiedForced := do
   if h : LinearVibration.HarmonicCert.ValidQ M C K cert then pure ⟨n, M, C, K, cert, h⟩
   else throw "certificate invalid"
 
+/-- `verifyForced` of a certificate's JSON value. -/
+def verifyForcedOfJson (j : Json) : Except String VerifiedForced := do
+  let c ← fromJson? (α := ForcedLit) j
+  verifyForced c
+
 /-- Parse a JSON string and `verifyForced` it. -/
 def verifyForcedJson (s : String) : Except String VerifiedForced := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ForcedLit) j
-  verifyForced c
+  verifyForcedOfJson j
 
 end Parse
 

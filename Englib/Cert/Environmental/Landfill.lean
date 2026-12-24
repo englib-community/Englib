@@ -103,11 +103,15 @@ def verifyLandfill (c : LandfillLit) : Except String VerifiedLandfill := do
       claimed{beyondText got N}. Recycling {showShort (need * 100)}% of the waste would make \
       it last that long"
 
+/-- `verifyLandfill` of a certificate's JSON value. -/
+def verifyLandfillOfJson (j : Json) : Except String VerifiedLandfill := do
+  let c ← fromJson? (α := LandfillLit) j
+  verifyLandfill c
+
 /-- Parse a JSON string and `verifyLandfill` it. -/
 def verifyLandfillJson (s : String) : Except String VerifiedLandfill := do
   let j ← Json.parse s
-  let c ← fromJson? (α := LandfillLit) j
-  verifyLandfill c
+  verifyLandfillOfJson j
 
 end Englib.Cert
 
@@ -121,8 +125,8 @@ namespace Englib.Cert.Kinds.EnvironmentalLandfill
 open Englib.Run Englib.Cert
 
 /-- Checks `landfill-life` certificates. -/
-def checkLandfill : KindCheck := .simple fun contents => do
-  let C ← verifyLandfillJson contents
+def checkLandfill : KindCheck := .json fun j => do
+  let C ← verifyLandfillOfJson j
   pure ("life-ok",
     s!"  ({showShort (Landfill.lifeQ C.V C.ρ C.W C.r)} years, {showShort C.N} claimed; ",
     ["constant waste flow and compacted density", "cover soil and settlement not included"])

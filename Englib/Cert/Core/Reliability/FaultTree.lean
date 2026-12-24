@@ -145,11 +145,15 @@ def verifyFaultTree (c : FaultTreeLit) : Except String VerifiedFaultTree := do
       {showDec c.limit.toRat 9}{if c.independent then "" else
         " (no independence assumed)"}"
 
+/-- `verifyFaultTree` of a certificate's JSON value. -/
+def verifyFaultTreeOfJson (j : Json) : Except String VerifiedFaultTree := do
+  let c ← fromJson? (α := FaultTreeLit) j
+  verifyFaultTree c
+
 /-- Parse a JSON string and `verifyFaultTree` it. -/
 def verifyFaultTreeJson (s : String) : Except String VerifiedFaultTree := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FaultTreeLit) j
-  verifyFaultTree c
+  verifyFaultTreeOfJson j
 
 end Englib.Cert
 
@@ -163,8 +167,8 @@ namespace Englib.Cert.Kinds.CoreReliabilityFaultTree
 open Englib.Run Englib.Cert
 
 /-- Checks `fault-tree` certificates. -/
-def checkFaultTree : KindCheck := .simple fun contents => do
-  let V ← verifyFaultTreeJson contents
+def checkFaultTree : KindCheck := .json fun j => do
+  let V ← verifyFaultTreeOfJson j
   let hi := (FaultTree.bounds V.indep V.p V.t).2
   pure ("probability-bounded",
     s!"  (the top event's probability is at most {showDecUp hi 12}, within the limit \

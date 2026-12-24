@@ -108,11 +108,15 @@ def verifySteamGenerator (c : SteamGeneratorLit) : Except String VerifiedSteamGe
     else throw "data: flow and conductance must be positive, and hot above saturation"
   else throw "conditions: internal error"
 
+/-- `verifySteamGenerator` of a certificate's JSON value. -/
+def verifySteamGeneratorOfJson (j : Json) : Except String VerifiedSteamGenerator := do
+  let c ← fromJson? (α := SteamGeneratorLit) j
+  verifySteamGenerator c
+
 /-- Parse a JSON string and `verifySteamGenerator` it. -/
 def verifySteamGeneratorJson (s : String) : Except String VerifiedSteamGenerator := do
   let j ← Json.parse s
-  let c ← fromJson? (α := SteamGeneratorLit) j
-  verifySteamGenerator c
+  verifySteamGeneratorOfJson j
 
 end Englib.Cert
 

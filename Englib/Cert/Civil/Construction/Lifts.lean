@@ -209,11 +209,15 @@ def verifyLifts (c : LiftsLit) : Except String VerifiedLifts := do
       {shareText}, read at the next larger listed radius{t}"⟩
   else throw "lifts: the check does not close (a problem in the checker: please report)"
 
+/-- `verifyLifts` of a certificate's JSON value. -/
+def verifyLiftsOfJson (j : Json) : Except String VerifiedLifts := do
+  let c ← fromJson? (α := LiftsLit) j
+  verifyLifts c
+
 /-- Parse a JSON string and `verifyLifts` it. -/
 def verifyLiftsJson (s : String) : Except String VerifiedLifts := do
   let j ← Json.parse s
-  let c ← fromJson? (α := LiftsLit) j
-  verifyLifts c
+  verifyLiftsOfJson j
 
 end Englib.Cert
 
@@ -227,8 +231,8 @@ namespace Englib.Cert.Kinds.CivilConstructionLifts
 open Englib.Run Englib.Cert
 
 /-- Checks `lifts` certificates. -/
-def checkLifts : KindCheck := .simple fun contents => do
-  let V ← verifyLiftsJson contents
+def checkLifts : KindCheck := .json fun j => do
+  let V ← verifyLiftsOfJson j
   pure ("within-load-chart", s!"  ({V.text}; ",
     ["each crane's load chart, for its set-up (from the maker)", "each load, with hook block \
       and rigging", "each radius, at its largest during the lift"])

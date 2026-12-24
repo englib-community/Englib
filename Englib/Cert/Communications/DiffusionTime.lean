@@ -87,11 +87,15 @@ def verifyDiffusionTime (c : DiffusionTimeLit) : Except String VerifiedDiffusion
     throw s!"time: {showShort (Diffusion.timeQ x Dc)} s, above the {showShort tmax} s claimed. \
       Twice the distance takes four times as long"
 
+/-- `verifyDiffusionTime` of a certificate's JSON value. -/
+def verifyDiffusionTimeOfJson (j : Json) : Except String VerifiedDiffusionTime := do
+  let c ← fromJson? (α := DiffusionTimeLit) j
+  verifyDiffusionTime c
+
 /-- Parse a JSON string and `verifyDiffusionTime` it. -/
 def verifyDiffusionTimeJson (s : String) : Except String VerifiedDiffusionTime := do
   let j ← Json.parse s
-  let c ← fromJson? (α := DiffusionTimeLit) j
-  verifyDiffusionTime c
+  verifyDiffusionTimeOfJson j
 
 end Englib.Cert
 
@@ -105,8 +109,8 @@ namespace Englib.Cert.Kinds.CommunicationsDiffusionTime
 open Englib.Run Englib.Cert
 
 /-- Checks `diffusion-time` certificates. -/
-def checkDiffusionTime : KindCheck := .simple fun contents => do
-  let V ← verifyDiffusionTimeJson contents
+def checkDiffusionTime : KindCheck := .json fun j => do
+  let V ← verifyDiffusionTimeOfJson j
   pure ("in-time",
     s!"  ({showShort (Diffusion.timeQ V.x V.Dc)} s; ",
     ["free diffusion in one dimension: no flow, no binding, no decay of the molecules",

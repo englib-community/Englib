@@ -87,11 +87,15 @@ def verifyGlideReach (c : GlideReachLit) : Except String VerifiedGlideReach := d
     throw s!"glide: {showShort (Glide.distanceQ hgt E)} reached from {showShort hgt}, short of the \
       {showShort d} to the site. A height of {showShort (d / E)} reaches it"
 
+/-- `verifyGlideReach` of a certificate's JSON value. -/
+def verifyGlideReachOfJson (j : Json) : Except String VerifiedGlideReach := do
+  let c ← fromJson? (α := GlideReachLit) j
+  verifyGlideReach c
+
 /-- Parse a JSON string and `verifyGlideReach` it. -/
 def verifyGlideReachJson (s : String) : Except String VerifiedGlideReach := do
   let j ← Json.parse s
-  let c ← fromJson? (α := GlideReachLit) j
-  verifyGlideReach c
+  verifyGlideReachOfJson j
 
 end Englib.Cert
 
@@ -105,8 +109,8 @@ namespace Englib.Cert.Kinds.AerospaceGlideReach
 open Englib.Run Englib.Cert
 
 /-- Checks `glide-reach` certificates. -/
-def checkGlideReach : KindCheck := .simple fun contents => do
-  let V ← verifyGlideReachJson contents
+def checkGlideReach : KindCheck := .json fun j => do
+  let V ← verifyGlideReachOfJson j
   pure ("reachable",
     s!"  ({showShort (Glide.distanceQ V.hgt V.E)} reached; ",
     ["still air: a headwind shortens the glide",

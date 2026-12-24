@@ -202,11 +202,15 @@ def verifyModelRefs (c : ModelRefsLit) : Except String VerifiedModelRefs := do
   else
     throw "the check failed"
 
+/-- `verifyModelRefs` of a certificate's JSON value. -/
+def verifyModelRefsOfJson (j : Json) : Except String VerifiedModelRefs := do
+  let c ← fromJson? (α := ModelRefsLit) j
+  verifyModelRefs c
+
 /-- Parse a JSON string and `verifyModelRefs` it. -/
 def verifyModelRefsJson (s : String) : Except String VerifiedModelRefs := do
   let j ← Json.parse s
-  let c ← fromJson? (α := ModelRefsLit) j
-  verifyModelRefs c
+  verifyModelRefsOfJson j
 
 end Englib.Cert
 

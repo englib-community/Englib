@@ -377,11 +377,15 @@ def verifyFormulaCases (c : FormulaCasesLit) : Except String VerifiedFormulaCase
         above 0, or a table is read outside its points"
   else throw (partitionWhy names box cases)
 
+/-- `verifyFormulaCases` of a certificate's JSON value. -/
+def verifyFormulaCasesOfJson (j : Json) : Except String VerifiedFormulaCases := do
+  let c ← fromJson? (α := FormulaCasesLit) j
+  verifyFormulaCases c
+
 /-- Parse a JSON string and `verifyFormulaCases` it. -/
 def verifyFormulaCasesJson (s : String) : Except String VerifiedFormulaCases := do
   let j ← Json.parse s
-  let c ← fromJson? (α := FormulaCasesLit) j
-  verifyFormulaCases c
+  verifyFormulaCasesOfJson j
 
 end Englib.Cert
 
@@ -395,8 +399,8 @@ namespace Englib.Cert.Kinds.CoreFormulaCases
 open Englib.Run Englib.Cert
 
 /-- Checks `formula-cases` certificates. -/
-def checkFormulaCases : KindCheck := .simple fun contents => do
-  let V ← verifyFormulaCasesJson contents
+def checkFormulaCases : KindCheck := .json fun j => do
+  let V ← verifyFormulaCasesOfJson j
   pure ("table-exact",
     s!"  ({V.cases.length} cases: exactly one applies at every point of the domain; each \
       formula has a range on its region{if V.monotone.isEmpty then "" else

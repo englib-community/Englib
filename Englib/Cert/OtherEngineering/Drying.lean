@@ -95,11 +95,15 @@ def verifyDrying (c : DryingLit) : Except String VerifiedDrying := do
     throw s!"water: drying removes {showShort got} kg, more than the {showShort Wmax} kg claimed\
       {beyondText got Wmax}"
 
+/-- `verifyDrying` of a certificate's JSON value. -/
+def verifyDryingOfJson (j : Json) : Except String VerifiedDrying := do
+  let c ← fromJson? (α := DryingLit) j
+  verifyDrying c
+
 /-- Parse a JSON string and `verifyDrying` it. -/
 def verifyDryingJson (s : String) : Except String VerifiedDrying := do
   let j ← Json.parse s
-  let c ← fromJson? (α := DryingLit) j
-  verifyDrying c
+  verifyDryingOfJson j
 
 end Englib.Cert
 
@@ -113,8 +117,8 @@ namespace Englib.Cert.Kinds.OtherEngineeringDrying
 open Englib.Run Englib.Cert
 
 /-- Checks `drying-water` certificates. -/
-def checkDrying : KindCheck := .simple fun contents => do
-  let V ← verifyDryingJson contents
+def checkDrying : KindCheck := .json fun j => do
+  let V ← verifyDryingOfJson j
   pure ("water-ok",
     s!"  ({showShort (Drying.removedQ V.m V.w1 V.w2)} kg of water; ",
     ["moisture on a wet basis; no dry matter lost (dust, breakage)",

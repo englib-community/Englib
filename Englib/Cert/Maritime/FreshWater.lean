@@ -85,11 +85,15 @@ def verifyDraught (c : DraughtLit) : Except String VerifiedDraught := do
     throw s!"in water of {showDec ρmin 0} kg/m³ the ship floats at \
       {showDec (FreshWater.draughtQ T ρ ρmin) 3} m, deeper than {showDec Tmax 3} m"
 
+/-- `verifyDraught` of a certificate's JSON value. -/
+def verifyDraughtOfJson (j : Json) : Except String VerifiedDraught := do
+  let c ← fromJson? (α := DraughtLit) j
+  verifyDraught c
+
 /-- Parse a JSON string and `verifyDraught` it. -/
 def verifyDraughtJson (s : String) : Except String VerifiedDraught := do
   let j ← Json.parse s
-  let c ← fromJson? (α := DraughtLit) j
-  verifyDraught c
+  verifyDraughtOfJson j
 
 end Englib.Cert
 
@@ -103,8 +107,8 @@ namespace Englib.Cert.Kinds.MaritimeFreshWater
 open Englib.Run Englib.Cert
 
 /-- Checks `draught` certificates. -/
-def checkDraught : KindCheck := .simple fun contents => do
-  let V ← verifyDraughtJson contents
+def checkDraught : KindCheck := .json fun j => do
+  let V ← verifyDraughtOfJson j
   pure ("within-draught",
     s!"  ({V.T} m measured; ",
     ["draught read at the marks", "density of the water"])

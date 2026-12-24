@@ -117,11 +117,15 @@ def verifyWeightBalance (c : WeightBalanceLit) : Except String VerifiedWeightBal
       {showDec b 3} m. Fix: move it {showShort shift} m {way}, for example by moving \
       {showShort (roundSig (tot * shift) true)} kg of load 1 m {way}"
 
+/-- `verifyWeightBalance` of a certificate's JSON value. -/
+def verifyWeightBalanceOfJson (j : Json) : Except String VerifiedWeightBalance := do
+  let c ← fromJson? (α := WeightBalanceLit) j
+  verifyWeightBalance c
+
 /-- Parse a JSON string and `verifyWeightBalance` it. -/
 def verifyWeightBalanceJson (s : String) : Except String VerifiedWeightBalance := do
   let j ← Json.parse s
-  let c ← fromJson? (α := WeightBalanceLit) j
-  verifyWeightBalance c
+  verifyWeightBalanceOfJson j
 
 end Englib.Cert
 
@@ -135,8 +139,8 @@ namespace Englib.Cert.Kinds.AerospaceWeightBalance
 open Englib.Run Englib.Cert
 
 /-- Checks `weight-balance` certificates. -/
-def checkWeightBalance : KindCheck := .simple fun contents => do
-  let V ← verifyWeightBalanceJson contents
+def checkWeightBalance : KindCheck := .json fun j => do
+  let V ← verifyWeightBalanceOfJson j
   pure ("within-limits",
     s!"  ({V.n} items; ",
     ["weighing report of the aircraft", "limits from the flight manual"])

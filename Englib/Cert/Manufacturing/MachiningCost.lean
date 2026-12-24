@@ -98,11 +98,15 @@ def verifyMachiningCost (cert : MachiningCostLit) : Except String VerifiedMachin
     let got := Machining.costQ a b k v
     throw s!"cost: {showShort got} per part, above the {showShort C} claimed{beyondText got C}"
 
+/-- `verifyMachiningCost` of a certificate's JSON value. -/
+def verifyMachiningCostOfJson (j : Json) : Except String VerifiedMachiningCost := do
+  let cert ← fromJson? (α := MachiningCostLit) j
+  verifyMachiningCost cert
+
 /-- Parse a JSON string and `verifyMachiningCost` it. -/
 def verifyMachiningCostJson (s : String) : Except String VerifiedMachiningCost := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := MachiningCostLit) j
-  verifyMachiningCost cert
+  verifyMachiningCostOfJson j
 
 end Englib.Cert
 
@@ -116,8 +120,8 @@ namespace Englib.Cert.Kinds.ManufacturingMachiningCost
 open Englib.Run Englib.Cert
 
 /-- Checks `machining-cost` certificates. -/
-def checkMachiningCost : KindCheck := .simple fun contents => do
-  let V ← verifyMachiningCostJson contents
+def checkMachiningCost : KindCheck := .json fun j => do
+  let V ← verifyMachiningCostOfJson j
   pure ("cost-ok",
     s!"  ({showShort (Machining.costQ V.a V.b V.k V.v)} per part; ",
     ["Taylor's tool life with constants fitted for this tool and material",

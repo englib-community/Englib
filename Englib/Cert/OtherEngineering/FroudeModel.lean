@@ -87,11 +87,15 @@ def verifyFroudeModel (cert : FroudeModelLit) : Except String VerifiedFroudeMode
     unless decide (0 < s) do throw "scale: must be positive"
     throw s!"model speed: its square is {showShort (vm ^ 2)}, not s vp² = {showShort (s * vp ^ 2)}"
 
+/-- `verifyFroudeModel` of a certificate's JSON value. -/
+def verifyFroudeModelOfJson (j : Json) : Except String VerifiedFroudeModel := do
+  let cert ← fromJson? (α := FroudeModelLit) j
+  verifyFroudeModel cert
+
 /-- Parse a JSON string and `verifyFroudeModel` it. -/
 def verifyFroudeModelJson (s : String) : Except String VerifiedFroudeModel := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := FroudeModelLit) j
-  verifyFroudeModel cert
+  verifyFroudeModelOfJson j
 
 end Englib.Cert
 
@@ -105,8 +109,8 @@ namespace Englib.Cert.Kinds.OtherEngineeringFroudeModel
 open Englib.Run Englib.Cert
 
 /-- Checks `froude-model` certificates. -/
-def checkFroudeModel : KindCheck := .simple fun contents => do
-  let V ← verifyFroudeModelJson contents
+def checkFroudeModel : KindCheck := .json fun j => do
+  let V ← verifyFroudeModelOfJson j
   pure ("similar",
     s!"  (model speed {showShort V.vm}; ",
     ["Froude similarity only: viscous (Reynolds) and surface tension effects do not scale",

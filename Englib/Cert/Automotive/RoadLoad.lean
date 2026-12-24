@@ -104,11 +104,15 @@ def verifyRoadPower (c : RoadPowerLit) : Except String VerifiedRoadPower := do
     throw s!"power: holding {showShort (v * 36 / 10)} km/h takes {showShort (need / 1000)} kW \
       at the wheels, more than the {showShort (P / 1000)} kW available{beyondText need P}"
 
+/-- `verifyRoadPower` of a certificate's JSON value. -/
+def verifyRoadPowerOfJson (j : Json) : Except String VerifiedRoadPower := do
+  let c ← fromJson? (α := RoadPowerLit) j
+  verifyRoadPower c
+
 /-- Parse a JSON string and `verifyRoadPower` it. -/
 def verifyRoadPowerJson (s : String) : Except String VerifiedRoadPower := do
   let j ← Json.parse s
-  let c ← fromJson? (α := RoadPowerLit) j
-  verifyRoadPower c
+  verifyRoadPowerOfJson j
 
 end Englib.Cert
 
@@ -122,8 +126,8 @@ namespace Englib.Cert.Kinds.AutomotiveRoadLoad
 open Englib.Run Englib.Cert
 
 /-- Checks `road-power` certificates. -/
-def checkRoadPower : KindCheck := .simple fun contents => do
-  let V ← verifyRoadPowerJson contents
+def checkRoadPower : KindCheck := .json fun j => do
+  let V ← verifyRoadPowerOfJson j
   pure ("power-ok",
     s!"  ({showShort (RoadLoad.powerQ V.f V.m V.g V.q V.v / 1000)} kW needed at " ++
       s!"{showShort (V.v * 36 / 10)} km/h, {showShort (V.P / 1000)} kW available; ",

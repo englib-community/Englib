@@ -129,11 +129,15 @@ def verifyVenturi (c : VenturiLit) : Except String VerifiedVenturi := do
       throw s!"flow: about {showShort qhi} m³/s at {showShort Δp} Pa, above the \
         {showShort hi} m³/s claimed{beyondText qhi hi}"
 
+/-- `verifyVenturi` of a certificate's JSON value. -/
+def verifyVenturiOfJson (j : Json) : Except String VerifiedVenturi := do
+  let c ← fromJson? (α := VenturiLit) j
+  verifyVenturi c
+
 /-- Parse a JSON string and `verifyVenturi` it. -/
 def verifyVenturiJson (s : String) : Except String VerifiedVenturi := do
   let j ← Json.parse s
-  let c ← fromJson? (α := VenturiLit) j
-  verifyVenturi c
+  verifyVenturiOfJson j
 
 end Englib.Cert
 
@@ -147,8 +151,8 @@ namespace Englib.Cert.Kinds.FluidThermalFluidVenturi
 open Englib.Run Englib.Cert
 
 /-- Checks `venturi-flow` certificates. -/
-def checkVenturi : KindCheck := .simple fun contents => do
-  let V ← verifyVenturiJson contents
+def checkVenturi : KindCheck := .json fun j => do
+  let V ← verifyVenturiOfJson j
   pure ("flow-in-range",
     s!"  (flow between {showShort V.lo} and {showShort V.hi} m³/s at " ++
       s!"{showShort V.Δp} Pa; ",

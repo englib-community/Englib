@@ -420,6 +420,10 @@ def verifyStateMachine (cert : StateMachineLit) : Except String VerifiedStateMac
         return ⟨M, final, det, live, reach, start, cover, w, wit, hd, hl, hr⟩
   throw "the check failed"
 
+/-- `verifyStateMachine` of a certificate's JSON value. -/
+def verifyStateMachineOfJson (j : Json) : Except String VerifiedStateMachine := do
+  verifyStateMachine (← fromJson? (α := StateMachineLit) j)
+
 /-- Parse a JSON string and `verifyStateMachine` it. -/
 def verifyStateMachineJson (s : String) : Except String VerifiedStateMachine := do
   verifyStateMachine (← fromJson? (α := StateMachineLit) (← Json.parse s))
@@ -436,8 +440,8 @@ namespace Englib.Cert.Kinds.CoreStateMachine
 open Englib.Run Englib.Cert
 
 /-- Checks `state-machine` certificates. -/
-def checkStateMachine : KindCheck := .simple fun contents => do
-  let V ← verifyStateMachineJson contents
+def checkStateMachine : KindCheck := .json fun j => do
+  let V ← verifyStateMachineOfJson j
   let claims := (if V.det then ["deterministic"] else []) ++
     (if V.live then ["no deadlock"] else []) ++ (if V.reach then ["every state reachable"] else [])
   pure (", ".intercalate claims,

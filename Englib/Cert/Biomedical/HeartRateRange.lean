@@ -98,11 +98,15 @@ def verifyHeartRateRange (c : HeartRateRangeLit) : Except String VerifiedHeartRa
       throw s!"rate: beat {i + 1} ({showShort (xs.getD i 0)} s) is \
         {showShort r} per minute, outside {showShort lo} to {showShort hi}"
 
+/-- `verifyHeartRateRange` of a certificate's JSON value. -/
+def verifyHeartRateRangeOfJson (j : Json) : Except String VerifiedHeartRateRange := do
+  let c ← fromJson? (α := HeartRateRangeLit) j
+  verifyHeartRateRange c
+
 /-- Parse a JSON string and `verifyHeartRateRange` it. -/
 def verifyHeartRateRangeJson (s : String) : Except String VerifiedHeartRateRange := do
   let j ← Json.parse s
-  let c ← fromJson? (α := HeartRateRangeLit) j
-  verifyHeartRateRange c
+  verifyHeartRateRangeOfJson j
 
 end Englib.Cert
 
@@ -116,8 +120,8 @@ namespace Englib.Cert.Kinds.BiomedicalHeartRateRange
 open Englib.Run Englib.Cert
 
 /-- Checks `heart-rate-range` certificates. -/
-def checkHeartRateRange : KindCheck := .simple fun contents => do
-  let V ← verifyHeartRateRangeJson contents
+def checkHeartRateRange : KindCheck := .json fun j => do
+  let V ← verifyHeartRateRangeOfJson j
   pure ("in-range",
     s!"  ({V.n} beats between {showShort V.lo} and {showShort V.hi} per minute; ",
     ["intervals measured between detected beats: missed or extra beats change them",

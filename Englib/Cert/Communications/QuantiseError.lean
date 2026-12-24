@@ -80,11 +80,15 @@ def verifyQuantiseError (cert : QuantiseErrorLit) : Except String VerifiedQuanti
     throw s!"error: up to {showShort (s / 2)}, more than the {showShort tol} claimed. A step of \
       {showShort (2 * tol)} meets it"
 
+/-- `verifyQuantiseError` of a certificate's JSON value. -/
+def verifyQuantiseErrorOfJson (j : Json) : Except String VerifiedQuantiseError := do
+  let cert ← fromJson? (α := QuantiseErrorLit) j
+  verifyQuantiseError cert
+
 /-- Parse a JSON string and `verifyQuantiseError` it. -/
 def verifyQuantiseErrorJson (s : String) : Except String VerifiedQuantiseError := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := QuantiseErrorLit) j
-  verifyQuantiseError cert
+  verifyQuantiseErrorOfJson j
 
 end Englib.Cert
 
@@ -98,8 +102,8 @@ namespace Englib.Cert.Kinds.CommunicationsQuantiseError
 open Englib.Run Englib.Cert
 
 /-- Checks `quantise-error` certificates. -/
-def checkQuantiseError : KindCheck := .simple fun contents => do
-  let V ← verifyQuantiseErrorJson contents
+def checkQuantiseError : KindCheck := .json fun j => do
+  let V ← verifyQuantiseErrorOfJson j
   pure ("within",
     s!"  (error ≤ {showShort (V.s / 2)}; ",
     ["rounding to the nearest step over an unlimited range: clipping at full scale is another \

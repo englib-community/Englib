@@ -90,11 +90,15 @@ def verifyRiskReserve (c : RiskReserveLit) : Except String VerifiedRiskReserve :
     throw s!"the expected cost is {showDecUp (Contingency.expectedQ p k) 2}; the reserve is {
       showDec R 2}"
 
+/-- `verifyRiskReserve` of a certificate's JSON value. -/
+def verifyRiskReserveOfJson (j : Json) : Except String VerifiedRiskReserve := do
+  let c ← fromJson? (α := RiskReserveLit) j
+  verifyRiskReserve c
+
 /-- Parse a JSON string and `verifyRiskReserve` it. -/
 def verifyRiskReserveJson (s : String) : Except String VerifiedRiskReserve := do
   let j ← Json.parse s
-  let c ← fromJson? (α := RiskReserveLit) j
-  verifyRiskReserve c
+  verifyRiskReserveOfJson j
 
 end Englib.Cert
 
@@ -108,8 +112,8 @@ namespace Englib.Cert.Kinds.PracticeContingency
 open Englib.Run Englib.Cert
 
 /-- Checks `risk-reserve` certificates. -/
-def checkRiskReserve : KindCheck := .simple fun contents => do
-  let V ← verifyRiskReserveJson contents
+def checkRiskReserve : KindCheck := .json fun j => do
+  let V ← verifyRiskReserveOfJson j
   pure ("covered",
     s!"  ({V.n} risks; ",
     ["risk register with probabilities and costs"])
