@@ -441,6 +441,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is a floating-point answer close enough to the exact one? [`linear_system.py`](../examples/python/linear_system.py)
 - Does a code reach its formal order, and how large is the numerical error of a result? [`mesh_study.py`](../examples/python/mesh_study.py)
 - Does a neural surrogate respect the trends its physics demands? [`monotone_surrogate.py`](../examples/python/monotone_surrogate.py)
+- Can I check a network exported to ONNX without trusting the exporter? [`onnx_import.py`](../examples/python/onnx_import.py)
 - How wrong can a finite element solution be? [`plate_error_heat.py`](../examples/python/plate_error_heat.py)
 - Do the outputs of an int8 neural network stay within bounds for every input? [`quantized_net.py`](../examples/python/quantized_net.py)
 - Does the output of a neural network meet a linear property for every input of a box? [`relu_proof.py`](../examples/python/relu_proof.py)

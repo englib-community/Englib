@@ -1268,6 +1268,9 @@ from .neural_net import (  # noqa: F401
     relu_float_bounds_certificate,
     relu_proof_certificate,
 )
+from .onnx_net import (  # noqa: F401
+    onnx_nodes,
+)
 from .optimal import (  # noqa: F401
     dare,
     lqr_certificate,

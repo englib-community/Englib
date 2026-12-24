@@ -83,6 +83,12 @@ range of the training inputs.
 Interval propagation through many layers widens the bounds. A refused claim may be true but not
 shown by this method; a finer split tightens the bounds.
 
+**From ONNX.** `onnx_nodes` in `python/englib_cert/onnx_net.py` reads an ONNX file into these
+nodes, with no `onnx` package. It takes inference graphs of the usual layers: `Gemm`, `MatMul`,
+`Conv`, `BatchNormalization`, the activations, `Add`, `MaxPool` and `Flatten`. Its float
+weights become exact fractions, except the batch normalisation's factor, computed in binary64.
+Anything else is refused by name. Example: `examples/python/onnx_import.py`.
+
 **Producer.** `graph_bounds`, `graph_eval` and `net_graph_bounds_certificate` in
 `python/englib_cert/neural_net.py`. Examples: `examples/python/residual_cnn.py`,
 `examples/python/softmax_classifier.py`. Schema:

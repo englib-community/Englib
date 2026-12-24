@@ -58,6 +58,12 @@ Both hold for the network's value over the real numbers. The proofs are in
 
 A refused claim may be true but not shown by interval slopes, which widen through many layers.
 
+**From ONNX.** `onnx_nodes` in `python/englib_cert/onnx_net.py` reads an ONNX file into these
+nodes, with no `onnx` package. It takes inference graphs of the usual layers: `Gemm`, `MatMul`,
+`Conv`, `BatchNormalization`, the activations, `Add`, `MaxPool` and `Flatten`. Its float
+weights become exact fractions, except the batch normalisation's factor, computed in binary64.
+Anything else is refused by name. Example: `examples/python/onnx_import.py`.
+
 **Producer.** `graph_slopes` and `net_graph_slopes_certificate` in
 `python/englib_cert/neural_net.py`. Example: `examples/python/monotone_surrogate.py`. Schema:
 [`schemas/net-graph-slopes.schema.json`](../../schemas/net-graph-slopes.schema.json).
