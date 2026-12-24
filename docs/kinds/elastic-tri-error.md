@@ -74,3 +74,28 @@ fitted by least squares to the finite element stress. A load `b` adds `σ_xx = �
 `σ_yy = −∫ b_y dy`. Limits of this producer (not of the checker): `b` the same polynomial
 everywhere, of degree at most 2; loads of degree at most 3; `g` linear; and at a corner where two
 loaded sides meet, the loads must allow one stress there.
+
+**A lower bound** (optional `lower`). The energy bound above is an upper bound. `lower` gives a
+test displacement `w` (`wx`, `wy`, one polynomial per triangle each), the same on both sides of
+every shared side and 0 in each fixed direction, and a claimed `lo`. The checker computes
+exactly `r = Σ ∫ (b · w − C ε(u_h) · ε(w))` plus the work of the loads on the edge on `w`, and
+`N = Σ ∫ ε(w) · C ε(w)`, and checks `r > 0` and `lo² N ≤ r²`. **What it proves:** for every
+true displacement `u`, the energy of the error is at least `lo²`
+(`Englib/Core/FiniteElement/ElasTriLower.lean`, `Cert.VerifiedElasticLower.energy_ge`): the
+principle of virtual work gives `Σ ∫ ε(u − u_h) · C ε(w) = r`, and the Cauchy–Schwarz
+inequality for the material (`C` symmetric and positive definite, as checked) gives
+`r² ≤ E · N`. The Python producer `elastic_tri_lower` takes the correction found with
+quadratic bubbles on the sides and cubic bubbles in the triangles, for each part of the
+displacement.
+
+**The effectivity of a stress error estimate** (optional `recovered`, needs `lower`).
+Structural programs report a Zienkiewicz–Zhu estimate: a smoothed ("recovered") stress `σ*`,
+continuous across the triangles, and `η*² = Σ ∫ (σ* − C ε(u_h)) · S (σ* − C ε(u_h))` with `S`
+the compliance. It is an estimate, not a bound. `recovered` gives `σ*` (`sxx`, `syy`, `sxy`, one
+polynomial per triangle each; any field is accepted) and a claimed range `effectivity: [lo, hi]`
+for the effectivity index `η* / √E`. The checker computes `η*²` exactly and checks
+`lo · tol ≤ η*` and `η* ≤ hi · lower.lo`. **What it proves:** for every true displacement,
+`lo² E ≤ η*² ≤ hi² E` (`Cert.VerifiedElasticRec.effectivity`). The Python producer
+`elastic_tri_recovered` builds `σ*` by superconvergent patch recovery (`method="spr"`) or by an
+average weighted by area (`"average"`). Example: `examples/python/elastic_zz_effectivity.py`
+(a cantilever plate on two meshes).

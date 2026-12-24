@@ -30,9 +30,10 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 
-from ._common import _GAUSS4, _grid, _rat
-from .tri import (_add, _degree, _diff, _json, _jq, _lin, _nx, _on_side, _poly, _quad_points,
-                  _scale, _solve, _value, tri_boundary)
+from ._common import _GAUSS4, _grid, _rat, read_fraction
+from .tri import (_add, _barycentric, _ceil_digits, _degree, _diff, _floor_digits, _from_json,
+                  _int_tri, _int_tri_f, _json, _jq, _lin, _mul, _nx, _on_side, _poly,
+                  _quad_points, _scale, _solve, _value, tri_boundary)
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
 __all__ = [
@@ -40,6 +41,8 @@ __all__ = [
     "elastic_plane_strain",
     "elastic_plane_stress",
     "elastic_tri_error_certificate",
+    "elastic_tri_lower",
+    "elastic_tri_recovered",
 ]
 
 # Monomials x^a y^b of degree at most 5, the space of Argyris' element.
@@ -522,3 +525,284 @@ def elastic_tri_error_certificate(*, nodes, triangles, C, U, edges=None, b=(0, 0
             e["shear"] = _json(sh)
         cert["edges"].append(e)
     return cert
+
+
+# ---------------------------------------------------------------------------------------------
+# Lower bound and effectivity of a recovered stress estimate
+
+
+def _cert_elastic(cert):
+    """The data of an ``elastic-tri-error`` certificate, exactly: corners, stiffness and load of
+    each triangle, the displacement, and the sides on the edge with ``(fix, pressure, shear)``."""
+    P = [(read_fraction(x), read_fraction(y)) for x, y in cert["nodes"]]
+    tris = cert["triangles"]
+    n = len(tris)
+    corner = [[P[v] for v in t] for t in tris]
+    if "CCells" in cert:
+        Cs = [[[read_fraction(v) for v in row] for row in c] for c in cert["CCells"]]
+    else:
+        C = [[read_fraction(v) for v in row] for row in cert["C"]]
+        Cs = [C] * n
+    if "bCells" in cert:
+        bs = [(_from_json(b[0]), _from_json(b[1])) for b in cert["bCells"]]
+    elif "b" in cert:
+        bs = [(_from_json(cert["b"][0]), _from_json(cert["b"][1]))] * n
+    else:
+        bs = [({}, {})] * n
+    ux = [_from_json(p) for p in cert["ux"]]
+    uy = [_from_json(p) for p in cert["uy"]]
+    edge = {}
+    for e in cert["edges"]:
+        edge[tuple(e["side"])] = (e.get("fix") or "", _from_json(e.get("pressure")),
+                                  _from_json(e.get("shear")))
+    return P, tris, corner, Cs, bs, ux, uy, edge
+
+
+def _strain(px, py):
+    """The strain (Voigt's notation) of the displacement ``(px, py)``, three polynomials."""
+    return [_diff(px, 0), _diff(py, 1), _add(_diff(px, 1), _diff(py, 0))]
+
+
+def _cstrain(C, e):
+    return [_add(_add(_scale(C[r][0], e[0]), _scale(C[r][1], e[1])), _scale(C[r][2], e[2]))
+            for r in range(3)]
+
+
+def _dot3(a, b):
+    return _add(_add(_mul(a[0], b[0]), _mul(a[1], b[1])), _mul(a[2], b[2]))
+
+
+def _int01(p):
+    """The exact integral over ``[0, 1]`` of a polynomial ``{power of t: coefficient}``."""
+    return sum((c / (m + 1) for m, c in p.items()), Fraction(0))
+
+
+def _mul1(p, q):
+    out = {}
+    for a, c in p.items():
+        for b, d in q.items():
+            out[a + b] = out.get(a + b, 0) + c * d
+    return {e: c for e, c in out.items() if c != 0}
+
+
+def _lower_rn(data, w1, w2):
+    """The checker's ``r`` and ``N`` for the test displacement ``(w1, w2)``, exactly."""
+    P, tris, corner, Cs, bs, ux, uy, edge = data
+    r = N = Fraction(0)
+    for k, Q in enumerate(corner):
+        ew = _strain(w1[k], w2[k])
+        ch = _cstrain(Cs[k], _strain(ux[k], uy[k]))
+        res = _add(_add(_mul(bs[k][0], w1[k]), _mul(bs[k][1], w2[k])), _dot3(ch, ew), -1)
+        r += _int_tri(res, *Q)
+        N += _int_tri(_dot3(_cstrain(Cs[k], ew), ew), *Q)
+        for i in range(3):
+            if (k, i) not in edge:
+                continue
+            fix, pr, sh = edge[(k, i)]
+            A, B = Q[i], Q[_nx(i)]
+            lx, ly = _load_t(A, B, pr, sh)
+            if "x" not in fix:
+                r += _int01(_mul1(lx, _on_side(w1[k], A, B)))
+            if "y" not in fix:
+                r += _int01(_mul1(ly, _on_side(w2[k], A, B)))
+    return r, N
+
+
+def elastic_tri_lower(cert, *, digits=12, margin=1e-6) -> dict:
+    """Add a proved **lower** bound on the error to an ``elastic-tri-error`` certificate
+    (``lower``).
+
+    The test displacement ``w`` approximates the error ``u - u_h`` in a richer space: for each
+    part (``x`` and ``y``), one quadratic bubble on each side where that part is not fixed
+    (``4 λ_i λ_j``, shared by the two triangles of a side) and one cubic bubble in each triangle
+    (``27 λ_0 λ_1 λ_2``). Its coefficients solve, in floats, the equations of the model for the
+    error on these bubbles (a hierarchical error estimate). The checker computes, exactly,
+    ``r = Σ ∫ (b · w - C ε(u_h) · ε(w))`` plus the work of the loads on the edge, and
+    ``N = Σ ∫ ε(w) · C ε(w)``, and proves that the energy of the error of every true displacement
+    is at least ``r² / N``. ``lo`` is the square root of that, rounded down with a relative
+    ``margin``. Needs numpy. Returns a new certificate."""
+    try:
+        import numpy as np
+    except ImportError as e:
+        raise ImportError("elastic_tri_lower needs numpy") from e
+    data = _cert_elastic(cert)
+    P, tris, corner, Cs, bs, ux, uy, edge = data
+    n_t = len(tris)
+    by_nodes = {(t[i], t[_nx(i)]): (k, i) for k, t in enumerate(tris) for i in range(3)}
+    # Degrees of freedom: (side, part) where the part is free, shared sides once; then
+    # (triangle, part) for the inner bubbles.
+    dof = {}
+    n_dof = 0
+    for k, t in enumerate(tris):
+        for i in range(3):
+            fix = edge[(k, i)][0] if (k, i) in edge else ""
+            for c, ax in enumerate("xy"):
+                if ax in fix or (k, i, c) in dof:
+                    continue
+                dof[(k, i, c)] = n_dof
+                other = by_nodes.get((t[_nx(i)], t[i]))
+                if other is not None:
+                    dof[(other[0], other[1], c)] = n_dof
+                n_dof += 1
+    inner = {(k, c): n_dof + 2 * k + c for k in range(n_t) for c in range(2)}
+    n_dof += 2 * n_t
+    basis = []
+    for k in range(n_t):
+        Q = corner[k]
+        lam = [_barycentric(Q, j) for j in range(3)]
+        loc = [(dof[(k, i, c)], c, _scale(4, _mul(lam[i], lam[_nx(i)])))
+               for i in range(3) for c in range(2) if (k, i, c) in dof]
+        cub = _scale(27, _mul(_mul(lam[0], lam[1]), lam[2]))
+        loc += [(inner[(k, c)], c, cub) for c in range(2)]
+        basis.append(loc)
+    K = np.zeros((n_dof, n_dof))
+    rhs = np.zeros(n_dof)
+    for k in range(n_t):
+        Q = corner[k]
+        pts = _quad_points(*Q)
+        ch = _cstrain(Cs[k], _strain(ux[k], uy[k]))
+        strains = [_strain(bf, {}) if c == 0 else _strain({}, bf) for _, c, bf in basis[k]]
+        for r_, (dr, cr, br) in enumerate(basis[k]):
+            res = _add(_mul(bs[k][cr], br), _dot3(ch, strains[r_]), -1)
+            rhs[dr] += _int_tri_f(res, pts)
+            cs_r = _cstrain(Cs[k], strains[r_])
+            for s_, (ds, _, _) in enumerate(basis[k]):
+                K[dr, ds] += _int_tri_f(_dot3(cs_r, strains[s_]), pts)
+        for i in range(3):
+            if (k, i) not in edge:
+                continue
+            fix, pr, sh = edge[(k, i)]
+            A, B = Q[i], Q[_nx(i)]
+            lx, ly = _load_t(A, B, pr, sh)
+            for dr, cr, br in basis[k]:
+                if "xy"[cr] in fix:
+                    continue
+                rhs[dr] += float(_int01(_mul1(lx if cr == 0 else ly, _on_side(br, A, B))))
+    coef = np.linalg.solve(K, rhs)
+    cq = [_grid(float(v), 10 ** digits) for v in coef]
+    w1, w2 = [], []
+    for k in range(n_t):
+        px, py = {}, {}
+        for d, c, bf in basis[k]:
+            if c == 0:
+                px = _add(px, _scale(cq[d], bf))
+            else:
+                py = _add(py, _scale(cq[d], bf))
+        w1.append(px)
+        w2.append(py)
+    r, N = _lower_rn(data, w1, w2)
+    if r <= 0 or N <= 0:
+        raise ValueError("the bubbles find no error to bound from below (r ≤ 0)")
+    lo = _floor_digits(math.sqrt(float(r * r / N)) * (1 - margin), digits)
+    out = dict(cert)
+    out["lower"] = {"wx": [_json(p) for p in w1], "wy": [_json(p) for p in w2], "lo": _rat(lo)}
+    return out
+
+
+def _inv3(C):
+    """The inverse of a 3 × 3 matrix of fractions (by the adjugate)."""
+    a = C
+    det = (a[0][0] * (a[1][1] * a[2][2] - a[1][2] * a[2][1])
+           - a[0][1] * (a[1][0] * a[2][2] - a[1][2] * a[2][0])
+           + a[0][2] * (a[1][0] * a[2][1] - a[1][1] * a[2][0]))
+    adj = [[a[1][1] * a[2][2] - a[1][2] * a[2][1], a[0][2] * a[2][1] - a[0][1] * a[2][2],
+            a[0][1] * a[1][2] - a[0][2] * a[1][1]],
+           [a[1][2] * a[2][0] - a[1][0] * a[2][2], a[0][0] * a[2][2] - a[0][2] * a[2][0],
+            a[0][2] * a[1][0] - a[0][0] * a[1][2]],
+           [a[1][0] * a[2][1] - a[1][1] * a[2][0], a[0][1] * a[2][0] - a[0][0] * a[2][1],
+            a[0][0] * a[1][1] - a[0][1] * a[1][0]]]
+    return [[v / det for v in row] for row in adj]
+
+
+def _recover_nodal(P, tris, corner, vals, method):
+    """Values at the nodes of a field given by one constant per triangle (``vals[k]``, a tuple):
+    by superconvergent patch recovery (``"spr"``: a least squares plane through the values at
+    the centroids of the triangles around the node) or by their average weighted by area."""
+    cen = [(sum(float(q[0]) for q in Q) / 3, sum(float(q[1]) for q in Q) / 3) for Q in corner]
+    area = [float(_jq(*Q)) / 2 for Q in corner]
+    patch = {}
+    for k, t in enumerate(tris):
+        for nd in t:
+            patch.setdefault(nd, []).append(k)
+    m = len(vals[0])
+    nodal = {}
+    for nd, ks in patch.items():
+        nodal[nd] = tuple(sum(area[k] * vals[k][d] for k in ks) / sum(area[k] for k in ks)
+                          for d in range(m))
+        if method == "average" or len(ks) < 3:
+            continue
+        xs = [cen[k][0] for k in ks]
+        ys = [cen[k][1] for k in ks]
+        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        rows = [(1.0, -1 + 2 * (cen[k][0] - x0) / (x1 - x0),
+                 -1 + 2 * (cen[k][1] - y0) / (y1 - y0)) for k in ks]
+        M = [[sum(r[i] * r[j] for r in rows) for j in range(3)] for i in range(3)]
+        det = (M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1])
+               - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0])
+               + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0]))
+        if abs(det) < 1e-9 * max(1.0, abs(M[0][0])) ** 3:
+            continue
+        xi = -1 + 2 * (float(P[nd][0]) - x0) / (x1 - x0)
+        eta = -1 + 2 * (float(P[nd][1]) - y0) / (y1 - y0)
+        val = []
+        for d in range(m):
+            b = [sum(r[i] * vals[k][d] for r, k in zip(rows, ks)) for i in range(3)]
+            c = _solve([row[:] for row in M], b)
+            val.append(c[0] + c[1] * xi + c[2] * eta)
+        nodal[nd] = tuple(val)
+    return nodal
+
+
+def elastic_tri_recovered(cert, *, method="spr", digits=12, margin=1e-6) -> dict:
+    """Add a recovered stress and a proved range for the effectivity index of its estimate
+    (``recovered``) to an ``elastic-tri-error`` certificate that has a ``lower`` bound
+    (``elastic_tri_lower``).
+
+    The recovered stress ``σ*`` is continuous and linear on each triangle, with its values at the
+    corners taken from the stress ``C ε(u_h)`` around each corner, by superconvergent patch
+    recovery (``method="spr"``) or by an average weighted by area (``"average"``). Its estimate
+    ``η*² = Σ ∫ (σ* - C ε(u_h)) · S (σ* - C ε(u_h))`` (``S`` the compliance) is what a
+    Zienkiewicz–Zhu error estimator of a structural program reports; it is not a bound. With the
+    proved ``lo² ≤ E ≤ tol²``, the effectivity index ``η* / √E`` lies in
+    ``[η* / tol, η* / lo]``, which the checker proves. The ends are rounded outwards with a
+    relative ``margin``. Returns a new certificate."""
+    if "lower" not in cert:
+        raise ValueError("the certificate needs a lower bound first (elastic_tri_lower)")
+    if method not in ("spr", "average"):
+        raise ValueError(f"unknown method {method!r}: use 'spr' or 'average'")
+    data = _cert_elastic(cert)
+    P, tris, corner, Cs, bs, ux, uy, edge = data
+    n_t = len(tris)
+    ch = [_cstrain(Cs[k], _strain(ux[k], uy[k])) for k in range(n_t)]
+    cen = [(sum(q[0] for q in Q) / 3, sum(q[1] for q in Q) / 3) for Q in corner]
+    vals = [tuple(float(_value(ch[k][d], *cen[k])) for d in range(3)) for k in range(n_t)]
+    nodal = _recover_nodal(P, tris, corner, vals, method)
+    nodal = {nd: tuple(_grid(v, 10 ** digits) for v in vs) for nd, vs in nodal.items()}
+    rec = [[], [], []]
+    est = Fraction(0)
+    for k, t in enumerate(tris):
+        Q = corner[k]
+        lam = [_barycentric(Q, j) for j in range(3)]
+        sk = []
+        for d in range(3):
+            p = {}
+            for j, nd in enumerate(t):
+                p = _add(p, _scale(nodal[nd][d], lam[j]))
+            rec[d].append(p)
+            sk.append(p)
+        tau = [_add(sk[d], ch[k][d], -1) for d in range(3)]
+        S = _inv3(Cs[k])
+        stau = [_add(_add(_scale(S[r][0], tau[0]), _scale(S[r][1], tau[1])),
+                     _scale(S[r][2], tau[2])) for r in range(3)]
+        est += _int_tri(_dot3(tau, stau), *Q)
+    tol = read_fraction(cert["tol"])
+    lo = read_fraction(cert["lower"]["lo"])
+    eta = math.sqrt(float(est))
+    t_lo = _floor_digits(eta / float(tol) * (1 - margin), 6)
+    t_hi = _ceil_digits(eta / float(lo) * (1 + margin), 6)
+    out = dict(cert)
+    out["recovered"] = {"sxx": [_json(p) for p in rec[0]], "syy": [_json(p) for p in rec[1]],
+                        "sxy": [_json(p) for p in rec[2]], "effectivity": [_rat(t_lo), _rat(t_hi)]}
+    return out

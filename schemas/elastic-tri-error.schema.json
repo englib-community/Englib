@@ -167,6 +167,72 @@
     },
     "tol": {
       "$ref": "common.schema.json#/$defs/rat"
+    },
+    "lower": {
+      "type": "object",
+      "required": [
+        "wx",
+        "wy",
+        "lo"
+      ],
+      "additionalProperties": false,
+      "description": "A test displacement (one polynomial per triangle for each part) and the claimed lower bound on the energy norm of the error.",
+      "properties": {
+        "wx": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poly2"
+          }
+        },
+        "wy": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poly2"
+          }
+        },
+        "lo": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      }
+    },
+    "recovered": {
+      "type": "object",
+      "required": [
+        "sxx",
+        "syy",
+        "sxy",
+        "effectivity"
+      ],
+      "additionalProperties": false,
+      "description": "A recovered stress (one polynomial per triangle for each part) and the claimed range of the effectivity index of its estimate; needs lower.",
+      "properties": {
+        "sxx": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poly2"
+          }
+        },
+        "syy": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poly2"
+          }
+        },
+        "sxy": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poly2"
+          }
+        },
+        "effectivity": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "common.schema.json#/$defs/rat"
+          }
+        }
+      }
     }
   },
   "$defs": {

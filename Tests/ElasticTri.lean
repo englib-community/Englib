@@ -68,4 +68,42 @@ def half : String := s!"[[{q 0}],[{q 1 2}]]"
 #guard (error ((cert ux uy (c 1) (c (-1))).replace ",{\"side\":[1,1]}" "")).startsWith
   "triangle 1, side 1: no other triangle"
 
+/-! #### Lower bounds and the effectivity of a recovered stress
+
+With `u_h = 0`, the error is the exact displacement `(2x/3, −y/3)`, of energy `2/3`. Tested with
+that same displacement, `r = 2/3` (the work of the tension) and `N = 2/3`, so `E ≥ r² / N = 2/3`:
+`lo = 4/5` (`lo² = 0.64`) passes, `lo = 41/50` (`0.6724`) does not. -/
+
+open Englib.Run in
+/-- The `lower` and `recovered` parts of a certificate: `(lower checked, recovered checked)`. -/
+def extras (s : String) : Except String (Bool × Bool) := do
+  let j ← Json.parse s
+  let lit ← fromJson? (α := ElasticTriLit) j
+  let V ← verifyElasticTri lit
+  let L ← verifyElasticLower lit V
+  let R ← verifyElasticRec lit L
+  pure (L.isSome, R.isSome)
+
+/-- The square with `u_h = 0`, the exact stress, `tol = 1` and the given extra fields. -/
+def zeroCert (more : String) : String :=
+  ((cert "[]" "[]" (c 1) (c (-1)) (q 1)).dropEnd 1).toString ++ more ++ "}"
+
+/-- A `lower` part with the test displacement `(wx, wy)` and the bound `lo`. -/
+def lower (wx wy lo : String) : String := s!",\"lower\":\{\"wx\":[{wx},{wx}],\"wy\":[{wy},{wy}],\
+  \"lo\":{lo}}"
+
+#guard extras (zeroCert (lower ux uy (q 4 5))) == .ok (true, false)
+#guard (extras (zeroCert (lower ux uy (q 41 50)))).toOption.isNone
+-- A test displacement that is not 0 where fixed (`x` on the left side): refused.
+#guard (extras (zeroCert (lower (c 1) uy (q 1 10)))).toOption.isNone
+-- The recovered stress `σ* = (1, 0, 0)`: `η*² = S₀₀ = 2/3 = E`, so the effectivity index is 1:
+-- `[0.8, 1.25]` is proved from `lo = 4/5` and `tol = 1`; `[0.9, 1.1]` is not.
+#guard extras (zeroCert (lower ux uy (q 4 5) ++ s!",\"recovered\":\{\"sxx\":[{c 1},{c 1}],\
+  \"syy\":[[],[]],\"sxy\":[[],[]],\"effectivity\":[{q 4 5},{q 5 4}]}")) == .ok (true, true)
+#guard (extras (zeroCert (lower ux uy (q 4 5) ++ s!",\"recovered\":\{\"sxx\":[{c 1},{c 1}],\
+  \"syy\":[[],[]],\"sxy\":[[],[]],\"effectivity\":[{q 9 10},{q 11 10}]}"))).toOption.isNone
+-- `recovered` without `lower`: refused.
+#guard (extras (zeroCert s!",\"recovered\":\{\"sxx\":[{c 1},{c 1}],\"syy\":[[],[]],\
+  \"sxy\":[[],[]],\"effectivity\":[{q 4 5},{q 5 4}]}")).toOption.isNone
+
 end Englib.Tests.ElasticTri

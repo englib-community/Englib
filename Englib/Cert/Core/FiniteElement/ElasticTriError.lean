@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.FiniteElement.ElasTri.Defs
+public import Englib.Core.FiniteElement.ElasTriLower.Defs
 public import Englib.Cert.Core.FiniteElement.TriError
 public import Std.Data.HashSet.Basic
 
@@ -77,6 +78,29 @@ structure ElasticEdgeLit where
   shear : Option Poly2Lit := none
   deriving FromJson, ToJson
 
+/-- A test displacement for a lower bound on the error, and the claimed bound (untrusted). -/
+structure ElasticLowerLit where
+  /-- The test displacement, part along `x`, one polynomial per triangle. -/
+  wx : Array Poly2Lit
+  /-- The test displacement, part along `y`, one polynomial per triangle. -/
+  wy : Array Poly2Lit
+  /-- The claimed lower bound on the energy norm of the error. -/
+  lo : RatLit
+  deriving FromJson, ToJson, Repr
+
+/-- A recovered stress, such as the smoothed stress of a Zienkiewicz–Zhu estimate, and the
+claimed range of the effectivity index of its estimate (untrusted). -/
+structure ElasticRecLit where
+  /-- The recovered stress `σ_xx`, one polynomial per triangle. -/
+  sxx : Array Poly2Lit
+  /-- The recovered stress `σ_yy`. -/
+  syy : Array Poly2Lit
+  /-- The recovered stress `σ_xy`. -/
+  sxy : Array Poly2Lit
+  /-- The claimed range `[lo, hi]` of the effectivity index `η* / √E`. -/
+  effectivity : Array RatLit
+  deriving FromJson, ToJson, Repr
+
 /-- Raw (untrusted) certificate. -/
 structure ElasticTriLit where
   /-- Must be `"elastic-tri-error"`. -/
@@ -109,6 +133,10 @@ structure ElasticTriLit where
   edges : Array ElasticEdgeLit
   /-- The claimed bound on the energy norm of the error. -/
   tol : RatLit
+  /-- A lower bound on the error (optional). -/
+  lower : Option ElasticLowerLit := none
+  /-- A recovered stress and the effectivity of its estimate (optional; needs `lower`). -/
+  recovered : Option ElasticRecLit := none
   deriving FromJson, ToJson
 
 /-- Node index of corner `i` of triangle `k` (0 if missing). -/
@@ -326,6 +354,126 @@ def verifyElasticTri (c : ElasticTriLit) : Except String VerifiedElasticTri := d
   else
     throw "the check failed"
 
+/-- A checked lower bound on the error of plane elasticity. -/
+structure VerifiedElasticLower where
+  /-- The checked certificate. -/
+  V : VerifiedElasticTri
+  /-- The test displacement, part along `x`. -/
+  w1 : Nat → List (List Rat)
+  /-- The test displacement, part along `y`. -/
+  w2 : Nat → List (List Rat)
+  /-- The lower bound on the energy norm of the error. -/
+  lo : Rat
+  /-- **Proof**: the bound is not negative. -/
+  lo_nonneg : 0 ≤ lo
+  /-- **Proof**: `w` is a test displacement. -/
+  test : V.M.testOk w1 w2 = true
+  /-- **Proof**: the residual, rounded down, is above 0. -/
+  res_pos : 0 < V.M.lowerResPar w1 w2
+  /-- **Proof**: `lo² N ≤ r²`, with `N` rounded up and `r` rounded down. -/
+  bound : lo ^ 2 * V.M.lowerNormPar w1 w2 ≤ V.M.lowerResPar w1 w2 ^ 2
+
+/-- A checked range for the effectivity index of the estimate of a recovered stress. -/
+structure VerifiedElasticRec where
+  /-- The checked lower bound (with the certificate). -/
+  L : VerifiedElasticLower
+  /-- The recovered stress `σ_xx`. -/
+  rxx : Nat → List (List Rat)
+  /-- The recovered stress `σ_yy`. -/
+  ryy : Nat → List (List Rat)
+  /-- The recovered stress `σ_xy`. -/
+  rxy : Nat → List (List Rat)
+  /-- Lower end of the effectivity index. -/
+  tlo : Rat
+  /-- Upper end of the effectivity index. -/
+  thi : Rat
+  /-- **Proof**: the lower end is not negative. -/
+  tlo_nonneg : 0 ≤ tlo
+  /-- **Proof**: `tlo² tol² ≤ η*²`, with `η*²` rounded down. -/
+  low : tlo ^ 2 * L.V.tol ^ 2 ≤ L.V.M.recDownPar rxx ryy rxy
+  /-- **Proof**: `η*² ≤ thi² lo²`, with `η*²` rounded up. -/
+  high : (L.V.M.withStress rxx ryy rxy).eta2Par ≤ thi ^ 2 * L.lo ^ 2
+
+/-- The first side where a test displacement fails its checks (for messages). -/
+def elasTestSideError (M : ElasTri.Mesh) (w1 w2 : Nat → List (List Rat)) :
+    Option (Nat × Nat) := Id.run do
+  for k in [0:M.n] do
+    for i in [0:3] do
+      unless M.testSideOk w1 w2 k i do return some (k, i)
+  return none
+
+/-- Validate the `lower` of a raw `elastic-tri-error` certificate, given the checked
+certificate; `none` when it has none. -/
+def verifyElasticLower (c : ElasticTriLit) (V : VerifiedElasticTri) :
+    Except String (Option VerifiedElasticLower) := do
+  let some l := c.lower | return none
+  checkTriPolys "lower.wx" V.M.n l.wx
+  checkTriPolys "lower.wy" V.M.n l.wy
+  checkVector "lower.lo" #[l.lo] 1
+  let W1 := triPolys V.M.n (some l.wx)
+  let W2 := triPolys V.M.n (some l.wy)
+  let w1 := fun k => W1.getD k []
+  let w2 := fun k => W2.getD k []
+  let lo := l.lo.toRat
+  unless decide (0 ≤ lo) do throw "lower.lo: must be at least 0"
+  unless V.M.testOk w1 w2 do
+    match elasTestSideError V.M w1 w2 with
+    | some (k, i) =>
+      throw s!"lower: triangle {k}, side {i}: w must be the same on both sides of a shared \
+        side and 0 in each fixed direction"
+    | none => throw "lower: w is not a test displacement"
+  let r := V.M.lowerResPar w1 w2
+  let N := V.M.lowerNormPar w1 w2
+  unless decide (0 < r) do
+    throw "lower: w proves nothing (Σ ∫ (b · w − C ε(uh) · ε(w)) + the work of the loads on \
+      the edge is not above 0); use an approximation of the error u − uh as w"
+  unless decide (lo ^ 2 * N ≤ r ^ 2) do
+    throw s!"lower: lo is too high: the largest that w proves is about \
+      {showDec (triSqrtDown (r ^ 2 / N)) 9}"
+  if h : 0 ≤ lo ∧ V.M.testOk w1 w2 = true ∧ 0 < r ∧ lo ^ 2 * N ≤ r ^ 2 then
+    return some ⟨V, w1, w2, lo, h.1, h.2.1, h.2.2.1, h.2.2.2⟩
+  else
+    throw "lower: the check failed"
+
+/-- Validate the `recovered` of a raw `elastic-tri-error` certificate, given its checked lower
+bound; `none` when it has none. -/
+def verifyElasticRec (c : ElasticTriLit) (L? : Option VerifiedElasticLower) :
+    Except String (Option VerifiedElasticRec) := do
+  let some rc := c.recovered | return none
+  let some L := L?
+    | throw "recovered: needs lower (a lower bound on the error) to bound the effectivity"
+  let n := L.V.M.n
+  checkTriPolys "recovered.sxx" n rc.sxx
+  checkTriPolys "recovered.syy" n rc.syy
+  checkTriPolys "recovered.sxy" n rc.sxy
+  checkVector "recovered.effectivity" rc.effectivity 2
+  let AXX := triPolys n (some rc.sxx)
+  let AYY := triPolys n (some rc.syy)
+  let AXY := triPolys n (some rc.sxy)
+  let rxx := fun k => AXX.getD k []
+  let ryy := fun k => AYY.getD k []
+  let rxy := fun k => AXY.getD k []
+  let tlo := (rc.effectivity.getD 0 ⟨0, 1⟩).toRat
+  let thi := (rc.effectivity.getD 1 ⟨0, 1⟩).toRat
+  unless decide (0 ≤ tlo) do throw "recovered.effectivity: the lower end must be at least 0"
+  let down := L.V.M.recDownPar rxx ryy rxy
+  let up := (L.V.M.withStress rxx ryy rxy).eta2Par
+  let tol := L.V.tol
+  unless decide (tlo ^ 2 * tol ^ 2 ≤ down) do
+    throw s!"recovered.effectivity: the lower end is too high: the estimate is about \
+      {showDec (triSqrtDown down) 9} and the error may be as large as tol = {showDecUp tol 9}, \
+      so the largest lower end that can be proved is about \
+      {showDec (triSqrtDown (down / tol ^ 2)) 6}"
+  unless decide (up ≤ thi ^ 2 * L.lo ^ 2) do
+    throw s!"recovered.effectivity: the upper end is too low: the estimate is about \
+      {showDecUp (plateSqrtUp up) 9} and the error may be as small as lower.lo = \
+      {showDec L.lo 9}, so the smallest upper end that can be proved is about \
+      {showDecUp (plateSqrtUp (up / L.lo ^ 2)) 6}"
+  if h : 0 ≤ tlo ∧ tlo ^ 2 * tol ^ 2 ≤ down ∧ up ≤ thi ^ 2 * L.lo ^ 2 then
+    return some ⟨L, rxx, ryy, rxy, tlo, thi, h.1, h.2.1, h.2.2⟩
+  else
+    throw "recovered: the check failed"
+
 /-- Parse a JSON string and `verifyElasticTri` it. -/
 def verifyElasticTriJson (s : String) : Except String VerifiedElasticTri := do
   let j ← Json.parse s
@@ -347,10 +495,19 @@ open Englib.Run Englib.Cert
 def checkElasticTri : KindCheck := .simple fun contents => do
   let lit ← (Json.parse contents >>= fromJson? (α := ElasticTriLit))
   let V ← verifyElasticTri lit
+  let L ← verifyElasticLower lit V
+  let R ← verifyElasticRec lit L
+  let lower := match L with
+    | some L => s!", and at least {showDec L.lo 9}²"
+    | none => ""
+  let rec_ := match R with
+    | some R => s!"; the effectivity index of the recovered stress estimate lies in \
+        [{showDec R.tlo 6}, {showDecUp R.thi 6}]"
+    | none => ""
   pure ("error-bounded",
     s!"  (the energy of the error of every true displacement, \
-      Σ ∫ ε(u − u_h) · C ε(u − u_h), is at most {showDecUp V.tol 9}², \
-      on {V.M.n} triangles); ",
+      Σ ∫ ε(u − u_h) · C ε(u − u_h), is at most {showDecUp V.tol 9}²{lower}, \
+      on {V.M.n} triangles{rec_}); ",
     ["plane elasticity with small displacements and a linear material (plane stress or plane \
         strain, C, its loads and its fixed sides) is the right model; for plane stress the \
         energy is per unit of thickness unless C includes it",

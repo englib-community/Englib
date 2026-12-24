@@ -436,6 +436,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - How far can a finite element answer for a heated rod be from the true one? [`bar_error_heated_rod.py`](../examples/python/bar_error_heated_rod.py)
 - How wrong is a finite element model of a solid block? [`elastic_block_error.py`](../examples/python/elastic_block_error.py)
 - How wrong is a finite element model of a plate? [`elastic_cantilever_error.py`](../examples/python/elastic_cantilever_error.py)
+- Is the error estimate of my finite element program reliable? [`elastic_zz_effectivity.py`](../examples/python/elastic_zz_effectivity.py)
 - How much error can a loop, a recursion or a time-stepping scheme accumulate? [`error_accumulation.py`](../examples/python/error_accumulation.py)
 - Is my explicit time step small enough for this mesh? [`explicit_step.py`](../examples/python/explicit_step.py)
 - How far can a sum, dot product, polynomial, linear solve, loop or formula computed in [`float_error_bound.py`](../examples/python/float_error_bound.py)

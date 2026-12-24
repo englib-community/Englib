@@ -945,6 +945,8 @@ from .elastic import (  # noqa: F401
     elastic_plane_strain,
     elastic_plane_stress,
     elastic_tri_error_certificate,
+    elastic_tri_lower,
+    elastic_tri_recovered,
 )
 from .elastic_brick import (  # noqa: F401
     elastic_brick_error_certificate,
@@ -1079,6 +1081,7 @@ from .frame3d import (  # noqa: F401
     space_frame_certificate,
 )
 from .frame_capacity import (  # noqa: F401
+    axial_bound,
     frame_capacity_certificate,
     frame_capacity_design,
 )

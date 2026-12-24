@@ -1203,6 +1203,8 @@ public import Englib.Core.FiniteElement.ElasBrick
 public import Englib.Core.FiniteElement.ElasBrick.Defs
 public import Englib.Core.FiniteElement.ElasTri
 public import Englib.Core.FiniteElement.ElasTri.Defs
+public import Englib.Core.FiniteElement.ElasTriLower
+public import Englib.Core.FiniteElement.ElasTriLower.Defs
 public import Englib.Core.FiniteElement.Plate
 public import Englib.Core.FiniteElement.Plate.Defs
 public import Englib.Core.FiniteElement.PlateGoal
