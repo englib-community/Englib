@@ -332,6 +332,8 @@
 | `Cert.Core.Modes.Frequencies.Meaning` | Certificates of natural frequencies: what they mean |
 | `Cert.Core.Modes.Frequencies` | [`"mode-frequencies"`](../kinds/mode-frequencies.md) |
 | `Cert.Core.Modes.Meaning` | Certificates of natural frequencies kept out of bands: what they mean |
+| `Cert.Core.Modes.Residuals.Meaning` | What a verified `mode-residuals` certificate means |
+| `Cert.Core.Modes.Residuals` | [`"mode-residuals"`](../kinds/mode-residuals.md) |
 | `Cert.Core.Modes` | [`"frequency-bands"`](../kinds/frequency-bands.md) |
 | `Cert.Core.NeuralNet.Meaning` | Neural network output bounds certificates: what a verified one means |
 | `Cert.Core.NeuralNet` | [`"relu-bounds"`](../kinds/relu-bounds.md) |

@@ -278,6 +278,7 @@ kind                                   producers
 ``mix-ups``                            ``mix_ups_certificate``
 ``modal-combination``                  ``modal_combination_certificate``
 ``mode-frequencies``                   ``mode_frequencies_certificate``
+``mode-residuals``                     ``mode_residuals_certificate``
 ``model-references``                   ``model_references_certificate``
 ``monod-growth``                       ``monod_growth_certificate``
 ``mooring-wind``                       ``mooring_wind_certificate``
@@ -1232,6 +1233,11 @@ from .modal import (  # noqa: F401
     cqc,
     modal_combination_certificate,
     srss,
+)
+from .mode_residuals import (  # noqa: F401
+    mode_range,
+    mode_residuals_certificate,
+    residual_sums,
 )
 from .money_checks import (  # noqa: F401
     carbon_abatement_certificate,

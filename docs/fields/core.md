@@ -75,6 +75,7 @@
 | `Core.Modes` | natural frequencies kept out of bands (resonance) | **if `M` and `K Z K − (a + b) K + a b M` are positive definite, no mode has `λ` in `[a, b]`** |
 | `Core.Modes.Combination` | combining modal peaks: SRSS, CQC with Der Kiureghian's correlation | `0 ≤ ρ ≤ 1`, `ρ(1) = 1`, symmetric in `β` and `1/β`; **exact bounds of the combined value** from rational bounds of each `ρ` |
 | `Core.Modes.Count`, `Core.Modes.Basis`, `Core.Modes.Shape` | counting natural frequencies below a value; a full set of modes exists; how close a computed shape is | **exactly as many frequencies lie below `σ` as `K − σ M = L D Lᵀ` has negative pivots** |
+| `Core.Modes.Residual` | natural frequencies enclosed from computed mode shapes and their residuals, for sparse models with lumped masses | **some mode has `(λ − μ)² vᵀ M v ≤ rᵀ M⁻¹ r`** |
 | `Core.NeuralNet` | feed-forward ReLU networks, interval bound propagation, input splitting | **every input in a box gives an output within the computed bounds** |
 | `Core.NeuralNet.Farkas` | proofs of properties of ReLU networks by case splits on neurons and Farkas multipliers, as complete verifiers search for them | **a passing proof tree shows that every input in the box meets the claim** |
 | `Core.NeuralNet.Graph` | networks as graphs of sparse affine maps, ReLU, leaky ReLU, sums, max pooling, sigmoid, tanh and softmax | **every input in a box gives an output within the computed bounds** |

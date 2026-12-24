@@ -278,6 +278,7 @@
         "mix-ups",
         "modal-combination",
         "mode-frequencies",
+        "mode-residuals",
         "model-references",
         "monod-growth",
         "mooring-wind",
@@ -4520,6 +4521,21 @@
       },
       "then": {
         "$ref": "mode-frequencies.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "mode-residuals"
+          }
+        }
+      },
+      "then": {
+        "$ref": "mode-residuals.schema.json"
       }
     },
     {

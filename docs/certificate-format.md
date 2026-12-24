@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 446 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 447 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -66,6 +66,7 @@ The 446 kinds, by the field of the module that checks them. Each page gives the 
 | `"mesh-quality"` | no element of a mesh is inverted, and its angles and edges are within the claimed bounds | [Mesh quality certificates](kinds/mesh-quality.md) |
 | `"modal-combination"` | the SRSS or CQC combination of modal peaks lies between claimed bounds (each correlation bracketed exactly) | [Modal combination certificates](kinds/modal-combination.md) |
 | `"mode-frequencies"` | each natural frequency, by its number, lies in a given range; a computed mode shape matches the true one (MAC) | [Mode-frequencies certificates](kinds/mode-frequencies.md) |
+| `"mode-residuals"` | each claimed range holds a natural frequency of a model with lumped masses, proved from a computed mode shape and its residual | [Mode-residuals certificates](kinds/mode-residuals.md) |
 | `"nasa-credibility"` | every factor of a NASA-STD-7009B capability or results assessment reaches the threshold set by the project | [Credibility of models and simulations: NASA-STD-7009B assessment levels](kinds/nasa-credibility.md) |
 | `"net-graph-bounds"` | every input in a box gives outputs of a network graph within the claimed bounds | [Network graphs (convolutions, residual connections, pooling): output bounds over a box](kinds/net-graph-bounds.md) |
 | `"net-graph-slopes"` | over a box of inputs, outputs of a network graph grow or fall with given inputs, and change by at most claimed Lipschitz bounds | [Network graphs: monotonicity and Lipschitz bounds over a box](kinds/net-graph-slopes.md) |

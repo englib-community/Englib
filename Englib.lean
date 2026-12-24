@@ -444,6 +444,8 @@ public import Englib.Cert.Core.Modes.Combination.Meaning
 public import Englib.Cert.Core.Modes.Frequencies
 public import Englib.Cert.Core.Modes.Frequencies.Meaning
 public import Englib.Cert.Core.Modes.Meaning
+public import Englib.Cert.Core.Modes.Residuals
+public import Englib.Cert.Core.Modes.Residuals.Meaning
 public import Englib.Cert.Core.NeuralNet
 public import Englib.Cert.Core.NeuralNet.Meaning
 public import Englib.Cert.Core.NeuralNetFloat
@@ -1281,6 +1283,8 @@ public import Englib.Core.Modes.Combination
 public import Englib.Core.Modes.Combination.Defs
 public import Englib.Core.Modes.Count
 public import Englib.Core.Modes.Defs
+public import Englib.Core.Modes.Residual
+public import Englib.Core.Modes.Residual.Defs
 public import Englib.Core.Modes.Shape
 public import Englib.Core.NeuralNet
 public import Englib.Core.NeuralNet.Defs
