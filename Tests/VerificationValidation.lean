@@ -179,15 +179,37 @@ false lemma x − 1 ≤ 1/2 is refused. A split of the input at 0 keeps every le
 exact arithmetic, so the exact claim [−1, 2] fails and [−1.001, 2.001] passes, in binary64 and in
 binary16. Inputs up to 70000 may overflow binary16 (largest number 65504): refused whatever the
 claim. -/
-#guard !decide (Cert.ReluFloatCheck .binary64 clip [-1] [2] [3] [-1] [2])
-#guard decide (Cert.ReluFloatCheck .binary64 clip [-1] [2] [3] [-1001 / 1000] [2001 / 1000])
-#guard decide (Cert.ReluFloatCheck .binary16 clip [-1] [2] [3] [-11 / 10] [21 / 10])
-#guard !decide (Cert.ReluFloatCheck .binary16 clip [0] [70000] [1] [-10 ^ 9] [10 ^ 9])
-#guard decide (Cert.ReluFloatCheck .binary32 clip [0] [70000] [1] [-10 ^ 9] [10 ^ 9])
+#guard !decide (Cert.ReluFloatCheck (.uniform .binary64) clip [-1] [2] [3] [-1] [2])
+#guard decide (Cert.ReluFloatCheck (.uniform .binary64) clip [-1] [2] [3]
+  [-1001 / 1000] [2001 / 1000])
+#guard decide (Cert.ReluFloatCheck (.uniform .binary16) clip [-1] [2] [3] [-11 / 10] [21 / 10])
+#guard !decide (Cert.ReluFloatCheck (.uniform .binary16) clip [0] [70000] [1] [-10 ^ 9] [10 ^ 9])
+#guard decide (Cert.ReluFloatCheck (.uniform .binary32) clip [0] [70000] [1] [-10 ^ 9] [10 ^ 9])
 #guard Float.Fmt.binary64.max = (2 - 2 / 2 ^ 53) * 2 ^ 1023
 #guard (Cert.verifyReluFloatJson "{\"kind\":\"relu-float-bounds\",\"format\":\"binary8\",\
   \"layers\":[],\"inputLow\":[],\"inputHigh\":[],\"outputLow\":[],\"outputHigh\":[]}"
   |>.toOption.isNone)
+/- Mixed precision: exact products and sums in binary64 give bounds no wider than binary64
+throughout; rounding every output to E4M3 (8 bits) widens them past [−1.001, 2.001], and the
+sums cannot be in E4M3 above 15 terms (here 1: accepted with a wide claim). -/
+#guard decide (Cert.ReluFloatCheck ⟨none, .binary64, none⟩ clip [-1] [2] [3]
+  [-1001 / 1000] [2001 / 1000])
+#guard !decide (Cert.ReluFloatCheck ⟨none, .binary64, some .e4m3⟩ clip [-1] [2] [3]
+  [-1001 / 1000] [2001 / 1000])
+#guard decide (Cert.ReluFloatCheck ⟨none, .binary64, some .e4m3⟩ clip [-1] [2] [3] [-2] [3])
+
+/- `quantized-net-bounds`: the six roundings at the ties ±1/2 and at 5/2. -/
+#guard [NeuralNet.QRound.tiesToEven, .tiesUp, .tiesAway, .floor, .ceil, .towardZero].map
+  (fun R => (R.toInt (1 / 2), R.toInt (-1 / 2), R.toInt (5 / 2))) =
+  [(0, 0, 2), (1, 0, 3), (1, -1, 3), (0, -1, 2), (1, 0, 3), (0, 0, 2)]
+/- One integer layer: `clamp(−128, 127, R((1 + 2x) / 4))` on x ∈ [0, 10]: the accumulator runs
+over [1, 21], so the outputs over [0, 5] rounding ties away (0.25 → 0, 5.25 → 5); [1, 5] is
+refused; an accumulator of 5 bits (at most 15) may overflow. -/
+def qOne : List NeuralNet.QLayer := [⟨[[2]], [1], 0, [1 / 4], 0, -128, 127⟩]
+#guard decide (Cert.QuantNetCheck .tiesAway (2 ^ 31 - 1) qOne [0] [10] [1] [0] [5])
+#guard !decide (Cert.QuantNetCheck .tiesAway (2 ^ 31 - 1) qOne [0] [10] [1] [1] [5])
+#guard !decide (Cert.QuantNetCheck .tiesAway (2 ^ 4 - 1) qOne [0] [10] [1] [-128] [127])
+#guard NeuralNet.qEval .tiesAway qOne [10] = [5]
 
 /- Cardiac: the bounds of cos (π c) contain the known values cos 0 = 1, cos π = −1,
 cos (π / 2) = 0, cos (π / 3) = 1/2. -/

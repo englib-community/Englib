@@ -20,7 +20,7 @@ import math
 from fractions import Fraction
 from typing import Sequence
 
-from ._common import _rat
+from ._common import _rat, fraction_text
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
 __all__ = [
@@ -30,6 +30,11 @@ __all__ = [
     "relu_float_bounds",
     "relu_float_bounds_certificate",
     "relu_proof_certificate",
+    "QUANT_ROUNDINGS",
+    "quantize_layer",
+    "quantized_bounds",
+    "quantized_eval",
+    "quantized_net_bounds_certificate",
 ]
 
 Layers = Sequence[tuple[Sequence[Sequence], Sequence]]
@@ -251,6 +256,151 @@ def relu_float_bounds_certificate(*, layers: Layers, input_low: Sequence, input_
     extra = {k: v for k, v in (("products", products), ("output", output)) if v is not None}
     return {"kind": "relu-float-bounds", "format": fmt, **extra,
             **{k: v for k, v in cert.items() if k != "kind"}}
+
+
+# ---------------------------------------------------------------------------------------------
+# quantized-net-bounds: networks in integer arithmetic
+# ---------------------------------------------------------------------------------------------
+
+#: The roundings of the requantisation (``NeuralNet.QRound``).
+QUANT_ROUNDINGS = ("tiesToEven", "tiesUp", "tiesAway", "floor", "ceil", "towardZero")
+
+
+def _qround(rounding: str, s: Fraction) -> int:
+    """``QRound.toInt``: ``s`` rounded to an integer."""
+    half = Fraction(1, 2)
+    if rounding == "tiesToEven":
+        return round(s)
+    if rounding == "tiesUp":
+        return math.floor(s + half)
+    if rounding == "tiesAway":
+        return -math.floor(-s + half) if s < 0 else math.floor(s + half)
+    if rounding == "floor":
+        return math.floor(s)
+    if rounding == "ceil":
+        return math.ceil(s)
+    if rounding == "towardZero":
+        return -math.floor(-s) if s < 0 else math.floor(s)
+    raise ValueError(f"rounding {rounding!r}: use one of {', '.join(QUANT_ROUNDINGS)}")
+
+
+def _qlayer(L: dict) -> dict:
+    return {"W": [[_exact(w) for w in row] for row in L["weights"]],
+            "b": [_exact(v) for v in L["bias"]], "zx": _exact(L["inputZero"]),
+            "m": [_exact(v) for v in L["multiplier"]], "zy": _exact(L["outputZero"]),
+            "lo": _exact(L["outputMin"]), "hi": _exact(L["outputMax"])}
+
+
+def _clamp(lo, hi, x):
+    return max(lo, min(hi, x))
+
+
+def quantized_eval(layers: Sequence[dict], x: Sequence, rounding: str) -> list[int]:
+    """The output of the quantised network (layers as in a ``quantized-net-bounds`` certificate)
+    for the integer input ``x``, as ``NeuralNet.qEval``."""
+    v = [_exact(a) for a in x]
+    for L in map(_qlayer, layers):
+        v = [_clamp(L["lo"], L["hi"], L["zy"] + _qround(rounding, m * (
+            b + sum((w * (a - L["zx"]) for w, a in zip(row, v)), Fraction(0)))))
+            for row, b, m in zip(L["W"], L["b"], L["m"])]
+    return [int(a) for a in v]
+
+
+def _qibp(net, lo, hi, rounding, acc):
+    """``qBounds`` on one cell: ``None`` if an accumulator may overflow."""
+    for L in net:
+        zx = L["zx"]
+        nlo, nhi = [], []
+        for row, b, m in zip(L["W"], L["b"], L["m"]):
+            terms = [(w * (a - zx), w * (h - zx)) for w, a, h in zip(row, lo, hi)]
+            if abs(b) + sum(max(abs(p), abs(q)) for p, q in terms) > acc:
+                return None
+            dlo = sum((min(p, q) for p, q in terms), Fraction(0))
+            dhi = sum((max(p, q) for p, q in terms), Fraction(0))
+            nlo.append(_clamp(L["lo"], L["hi"], L["zy"] + _qround(rounding, m * (b + dlo))))
+            nhi.append(_clamp(L["lo"], L["hi"], L["zy"] + _qround(rounding, m * (b + dhi))))
+        lo, hi = nlo, nhi
+    return lo, hi
+
+
+def quantized_bounds(layers: Sequence[dict], input_low: Sequence, input_high: Sequence,
+                     rounding: str, splits: Sequence[int] | None = None,
+                     accumulator_bits: int = 32) -> tuple[list[Fraction], list[Fraction]]:
+    """The bounds the ``quantized-net-bounds`` checker computes: exact interval propagation of
+    the integer network on each cell of the split input box. Raises ``ValueError`` if an
+    accumulator may leave its ``accumulator_bits`` range."""
+    net = [_qlayer(L) for L in layers]
+    lo = [_exact(a) for a in input_low]
+    hi = [_exact(a) for a in input_high]
+    ks = list(splits) if splits is not None else [1] * len(lo)
+    acc = 2 ** (accumulator_bits - 1) - 1
+    out_lo: list[Fraction] | None = None
+    out_hi: list[Fraction] = []
+    for cl, cu in _cells(lo, hi, ks):
+        r = _qibp(net, cl, cu, rounding, acc)
+        if r is None:
+            raise ValueError(f"on the cell from {cl} to {cu}, an accumulator may overflow")
+        a, b = r
+        if out_lo is None:
+            out_lo, out_hi = a, b
+        else:
+            out_lo = [min(p, q) for p, q in zip(out_lo, a)]
+            out_hi = [max(p, q) for p, q in zip(out_hi, b)]
+    assert out_lo is not None
+    return out_lo, out_hi
+
+
+def quantize_layer(weights, bias, input_scale, input_zero, output_scale, output_zero,
+                   bits: int = 8, relu: bool = False, shift: int = 31) -> dict:
+    """A layer of a ``quantized-net-bounds`` certificate from a float layer (``weights``,
+    ``bias``) and the scales and zero points of its input and output: symmetric per-row weights
+    in ``bits`` bits, biases in the accumulator's scale, and per-row multipliers
+    ``input_scale · weight_scale / output_scale`` rounded to ``M₀ / 2^shift``. The clamp is the
+    signed range of ``bits`` bits, from ``output_zero`` up with ``relu``. A producer's choice,
+    not checked: the certificate is about the integer network that results."""
+    qmax = 2 ** (bits - 1) - 1
+    W, b, m = [], [], []
+    for row, bi in zip(weights, bias):
+        top = max(abs(Fraction(w)) for w in row) or Fraction(1)
+        ws = top / qmax
+        W.append([round(Fraction(w) / ws) for w in row])
+        b.append(round(Fraction(bi) / (Fraction(input_scale) * ws)))
+        scale = Fraction(input_scale) * ws / Fraction(output_scale)
+        m.append(Fraction(round(scale * 2 ** shift), 2 ** shift))
+    lo = output_zero if relu else -qmax - 1
+    return {"weights": W, "bias": b, "inputZero": input_zero,
+            "multiplier": [fraction_text(v) for v in m], "outputZero": output_zero,
+            "outputMin": lo, "outputMax": qmax}
+
+
+def quantized_net_bounds_certificate(*, layers: Sequence[dict], input_low: Sequence,
+                                     input_high: Sequence, rounding: str,
+                                     splits: Sequence[int] | None = None,
+                                     accumulator_bits: int | None = None,
+                                     output_low: Sequence | None = None,
+                                     output_high: Sequence | None = None,
+                                     name: str | None = None) -> dict:
+    """A ``quantized-net-bounds`` certificate: bounds on the outputs of a quantised network run
+    in integer arithmetic. Without claimed bounds, those of ``quantized_bounds`` are claimed."""
+    if output_low is None or output_high is None:
+        a, b = quantized_bounds(layers, input_low, input_high, rounding, splits,
+                                accumulator_bits or 32)
+        output_low = a if output_low is None else output_low
+        output_high = b if output_high is None else output_high
+    cert = {"kind": "quantized-net-bounds", "rounding": rounding}
+    if accumulator_bits is not None:
+        cert["accumulatorBits"] = accumulator_bits
+    cert["layers"] = [{k: (v if isinstance(v, (list, str)) else fraction_text(v))
+                       for k, v in L.items()} for L in layers]
+    cert.update({"inputLow": [fraction_text(_exact(a)) for a in input_low],
+                 "inputHigh": [fraction_text(_exact(a)) for a in input_high]})
+    if splits is not None:
+        cert["splits"] = list(splits)
+    cert["outputLow"] = [fraction_text(_exact(a)) for a in output_low]
+    cert["outputHigh"] = [fraction_text(_exact(a)) for a in output_high]
+    if name is not None:
+        cert["name"] = name
+    return cert
 
 
 # ---------------------------------------------------------------------------------------------

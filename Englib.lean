@@ -446,6 +446,8 @@ public import Englib.Cert.Core.NeuralNetFloat
 public import Englib.Cert.Core.NeuralNetFloat.Meaning
 public import Englib.Cert.Core.NeuralNetProof
 public import Englib.Cert.Core.NeuralNetProof.Meaning
+public import Englib.Cert.Core.NeuralNetQuantized
+public import Englib.Cert.Core.NeuralNetQuantized.Meaning
 public import Englib.Cert.Core.ODE.AutoCoord
 public import Englib.Cert.Core.ODE.Trajectory
 public import Englib.Cert.Core.ODE.Trajectory.Meaning
@@ -1272,6 +1274,8 @@ public import Englib.Core.NeuralNet
 public import Englib.Core.NeuralNet.Defs
 public import Englib.Core.NeuralNet.Farkas
 public import Englib.Core.NeuralNet.Farkas.Defs
+public import Englib.Core.NeuralNet.Quantized
+public import Englib.Core.NeuralNet.Quantized.Defs
 public import Englib.Core.NeuralNet.Rounded
 public import Englib.Core.NeuralNet.Rounded.Defs
 public import Englib.Core.ODE

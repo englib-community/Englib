@@ -320,6 +320,7 @@ kind                                   producers
 ``pump``                               ``pump_certificate``
 ``pv-string``                          ``pv_string_certificate``
 ``quantise-error``                     ``quantise_error_certificate``
+``quantized-net-bounds``               ``quantized_net_bounds_certificate``
 ``queue``                              ``queue_certificate``
 ``queue-delay``                        ``queue_delay_certificate``
 ``radiation-loss``                     ``radiation_loss_certificate``
@@ -1248,6 +1249,11 @@ from .network_checks import (  # noqa: F401
     repetition_code_certificate,
 )
 from .neural_net import (  # noqa: F401
+    QUANT_ROUNDINGS,
+    quantize_layer,
+    quantized_bounds,
+    quantized_eval,
+    quantized_net_bounds_certificate,
     relu_bounds,
     relu_bounds_certificate,
     relu_eval,

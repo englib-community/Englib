@@ -320,6 +320,7 @@
         "pump",
         "pv-string",
         "quantise-error",
+        "quantized-net-bounds",
         "queue",
         "queue-delay",
         "radiation-loss",
@@ -5145,6 +5146,21 @@
       },
       "then": {
         "$ref": "quantise-error.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "quantized-net-bounds"
+          }
+        }
+      },
+      "then": {
+        "$ref": "quantized-net-bounds.schema.json"
       }
     },
     {

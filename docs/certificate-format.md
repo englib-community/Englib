@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 441 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 442 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -72,6 +72,7 @@ The 441 kinds, by the field of the module that checks them. Each page gives the 
 | `"plate-error"` | the energy of the error of a finite element solution on a rectangular plate is at most `tol²` | [Plate-error certificates](kinds/plate-error.md) |
 | `"polygon-section"` | the exact area, centroid and second moments (and section moduli) of a cross-section bounded by polygons, with holes; the rings are simple, apart, and the holes inside | [Cross-section certificates](kinds/polygon-section.md) |
 | `"potential-network"` | the potentials and flows of a network (electric, thermal, groundwater) found by a solver are within limits | [Potential network certificates](kinds/potential-network.md) |
+| `"quantized-net-bounds"` | every input in a box gives outputs of a quantised network, run in integer arithmetic, within the claimed bounds, and no accumulator overflows | [Quantised neural networks in integer arithmetic: output bounds over a box of inputs](kinds/quantized-net-bounds.md) |
 | `"relu-bounds"` | every input in a box gives outputs of a feed-forward ReLU network within the claimed bounds | [Neural networks: output bounds over a box of inputs](kinds/relu-bounds.md) |
 | `"relu-float-bounds"` | every input in a box gives outputs of a feed-forward ReLU network, run in a binary floating-point format, within the claimed bounds | [Neural networks run in floating point: output bounds over a box of inputs](kinds/relu-float-bounds.md) |
 | `"relu-proof"` | every input in a box gives an output `y` of a feed-forward ReLU network with `objective · y ≤ bound`, proved by case splits, lemmas and Farkas multipliers | [Neural networks: a property proved by case splits on neurons](kinds/relu-proof.md) |

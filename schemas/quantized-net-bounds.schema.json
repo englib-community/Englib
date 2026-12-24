@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/quantized-net-bounds.schema.json",
+  "title": "Englib quantized-net-bounds certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "rounding",
+    "layers",
+    "inputLow",
+    "inputHigh",
+    "outputLow",
+    "outputHigh"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "quantized-net-bounds"
+    },
+    "rounding": {
+      "enum": [
+        "tiesToEven",
+        "tiesUp",
+        "tiesAway",
+        "floor",
+        "ceil",
+        "towardZero"
+      ],
+      "description": "The rounding to an integer of the requantised value: to nearest with ties to even, up (floor(s + 1/2)) or away from zero; down (an arithmetic shift right), up, or toward zero."
+    },
+    "accumulatorBits": {
+      "type": "integer",
+      "minimum": 2,
+      "description": "Bits of the accumulator, sign included (default 32): every partial sum must stay within 2^(bits-1) - 1 in magnitude."
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Quantised layers, input first. Output i is clamp(outputMin, outputMax, outputZero + R(multiplier_i * (bias_i + sum_j weights_ij * (x_j - inputZero)))).",
+      "items": {
+        "type": "object",
+        "required": [
+          "weights",
+          "bias",
+          "inputZero",
+          "multiplier",
+          "outputZero",
+          "outputMin",
+          "outputMax"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "weights": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            },
+            "description": "Integers, one row per output."
+          },
+          "bias": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "Integers, in the accumulator's scale."
+          },
+          "inputZero": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Zero point of the input (an integer)."
+          },
+          "multiplier": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "One exact fraction at least 0 per row (a fixed-point multiplier M0 * 2^-shift)."
+          },
+          "outputZero": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Zero point of the output (an integer)."
+          },
+          "outputMin": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Least output (an integer); outputZero fuses a ReLU."
+          },
+          "outputMax": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Greatest output (an integer)."
+          }
+        }
+      }
+    },
+    "inputLow": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Lower ends of the input box."
+    },
+    "inputHigh": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Upper ends of the input box."
+    },
+    "splits": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "Equal parts along each input (default 1)."
+    },
+    "outputLow": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Claimed lower bounds of the outputs."
+    },
+    "outputHigh": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Claimed upper bounds of the outputs."
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}
