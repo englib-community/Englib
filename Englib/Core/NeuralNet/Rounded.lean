@@ -27,7 +27,10 @@ assumed (the result may overflow); the checks make sure no exact result goes the
 
 **The model of a row.** The output of a row `w`, bias `b`, input `x` (`Neuron`) is any sum, in
 any order and grouping (`TSum`: a binary tree over any permutation), of the bias and the rounded
-products `w_i x_i`, each addition rounded. A product may be exact: a fused multiply-add rounds the
+products `w_i x_i`, each addition rounded. Mixed precision (`Prec`): the products rounded in
+one format or exact (as tensor cores compute them), the sums in another, and each output
+rounded once more in a third (or not); one format for all is `Prec.uniform`
+(`neuron_uniform`). A product may be exact: a fused multiply-add rounds the
 product and the sum once, which this covers. `max 0` is exact in floating point. The network
 (`EvalF`) chains its layers, as `eval` does.
 
@@ -39,7 +42,8 @@ each row's output lies within `rowErr` of its exact range (`neuron_mem`).
 ## Main definitions
 
 * `NeuralNet.Neuron`, `NeuralNet.LayerF`, `NeuralNet.EvalF`: the network as run in floating
-  point, on the model of `Englib.Core.Float.Error` (`Float.Rounds`, `Float.TSum`).
+  point with the precisions `NeuralNet.Prec`, on the model of `Englib.Core.Float.Error`
+  (`Float.Rounds`, `Float.TSum`).
 
 ## Main statements
 
@@ -55,8 +59,7 @@ each row's output lies within `rowErr` of its exact range (`neuron_mem`).
 The model of the format is the usual model of rounding to nearest, proved for rounding to nearest
 in the binary formats (`rounds_roundRaw`); the format's parameters are those of IEEE 754-2019
 (`Fmt.binary64` and the others). Not modelled: other rounding directions, flushing subnormal
-numbers to zero, formats with less precision in the sums than in the products (the sums are
-assumed in the format `F`), and compilers that change the operations (for example an approximate
+numbers to zero, and compilers that change the operations (for example an approximate
 reciprocal). Whether the deployed program does what the model says is evidence
 the checker cannot give.
 
@@ -80,20 +83,48 @@ namespace NeuralNet
 open _root_.Englib.Float (Fmt Rounds TSum abs_sum_le pow_le_inv rounded qabs upQ downQ qabs_eq
   le_upQ downQ_le)
 
-/-- `y` may be the floating-point output of the row `w`, bias `b`, at the input `x`: a sum of the
-bias and of rounded products. -/
-def Neuron (F : Fmt) (w x : List ℚ) (b y : ℚ) : Prop :=
-  ∃ ps : List ℚ, List.Forall₂ (Rounds F) (List.zipWith (· * ·) w x) ps ∧ TSum F (b :: ps) y
+/-- `y` is `x` rounded in the format `o`, or `x` itself if there is none. -/
+def RoundsO : Option Fmt → ℚ → ℚ → Prop
+  | none, x, y => y = x
+  | some F, x, y => Rounds F x y
 
-/-- `y` may be the floating-point output of the layer `L` at the input `x`. -/
-def LayerF (F : Fmt) (L : Layer) (x y : List ℚ) : Prop :=
-  List.Forall₂ (fun (r : List ℚ × ℚ) yi => Neuron F r.1 x r.2 yi) (L.W.zip L.b) y
+/-- An exact operation meets the model of a format without error, up to any `M`. -/
+lemma RoundsO.fmtOr {o : Option Fmt} {x y : ℚ} (M : ℚ) (h : RoundsO o x y) :
+    Rounds (fmtOr o M) x y := by
+  cases o with
+  | none => intro _; simp only [RoundsO] at h; simp [NeuralNet.fmtOr, h]
+  | some F => exact h
 
-/-- `y` may be the floating-point output of the network at the input `x` (`max 0` is exact). -/
-def EvalF (F : Fmt) : List Layer → List ℚ → List ℚ → Prop
+/-- `y` may be the output of the row `w`, bias `b`, at the input `x`, as run with the precisions
+`P`: the products rounded in `P.prod` (or exact), summed with the bias in any order in `P.acc`,
+the sum rounded in `P.out` (or kept). -/
+def Neuron (P : Prec) (w x : List ℚ) (b y : ℚ) : Prop :=
+  ∃ ps : List ℚ, ∃ s : ℚ, List.Forall₂ (RoundsO P.prod) (List.zipWith (· * ·) w x) ps ∧
+    TSum P.acc (b :: ps) s ∧ RoundsO P.out s y
+
+/-- `y` may be the output of the layer `L` at the input `x`, as run with the precisions `P`. -/
+def LayerF (P : Prec) (L : Layer) (x y : List ℚ) : Prop :=
+  List.Forall₂ (fun (r : List ℚ × ℚ) yi => Neuron P r.1 x r.2 yi) (L.W.zip L.b) y
+
+/-- `y` may be the output of the network at the input `x`, as run with the precisions `P`
+(`max 0` is exact). -/
+def EvalF (P : Prec) : List Layer → List ℚ → List ℚ → Prop
   | [], x, y => y = x
-  | [L], x, y => LayerF F L x y
-  | L :: L' :: Ls, x, y => ∃ z, LayerF F L x z ∧ EvalF F (L' :: Ls) (relu z) y
+  | [L], x, y => LayerF P L x y
+  | L :: L' :: Ls, x, y => ∃ z, LayerF P L x z ∧ EvalF P (L' :: Ls) (relu z) y
+
+/-- In one format `F`, a row's output is a sum, in any order, of the bias and of the products
+rounded in `F`. -/
+theorem neuron_uniform {F : Fmt} {w x : List ℚ} {b y : ℚ} :
+    Neuron (Prec.uniform F) w x b y ↔
+      ∃ ps : List ℚ, List.Forall₂ (Rounds F) (List.zipWith (· * ·) w x) ps ∧ TSum F (b :: ps) y
+    := by
+  constructor
+  · rintro ⟨ps, s, h1, h2, h3⟩
+    simp only [Prec.uniform, RoundsO] at h1 h2 h3
+    exact ⟨ps, h1, h3 ▸ h2⟩
+  · rintro ⟨ps, h1, h2⟩
+    exact ⟨ps, y, h1, h2, rfl⟩
 
 /-- An input of the box has its length. -/
 lemma inBox_length : ∀ {l u x : List ℚ}, InBox l u x → x.length = l.length
@@ -128,32 +159,37 @@ lemma prods : ∀ (w l u x : List ℚ), InBox l u x →
     · have hx : xs.length = ls.length := inBox_length h
       simp [nProd, hx] at i3 ⊢
 
-/-- **One row, in floating point**: every input in the box gives an output between `rowLo` and
-`rowHi`, if `rowOk`. -/
-theorem neuron_mem {F : Fmt} {w l u x : List ℚ} {b y : ℚ} (hx : InBox l u x)
-    (hok : rowOk F w b l u = true) (hy : Neuron F w x b y) :
-    rowLo F w b l u ≤ y ∧ y ≤ rowHi F w b l u := by
+/-- **One row, as run**: every input in the box gives an output between `rowLo` and `rowHi`,
+if `rowOk`. -/
+theorem neuron_mem {P : Prec} {w l u x : List ℚ} {b y : ℚ} (hx : InBox l u x)
+    (hok : rowOk P w b l u = true) (hy : Neuron P w x b y) :
+    rowLo P w b l u ≤ y ∧ y ≤ rowHi P w b l u := by
   simp only [rowOk, Bool.and_eq_true, decide_eq_true_eq] at hok
-  obtain ⟨⟨⟨⟨hu, he⟩, hnu⟩, hA⟩, hP⟩ := hok
-  obtain ⟨ps, hR, hT⟩ := hy
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hu, he⟩, hnu⟩, hpu⟩, hpe⟩, hA⟩, hP⟩, hou⟩, hoe⟩, hO⟩ := hok
+  obtain ⟨ps, s, hR, hT, hY⟩ := hy
   set ts := List.zipWith (· * ·) w x
   set n := nProd w l
   set A := rowA w b l u
-  set P := rowP F n
+  set Pa := rowP P n
+  set F := P.acc
+  set Fp := fmtOr P.prod A
+  set E1 := rowErr1 P w b l u
+  set Fo := fmtOr P.out (A + E1)
+  have hR' : List.Forall₂ (Rounds Fp) ts ps := hR.imp fun {_ _} h => h.fmtOr A
   obtain ⟨s1, s2, s3⟩ := prods w l u x hx
   have hAb : sumAbs w l u + |b| = A := by simp [A, rowA, qabs_eq]
   have hb0 : 0 ≤ |b| := abs_nonneg b
   have hts : (ts.map abs).sum ≤ A - |b| := by linarith
   have hts0 : 0 ≤ (ts.map abs).sum := List.sum_nonneg (by simp)
-  obtain ⟨r1, r2, r3⟩ := rounded hR (fun t ht => by
+  obtain ⟨r1, r2, r3⟩ := rounded hR' (fun t ht => by
     have := abs_le_sum_abs ht; linarith)
   rw [s3] at r1 r2 r3
   -- The bound on `(1 + u)^n`.
-  have hpow : (1 + F.u) ^ n ≤ P := (pow_le_inv hu hnu).trans (le_upQ _)
+  have hpow : (1 + F.u) ^ n ≤ Pa := (pow_le_inv hu hnu).trans (le_upQ _)
   have hpow1 : 1 ≤ (1 + F.u) ^ n := one_le_pow₀ (by linarith)
   -- The terms of the sum: the bias and the rounded products.
   have hlen : (b :: ps).length - 1 = n := by simp [r3, n]
-  have hS : ((b :: ps).map abs).sum ≤ rowA' F n A := by
+  have hS : ((b :: ps).map abs).sum ≤ rowA' P n A := by
     simp only [List.map_cons, List.sum_cons, rowA']
     nlinarith
   have hS0 : 0 ≤ ((b :: ps).map abs).sum := List.sum_nonneg (by simp)
@@ -162,17 +198,32 @@ theorem neuron_mem {F : Fmt} {w l u x : List ℚ} {b y : ℚ} (hx : InBox l u x)
     refine le_trans (mul_le_mul hpow (by linarith) (by positivity) (by linarith)) hP
   have err := hT.err hu he (by rw [hlen]; exact guard)
   rw [hlen] at err
-  have e1 : ((1 + F.u) ^ n - 1) * ((b :: ps).map abs).sum ≤ (P - 1) * rowA' F n A :=
+  have e1 : ((1 + F.u) ^ n - 1) * ((b :: ps).map abs).sum ≤ (Pa - 1) * rowA' P n A :=
     mul_le_mul (by linarith) hS hS0 (by linarith)
-  have e2 : (n : ℚ) * (1 + F.u) ^ n * F.eta ≤ n * P * F.eta := by
+  have e2 : (n : ℚ) * (1 + F.u) ^ n * F.eta ≤ n * Pa * F.eta := by
     have := mul_le_mul_of_nonneg_left hpow hn0
     exact mul_le_mul_of_nonneg_right this he
-  have e3 : F.u * (ts.map abs).sum ≤ F.u * A := mul_le_mul_of_nonneg_left (by linarith) hu
+  have e3 : Fp.u * (ts.map abs).sum ≤ Fp.u * A := mul_le_mul_of_nonneg_left (by linarith) hpu
   have hsum : (b :: ps).sum = b + ps.sum := List.sum_cons
   rw [hsum] at err
-  have total : |y - (b + dot w x)| ≤ rowErr F w b l u := by
-    have tri := abs_add_le (y - (b + ps.sum)) (ps.sum - ts.sum)
-    have q : y - (b + dot w x) = y - (b + ps.sum) + (ps.sum - ts.sum) := by rw [← s1]; ring
+  have total1 : |s - (b + dot w x)| ≤ E1 := by
+    have tri := abs_add_le (s - (b + ps.sum)) (ps.sum - ts.sum)
+    have q : s - (b + dot w x) = s - (b + ps.sum) + (ps.sum - ts.sum) := by rw [← s1]; ring
+    simp only [E1, rowErr1]
+    rw [q]
+    linarith
+  -- The rounding of the output.
+  have hdot : |b + dot w x| ≤ A := by
+    have h1 := abs_add_le b (dot w x)
+    have h2 : |dot w x| ≤ (ts.map abs).sum := s1 ▸ abs_sum_le ts
+    linarith
+  have hs : |s| ≤ A + E1 := by
+    have := abs_sub_abs_le_abs_sub s (b + dot w x); linarith
+  have hout := hY.fmtOr (A + E1) (hs.trans hO)
+  have e4 : Fo.u * |s| ≤ Fo.u * (A + E1) := mul_le_mul_of_nonneg_left hs hou
+  have total : |y - (b + dot w x)| ≤ rowErr P w b l u := by
+    have tri := abs_add_le (y - s) (s - (b + dot w x))
+    have q : y - (b + dot w x) = y - s + (s - (b + dot w x)) := by ring
     simp only [rowErr]
     rw [q]
     linarith
@@ -183,11 +234,11 @@ theorem neuron_mem {F : Fmt} {w l u x : List ℚ} {b y : ℚ} (hx : InBox l u x)
   · exact le_trans (by linarith) (le_upQ _)
 
 /-- The rows of a layer, in floating point. -/
-lemma rows_mem {F : Fmt} {l u x : List ℚ} (hx : InBox l u x) : ∀ (W : List (List ℚ))
-    (b y : List ℚ), ((W.zip b).all fun r => rowOk F r.1 r.2 l u) = true →
-    List.Forall₂ (fun (r : List ℚ × ℚ) yi => Neuron F r.1 x r.2 yi) (W.zip b) y →
-    InBox (List.zipWith (fun w b => rowLo F w b l u) W b)
-      (List.zipWith (fun w b => rowHi F w b l u) W b) y
+lemma rows_mem {P : Prec} {l u x : List ℚ} (hx : InBox l u x) : ∀ (W : List (List ℚ))
+    (b y : List ℚ), ((W.zip b).all fun r => rowOk P r.1 r.2 l u) = true →
+    List.Forall₂ (fun (r : List ℚ × ℚ) yi => Neuron P r.1 x r.2 yi) (W.zip b) y →
+    InBox (List.zipWith (fun w b => rowLo P w b l u) W b)
+      (List.zipWith (fun w b => rowHi P w b l u) W b) y
   | [], _, y, _, h => by cases h; simp [InBox]
   | _ :: _, [], y, _, h => by cases h; simp [InBox]
   | w :: W, bi :: b, y, hok, h => by
@@ -198,32 +249,32 @@ lemma rows_mem {F : Fmt} {l u x : List ℚ} (hx : InBox l u x) : ∀ (W : List (
       exact ⟨c1, c2, rows_mem hx W b _ hok.2 h⟩
 
 /-- **A layer in floating point maps the box into the propagated box.** -/
-theorem layerF_mem {F : Fmt} (L : Layer) {l u x y : List ℚ} (hx : InBox l u x)
-    (hok : layerOk F L l u = true) (hy : LayerF F L x y) : InBox (fLo F L l u) (fHi F L l u) y :=
+theorem layerF_mem {P : Prec} (L : Layer) {l u x y : List ℚ} (hx : InBox l u x)
+    (hok : layerOk P L l u = true) (hy : LayerF P L x y) : InBox (fLo P L l u) (fHi P L l u) y :=
   rows_mem hx L.W L.b y hok hy
 
 /-- **Every input in the box gives, in floating point, an output in the propagated box**,
 whatever the order of the sums, if every row met its conditions. -/
-theorem evalF_mem_boundsF (F : Fmt) : ∀ (net : List Layer) {l u x y : List ℚ},
-    (boundsF F net l u).1 = true → InBox l u x → EvalF F net x y →
-    InBox (boundsF F net l u).2.1 (boundsF F net l u).2.2 y
+theorem evalF_mem_boundsF (P : Prec) : ∀ (net : List Layer) {l u x y : List ℚ},
+    (boundsF P net l u).1 = true → InBox l u x → EvalF P net x y →
+    InBox (boundsF P net l u).2.1 (boundsF P net l u).2.2 y
   | [], _, _, _, _, _, hx, hy => by simp only [EvalF] at hy; subst hy; exact hx
   | [L], _, _, _, _, hok, hx, hy => layerF_mem L hx hok hy
   | L :: L' :: Ls, _, _, _, _, hok, hx, hy => by
     simp only [boundsF, Bool.and_eq_true] at hok ⊢
     obtain ⟨z, hz, hy⟩ := hy
-    exact evalF_mem_boundsF F (L' :: Ls) hok.2 (relu_mem (layerF_mem L hx hok.1 hz)) hy
+    exact evalF_mem_boundsF P (L' :: Ls) hok.2 (relu_mem (layerF_mem L hx hok.1 hz)) hy
 
 /-- **Bounds by cells, in floating point**: if every cell passes its checks and its propagated
 box lies inside `[A, B]`, every input in the box `[l, u]` gives, in floating point, an output in
 `[A, B]`. -/
-theorem evalF_mem_of_cells (F : Fmt) (net : List Layer) {l u A B : List ℚ} {ks : List ℕ}
+theorem evalF_mem_of_cells (P : Prec) (net : List Layer) {l u A B : List ℚ} {ks : List ℕ}
     (hlen : ks.length = l.length) (hk : ∀ k ∈ ks, 0 < k)
-    (h : ∀ c ∈ cells l u ks, (boundsF F net c.1 c.2).1 = true ∧
-      Within (boundsF F net c.1 c.2).2.1 (boundsF F net c.1 c.2).2.2 A B)
-    {x y : List ℚ} (hx : InBox l u x) (hy : EvalF F net x y) : InBox A B y := by
+    (h : ∀ c ∈ cells l u ks, (boundsF P net c.1 c.2).1 = true ∧
+      Within (boundsF P net c.1 c.2).2.1 (boundsF P net c.1 c.2).2.2 A B)
+    {x y : List ℚ} (hx : InBox l u x) (hy : EvalF P net x y) : InBox A B y := by
   obtain ⟨c, hc, hcx⟩ := exists_cell hlen hk hx
-  exact InBox.mono (h c hc).2 (evalF_mem_boundsF F net (h c hc).1 hcx hy)
+  exact InBox.mono (h c hc).2 (evalF_mem_boundsF P net (h c hc).1 hcx hy)
 
 end NeuralNet
 

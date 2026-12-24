@@ -27,10 +27,11 @@ open Englib.Run Englib.Cert
 namespace Englib.Cert
 
 /-- **Every input in the box gives, in floating point, outputs within the claimed bounds**:
-for every output `y` the network may give when run in the format (`EvalF`: rounding to nearest,
-sums in any order and grouping, with or without fused multiply-add). -/
+for every output `y` the network may give when run with the certificate's precisions (`EvalF`:
+products rounded to nearest in their format or exact, sums in any order and grouping, with or
+without fused multiply-add, outputs rounded or not). -/
 theorem VerifiedReluFloat.mem (V : VerifiedReluFloat) {x y : List ℚ} (hx : InBox V.I.l V.I.u x)
-    (hy : EvalF V.F V.I.net x y) : InBox V.I.A V.I.B y :=
-  evalF_mem_of_cells V.F V.I.net V.ok.1 V.ok.2.1 V.ok.2.2 hx hy
+    (hy : EvalF V.P V.I.net x y) : InBox V.I.A V.I.B y :=
+  evalF_mem_of_cells V.P V.I.net V.ok.1 V.ok.2.1 V.ok.2.2 hx hy
 
 end Englib.Cert

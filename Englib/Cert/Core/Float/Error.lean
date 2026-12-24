@@ -88,8 +88,8 @@ structure FormulaStepLit where
 structure FloatErrorBoundLit where
   /-- Must be `"float-error-bound"`. -/
   kind : String
-  /-- The format: `"binary16"`, `"binary32"`, `"binary64"`, `"binary128"` or
-  `"binary64Extended"`. -/
+  /-- The format: `"binary16"`, `"binary32"`, `"binary64"`, `"binary128"`,
+  `"binary64Extended"`, `"bfloat16"` or `"e5m2"` (`Float.Binary.ofName`). -/
   format : String
   /-- The rounding direction: `"tiesToEven"` (the default), `"towardPositive"`,
   `"towardNegative"` or `"towardZero"`. -/
@@ -362,8 +362,8 @@ def FloatErrorBoundLit.algo (c : FloatErrorBoundLit) : Except String FloatAlgo :
 def verifyFloatErrorBound (c : FloatErrorBoundLit) : Except String VerifiedFloatErrorBound := do
   unless c.kind = "float-error-bound" do
     throw s!"kind: expected \"float-error-bound\", got \"{c.kind}\""
-  let formats :=
-    "\"binary16\", \"binary32\", \"binary64\", \"binary128\" or \"binary64Extended\""
+  let formats := "\"binary16\", \"binary32\", \"binary64\", \"binary128\", \"binary64Extended\", \
+    \"bfloat16\" or \"e5m2\""
   let some B := Float.Binary.ofName c.format
     | throw s!"format: expected {formats}, got \"{c.format}\""
   let W ← match c.intermediate with

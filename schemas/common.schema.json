@@ -154,6 +154,9 @@
             "float16",
             "float32",
             "float64",
+            "bfloat16",
+            "float8_e5m2",
+            "float8_e4m3fn",
             "int8",
             "int16",
             "int32",
@@ -163,7 +166,7 @@
             "uint32",
             "uint64"
           ],
-          "description": "Element type of a raw file (in a .npy file, its header gives it)."
+          "description": "Element type of a raw file, or of a NumPy file whose type is void (ml_dtypes saves bfloat16, float8_e5m2 and float8_e4m3fn so); other NumPy files give it in their header."
         },
         "shape": {
           "type": "array",

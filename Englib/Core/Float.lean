@@ -38,7 +38,10 @@ and `0`) are defined the same way (`Binary.roundDirRaw`), with twice the error b
 ## Main definitions
 
 * `Binary`: a format; `Binary.binary16`, `binary32`, `binary64`, `binary128`,
-  `binary64Extended`.
+  `binary64Extended`; `bfloat16`; `e5m2` and the grid of `E4M3` (`e4m3Grid`, cut at 448) of the
+  OCP 8-bit Floating Point Specification (OFP8), Revision 1.0, 2023.
+* `Binary.decode`, `Binary.decodeE4M3`: the number an encoding stands for (IEEE 754-2019,
+  clause 3.4; OFP8, clause 4.2).
 * `Float.rne`: rounding to the nearest integer, ties to even.
 * `Binary.roundRaw`, `Binary.round`: rounding to nearest in a format, without and with
   overflow; `Binary.roundDirRaw`: rounding in any direction `Dir`.
@@ -56,7 +59,10 @@ and `0`) are defined the same way (`Binary.roundDirRaw`), with twice the error b
   `|fl(x) − x| ≤ 2 u |x| + 2 eta`.
 * `Binary.isFloat_roundRaw`, `Binary.roundRaw_nearest`: the result of rounding is a number of
   the format, and no number of the format is closer.
-* `Binary.round_eq_some`: no overflow when `|x|` is at most the largest finite number.
+* `Binary.round_eq_some`: no overflow when `|x|` is at most the largest finite number;
+  `Binary.abs_roundRaw_le_of_isFloat`: rounding does not pass a number of the format.
+* `Binary.decode_spec`, `Binary.decodeE4M3_spec`: every decoded number is a finite number of the
+  format.
 
 ## Tags
 
@@ -548,6 +554,87 @@ theorem decode_spec (B : Binary) (hp : 1 ≤ B.p) (he : 1 ≤ B.emax)
     refine signed_isFloat B (hs neg) (n := 2 ^ (B.p - 1) + T) (by omega) ?_ ?_
     · unfold qmin; omega
     · omega
+
+
+/-- A signed natural number below `2 ^ p` times `2 ^ q`, `q ≥ qmin`, is a number of the format
+(with the exponent unbounded above). -/
+lemma signed_isFloat' (B : Binary) {s : ℚ} (hs : s = 1 ∨ s = -1) {n : ℕ} {q : ℤ}
+    (hn : n < 2 ^ B.p) (hq : B.qmin ≤ q) : B.IsFloat (s * n * 2 ^ q) := by
+  rcases hs with rfl | rfl
+  · refine ⟨n, q, by push_cast; ring, ?_, hq⟩
+    simpa using (show ((n : ℤ)) < 2 ^ B.p by exact_mod_cast hn)
+  · refine ⟨-(n : ℤ), q, by push_cast; ring, ?_, hq⟩
+    simpa using (show ((n : ℤ)) < 2 ^ B.p by exact_mod_cast hn)
+
+/-- The opposite of a number of the format is one. -/
+lemma IsFloat.neg {B : Binary} {y : ℚ} (h : B.IsFloat y) : B.IsFloat (-y) := by
+  obtain ⟨m, q, rfl, hm, hq⟩ := h
+  exact ⟨-m, q, by push_cast; ring, by simpa using hm, hq⟩
+
+/-- **Rounding does not pass a number of the format**: if `M` is a number of the format and
+`|x| ≤ M`, then `|roundRaw x| ≤ M` (rounding to nearest is monotone). -/
+theorem abs_roundRaw_le_of_isFloat (B : Binary) {M x : ℚ} (hM : B.IsFloat M) (hx : |x| ≤ M) :
+    |B.roundRaw x| ≤ M := by
+  have h1 := B.roundRaw_nearest x hM
+  have h2 := B.roundRaw_nearest x hM.neg
+  rw [abs_le] at hx
+  rw [abs_le]
+  constructor
+  · by_contra hc
+    push Not at hc
+    rw [abs_of_neg (by linarith : B.roundRaw x - x < 0), abs_of_nonpos (by linarith)] at h2
+    linarith
+  · by_contra hc
+    push Not at hc
+    rw [abs_of_pos (by linarith : 0 < B.roundRaw x - x), abs_of_nonneg (by linarith)] at h1
+    linarith
+
+/-- **A decoded `E4M3` number is a number of its grid, at most 448 in magnitude** (OFP8 Revision
+1.0, clause 4.2, Table 2). -/
+theorem decodeE4M3_spec {bits : ℕ} {x : ℚ} (h : decodeE4M3 bits = some x) :
+    e4m3Grid.IsFloat x ∧ |x| ≤ e4m3Max := by
+  unfold decodeE4M3 decodeE4M3Parts at h
+  simp only at h
+  have hs : ∀ c : Bool, ((if c then (-1 : ℚ) else 1) = 1 ∨
+      (if c then (-1 : ℚ) else 1) = -1) := fun c => by cases c <;> simp
+  have hM : bits % 8 < 8 := Nat.mod_lt _ (by norm_num)
+  have hE : (bits / 8) % 16 < 16 := Nat.mod_lt _ (by norm_num)
+  generalize decide ((bits / 128) % 2 = 1) = neg at h
+  generalize bits % 8 = M at h hM
+  generalize (bits / 8) % 16 = E at h hE
+  have hq : e4m3Grid.qmin = -9 := by simp [qmin, e4m3Grid]
+  have hp : e4m3Grid.p = 4 := rfl
+  have habs : ∀ (c : Bool) (n : ℕ) (q : ℤ),
+      |(if c then (-1 : ℚ) else 1) * n * 2 ^ q| = n * 2 ^ q := fun c n q => by
+    have := zpow_nonneg (by norm_num : (0 : ℚ) ≤ 2) q
+    cases c <;> simp [abs_mul, abs_of_nonneg this]
+  split_ifs at h with h1 h2
+  · simp at h
+  · simp only [Option.map, Option.some.injEq] at h
+    subst h
+    rw [pow2_eq]
+    refine ⟨signed_isFloat' _ (hs neg) (by rw [hp]; omega) (by rw [hq]), ?_⟩
+    rw [habs, e4m3Max]
+    have : (M : ℚ) ≤ 7 := by exact_mod_cast (by omega : M ≤ 7)
+    have h9 : (2 : ℚ) ^ (-9 : ℤ) = 1 / 512 := by norm_num
+    rw [h9]; linarith
+  · simp only [Option.map, Option.some.injEq] at h
+    subst h
+    rw [pow2_eq]
+    refine ⟨signed_isFloat' _ (hs neg) (by rw [hp]; omega) (by rw [hq]; omega), ?_⟩
+    rw [habs, e4m3Max]
+    have hE1 : 1 ≤ E := by omega
+    by_cases h15 : E = 15
+    · subst h15
+      have : ((8 + M : ℕ) : ℚ) ≤ 14 := by exact_mod_cast (by omega : 8 + M ≤ 14)
+      have : (2 : ℚ) ^ (((15 : ℕ) : ℤ) - 10) = 32 := by norm_num
+      rw [this]; linarith
+    · have : ((8 + M : ℕ) : ℚ) ≤ 15 := by exact_mod_cast (by omega : 8 + M ≤ 15)
+      have hle : (2 : ℚ) ^ ((E : ℤ) - 10) ≤ 2 ^ (4 : ℤ) :=
+        zpow_le_zpow_right₀ (by norm_num) (by omega)
+      have : (2 : ℚ) ^ (4 : ℤ) = 16 := by norm_num
+      have := zpow_nonneg (by norm_num : (0 : ℚ) ≤ 2) ((E : ℤ) - 10)
+      nlinarith
 
 end Binary
 

@@ -11,6 +11,12 @@ Results:
 * binary16 (half precision): widened by about 0.15, a margin a claim must leave;
 * refused: the exact bounds claimed for binary16, and inputs up to 40000 in binary16, where a
   sum may exceed the largest number of the format (65504);
+* mixed precision as tensor cores run it: products exact, sums in binary32, every output of a
+  layer rounded to binary16: widened by about 0.0075 (the roundings to binary16 dominate);
+  outputs stored in the 8-bit format E4M3 of the OCP 8-bit Floating Point Specification: widened
+  by about 1.1;
+* refused: the tensor-core run claimed with the bounds of binary32, and sums in E4M3 (rows of 32
+  terms are too long for its precision);
 * the binary32 claim again with its weights in NumPy files beside the certificate (float32, as
   training leaves them), bound by their SHA-256; refused when a file differs from its hash.
 
@@ -56,19 +62,29 @@ def network(seed=7):
 NET = network()
 
 
-def cert(fmt, low=None, high=None, box=BOX):
-    """The claim for the format ``fmt`` (by default the bounds the checker computes)."""
+def cert(fmt, low=None, high=None, box=BOX, products=None, output=None):
+    """The claim for the format ``fmt`` (by default the bounds the checker computes), mixed
+    precision if ``products`` or ``output`` are given."""
+    how = fmt if products is None and output is None else \
+        f"products {products}, sums {fmt}, outputs {output}"
     return relu_float_bounds_certificate(layers=NET, input_low=box[0], input_high=box[1],
                                          splits=SPLITS, fmt=fmt, output_low=low,
-                                         output_high=high, name=f"random 2-32-32-1, {fmt}")
+                                         output_high=high, products=products, output=output,
+                                         name=f"random 2-32-32-1, {how}")
 
 
 EXACT = relu_bounds(NET, *BOX, SPLITS)
 GOOD = {"relu_float_bounds_binary32": cert("binary32"),
-        "relu_float_bounds_binary16": cert("binary16")}
+        "relu_float_bounds_binary16": cert("binary16"),
+        "relu_float_bounds_tensor_core": cert("binary32", products="exact", output="binary16"),
+        "relu_float_bounds_e4m3_out": cert("binary32", products="exact", output="e4m3")}
+B32 = relu_float_bounds(NET, *BOX, SPLITS, "binary32")
 BAD = {"relu_float_bounds_binary16_exact": cert("binary16", *EXACT),
        "relu_float_bounds_binary16_overflow": cert("binary16", [-10 ** 6], [10 ** 6],
-                                                   ([-40000, -40000], [40000, 40000]))}
+                                                   ([-40000, -40000], [40000, 40000])),
+       "relu_float_bounds_tensor_core_tight": cert("binary32", *B32, products="exact",
+                                                   output="binary16"),
+       "relu_float_bounds_e4m3_sums": cert("e4m3", [-10], [10])}
 
 
 ARRAYS = "arrays"  # the folder of the NumPy files, beside the certificates

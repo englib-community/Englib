@@ -21,13 +21,21 @@ beside it, bound by its SHA-256:
 ```
 
 The file is a NumPy `.npy` file (versions 1 to 3, the type and the shape in its header), or raw
-little-endian data with `"dtype"` and `"shape"` given in the reference. Types: `float16`,
-`float32`, `float64` (the binary interchange formats of IEEE 754-2019, clause 3.4, decoded
-exactly as `Float.Binary.decode` does, which `Float.Binary.decode_spec` proves gives a finite
-number of the format; infinities and NaNs are refused), `int8` to `int64` and `uint8` to
-`uint64`. The checker reads the file, refuses it unless its SHA-256 is the one given,
-and puts in the place of the reference the array it holds, each value exact (an integer, or the
-fraction `n/d` of a binary floating-point number), nested by its shape (row-major). Then the
+little-endian data with `"dtype"` and `"shape"` given in the reference. Types:
+
+* `float16`, `float32`, `float64`: the binary interchange formats of IEEE 754-2019, clause 3.4,
+  decoded exactly by `Float.Binary.decode` (`Float.Binary.decode_spec`: a finite number of the
+  format);
+* `bfloat16`, `float8_e5m2`, `float8_e4m3fn` (named as in the Python package `ml_dtypes`, which
+  saves them in NumPy files as a void type: the reference then gives `"dtype"`): `bfloat16` and
+  `E5M2` decoded the same way, `E4M3` of the OCP 8-bit Floating Point Specification by
+  `Float.Binary.decodeE4M3` (`Float.Binary.decodeE4M3_spec`);
+* `int8` to `int64`, `uint8` to `uint64`.
+
+Infinities and NaNs are refused. The checker reads the file, refuses it unless its SHA-256 is
+the one given, and puts in the place of the reference the array it holds, each value exact (an
+integer, or the fraction `n/d` of a binary floating-point number), nested by its shape
+(row-major). Then the
 certificate is checked as if it had been written with these values: the meaning of every kind
 is unchanged.
 
@@ -47,8 +55,12 @@ open Englib.Run
 
 /-- The element types of arrays: name, size in bytes, and how to read its little-endian bits. -/
 inductive DType where
-  /-- An IEEE 754 binary interchange format. -/
+  /-- An IEEE 754 binary interchange format, or one of its pattern (`bfloat16`, `E5M2`). -/
   | float (B : Float.Binary)
+  /-- `E4M3` of the OCP 8-bit Floating Point Specification (`Float.Binary.decodeE4M3`). -/
+  | e4m3
+  /-- Bytes of a NumPy type without a code (`|V1`, `<V2`, ...), whose type the reference gives. -/
+  | void (bytes : Nat)
   /-- A two's-complement integer of `bytes` bytes. -/
   | sint (bytes : Nat)
   /-- An unsigned integer of `bytes` bytes. -/
@@ -57,13 +69,17 @@ inductive DType where
 /-- The size of an element in bytes. -/
 def DType.size : DType → Nat
   | .float B => B.width / 8
-  | .sint n | .uint n => n
+  | .e4m3 => 1
+  | .sint n | .uint n | .void n => n
 
 /-- The type of a name of the reference (`"float64"`, `"int32"`, ...). -/
 def DType.ofName : String → Option DType
   | "float16" => some (.float .binary16)
   | "float32" => some (.float .binary32)
   | "float64" => some (.float .binary64)
+  | "bfloat16" => some (.float .bfloat16)
+  | "float8_e5m2" => some (.float .e5m2)
+  | "float8_e4m3fn" => some .e4m3
   | "int8" => some (.sint 1)
   | "int16" => some (.sint 2)
   | "int32" => some (.sint 4)
@@ -96,6 +112,8 @@ def DType.ofDescr (d : String) : Option (DType × Bool) := do
     | "u2" => some (.uint 2)
     | "u4" => some (.uint 4)
     | "u8" => some (.uint 8)
+    | "V1" => some (.void 1)
+    | "V2" => some (.void 2)
     | _ => none
   pure (t, little)
 
@@ -131,6 +149,10 @@ def pushElement (out : String) (t : DType) (little : Bool) (b : ByteArray) (off 
   | .float B => match B.decodeParts bits with
     | some (neg, n, q) => pure (pushDyadic out neg n q)
     | none => throw s!"element {i} is an infinity or a NaN"
+  | .e4m3 => match Float.Binary.decodeE4M3Parts bits with
+    | some (neg, n, q) => pure (pushDyadic out neg n q)
+    | none => throw s!"element {i} is a NaN"
+  | .void _ => throw "the element type is not known: give \"dtype\""
   | .sint n =>
     let v : Int := if bits < 2 ^ (8 * n - 1) then bits else (bits : Int) - 2 ^ (8 * n)
     pure (out ++ toString v)
@@ -218,10 +240,18 @@ def load (dir : System.FilePath) (r : Json) : IO (Except String String) := do
         let s ← shapeOf s
         unless s == hd.2.2.2.1 do throw s!"shape {s} given, the file has {hd.2.2.2.1}"
       | .error _ => pure ()
-      pure hd
+      -- a void type (`ml_dtypes` saves `bfloat16` and the 8-bit floats so) needs `dtype`
+      match hd.1, (r.getObjVal? "dtype" >>= Json.getStr?).toOption with
+      | .void n, some dn => match DType.ofName dn with
+        | some t => if t.size == n then pure (t, hd.2) else
+            throw s!"dtype: \"{dn}\" has {t.size} bytes, the file's elements {n}"
+        | none => throw s!"dtype: \"{dn}\" is not supported"
+      | _, some _ => throw "dtype: give it only for a raw file or a NumPy file of a void type"
+      | _, none => pure hd
     else do
       let some dn := (r.getObjVal? "dtype" >>= Json.getStr?).toOption
-        | throw "dtype: required for a raw file (float16, float32, float64, int8 ... uint64)"
+        | throw "dtype: required for a raw file (float16, float32, float64, bfloat16, \
+            float8_e5m2, float8_e4m3fn, int8 ... uint64)"
       let some t := DType.ofName dn | throw s!"dtype: \"{dn}\" is not supported"
       let s ← (r.getObjVal? "shape" >>= shapeOf).mapError fun _ => "shape: required for a raw file"
       pure (t, true, false, s, 0)

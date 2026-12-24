@@ -625,8 +625,11 @@ beside it (`arrayFile` in `common.schema.json`):
 
 - The file is a NumPy `.npy` file (versions 1 to 3, little- or big-endian, C or Fortran order),
   or raw little-endian data with `"dtype"` and `"shape"` given in the reference.
-- Element types: `float16`, `float32`, `float64` and the integers `int8` to `int64`,
-  `uint8` to `uint64`.
+- Element types: `float16`, `float32`, `float64`; `bfloat16`, `float8_e5m2` and
+  `float8_e4m3fn`, named as in the Python package `ml_dtypes`, the 8-bit ones from the OCP 8-bit
+  Floating Point Specification (OFP8), Revision 1.0; and the integers `int8` to `int64`, `uint8`
+  to `uint64`. `ml_dtypes` saves its types in NumPy files as raw bytes (a void type), so the
+  reference must then give `"dtype"`.
 - Floating-point values are read exactly, as the binary interchange formats of IEEE 754-2019,
   clause 3.4, define them (`Englib.Float.Binary.decode`). A value of `float32` is the fraction
   it stands for, not a decimal near it. Infinities and NaNs are refused.

@@ -142,3 +142,22 @@ def rounds64 (x : Rat) (r : Option Rat) : Bool := Binary.binary64.round x == r
 #guard Binary.binary16.decode 0x7BFF = some 65504
 #guard Binary.binary16.decode 0x7C00 = none
 #guard Binary.binary16.decode 0xFE00 = none
+-- bfloat16 and the 8-bit formats of the OCP 8-bit Floating Point Specification (OFP8),
+-- Revision 1.0, Table 2: largest, least normal and least subnormal numbers, NaN and infinity
+#guard Binary.bfloat16.decode 0x3F80 = some 1
+#guard Binary.bfloat16.decode 0x7F7F = some Binary.bfloat16.maxFinite
+#guard Binary.bfloat16.decode 0x7F80 = none
+#guard Binary.e5m2.decode 0x7B = some 57344
+#guard Binary.e5m2.decode 0x04 = some (pow2 (-14))
+#guard Binary.e5m2.decode 0x01 = some (pow2 (-16))
+#guard Binary.e5m2.decode 0x7C = none
+#guard Binary.decodeE4M3 0x7E = some 448
+#guard Binary.decodeE4M3 0xFE = some (-448)
+#guard Binary.decodeE4M3 0x7F = none
+#guard Binary.decodeE4M3 0x08 = some (pow2 (-6))
+#guard Binary.decodeE4M3 0x07 = some (7 * pow2 (-9))
+#guard Binary.decodeE4M3 0x01 = some (pow2 (-9))
+#guard Binary.decodeE4M3 0x78 = some 256
+#guard (Fmt.ofName "e4m3").map (fun F => (F.u, F.eta, F.max)) = some (1 / 16, 1 / 1024, 448)
+#guard Fmt.e4m3.max = 448
+#guard (Fmt.ofName "bfloat16").map (·.max) = some Binary.bfloat16.maxFinite

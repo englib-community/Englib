@@ -17,7 +17,8 @@ __all__ = ["FORMATS", "float_error_bound", "float_error_bound_certificate", "loo
 # (precision p, greatest exponent emax) of the binary formats, IEEE 754-2019 clause 3.6, and
 # the least extended format of binary64 it recommends (clause 3.7, Table 3.7), such as x87's.
 FORMATS = {"binary16": (11, 15), "binary32": (24, 127), "binary64": (53, 1023),
-           "binary128": (113, 16383), "binary64Extended": (64, 16383)}
+           "binary128": (113, 16383), "binary64Extended": (64, 16383),
+           "bfloat16": (8, 127), "e5m2": (3, 15)}
 
 
 ROUNDINGS = ("tiesToEven", "towardPositive", "towardNegative", "towardZero")

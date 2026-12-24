@@ -1797,6 +1797,23 @@ theorem Rounds.twice_left {W F : Fmt} (hW : 0 ≤ W.u) (hWe : 0 ≤ W.eta) (hF :
   have := mul_nonneg hF (abs_nonneg x)
   nlinarith
 
+
+/-- **`E4M3` satisfies its model** (OCP 8-bit Floating Point Specification (OFP8), Revision 1.0,
+2023, clause 5.2.1): rounding `x` to nearest, ties to even, on the grid of `E4M3` (precision 4,
+`emin` −6, the exponent unbounded above) satisfies `Rounds Fmt.e4m3`, and for `|x| ≤ 448` the
+result is a number of the grid at most 448 in magnitude, so an `E4M3` number: the conversion of
+the specification, in both saturation modes, since nothing exceeds 448. -/
+theorem rounds_e4m3 (x : ℚ) :
+    Rounds Fmt.e4m3 x (Binary.e4m3Grid.roundRaw x) ∧
+      (|x| ≤ Binary.e4m3Max → Binary.e4m3Grid.IsFloat (Binary.e4m3Grid.roundRaw x) ∧
+        |Binary.e4m3Grid.roundRaw x| ≤ Binary.e4m3Max) := by
+  have hp : 1 ≤ Binary.e4m3Grid.p := by decide
+  refine ⟨fun _ => ?_, fun hx => ⟨Binary.isFloat_roundRaw _ hp x, ?_⟩⟩
+  · simpa [Fmt.e4m3, Binary.fmt, Fmt.binary, Binary.u, Binary.eta] using
+      Binary.roundRaw_err Binary.e4m3Grid hp x
+  · refine Binary.abs_roundRaw_le_of_isFloat _ ⟨7, 6, ?_, by decide, by decide⟩ hx
+    norm_num [Binary.e4m3Max]
+
 end Float
 
 end Englib

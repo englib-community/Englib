@@ -21,9 +21,11 @@
         "binary32",
         "binary64",
         "binary128",
-        "binary64Extended"
+        "binary64Extended",
+        "bfloat16",
+        "e5m2"
       ],
-      "description": "the IEEE 754 binary format (clause 3.6), or binary64Extended, the least extended format of binary64 (clause 3.7, Table 3.7: precision 64, emax 16383, as x87's)"
+      "description": "the IEEE 754 binary format (clause 3.6), or binary64Extended, the least extended format of binary64 (clause 3.7, Table 3.7: precision 64, emax 16383, as x87's), or bfloat16, or e5m2 (OCP 8-bit Floating Point Specification, Revision 1.0)"
     },
     "rounding": {
       "enum": [
@@ -40,7 +42,9 @@
         "binary32",
         "binary64",
         "binary128",
-        "binary64Extended"
+        "binary64Extended",
+        "bfloat16",
+        "e5m2"
       ],
       "description": "a format in which every operation rounds first, its result then stored in format or kept (wider registers or accumulator, double rounding)"
     },

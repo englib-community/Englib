@@ -130,14 +130,20 @@ def relu_bounds_certificate(*, layers: Layers, input_low: Sequence, input_high: 
 # relu-float-bounds: the network run in floating point
 # ---------------------------------------------------------------------------------------------
 
-#: Binary formats of IEEE 754-2019 (clause 3.6): precision p and greatest exponent emax.
-FORMATS = {"binary16": (11, 15), "binary32": (24, 127), "binary64": (53, 1023)}
+#: Binary formats: precision p and greatest exponent emax (IEEE 754-2019, clause 3.6;
+#: bfloat16; E5M2 of the OCP 8-bit Floating Point Specification, Revision 1.0, Table 1).
+FORMATS = {"binary16": (11, 15), "binary32": (24, 127), "binary64": (53, 1023),
+           "bfloat16": (8, 127), "e5m2": (3, 15)}
+#: E4M3 (OCP OFP8 Revision 1.0): the grid of precision 4 and emin -6, cut at 448 (``Fmt.e4m3``).
+E4M3 = (Fraction(1, 16), Fraction(1, 1024), Fraction(448))
 
 
 def _fmt(name: str) -> tuple[Fraction, Fraction, Fraction]:
-    """``(u, eta, max)`` of a format, as in ``Englib.Float.Fmt.binary``."""
+    """``(u, eta, max)`` of a format, as in ``Englib.Float.Fmt.ofName``."""
+    if name == "e4m3":
+        return E4M3
     if name not in FORMATS:
-        raise ValueError(f"format {name!r}: use one of {', '.join(FORMATS)}")
+        raise ValueError(f"format {name!r}: use one of {', '.join(FORMATS)}, e4m3")
     p, emax = FORMATS[name]
     return (Fraction(1, 2 ** p), Fraction(1, 2 ** (p + emax - 1)),
             (2 - Fraction(2, 2 ** p)) * 2 ** emax)
@@ -157,9 +163,10 @@ def _down(x: Fraction) -> Fraction:
     return -_up(-x)
 
 
-def _ibp_float(net, lo, hi, fmt):
+def _ibp_float(net, lo, hi, fmt, prod="same", out=None):
     """Interval propagation with the rounding error of each row, as ``boundsF``; ``None`` if a
-    row may overflow."""
+    row may overflow. ``fmt``: the sums; ``prod``: the products (``"same"``: ``fmt``; ``None``:
+    exact); ``out``: the rounding of each output (``None``: none), each ``(u, eta, max)``."""
     u, eta, big = fmt
     for i, (W, b) in enumerate(net):
         nlo, nhi = [], []
@@ -169,11 +176,17 @@ def _ibp_float(net, lo, hi, fmt):
                     Fraction(0)) + abs(bi)
             if not n * u < 1:
                 return None
+            pu, pe, pbig = fmt if prod == "same" else (prod or (0, 0, A))
             P = _up(1 / (1 - n * u))
-            A1 = (1 + u) * A + n * eta
-            if A > big or P * (A1 + n * eta) > big:
+            A1 = (1 + pu) * A + n * pe
+            if A > pbig or P * (A1 + n * eta) > big:
                 return None
-            err = (P - 1) * A1 + n * P * eta + u * A + n * eta
+            err = (P - 1) * A1 + n * P * eta + pu * A + n * pe
+            if out is not None:
+                ou, oe, obig = out
+                if A + err > obig:
+                    return None
+                err = err + ou * (A + err) + oe
             dlo = sum((w * (a if w >= 0 else h) for w, a, h in zip(row, lo, hi)), Fraction(0))
             dhi = sum((w * (h if w >= 0 else a) for w, a, h in zip(row, lo, hi)), Fraction(0))
             nlo.append(_down(dlo + bi - err))
@@ -186,12 +199,17 @@ def _ibp_float(net, lo, hi, fmt):
 
 
 def relu_float_bounds(layers: Layers, input_low: Sequence, input_high: Sequence,
-                      splits: Sequence[int] | None = None, fmt: str = "binary32"
+                      splits: Sequence[int] | None = None, fmt: str = "binary32",
+                      products: str | None = None, output: str | None = None
                       ) -> tuple[list[Fraction], list[Fraction]]:
     """The bounds the ``relu-float-bounds`` checker computes for the network run in the format
-    ``fmt`` (``"binary16"``, ``"binary32"`` or ``"binary64"``): interval propagation widened by
-    the rounding error of each row, on each cell of the split input box."""
+    ``fmt`` (``"binary16"``, ``"binary32"``, ``"binary64"``, ``"bfloat16"``, ``"e5m2"`` or
+    ``"e4m3"``): interval propagation widened by the rounding error of each row, on each cell of
+    the split input box. Mixed precision: ``products`` (``"exact"`` or a format; by default
+    ``fmt``) and ``output`` (the format each output is rounded to; by default none)."""
     F = _fmt(fmt)
+    prod = "same" if products is None else (None if products == "exact" else _fmt(products))
+    out = None if output is None else _fmt(output)
     net = _layers(layers)
     lo = [_exact(a) for a in input_low]
     hi = [_exact(a) for a in input_high]
@@ -199,7 +217,7 @@ def relu_float_bounds(layers: Layers, input_low: Sequence, input_high: Sequence,
     out_lo: list[Fraction] | None = None
     out_hi: list[Fraction] = []
     for cl, cu in _cells(lo, hi, ks):
-        r = _ibp_float(net, cl, cu, F)
+        r = _ibp_float(net, cl, cu, F, prod, out)
         if r is None:
             raise ValueError(f"on the cell from {cl} to {cu}, a value may overflow {fmt}")
         a, b = r
@@ -217,18 +235,21 @@ def relu_float_bounds_certificate(*, layers: Layers, input_low: Sequence, input_
                                   output_high: Sequence | None = None,
                                   splits: Sequence[int] | None = None,
                                   training: Sequence[Sequence] | None = None,
-                                  name: str | None = None) -> dict:
+                                  name: str | None = None, products: str | None = None,
+                                  output: str | None = None) -> dict:
     """A ``relu-float-bounds`` certificate: bounds on the outputs of the network run in the
-    binary format ``fmt``, rounding to nearest, with its sums in any order. Without claimed
-    bounds, those of ``relu_float_bounds`` are claimed."""
+    binary format ``fmt``, rounding to nearest, with its sums in any order (mixed precision:
+    ``products`` and ``output``, as in ``relu_float_bounds``). Without claimed bounds, those of
+    ``relu_float_bounds`` are claimed."""
     if output_low is None or output_high is None:
-        a, b = relu_float_bounds(layers, input_low, input_high, splits, fmt)
+        a, b = relu_float_bounds(layers, input_low, input_high, splits, fmt, products, output)
         output_low = a if output_low is None else output_low
         output_high = b if output_high is None else output_high
     cert = relu_bounds_certificate(layers=layers, input_low=input_low, input_high=input_high,
                                    output_low=output_low, output_high=output_high,
                                    splits=splits, training=training, name=name)
-    return {"kind": "relu-float-bounds", "format": fmt,
+    extra = {k: v for k, v in (("products", products), ("output", output)) if v is not None}
+    return {"kind": "relu-float-bounds", "format": fmt, **extra,
             **{k: v for k, v in cert.items() if k != "kind"}}
 
 

@@ -105,14 +105,39 @@ rounds with smaller errors and overflows later: its results satisfy this format'
 (`Float.rounds_binary_mono`). -/
 def binary64Extended : Binary := ⟨64, 16383⟩
 
-/-- The format of a name: `"binary16"`, `"binary32"`, `"binary64"`, `"binary128"` or
-`"binary64Extended"`. -/
+/-- `bfloat16`: 1 sign bit, 8 exponent bits, 7 trailing significand bits and an exponent bias of
+127 (OCP 8-bit Floating Point Specification (OFP8), Revision 1.0, 2023, clause 4.1, after
+Google, "The bfloat16 numerical format"): precision 8 and `emax` 127, the 16 high bits of a
+`binary32` encoding. Hardware that flushes its subnormal numbers to zero has the model
+`Fmt.flush`. -/
+def bfloat16 : Binary := ⟨8, 127⟩
+
+/-- `E5M2` of the OCP 8-bit Floating Point Specification (OFP8), Revision 1.0, 2023: 5 exponent
+bits with bias 15, 2 trailing significand bits (clause 4.2, Table 1: `emax` 15, `emin` −14),
+infinities and NaNs encoded as in IEEE 754 (Table 2): precision 3 and `emax` 15, largest finite
+number 57344. -/
+def e5m2 : Binary := ⟨3, 15⟩
+
+/-- The grid of `E4M3` of the OCP 8-bit Floating Point Specification (OFP8), Revision 1.0, 2023:
+precision 4 and `emin` −6 (clause 4.2, Table 1), so the numbers `n · 2^q`, `|n| < 16`, `q ≥ −9`.
+`E4M3` has no infinities and gives its top exponent to finite numbers (`emax` 8, Table 1), but
+its largest number is 448 (Table 2, `S.1111.110`), since `S.1111.111` is NaN: it is this
+format with the exponent unbounded above, cut at 448 (`Fmt.e4m3`). -/
+def e4m3Grid : Binary := ⟨4, 7⟩
+
+/-- The largest number of `E4M3`, 448 (`max_E4M3`, OFP8 Revision 1.0, clause 4.2, Table 2). -/
+def e4m3Max : Rat := 448
+
+/-- The format of a name: `"binary16"`, `"binary32"`, `"binary64"`, `"binary128"`,
+`"binary64Extended"`, `"bfloat16"` or `"e5m2"` (`E4M3` is not of this kind: `Fmt.ofName`). -/
 def ofName : String → Option Binary
   | "binary16" => some binary16
   | "binary32" => some binary32
   | "binary64" => some binary64
   | "binary128" => some binary128
   | "binary64Extended" => some binary64Extended
+  | "bfloat16" => some bfloat16
+  | "e5m2" => some e5m2
   | _ => none
 
 /-- The least exponent of the last bit, `emin − p + 1 = 2 − emax − p`: every finite number is a
@@ -191,6 +216,22 @@ negative zero is `0`. -/
 def decode (B : Binary) (bits : Nat) : Option Rat :=
   (B.decodeParts bits).map fun (neg, n, q) => (if neg then -1 else 1) * (n : Rat) * pow2 q
 
+/-- The fields of the `E4M3` number encoded by the low 8 bits of `bits` (OFP8 Revision 1.0,
+clause 4.2: sign `S`, biased exponent `E` of 4 bits with bias 7, trailing significand `M` of 3
+bits): `(negative, n, q)` for `± n · 2^q`, or `none` for the NaN `S.1111.111` (Table 2; there
+are no infinities). `E = 0` gives `n = M`, `q = −9`; otherwise `n = 8 + M`, `q = E − 10`. -/
+def decodeE4M3Parts (bits : Nat) : Option (Bool × Nat × Int) :=
+  let M := bits % 8
+  let E := (bits / 8) % 16
+  let neg := (bits / 128) % 2 = 1
+  if E = 15 ∧ M = 7 then none
+  else if E = 0 then some (neg, M, -9)
+  else some (neg, 8 + M, (E : Int) - 10)
+
+/-- The `E4M3` number encoded by the low 8 bits of `bits`, or `none` for NaN. -/
+def decodeE4M3 (bits : Nat) : Option Rat :=
+  (decodeE4M3Parts bits).map fun (neg, n, q) => (if neg then -1 else 1) * (n : Rat) * pow2 q
+
 end Binary
 
 /-- A floating-point format, through its error model: rounding an exact result `x` with
@@ -237,9 +278,17 @@ def Fmt.withDir (F : Fmt) : Dir → Fmt
   | .tiesToEven => F
   | _ => F.directed
 
-/-- The format of a name: `"binary16"`, `"binary32"`, `"binary64"`, `"binary128"` or
-`"binary64Extended"` (`Binary.ofName`). -/
-def Fmt.ofName (s : String) : Option Fmt := (Binary.ofName s).map Binary.fmt
+/-- `E4M3` of the OCP 8-bit Floating Point Specification (OFP8), Revision 1.0, 2023, rounding to
+nearest, ties to even (clause 5.2.1): the model of its grid `Binary.e4m3Grid` (`u = 2^(−4)`,
+`eta = 2^(−10)`, half the spacing `2^(−9)` of its subnormal numbers) up to its largest number
+448. Above 448 a conversion saturates to 448 or gives NaN (clause 5.2.1, Table 3): the model
+says nothing there, and a check must keep every result at most 448 (`Float.rounds_e4m3`). -/
+def Fmt.e4m3 : Fmt := { Binary.e4m3Grid.fmt with max := Binary.e4m3Max }
+
+/-- The format of a name: those of `Binary.ofName` and `"e4m3"`. -/
+def Fmt.ofName : String → Option Fmt
+  | "e4m3" => some Fmt.e4m3
+  | s => (Binary.ofName s).map Binary.fmt
 
 /-- The error model of a format whose results smaller than `tiny` in magnitude may be flushed to
 zero: `tiny` added to the absolute error. With `tiny` the least positive normal number, this
