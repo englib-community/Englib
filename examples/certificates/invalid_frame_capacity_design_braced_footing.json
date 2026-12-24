@@ -1,0 +1,418 @@
+{
+ "kind": "frame-capacity-design",
+ "coords": [
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   4
+  ],
+  [
+   6,
+   4
+  ],
+  [
+   6,
+   0
+  ]
+ ],
+ "members": [
+  {
+   "u": 0,
+   "v": 1,
+   "pinned": true
+  },
+  {
+   "u": 1,
+   "v": 2
+  },
+  {
+   "u": 3,
+   "v": 2,
+   "pinned": true
+  },
+  {
+   "u": 0,
+   "v": 2,
+   "pinned": true
+  }
+ ],
+ "supports": [
+  {
+   "node": 0,
+   "restrained": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "node": 3,
+   "restrained": [
+    true,
+    true,
+    false
+   ]
+  }
+ ],
+ "loads": [
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0
+  ]
+ ],
+ "overstrength": 1.25,
+ "fuses": [
+  {
+   "name": "brace",
+   "strength": 500,
+   "member": 3,
+   "end": "axial",
+   "reverse": 300
+  }
+ ],
+ "parts": [
+  {
+   "name": "beam midspan",
+   "demand": [
+    {
+     "member": 1,
+     "force": "me",
+     "at": 0.5,
+     "factor": 1
+    }
+   ],
+   "fuses": [],
+   "other": 90,
+   "strength": 120,
+   "freeBody": {
+    "members": [
+     {
+      "member": 1,
+      "weight": -0.5
+     }
+    ],
+    "nodes": [
+     {
+      "node": 1,
+      "weights": [
+       0,
+       0,
+       -0.5
+      ]
+     },
+     {
+      "node": 2,
+      "weights": [
+       0,
+       0,
+       0.5
+      ]
+     }
+    ],
+    "pins": [
+     {
+      "member": 0,
+      "weights": [
+       0,
+       0.5
+      ]
+     },
+     {
+      "member": 2,
+      "weights": [
+       0,
+       -0.5
+      ]
+     },
+     {
+      "member": 3,
+      "weights": [
+       0,
+       -0.5
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "beam axial",
+   "demand": [
+    {
+     "member": 1,
+     "force": "fx",
+     "factor": 1
+    }
+   ],
+   "fuses": [
+    {
+     "fuse": "brace",
+     "factor": "21633309/26000000"
+    }
+   ],
+   "other": 0,
+   "strength": 600,
+   "freeBody": {
+    "members": [
+     {
+      "member": 2,
+      "weight": -0.25
+     },
+     {
+      "member": 3,
+      "weight": "-1/13"
+     }
+    ],
+    "nodes": [
+     {
+      "node": 0,
+      "weights": [
+       0,
+       0,
+       "1/13"
+      ]
+     },
+     {
+      "node": 2,
+      "weights": [
+       -1,
+       0,
+       0
+      ]
+     },
+     {
+      "node": 3,
+      "weights": [
+       0,
+       0,
+       0.25
+      ]
+     }
+    ],
+    "pins": [
+     {
+      "member": 0,
+      "weights": [
+       "-1/13",
+       0
+      ]
+     },
+     {
+      "member": 2,
+      "weights": [
+       0,
+       0.25
+      ]
+     },
+     {
+      "member": 3,
+      "weights": [
+       0,
+       "1/13"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "left column",
+   "demand": [
+    {
+     "member": 0,
+     "force": "fy",
+     "factor": 1
+    }
+   ],
+   "fuses": [],
+   "other": 60,
+   "strength": 600,
+   "freeBody": {
+    "members": [
+     {
+      "member": 1,
+      "weight": "-1/6"
+     }
+    ],
+    "nodes": [
+     {
+      "node": 1,
+      "weights": [
+       0,
+       -1,
+       "1/6"
+      ]
+     },
+     {
+      "node": 2,
+      "weights": [
+       0,
+       0,
+       "1/6"
+      ]
+     }
+    ],
+    "pins": [
+     {
+      "member": 0,
+      "weights": [
+       0,
+       "-1/6"
+      ]
+     },
+     {
+      "member": 2,
+      "weights": [
+       0,
+       "-1/6"
+      ]
+     },
+     {
+      "member": 3,
+      "weights": [
+       0,
+       "-1/6"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "right foundation vertical",
+   "demand": [
+    {
+     "node": 3,
+     "dof": 1,
+     "factor": 1
+    }
+   ],
+   "fuses": [
+    {
+     "fuse": "brace",
+     "factor": "7211103/13000000"
+    }
+   ],
+   "other": 60,
+   "strength": "400",
+   "freeBody": {
+    "members": [
+     {
+      "member": 1,
+      "weight": "1/6"
+     },
+     {
+      "member": 3,
+      "weight": "3/26"
+     }
+    ],
+    "nodes": [
+     {
+      "node": 0,
+      "weights": [
+       0,
+       0,
+       "-3/26"
+      ]
+     },
+     {
+      "node": 1,
+      "weights": [
+       0,
+       0,
+       "-1/6"
+      ]
+     },
+     {
+      "node": 2,
+      "weights": [
+       0,
+       -1,
+       "-1/6"
+      ]
+     },
+     {
+      "node": 3,
+      "weights": [
+       0,
+       -1,
+       0
+      ]
+     }
+    ],
+    "pins": [
+     {
+      "member": 0,
+      "weights": [
+       "3/26",
+       "1/6"
+      ]
+     },
+     {
+      "member": 2,
+      "weights": [
+       0,
+       "1/6"
+      ]
+     },
+     {
+      "member": 3,
+      "weights": [
+       0,
+       "2/39"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "spanLoads": [
+  {
+   "member": 1,
+   "w": -20
+  }
+ ],
+ "patterns": [
+  {
+   "name": "lateral",
+   "loads": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  }
+ ]
+}

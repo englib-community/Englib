@@ -18,6 +18,11 @@ proof and the strengths:
 * the moment at the top of the left column, strength 200 kNm;
 * the vertical and horizontal reactions of the left foundation, 300 kN and 250 kN.
 
+A second, braced frame (also invented): pinned columns 4 m high, a beam of 6 m carrying 20 kN/m
+of gravity along its span, and a pinned diagonal brace, the fuse, yielding at 500 kN in tension
+and buckling at 300 kN in compression. Its protected parts are the beam's moment at midspan (a
+section inside the member), the beam's axial force, the left column and the right foundation.
+
 Usage:
     python3 frame_capacity_design.py            # build, check, print a summary
     python3 frame_capacity_design.py --write    # also refresh examples/certificates/
@@ -55,6 +60,21 @@ PARTS = [
 ]
 OVERSTRENGTH = "5/4"
 
+B_COORDS = [(0, 0), (0, 4), (6, 4), (6, 0)]
+B_MEMBERS = [(0, 1), (1, 2), (3, 2), (0, 2)]  # left column, beam, right column, brace
+B_PINNED = [0, 2, 3]
+B_SUPPORTS = [(0, (1, 1, 0)), (3, (1, 1, 0))]
+B_LOADS = [(0, 0, 0)] * 4
+B_SPANS = [(1, -20, 0)]  # 20 kN/m down along the beam (to the right of its way from 1 to 2)
+B_PATTERNS = {"lateral": [(0, 0, 0), (1, 0, 0), (0, 0, 0), (0, 0, 0)]}
+B_FUSES = [{"name": "brace", "member": 3, "end": "axial", "strength": 500, "reverse": 300}]
+B_PARTS = [
+    {"name": "beam midspan", "demand": [(("member", 1, "me", "1/2"), 1)], "strength": 120},
+    {"name": "beam axial", "demand": [(("member", 1, "fx"), 1)], "strength": 600},
+    {"name": "left column", "demand": [(("member", 0, "fy"), 1)], "strength": 600},
+    {"name": "right foundation vertical", "demand": [(("node", 3, 1), 1)], "strength": 450},
+]
+
 
 def main() -> int:
     for s in frame_capacity_design(COORDS, MEMBERS, SUPPORTS, LOADS, FUSES, PARTS, PATTERNS):
@@ -66,8 +86,14 @@ def main() -> int:
     weak["parts"][2]["strength"] = 180
     wrong = copy.deepcopy(good)  # a free body that does not prove the beam's shear
     wrong["parts"][0]["freeBody"]["members"] = []
-    GOOD = {"frame_capacity_design_portal": good}
-    BAD = {"frame_capacity_design_column_top": weak, "frame_capacity_design_free_body": wrong}
+    braced = frame_capacity_certificate(B_COORDS, B_MEMBERS, B_SUPPORTS, B_LOADS, B_FUSES,
+                                        B_PARTS, OVERSTRENGTH, B_PATTERNS, span_loads=B_SPANS,
+                                        pinned=B_PINNED)
+    footing = copy.deepcopy(braced)  # a foundation sized for the brace's nominal strength
+    footing["parts"][3]["strength"] = "400"
+    GOOD = {"frame_capacity_design_portal": good, "frame_capacity_design_braced": braced}
+    BAD = {"frame_capacity_design_column_top": weak, "frame_capacity_design_free_body": wrong,
+           "frame_capacity_design_braced_footing": footing}
     results = check(list(GOOD.values()) + list(BAD.values()))
     names = list(GOOD) + [f"(should fail) {k}" for k in BAD]
     ok_all = True

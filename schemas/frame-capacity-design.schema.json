@@ -46,6 +46,10 @@
           "v": {
             "type": "integer",
             "minimum": 0
+          },
+          "pinned": {
+            "type": "boolean",
+            "description": "pinned at both ends: no end moments (default false)"
           }
         }
       }
@@ -82,6 +86,32 @@
         "type": "array",
         "items": {
           "$ref": "common.schema.json#/$defs/rat"
+        }
+      }
+    },
+    "spanLoads": {
+      "type": "array",
+      "description": "uniform loads along members, per unit length",
+      "items": {
+        "type": "object",
+        "required": [
+          "member",
+          "w"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "member": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "w": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "across the member, towards the left of the way from its start to its end"
+          },
+          "axial": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "along the member, from its start to its end (default 0)"
+          }
         }
       }
     },
@@ -135,8 +165,10 @@
           "end": {
             "enum": [
               "start",
-              "end"
-            ]
+              "end",
+              "axial"
+            ],
+            "description": "a hinge at the start or end of the member, or its axial force (tension positive)"
           },
           "pattern": {
             "type": "string"
@@ -207,6 +239,10 @@
                 },
                 "factor": {
                   "$ref": "common.schema.json#/$defs/rat"
+                },
+                "at": {
+                  "$ref": "common.schema.json#/$defs/rat",
+                  "description": "a section at this fraction of the member's length from its start (0 to 1): fx, fy, ms on the part from the section to the end, me on the part from the start to the section"
                 }
               }
             }
@@ -291,6 +327,32 @@
                       },
                       "minItems": 3,
                       "maxItems": 3
+                    }
+                  }
+                }
+              },
+              "pins": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "member",
+                    "weights"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "member": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "weights": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/$defs/rat"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "multipliers of ms = 0 and me = 0 of a pinned member"
                     }
                   }
                 }

@@ -251,48 +251,117 @@ theorem incArr_spec (i : Fin n) :
   refine ⟨(List.nodup_reverse).2 ((List.nodup_finRange m).filter _), fun j => ?_⟩
   simp
 
+/-! ### Equilibrium with span loads and pinned members -/
+
+/-- Balance of every member and every node of a frame whose members carry the span loads `sp`
+and whose pinned members have no end moments: `Equilibrium` with the span loads added (each
+member's moment balance about its start, and at its end node its force less its load). -/
+structure SpanEquilibrium (sp : Spans m) (s : State n m) : Prop where
+  /-- Moments of a member about its start. -/
+  member : ∀ j, s.ms j + s.me j = F.dx j * s.fy j - F.dy j * s.fx j + sp.w j * F.lenSq j / 2
+  /-- Horizontal forces at a node. -/
+  nodeX : ∀ i, F.taken s.fx (fun j => -s.fx j - F.loadX sp j) i = s.px i
+  /-- Vertical forces at a node. -/
+  nodeY : ∀ i, F.taken s.fy (fun j => -s.fy j - F.loadY sp j) i = s.py i
+  /-- Moments at a node. -/
+  nodeM : ∀ i, F.taken s.ms s.me i = s.pm i
+  /-- No moment at the start of a pinned member. -/
+  pinS : ∀ j, sp.pinned j = true → s.ms j = 0
+  /-- No moment at the end of a pinned member. -/
+  pinE : ∀ j, sp.pinned j = true → s.me j = 0
+
+/-- Without span loads or pinned members, it is `Equilibrium`. -/
+theorem spanEquilibrium_none {s : State n m} (h : F.Equilibrium s) :
+    F.SpanEquilibrium (Spans.none m) s where
+  member j := by simp [Spans.none, h.member j]
+  nodeX i := by simpa [loadX, Spans.none] using h.nodeX i
+  nodeY i := by simpa [loadY, Spans.none] using h.nodeY i
+  nodeM := h.nodeM
+  pinS j hj := by simp [Spans.none] at hj
+  pinE j hj := by simp [Spans.none] at hj
+
+/-- **A fuse that is a member's axial force**: with `ℓ ≥ 0` and `L² ≤ ℓ²` (`L` the length), the
+form `axialT` is the axial force `N` times `L / ℓ`, between `0` and `1`; so when `N` is
+within a range `[lo, hi]` with `lo ≤ 0 ≤ hi`, the form is too. Here the axial force is
+`N = -(fx dx + fy dy) / L` (tension positive), a real number. -/
+theorem axial_scaled {nv : ℕ} (s : State n m) (lam : Fin nv → ℚ) (j : Fin m) {ℓ : ℚ}
+    (hℓ : 0 < ℓ) (hL : F.lenSq j ≤ ℓ ^ 2) (hpos : 0 < F.lenSq j) {lo hi : ℝ} (hlo : lo ≤ 0)
+    (hhi : 0 ≤ hi)
+    (hN : lo ≤ -(s.fx j * F.dx j + s.fy j * F.dy j) / Real.sqrt (F.lenSq j) ∧
+      -(s.fx j * F.dx j + s.fy j * F.dy j) / Real.sqrt (F.lenSq j) ≤ hi) :
+    lo ≤ (evalT s lam (F.axialT j ℓ) : ℝ) ∧ (evalT s lam (F.axialT j ℓ) : ℝ) ≤ hi := by
+  set N : ℝ := -(s.fx j * F.dx j + s.fy j * F.dy j) / Real.sqrt (F.lenSq j)
+  set L : ℝ := Real.sqrt (F.lenSq j)
+  have hLpos : 0 < L := Real.sqrt_pos.2 (by exact_mod_cast hpos)
+  have hℓR : (0 : ℝ) < ℓ := by exact_mod_cast hℓ
+  have hLle : L ≤ ℓ := by
+    rw [Real.sqrt_le_left (by positivity)]
+    exact_mod_cast hL
+  have hval : (evalT s lam (F.axialT j ℓ) : ℝ) = N * (L / ℓ) := by
+    simp only [axialT, evalT, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+      val_member s lam j (show 0 < 4 by omega), val_member s lam j (show 1 < 4 by omega),
+      memberVal]
+    push_cast
+    simp only [N]
+    field_simp
+    ring
+  have ht0 : 0 ≤ L / ℓ := by positivity
+  have ht1 : L / ℓ ≤ 1 := (div_le_one hℓR).2 hLle
+  rw [hval]
+  obtain ⟨h1, h2⟩ := hN
+  constructor
+  · rcases le_total 0 N with hN0 | hN0
+    · exact hlo.trans (mul_nonneg hN0 ht0)
+    · nlinarith
+  · rcases le_total 0 N with hN0 | hN0
+    · nlinarith
+    · exact (mul_nonpos_of_nonpos_of_nonneg hN0 ht0).trans hhi
+
 /-! ### The equations are `0` in equilibrium -/
 
 section Equations
 
-variable {nv : ℕ} {s : State n m} {lam : Fin nv → ℚ}
+variable {nv : ℕ} {s : State n m} {lam : Fin nv → ℚ} {sp : Spans m}
 
 /-- The moment balance of a member is `0` in equilibrium. -/
-theorem memberEqT_zero (h : F.Equilibrium s) (j : Fin m) :
-    evalT s lam (F.memberEqT j) = 0 := by
+theorem memberEqT_zero (h : F.SpanEquilibrium sp s) (j : Fin m) :
+    evalT s lam (F.memberEqT sp j) = 0 := by
   simp only [memberEqT, evalT, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
     val_member s lam j (show 2 < 4 by omega), val_member s lam j (show 3 < 4 by omega),
     val_member s lam j (show 1 < 4 by omega), val_member s lam j (show 0 < 4 by omega),
-    memberVal]
+    memberVal, val_zero]
   have := h.member j
   linarith
 
 /-- What a member takes at a node in direction `k`. -/
-def takeVal (s : State n m) (i : Fin n) (k : Fin 3) (j : Fin m) : ℚ :=
+def takeVal (sp : Spans m) (s : State n m) (i : Fin n) (k : Fin 3) (j : Fin m) : ℚ :=
   match k with
-  | 0 => (if F.start j = i then s.fx j else 0) + if F.stop j = i then -s.fx j else 0
-  | 1 => (if F.start j = i then s.fy j else 0) + if F.stop j = i then -s.fy j else 0
+  | 0 => (if F.start j = i then s.fx j else 0) +
+      if F.stop j = i then -s.fx j - F.loadX sp j else 0
+  | 1 => (if F.start j = i then s.fy j else 0) +
+      if F.stop j = i then -s.fy j - F.loadY sp j else 0
   | 2 => (if F.start j = i then s.ms j else 0) + if F.stop j = i then s.me j else 0
 
 /-- The form of what a member takes, evaluated. -/
 theorem evalT_takeT (i : Fin n) (k : Fin 3) (j : Fin m) :
-    evalT s lam (F.takeT i k j) = F.takeVal s i k j := by
+    evalT s lam (F.takeT sp i k j) = F.takeVal sp s i k j := by
   have h0 := val_member s lam j (show 0 < 4 by omega)
   have h1 := val_member s lam j (show 1 < 4 by omega)
   have h2 := val_member s lam j (show 2 < 4 by omega)
   have h3 := val_member s lam j (show 3 < 4 by omega)
+  have hz := val_zero s lam
   simp only [memberVal] at h0 h1 h2 h3
   match k with
   | 0 => by_cases a : F.start j = i <;> by_cases b : F.stop j = i <;>
-      simp [takeT, takeVal, evalT, a, b, h0]
+      simp [takeT, takeVal, evalT, a, b, h0, hz] <;> ring
   | 1 => by_cases a : F.start j = i <;> by_cases b : F.stop j = i <;>
-      simp [takeT, takeVal, evalT, a, b, h1]
+      simp [takeT, takeVal, evalT, a, b, h1, hz] <;> ring
   | 2 => by_cases a : F.start j = i <;> by_cases b : F.stop j = i <;>
       simp [takeT, takeVal, evalT, a, b, h2, h3]
 
 /-- What the members take, summed over the list of the node, is the sum over all members. -/
 theorem sum_inc_takeVal (i : Fin n) (k : Fin 3) :
-    ((F.incArr.getD i.val []).map (F.takeVal s i k)).sum = ∑ j, F.takeVal s i k j := by
+    ((F.incArr.getD i.val []).map (F.takeVal sp s i k)).sum = ∑ j, F.takeVal sp s i k j := by
   obtain ⟨hnd, hmem⟩ := F.incArr_spec i
   rw [← List.sum_toFinset _ hnd]
   refine Finset.sum_subset (Finset.subset_univ _) fun j _ hj => ?_
@@ -306,10 +375,10 @@ theorem sum_inc_takeVal (i : Fin n) (k : Fin 3) :
 
 /-- The sum over all members is what they take at the node. -/
 theorem sum_takeVal (i : Fin n) (k : Fin 3) :
-    ∑ j, F.takeVal s i k j =
+    ∑ j, F.takeVal sp s i k j =
       match k with
-      | 0 => F.taken s.fx (fun j => -s.fx j) i
-      | 1 => F.taken s.fy (fun j => -s.fy j) i
+      | 0 => F.taken s.fx (fun j => -s.fx j - F.loadX sp j) i
+      | 1 => F.taken s.fy (fun j => -s.fy j - F.loadY sp j) i
       | 2 => F.taken s.ms s.me i := by
   match k with
   | 0 => rfl
@@ -317,8 +386,8 @@ theorem sum_takeVal (i : Fin n) (k : Fin 3) :
   | 2 => rfl
 
 /-- The balance of a node is `0` in equilibrium. -/
-theorem nodeEqT_zero (h : F.Equilibrium s) (i : Fin n) (k : Fin 3) :
-    evalT s lam (F.nodeEqT (F.incArr.getD i.val []) i k) = 0 := by
+theorem nodeEqT_zero (h : F.SpanEquilibrium sp s) (i : Fin n) (k : Fin 3) :
+    evalT s lam (F.nodeEqT sp (F.incArr.getD i.val []) i k) = 0 := by
   rw [nodeEqT, evalT_append, evalT_flatMap]
   simp only [evalT_takeT]
   rw [F.sum_inc_takeVal i k, F.sum_takeVal i k]
@@ -345,15 +414,15 @@ theorem loadEqT_zero {L : Loading n} {lam : Fin L.nv → ℚ} (hL : Loaded L s l
   rw [this]; ring
 
 /-- **The equations times their multipliers are `0`** in every loaded state in equilibrium. -/
-theorem comboT_zero {L : Loading n} {lam : Fin L.nv → ℚ} (h : F.Equilibrium s)
+theorem comboT_zero {L : Loading n} {lam : Fin L.nv → ℚ} (h : F.SpanEquilibrium sp s)
     (hL : Loaded L s lam) (B : FreeBody n m) :
-    evalT s lam (F.comboT L F.incArr B) = 0 := by
-  rw [comboT, evalT_append, evalT_flatMap, evalT_flatMap]
-  have h1 : (B.members.map fun t => evalT s lam (scaleT t.2 (F.memberEqT t.1))) =
+    evalT s lam (F.comboT L sp F.incArr B) = 0 := by
+  rw [comboT, evalT_append, evalT_append, evalT_flatMap, evalT_flatMap, evalT_flatMap]
+  have h1 : (B.members.map fun t => evalT s lam (scaleT t.2 (F.memberEqT sp t.1))) =
       B.members.map fun _ => 0 :=
     List.map_congr_left fun t _ => by rw [evalT_scale, F.memberEqT_zero h, mul_zero]
   have h2 : (B.nodes.map fun e => evalT s lam ((List.finRange 3).flatMap fun k =>
-      scaleT (FreeBody.weight e.2 k) (F.nodeEqT (F.incArr.getD e.1.val []) e.1 k ++
+      scaleT (FreeBody.weight e.2 k) (F.nodeEqT sp (F.incArr.getD e.1.val []) e.1 k ++
         (if L.restrained e.1 k then [] else loadEqT (m := m) L e.1 k)))) =
       B.nodes.map fun _ => 0 := by
     refine List.map_congr_left fun e _ => ?_
@@ -365,16 +434,26 @@ theorem comboT_zero {L : Loading n} {lam : Fin L.nv → ℚ} (h : F.Equilibrium 
     · simp [hk, evalT]
     · simp only [hk, Bool.false_eq_true, ↓reduceIte]
       rw [loadEqT_zero hL e.1 k (by simpa using hk)]; ring
-  rw [h1, h2]
+  have h3 : (B.pins.map fun e => evalT s lam
+      (if sp.pinned e.1 then [(idMember e.1 2, e.2.1), (idMember e.1 3, e.2.2)] else [])) =
+      B.pins.map fun _ => 0 := by
+    refine List.map_congr_left fun e _ => ?_
+    by_cases hp : sp.pinned e.1
+    · simp only [hp, ↓reduceIte, evalT, List.map_cons, List.map_nil, List.sum_cons,
+        List.sum_nil, val_member s lam e.1 (show 2 < 4 by omega),
+        val_member s lam e.1 (show 3 < 4 by omega), memberVal, h.pinS e.1 hp, h.pinE e.1 hp]
+      ring
+    · simp [hp, evalT]
+  rw [h1, h2, h3]
   simp
 
 end Equations
 
 /-- **A checked free body proves its demand**: in every loaded state in equilibrium, the
 demand equals its expression `rhs`. -/
-theorem evalT_eq_of_identityB {L : Loading n} {B : FreeBody n m} {demand rhs : List (ℕ × ℚ)}
-    (hid : F.identityB L F.incArr B demand rhs = true) {s : State n m} {lam : Fin L.nv → ℚ}
-    (h : F.Equilibrium s) (hL : Loaded L s lam) :
+theorem evalT_eq_of_identityB {L : Loading n} {sp : Spans m} {B : FreeBody n m}
+    {demand rhs : List (ℕ × ℚ)} (hid : F.identityB L sp F.incArr B demand rhs = true)
+    {s : State n m} {lam : Fin L.nv → ℚ} (h : F.SpanEquilibrium sp s) (hL : Loaded L s lam) :
     evalT s lam demand = evalT s lam rhs := by
   unfold identityB at hid
   have h0 := evalT_zero s lam _ hid
@@ -383,21 +462,26 @@ theorem evalT_eq_of_identityB {L : Loading n} {B : FreeBody n m} {demand rhs : L
   linarith
 
 /-- The form `rhsT` is the hierarchy's demand with the fuses' values. -/
-theorem evalT_rhsT {nv f : ℕ} (s : State n m) (lam : Fin nv → ℚ) (fuseVar : Fin f → ℕ)
-    (P : Hierarchy.Part f) :
-    evalT s lam (rhsT fuseVar P) = P.demand fun k => val s lam (fuseVar k) := by
-  simp only [rhsT, evalT, List.map_cons, List.sum_cons, val_zero, mul_one, List.map_map,
-    Function.comp_def, Hierarchy.Part.demand]
+theorem evalT_rhsT {nv f : ℕ} (s : State n m) (lam : Fin nv → ℚ)
+    (fuseForm : Fin f → List (ℕ × ℚ)) (P : Hierarchy.Part f) :
+    evalT s lam (rhsT fuseForm P) = P.demand fun k => evalT s lam (fuseForm k) := by
+  have : evalT s lam (rhsT fuseForm P) =
+      P.other * val s lam 0 + evalT s lam (P.terms.flatMap fun t => scaleT t.2 (fuseForm t.1))
+      := by
+    simp only [rhsT, evalT, List.map_cons, List.sum_cons]
+  rw [this, evalT_flatMap, val_zero, mul_one]
+  simp only [evalT_scale, Hierarchy.Part.demand]
 
 /-- **Every protected part holds**: if the check passes, then in every state of the frame in
 equilibrium with the loads (fixed loads, and the patterns times any factors), whose fuses (hinge
 moments and load factors) are within their overstrength, the demand of every protected part, a
 form in the frame's quantities, is within the part's strengths. -/
-theorem capacity_holds {L : Loading n} {f : ℕ} {fuseVar : Fin f → ℕ} {D : Hierarchy.Design f}
+theorem capacity_holds {L : Loading n} {sp : Spans m} {f : ℕ}
+    {fuseForm : Fin f → List (ℕ × ℚ)} {D : Hierarchy.Design f}
     {bodies : List (FreeBody n m × List (ℕ × ℚ))}
-    (hc : F.capacityB L fuseVar D bodies = true) {s : State n m} {lam : Fin L.nv → ℚ}
-    (h : F.Equilibrium s) (hL : Loaded L s lam)
-    (hx : D.Within fun k => val s lam (fuseVar k)) :
+    (hc : F.capacityB L sp fuseForm D bodies = true) {s : State n m} {lam : Fin L.nv → ℚ}
+    (h : F.SpanEquilibrium sp s) (hL : Loaded L s lam)
+    (hx : D.Within fun k => evalT s lam (fuseForm k)) :
     ∀ e ∈ D.parts.zip bodies, (∀ l ∈ e.1.lo, l ≤ evalT s lam e.2.2) ∧
       evalT s lam e.2.2 ≤ e.1.hi := by
   simp only [capacityB, Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at hc
@@ -409,9 +493,10 @@ theorem capacity_holds {L : Loading n} {f : ℕ} {fuseVar : Fin f → ℕ} {D : 
   exact D.within_parts hok hx e.1 hP
 
 /-- Every protected part has its free body (the lists have the same length). -/
-theorem capacity_length {L : Loading n} {f : ℕ} {fuseVar : Fin f → ℕ} {D : Hierarchy.Design f}
+theorem capacity_length {L : Loading n} {sp : Spans m} {f : ℕ}
+    {fuseForm : Fin f → List (ℕ × ℚ)} {D : Hierarchy.Design f}
     {bodies : List (FreeBody n m × List (ℕ × ℚ))}
-    (hc : F.capacityB L fuseVar D bodies = true) : bodies.length = D.parts.length := by
+    (hc : F.capacityB L sp fuseForm D bodies = true) : bodies.length = D.parts.length := by
   simp only [capacityB, Bool.and_eq_true, beq_iff_eq] at hc
   exact hc.1.2
 

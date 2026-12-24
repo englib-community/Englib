@@ -90,20 +90,69 @@ def evalT {nv : Nat} (s : State n m) (lam : Fin nv → Rat) (T : List (Nat × Ra
 /-- A linear form times `w`. -/
 def scaleT (w : Rat) (T : List (Nat × Rat)) : List (Nat × Rat) := T.map fun t => (t.1, w * t.2)
 
-/-- Balance of the moments of member `j`, as a form that is `0` in equilibrium:
-`ms + me - dx fy + dy fx`. -/
-def memberEqT (j : Fin m) : List (Nat × Rat) :=
-  [(idMember j 2, 1), (idMember j 3, 1), (idMember j 1, -F.dx j), (idMember j 0, F.dy j)]
+/-! ### Span loads and pinned members -/
 
-/-- What member `j` takes at node `i` in direction `k`, as a form. -/
-def takeT (i : Fin n) (k : Fin 3) (j : Fin m) : List (Nat × Rat) :=
+/-- Loads spread along the members, and members pinned at both ends. Member `j` carries a
+uniform load per unit length: `w j` across it (towards the left of the way from its start to its
+end, the direction `(-dy, dx)` over the length) and `a j` along it (from its start to its end).
+A pinned member has no moment at its ends (a brace, a strut, a tie). Over the length `L` of the
+member the load adds up to `(-w dy + a dx, w dx + a dy)` (`loadX`, `loadY`), rational even when
+`L` is not; its moment about the start is `w L² / 2`. -/
+structure Spans (m : Nat) where
+  /-- Load across the member, per unit length. -/
+  w : Fin m → Rat
+  /-- Load along the member, per unit length. -/
+  a : Fin m → Rat
+  /-- Pinned at both ends. -/
+  pinned : Fin m → Bool
+
+/-- No span loads and no pinned members. -/
+def Spans.none (m : Nat) : Spans m := ⟨fun _ => 0, fun _ => 0, fun _ => false⟩
+
+/-- The horizontal total of member `j`'s span load. -/
+def loadX (sp : Spans m) (j : Fin m) : Rat := -sp.w j * F.dy j + sp.a j * F.dx j
+
+/-- The vertical total of member `j`'s span load. -/
+def loadY (sp : Spans m) (j : Fin m) : Rat := sp.w j * F.dx j + sp.a j * F.dy j
+
+/-- Balance of the moments of member `j` about its start, as a form that is `0` in equilibrium:
+`ms + me - dx fy + dy fx - w L² / 2`. -/
+def memberEqT (sp : Spans m) (j : Fin m) : List (Nat × Rat) :=
+  [(idMember j 2, 1), (idMember j 3, 1), (idMember j 1, -F.dx j), (idMember j 0, F.dy j),
+    (0, -(sp.w j * F.lenSq j / 2))]
+
+/-- What member `j` takes at node `i` in direction `k`, as a form: the force on the member at
+that end (at its end, `-f` less its span load). -/
+def takeT (sp : Spans m) (i : Fin n) (k : Fin 3) (j : Fin m) : List (Nat × Rat) :=
   match k with
   | 0 => (if F.start j = i then [(idMember j 0, 1)] else []) ++
-      (if F.stop j = i then [(idMember j 0, -1)] else [])
+      (if F.stop j = i then [(idMember j 0, -1), (0, -F.loadX sp j)] else [])
   | 1 => (if F.start j = i then [(idMember j 1, 1)] else []) ++
-      (if F.stop j = i then [(idMember j 1, -1)] else [])
+      (if F.stop j = i then [(idMember j 1, -1), (0, -F.loadY sp j)] else [])
   | 2 => (if F.start j = i then [(idMember j 2, 1)] else []) ++
       (if F.stop j = i then [(idMember j 3, 1)] else [])
+
+/-- The forces at a section of member `j`, at the fraction `t` of its length from its start, as
+forms (`r = 0, 1, 2`: those acting on the part of the member from the section to its end, at
+the section, as `fx`, `fy`, `ms` act at the start; `r = 3`: the moment acting on the part from
+the start to the section, at the section, as `me` acts at the end). From the balance of the part
+from the start to the section: `fx + t · loadX`, `fy + t · loadY`,
+`ms - t (dx fy - dy fx) - t² w L² / 2`, and its opposite. At `t = 0` they are `fx`, `fy`, `ms`
+and `-ms`; at `t = 1` the last is `me` in equilibrium. -/
+def atT (sp : Spans m) (j : Fin m) (r : Nat) (t : Rat) : List (Nat × Rat) :=
+  let c := t * t * (sp.w j * F.lenSq j / 2)
+  match r with
+  | 0 => [(idMember j 0, 1), (0, t * F.loadX sp j)]
+  | 1 => [(idMember j 1, 1), (0, t * F.loadY sp j)]
+  | 2 => [(idMember j 2, 1), (idMember j 1, -(t * F.dx j)), (idMember j 0, t * F.dy j), (0, -c)]
+  | _ => [(idMember j 2, -1), (idMember j 1, t * F.dx j), (idMember j 0, -(t * F.dy j)), (0, c)]
+
+/-- The axial force of member `j` (tension positive) times `L / ℓ`, as a form:
+`-(fx dx + fy dy) / ℓ`. With `ℓ` at least the length `L`, it lies between `0` and the axial
+force, so a range of the axial force holds it too (`Frame.axial_scaled`): the form of a fuse
+that is a member's axial force (a brace). -/
+def axialT (j : Fin m) (ℓ : Rat) : List (Nat × Rat) :=
+  [(idMember j 0, -(F.dx j / ℓ)), (idMember j 1, -(F.dy j / ℓ))]
 
 /-- The members at each node, each listed once (`incArr_spec`). -/
 def incArr : Array (List (Fin m)) :=
@@ -114,8 +163,9 @@ def incArr : Array (List (Fin m)) :=
 
 /-- Balance of node `i` in direction `k`, as a form that is `0` in equilibrium: what the
 members `inc` (those at the node) take, minus the load plus reaction. -/
-def nodeEqT (inc : List (Fin m)) (i : Fin n) (k : Fin 3) : List (Nat × Rat) :=
-  inc.flatMap (F.takeT i k) ++ [(idNode m i k, -1)]
+def nodeEqT (sp : Spans m) (inc : List (Fin m)) (i : Fin n) (k : Fin 3) :
+    List (Nat × Rat) :=
+  inc.flatMap (F.takeT sp i k) ++ [(idNode m i k, -1)]
 
 /-- Where there is no support, the load plus reaction is the loading's, as a form that is `0`
 for loaded states: `p - fixed - ∑ lam · pattern`. -/
@@ -133,12 +183,15 @@ def combine : List (Nat × Rat) → List (Nat × Rat)
 
 /-- A free body: the multipliers of the equations that prove a demand. `members`: a multiplier
 of the moment balance of some members; `nodes`: at some nodes, the multipliers of the three
-balances (a virtual displacement and rotation). -/
+balances (a virtual displacement and rotation); `pins`: multipliers of `ms = 0` and `me = 0` of
+some pinned members. -/
 structure FreeBody (n m : Nat) where
   /-- Multipliers of member balances. -/
   members : List (Fin m × Rat)
   /-- Multipliers of node balances, in the three directions. -/
   nodes : List (Fin n × Rat × Rat × Rat)
+  /-- Multipliers of the end moments of pinned members (start, end). -/
+  pins : List (Fin m × Rat × Rat) := []
 
 /-- The multiplier of direction `k` of a node entry. -/
 def FreeBody.weight (u : Rat × Rat × Rat) (k : Fin 3) : Rat :=
@@ -149,36 +202,39 @@ def FreeBody.weight (u : Rat × Rat × Rat) (k : Fin 3) : Rat :=
 
 /-- The sum of the equations times their multipliers (each node balance with the loading's
 loads where there is no support): a form that is `0` for every loaded state in equilibrium. -/
-def comboT (L : Loading n) (inc : Array (List (Fin m))) (B : FreeBody n m) :
+def comboT (L : Loading n) (sp : Spans m) (inc : Array (List (Fin m))) (B : FreeBody n m) :
     List (Nat × Rat) :=
-  B.members.flatMap (fun t => scaleT t.2 (F.memberEqT t.1)) ++
-    B.nodes.flatMap fun e => (List.finRange 3).flatMap fun k =>
+  B.members.flatMap (fun t => scaleT t.2 (F.memberEqT sp t.1)) ++
+    B.nodes.flatMap (fun e => (List.finRange 3).flatMap fun k =>
       scaleT (FreeBody.weight e.2 k)
-        (F.nodeEqT (inc.getD e.1.val []) e.1 k ++
-          (if L.restrained e.1 k then [] else loadEqT (m := m) L e.1 k))
+        (F.nodeEqT sp (inc.getD e.1.val []) e.1 k ++
+          (if L.restrained e.1 k then [] else loadEqT (m := m) L e.1 k))) ++
+    B.pins.flatMap fun e =>
+      if sp.pinned e.1 then [(idMember e.1 2, e.2.1), (idMember e.1 3, e.2.2)] else []
 
 /-- **The identity check**: the form `demand - rhs - ∑ multiplier · equation` has every
 coefficient `0` once sorted and combined, so `demand = rhs` in every loaded state in
 equilibrium (`evalT_eq_of_identityB`). -/
-def identityB (L : Loading n) (inc : Array (List (Fin m))) (B : FreeBody n m)
+def identityB (L : Loading n) (sp : Spans m) (inc : Array (List (Fin m))) (B : FreeBody n m)
     (demand rhs : List (Nat × Rat)) : Bool :=
-  (combine ((demand ++ scaleT (-1) rhs ++ scaleT (-1) (F.comboT L inc B)).mergeSort
+  (combine ((demand ++ scaleT (-1) rhs ++ scaleT (-1) (F.comboT L sp inc B)).mergeSort
     (fun a b => a.1 ≤ b.1))).all fun t => t.2 == 0
 
 /-- A protected part's demand in terms of the fuses, as a form: `other + ∑ factor · fuse`,
-where fuse `k` is the quantity number `fuseVar k` (a hinge moment or a load factor). -/
-def rhsT {f : Nat} (fuseVar : Fin f → Nat) (P : Hierarchy.Part f) : List (Nat × Rat) :=
-  (0, P.other) :: P.terms.map fun t => (fuseVar t.1, t.2)
+where fuse `k` is the form `fuseForm k` (a hinge moment, a load factor, or `axialT`). -/
+def rhsT {f : Nat} (fuseForm : Fin f → List (Nat × Rat)) (P : Hierarchy.Part f) :
+    List (Nat × Rat) :=
+  (0, P.other) :: P.terms.flatMap fun t => scaleT t.2 (fuseForm t.1)
 
 /-- **The frame capacity design check**: the hierarchy check of `D` (`Hierarchy.Design.okB`),
 and for each protected part, a free body that proves its demand `demand` (a form in the frame's
 quantities) equal to its expression in the fuses, in every loaded state in equilibrium. Linear
 in the size of the frame and of the free bodies (sorting each free body's terms). -/
-def capacityB (L : Loading n) {f : Nat} (fuseVar : Fin f → Nat) (D : Hierarchy.Design f)
-    (bodies : List (FreeBody n m × List (Nat × Rat))) : Bool :=
+def capacityB (L : Loading n) (sp : Spans m) {f : Nat} (fuseForm : Fin f → List (Nat × Rat))
+    (D : Hierarchy.Design f) (bodies : List (FreeBody n m × List (Nat × Rat))) : Bool :=
   let inc := F.incArr
   D.okB && bodies.length == D.parts.length &&
-    (D.parts.zip bodies).all fun e => F.identityB L inc e.2.1 e.2.2 (rhsT fuseVar e.1)
+    (D.parts.zip bodies).all fun e => F.identityB L sp inc e.2.1 e.2.2 (rhsT fuseForm e.1)
 
 end Frame
 

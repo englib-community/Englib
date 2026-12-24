@@ -11,12 +11,13 @@ suits frames of a few hundred members.
 
 from __future__ import annotations
 
+import math
 from fractions import Fraction
 from typing import Sequence
 
 from ._common import _rat
 
-__all__ = ["frame_capacity_design", "frame_capacity_certificate"]
+__all__ = ["axial_bound", "frame_capacity_design", "frame_capacity_certificate"]
 
 _FORCES = {"fx": 0, "fy": 1, "ms": 2, "me": 3}
 
@@ -34,19 +35,58 @@ def _ids(n: int, m: int, pats: Sequence[str]):
     return member, node, lam, 1 + 4 * m + 3 * n + len(pats)
 
 
-def _equations(coords, members, restrained, loads, patterns):
+def _geometry(coords, members, j):
+    """``dx``, ``dy`` and the squared length of member ``j``."""
+    u, v = members[j]
+    dx = Fraction(coords[v][0]) - Fraction(coords[u][0])
+    dy = Fraction(coords[v][1]) - Fraction(coords[u][1])
+    return dx, dy, dx * dx + dy * dy
+
+
+def _span_totals(coords, members, spans, j):
+    """The total span load of member ``j`` (``loadX``, ``loadY``) and ``w L² / 2``."""
+    w, a = spans.get(j, (Fraction(0), Fraction(0)))
+    dx, dy, l2 = _geometry(coords, members, j)
+    return -w * dy + a * dx, w * dx + a * dy, w * l2 / 2
+
+
+def axial_bound(l2: Fraction) -> Fraction:
+    """The checker's upper bound ``ℓ`` of a length whose square is ``l2`` (``axialBound``)."""
+    l2 = Fraction(l2)
+    return Fraction(math.isqrt(l2.numerator * l2.denominator * 10 ** 12) + 1,
+                    10 ** 6 * l2.denominator)
+
+
+def _at_form(coords, members, spans, j, r, t, member):
+    """The forces at the section ``t`` of member ``j`` as a form (``Frame.atT``)."""
+    t = Fraction(t)
+    dx, dy, _ = _geometry(coords, members, j)
+    lx, ly, c = _span_totals(coords, members, spans, j)
+    c = t * t * c
+    if r == 0:
+        return {member(j, 0): Fraction(1), 0: t * lx}
+    if r == 1:
+        return {member(j, 1): Fraction(1), 0: t * ly}
+    sign = 1 if r == 2 else -1
+    return {member(j, 2): Fraction(sign), member(j, 1): -sign * t * dx,
+            member(j, 0): sign * t * dy, 0: -sign * c}
+
+
+def _equations(coords, members, restrained, loads, patterns, spans=None, pinned=()):
     """Every equation of the frame as a sparse form ``{quantity: coefficient}``: the moment
     balance of each member, then the three balances of each node (with the loads where there
-    is no support). Returns the list and the index of the first node equation."""
+    is no support), then ``ms = 0`` and ``me = 0`` of each pinned member. Returns the list and
+    the index of the first node equation."""
+    spans = spans or {}
     n, m = len(coords), len(members)
     names = list(patterns)
     member, node, lam, _ = _ids(n, m, names)
     eqs = []
-    for j, (u, v) in enumerate(members):
-        dx = Fraction(coords[v][0]) - Fraction(coords[u][0])
-        dy = Fraction(coords[v][1]) - Fraction(coords[u][1])
+    for j in range(m):
+        dx, dy, _ = _geometry(coords, members, j)
+        c = _span_totals(coords, members, spans, j)[2]
         eqs.append({member(j, 2): Fraction(1), member(j, 3): Fraction(1),
-                    member(j, 1): -dx, member(j, 0): dy})
+                    member(j, 1): -dx, member(j, 0): dy, 0: -c})
     at = [[] for _ in range(n)]
     for j, (u, v) in enumerate(members):
         at[u].append(j)
@@ -64,6 +104,8 @@ def _equations(coords, members, restrained, loads, patterns):
                     add(member(j, k), Fraction(1))
                 if v == i:
                     add(member(j, 3 if k == 2 else k), Fraction(1 if k == 2 else -1))
+                    if k < 2:
+                        add(0, -_span_totals(coords, members, spans, j)[k])
             add(node(i, k), Fraction(-1))
             if not restrained[i][k]:
                 add(node(i, k), Fraction(1))
@@ -71,6 +113,9 @@ def _equations(coords, members, restrained, loads, patterns):
                 for vi, name in enumerate(names):
                     add(lam(vi), -Fraction(patterns[name][i][k]))
             eqs.append(e)
+    for j in pinned:
+        eqs.append({member(j, 2): Fraction(1)})
+        eqs.append({member(j, 3): Fraction(1)})
     return eqs, m
 
 
@@ -102,10 +147,19 @@ def _solve(A: list[list[Fraction]], b: list[Fraction]):
     return x
 
 
-def frame_capacity_design(coords, members, supports, loads, fuses, parts, patterns=None):
+def frame_capacity_design(coords, members, supports, loads, fuses, parts, patterns=None,
+                          span_loads=None, pinned=()):
     """For each protected part: its expression in the fuses (``fuses``: pairs (name, factor),
     in the order of the fuses), the constant ``other``, and the free body (``members``: pairs
-    (member, multiplier); ``nodes``: (node, [wx, wy, wm])).
+    (member, multiplier); ``nodes``: (node, [wx, wy, wm]); ``pins``: (member, [ws, we])).
+
+    ``span_loads``: triples (member, w, axial) of uniform loads per unit length, across the
+    member (towards the left of the way from its start to its end) and along it; ``pinned``:
+    the members pinned at both ends (no end moments). A fuse may be a member's axial force
+    (``end`` = ``"axial"``, tension positive); a quantity of a demand may be
+    ``("member", j, force, t)``, the forces at the section at the fraction ``t`` of the length
+    (``fx``, ``fy``, ``ms`` on the part from the section to the end, ``me`` on the part from the
+    start to the section).
 
     ``coords``: node coordinates; ``members``: pairs (start node, end node); ``supports``:
     pairs (node, [restrained x, y, rotation]); ``loads``: fixed load at each node (x, y,
@@ -121,33 +175,46 @@ def frame_capacity_design(coords, members, supports, loads, fuses, parts, patter
         for k in range(3):
             restrained[i][k] = restrained[i][k] or bool(flags[k])
     member, node, lam, nq = _ids(n, m, names)
-    eqs, _ = _equations(coords, members, restrained, loads, patterns)
+    spans: dict = {}
+    for j, w, a in span_loads or ():
+        w0, a0 = spans.get(j, (Fraction(0), Fraction(0)))
+        spans[j] = (w0 + Fraction(w), a0 + Fraction(a or 0))
+    pinned = sorted(set(pinned))
+    eqs, _ = _equations(coords, members, restrained, loads, patterns, spans, pinned)
     fuse_q = []
     for u in fuses:
         if "pattern" in u:
-            fuse_q.append(lam(names.index(u["pattern"])))
+            fuse_q.append({lam(names.index(u["pattern"])): Fraction(1)})
+        elif u["end"] == "axial":
+            dx, dy, l2 = _geometry(coords, members, u["member"])
+            ell = axial_bound(l2)
+            fuse_q.append({member(u["member"], 0): -dx / ell, member(u["member"], 1): -dy / ell})
         else:
-            fuse_q.append(member(u["member"], 2 if u["end"] == "start" else 3))
+            fuse_q.append({member(u["member"], 2 if u["end"] == "start" else 3): Fraction(1)})
     ne, nf = len(eqs), len(fuses)
     # unknowns: multipliers of the equations, fuse factors, constant
     A = [[Fraction(0)] * (ne + nf + 1) for _ in range(nq)]
     for e, form in enumerate(eqs):
         for q, c in form.items():
             A[q][e] += c
-    for k, q in enumerate(fuse_q):
-        A[q][ne + k] += 1
+    for k, form in enumerate(fuse_q):
+        for q, c in form.items():
+            A[q][ne + k] += c
     A[0][ne + nf] += 1
     out = []
     for p in parts:
         b = [Fraction(0)] * nq
         for qty, factor in p["demand"]:
-            if qty[0] == "member":
-                q = member(qty[1], _FORCES[qty[2]])
+            if qty[0] == "member" and len(qty) > 3:
+                form = _at_form(coords, members, spans, qty[1], _FORCES[qty[2]], qty[3], member)
+            elif qty[0] == "member":
+                form = {member(qty[1], _FORCES[qty[2]]): Fraction(1)}
             elif qty[0] == "node":
-                q = node(qty[1], qty[2])
+                form = {node(qty[1], qty[2]): Fraction(1)}
             else:
-                q = lam(names.index(qty[1]))
-            b[q] += Fraction(factor)
+                form = {lam(names.index(qty[1])): Fraction(1)}
+            for q, c in form.items():
+                b[q] += Fraction(factor) * c
         x = _solve(A, b)
         if x is None:
             raise ValueError(f"{p['name']}: the demand is not fixed by the fuses and the loads")
@@ -157,22 +224,28 @@ def frame_capacity_design(coords, members, supports, loads, fuses, parts, patter
             w = [x[m + 3 * i + k] for k in range(3)]
             if any(w):
                 nw.append((i, w))
+        base = m + 3 * n
+        pw = [(j, [x[base + 2 * t], x[base + 2 * t + 1]]) for t, j in enumerate(pinned)
+              if x[base + 2 * t] != 0 or x[base + 2 * t + 1] != 0]
         terms = [(fuses[k]["name"], x[ne + k]) for k in range(nf) if x[ne + k] != 0]
         out.append({"name": p["name"], "fuses": terms, "other": x[ne + nf],
-                    "members": mw, "nodes": nw})
+                    "members": mw, "nodes": nw, "pins": pw})
     return out
 
 
 def frame_capacity_certificate(coords, members, supports, loads, fuses, parts, overstrength,
-                               patterns=None) -> dict:
+                               patterns=None, span_loads=None, pinned=()) -> dict:
     """A ``frame-capacity-design`` certificate: ``parts`` as for ``frame_capacity_design``,
     each also with ``strength`` and optionally ``reverse`` and ``oneSided``; ``fuses`` each
     also with ``strength`` and optionally ``reverse`` and ``overstrength``."""
     patterns = dict(patterns or {})
-    found = frame_capacity_design(coords, members, supports, loads, fuses, parts, patterns)
+    found = frame_capacity_design(coords, members, supports, loads, fuses, parts, patterns,
+                                  span_loads, pinned)
     r = lambda x: _rat(Fraction(x))  # noqa: E731
 
     def qty(q, factor):
+        if q[0] == "member" and len(q) > 3:
+            return {"member": q[1], "force": q[2], "at": r(q[3]), "factor": r(factor)}
         if q[0] == "member":
             return {"member": q[1], "force": q[2], "factor": r(factor)}
         if q[0] == "node":
@@ -202,15 +275,22 @@ def frame_capacity_certificate(coords, members, supports, loads, fuses, parts, o
             o["reverse"] = r(p["reverse"])
         if p.get("oneSided"):
             o["oneSided"] = True
+        if s["pins"]:
+            o["freeBody"]["pins"] = [{"member": j, "weights": [r(x) for x in w]}
+                                     for j, w in s["pins"]]
         out_parts.append(o)
     cert = {"kind": "frame-capacity-design",
             "coords": [[r(x), r(y)] for x, y in coords],
-            "members": [{"u": u, "v": v} for u, v in members],
+            "members": [dict({"u": u, "v": v}, **({"pinned": True} if j in set(pinned) else {}))
+                        for j, (u, v) in enumerate(members)],
             "supports": [{"node": i, "restrained": [bool(f) for f in flags]}
                          for i, flags in supports],
             "loads": [[r(x) for x in row] for row in loads],
             "overstrength": r(overstrength),
             "fuses": [fuse(u) for u in fuses], "parts": out_parts}
+    if span_loads:
+        cert["spanLoads"] = [dict({"member": j, "w": r(w)}, **({"axial": r(a)} if a else {}))
+                             for j, w, a in span_loads]
     if patterns:
         cert["patterns"] = [{"name": nm, "loads": [[r(x) for x in row] for row in pl]}
                             for nm, pl in patterns.items()]

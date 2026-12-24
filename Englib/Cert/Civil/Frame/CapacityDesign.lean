@@ -13,8 +13,9 @@ public import Std.Data.HashMap
 # Plane frames: capacity design with demands proved from equilibrium (JSON)
 
 A `frame-capacity-design` certificate: a plane frame (nodes, members, supports, fixed node loads
-and variable load patterns), the fuses (hinge moments at member ends, or load factors), and the
-protected parts. Each part gives its demand as a quantity of the frame (member forces, reactions),
+and variable load patterns, uniform loads along members, members pinned at both ends), the fuses
+(hinge moments at member ends, axial forces of members, or load factors), and the protected
+parts. Each part gives its demand as a quantity of the frame (member forces, reactions),
 its expression in the fuses, and a free body: multipliers of the equilibrium equations that prove
 the demand equal to that expression in every state in equilibrium with the loads. The claim:
 every protected part holds in every such state whose fuses are within their overstrength.
@@ -64,6 +65,19 @@ structure FCDMemberLit where
   u : Nat
   /-- End node. -/
   v : Nat
+  /-- Pinned at both ends: no end moments (default false). -/
+  pinned : Option Bool := none
+  deriving FromJson, ToJson, Repr, Inhabited
+
+/-- A uniform load along a member (raw), per unit length: `w` across it (towards the left of
+the way from its start to its end), `axial` along it (from its start to its end). -/
+structure FCDSpanLit where
+  /-- Member. -/
+  member : Nat
+  /-- Load across the member, per unit length. -/
+  w : RatLit
+  /-- Load along the member, per unit length (default 0). -/
+  axial : Option RatLit := none
   deriving FromJson, ToJson, Repr, Inhabited
 
 /-- A support (raw). -/
@@ -82,13 +96,14 @@ structure FCDPatternLit where
   loads : Array (Array RatLit)
   deriving FromJson, ToJson, Repr, Inhabited
 
-/-- A fuse (raw): a hinge moment at a member end, or a load factor. -/
+/-- A fuse (raw): a hinge moment at a member end, a member's axial force, or a load factor. -/
 structure FCDFuseLit where
   /-- Name. -/
   name : String
-  /-- The member of a hinge. -/
+  /-- The member of a hinge or an axial force. -/
   member : Option Nat := none
-  /-- `"start"` or `"end"` of the member. -/
+  /-- `"start"` or `"end"` of the member (a hinge), or `"axial"` (its axial force, tension
+  positive). -/
   «end» : Option String := none
   /-- The load pattern of a load factor. -/
   pattern : Option String := none
@@ -113,6 +128,9 @@ structure FCDQtyLit where
   dof : Option Nat := none
   /-- Load pattern. -/
   pattern : Option String := none
+  /-- A section of the member, at this fraction of its length from its start (`Frame.atT`;
+  default: the member's ends). -/
+  «at» : Option RatLit := none
   /-- Factor. -/
   factor : RatLit
   deriving FromJson, ToJson, Repr, Inhabited
@@ -141,12 +159,22 @@ structure FCDNodeWLit where
   weights : Array RatLit
   deriving FromJson, ToJson, Repr, Inhabited
 
+/-- Multipliers of a pinned member's end moments, `ms = 0` and `me = 0` (raw). -/
+structure FCDPinWLit where
+  /-- Member. -/
+  member : Nat
+  /-- Multipliers: start, end. -/
+  weights : Array RatLit
+  deriving FromJson, ToJson, Repr, Inhabited
+
 /-- A free body (raw). -/
 structure FCDBodyLit where
   /-- Member multipliers (default none). -/
   members : Option (Array FCDMemberWLit) := none
   /-- Node multipliers (default none). -/
   nodes : Option (Array FCDNodeWLit) := none
+  /-- Multipliers of the end moments of pinned members (default none). -/
+  pins : Option (Array FCDPinWLit) := none
   deriving FromJson, ToJson, Repr, Inhabited
 
 /-- A protected part (raw). -/
@@ -181,6 +209,8 @@ structure FrameCDLit where
   supports : Array FCDSupportLit
   /-- Fixed loads at each node. -/
   loads : Array (Array RatLit)
+  /-- Fixed uniform loads along members (default none). -/
+  spanLoads : Option (Array FCDSpanLit) := none
   /-- Variable load patterns. -/
   patterns : Option (Array FCDPatternLit) := none
   /-- Overstrength factor of the hinges (`≥ 1`). -/
@@ -201,16 +231,28 @@ structure VerifiedFrameCD where
   F : Frame n m
   /-- Supports and loads. -/
   L : Frame.Loading n
+  /-- Span loads and pinned members. -/
+  sp : Frame.Spans m
   /-- Number of fuses. -/
   f : Nat
-  /-- The quantity of each fuse. -/
-  fuseVar : Fin f → Nat
+  /-- The form of each fuse. -/
+  fuseForm : Fin f → List (Nat × Rat)
   /-- The hierarchy. -/
   D : Design f
   /-- The free body and demand of each part. -/
   bodies : List (Frame.FreeBody n m × List (Nat × Rat))
   /-- **Proof** of the check. -/
-  ok : F.capacityB L fuseVar D bodies = true
+  ok : F.capacityB L sp fuseForm D bodies = true
+  /-- The fuses that are axial forces: the fuse, its member and the bound `ℓ` of the length. -/
+  axial : List (Fin f × Fin m × Rat)
+  /-- **Proof** that each axial fuse is `axialT` with `ℓ` at least the length. -/
+  axialOk : ∀ e ∈ axial, fuseForm e.1 = F.axialT e.2.1 e.2.2 ∧ 0 < e.2.2 ∧
+    0 < F.lenSq e.2.1 ∧ F.lenSq e.2.1 ≤ e.2.2 ^ 2
+
+/-- An upper bound of `√q` (for `q ≥ 0`): the square root of `q` to `10⁻⁶` of its
+denominator, rounded up; checked by `ℓ² ≥ q` before use. -/
+def axialBound (q : Rat) : Rat :=
+  ((Nat.sqrt (q.num.toNat * q.den * 1000000000000) + 1 : Nat) : Rat) / (1000000 * q.den)
 
 /-- A quantity number in words (for messages). -/
 def fcdQtyText (n m : Nat) (names : Array String) (q : Nat) : String :=
@@ -252,6 +294,19 @@ def verifyFrameCD (c : FrameCDLit) : Except String VerifiedFrameCD := do
         fixed := fun i k => entry c.loads i k
         nv
         pat := fun v i k => entry (pats.getD v.val default).loads i k }
+    -- span loads and pinned members
+    let mut sw : Array Rat := Array.replicate m 0
+    let mut sa : Array Rat := Array.replicate m 0
+    for e in c.spanLoads.getD #[], q in [0:(c.spanLoads.getD #[]).size] do
+      unless e.member < m do throw s!"spanLoads[{q}]: member {e.member} out of range (m = {m})"
+      checkVector s!"spanLoads[{q}]" (#[e.w] ++ e.axial.toArray) (1 + e.axial.toArray.size)
+      sw := sw.modify e.member (· + e.w.toRat)
+      sa := sa.modify e.member (· + (e.axial.map RatLit.toRat).getD 0)
+    let swA := sw
+    let saA := sa
+    let pinA := c.members.map (·.pinned.getD false)
+    let sp : Frame.Spans m :=
+      ⟨fun j => swA.getD j.val 0, fun j => saA.getD j.val 0, fun j => pinA.getD j.val false⟩
     let mut patIdx : Std.HashMap String Nat := {}
     for p in pats, v in [0:nv] do
       if patIdx.contains p.name then throw s!"patterns[{v}]: the name \"{p.name}\" is used twice"
@@ -260,7 +315,8 @@ def verifyFrameCD (c : FrameCDLit) : Except String VerifiedFrameCD := do
     let f := c.fuses.size
     let γ := c.overstrength.toRat
     let mut fuseIdx : Std.HashMap String Nat := {}
-    let mut vars : Array Nat := #[]
+    let mut vars : Array (List (Nat × Rat)) := #[]
+    let mut axialL : Array (Nat × Nat × Rat) := #[]
     let mut fuseArr : Array Fuse := #[]
     for u in c.fuses, k in [0:f] do
       let w := s!"fuses[{k}] ({u.name})"
@@ -271,14 +327,21 @@ def verifyFrameCD (c : FrameCDLit) : Except String VerifiedFrameCD := do
       let (q, defOver) ← match u.member, u.pattern with
         | some j, none =>
           if hj : j < m then
+            let jj : Fin m := ⟨j, hj⟩
             match u.end with
-            | some "start" => pure (Frame.idMember (⟨j, hj⟩ : Fin m) 2, γ)
-            | some "end" => pure (Frame.idMember (⟨j, hj⟩ : Fin m) 3, γ)
-            | _ => throw s!"{w}: \"end\" must be \"start\" or \"end\""
+            | some "start" => pure ([(Frame.idMember jj 2, (1 : Rat))], γ)
+            | some "end" => pure ([(Frame.idMember jj 3, (1 : Rat))], γ)
+            | some "axial" =>
+              let l2 := F.lenSq jj
+              unless decide (0 < l2) do throw s!"{w}: member {j} has length 0"
+              let ℓ := axialBound l2
+              axialL := axialL.push (k, j, ℓ)
+              pure (F.axialT jj ℓ, γ)
+            | _ => throw s!"{w}: \"end\" must be \"start\", \"end\" or \"axial\""
           else throw s!"{w}: member {j} out of range (m = {m})"
         | none, some p =>
           match patIdx.get? p with
-          | some v => pure (Frame.idLam n m v, (1 : Rat))
+          | some v => pure ([(Frame.idLam n m v, (1 : Rat))], (1 : Rat))
           | none => throw s!"{w}: no load pattern \"{p}\""
         | _, _ => throw s!"{w}: give either a member and its end, or a load pattern"
       vars := vars.push q
@@ -287,7 +350,7 @@ def verifyFrameCD (c : FrameCDLit) : Except String VerifiedFrameCD := do
           over := (u.overstrength.map RatLit.toRat).getD defOver }
     let varsA := vars
     let fuseA := fuseArr
-    let fuseVar : Fin f → Nat := fun k => varsA.getD k.val 0
+    let fuseForm : Fin f → List (Nat × Rat) := fun k => varsA.getD k.val []
     -- parts
     let mut parts : Array (Part f) := #[]
     let mut bodies : Array (Frame.FreeBody n m × List (Nat × Rat)) := #[]
@@ -299,26 +362,36 @@ def verifyFrameCD (c : FrameCDLit) : Except String VerifiedFrameCD := do
       for t in P.demand, q in [0:P.demand.size] do
         let wq := s!"{w}.demand[{q}]"
         checkVector wq #[t.factor] 1
-        let id ← match t.member, t.node, t.pattern with
+        if t.at.isSome && t.member.isNone then
+          throw s!"{wq}: \"at\" is for a member's forces"
+        let form ← match t.member, t.node, t.pattern with
           | some j, none, none =>
             if hj : j < m then
               let r := match t.force with
                 | some "fx" => 0 | some "fy" => 1 | some "ms" => 2 | some "me" => 3 | _ => 4
-              if r < 4 then pure (Frame.idMember (⟨j, hj⟩ : Fin m) r)
+              if r < 4 then
+                match t.at with
+                | none => pure [(Frame.idMember (⟨j, hj⟩ : Fin m) r, (1 : Rat))]
+                | some a =>
+                  checkVector s!"{wq}.at" #[a] 1
+                  let a := a.toRat
+                  unless decide (0 ≤ a ∧ a ≤ 1) do
+                    throw s!"{wq}: \"at\" must be between 0 and 1, got {showShort a}"
+                  pure (F.atT sp ⟨j, hj⟩ r a)
               else throw s!"{wq}: \"force\" must be fx, fy, ms or me"
             else throw s!"{wq}: member {j} out of range (m = {m})"
           | none, some i, none =>
             if hi : i < n then
               let k := t.dof.getD 3
-              if hk : k < 3 then pure (Frame.idNode m (⟨i, hi⟩ : Fin n) ⟨k, hk⟩)
+              if hk : k < 3 then pure [(Frame.idNode m (⟨i, hi⟩ : Fin n) ⟨k, hk⟩, (1 : Rat))]
               else throw s!"{wq}: \"dof\" must be 0, 1 or 2"
             else throw s!"{wq}: node {i} out of range (n = {n})"
           | none, none, some pn =>
             match patIdx.get? pn with
-            | some v => pure (Frame.idLam n m v)
+            | some v => pure [(Frame.idLam n m v, (1 : Rat))]
             | none => throw s!"{wq}: no load pattern \"{pn}\""
           | _, _, _ => throw s!"{wq}: give one of a member, a node or a load pattern"
-        demand := demand.push (id, t.factor.toRat)
+        demand := demand ++ (Frame.scaleT t.factor.toRat form).toArray
       let mut terms : Array (Fin f × Rat) := #[]
       for t in P.fuses, q in [0:P.fuses.size] do
         checkVector s!"{w}.fuses[{q}].factor" #[t.factor] 1
@@ -343,10 +416,37 @@ def verifyFrameCD (c : FrameCDLit) : Except String VerifiedFrameCD := do
         { terms := terms.toList, other := (P.other.map RatLit.toRat).getD 0,
           lo := if P.oneSided.getD false then none else some (-(P.reverse.getD P.strength).toRat)
           hi := P.strength.toRat }
-      bodies := bodies.push (⟨mw.toList, nw.toList⟩, demand.toList)
+      let mut pw : Array (Fin m × Rat × Rat) := #[]
+      let fbP := P.freeBody.pins.getD #[]
+      for e in fbP, q in [0:fbP.size] do
+        checkVector s!"{w}.freeBody.pins[{q}].weights" e.weights 2
+        if h : e.member < m then
+          unless pinA.getD e.member false do
+            throw s!"{w}.freeBody.pins[{q}]: member {e.member} is not pinned"
+          pw := pw.push (⟨e.member, h⟩, vecEntry e.weights 0, vecEntry e.weights 1)
+        else throw s!"{w}.freeBody.pins[{q}]: member {e.member} out of range"
+      bodies := bodies.push (⟨mw.toList, nw.toList, pw.toList⟩, demand.toList)
     let D : Design f := { fuses := fun k => fuseA.getD k.val default, parts := parts.toList }
-    if h : F.capacityB L fuseVar D bodies.toList = true then
-      pure ⟨n, m, F, L, f, fuseVar, D, bodies.toList, h⟩
+    -- the axial fuses, with their proofs
+    let mut axs : Array {e : Fin f × Fin m × Rat // fuseForm e.1 = F.axialT e.2.1 e.2.2 ∧
+        0 < e.2.2 ∧ 0 < F.lenSq e.2.1 ∧ F.lenSq e.2.1 ≤ e.2.2 ^ 2} := #[]
+    for (k, j, ℓ) in axialL do
+      if hk : k < f then
+        if hj : j < m then
+          if h : fuseForm ⟨k, hk⟩ = F.axialT ⟨j, hj⟩ ℓ ∧ 0 < ℓ ∧ 0 < F.lenSq ⟨j, hj⟩ ∧
+              F.lenSq ⟨j, hj⟩ ≤ ℓ ^ 2 then
+            axs := axs.push ⟨(⟨k, hk⟩, ⟨j, hj⟩, ℓ), h⟩
+          else throw s!"fuses[{k}]: the bound of the length of member {j} failed"
+    let axL := axs.toList.map (·.1)
+    have hax : ∀ e : Fin f × Fin m × Rat, e ∈ axL →
+        fuseForm e.1 = F.axialT e.2.1 e.2.2 ∧ 0 < e.2.2 ∧ 0 < F.lenSq e.2.1 ∧
+          F.lenSq e.2.1 ≤ e.2.2 ^ 2 := by
+      intro e he
+      simp only [axL, List.mem_map] at he
+      obtain ⟨x, _, rfl⟩ := he
+      exact x.2
+    if h : F.capacityB L sp fuseForm D bodies.toList = true then
+      pure ⟨n, m, F, L, sp, f, fuseForm, D, bodies.toList, h, axL, hax⟩
     else
       -- why not
       for k in List.finRange f do
@@ -362,8 +462,8 @@ def verifyFrameCD (c : FrameCDLit) : Except String VerifiedFrameCD := do
         let w := s!"parts[{p}] ({(c.parts.getD p default).name})"
         unless increasingB P.terms do
           throw s!"{w}: list the fuses of the expression in the order of `fuses`, each once"
-        let R := Frame.combine ((e.2 ++ Frame.scaleT (-1) (Frame.rhsT fuseVar P) ++
-          Frame.scaleT (-1) (F.comboT L inc e.1)).mergeSort (fun a b => a.1 ≤ b.1))
+        let R := Frame.combine ((e.2 ++ Frame.scaleT (-1) (Frame.rhsT fuseForm P) ++
+          Frame.scaleT (-1) (F.comboT L sp inc e.1)).mergeSort (fun a b => a.1 ≤ b.1))
         if let some t := R.find? (·.2 != 0) then
           throw s!"{w}: the free body does not prove the demand: {fcdQtyText n m names t.1} \
             is left with the factor {showShort t.2} (the demand may not be fixed by the fuses \
@@ -406,7 +506,8 @@ def checkFrameCD : KindCheck := .simple fun contents => do
     s!"  (each of the {V.D.parts.length} protected parts holds in every state of the frame in \
       equilibrium with the loads whose {V.f} fuses are within their overstrength, each demand \
       proved from equilibrium by its free body; ",
-    ["the frame model: plane, loads at nodes, members without span loads",
+    ["the frame model: plane, loads at nodes and uniform along members, pinned members \
+       without end moments",
       "the overstrength and resistance factors and the parts to protect: the code's (cite \
        issuer, edition and clause), the overstrength covering the real strength (evidence)",
       "that the real frame forms the intended mechanism (higher modes, hardening, dynamics): \

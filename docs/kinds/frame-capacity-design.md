@@ -25,9 +25,29 @@ in equilibrium with the loads, for any load factors, each demand equals its expr
 fuses, so whatever the stiffness of the members; and whenever the hinge moments and load factors
 are within their overstrength, every protected part is within its strengths.
 
+**Span loads, pinned members, axial fuses and sections.** `spanLoads` gives uniform loads per
+unit length along members (`w` across the member, towards the left of the way from its start
+to its end; `axial` along it): the member's moment balance and the balance of its end node
+include them, so a beam's gravity load need not be lumped at nodes. A member with
+`"pinned": true` has no end moments (a brace, a strut, a tie); a free body may use the
+equations `ms = 0` and `me = 0` of pinned members (`freeBody.pins`, two multipliers each). A fuse
+may be a member's axial force (`"end": "axial"`, tension positive, a brace that yields or
+buckles): the checker uses the form `-(fx dx + fy dy) / ℓ`, with `ℓ` a rational upper bound of
+the length checked by `ℓ² ≥ L²`; it is the axial force times `L / ℓ`, so a range of the axial
+force bounds it (`VerifiedFrameCD.axial_fuse`). A term of a demand may give `"at"`, a fraction
+`t` of the member's length: the forces at that section (`Frame.atT`): `fx`, `fy` and `ms` act on
+the part from the section to the end, as at a start; `me` acts on the part from the start to the
+section, as at an end. They are proved from the balance of the part from the start to the
+section, with its share of the span load. **What it proves** with these: as above, for every
+state in equilibrium with the node loads and the span loads, the pinned members having no end
+moments (`VerifiedFrameCD.holds`; without span loads or pinned members, the plain equilibrium:
+`holds_of_equilibrium`).
+
 A free body exists only when the demand is fixed by the hinges and the loads: when the frame
 stays statically indeterminate after the hinges, the demand depends on the stiffness and no
 certificate can be made (the producer says so). Not checked: the frame model (plane, loads at
-nodes, no span loads); the overstrength and resistance factors and the parts to protect, which
-are the code's (cite issuer, edition and clause); that the overstrength covers the real
-strength (evidence); and that the real frame forms the intended mechanism.
+nodes and uniform along members); the overstrength and resistance factors and the parts to
+protect, which are the code's (cite issuer, edition and clause); that the overstrength covers
+the real strength (evidence); and that the real frame forms the intended mechanism. A demand
+is a combination of `fx` and `fy`: the axial force and the shear of an inclined member, whose
+direction cosines are irrational in general, are the producer's to bound.
