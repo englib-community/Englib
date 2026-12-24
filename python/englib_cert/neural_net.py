@@ -38,6 +38,8 @@ __all__ = [
     "graph_bounds",
     "graph_eval",
     "net_graph_bounds_certificate",
+    "graph_slopes",
+    "net_graph_slopes_certificate",
 ]
 
 Layers = Sequence[tuple[Sequence[Sequence], Sequence]]
@@ -566,11 +568,11 @@ def _leaky(a, x):
     return x if x >= 0 else a * x
 
 
-def _graph_run(ops, first, step):
+def _graph_run(ops, first, step, every=False):
     vals = [first]
     for op in ops:
         vals.append(step(vals, op))
-    return vals[-1]
+    return vals if every else vals[-1]
 
 
 def graph_eval(nodes: Sequence[dict], x: Sequence) -> list[Fraction]:
@@ -601,7 +603,7 @@ def graph_eval(nodes: Sequence[dict], x: Sequence) -> list[Fraction]:
     return _graph_run(_expand(nodes, len(x)), [_exact(a) for a in x], step)
 
 
-def _graph_box(ops, lo, hi):
+def _graph_box(ops, lo, hi, every=False):
     def step(vals, op):
         kind, src = op[0], op[1]
         l, u = vals[src]
@@ -624,7 +626,7 @@ def _graph_box(ops, lo, hi):
             (la, ua), (lb, ub) = vals[op[1]], vals[op[2]]
             return [p + q for p, q in zip(la, lb)], [p + q for p, q in zip(ua, ub)]
         return [max(l[j] for j in g) for g in op[2]], [max(u[j] for j in g) for g in op[2]]
-    return _graph_run(ops, (lo, hi), step)
+    return _graph_run(ops, (lo, hi), step, every)
 
 
 def graph_bounds(nodes: Sequence[dict], input_low: Sequence, input_high: Sequence,
@@ -675,6 +677,114 @@ def net_graph_bounds_certificate(*, nodes: Sequence[dict], input_low: Sequence,
         cert["splits"] = list(splits)
     cert["outputLow"] = _lit(list(output_low))
     cert["outputHigh"] = _lit(list(output_high))
+    if training is not None:
+        cert["training"] = _lit([list(t) for t in training])
+    if name is not None:
+        cert["name"] = name
+    return cert
+
+
+# ---------------------------------------------------------------------------------------------
+# net-graph-slopes: monotonicity and Lipschitz bounds
+# ---------------------------------------------------------------------------------------------
+
+def _imul(a, b, c, d):
+    ps = (a * c, a * d, b * c, b * d)
+    return min(ps), max(ps)
+
+
+def _at(row, j):
+    return row[j] if j < len(row) else Fraction(0)
+
+
+def _rowof(S, k):
+    return S[k] if k < len(S) else []
+
+
+def _relu_t(lo, hi):
+    if lo >= 0:
+        return Fraction(1), Fraction(1)
+    if hi <= 0:
+        return Fraction(0), Fraction(0)
+    return Fraction(0), Fraction(1)
+
+
+def _leaky_t(a, lo, hi):
+    if lo >= 0:
+        return Fraction(1), Fraction(1)
+    if hi <= 0:
+        return a, a
+    return min(a, Fraction(1)), max(a, Fraction(1))
+
+
+def graph_slopes(nodes: Sequence[dict], input_low: Sequence, input_high: Sequence
+                 ) -> tuple[list[list[Fraction]], list[list[Fraction]]]:
+    """The slope bounds the ``net-graph-slopes`` checker computes (``NeuralNet.outSlopes``): for
+    each output, the least and the greatest slope with respect to each input over the box.
+    Raises ``ValueError`` on a softmax."""
+    lo = [_exact(a) for a in input_low]
+    hi = [_exact(a) for a in input_high]
+    n = len(lo)
+    ops = _expand(nodes, n)
+    ident = [[Fraction(1) if j == k else Fraction(0) for j in range(n)] for k in range(n)]
+    if any(op[0] == "softmax" for op in ops):
+        raise ValueError("softmax has no slope bounds here")
+    boxes = _graph_box(ops, lo, hi, every=True)
+    slopes = [(ident, ident)]
+    for op in ops:
+        kind, src = op[0], op[1]
+        SL, SH = slopes[src]
+        l, u = boxes[src]
+        if kind == "affine":
+            rows = op[2]
+            new = ([[sum(((w * _at(_rowof(SL, i), j) if w >= 0 else w * _at(_rowof(SH, i), j))
+                         for i, w in row), Fraction(0)) for j in range(n)] for row in rows],
+                   [[sum(((w * _at(_rowof(SH, i), j) if w >= 0 else w * _at(_rowof(SL, i), j))
+                         for i, w in row), Fraction(0)) for j in range(n)] for row in rows])
+        elif kind in ("relu", "leaky", "sigmoid", "tanh"):
+            def T(k):
+                if kind == "relu":
+                    return _relu_t(l[k], u[k])
+                if kind == "leaky":
+                    return _leaky_t(op[2], l[k], u[k])
+                return (Fraction(0), Fraction(1, 4) if kind == "sigmoid" else Fraction(1))
+            pairs = [[_imul(*T(k), _at(_rowof(SL, k), j), _at(_rowof(SH, k), j))
+                      for j in range(n)] for k in range(len(l))]
+            new = ([[p[0] for p in r] for r in pairs], [[p[1] for p in r] for r in pairs])
+        elif kind == "add":
+            (AL, AH), (BL, BH) = slopes[op[1]], slopes[op[2]]
+            m = len(boxes[op[1]][0])
+            new = ([[_at(_rowof(AL, k), j) + _at(_rowof(BL, k), j) for j in range(n)]
+                    for k in range(m)],
+                   [[_at(_rowof(AH, k), j) + _at(_rowof(BH, k), j) for j in range(n)]
+                    for k in range(m)])
+        else:
+            new = ([[min(_at(_rowof(SL, i), j) for i in g) for j in range(n)] for g in op[2]],
+                   [[max(_at(_rowof(SH, i), j) for i in g) for j in range(n)] for g in op[2]])
+        slopes.append(new)
+    return slopes[-1]
+
+
+def net_graph_slopes_certificate(*, nodes: Sequence[dict], input_low: Sequence,
+                                 input_high: Sequence, lipschitz=None,
+                                 monotone: Sequence[dict] | None = None,
+                                 digits: int = 6, training: Sequence[Sequence] | None = None,
+                                 name: str | None = None) -> dict:
+    """A ``net-graph-slopes`` certificate. ``lipschitz``: a matrix (outputs × inputs), or
+    ``True`` to claim the computed bounds rounded up to ``digits`` decimals. ``monotone``:
+    claims ``{"output", "input", "direction"}``."""
+    cert: dict = {"kind": "net-graph-slopes",
+                  "nodes": [{k: _lit(v) for k, v in o.items()} for o in nodes],
+                  "inputLow": _lit(list(input_low)), "inputHigh": _lit(list(input_high))}
+    if lipschitz is True:
+        SL, SH = graph_slopes(nodes, input_low, input_high)
+        q = 10 ** digits
+        lipschitz = [[Fraction(math.ceil(max(-a, b) * q), q) for a, b in zip(rl, rh)]
+                     for rl, rh in zip(SL, SH)]
+    if lipschitz is not None:
+        cert["lipschitz"] = _lit([list(r) for r in lipschitz])
+    if monotone is not None:
+        cert["monotone"] = [dict(m) for m in monotone]
     if training is not None:
         cert["training"] = _lit([list(t) for t in training])
     if name is not None:

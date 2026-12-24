@@ -283,6 +283,7 @@
         "muscle-force",
         "nasa-credibility",
         "net-graph-bounds",
+        "net-graph-slopes",
         "niederer-benchmark",
         "noise-dose",
         "nuclear-steel",
@@ -4592,6 +4593,21 @@
       },
       "then": {
         "$ref": "net-graph-bounds.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "net-graph-slopes"
+          }
+        }
+      },
+      "then": {
+        "$ref": "net-graph-slopes.schema.json"
       }
     },
     {

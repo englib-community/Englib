@@ -339,6 +339,8 @@
 | `Cert.Core.NeuralNetProof` | [`"relu-proof"`](../kinds/relu-proof.md) |
 | `Cert.Core.NeuralNetQuantized.Meaning` | Bounds on a quantised network: what a verified certificate means |
 | `Cert.Core.NeuralNetQuantized` | [`"quantized-net-bounds"`](../kinds/quantized-net-bounds.md) |
+| `Cert.Core.NeuralNetSlopes.Meaning` | What a verified `net-graph-slopes` certificate proves |
+| `Cert.Core.NeuralNetSlopes` | [`"net-graph-slopes"`](../kinds/net-graph-slopes.md) |
 | `Cert.Core.ODE.AutoCoord` | Finding new coordinates for a trajectory |
 | `Cert.Core.ODE.Trajectory.Meaning` | Trajectory certificates: what a verified one means |
 | `Cert.Core.ODE.Trajectory` | [`"trajectory"`](../kinds/trajectory.md) |

@@ -236,6 +236,16 @@ softmax of two equal entries is 1/2 each. Over [0, 1], the sigmoid lies within [
 #guard decide (Cert.GraphNetCheck [.softmax 0] [0, 0] [0, 0] [1, 1] [1 / 2, 1 / 2] [1 / 2, 1 / 2])
 #guard decide (Cert.GraphNetCheck [.sigmoid 0] [0] [1] [1] [1 / 2] [7311 / 10000])
 #guard !decide (Cert.GraphNetCheck [.sigmoid 0] [0] [1] [1] [1 / 2] [7310 / 10000])
+/- `net-graph-slopes`: y = relu(2x) on x ∈ [−1, 1] has slopes in [0, 2]: Lipschitz 2 and
+increasing hold, Lipschitz 1 and decreasing do not; on [1, 2] the slope is exactly 2; with a
+sigmoid after it, the slopes are in [0, 1/2]. A softmax has no slopes. -/
+def twoRelu : List NeuralNet.GOp := [.affine 0 #[#[(0, 2)]] #[0], .relu 1]
+#guard decide (Cert.SlopesCheck twoRelu #[-1] #[1] #[#[2]] [(0, 0, true)])
+#guard !decide (Cert.SlopesCheck twoRelu #[-1] #[1] #[#[1]] [])
+#guard !decide (Cert.SlopesCheck twoRelu #[-1] #[1] #[] [(0, 0, false)])
+#guard (NeuralNet.outSlopes twoRelu #[1] #[2]).2 = (#[#[2]], #[#[2]])
+#guard decide (Cert.SlopesCheck (twoRelu ++ [.sigmoid 2]) #[-1] #[1] #[#[1 / 2]] [])
+#guard !decide (Cert.SlopesCheck [.softmax 0] #[0] #[1] #[#[1]] [])
 
 /- Cardiac: the bounds of cos (π c) contain the known values cos 0 = 1, cos π = −1,
 cos (π / 2) = 0, cos (π / 3) = 1/2. -/

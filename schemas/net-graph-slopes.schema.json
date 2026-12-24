@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/net-graph-slopes.schema.json",
+  "title": "Englib net-graph-slopes certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "nodes",
+    "inputLow",
+    "inputHigh"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "net-graph-slopes"
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "enum": [
+              "dense",
+              "sparse",
+              "conv2d",
+              "scale",
+              "relu",
+              "leakyRelu",
+              "add",
+              "maxpool2d",
+              "sigmoid",
+              "tanh"
+            ]
+          },
+          "input": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The node it reads: 0 is the input, k + 1 the output of nodes[k] (default: the node just before it)."
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "add: the two nodes summed."
+          },
+          "weights": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            },
+            "description": "dense: one row per output."
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "description": "sparse: rows of [index, weight]."
+          },
+          "kernel": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  }
+                }
+              }
+            },
+            "description": "conv2d: [out][in][row][column]."
+          },
+          "bias": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "dense, sparse: one per output; conv2d: one per output channel."
+          },
+          "slope": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "leakyRelu: the slope below 0, at least 0."
+          },
+          "channels": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "conv2d, maxpool2d, scale: channels of the input (channel first, then rows, then columns)."
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "conv2d, maxpool2d: rows of the input image."
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "conv2d, maxpool2d: columns of the input image."
+          },
+          "size": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "maxpool2d: the window [rows, columns]."
+          },
+          "stride": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "conv2d (default [1, 1]), maxpool2d (default size): steps [rows, columns]."
+          },
+          "padding": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "conv2d: zero padding on each side [rows, columns] (default [0, 0])."
+          },
+          "scale": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "scale: the factor of each channel (a folded batch normalisation)."
+          },
+          "shift": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "scale: the term added in each channel."
+          }
+        }
+      },
+      "description": "Operations in order, as in net-graph-bounds (softmax excepted); the output of the network is the last node."
+    },
+    "inputLow": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Lower ends of the input box."
+    },
+    "inputHigh": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Upper ends of the input box."
+    },
+    "lipschitz": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      },
+      "description": "Claimed Lipschitz bounds: row k, entry j bounds the slopes of output k with respect to input j in magnitude."
+    },
+    "monotone": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "output",
+          "input",
+          "direction"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "output": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "input": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "direction": {
+            "enum": [
+              "increasing",
+              "decreasing"
+            ]
+          }
+        }
+      },
+      "description": "Claims that an output grows (or falls) with an input over the box."
+    },
+    "training": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      },
+      "description": "Training inputs; the input box must lie within their range."
+    },
+    "name": {
+      "type": "string"
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "lipschitz"
+      ]
+    },
+    {
+      "required": [
+        "monotone"
+      ]
+    }
+  ]
+}
