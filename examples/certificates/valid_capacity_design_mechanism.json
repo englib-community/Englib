@@ -1,0 +1,127 @@
+{
+ "kind": "capacity-design",
+ "overstrength": 1.25,
+ "fuses": [
+  {
+   "name": "beam left hinge",
+   "strength": 300
+  },
+  {
+   "name": "beam right hinge",
+   "strength": 300
+  },
+  {
+   "name": "brace",
+   "strength": 800,
+   "reverse": 450
+  }
+ ],
+ "parts": [
+  {
+   "name": "beam shear",
+   "demand": [
+    {
+     "fuse": "beam left hinge",
+     "factor": "1/6"
+    },
+    {
+     "fuse": "beam right hinge",
+     "factor": "1/6"
+    }
+   ],
+   "strength": 190,
+   "other": 90
+  },
+  {
+   "name": "left column",
+   "demand": [
+    {
+     "fuse": "beam left hinge",
+     "factor": 1
+    }
+   ],
+   "strength": 420
+  },
+  {
+   "name": "brace connection",
+   "demand": [
+    {
+     "fuse": "brace",
+     "factor": 1
+    }
+   ],
+   "strength": 1050,
+   "reverse": 600
+  },
+  {
+   "name": "brace foundation",
+   "demand": [
+    {
+     "fuse": "brace",
+     "factor": 0.6
+    }
+   ],
+   "strength": 800,
+   "other": 150,
+   "reverse": 500
+  },
+  {
+   "name": "left column N-M side 0",
+   "demand": [
+    {
+     "fuse": "beam left hinge",
+     "factor": 4
+    },
+    {
+     "fuse": "brace",
+     "factor": 0.6
+    }
+   ],
+   "strength": 3000,
+   "oneSided": true,
+   "other": 400
+  },
+  {
+   "name": "left column N-M side 1",
+   "demand": [
+    {
+     "fuse": "beam left hinge",
+     "factor": -4
+    },
+    {
+     "fuse": "brace",
+     "factor": 0.6
+    }
+   ],
+   "strength": 3000,
+   "oneSided": true,
+   "other": 400
+  },
+  {
+   "name": "left column N-M side 2",
+   "demand": [
+    {
+     "fuse": "beam left hinge",
+     "factor": 0
+    },
+    {
+     "fuse": "brace",
+     "factor": -0.6
+    }
+   ],
+   "strength": 800,
+   "oneSided": true,
+   "other": -400
+  }
+ ],
+ "states": [
+  {
+   "name": "sway mechanism",
+   "forces": {
+    "beam left hinge": 300,
+    "beam right hinge": -300,
+    "brace": 800
+   }
+  }
+ ]
+}

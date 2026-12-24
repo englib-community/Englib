@@ -95,6 +95,57 @@ structure CDPartLit where
   oneSided : Option Bool := none
   deriving FromJson, ToJson, Repr, Inhabited
 
+/-- A fuse of an amplified group (raw): the name of a fuse, the design force on it and the part
+of that force from other actions (default 0). -/
+structure CDAmpFuseLit where
+  /-- Name of the fuse. -/
+  fuse : String
+  /-- Design force `F`. -/
+  force : RatLit
+  /-- Part `F0` of the force from other actions (default 0). -/
+  offset : Option RatLit := none
+  deriving FromJson, ToJson, Repr, Inhabited
+
+/-- A part protected by an amplified group (raw): the name of a part (its strengths), the demand
+from other actions and the demand that the factor amplifies. -/
+structure CDAmpPartLit where
+  /-- Name of the part. -/
+  part : String
+  /-- Demand `D0` from other actions. -/
+  base : RatLit
+  /-- Demand `D1` that the factor amplifies. -/
+  load : RatLit
+  /-- The part's own factor (default: the group's). -/
+  factor : Option RatLit := none
+  deriving FromJson, ToJson, Repr, Inhabited
+
+/-- An amplified group (raw). -/
+structure CDAmpLit where
+  /-- Name of the group (for messages). -/
+  name : String
+  /-- Factor `k` applied to `Ω`. -/
+  factor : RatLit
+  /-- Whether each fuse's resistance includes its overstrength factor (default false). -/
+  overstrength : Option Bool := none
+  /-- Lower limit of `Ω` (default none). -/
+  omegaMin : Option RatLit := none
+  /-- Upper limit of the amplification (default none). -/
+  cap : Option RatLit := none
+  /-- The fuses of the group. -/
+  fuses : Array CDAmpFuseLit
+  /-- The parts it protects. -/
+  parts : Array CDAmpPartLit
+  deriving FromJson, ToJson, Repr, Inhabited
+
+/-- A state of the fuses (raw): a name and the force of each fuse (an object
+`{fuse name: force}`; a fuse left out carries 0). -/
+structure CDStateLit where
+  /-- Name of the state (for messages). -/
+  name : String
+  /-- The forces, by fuse name. -/
+  forces : Json
+  deriving FromJson, ToJson
+
 /-- Raw (untrusted) `capacity-design` certificate. -/
 structure CapacityDesignLit where
   /-- Must be `"capacity-design"`. -/
@@ -105,7 +156,12 @@ structure CapacityDesignLit where
   fuses : Array CDFuseLit
   /-- The protected parts. -/
   parts : Array CDPartLit
-  deriving FromJson, ToJson, Repr
+  /-- Groups whose parts are checked with demands amplified by `Ω` (optional). -/
+  amplified : Option (Array CDAmpLit) := none
+  /-- States of the fuses at which the parts are checked, in place of every combination within
+  the overstrength (optional). -/
+  states : Option (Array CDStateLit) := none
+  deriving FromJson, ToJson
 
 /-- A verified `capacity-design` certificate. -/
 structure VerifiedCapacityDesign where
@@ -115,8 +171,17 @@ structure VerifiedCapacityDesign where
   D : Design f
   /-- Names of the parts, in order (for messages). -/
   partNames : Array String
-  /-- **Proof** of the check. -/
-  ok : D.okB = true
+  /-- The states at which the parts are checked; `none`: every combination of fuse forces
+  within the overstrength. -/
+  states : Option (List (Fin f → Rat))
+  /-- **Proof** of the check, over every combination (without `states`). -/
+  ok : states = none → D.okB = true
+  /-- **Proof** of the check at the states (with `states`). -/
+  statesOk : ∀ xs, states = some xs → D.statesOkB xs = true
+  /-- The amplified groups. -/
+  groups : List AmpGroup
+  /-- **Proof** of the check of each amplified group. -/
+  groupsOk : ∀ G ∈ groups, G.okB = true
 
 /-- Validate a raw `capacity-design` certificate. -/
 def verifyCapacityDesign (c : CapacityDesignLit) : Except String VerifiedCapacityDesign := do
@@ -153,7 +218,97 @@ def verifyCapacityDesign (c : CapacityDesignLit) : Except String VerifiedCapacit
         hi := P.strength.toRat }
   let D : Design f := { fuses := fun k => fuseAt k.val, parts := parts.toList }
   let partNames := c.parts.map (·.name)
-  if h : D.okB = true then pure ⟨f, D, partNames, h⟩
+  let mut pidx : Std.HashMap String Nat := {}
+  for P in c.parts, p in [0:c.parts.size] do
+    if pidx.contains P.name then throw s!"parts[{p}]: the name \"{P.name}\" is used twice"
+    pidx := pidx.insert P.name p
+  -- amplified groups
+  let mut groups : Array {G : AmpGroup // G.okB = true} := #[]
+  for g in c.amplified.getD #[], gi in [0:(c.amplified.getD #[]).size] do
+    let w := s!"amplified[{gi}] ({g.name})"
+    checkVector s!"{w}.factor" (#[g.factor] ++ g.omegaMin.toArray ++ g.cap.toArray)
+      (1 + g.omegaMin.toArray.size + g.cap.toArray.size)
+    let mut fs : Array AmpFuse := #[]
+    for u in g.fuses, q in [0:g.fuses.size] do
+      checkVector s!"{w}.fuses[{q}]" (#[u.force] ++ u.offset.toArray) (1 + u.offset.toArray.size)
+      let some k := idx.get? u.fuse | throw s!"{w}.fuses[{q}]: no fuse \"{u.fuse}\""
+      let F := fuseAt k
+      let R := if g.overstrength.getD false then F.over * F.hi else F.hi
+      let af : AmpFuse := ⟨R, u.force.toRat, (u.offset.map RatLit.toRat).getD 0⟩
+      fs := fs.push af
+    let mut ps : Array AmpPart := #[]
+    for a in g.parts, q in [0:g.parts.size] do
+      checkVector s!"{w}.parts[{q}]" (#[a.base, a.load] ++ a.factor.toArray)
+        (2 + a.factor.toArray.size)
+      let some p := pidx.get? a.part | throw s!"{w}.parts[{q}]: no part \"{a.part}\""
+      let P := parts.getD p { terms := [], other := 0, lo := none, hi := 0 }
+      let ap : AmpPart := ⟨P.lo, P.hi, a.base.toRat, a.load.toRat, a.factor.map RatLit.toRat⟩
+      ps := ps.push ap
+    let G : AmpGroup := ⟨g.factor.toRat, g.omegaMin.map RatLit.toRat, g.cap.map RatLit.toRat,
+      fs.toList, ps.toList⟩
+    if h : G.okB = true then groups := groups.push ⟨G, h⟩
+    else
+      let some om := G.omegaUsed
+        | throw s!"{w}: no fuse of the group has a design force above 0, so Ω is not defined"
+      for P in ps, a in g.parts do
+        let d := G.demand om P
+        unless decide (d ≤ P.hi) do
+          throw s!"{w}, part \"{a.part}\": the amplified demand {showShort d} (Ω = \
+            {showShort om}, amplification {showShort (G.amp om P)}) is above its strength \
+            {showShort P.hi}{beyondText d P.hi}"
+        if let some lo := P.lo then
+          unless decide (lo ≤ d) do
+            throw s!"{w}, part \"{a.part}\": the amplified demand {showShort d} (Ω = \
+              {showShort om}) is beyond its strength the other way {showShort lo}\
+              {beyondText d lo}"
+      throw s!"{w}: the check failed"
+  let groupsL := groups.toList.map (·.1)
+  have hg : ∀ G : AmpGroup, G ∈ groupsL → G.okB = true := by
+    intro G hG
+    simp only [groupsL, List.mem_map] at hG
+    obtain ⟨x, _, rfl⟩ := hG
+    exact x.2
+  -- states
+  if let some sts := c.states then
+    let mut xs : Array (Fin f → Rat) := #[]
+    for st in sts, si in [0:sts.size] do
+      let some kv := st.forces.getObj?.toOption
+        | throw s!"states[{si}] ({st.name}).forces: expected an object of forces by fuse name"
+      let mut v : Array Rat := Array.replicate f 0
+      for (nm, j) in kv.toList do
+        let some k := idx.get? nm | throw s!"states[{si}] ({st.name}): no fuse \"{nm}\""
+        let r ← (fromJson? (α := RatLit) j).mapError
+          fun e => s!"states[{si}] ({st.name}).forces.{nm}: {e}"
+        checkVector s!"states[{si}] ({st.name}).forces.{nm}" #[r] 1
+        v := v.set! k r.toRat
+      let vv := v
+      xs := xs.push fun k => vv.getD k.val 0
+    let xsL := xs.toList
+    if h : D.statesOkB xsL = true then
+      return ⟨f, D, partNames, some xsL, fun h' => by simp at h', fun ys hy => by
+        simp only [Option.some.injEq] at hy; exact hy ▸ h, groupsL, hg⟩
+    else
+      for x in xs, st in sts do
+        for k in List.finRange f do
+          let u := D.fuses k
+          unless decide (u.bot ≤ x k) && decide (x k ≤ u.top) do
+            throw s!"states ({st.name}): fuse \"{(c.fuses.getD k.val default).name}\" \
+              carries {showShort (x k)}, outside its range [{showShort u.bot}, \
+              {showShort u.top}] up to its overstrength"
+        for P in parts, p in [0:parts.size] do
+          let d := P.demand x
+          let w := s!"parts[{p}] ({partNames.getD p ""}) at state {st.name}"
+          unless decide (d ≤ P.hi) do
+            throw s!"{w}: the demand {showShort d} is above its strength {showShort P.hi}\
+              {beyondText d P.hi}"
+          if let some lo := P.lo then
+            unless decide (lo ≤ d) do
+              throw s!"{w}: the demand {showShort d} is beyond its strength the other way \
+                {showShort lo}{beyondText d lo}"
+      throw "the states check failed (a fuse is not well formed, or the terms of a demand are \
+        not in the order of `fuses`)"
+  if h : D.okB = true then
+    pure ⟨f, D, partNames, none, fun _ => h, fun _ h' => by simp at h', groupsL, hg⟩
   else
     -- why not
     for k in List.finRange f do
@@ -201,9 +356,15 @@ open Englib.Run Englib.Cert
 /-- Checks `capacity-design` certificates. -/
 def checkCapacityDesign : KindCheck := .simple fun contents => do
   let V ← verifyCapacityDesignJson contents
+  let amp := if V.groups.isEmpty then "" else
+    s!"; the parts of the {V.groups.length} amplified groups hold their demands amplified by Ω"
+  let main := match V.states with
+    | none => s!"each of the {V.D.parts.length} protected parts holds whatever the {V.f} fuses \
+        carry up to their overstrength, so the fuses can all reach their strength first"
+    | some xs => s!"each of the {V.D.parts.length} protected parts holds at each of the \
+        {xs.length} given states of the {V.f} fuses (only these states are covered)"
   pure ("holds",
-    s!"  (each of the {V.D.parts.length} protected parts holds whatever the {V.f} fuses carry \
-      up to their overstrength, so the fuses can all reach their strength first; ",
+    s!"  ({main}{amp}; ",
     ["the free bodies: each part's demand as a linear function of the fuse forces (equilibrium \
        or the code's formula)",
       "the overstrength factors and resistance factors: the code's (cite issuer, edition and \

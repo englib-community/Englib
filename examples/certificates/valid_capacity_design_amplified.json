@@ -1,0 +1,154 @@
+{
+ "kind": "capacity-design",
+ "overstrength": 1.25,
+ "fuses": [
+  {
+   "name": "beam left hinge",
+   "strength": 300
+  },
+  {
+   "name": "beam right hinge",
+   "strength": 300
+  },
+  {
+   "name": "brace",
+   "strength": 800,
+   "reverse": 450
+  },
+  {
+   "name": "brace 2",
+   "strength": 800,
+   "reverse": 450
+  }
+ ],
+ "parts": [
+  {
+   "name": "beam shear",
+   "demand": [
+    {
+     "fuse": "beam left hinge",
+     "factor": "1/6"
+    },
+    {
+     "fuse": "beam right hinge",
+     "factor": "1/6"
+    }
+   ],
+   "strength": 230,
+   "other": 90
+  },
+  {
+   "name": "left column",
+   "demand": [
+    {
+     "fuse": "beam left hinge",
+     "factor": 1
+    }
+   ],
+   "strength": 420
+  },
+  {
+   "name": "brace connection",
+   "demand": [
+    {
+     "fuse": "brace",
+     "factor": 1
+    }
+   ],
+   "strength": 1050,
+   "reverse": 600
+  },
+  {
+   "name": "brace foundation",
+   "demand": [
+    {
+     "fuse": "brace",
+     "factor": 0.6
+    }
+   ],
+   "strength": 800,
+   "other": 150,
+   "reverse": 500
+  },
+  {
+   "name": "left column N-M side 0",
+   "demand": [
+    {
+     "fuse": "beam left hinge",
+     "factor": 4
+    },
+    {
+     "fuse": "brace",
+     "factor": 0.6
+    }
+   ],
+   "strength": 3000,
+   "oneSided": true,
+   "other": 400
+  },
+  {
+   "name": "left column N-M side 1",
+   "demand": [
+    {
+     "fuse": "beam left hinge",
+     "factor": -4
+    },
+    {
+     "fuse": "brace",
+     "factor": 0.6
+    }
+   ],
+   "strength": 3000,
+   "oneSided": true,
+   "other": 400
+  },
+  {
+   "name": "left column N-M side 2",
+   "demand": [
+    {
+     "fuse": "beam left hinge",
+     "factor": 0
+    },
+    {
+     "fuse": "brace",
+     "factor": -0.6
+    }
+   ],
+   "strength": 800,
+   "oneSided": true,
+   "other": -400
+  },
+  {
+   "name": "column axial",
+   "demand": [],
+   "strength": 1200,
+   "reverse": 300
+  }
+ ],
+ "amplified": [
+  {
+   "name": "storey 1 braces",
+   "factor": 1.1,
+   "omegaMin": 1,
+   "cap": 3,
+   "fuses": [
+    {
+     "fuse": "brace",
+     "force": 600
+    },
+    {
+     "fuse": "brace 2",
+     "force": 640,
+     "offset": 10
+    }
+   ],
+   "parts": [
+    {
+     "part": "column axial",
+     "base": 400,
+     "load": 500
+    }
+   ]
+  }
+ ]
+}

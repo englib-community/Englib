@@ -75,10 +75,58 @@ def oneSided (other : Int) (one : Bool := true) (terms : String := "") : String 
 #guard cdOk (oneSided (-20) (terms := "[{\"fuse\":\"a\",\"factor\":" ++ cdr (-1) ++
   "},{\"fuse\":\"b\",\"factor\":" ++ cdr 0 ++ "}]"))
 
-/-- With a certificate, every protected part holds whatever the fuses carry up to their
-overstrength. -/
-example (V : Cert.VerifiedCapacityDesign) {x : Fin V.f → ℚ} (hx : V.D.Within x) :
-    ∀ P ∈ V.D.parts, P.Holds x :=
-  V.within_parts hx
+/-- With a certificate without `states`, every protected part holds whatever the fuses carry
+up to their overstrength. -/
+example (V : Cert.VerifiedCapacityDesign) (hs : V.states = none) {x : Fin V.f → ℚ}
+    (hx : V.D.Within x) : ∀ P ∈ V.D.parts, P.Holds x :=
+  V.within_parts hs hx
+
+/-! #### States: the parts checked at given fuse forces only -/
+
+/-- The two hinges with a shear strength `vs` and extra fields. -/
+def withExtra (vs : Int) (more : String) : String :=
+  ((twoHinges vs).dropEnd 1).toString ++ more ++ "}"
+
+/-- One state with the forces of the hinges `a` and `b`. -/
+def oneState (a b : Int) : String :=
+  ",\"states\":[{\"name\":\"mechanism\",\"forces\":{\"a\":" ++ cdr a ++ ",\"b\":" ++ cdr b ++
+  "}}]"
+
+/- A shear strength of 5 is refused over every combination (the hinges deliver 10) ... -/
+#guard !cdOk (twoHinges 5)
+/- ... but holds at the state where the hinges carry 4 each. -/
+#guard cdOk (withExtra 5 (oneState 4 4))
+/- Refused: a state where they carry 10 each, and a state beyond a hinge's strength. -/
+#guard !cdOk (withExtra 5 (oneState 10 10))
+#guard !cdOk (withExtra 20 (oneState 11 0))
+/- Refused: a state with a fuse that does not exist. -/
+#guard !cdOk (withExtra 5 ",\"states\":[{\"name\":\"s\",\"forces\":{\"c\":0}}]")
+
+/-! #### Amplified groups
+
+Hinge `a` has a ratio `10 / 4`, hinge `b` `10 / 5`, so `Ω = 2`; with `k = 11/10` the
+amplification is `2.2`, and the shear `1 + 2.2 · load` must stay within 10. -/
+
+/-- A group with the factor `k = 11/10`, the given extra fields and the shear's `load`. -/
+def group (load : Int) (more : String := "") (fa : Int := 4) (fb : Int := 5) : String :=
+  ",\"amplified\":[{\"name\":\"g\",\"factor\":{\"num\":11,\"den\":10}" ++ more ++
+  ",\"fuses\":[{\"fuse\":\"a\",\"force\":" ++ cdr fa ++ "},{\"fuse\":\"b\",\"force\":" ++
+  cdr fb ++ "}],\"parts\":[{\"part\":\"shear\",\"base\":" ++ cdr 1 ++ ",\"load\":" ++
+  cdr load ++ "}]}]"
+
+#guard cdOk (withExtra 10 (group 4))
+/- `1 + 2.2 · 5 = 12 > 10`: refused. -/
+#guard !cdOk (withExtra 10 (group 5))
+/- With the amplification capped at `3/2`: `1 + 1.5 · 5 = 8.5`. -/
+#guard cdOk (withExtra 10 (group 5 ",\"cap\":{\"num\":3,\"den\":2}"))
+/- With `Ω` at least 3: `1 + 3.3 · 3 = 10.9 > 10`. -/
+#guard !cdOk (withExtra 10 (group 3 ",\"omegaMin\":{\"num\":3,\"den\":1}"))
+/- Strength 20, overstrength 2: without the overstrength in the resistance, `Ω = 2` and
+`1 + 2.2 · 5 = 12` holds; with it, `Ω = 4` and `1 + 4.4 · 5 = 23` does not. -/
+#guard cdOk (((twoHinges 20 (over := 2)).dropEnd 1).toString ++ group 5 ++ "}")
+#guard !cdOk (((twoHinges 20 (over := 2)).dropEnd 1).toString ++
+  group 5 ",\"overstrength\":true" ++ "}")
+/- No fuse with a design force above 0: `Ω` is not defined, refused. -/
+#guard !cdOk (withExtra 10 (group 1 (fa := 0) (fb := 0)))
 
 end Englib.Tests

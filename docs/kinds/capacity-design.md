@@ -31,6 +31,26 @@ inside its interaction domain: each side `a N + b M ≤ c` is a one-sided part w
 combines the terms of `N` and `M` (Python: `interaction_parts`). The polygon is the user's: from
 a cited code's interaction formula, or from points of the section's domain (`rc-interaction`).
 
+**Amplified demands** (optional `amplified`). Seismic codes often protect a part by
+amplifying the seismic part of its demand by the ratio Ω of the strength of the fuses of a group
+to their design forces. Each group gives a `factor` `k`, its `fuses` (`{fuse, force F,
+offset F0}`, `F0` the part of `F` from gravity, default 0), the `parts` it protects
+(`{part, base D0, load D1, factor}`, `part` the name of a part of `parts` whose strengths are
+used, `factor` overriding `k`), and optionally `overstrength` (each fuse's resistance `R`
+includes its overstrength factor), `omegaMin` and `cap`. The checker computes exactly
+`Ω = min (R − F0) / F` over the fuses with `F > 0` (refused if there is none), and checks
+`D0 + min(k · max(Ω, omegaMin), cap) · D1` against each part's strengths
+(`VerifiedCapacityDesign.groups_hold`, `Hierarchy.omegaOf_le`, `Hierarchy.omegaOf_attained`).
+A side of an interaction domain takes its `base` and `load` already combined (`a N + b M`). The
+formula, the factors and which parts a group must protect are the code's: cite issuer, edition
+and clause. A part checked only by a group can have an empty `demand`.
+
+**States** (optional `states`). By default the parts are checked for every combination of fuse
+forces within the overstrength. With `states` (`[{name, forces: {fuse: force}}]`, a fuse left
+out carrying 0), they are checked only at the given states, each within the overstrength
+(`VerifiedCapacityDesign.states_hold`): a weaker claim, for the states of the intended
+mechanism. The report says which claim was proved.
+
 Not checked: the free bodies (that each demand is the right linear function of the fuse forces);
 the overstrength and resistance factors and which parts a design must protect, which are the
 code's (cite issuer, edition and clause); that the overstrength covers the real strength of the

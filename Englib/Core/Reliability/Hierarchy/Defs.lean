@@ -119,7 +119,104 @@ def okB : Bool :=
   (List.finRange f).all (fun k => decide (D.fuses k).WellFormed) &&
     D.parts.all fun P => increasingB P.terms && decide (D.PartOKQ P)
 
+/-- **The check at given states**: every fuse well formed, every part's terms by increasing
+fuse, every state within the fuses' overstrength, and every part holding at every state. A
+weaker claim than `okB`, which covers every combination of fuse forces: here only the states
+listed (for example the forces of the intended mechanism) are covered. -/
+def statesOkB (xs : List (Fin f → Rat)) : Bool :=
+  (List.finRange f).all (fun k => decide (D.fuses k).WellFormed) &&
+    D.parts.all (fun P => increasingB P.terms) &&
+    xs.all fun x => (List.finRange f).all (fun k =>
+      decide ((D.fuses k).bot ≤ x k) && decide (x k ≤ (D.fuses k).top)) &&
+      D.parts.all fun P => aboveB P.lo (P.demand x) && decide (P.demand x ≤ P.hi)
+
 end Design
+
+/-! ### Demands amplified by the overstrength of a group of fuses
+
+Seismic codes often protect a part by amplifying the seismic part of its demand by the ratio Ω
+of the strength to the design force of the fuses of the same group (the smallest over the
+group), times a factor `k` (for example the code's overstrength factor), with a lower limit and
+an upper limit on the result. The code, its clause and its factors are the user's; here the
+arithmetic is exact. -/
+
+/-- A fuse of an amplified group: its resistance `R` (its strength, times its overstrength
+factor when the group asks for it), the design force `F` on it, and the part `F0` of that force
+from other actions (gravity), so that `(R − F0) / F` is its ratio of strength to force. -/
+structure AmpFuse where
+  /-- Resistance. -/
+  R : Rat
+  /-- Design force. -/
+  F : Rat
+  /-- Part of the force from other actions. -/
+  F0 : Rat
+  deriving Repr
+
+/-- The ratio `(R − F0) / F` of a fuse. -/
+def AmpFuse.ratio (u : AmpFuse) : Rat := (u.R - u.F0) / u.F
+
+/-- `Ω`: the smallest ratio over the fuses with `F > 0`; `none` if there is none. -/
+def omegaOf : List AmpFuse → Option Rat
+  | [] => none
+  | u :: t =>
+    if 0 < u.F then some (match omegaOf t with | some w => min u.ratio w | none => u.ratio)
+    else omegaOf t
+
+/-- A part protected by an amplified group: its strengths `lo` (none: no limit that way) and
+`hi`, the demand `base` from other actions, the demand `load` from the action that the factor
+amplifies, and its own factor (default: the group's `k`). -/
+structure AmpPart where
+  /-- Strength the other way (`none`: no limit that way). -/
+  lo : Option Rat
+  /-- Strength. -/
+  hi : Rat
+  /-- Demand from other actions. -/
+  base : Rat
+  /-- Demand that the factor amplifies. -/
+  load : Rat
+  /-- The part's own factor (default: the group's). -/
+  factor : Option Rat
+  deriving Repr
+
+/-- An amplified group: its factor `k`, the lower limit of `Ω` (`omegaMin`), the upper limit of
+the amplification (`cap`), its fuses and the parts it protects. -/
+structure AmpGroup where
+  /-- Factor applied to `Ω`. -/
+  k : Rat
+  /-- Lower limit of `Ω` (none: no limit). -/
+  omegaMin : Option Rat
+  /-- Upper limit of the amplification (none: no limit). -/
+  cap : Option Rat
+  /-- The fuses of the group. -/
+  fuses : List AmpFuse
+  /-- The parts it protects. -/
+  parts : List AmpPart
+  deriving Repr
+
+namespace AmpGroup
+
+variable (G : AmpGroup)
+
+/-- `Ω` used: `max(Ω, omegaMin)`; `none` if no fuse has `F > 0`. -/
+def omegaUsed : Option Rat :=
+  (omegaOf G.fuses).map fun w => match G.omegaMin with | some m => max w m | none => w
+
+/-- The amplification of part `P` for `Ω` used `w`: `min(factor · w, cap)`. -/
+def amp (w : Rat) (P : AmpPart) : Rat :=
+  let a := P.factor.getD G.k * w
+  match G.cap with | some c => min a c | none => a
+
+/-- The amplified demand on part `P`: `base + amp · load`. -/
+def demand (w : Rat) (P : AmpPart) : Rat := P.base + G.amp w P * P.load
+
+/-- **The check of an amplified group**: some fuse has `F > 0`, and every part holds its
+amplified demand. -/
+def okB : Bool :=
+  match G.omegaUsed with
+  | none => false
+  | some w => G.parts.all fun P => aboveB P.lo (G.demand w P) && decide (G.demand w P ≤ P.hi)
+
+end AmpGroup
 
 end Hierarchy
 

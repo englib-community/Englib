@@ -102,6 +102,108 @@
           }
         }
       }
+    },
+    "amplified": {
+      "type": "array",
+      "description": "Groups whose parts are checked with demands amplified by Ω = min over the fuses with F > 0 of (R − F0) / F (R: the fuse's strength, times its overstrength if overstrength is true): base + min(factor · max(Ω, omegaMin), cap) · load within the part's strengths.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "factor",
+          "fuses",
+          "parts"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "factor": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "overstrength": {
+            "type": "boolean"
+          },
+          "omegaMin": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "cap": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "fuses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "fuse",
+                "force"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "fuse": {
+                  "type": "string"
+                },
+                "force": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                },
+                "offset": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                }
+              }
+            }
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "part",
+                "base",
+                "load"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "part": {
+                  "type": "string"
+                },
+                "base": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                },
+                "load": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                },
+                "factor": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "states": {
+      "type": "array",
+      "description": "States of the fuses (forces by fuse name; a fuse left out carries 0), each within the overstrength; the parts are checked at each state, in place of every combination.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "forces"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "forces": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          }
+        }
+      }
     }
   }
 }

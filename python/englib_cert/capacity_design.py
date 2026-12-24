@@ -50,8 +50,21 @@ def capacity_design(fuses: Sequence[dict], parts: Sequence[dict], overstrength) 
 
 
 def capacity_design_certificate(fuses: Sequence[dict], parts: Sequence[dict],
-                                overstrength) -> dict:
-    """A ``capacity-design`` certificate for the fuses and parts (as for ``capacity_design``)."""
+                                overstrength, *, amplified: Sequence[dict] | None = None,
+                                states: Sequence[dict] | None = None) -> dict:
+    """A ``capacity-design`` certificate for the fuses and parts (as for ``capacity_design``).
+
+    ``amplified``: groups ``{"name", "factor" k, "overstrength" (bool, optional), "omegaMin",
+    "cap" (optional), "fuses": [{"fuse", "force" F, "offset" F0 (optional)}], "parts":
+    [{"part", "base" D0, "load" D1, "factor" (optional)}]}``. The checker computes
+    ``Ω = min (R - F0) / F`` over the group's fuses with ``F > 0`` (``R`` the fuse's strength,
+    times its overstrength when ``overstrength`` is true) and checks
+    ``D0 + min(factor · max(Ω, omegaMin), cap) · D1`` against each part's strengths (``parts``
+    of the certificate, by name; give them an empty ``demand`` if only the group checks them).
+
+    ``states``: ``[{"name", "forces": {fuse name: force}}]``. The parts are then checked at
+    these states only (each within the overstrength), in place of every combination: a weaker
+    claim, for the states of the intended mechanism."""
     def fuse(u):
         o = {"name": u["name"], "strength": _rat(Fraction(u["strength"]))}
         if "reverse" in u:
@@ -78,8 +91,30 @@ def capacity_design_certificate(fuses: Sequence[dict], parts: Sequence[dict],
             o["reverse"] = _rat(Fraction(p["reverse"]))
         return o
 
-    return {"kind": "capacity-design", "overstrength": _rat(Fraction(overstrength)),
+    def opt(d, keys):
+        return {k: _rat(Fraction(d[k])) for k in keys if d.get(k) is not None}
+
+    cert = {"kind": "capacity-design", "overstrength": _rat(Fraction(overstrength)),
             "fuses": [fuse(u) for u in fuses], "parts": [part(p) for p in parts]}
+    if amplified:
+        groups = []
+        for g in amplified:
+            o = {"name": g["name"], "factor": _rat(Fraction(g["factor"])),
+                 **opt(g, ["omegaMin", "cap"])}
+            if g.get("overstrength"):
+                o["overstrength"] = True
+            o["fuses"] = [{"fuse": u["fuse"], "force": _rat(Fraction(u["force"])),
+                           **opt(u, ["offset"])} for u in g["fuses"]]
+            o["parts"] = [{"part": p["part"], "base": _rat(Fraction(p["base"])),
+                           "load": _rat(Fraction(p["load"])), **opt(p, ["factor"])}
+                          for p in g["parts"]]
+            groups.append(o)
+        cert["amplified"] = groups
+    if states:
+        cert["states"] = [{"name": st["name"],
+                           "forces": {n: _rat(Fraction(v)) for n, v in st["forces"].items()}}
+                          for st in states]
+    return cert
 
 
 def interaction_parts(name: str, axial: Sequence, moment: Sequence, sides: Sequence,

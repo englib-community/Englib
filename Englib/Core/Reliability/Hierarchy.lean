@@ -42,6 +42,12 @@ combination of fuse forces, each at either end of its range.
   protected part holding, so the fuses, not the protected parts, limit the system.
 * `Hierarchy.Design.exists_fails`: **the check is exact**: when a part is refused, some fuse
   forces within the overstrength fail it.
+* `Hierarchy.Design.states_hold`: with `statesOkB`, every listed state is within the
+  overstrength and every protected part holds at each of them (a weaker claim, for the states
+  of an intended mechanism).
+* `Hierarchy.AmpGroup.okB_holds`: in an amplified group, `Ω` is the smallest ratio
+  `(R − F0) / F` over the fuses with `F > 0` (`omegaOf_le`, `omegaOf_attained`), and every
+  protected part holds `base + min(k · max(Ω, Ω_min), cap) · load`.
 
 ## Implementation notes
 
@@ -236,7 +242,96 @@ theorem exists_fails (hw : ∀ k, (D.fuses k).WellFormed) {P : Part f}
     rw [← D.demand_extreme_up hs]
     exact hh.2
 
+/-- **At every listed state, the fuses are within their overstrength and every protected part
+holds**, when `statesOkB` passes. -/
+theorem states_hold {xs : List (Fin f → ℚ)} (h : D.statesOkB xs = true) :
+    ∀ x ∈ xs, D.Within x ∧ ∀ P ∈ D.parts, P.Holds x := by
+  simp only [statesOkB, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq,
+    List.mem_finRange, true_implies] at h
+  intro x hx
+  obtain ⟨hw, hp⟩ := h.2 x hx
+  refine ⟨fun k => hw k, fun P hP => ?_⟩
+  obtain ⟨hl, hu⟩ := hp P hP
+  rw [aboveB_iff] at hl
+  exact ⟨hl, hu⟩
+
 end Design
+
+/-- `Ω` is at most the ratio of every fuse with `F > 0`. -/
+theorem omegaOf_le : ∀ {L : List AmpFuse} {w : ℚ}, omegaOf L = some w →
+    ∀ u ∈ L, 0 < u.F → w ≤ u.ratio
+  | [], _, h => by simp [omegaOf] at h
+  | v :: t, w, h => by
+    intro u hu hF
+    unfold omegaOf at h
+    by_cases hv : 0 < v.F
+    · simp only [hv, ↓reduceIte, Option.some.injEq] at h
+      cases ht : omegaOf t with
+      | none =>
+        rw [ht] at h
+        rcases List.mem_cons.1 hu with rfl | hu
+        · exact h.symm.le
+        · -- no fuse of `t` has `F > 0`
+          exfalso
+          have : ∀ {L : List AmpFuse}, omegaOf L = none → ∀ u ∈ L, ¬ 0 < u.F := by
+            intro L
+            induction L with
+            | nil => simp
+            | cons a r ih =>
+              intro hL u hu
+              unfold omegaOf at hL
+              by_cases ha : 0 < a.F
+              · simp [ha] at hL
+              · simp only [ha, ↓reduceIte] at hL
+                rcases List.mem_cons.1 hu with rfl | hu
+                · exact ha
+                · exact ih hL u hu
+          exact this ht u hu hF
+      | some w' =>
+        rw [ht] at h
+        rcases List.mem_cons.1 hu with rfl | hu
+        · rw [← h]; exact min_le_left _ _
+        · rw [← h]; exact (min_le_right _ _).trans (omegaOf_le ht u hu hF)
+    · simp only [hv, ↓reduceIte] at h
+      rcases List.mem_cons.1 hu with rfl | hu
+      · exact absurd hF hv
+      · exact omegaOf_le h u hu hF
+
+/-- `Ω` is the ratio of some fuse with `F > 0`. -/
+theorem omegaOf_attained : ∀ {L : List AmpFuse} {w : ℚ}, omegaOf L = some w →
+    ∃ u ∈ L, 0 < u.F ∧ u.ratio = w
+  | [], _, h => by simp [omegaOf] at h
+  | v :: t, w, h => by
+    unfold omegaOf at h
+    by_cases hv : 0 < v.F
+    · simp only [hv, ↓reduceIte, Option.some.injEq] at h
+      cases ht : omegaOf t with
+      | none => rw [ht] at h; exact ⟨v, List.mem_cons_self .., hv, h⟩
+      | some w' =>
+        rw [ht] at h
+        rcases min_choice v.ratio w' with hm | hm
+        · exact ⟨v, List.mem_cons_self .., hv, hm ▸ h⟩
+        · obtain ⟨u, hu, hF, hr⟩ := omegaOf_attained ht
+          exact ⟨u, List.mem_cons_of_mem _ hu, hF, hr.trans (hm ▸ h)⟩
+    · simp only [hv, ↓reduceIte] at h
+      obtain ⟨u, hu, hF, hr⟩ := omegaOf_attained h
+      exact ⟨u, List.mem_cons_of_mem _ hu, hF, hr⟩
+
+/-- **The check of an amplified group**: some fuse has `F > 0`, so `Ω` is defined, and every
+protected part holds its amplified demand `base + min(factor · max(Ω, Ω_min), cap) · load`. -/
+theorem AmpGroup.okB_holds {G : AmpGroup} (h : G.okB = true) :
+    ∃ w, G.omegaUsed = some w ∧ ∀ P ∈ G.parts,
+      (∀ l ∈ P.lo, l ≤ G.demand w P) ∧ G.demand w P ≤ P.hi := by
+  unfold AmpGroup.okB at h
+  cases hw : G.omegaUsed with
+  | none => rw [hw] at h; exact absurd h Bool.false_ne_true
+  | some w =>
+    rw [hw] at h
+    simp only [List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
+    refine ⟨w, rfl, fun P hP => ?_⟩
+    obtain ⟨hl, hu⟩ := h P hP
+    rw [Design.aboveB_iff] at hl
+    exact ⟨hl, hu⟩
 
 end Hierarchy
 

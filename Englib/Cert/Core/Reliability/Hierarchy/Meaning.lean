@@ -16,7 +16,12 @@ checker runs without it.
 
 ## Main statements
 
-* `Cert.VerifiedCapacityDesign.within_parts`, `Cert.VerifiedCapacityDesign.fuses_reach`.
+* `Cert.VerifiedCapacityDesign.within_parts`, `Cert.VerifiedCapacityDesign.fuses_reach` (without
+  `states`).
+* `Cert.VerifiedCapacityDesign.states_hold` (with `states`): each state is within the
+  overstrength and every protected part holds at it.
+* `Cert.VerifiedCapacityDesign.groups_hold`: the parts of each amplified group hold their
+  amplified demands.
 -/
 
 @[expose] public section
@@ -27,15 +32,31 @@ namespace Englib.Cert.VerifiedCapacityDesign
 
 variable (V : VerifiedCapacityDesign)
 
-/-- **Every protected part holds whatever the fuses carry, up to their overstrength.** -/
-theorem within_parts {x : Fin V.f → ℚ} (hx : V.D.Within x) :
+/-- **Every protected part holds whatever the fuses carry, up to their overstrength** (a
+certificate without `states`). -/
+theorem within_parts (hs : V.states = none) {x : Fin V.f → ℚ} (hx : V.D.Within x) :
     ∀ P ∈ V.D.parts, P.Holds x :=
-  V.D.within_parts V.ok hx
+  V.D.within_parts (V.ok hs) hx
 
-/-- **The fuses can all reach their strength first**, with every protected part holding. -/
-theorem fuses_reach {x : Fin V.f → ℚ}
+/-- **The fuses can all reach their strength first**, with every protected part holding (a
+certificate without `states`). -/
+theorem fuses_reach (hs : V.states = none) {x : Fin V.f → ℚ}
     (hx : ∀ k, (V.D.fuses k).lo ≤ x k ∧ x k ≤ (V.D.fuses k).hi) :
     ∀ P ∈ V.D.parts, P.Holds x :=
-  V.D.fuses_reach V.ok hx
+  V.D.fuses_reach (V.ok hs) hx
+
+/-- **At each given state, the fuses are within their overstrength and every protected part
+holds** (a certificate with `states`; only these states are covered). -/
+theorem states_hold {xs : List (Fin V.f → ℚ)} (hs : V.states = some xs) :
+    ∀ x ∈ xs, V.D.Within x ∧ ∀ P ∈ V.D.parts, P.Holds x :=
+  V.D.states_hold (V.statesOk xs hs)
+
+/-- **The parts of each amplified group hold their amplified demands**: `Ω` is the smallest
+ratio `(R − F0) / F` over the group's fuses with `F > 0` (`Hierarchy.omegaOf_le`,
+`Hierarchy.omegaOf_attained`), and every part holds
+`base + min(factor · max(Ω, Ω_min), cap) · load`. -/
+theorem groups_hold : ∀ G ∈ V.groups, ∃ w, G.omegaUsed = some w ∧ ∀ P ∈ G.parts,
+    (∀ l ∈ P.lo, l ≤ G.demand w P) ∧ G.demand w P ≤ P.hi :=
+  fun G hG => AmpGroup.okB_holds (V.groupsOk G hG)
 
 end Englib.Cert.VerifiedCapacityDesign

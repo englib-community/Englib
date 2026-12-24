@@ -22,6 +22,15 @@ The protected parts and their demands, from the equilibrium of free bodies:
 
 The certificate claims that each part holds whatever the fuses carry up to their overstrength.
 
+A second certificate checks a column the way many seismic codes do, by amplifying the seismic
+part of its demand: `N = N_gravity + k · Ω · N_seismic`, where `Ω` is the smallest ratio of
+strength to design force over the braces of the storey (`(R - F0) / F`, the brace's strength
+`R` less its gravity force `F0`, over its design force `F`), with a lower limit on `Ω` and an
+upper limit on the amplification. Its factors (`k = 1.1`, `Ω >= 1`, at most 3) are invented
+here; a real check takes them from the code, cited by issuer, edition and clause. A third checks
+the parts only at one state of the fuses, the intended mechanism (a weaker claim, said so in
+the report).
+
 Usage:
     python3 capacity_design.py            # build, check, print a summary
     python3 capacity_design.py --write    # also refresh examples/certificates/
@@ -68,9 +77,28 @@ def main() -> int:
     nominal["parts"][2]["strength"] = 900
     small = copy.deepcopy(good)  # a column domain too small for the hinge and the brace
     small["parts"][4]["strength"] = 2400
-    GOOD = {"capacity_design_frame": good}
+    # amplified: two braces of the storey, design forces 600 and 640 kN (10 from gravity on the
+    # second), so Ω = min(800 / 600, (800 - 10) / 640) = 1.234...; the column's axial force,
+    # 400 kN from gravity and 500 kN from the seismic design action, amplified by 1.1 · Ω
+    braces = [{"name": "brace 2", "strength": 800, "reverse": 450}]
+    group = {"name": "storey 1 braces", "factor": F(11, 10), "omegaMin": 1, "cap": 3,
+             "fuses": [{"fuse": "brace", "force": 600},
+                       {"fuse": "brace 2", "force": 640, "offset": 10}],
+             "parts": [{"part": "column axial", "base": 400, "load": 500}]}
+    column = {"name": "column axial", "demand": [], "strength": 1200, "reverse": 300}
+    amplified = capacity_design_certificate(FUSES + braces, PARTS + [column], OVERSTRENGTH,
+                                            amplified=[group])
+    thin = copy.deepcopy(amplified)  # a column sized for the design action without Ω
+    thin["parts"][-1]["strength"] = "1000"
+    # states: the shear of a lighter beam checked only at the mechanism, both hinges at 300
+    light = [dict(p, strength=190) if p["name"] == "beam shear" else p for p in PARTS]
+    mechanism = {"name": "sway mechanism",
+                 "forces": {"beam left hinge": 300, "beam right hinge": -300, "brace": 800}}
+    states = capacity_design_certificate(FUSES, light, OVERSTRENGTH, states=[mechanism])
+    GOOD = {"capacity_design_frame": good, "capacity_design_amplified": amplified,
+            "capacity_design_mechanism": states}
     BAD = {"capacity_design_beam_shear": weak, "capacity_design_connection": nominal,
-           "capacity_design_column_domain": small}
+           "capacity_design_column_domain": small, "capacity_design_amplified_column": thin}
     results = check(list(GOOD.values()) + list(BAD.values()))
     names = list(GOOD) + [f"(should fail) {k}" for k in BAD]
     ok_all = True
