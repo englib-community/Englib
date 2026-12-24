@@ -14,5 +14,6 @@ run: warren_truss
 
 clean:
 	rm -f warren_truss noise_dose *.mod *.json
+	rm -rf arrays
 
 .PHONY: run clean

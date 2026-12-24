@@ -656,7 +656,22 @@ text first.
 
 In Python, `array_file(folder, name, values, dtype)` writes a `.npy` file (NumPy is not needed)
 and returns the reference; `check(..., base=folder)` checks certificates given as dicts whose
-files are in `folder`, and `resolve` reads the arrays as the checker does.
+files are in `folder`, and `resolve` reads the arrays as the checker does. For any kind,
+`with_array_files(cert, folder)` moves every array of at least 1000 numbers to a file, when a
+binary file holds its numbers exactly (integers; fractions that are exactly binary64 numbers, as
+a solver's doubles are); other arrays, such as decimals like `0.1` (read as 1/10), stay in the
+certificate.
+
+The helpers of the other languages write `.npy` files too, for `float64` and `int64` arrays of
+one or two dimensions, and return the reference: `array_file` and `int_array_file` in C++
+(`englib.hpp`) and Rust, `arrayFile` in Java and TypeScript, the generic `array_file` in Fortran
+(`englib.f90`); each also has `check_files` (`checkFiles`) to check certificates already written
+to a folder, so that their files are found. `examples/*/noise_dose` writes and checks one
+certificate with its arrays in files in each language.
+
+The schemas of the kinds describe the certificate after the replacement: validate a certificate
+with file references after `resolve`, or against `common.schema.json#/$defs/arrayFile` where it
+refers to a file.
 
 ## Advice: margins, sensitivity and fixes
 

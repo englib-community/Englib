@@ -30,6 +30,12 @@ protected part holds whatever the fuses carry, up to their overstrength.
 `overstrength` defaults to the certificate's; `other` defaults to 0. The terms of a demand list
 their fuses in the order of `fuses`, each once.
 
+With `"constraints"` (`[{"name", "terms", "lower", "upper"}]`, linear in the fuse forces, either
+limit optional), the parts are checked over the fuse forces within the overstrength that satisfy
+every constraint, each from its `"multipliers"` (`{"upper": [{"constraint", "multiplier"}],
+"lower": [...]}`): any multipliers give a valid bound, those of an optimal dual solution of the
+linear program of the part's largest (smallest) demand give the best one.
+
 ## Main definitions
 
 * `Cert.CapacityDesignLit`, `Cert.VerifiedCapacityDesign`, `Cert.verifyCapacityDesignJson`.
@@ -41,6 +47,9 @@ In `Englib.Cert.Core.Reliability.Hierarchy.Meaning`:
 * `Cert.VerifiedCapacityDesign.within_parts`: **every protected part holds whatever the fuses
   carry, up to their overstrength.**
 * `Cert.VerifiedCapacityDesign.fuses_reach`: the fuses can all reach their strength first.
+* `Cert.VerifiedCapacityDesign.constrained_parts`: with `constraints`, every protected part
+  holds over the fuse forces within the overstrength that satisfy them all, from each part's
+  multipliers.
 * `Hierarchy.Design.exists_fails` (in `Englib.Core.Reliability.Hierarchy`): a refused part
   really fails for some fuse forces within the overstrength.
 
@@ -79,6 +88,36 @@ structure CDTermLit where
   factor : RatLit
   deriving FromJson, ToJson, Repr, Inhabited
 
+/-- A multiplier of a constraint (raw): the name of a constraint and the multiplier. -/
+structure CDMultLit where
+  /-- Name of the constraint. -/
+  constraint : String
+  /-- The multiplier (any sign). -/
+  multiplier : RatLit
+  deriving FromJson, ToJson, Repr, Inhabited
+
+/-- The multipliers of a part (raw): those bounding its demand from above and from below (each
+default none: the fuses' ranges alone). -/
+structure CDMultsLit where
+  /-- Multipliers bounding the demand from above. -/
+  upper : Option (Array CDMultLit) := none
+  /-- Multipliers bounding the demand from below. -/
+  lower : Option (Array CDMultLit) := none
+  deriving FromJson, ToJson, Repr, Inhabited
+
+/-- A linear constraint on the fuse forces (raw): `lower ≤ ∑ factor · force ≤ upper`, either
+limit optional (at least one given). -/
+structure CDConstraintLit where
+  /-- Name. -/
+  name : String
+  /-- Its terms (fuses in the order of `fuses`, each once). -/
+  terms : Array CDTermLit
+  /-- Lower limit (default none). -/
+  lower : Option RatLit := none
+  /-- Upper limit (default none). -/
+  upper : Option RatLit := none
+  deriving FromJson, ToJson, Repr, Inhabited
+
 /-- A protected part (raw). -/
 structure CDPartLit where
   /-- Name. -/
@@ -93,6 +132,8 @@ structure CDPartLit where
   reverse : Option RatLit := none
   /-- No limit the other way (one side of an interaction domain); default false. -/
   oneSided : Option Bool := none
+  /-- Multipliers of the constraints (with `constraints`; default none). -/
+  multipliers : Option CDMultsLit := none
   deriving FromJson, ToJson, Repr, Inhabited
 
 /-- A fuse of an amplified group (raw): the name of a fuse, the design force on it and the part
@@ -161,6 +202,9 @@ structure CapacityDesignLit where
   /-- States of the fuses at which the parts are checked, in place of every combination within
   the overstrength (optional). -/
   states : Option (Array CDStateLit) := none
+  /-- Linear constraints on the fuse forces: the parts are checked over the forces within the
+  overstrength that satisfy them all (optional; not with `states`). -/
+  constraints : Option (Array CDConstraintLit) := none
   deriving FromJson, ToJson
 
 /-- A verified `capacity-design` certificate. -/
@@ -174,8 +218,14 @@ structure VerifiedCapacityDesign where
   /-- The states at which the parts are checked; `none`: every combination of fuse forces
   within the overstrength. -/
   states : Option (List (Fin f → Rat))
-  /-- **Proof** of the check, over every combination (without `states`). -/
-  ok : states = none → D.okB = true
+  /-- The linear constraints on the fuse forces (empty: none). -/
+  cons : Array (Constraint f)
+  /-- The multipliers of each part, in order. -/
+  mults : List Mult
+  /-- **Proof** of the check, over every combination (without `states` or constraints). -/
+  ok : states = none → cons = #[] → D.okB = true
+  /-- **Proof** of the check over the combinations that satisfy the constraints. -/
+  consOk : states = none → cons ≠ #[] → D.constrainedOkB cons mults = true
   /-- **Proof** of the check at the states (with `states`). -/
   statesOk : ∀ xs, states = some xs → D.statesOkB xs = true
   /-- The amplified groups. -/
@@ -268,6 +318,43 @@ def verifyCapacityDesign (c : CapacityDesignLit) : Except String VerifiedCapacit
     simp only [groupsL, List.mem_map] at hG
     obtain ⟨x, _, rfl⟩ := hG
     exact x.2
+  -- constraints
+  let cl := c.constraints.getD #[]
+  if c.states.isSome && !cl.isEmpty then
+    throw "give either `states` or `constraints`, not both"
+  let mut cidx : Std.HashMap String Nat := {}
+  let mut cons : Array (Constraint f) := #[]
+  for C in cl, ci in [0:cl.size] do
+    let w := s!"constraints[{ci}] ({C.name})"
+    if cidx.contains C.name then throw s!"{w}: the name is used twice"
+    cidx := cidx.insert C.name ci
+    if C.lower.isNone && C.upper.isNone then throw s!"{w}: give a lower or an upper limit"
+    checkVector w (C.lower.toArray ++ C.upper.toArray)
+      (C.lower.toArray.size + C.upper.toArray.size)
+    let mut terms : Array (Fin f × Rat) := #[]
+    for t in C.terms, q in [0:C.terms.size] do
+      checkVector s!"{w}.terms[{q}].factor" #[t.factor] 1
+      match idx.get? t.fuse with
+      | some k =>
+        if h : k < f then terms := terms.push (⟨k, h⟩, t.factor.toRat)
+        else throw s!"{w}.terms[{q}]: no fuse \"{t.fuse}\""
+      | none => throw s!"{w}.terms[{q}]: no fuse \"{t.fuse}\""
+    cons := cons.push ⟨terms.toList, C.lower.map RatLit.toRat, C.upper.map RatLit.toRat⟩
+  let mut mults : Array Mult := #[]
+  for P in c.parts, p in [0:c.parts.size] do
+    let m := P.multipliers.getD {}
+    if cl.isEmpty && P.multipliers.isSome then
+      throw s!"parts[{p}] ({P.name}): multipliers without `constraints`"
+    let conv (side : String) (a : Array CDMultLit) : Except String (List (Nat × Rat)) := do
+      let mut out : Array (Nat × Rat) := #[]
+      for y in a, q in [0:a.size] do
+        let w := s!"parts[{p}] ({P.name}).multipliers.{side}[{q}]"
+        checkVector w #[y.multiplier] 1
+        let some j := cidx.get? y.constraint | throw s!"{w}: no constraint \"{y.constraint}\""
+        out := out.push (j, y.multiplier.toRat)
+      pure out.toList
+    mults := mults.push ⟨← conv "upper" (m.upper.getD #[]), ← conv "lower" (m.lower.getD #[])⟩
+  let multsL := mults.toList
   -- states
   if let some sts := c.states then
     let mut xs : Array (Fin f → Rat) := #[]
@@ -285,7 +372,8 @@ def verifyCapacityDesign (c : CapacityDesignLit) : Except String VerifiedCapacit
       xs := xs.push fun k => vv.getD k.val 0
     let xsL := xs.toList
     if h : D.statesOkB xsL = true then
-      return ⟨f, D, partNames, some xsL, fun h' => by simp at h', fun ys hy => by
+      return ⟨f, D, partNames, some xsL, cons, multsL, fun h' => by simp at h',
+        fun h' => by simp at h', fun ys hy => by
         simp only [Option.some.injEq] at hy; exact hy ▸ h, groupsL, hg⟩
     else
       for x in xs, st in sts do
@@ -307,9 +395,10 @@ def verifyCapacityDesign (c : CapacityDesignLit) : Except String VerifiedCapacit
                 {showShort lo}{beyondText d lo}"
       throw "the states check failed (a fuse is not well formed, or the terms of a demand are \
         not in the order of `fuses`)"
-  if h : D.okB = true then
-    pure ⟨f, D, partNames, none, fun _ => h, fun _ h' => by simp at h', groupsL, hg⟩
-  else
+  if hcn : cons = #[] then
+    if h : D.okB = true then
+      return ⟨f, D, partNames, none, cons, multsL, fun _ _ => h, fun _ h' => absurd hcn h',
+        fun _ h' => by simp at h', groupsL, hg⟩
     -- why not
     for k in List.finRange f do
       let u := D.fuses k
@@ -334,6 +423,41 @@ def verifyCapacityDesign (c : CapacityDesignLit) : Except String VerifiedCapacit
           throw s!"{w}: with the fuses at their overstrength, the demand can reach \
             {showShort lw} the other way, beyond its strength {showShort lo}\
             {beyondText lw lo}: it could fail before the fuses"
+    throw "the design does not pass"
+  else
+    if h : D.constrainedOkB cons multsL = true then
+      return ⟨f, D, partNames, none, cons, multsL, fun _ h' => absurd h' hcn, fun _ _ => h,
+        fun _ h' => by simp at h', groupsL, hg⟩
+    -- why not
+    for k in List.finRange f do
+      let u := D.fuses k
+      let w := s!"fuses[{k.val}] ({(c.fuses.getD k.val default).name})"
+      unless decide u.WellFormed do
+        throw s!"{w}: the strengths must be ≥ 0 and the overstrength factor ≥ 1"
+    for P in parts, m in mults, p in [0:parts.size] do
+      let w := s!"parts[{p}] ({partNames.getD p ""})"
+      let names (ys : List (Nat × Rat)) : String :=
+        ", ".intercalate (ys.map fun y => (cl.getD y.1 default).name)
+      match D.cUpper cons P m.up with
+      | none => throw s!"{w}: a multiplier of the upper side needs a limit its constraint does \
+          not have (a positive multiplier uses the upper limit, a negative one the lower; \
+          constraints {names m.up})"
+      | some u =>
+        unless decide (u ≤ P.hi) do
+          throw s!"{w}: with the constraints and the multipliers given, the demand is at most \
+            {showShort u}, above its strength {showShort P.hi}{beyondText u P.hi}: not proved \
+            (better multipliers, from an optimal dual solution, may lower this bound)"
+      if let some lo := P.lo then
+        match D.cLower cons P m.down with
+        | none => throw s!"{w}: a multiplier of the lower side needs a limit its constraint \
+            does not have (a positive multiplier uses the lower limit, a negative one the \
+            upper; constraints {names m.down})"
+        | some lw =>
+          unless decide (lo ≤ lw) do
+            throw s!"{w}: with the constraints and the multipliers given, the demand is at \
+              least {showShort lw}, beyond its strength the other way {showShort lo}\
+              {beyondText lw lo}: not proved (better multipliers, from an optimal dual \
+              solution, may raise this bound)"
     throw "the design does not pass"
 
 /-- `verifyCapacityDesign` of a certificate's JSON value. -/
@@ -363,18 +487,24 @@ def checkCapacityDesign : KindCheck := .json fun j => do
   let amp := if V.groups.isEmpty then "" else
     s!"; the parts of the {V.groups.length} amplified groups hold their demands amplified by Ω"
   let main := match V.states with
-    | none => s!"each of the {V.D.parts.length} protected parts holds whatever the {V.f} fuses \
-        carry up to their overstrength, so the fuses can all reach their strength first"
+    | none => if V.cons.isEmpty then s!"each of the {V.D.parts.length} protected parts holds \
+        whatever the {V.f} fuses carry up to their overstrength, so the fuses can all reach \
+        their strength first"
+      else s!"each of the {V.D.parts.length} protected parts holds whatever the {V.f} fuses \
+        carry up to their overstrength, among the forces that satisfy the {V.cons.size} linear \
+        constraints (only these are covered)"
     | some xs => s!"each of the {V.D.parts.length} protected parts holds at each of the \
         {xs.length} given states of the {V.f} fuses (only these states are covered)"
   pure ("holds",
     s!"  ({main}{amp}; ",
-    ["the free bodies: each part's demand as a linear function of the fuse forces (equilibrium \
+    (["the free bodies: each part's demand as a linear function of the fuse forces (equilibrium \
        or the code's formula)",
       "the overstrength factors and resistance factors: the code's (cite issuer, edition and \
        clause), covering the real strength of the fuses (evidence)",
       "that the real system forms the intended mechanism (higher modes, hardening, dynamics): \
-       not proved"])
+       not proved"] ++ (if V.cons.isEmpty then [] else
+      ["the constraints: that the real fuse forces satisfy them (equilibrium, or the analysis \
+        they come from)"])))
 
 /-- The certificate kinds of this module, with their handlers and help lines. -/
 def kinds : List KindEntry := [

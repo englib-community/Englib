@@ -51,6 +51,22 @@ out carrying 0), they are checked only at the given states, each within the over
 (`VerifiedCapacityDesign.states_hold`): a weaker claim, for the states of the intended
 mechanism. The report says which claim was proved.
 
+**Constraints** (optional `constraints`, not with `states`). Often the fuses cannot all take
+their worst ends at once: an equilibrium ties them together (the braces of a storey carry the
+storey shear), a mechanism fixes their ratios, an analysis bounds a sum. Each constraint is
+`{name, terms: [{fuse, factor}], lower, upper}` (either limit optional) and means
+`lower ≤ Σ factor · force ≤ upper`. The parts are then checked over the fuse forces within the
+overstrength that satisfy every constraint (`VerifiedCapacityDesign.constrained_parts`). The
+largest demand over these forces is a linear program, and each part gives the proof as
+`multipliers` of the constraints, `{"upper": [{constraint, multiplier}], "lower": [...]}`: the
+checker writes the demand as `Σ y · (constraint) + (what is left)`, bounds the first sum by the
+constraints' limits (a positive multiplier uses the upper limit on the upper side, a negative
+one the lower limit) and what is left by the fuses' ranges, all in exact arithmetic. Any
+multipliers give a valid bound; an optimal dual solution gives the best one (Python:
+`constraint_multipliers`, with SciPy, fills in the multipliers a part does not give). A refusal
+here means "not proved with these multipliers", not that the part fails. The constraints are
+assumptions, listed in the report: forces that break one are not covered.
+
 Not checked: the free bodies (that each demand is the right linear function of the fuse forces);
 the overstrength and resistance factors and which parts a design must protect, which are the
 code's (cite issuer, edition and clause); that the overstrength covers the real strength of the

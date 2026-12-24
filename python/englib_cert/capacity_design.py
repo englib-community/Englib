@@ -12,7 +12,8 @@ from typing import Sequence
 
 from ._common import _rat
 
-__all__ = ["capacity_design", "capacity_design_certificate", "interaction_parts"]
+__all__ = ["capacity_design", "capacity_design_certificate", "constrained_bounds",
+           "constraint_multipliers", "interaction_parts"]
 
 
 def _range(fuse: dict, overstrength) -> tuple[Fraction, Fraction]:
@@ -49,9 +50,125 @@ def capacity_design(fuses: Sequence[dict], parts: Sequence[dict], overstrength) 
     return out
 
 
+def _residual(demand, constraints, ys):
+    """The terms of ``demand`` minus ``y`` times those of each constraint ``(name, y)``, merged
+    by fuse (as the checker's ``residual``)."""
+    by_name = {c["name"]: c for c in constraints}
+    out: dict = {}
+    for n, a in demand:
+        out[n] = out.get(n, Fraction(0)) + Fraction(a)
+    for cname, y in ys:
+        for n, a in by_name[cname]["terms"]:
+            out[n] = out.get(n, Fraction(0)) - Fraction(y) * Fraction(a)
+    return out
+
+
+def constrained_bounds(fuses: Sequence[dict], part: dict, constraints: Sequence[dict],
+                       overstrength, upper=(), lower=()):
+    """The bounds the checker computes for ``part`` from the multipliers ``upper`` and
+    ``lower`` (pairs ``(constraint name, y)``): ``(largest, smallest)`` demand over the fuse
+    forces within the overstrength that satisfy the constraints, ``None`` for a side whose
+    multipliers need a limit their constraint does not have. Exact; any multipliers give valid
+    bounds, those of an optimal dual solution the best ones."""
+    rng = {u["name"]: _range(u, overstrength) for u in fuses}
+    by_name = {c["name"]: c for c in constraints}
+    other = Fraction(part.get("other", 0))
+
+    def side(ys, up):
+        total = other
+        for cname, y in ys:
+            y = Fraction(y)
+            c = by_name[cname]
+            if y == 0:
+                continue
+            key = ("upper" if y > 0 else "lower") if up else ("lower" if y > 0 else "upper")
+            if c.get(key) is None:
+                return None
+            total += y * Fraction(c[key])
+        for n, a in _residual(part["demand"], constraints, ys).items():
+            bot, top = rng[n]
+            total += a * ((top if a >= 0 else bot) if up else (bot if a >= 0 else top))
+        return total
+
+    return side(upper, True), side(lower, False)
+
+
+#: The largest denominator tried when rounding a floating-point multiplier to a fraction.
+MULTIPLIER_DENOMINATOR = 10 ** 6
+
+
+def constraint_multipliers(fuses: Sequence[dict], parts: Sequence[dict],
+                           constraints: Sequence[dict], overstrength) -> list[dict]:
+    """For each part, multipliers of the constraints that bound its demand from above and from
+    below: ``{"upper": [(name, y)], "lower": [(name, y)]}``, from the dual solution of the
+    linear programs of its largest and smallest demand over the fuse forces within the
+    overstrength that satisfy the constraints (``lower <= sum factor * force <= upper``).
+
+    Needs SciPy (``scipy.optimize.linprog``, HiGHS). The duals are floats: each is rounded to a
+    fraction (denominator at most ``MULTIPLIER_DENOMINATOR``) when that gives a bound as good
+    as the exact value of the float, otherwise the float's exact value is kept. The checker
+    trusts none of this: it recomputes the bounds from the multipliers."""
+    from scipy.optimize import linprog  # optional dependency
+
+    names = [u["name"] for u in fuses]
+    col = {n: k for k, n in enumerate(names)}
+    rng = [_range(u, overstrength) for u in fuses]
+    bounds = [(float(lo), float(hi)) for lo, hi in rng]
+    eq, ub = [], []  # (constraint index, row, rhs, sign)
+    for j, c in enumerate(constraints):
+        row = [0.0] * len(names)
+        for n, a in c["terms"]:
+            row[col[n]] += float(Fraction(a))
+        lo, hi = c.get("lower"), c.get("upper")
+        if lo is not None and hi is not None and Fraction(lo) == Fraction(hi):
+            eq.append((j, row, float(Fraction(hi))))
+            continue
+        if hi is not None:
+            ub.append((j, row, float(Fraction(hi)), 1))
+        if lo is not None:
+            ub.append((j, [-v for v in row], -float(Fraction(lo)), -1))
+
+    def duals(cost):
+        res = linprog(cost, A_ub=[r[1] for r in ub] or None, b_ub=[r[2] for r in ub] or None,
+                      A_eq=[r[1] for r in eq] or None, b_eq=[r[2] for r in eq] or None,
+                      bounds=bounds, method="highs")
+        if res.status != 0:
+            raise ValueError(f"the linear program failed: {res.message}")
+        y = [0.0] * len(constraints)
+        for (j, _, _, sign), m in zip(ub, res.ineqlin.marginals if ub else []):
+            y[j] += sign * m
+        for (j, _, _), m in zip(eq, res.eqlin.marginals if eq else []):
+            y[j] += m
+        return y
+
+    def exact(ys, p, up):
+        rounded = [Fraction(v).limit_denominator(MULTIPLIER_DENOMINATOR) for v in ys]
+        raw = [Fraction(v) for v in ys]
+        best = None
+        for cand in (rounded, raw):
+            pairs = [(constraints[j]["name"], y) for j, y in enumerate(cand) if y != 0]
+            b = constrained_bounds(fuses, p, constraints, overstrength,
+                                   **({"upper": pairs} if up else {"lower": pairs}))[0 if up
+                                                                                     else 1]
+            if b is not None and (best is None or (b < best[0] if up else b > best[0])):
+                best = (b, pairs)
+        return best[1] if best else []
+
+    out = []
+    for p in parts:
+        c = [0.0] * len(names)
+        for n, a in p["demand"]:
+            c[col[n]] += float(Fraction(a))
+        up = exact([-v for v in duals([-v for v in c])], p, True)
+        down = exact(duals(c), p, False)
+        out.append({"upper": up, "lower": down})
+    return out
+
+
 def capacity_design_certificate(fuses: Sequence[dict], parts: Sequence[dict],
                                 overstrength, *, amplified: Sequence[dict] | None = None,
-                                states: Sequence[dict] | None = None) -> dict:
+                                states: Sequence[dict] | None = None,
+                                constraints: Sequence[dict] | None = None) -> dict:
     """A ``capacity-design`` certificate for the fuses and parts (as for ``capacity_design``).
 
     ``amplified``: groups ``{"name", "factor" k, "overstrength" (bool, optional), "omegaMin",
@@ -64,7 +181,13 @@ def capacity_design_certificate(fuses: Sequence[dict], parts: Sequence[dict],
 
     ``states``: ``[{"name", "forces": {fuse name: force}}]``. The parts are then checked at
     these states only (each within the overstrength), in place of every combination: a weaker
-    claim, for the states of the intended mechanism."""
+    claim, for the states of the intended mechanism.
+
+    ``constraints``: ``[{"name", "terms": [(fuse name, factor)], "lower", "upper"}]`` (either
+    limit optional), linear constraints on the fuse forces (an equilibrium, a mechanism). The
+    parts are then checked over the forces within the overstrength that satisfy them all, each
+    with its ``multipliers`` (``{"upper": [(constraint name, y)], "lower": [...]}``), computed by
+    ``constraint_multipliers`` (SciPy) for the parts that do not give them."""
     def fuse(u):
         o = {"name": u["name"], "strength": _rat(Fraction(u["strength"]))}
         if "reverse" in u:
@@ -89,11 +212,23 @@ def capacity_design_certificate(fuses: Sequence[dict], parts: Sequence[dict],
             o["other"] = _rat(Fraction(p["other"]))
         if "reverse" in p:
             o["reverse"] = _rat(Fraction(p["reverse"]))
+        m = p.get("multipliers")
+        if m:
+            o["multipliers"] = {side: [{"constraint": n, "multiplier": _rat(Fraction(y))}
+                                       for n, y in m[side]] for side in ("upper", "lower")
+                                if m.get(side)}
         return o
 
     def opt(d, keys):
         return {k: _rat(Fraction(d[k])) for k in keys if d.get(k) is not None}
 
+    if constraints:
+        missing = [p for p in parts if "multipliers" not in p]
+        if missing:
+            ms = constraint_multipliers(fuses, missing, constraints, overstrength)
+            filled = {id(p): m for p, m in zip(missing, ms)}
+            parts = [dict(p, multipliers=filled[id(p)]) if id(p) in filled else p
+                     for p in parts]
     cert = {"kind": "capacity-design", "overstrength": _rat(Fraction(overstrength)),
             "fuses": [fuse(u) for u in fuses], "parts": [part(p) for p in parts]}
     if amplified:
@@ -114,6 +249,17 @@ def capacity_design_certificate(fuses: Sequence[dict], parts: Sequence[dict],
         cert["states"] = [{"name": st["name"],
                            "forces": {n: _rat(Fraction(v)) for n, v in st["forces"].items()}}
                           for st in states]
+    if constraints:
+        cert["constraints"] = []
+        for c in constraints:
+            merged: dict = {}
+            for n, a in c["terms"]:
+                merged[n] = merged.get(n, Fraction(0)) + Fraction(a)
+            o = {"name": c["name"],
+                 "terms": [{"fuse": n, "factor": _rat(a)}
+                           for n, a in sorted(merged.items(), key=lambda t: order[t[0]])]}
+            o.update(opt(c, ["lower", "upper"]))
+            cert["constraints"].append(o)
     return cert
 
 

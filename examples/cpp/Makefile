@@ -14,6 +14,8 @@ run: warren_truss
 
 clean:
 	rm -f warren_truss noise_dose warren_cpp.json warren_cpp_tampered.json warren_cpp_stability.json warren_cpp_assembly.json lyapunov_cpp.json \
-	  ctlyapunov_cpp.json bounded_real_cpp.json bounded_real_ct_cpp.json bounded_real_cpp_tampered.json
+	  ctlyapunov_cpp.json bounded_real_cpp.json bounded_real_ct_cpp.json bounded_real_cpp_tampered.json \
+	  explicit_step_cpp.json explicit_step_cpp_tampered.json lyapunov_npy_cpp.json
+	rm -rf arrays
 
 .PHONY: run clean

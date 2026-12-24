@@ -31,6 +31,14 @@ here; a real check takes them from the code, cited by issuer, edition and clause
 the parts only at one state of the fuses, the intended mechanism (a weaker claim, said so in
 the report).
 
+A fourth uses a linear constraint on the fuse forces. Two braces of a storey share a footing,
+which takes the vertical components of both, `3/5 (B1 + B2)` plus 150 kN of gravity. Each brace
+alone may reach its overstrength, but together they carry the storey shear, `4/5 (B1 + B2)`,
+which the analysis bounds by 900 kN either way (an assumption the certificate states: forces
+that break it are not covered). Over every combination of brace forces the footing would need
+1350 kN; with the constraint, at most 825 kN, which the multipliers of the constraint (found by
+a linear program, checked exactly) prove.
+
 Usage:
     python3 capacity_design.py            # build, check, print a summary
     python3 capacity_design.py --write    # also refresh examples/certificates/
@@ -95,10 +103,20 @@ def main() -> int:
     mechanism = {"name": "sway mechanism",
                  "forces": {"beam left hinge": 300, "beam right hinge": -300, "brace": 800}}
     states = capacity_design_certificate(FUSES, light, OVERSTRENGTH, states=[mechanism])
+    # constraints: two braces of the storey share a footing; their storey shear is bounded
+    pair = [{"name": "brace 1", "strength": 800, "reverse": 450},
+            {"name": "brace 2", "strength": 800, "reverse": 450}]
+    footing = [{"name": "shared footing", "demand": [("brace 1", F(3, 5)), ("brace 2", F(3, 5))],
+                "other": 150, "strength": 850, "reverse": 550}]
+    shear = [{"name": "storey shear", "terms": [("brace 1", F(4, 5)), ("brace 2", F(4, 5))],
+              "lower": -900, "upper": 900}]
+    storey = capacity_design_certificate(pair, footing, OVERSTRENGTH, constraints=shear)
+    box = capacity_design_certificate(pair, footing, OVERSTRENGTH)
     GOOD = {"capacity_design_frame": good, "capacity_design_amplified": amplified,
-            "capacity_design_mechanism": states}
+            "capacity_design_mechanism": states, "capacity_design_storey": storey}
     BAD = {"capacity_design_beam_shear": weak, "capacity_design_connection": nominal,
-           "capacity_design_column_domain": small, "capacity_design_amplified_column": thin}
+           "capacity_design_column_domain": small, "capacity_design_amplified_column": thin,
+           "capacity_design_storey_unconstrained": box}
     results = check(list(GOOD.values()) + list(BAD.values()))
     names = list(GOOD) + [f"(should fail) {k}" for k in BAD]
     ok_all = True

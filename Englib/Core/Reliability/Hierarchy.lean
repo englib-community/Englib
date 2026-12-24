@@ -9,6 +9,7 @@ public import Englib.Core.Reliability.Hierarchy.Defs
 public import Mathlib.Algebra.Order.BigOperators.Group.List
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Capacity design: a hierarchy of strengths
@@ -45,6 +46,10 @@ combination of fuse forces, each at either end of its range.
 * `Hierarchy.Design.states_hold`: with `statesOkB`, every listed state is within the
   overstrength and every protected part holds at each of them (a weaker claim, for the states
   of an intended mechanism).
+* `Hierarchy.Design.constrained_parts`: with `constrainedOkB`, **every protected part holds
+  whatever the fuses carry within their overstrength, among the forces that satisfy the linear
+  constraints**; the multipliers (a dual solution of the linear program of the largest demand)
+  are the proof.
 * `Hierarchy.AmpGroup.okB_holds`: in an amplified group, `Ω` is the smallest ratio
   `(R − F0) / F` over the fuses with `F > 0` (`omegaOf_le`, `omegaOf_attained`), and every
   protected part holds `base + min(k · max(Ω, Ω_min), cap) · load`.
@@ -256,6 +261,244 @@ theorem states_hold {xs : List (Fin f → ℚ)} (h : D.statesOkB xs = true) :
   exact ⟨hl, hu⟩
 
 end Design
+
+/-! ### Linear constraints on the fuse forces -/
+
+/-- The constraint holds for the fuse forces `x`: its value is within its limits. -/
+def Constraint.Holds {f : Nat} (C : Constraint f) (x : Fin f → ℚ) : Prop :=
+  (∀ l ∈ C.lo, l ≤ termsValue C.terms x) ∧ (∀ h ∈ C.hi, termsValue C.terms x ≤ h)
+
+section Constraints
+
+variable {f : Nat}
+
+theorem termsValue_nil (x : Fin f → ℚ) : termsValue ([] : List (Fin f × ℚ)) x = 0 := rfl
+
+theorem termsValue_cons (a : Fin f × ℚ) (l : List (Fin f × ℚ)) (x : Fin f → ℚ) :
+    termsValue (a :: l) x = a.2 * x a.1 + termsValue l x := by
+  simp [termsValue]
+
+theorem termsValue_append (l l' : List (Fin f × ℚ)) (x : Fin f → ℚ) :
+    termsValue (l ++ l') x = termsValue l x + termsValue l' x := by
+  simp [termsValue]
+
+/-- Merging adjacent terms of the same fuse keeps the value. -/
+theorem termsValue_combine (l : List (Fin f × ℚ)) (x : Fin f → ℚ) :
+    termsValue (combine l) x = termsValue l x := by
+  induction l using combine.induct with
+  | case1 a b t h ih =>
+    rw [combine.eq_1]
+    split
+    · rw [ih, termsValue_cons, termsValue_cons, termsValue_cons, h]
+      ring
+    · contradiction
+  | case2 a b t h ih =>
+    rw [combine.eq_1]
+    split
+    · contradiction
+    · rw [termsValue_cons, ih, termsValue_cons, termsValue_cons, termsValue_cons]
+  | case3 l hl =>
+    rw [combine.eq_def]
+    split
+    next a b t => exact (hl a b t rfl).elim
+    next => rfl
+
+/-- Reordering the terms keeps the value. -/
+theorem termsValue_perm {l l' : List (Fin f × ℚ)} (h : l.Perm l') (x : Fin f → ℚ) :
+    termsValue l x = termsValue l' x :=
+  (h.map _).sum_eq
+
+/-- The terms of a constraint times `-y` have `-y` times its value. -/
+theorem termsValue_scaled (ts : List (Fin f × ℚ)) (y : ℚ) (x : Fin f → ℚ) :
+    termsValue (ts.map fun t => (t.1, -(y * t.2))) x = -(y * termsValue ts x) := by
+  induction ts with
+  | nil => simp [termsValue]
+  | cons a t ih =>
+    simp only [List.map_cons, termsValue_cons, ih]
+    ring
+
+/-- **The demand splits into the constraints and what is left**: for any multipliers,
+`∑ terms = ∑ y · (value of the constraint) + ∑ residual`. -/
+theorem termsValue_split (cs : Array (Constraint f)) (ts : List (Fin f × ℚ))
+    (ys : List (Nat × ℚ)) (x : Fin f → ℚ) :
+    termsValue ts x = (ys.map fun m => m.2 * termsValue (cs.getD m.1 default).terms x).sum +
+      termsValue (residual cs ts ys) x := by
+  rw [residual, termsValue_combine, termsValue_perm (List.mergeSort_perm _ _),
+    termsValue_append]
+  suffices hs : ∀ ys : List (Nat × ℚ), termsValue (ys.flatMap fun m =>
+      (cs.getD m.1 default).terms.map fun t => (t.1, -(m.2 * t.2))) x =
+      -(ys.map fun m => m.2 * termsValue (cs.getD m.1 default).terms x).sum by
+    rw [hs]; ring
+  intro ys
+  induction ys with
+  | nil => simp [termsValue]
+  | cons m t ih =>
+    rw [List.flatMap_cons, termsValue_append, ih, termsValue_scaled, List.map_cons,
+      List.sum_cons]
+    ring
+
+/-- A constraint of the array, or the default one (no terms, no limits), holds when all hold. -/
+theorem holds_getD {cs : Array (Constraint f)} {x : Fin f → ℚ}
+    (hc : ∀ C ∈ cs.toList, C.Holds x) (j : Nat) : (cs.getD j default).Holds x := by
+  unfold Array.getD
+  split
+  · exact hc _ (Array.getElem_mem_toList _)
+  · exact ⟨fun l hl => by simp [default] at hl, fun h hh => by simp [default] at hh⟩
+
+/-- `y` times the value of a constraint that holds is at most `yUpper`. -/
+theorem le_yUpper {C : Constraint f} {x : Fin f → ℚ} (hC : C.Holds x) {y b : ℚ}
+    (h : C.yUpper y = some b) : y * termsValue C.terms x ≤ b := by
+  unfold Constraint.yUpper at h
+  split_ifs at h with h0 hp
+  · cases h; simp [h0]
+  · cases hh : C.hi with
+    | none => simp [hh] at h
+    | some u =>
+      simp only [hh, Option.map_some, Option.some.injEq] at h
+      subst h
+      exact mul_le_mul_of_nonneg_left (hC.2 u hh) hp.le
+  · cases hl : C.lo with
+    | none => simp [hl] at h
+    | some l =>
+      simp only [hl, Option.map_some, Option.some.injEq] at h
+      subst h
+      exact mul_le_mul_of_nonpos_left (hC.1 l hl) (le_of_lt (lt_of_le_of_ne (not_lt.mp hp) h0))
+
+/-- `y` times the value of a constraint that holds is at least `yLower`. -/
+theorem yLower_le {C : Constraint f} {x : Fin f → ℚ} (hC : C.Holds x) {y b : ℚ}
+    (h : C.yLower y = some b) : b ≤ y * termsValue C.terms x := by
+  unfold Constraint.yLower at h
+  split_ifs at h with h0 hp
+  · cases h; simp [h0]
+  · cases hl : C.lo with
+    | none => simp [hl] at h
+    | some l =>
+      simp only [hl, Option.map_some, Option.some.injEq] at h
+      subst h
+      exact mul_le_mul_of_nonneg_left (hC.1 l hl) hp.le
+  · cases hh : C.hi with
+    | none => simp [hh] at h
+    | some u =>
+      simp only [hh, Option.map_some, Option.some.injEq] at h
+      subst h
+      exact mul_le_mul_of_nonpos_left (hC.2 u hh) (le_of_lt (lt_of_le_of_ne (not_lt.mp hp) h0))
+
+/-- A sum of terms each at most its optional bound is at most the sum of the bounds. -/
+theorem sum_le_sumSome {α : Type} (g : α → ℚ) (o : α → Option ℚ)
+    (hle : ∀ a b, o a = some b → g a ≤ b) :
+    ∀ (l : List α) (s : ℚ), sumSome (l.map o) = some s → (l.map g).sum ≤ s
+  | [], s, h => by simp only [List.map_nil, sumSome, Option.some.injEq] at h; simp [← h]
+  | a :: t, s, h => by
+    simp only [List.map_cons, sumSome] at h
+    split at h
+    · rename_i b c hb hc
+      simp only [Option.some.injEq] at h
+      rw [List.map_cons, List.sum_cons, ← h]
+      exact add_le_add (hle a b hb) (sum_le_sumSome g o hle t c hc)
+    · simp at h
+
+/-- A sum of terms each at least its optional bound is at least the sum of the bounds. -/
+theorem sumSome_le_sum {α : Type} (g : α → ℚ) (o : α → Option ℚ)
+    (hle : ∀ a b, o a = some b → b ≤ g a) :
+    ∀ (l : List α) (s : ℚ), sumSome (l.map o) = some s → s ≤ (l.map g).sum
+  | [], s, h => by simp only [List.map_nil, sumSome, Option.some.injEq] at h; simp [← h]
+  | a :: t, s, h => by
+    simp only [List.map_cons, sumSome] at h
+    split at h
+    · rename_i b c hb hc
+      simp only [Option.some.injEq] at h
+      rw [List.map_cons, List.sum_cons, ← h]
+      exact add_le_add (hle a b hb) (sumSome_le_sum g o hle t c hc)
+    · simp at h
+
+/-- Every element of a list has a partner in its zip with a list of the same length. -/
+theorem exists_mem_zip {α β : Type} {l : List α} {l' : List β} (hl : l'.length = l.length)
+    {a : α} (ha : a ∈ l) : ∃ b, (a, b) ∈ l.zip l' := by
+  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem ha
+  exact ⟨l'[i]'(hl ▸ hi), List.mem_iff_getElem.mpr
+    ⟨i, by simp [List.length_zip, hl, hi], by simp⟩⟩
+
+namespace Design
+
+variable (D : Design f)
+
+/-- The value of the terms is at most `boxUpper` with the fuses within their overstrength. -/
+theorem le_boxUpper {x : Fin f → ℚ} (hx : D.Within x) (ts : List (Fin f × ℚ)) :
+    termsValue ts x ≤ D.boxUpper ts :=
+  List.sum_le_sum fun t _ => D.term_le hx t
+
+/-- The value of the terms is at least `boxLower` with the fuses within their overstrength. -/
+theorem boxLower_le {x : Fin f → ℚ} (hx : D.Within x) (ts : List (Fin f × ℚ)) :
+    D.boxLower ts ≤ termsValue ts x :=
+  List.sum_le_sum fun t _ => D.le_term hx t
+
+/-- `cUpper` bounds the demand from above, for fuse forces within the overstrength that satisfy
+the constraints. -/
+theorem demand_le_cUpper {cs : Array (Constraint f)} {x : Fin f → ℚ} (hx : D.Within x)
+    (hc : ∀ C ∈ cs.toList, C.Holds x) {P : Part f} {ys : List (Nat × ℚ)} {u : ℚ}
+    (h : D.cUpper cs P ys = some u) : P.demand x ≤ u := by
+  unfold cUpper at h
+  cases hs : sumSome (ys.map fun m => (cs.getD m.1 default).yUpper m.2) with
+  | none => rw [hs] at h; simp at h
+  | some s =>
+    rw [hs] at h
+    simp only [Option.map_some, Option.some.injEq] at h
+    subst h
+    have h1 : (ys.map fun m => m.2 * termsValue (cs.getD m.1 default).terms x).sum ≤ s :=
+      sum_le_sumSome _ _ (fun m b hb => le_yUpper (holds_getD hc m.1) hb) ys s hs
+    have h2 := D.le_boxUpper hx (residual cs P.terms ys)
+    have h3 := termsValue_split cs P.terms ys x
+    have h4 : P.demand x = P.other + termsValue P.terms x := rfl
+    linarith
+
+/-- `cLower` bounds the demand from below, for the same forces. -/
+theorem cLower_le_demand {cs : Array (Constraint f)} {x : Fin f → ℚ} (hx : D.Within x)
+    (hc : ∀ C ∈ cs.toList, C.Holds x) {P : Part f} {ys : List (Nat × ℚ)} {w : ℚ}
+    (h : D.cLower cs P ys = some w) : w ≤ P.demand x := by
+  unfold cLower at h
+  cases hs : sumSome (ys.map fun m => (cs.getD m.1 default).yLower m.2) with
+  | none => rw [hs] at h; simp at h
+  | some s =>
+    rw [hs] at h
+    simp only [Option.map_some, Option.some.injEq] at h
+    subst h
+    have h1 : s ≤ (ys.map fun (m : ℕ × ℚ) =>
+        m.2 * termsValue (cs.getD m.1 default).terms x).sum :=
+      sumSome_le_sum (α := ℕ × ℚ) _ _ (fun m b hb => yLower_le (holds_getD hc m.1) hb) ys s hs
+    have h2 := D.boxLower_le hx (residual cs P.terms ys)
+    have h3 := termsValue_split cs P.terms ys x
+    have h4 : P.demand x = P.other + termsValue P.terms x := rfl
+    linarith
+
+/-- **With constraints, every protected part holds whatever the fuses carry within their
+overstrength, among the forces that satisfy every constraint**, when `constrainedOkB` passes.
+The constraints are assumptions: forces that break one are not covered. -/
+theorem constrained_parts {cs : Array (Constraint f)} {ms : List Mult}
+    (h : D.constrainedOkB cs ms = true) {x : Fin f → ℚ} (hx : D.Within x)
+    (hc : ∀ C ∈ cs.toList, C.Holds x) : ∀ P ∈ D.parts, P.Holds x := by
+  simp only [constrainedOkB, Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at h
+  obtain ⟨⟨-, hlen⟩, hall⟩ := h
+  intro P hP
+  obtain ⟨m, hm⟩ := exists_mem_zip hlen hP
+  have hpm := hall _ hm
+  simp only [multOkB, Bool.and_eq_true] at hpm
+  obtain ⟨hu, hl⟩ := hpm
+  refine ⟨fun l hl' => ?_, ?_⟩
+  · simp only [Option.mem_def] at hl'
+    rw [hl'] at hl
+    simp only at hl
+    split at hl
+    · rename_i w hw
+      exact le_trans (of_decide_eq_true hl) (D.cLower_le_demand hx hc hw)
+    · simp at hl
+  · split at hu
+    · rename_i u hu'
+      exact le_trans (D.demand_le_cUpper hx hc hu') (of_decide_eq_true hu)
+    · simp at hu
+
+end Design
+
+end Constraints
 
 /-- `Ω` is at most the ratio of every fuse with `F > 0`. -/
 theorem omegaOf_le : ∀ {L : List AmpFuse} {w : ℚ}, omegaOf L = some w →

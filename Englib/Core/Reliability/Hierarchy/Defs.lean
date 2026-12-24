@@ -132,6 +132,130 @@ def statesOkB (xs : List (Fin f → Rat)) : Bool :=
 
 end Design
 
+/-! ### Linear constraints on the fuse forces
+
+Without constraints, a part must withstand every combination of fuse forces within the
+overstrength: each fuse independently at either end of its range. Often the fuses cannot all
+take their worst ends at once: an equilibrium ties them together (the shears of a storey's
+fuses add up to the storey shear), a mechanism fixes their ratios, an analysis bounds a sum. A
+linear constraint `lo ≤ ∑ a · x k ≤ hi` states such a tie, and the check then covers only the
+fuse forces within the overstrength that satisfy every constraint.
+
+The largest demand over these forces is a linear program. Its dual gives the proof: with a
+multiplier `y` for each constraint, the demand is `∑ y · (constraint) + (what is left)`, the
+first sum is bounded by the constraints' limits and what is left by the fuses' ranges. Any
+multipliers give a valid bound (`constrained_parts`); those of an optimal dual solution give the
+best one. -/
+
+/-- A linear constraint on the fuse forces: `lo ≤ ∑ a · x k ≤ hi` over its `terms` `(k, a)`,
+either limit possibly absent (`none`). The constraints are the user's (an equilibrium, a
+mechanism, a bound from an analysis): the check covers only the forces that satisfy them all,
+and is no better than they are. -/
+structure Constraint (f : Nat) where
+  /-- The factor of each fuse it involves. -/
+  terms : List (Fin f × Rat)
+  /-- Lower limit (`none`: no limit). -/
+  lo : Option Rat
+  /-- Upper limit (`none`: no limit). -/
+  hi : Option Rat
+  deriving Repr
+
+instance {f : Nat} : Inhabited (Constraint f) := ⟨⟨[], none, none⟩⟩
+
+/-- `∑ a · x k` over the terms `(k, a)`. -/
+def termsValue {f : Nat} (ts : List (Fin f × Rat)) (x : Fin f → Rat) : Rat :=
+  (ts.map fun t => t.2 * x t.1).sum
+
+/-- Adjacent terms of the same fuse merged into one, their factors added. -/
+def combine {f : Nat} : List (Fin f × Rat) → List (Fin f × Rat)
+  | a :: b :: t =>
+    if a.1 = b.1 then combine ((a.1, a.2 + b.2) :: t) else a :: combine (b :: t)
+  | l => l
+termination_by l => l.length
+
+/-- The terms `ts` minus `y` times the terms of the constraint `cs[j]`, for each multiplier
+`(j, y)` in `ys` (an index past the end stands for a constraint with no terms and no limits),
+sorted by fuse and merged: what is left of a demand once the constraints have taken their
+part. -/
+def residual {f : Nat} (cs : Array (Constraint f)) (ts : List (Fin f × Rat))
+    (ys : List (Nat × Rat)) : List (Fin f × Rat) :=
+  combine ((ts ++ ys.flatMap fun m =>
+      (cs.getD m.1 default).terms.map fun t => (t.1, -(m.2 * t.2))).mergeSort
+    fun a b => decide (a.1 ≤ b.1))
+
+/-- The largest value of `y` times the constraint's value that its limits allow: `y · hi` for
+`y > 0`, `y · lo` for `y < 0`, `0` for `y = 0`; `none` if the limit needed is absent. -/
+def Constraint.yUpper {f : Nat} (C : Constraint f) (y : Rat) : Option Rat :=
+  if y = 0 then some 0 else if 0 < y then C.hi.map (y * ·) else C.lo.map (y * ·)
+
+/-- The smallest value of `y` times the constraint's value that its limits allow: `y · lo` for
+`y > 0`, `y · hi` for `y < 0`, `0` for `y = 0`; `none` if the limit needed is absent. -/
+def Constraint.yLower {f : Nat} (C : Constraint f) (y : Rat) : Option Rat :=
+  if y = 0 then some 0 else if 0 < y then C.lo.map (y * ·) else C.hi.map (y * ·)
+
+/-- The sum of optional numbers; `none` if one of them is `none`. -/
+def sumSome : List (Option Rat) → Option Rat
+  | [] => some 0
+  | o :: t => match o, sumSome t with
+    | some a, some b => some (a + b)
+    | _, _ => none
+
+/-- The multipliers of a part: for its largest demand (`up`) and for its smallest (`down`),
+each a list of `(constraint index, multiplier)`. -/
+structure Mult where
+  /-- Multipliers bounding the demand from above. -/
+  up : List (Nat × Rat)
+  /-- Multipliers bounding the demand from below. -/
+  down : List (Nat × Rat)
+  deriving Repr, Inhabited
+
+namespace Design
+
+variable {f : Nat} (D : Design f)
+
+/-- The largest value of `∑ a · x k` over the terms with the fuses within their overstrength. -/
+def boxUpper (ts : List (Fin f × Rat)) : Rat :=
+  (ts.map fun t => if 0 ≤ t.2 then t.2 * (D.fuses t.1).top else t.2 * (D.fuses t.1).bot).sum
+
+/-- The smallest value of `∑ a · x k` over the terms with the fuses within their overstrength. -/
+def boxLower (ts : List (Fin f × Rat)) : Rat :=
+  (ts.map fun t => if 0 ≤ t.2 then t.2 * (D.fuses t.1).bot else t.2 * (D.fuses t.1).top).sum
+
+/-- An upper bound on the demand on `P` over the fuse forces within the overstrength that
+satisfy the constraints `cs`, from the multipliers `ys`: `other + ∑ yUpper + boxUpper
+(residual)`; `none` if a multiplier needs a limit its constraint does not have. -/
+def cUpper (cs : Array (Constraint f)) (P : Part f) (ys : List (Nat × Rat)) : Option Rat :=
+  (sumSome (ys.map fun m => (cs.getD m.1 default).yUpper m.2)).map fun s =>
+    P.other + s + D.boxUpper (residual cs P.terms ys)
+
+/-- A lower bound on the demand on `P` over the same forces, from the multipliers `ys`. -/
+def cLower (cs : Array (Constraint f)) (P : Part f) (ys : List (Nat × Rat)) : Option Rat :=
+  (sumSome (ys.map fun m => (cs.getD m.1 default).yLower m.2)).map fun s =>
+    P.other + s + D.boxLower (residual cs P.terms ys)
+
+/-- Part `P` holds with the multipliers `m`: the upper bound is at most `hi` and, if the part
+has a limit `lo`, the lower bound is at least `lo`. -/
+def multOkB (cs : Array (Constraint f)) (P : Part f) (m : Mult) : Bool :=
+  (match D.cUpper cs P m.up with
+    | some u => decide (u ≤ P.hi)
+    | none => false) &&
+  (match P.lo with
+    | none => true
+    | some l => match D.cLower cs P m.down with
+      | some w => decide (l ≤ w)
+      | none => false)
+
+/-- **The check with constraints**: every fuse well formed, one set of multipliers per part,
+and every part holding with its multipliers (`constrained_parts`, in
+`Englib.Core.Reliability.Hierarchy`). Linear in the size of the terms of the parts and of the
+constraints each part uses, times a logarithm for the sorting. -/
+def constrainedOkB (cs : Array (Constraint f)) (ms : List Mult) : Bool :=
+  (List.finRange f).all (fun k => decide (D.fuses k).WellFormed) &&
+    ms.length == D.parts.length &&
+    (D.parts.zip ms).all fun pm => D.multOkB cs pm.1 pm.2
+
+end Design
+
 /-! ### Demands amplified by the overstrength of a group of fuses
 
 Seismic codes often protect a part by amplifying the seismic part of its demand by the ratio Ω

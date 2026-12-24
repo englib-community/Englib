@@ -16,7 +16,9 @@ import struct
 from fractions import Fraction
 from pathlib import Path
 
-__all__ = ["DTYPES", "ML_DTYPES", "array_file", "read_array", "resolve"]
+from ._common import read_fraction
+
+__all__ = ["DTYPES", "ML_DTYPES", "array_file", "read_array", "resolve", "with_array_files"]
 
 # name: (NumPy descr, struct format, size in bytes)
 DTYPES = {
@@ -198,6 +200,87 @@ def resolve(cert, directory):
     if isinstance(cert, list):
         return [resolve(v, directory) for v in cert]
     return cert
+
+
+#: Arrays with fewer numbers than this stay in the certificate (``with_array_files``).
+MIN_FILE_ELEMENTS = 1000
+#: The integers an ``int64`` file holds.
+INT64_RANGE = (-2 ** 63, 2 ** 63 - 1)
+
+
+def _numbers(values):
+    """The numbers of a rectangular nested list as fractions with its shape, or ``None`` if it
+    is not one (an object, a string that is not a fraction, a ragged list, an empty list)."""
+    if not isinstance(values, list) or not values:
+        return None
+    if all(isinstance(v, list) for v in values):
+        subs = [_numbers(v) for v in values]
+        if any(s is None for s in subs) or len({tuple(s[1]) for s in subs}) != 1:
+            return None
+        return [x for s in subs for x in s[0]], [len(values)] + subs[0][1]
+    out = []
+    for v in values:
+        if isinstance(v, (list, bool)) or v is None:
+            return None
+        try:
+            out.append(read_fraction(v))
+        except (ValueError, KeyError, TypeError):
+            return None
+    return out, [len(values)]
+
+
+def _exact_double(q: Fraction) -> bool:
+    """Whether the fraction is exactly a finite binary64 number."""
+    try:
+        return Fraction(float(q)) == q
+    except OverflowError:
+        return False
+
+
+def with_array_files(cert, directory, *, folder: str = "arrays", stem: str = "a",
+                     min_elements: int = MIN_FILE_ELEMENTS):
+    """``cert`` with each of its arrays of at least ``min_elements`` numbers moved to a NumPy
+    file in ``directory/folder`` (``stem`` names the files), so that a large certificate stays
+    small and quick to read; the checker reads the files exactly and checks the certificate as
+    before. Works for every kind.
+
+    Only an array whose numbers a binary file holds exactly is moved: integers (``int64``), and
+    fractions that are exactly binary64 numbers (``float64``: denominators powers of 2, as a
+    solver's doubles are). Any other array stays in the certificate, with its exact values: a
+    decimal such as ``0.1``, which a certificate reads as 1/10, is never replaced by the binary
+    number nearest to it. Returns a new certificate; ``cert`` is not changed."""
+    count = [0]
+
+    def go(v):
+        if isinstance(v, dict):
+            return {k: go(x) for k, x in v.items()}
+        if isinstance(v, list):
+            got = _numbers(v)
+            if got is not None and len(got[0]) >= min_elements:
+                qs, shape = got
+                if all(q.denominator == 1 and INT64_RANGE[0] <= q <= INT64_RANGE[1]
+                       for q in qs):
+                    dtype, vals = "int64", [int(q) for q in qs]
+                elif all(_exact_double(q) for q in qs):
+                    dtype, vals = "float64", [float(q) for q in qs]
+                else:
+                    return [go(x) for x in v]
+                count[0] += 1
+                return array_file(directory, f"{folder}/{stem}{count[0]}.npy",
+                                  _nest(vals, shape), dtype)
+            return [go(x) for x in v]
+        return v
+
+    Path(directory, folder).mkdir(parents=True, exist_ok=True)
+    return go(cert)
+
+
+def _nest(flat, shape):
+    """The flat list as nested lists of the shape (row-major)."""
+    if len(shape) == 1:
+        return list(flat)
+    step = len(flat) // shape[0]
+    return [_nest(flat[i * step:(i + 1) * step], shape[1:]) for i in range(shape[0])]
 
 
 if __name__ == "__main__":  # pragma: no cover

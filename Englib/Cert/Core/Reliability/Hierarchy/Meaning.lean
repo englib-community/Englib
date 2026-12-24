@@ -17,7 +17,10 @@ checker runs without it.
 ## Main statements
 
 * `Cert.VerifiedCapacityDesign.within_parts`, `Cert.VerifiedCapacityDesign.fuses_reach` (without
-  `states`).
+  `states` or `constraints`).
+* `Cert.VerifiedCapacityDesign.constrained_parts` (without `states`): every protected part
+  holds whatever the fuses carry up to their overstrength, among the forces that satisfy every
+  constraint (all forces when there is none).
 * `Cert.VerifiedCapacityDesign.states_hold` (with `states`): each state is within the
   overstrength and every protected part holds at it.
 * `Cert.VerifiedCapacityDesign.groups_hold`: the parts of each amplified group hold their
@@ -33,17 +36,27 @@ namespace Englib.Cert.VerifiedCapacityDesign
 variable (V : VerifiedCapacityDesign)
 
 /-- **Every protected part holds whatever the fuses carry, up to their overstrength** (a
-certificate without `states`). -/
-theorem within_parts (hs : V.states = none) {x : Fin V.f → ℚ} (hx : V.D.Within x) :
-    ∀ P ∈ V.D.parts, P.Holds x :=
-  V.D.within_parts (V.ok hs) hx
+certificate without `states` or `constraints`). -/
+theorem within_parts (hs : V.states = none) (hc : V.cons = #[]) {x : Fin V.f → ℚ}
+    (hx : V.D.Within x) : ∀ P ∈ V.D.parts, P.Holds x :=
+  V.D.within_parts (V.ok hs hc) hx
+
+/-- **Every protected part holds whatever the fuses carry up to their overstrength, among the
+forces that satisfy every constraint** (a certificate without `states`; with no constraint,
+every force within the overstrength). The constraints are the certificate's assumptions:
+forces that break one are not covered. -/
+theorem constrained_parts (hs : V.states = none) {x : Fin V.f → ℚ} (hx : V.D.Within x)
+    (hc : ∀ C ∈ V.cons.toList, C.Holds x) : ∀ P ∈ V.D.parts, P.Holds x := by
+  by_cases h0 : V.cons = #[]
+  · exact V.within_parts hs h0 hx
+  · exact V.D.constrained_parts (V.consOk hs h0) hx hc
 
 /-- **The fuses can all reach their strength first**, with every protected part holding (a
-certificate without `states`). -/
-theorem fuses_reach (hs : V.states = none) {x : Fin V.f → ℚ}
+certificate without `states` or `constraints`). -/
+theorem fuses_reach (hs : V.states = none) (hc : V.cons = #[]) {x : Fin V.f → ℚ}
     (hx : ∀ k, (V.D.fuses k).lo ≤ x k ∧ x k ≤ (V.D.fuses k).hi) :
     ∀ P ∈ V.D.parts, P.Holds x :=
-  V.D.fuses_reach (V.ok hs) hx
+  V.D.fuses_reach (V.ok hs hc) hx
 
 /-- **At each given state, the fuses are within their overstrength and every protected part
 holds** (a certificate with `states`; only these states are covered). -/

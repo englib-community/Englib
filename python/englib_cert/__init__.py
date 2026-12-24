@@ -666,6 +666,7 @@ from .arrays import (  # noqa: F401
     array_file,
     read_array,
     resolve,
+    with_array_files,
 )
 from .assurance_case import (  # noqa: F401
     ArgumentError,
@@ -723,6 +724,8 @@ from .building_checks import (  # noqa: F401
 from .capacity_design import (  # noqa: F401
     capacity_design,
     capacity_design_certificate,
+    constrained_bounds,
+    constraint_multipliers,
     interaction_parts,
 )
 from .car_checks import (  # noqa: F401

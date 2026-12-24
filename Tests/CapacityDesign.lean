@@ -77,9 +77,9 @@ def oneSided (other : Int) (one : Bool := true) (terms : String := "") : String 
 
 /-- With a certificate without `states`, every protected part holds whatever the fuses carry
 up to their overstrength. -/
-example (V : Cert.VerifiedCapacityDesign) (hs : V.states = none) {x : Fin V.f → ℚ}
-    (hx : V.D.Within x) : ∀ P ∈ V.D.parts, P.Holds x :=
-  V.within_parts hs hx
+example (V : Cert.VerifiedCapacityDesign) (hs : V.states = none) (hc : V.cons = #[])
+    {x : Fin V.f → ℚ} (hx : V.D.Within x) : ∀ P ∈ V.D.parts, P.Holds x :=
+  V.within_parts hs hc hx
 
 /-! #### States: the parts checked at given fuse forces only -/
 
@@ -128,5 +128,60 @@ def group (load : Int) (more : String := "") (fa : Int := 4) (fb : Int := 5) : S
   group 5 ",\"overstrength\":true" ++ "}")
 /- No fuse with a design force above 0: `Ω` is not defined, refused. -/
 #guard !cdOk (withExtra 10 (group 1 (fa := 0) (fb := 0)))
+
+
+/-! #### Constraints: the parts checked over the fuse forces that satisfy linear constraints -/
+
+/-- One half, as a JSON rational. -/
+def cdHalf : String := "{\"num\":1,\"den\":2}"
+
+/-- Two hinges of strength 10 and a shear part with demand `(a + b) / 2` and strength `vs`,
+with the part's extra fields `mults` and the certificate's extra fields `more`. -/
+def consCert (vs : Int) (mults more : String) : String :=
+  "{\"kind\":\"capacity-design\",\"overstrength\":" ++ cdr 1 ++ ",\"fuses\":[" ++
+  "{\"name\":\"a\",\"strength\":" ++ cdr 10 ++ "},{\"name\":\"b\",\"strength\":" ++
+  cdr 10 ++ "}],\"parts\":[{\"name\":\"shear\",\"demand\":[{\"fuse\":\"a\",\"factor\":" ++
+  cdHalf ++ "},{\"fuse\":\"b\",\"factor\":" ++ cdHalf ++ "}],\"strength\":" ++ cdr vs ++
+  mults ++ "}]" ++ more ++ "}"
+
+/-- The storey: `lo ≤ a + b ≤ hi` (a limit left out when `none`). -/
+def storey (lo hi : Option Int) : String :=
+  ",\"constraints\":[{\"name\":\"storey\",\"terms\":[{\"fuse\":\"a\",\"factor\":" ++
+  cdr 1 ++ "},{\"fuse\":\"b\",\"factor\":" ++ cdr 1 ++ "}]" ++
+  (match lo with | some l => ",\"lower\":" ++ cdr l | none => "") ++
+  (match hi with | some h => ",\"upper\":" ++ cdr h | none => "") ++ "}]"
+
+/-- The multipliers `up` and `down` (JSON rationals) of the constraint `name`. -/
+def cdMults (up down : String) (name : String := "storey") : String :=
+  ",\"multipliers\":{\"upper\":[{\"constraint\":\"" ++ name ++ "\",\"multiplier\":" ++ up ++
+  "}],\"lower\":[{\"constraint\":\"" ++ name ++ "\",\"multiplier\":" ++ down ++ "}]}"
+
+/- Accepted: with `a + b = 12`, the shear is exactly 6, proved by the multipliers 1/2. -/
+#guard cdOk (consCert 6 (cdMults cdHalf cdHalf) (storey (some 12) (some 12)))
+/- Refused: a strength of 5 is below 6. -/
+#guard !cdOk (consCert 5 (cdMults cdHalf cdHalf) (storey (some 12) (some 12)))
+/- Refused: without multipliers, only the fuses' ranges bound the shear (10). -/
+#guard !cdOk (consCert 6 "" (storey (some 12) (some 12)))
+/- Refused: poor multipliers (1 instead of 1/2) give a bound of 22. -/
+#guard !cdOk (consCert 6 (cdMults (cdr 1) cdHalf) (storey (some 12) (some 12)))
+/- Refused: a positive multiplier of the lower side needs the constraint's lower limit. -/
+#guard !cdOk (consCert 6 (cdMults cdHalf cdHalf) (storey none (some 12)))
+/- Accepted: `a + b ≤ 12` alone bounds the shear from above; from below, the ranges give -10,
+within a strength of 10. -/
+#guard cdOk (consCert 10 (",\"multipliers\":{\"upper\":[{\"constraint\":\"storey\"," ++
+  "\"multiplier\":" ++ cdHalf ++ "}]}") (storey none (some 12)))
+/- Refused: a multiplier of a constraint that does not exist. -/
+#guard !cdOk (consCert 6 (cdMults cdHalf cdHalf "roof") (storey (some 12) (some 12)))
+/- Refused: multipliers without constraints. -/
+#guard !cdOk (consCert 10 (cdMults cdHalf cdHalf) "")
+/- Refused: states and constraints together. -/
+#guard !cdOk (consCert 6 (cdMults cdHalf cdHalf) (storey (some 12) (some 12) ++ oneState 6 6))
+
+/-- With a certificate without `states`, every protected part holds over the fuse forces within
+the overstrength that satisfy the constraints. -/
+example (V : Cert.VerifiedCapacityDesign) (hs : V.states = none) {x : Fin V.f → ℚ}
+    (hx : V.D.Within x) (hc : ∀ C ∈ V.cons.toList, C.Holds x) :
+    ∀ P ∈ V.D.parts, P.Holds x :=
+  V.constrained_parts hs hx hc
 
 end Englib.Tests

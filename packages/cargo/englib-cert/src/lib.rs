@@ -19,4 +19,6 @@
 
 pub mod englib;
 
-pub use englib::{check, check_all, frac, CheckResult, Json};
+pub use englib::{
+    array_file, check, check_all, check_files, frac, int_array_file, sha256_hex, CheckResult, Json,
+};

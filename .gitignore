@@ -4,6 +4,11 @@
 
 # Example outputs
 examples/python/out/
+examples/cpp/arrays/
+examples/fortran/arrays/
+examples/java/arrays/
+examples/rust/arrays/
+examples/typescript/arrays/
 examples/cpp/warren_truss
 examples/cpp/noise_dose
 examples/cpp/*.json

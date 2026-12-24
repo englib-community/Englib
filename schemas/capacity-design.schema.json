@@ -99,6 +99,55 @@
           "oneSided": {
             "type": "boolean",
             "description": "no limit the other way: one side of an interaction domain (default false)"
+          },
+          "multipliers": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "multipliers of the constraints (with constraints): a dual solution of the linear program of the part's largest (upper) and smallest (lower) demand; any multipliers give a valid bound",
+            "properties": {
+              "upper": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "constraint",
+                    "multiplier"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "constraint": {
+                      "type": "string",
+                      "description": "name of a constraint"
+                    },
+                    "multiplier": {
+                      "$ref": "common.schema.json#/$defs/rat",
+                      "description": "any sign: a positive one uses the constraint's upper limit on the upper side and its lower limit on the lower side, a negative one the other"
+                    }
+                  }
+                }
+              },
+              "lower": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "constraint",
+                    "multiplier"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "constraint": {
+                      "type": "string",
+                      "description": "name of a constraint"
+                    },
+                    "multiplier": {
+                      "$ref": "common.schema.json#/$defs/rat",
+                      "description": "any sign: a positive one uses the constraint's upper limit on the upper side and its lower limit on the lower side, a negative one the other"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -201,6 +250,63 @@
             "additionalProperties": {
               "$ref": "common.schema.json#/$defs/rat"
             }
+          }
+        }
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "description": "Linear constraints on the fuse forces, lower <= sum of factor x force <= upper (an equilibrium, a mechanism, a bound from an analysis); the parts are checked over the forces within the overstrength that satisfy them all, each part with its multipliers. Not with states.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "terms"
+        ],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "lower"
+            ]
+          },
+          {
+            "required": [
+              "upper"
+            ]
+          }
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "fuse",
+                "factor"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "fuse": {
+                  "type": "string",
+                  "description": "name of a fuse"
+                },
+                "factor": {
+                  "$ref": "common.schema.json#/$defs/rat",
+                  "description": "demand per unit force of the fuse"
+                }
+              }
+            },
+            "description": "terms in the order of fuses, each fuse once"
+          },
+          "lower": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "upper": {
+            "$ref": "common.schema.json#/$defs/rat"
           }
         }
       }
