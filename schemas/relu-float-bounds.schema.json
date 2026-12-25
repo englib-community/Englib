@@ -27,7 +27,7 @@
         "e5m2",
         "e4m3"
       ],
-      "description": "The format of the sums (and of the products and outputs unless products and output say otherwise). bfloat16; e5m2 and e4m3: OCP 8-bit Floating Point Specification (OFP8), Revision 1.0."
+      "description": "The format of the sums (and of the products and outputs unless products and output say otherwise). bfloat16: the upper 16 bits of binary32 (precision 8); every rounding to nearest, ties to even; e5m2 and e4m3: OCP 8-bit Floating Point Specification (OFP8), Revision 1.0."
     },
     "products": {
       "description": "The format of the products, or exact (as tensor cores compute the products of binary16 or bfloat16 numbers). Default: format.",
@@ -51,6 +51,13 @@
         "e5m2",
         "e4m3"
       ]
+    },
+    "subnormals": {
+      "enum": [
+        "keep",
+        "flush"
+      ],
+      "description": "flush if subnormal results may be flushed to zero (as Cloud TPUs do in bfloat16): the least positive normal number of each format joins its absolute error; default keep"
     },
     "layers": {
       "type": "array",

@@ -148,14 +148,17 @@ FORMATS = {"binary16": (11, 15), "binary32": (24, 127), "binary64": (53, 1023),
 E4M3 = (Fraction(1, 16), Fraction(1, 1024), Fraction(448))
 
 
-def _fmt(name: str) -> tuple[Fraction, Fraction, Fraction]:
-    """``(u, eta, max)`` of a format, as in ``Englib.Float.Fmt.ofName``."""
+def _fmt(name: str, flush: bool = False) -> tuple[Fraction, Fraction, Fraction]:
+    """``(u, eta, max)`` of a format, as in ``Englib.Float.Fmt.ofName``; with ``flush``, the
+    least positive normal number added to ``eta`` (``Englib.Cert.fmtOfName``)."""
     if name == "e4m3":
-        return E4M3
+        u, eta, big = E4M3
+        return (u, eta + Fraction(1, 2 ** 6), big) if flush else E4M3
     if name not in FORMATS:
         raise ValueError(f"format {name!r}: use one of {', '.join(FORMATS)}, e4m3")
     p, emax = FORMATS[name]
-    return (Fraction(1, 2 ** p), Fraction(1, 2 ** (p + emax - 1)),
+    tiny = Fraction(1, 2 ** (emax - 1)) if flush else Fraction(0)
+    return (Fraction(1, 2 ** p), Fraction(1, 2 ** (p + emax - 1)) + tiny,
             (2 - Fraction(2, 2 ** p)) * 2 ** emax)
 
 
@@ -210,16 +213,21 @@ def _ibp_float(net, lo, hi, fmt, prod="same", out=None):
 
 def relu_float_bounds(layers: Layers, input_low: Sequence, input_high: Sequence,
                       splits: Sequence[int] | None = None, fmt: str = "binary32",
-                      products: str | None = None, output: str | None = None
-                      ) -> tuple[list[Fraction], list[Fraction]]:
+                      products: str | None = None, output: str | None = None,
+                      subnormals: str = "keep") -> tuple[list[Fraction], list[Fraction]]:
     """The bounds the ``relu-float-bounds`` checker computes for the network run in the format
     ``fmt`` (``"binary16"``, ``"binary32"``, ``"binary64"``, ``"bfloat16"``, ``"e5m2"`` or
     ``"e4m3"``): interval propagation widened by the rounding error of each row, on each cell of
     the split input box. Mixed precision: ``products`` (``"exact"`` or a format; by default
-    ``fmt``) and ``output`` (the format each output is rounded to; by default none)."""
-    F = _fmt(fmt)
-    prod = "same" if products is None else (None if products == "exact" else _fmt(products))
-    out = None if output is None else _fmt(output)
+    ``fmt``) and ``output`` (the format each output is rounded to; by default none).
+    ``subnormals="flush"``: subnormal results may be flushed to zero."""
+    if subnormals not in ("keep", "flush"):
+        raise ValueError(f"subnormals {subnormals!r}: use keep or flush")
+    fl = subnormals == "flush"
+    F = _fmt(fmt, fl)
+    prod = "same" if products is None else (None if products == "exact" else
+                                            _fmt(products, fl))
+    out = None if output is None else _fmt(output, fl)
     net = _layers(layers)
     lo = [_exact(a) for a in input_low]
     hi = [_exact(a) for a in input_high]
@@ -246,19 +254,23 @@ def relu_float_bounds_certificate(*, layers: Layers, input_low: Sequence, input_
                                   splits: Sequence[int] | None = None,
                                   training: Sequence[Sequence] | None = None,
                                   name: str | None = None, products: str | None = None,
-                                  output: str | None = None) -> dict:
+                                  output: str | None = None, subnormals: str = "keep") -> dict:
     """A ``relu-float-bounds`` certificate: bounds on the outputs of the network run in the
     binary format ``fmt``, rounding to nearest, with its sums in any order (mixed precision:
-    ``products`` and ``output``, as in ``relu_float_bounds``). Without claimed bounds, those of
+    ``products`` and ``output``, as in ``relu_float_bounds``; ``subnormals="flush"`` if
+    subnormal results may be flushed to zero). Without claimed bounds, those of
     ``relu_float_bounds`` are claimed."""
     if output_low is None or output_high is None:
-        a, b = relu_float_bounds(layers, input_low, input_high, splits, fmt, products, output)
+        a, b = relu_float_bounds(layers, input_low, input_high, splits, fmt, products, output,
+                                 subnormals)
         output_low = a if output_low is None else output_low
         output_high = b if output_high is None else output_high
     cert = relu_bounds_certificate(layers=layers, input_low=input_low, input_high=input_high,
                                    output_low=output_low, output_high=output_high,
                                    splits=splits, training=training, name=name)
-    extra = {k: v for k, v in (("products", products), ("output", output)) if v is not None}
+    extra = {k: v for k, v in (("products", products), ("output", output),
+                               ("subnormals", "flush" if subnormals == "flush" else None))
+             if v is not None}
     return {"kind": "relu-float-bounds", "format": fmt, **extra,
             **{k: v for k, v in cert.items() if k != "kind"}}
 
@@ -558,6 +570,19 @@ def _expand(nodes: Sequence[dict], n: int) -> list[tuple]:
                       for c in range(C) for y in range(oh) for x in range(ow)]
             ops.append(("max", src, groups))
             size = len(groups)
+        elif op == "maxpool":
+            groups = [list(g) for g in o["groups"]]
+            if not groups or not all(g and all(0 <= i < m for i in g) for g in groups):
+                raise ValueError(f"nodes[{k}].groups: nonempty groups of indices below {m}")
+            ops.append(("max", src, groups))
+            size = len(groups)
+        elif op == "globalMaxPool":
+            if not 0 < o["channels"] <= m or m % o["channels"]:
+                raise ValueError(f"nodes[{k}].channels: must divide the {m} entries of its input")
+            per = m // o["channels"]
+            groups = [list(range(c * per, (c + 1) * per)) for c in range(o["channels"])]
+            ops.append(("max", src, groups))
+            size = len(groups)
         else:
             raise ValueError(f"nodes[{k}].op: unknown operation {op!r}")
         sizes.append(size)
@@ -566,6 +591,20 @@ def _expand(nodes: Sequence[dict], n: int) -> list[tuple]:
 
 def _leaky(a, x):
     return x if x >= 0 else a * x
+
+
+def _leaky_lo(a, lo, hi):
+    """``NeuralNet.leakyLo``: the least leaky ReLU of slope ``a`` over ``[lo, hi]``."""
+    if a >= 0:
+        return _leaky(a, lo)
+    if lo >= 0:
+        return lo
+    return a * hi if hi <= 0 else Fraction(0)
+
+
+def _leaky_hi(a, lo, hi):
+    """``NeuralNet.leakyHi``: the greatest leaky ReLU of slope ``a`` over ``[lo, hi]``."""
+    return _leaky(a, hi) if a >= 0 else max(_leaky(a, lo), _leaky(a, hi))
 
 
 def _graph_run(ops, first, step, every=False):
@@ -621,7 +660,8 @@ def _graph_box(ops, lo, hi, every=False):
         if kind == "softmax":
             return _soft_lo(l, u), _soft_hi(l, u)
         if kind == "leaky":
-            return [_leaky(op[2], a) for a in l], [_leaky(op[2], a) for a in u]
+            return ([_leaky_lo(op[2], a, b) for a, b in zip(l, u)],
+                    [_leaky_hi(op[2], a, b) for a, b in zip(l, u)])
         if kind == "add":
             (la, ua), (lb, ub) = vals[op[1]], vals[op[2]]
             return [p + q for p, q in zip(la, lb)], [p + q for p, q in zip(ua, ub)]
@@ -918,10 +958,13 @@ def _highs(S, B, coef, facts):
 class _ReluSearch:
     """The intervals, the facts and the linear programs of ``relu-proof``, as the checker defines
     them (``Englib.Core.NeuralNet.Farkas``). A table of intervals ``B`` maps each variable
-    ``(2ℓ, j)`` (input of layer ℓ) and ``(2ℓ + 1, j)`` (output of its affine map) to ``(l, u)``."""
+    ``(2ℓ, j)`` (input of layer ℓ) and ``(2ℓ + 1, j)`` (output of its affine map) to ``(l, u)``.
+    ``claims`` lists the claims ``(c, d)``, each ``c · y ≤ d``; ``cons`` the input constraints
+    ``(a, b)``, each ``a · x ≤ b``."""
 
-    def __init__(self, net, lo, hi, c, d):
-        self.net, self.lo, self.hi, self.c, self.d = net, lo, hi, c, d
+    def __init__(self, net, lo, hi, claims, cons=()):
+        self.net, self.lo, self.hi = net, lo, hi
+        self.claims, self.cons = list(claims), list(cons)
         self.nL = len(net)
         B = {(0, j): (a, b) for j, (a, b) in enumerate(zip(lo, hi))}
         bl, bh = lo, hi
@@ -982,11 +1025,25 @@ class _ReluSearch:
                     out.append((1, ell, j, False, relu))
                     out.append((2, ell, j, False,
                                 ({(2 * ell + 1, j): s, (2 * ell + 2, j): Fraction(-1)}, -s * l)))
+        for i, (a, b) in enumerate(self.cons):      # b − a · x ≥ 0
+            f: dict = {}
+            for t, w in enumerate(a):
+                if w != 0:
+                    f[(0, t)] = f.get((0, t), 0) - w
+            out.append((4, 0, i, False, (f, b)))
         return out
 
-    def target(self):
+    def target(self, i=0):
+        """Claim ``i`` as a form: ``d − c · y``."""
+        c, d = self.claims[i]
         last = 2 * (self.nL - 1) + 1
-        return {(last, j): -cj for j, cj in enumerate(self.c)}, self.d
+        return {(last, j): -cj for j, cj in enumerate(c)}, d
+
+    def inside(self, x):
+        """Whether the input ``x`` (exact) lies in the box and meets the input constraints."""
+        return (all(l <= a <= u for a, l, u in zip(x, self.lo, self.hi))
+                and all(sum((w * a for w, a in zip(row, x)), Fraction(0)) <= b
+                        for row, b in self.cons))
 
     @staticmethod
     def low(B, form, facts, mult):
@@ -1090,6 +1147,28 @@ class _ReluSearch:
             ok = v > l + (u - l) * gain
         return (v, self._entries(facts, mult)) if ok else None
 
+    def tighten_inputs(self, B, nodes, gain=Fraction(1, 1000)):
+        """Lemmas on the inputs, from the input constraints, then on the neurons of the first
+        layer, so that the intervals reflect the polytope and not only the box."""
+        n = len(self.lo)
+        for k, var in [((0, i), "x") for i in range(n)] + [
+                ((1, j), "z") for j in range(len(self.net[0][1]))]:
+            for upper in (True, False):
+                l, u = B[k]
+                if l >= u:
+                    break
+                got = self.lemma(B, k, upper, gain)
+                if got is None:
+                    continue
+                v, entries = got
+                node = {"lemma": [0, k[1]], ("atMost" if upper else "atLeast"): _rat(v),
+                        "proof": [{"fact": e[:3], "m": _rat(e[3])} for e in entries]}
+                if var == "x":
+                    node["var"] = "x"
+                nodes.append(node)
+                B = self.narrow(B, k, (l, v) if upper else (v, u))
+        return B
+
     def tighten(self, B, nodes, first=0, gain=Fraction(1, 1000)):
         """Lemmas on the unstable neurons of layers ``first`` and after, layer by layer, when they
         narrow an interval by at least ``gain`` of its width; returns the narrowed table."""
@@ -1121,10 +1200,18 @@ class _ReluSearch:
 
 
 def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: Sequence,
-                           objective: Sequence, bound, lemmas: str = "none",
+                           objective: Sequence | None = None, bound=None,
+                           claims: Sequence | None = None,
+                           input_constraints: Sequence | None = None, lemmas: str = "none",
                            max_leaves: int = 4096, name: str | None = None) -> dict:
     """A ``relu-proof`` certificate: every input in the box ``[input_low, input_high]`` gives an
     output ``y`` with ``objective · y ≤ bound``.
+
+    ``claims``, a list of pairs ``(objective, bound)``, adds claims that must all hold (after
+    ``objective`` and ``bound`` if given); a leaf then proves each of them. ``input_constraints``,
+    a list of pairs ``(a, b)``, restricts the inputs to those of the box with ``a · x ≤ b`` for
+    each (a polytope cut by the box); the producer then first proves, as lemmas, the bounds that
+    the constraints give to the inputs and to the neurons of the first layer.
 
     The proof is found by a search over case splits, as complete verifiers do. With ``lemmas`` set to
     ``"root"`` or ``"all"`` (default ``"none"``), the bounds of the neurons whose sign is unknown
@@ -1140,33 +1227,50 @@ def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: S
     the claim is false, or when more than ``max_leaves`` leaves would be needed."""
     if lemmas not in ("root", "all", "none"):
         raise ValueError('lemmas: "root", "all" or "none"')
+    if (objective is None) != (bound is None):
+        raise ValueError("objective, bound: give both or neither")
     net = _layers(layers)
     lo = [_exact(a) for a in input_low]
     hi = [_exact(a) for a in input_high]
-    c = [_exact(a) for a in objective]
-    d = _exact(bound)
-    S = _ReluSearch(net, lo, hi, c, d)
+    cls = ([] if objective is None else [(objective, bound)]) + list(claims or [])
+    if not cls:
+        raise ValueError("give objective and bound, or claims")
+    cls = [([_exact(a) for a in c], _exact(d)) for c, d in cls]
+    cons = [([_exact(a) for a in row], _exact(b)) for row, b in (input_constraints or [])]
+    S = _ReluSearch(net, lo, hi, cls, cons)
     nodes: list[dict] = []
     count = [0]
 
-    def counterexample(vals):
+    def counterexample(vals, i):
         x = [Fraction(vals[(0, j)]).limit_denominator(10 ** 9) for j in range(len(lo))]
         x = [min(max(a, l), u) for a, l, u in zip(x, lo, hi)]
+        if not S.inside(x):
+            return
+        c, d = cls[i]
         y = relu_eval(layers, x)
         val = sum((ci * yi for ci, yi in zip(c, y)), Fraction(0))
         if val > d:
             raise ValueError(f"the claim is false: the input {[float(a) for a in x]} "
-                             f"gives objective · output = {float(val)} > {float(d)}")
+                             f"gives objective · output = {float(val)} > {float(d)}"
+                             + (f" (claim {i})" if len(cls) > 1 else ""))
 
     def grow(B, root):
+        if root and cons:
+            B = S.tighten_inputs(B, nodes)
         if lemmas == "all" or (lemmas == "root" and root):
             B = S.tighten(B, nodes)
-        entries, vals = S.prove(B, S.target())
-        if entries is not None:
+        proofs, vals, bad = [], None, 0
+        for i in range(len(cls)):
+            entries, vals = S.prove(B, S.target(i))
+            if entries is None:
+                bad = i
+                break
+            proofs.append([{"fact": e[:3], "m": _rat(e[3])} for e in entries])
+        if len(proofs) == len(cls):
             count[0] += 1
             if count[0] > max_leaves:
                 raise ValueError(f"more than {max_leaves} leaves needed")
-            nodes.append({"leaf": [{"fact": e[:3], "m": _rat(e[3])} for e in entries]})
+            nodes.append({"leaf": proofs[0]} if len(cls) == 1 else {"leaves": proofs})
             return
         pick = S.choose(B, vals)
         if pick is not None:
@@ -1177,7 +1281,7 @@ def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: S
             grow(S.narrow(B, k, (Fraction(0), u)), False)
             return
         if vals is not None:
-            counterexample(vals)
+            counterexample(vals, bad)
         i = max(range(len(lo)), key=lambda i: B[(0, i)][1] - B[(0, i)][0])
         l, u = B[(0, i)]
         if u - l < (hi[i] - lo[i]) / 2 ** 20:
@@ -1191,8 +1295,17 @@ def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: S
     cert: dict = {"kind": "relu-proof",
                   "layers": [{"weights": [[_rat(_exact(w)) for w in row] for row in W],
                               "bias": [_rat(_exact(b)) for b in bias]} for W, bias in layers],
-                  "inputLow": [_rat(a) for a in lo], "inputHigh": [_rat(a) for a in hi],
-                  "objective": [_rat(a) for a in c], "bound": _rat(d), "nodes": nodes}
+                  "inputLow": [_rat(a) for a in lo], "inputHigh": [_rat(a) for a in hi]}
+    if objective is not None:
+        cert["objective"] = [_rat(a) for a in cls[0][0]]
+        cert["bound"] = _rat(cls[0][1])
+    if len(cls) > (objective is not None):
+        cert["claims"] = [{"objective": [_rat(a) for a in c], "bound": _rat(d)}
+                          for c, d in cls[(objective is not None):]]
+    if cons:
+        cert["inputConstraints"] = [{"a": [_rat(a) for a in row], "b": _rat(b)}
+                                    for row, b in cons]
+    cert["nodes"] = nodes
     if name is not None:
         cert["name"] = name
     return cert

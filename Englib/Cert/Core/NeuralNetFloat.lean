@@ -28,7 +28,10 @@ Mixed precision, as accelerators run networks: `"products"` gives the format of 
 (`"exact"` if they are exact, as tensor cores compute the products of `binary16` or `bfloat16`
 numbers), `"format"` that of the sums, and `"output"` the format each output is rounded to
 (`binary16` when the next layer reads its inputs in it). By default the products are rounded in
-`format` and the outputs are not rounded again. The checker propagates intervals
+`format` and the outputs are not rounded again. Every rounding is to nearest, ties to even.
+`"subnormals": "flush"` covers hardware that may flush subnormal results to zero (as Cloud TPUs
+do in `bfloat16`): the least positive normal number of each format joins its absolute error
+(`Float.Fmt.flush`, `Float.rounds_flush`). The checker propagates intervals
 widened by a bound on the rounding error of each row, and checks that no product or partial sum
 can overflow.
 
@@ -68,6 +71,8 @@ structure ReluFloatLit where
   products : Option String := none
   /-- The format each output of a layer is rounded to (default: none, kept as summed). -/
   output : Option String := none
+  /-- `"flush"` if subnormal results may be flushed to zero; `"keep"` (the default) if not. -/
+  subnormals : Option String := none
   /-- The layers, input first; ReLU between layers, none after the last. -/
   layers : Array NetLayerLit
   /-- Lower ends of the input box. -/
@@ -92,6 +97,14 @@ def ReluFloatLit.toBounds (c : ReluFloatLit) : ReluBoundsLit :=
     splits := c.splits, outputLow := c.outputLow, outputHigh := c.outputHigh,
     training := c.training, name := c.name }
 
+/-- The error model of rounding to nearest in the format named `s` (`Float.Fmt.ofName`), with
+the least positive normal number of the format added to its absolute error if `flush`
+(`Float.Fmt.flush`): `2^(1 − emax)` for the binary formats, `2^(−6)` for `E4M3`. -/
+def fmtOfName (flush : Bool) (s : String) : Option Fmt :=
+  if s == "e4m3" then
+    some (if flush then Fmt.e4m3.flush Float.Binary.e4m3Grid.minNormal else Fmt.e4m3)
+  else (Float.Binary.ofName s).map fun B => if flush then B.fmt.flush B.minNormal else B.fmt
+
 /-- The check: one positive split per input, and on every cell, every row meets its conditions
 and the propagated box lies inside the claimed one. -/
 def ReluFloatCheck (P : Prec) (net : List Layer) (l u : List Rat) (ks : List Nat)
@@ -108,6 +121,8 @@ instance (P : Prec) (net : List Layer) (l u : List Rat) (ks : List Nat) (A B : L
 structure VerifiedReluFloat where
   /-- The names of the formats of the products, the sums and the outputs. -/
   names : String × String × Option String
+  /-- Whether subnormal results may be flushed to zero. -/
+  flush : Bool
   /-- The precisions. -/
   P : Prec
   /-- The network, the boxes and the splits. -/
@@ -148,20 +163,24 @@ def verifyReluFloat (c : ReluFloatLit) : Except String VerifiedReluFloat := do
   unless cert.kind = "relu-float-bounds" do
     throw s!"kind: expected \"relu-float-bounds\", got \"{cert.kind}\""
   let names := "\"binary16\", \"binary32\", \"binary64\", \"bfloat16\", \"e5m2\" or \"e4m3\""
-  let some F := Fmt.ofName fmt | throw s!"format: expected {names}, got \"{fmt}\""
+  let flush ← match c.subnormals with
+    | none | some "keep" => pure false
+    | some "flush" => pure true
+    | some x => throw s!"subnormals: expected \"keep\" or \"flush\", got \"{x}\""
+  let some F := fmtOfName flush fmt | throw s!"format: expected {names}, got \"{fmt}\""
   let pn := c.products.getD fmt
-  let prod ← if pn == "exact" then pure none else match Fmt.ofName pn with
+  let prod ← if pn == "exact" then pure none else match fmtOfName flush pn with
     | some G => pure (some G)
     | none => throw s!"products: expected \"exact\" or {names}, got \"{pn}\""
   let out ← match c.output with
     | none => pure none
-    | some o => match Fmt.ofName o with
+    | some o => match fmtOfName flush o with
       | some G => pure (some G)
       | none => throw s!"output: expected {names}, got \"{o}\""
   let P : Prec := ⟨prod, F, out⟩
   let I ← reluInputs cert
   if hok : ReluFloatCheck P I.net I.l I.u I.ks I.A I.B then
-    pure ⟨(pn, fmt, c.output), P, I, hok⟩
+    pure ⟨(pn, fmt, c.output), flush, P, I, hok⟩
   else
     for c in cells I.l I.u I.ks do reluFloatWhy P I.net c I.A I.B
     throw "internal: bounds"
@@ -201,12 +220,13 @@ def checkReluFloat : KindCheck := .json fun j => do
   let outs := match out with
     | some o => s!", rounds each output of a layer to nearest in {o}"
     | none => ""
+  let sub := if V.flush then "may flush subnormal results to zero"
+    else "does not flush subnormal numbers to zero"
   pure ("bounded",
     s!"  ({run}, sums in any order; {V.I.net.length} layers, \
       {(Englib.NeuralNet.cells V.I.l V.I.u V.I.ks).length} cells, {train}; ",
-    [s!"the program {prods}, rounds every sum to nearest in {fmt}{outs} (no flushing of \
-        subnormal numbers to zero, no other intermediate format, no approximate \
-        operations), and computes max(0, x) for ReLU",
+    [s!"the program {prods}, rounds every sum to nearest in {fmt}{outs} ({sub}, no other \
+        intermediate format, no approximate operations), and computes max(0, x) for ReLU",
       "the weights are those of the deployed network (the checker trusts them)",
       "whether the network is an accurate model is a validation question"] ++
     (if V.I.trained then [] else ["inputs like those of the training (give `training`)"]))

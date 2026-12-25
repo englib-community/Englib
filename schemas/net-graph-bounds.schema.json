@@ -37,6 +37,8 @@
               "leakyRelu",
               "add",
               "maxpool2d",
+              "maxpool",
+              "globalMaxPool",
               "sigmoid",
               "tanh",
               "softmax"
@@ -115,12 +117,25 @@
           },
           "slope": {
             "$ref": "common.schema.json#/$defs/rat",
-            "description": "leakyRelu: the slope below 0, at least 0."
+            "description": "leakyRelu: the slope below 0, any fraction (usually between 0 and 1; a negative slope is bounded soundly though not monotone)."
+          },
+          "groups": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "description": "maxpool: output k is the maximum of the entries groups[k] of the input."
           },
           "channels": {
             "type": "integer",
             "minimum": 1,
-            "description": "conv2d, maxpool2d, scale: channels of the input (channel first, then rows, then columns)."
+            "description": "conv2d, maxpool2d, scale, globalMaxPool: channels of the input (channel first, then rows, then columns)."
           },
           "height": {
             "type": "integer",

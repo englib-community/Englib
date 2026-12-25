@@ -486,10 +486,17 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   tree; done). Next:
   - readers for the proof files that existing verifiers write, where their format is stable;
   - inference in floating point (done for binary16, binary32 and binary64, sums in any order,
-    with or without fused multiply-add: `relu-float-bounds`); next: bfloat16 and integer
-    quantisation;
-  - other activations that are piecewise linear (leaky ReLU, max pooling) and properties with
-    several linear constraints on the input (polytopes, not only boxes).
+    with or without fused multiply-add: `relu-float-bounds`; bfloat16, mixed precision and
+    hardware that flushes subnormal numbers to zero done 2026-12-25, field `subnormals`;
+    integer quantisation: `quantized-net-bounds`); next: rounding errors through network
+    graphs (`net-graph-bounds` run in a float format), and the gap between a float network and
+    its exact twin over a whole box;
+  - other activations that are piecewise linear (done 2026-12-25: leaky ReLU of any slope,
+    max pooling over any groups, global max pooling, in `net-graph-bounds` and
+    `net-graph-slopes`) and properties with several linear constraints on the input (done
+    2026-12-25: `relu-proof` fields `inputConstraints` and `claims`, a polytope cut from the
+    box and several claims proved by one tree); next: smooth activations (sigmoid, tanh,
+    softmax) with certified bounds of `exp` from `Core.Elementary`.
 - **Variety reduction** (done: `Core.VarietyReduction`, kind `variety-reduction`, weak
   duality of the linear relaxation). Next: substitution rules given as a table (who may replace
   whom) as well as by comparing properties; a cost that falls with the quantity ordered;
@@ -551,6 +558,14 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   and with which factors is the design code's (cited by issuer, edition and clause), and that
   the list is complete is evidence.
 - **Units**: connect `Quantity` to Civil (typed loads and coordinates).
+- **Dimensional analysis** (done 2026-12-25: `Core.Dimensional`, Buckingham's Π theorem for
+  any set of groups the checker finds complete, kinds `pi-groups`, `similitude` and
+  `normalized-equation`). Next: groups with physical constants (`g`, `c`) held fixed, so that
+  a model at the same gravity is checked without listing `g`; distorted models (different
+  scales for lengths in plan and in height, as in river models) with the correction they need;
+  normalized differential equations (derivatives scaled by the chain rule, checked rather than
+  assumed); and the ranges of validity of a published correlation as a range of its groups,
+  through `Core.Validity`.
 - **Tooling**: CI (GitHub Actions with `lake exe cache get`), doc-gen4.
 - **SciLean**: add `Englib.Bridge.SciLean` once a SciLean release targets
   the same Lean toolchain as Mathlib. Requires system BLAS

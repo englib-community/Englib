@@ -1,0 +1,45 @@
+{
+ "kind": "pi-groups",
+ "quantities": [
+  {
+   "name": "F",
+   "unit": "N"
+  },
+  {
+   "name": "rho",
+   "unit": "kg/m3"
+  },
+  {
+   "name": "v",
+   "unit": "m/s"
+  },
+  {
+   "name": "D",
+   "unit": "m"
+  },
+  {
+   "name": "mu",
+   "unit": "Pa s"
+  }
+ ],
+ "groups": [
+  {
+   "name": "\u03a01",
+   "exponents": {
+    "F": 1,
+    "rho": -1,
+    "v": -2,
+    "D": -2
+   }
+  },
+  {
+   "name": "\u03a02",
+   "exponents": {
+    "F": 1,
+    "rho": 1,
+    "mu": -2
+   }
+  }
+ ],
+ "name": "drag of a sphere, groups found"
+}

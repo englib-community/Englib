@@ -29,7 +29,9 @@ special. Each operation maps slope intervals to slope intervals:
 - a sum by adding them;
 - a map entry by entry (ReLU, leaky ReLU, sigmoid, tanh) by multiplying them by the slopes of
   the map: for the ReLU 1 where the box is at least 0, 0 where it is at most 0, else `[0, 1]`
-  (`reluT`); for the sigmoid `[0, 1/4]` and tanh `[0, 1]`, by the mean value theorem;
+  (`reluT`); for the leaky ReLU of any slope `a` (also `a > 1` or `a < 0`) the same with `a`
+  for 0 and the interval between `a` and 1 (`leakyT`); for the sigmoid `[0, 1/4]` and tanh
+  `[0, 1]`, by the mean value theorem;
 - max pooling by the least and greatest over the group, as the change of a maximum lies between
   the changes of two members.
 Softmax is not covered (`GOp.slope` gives `none`).
@@ -185,13 +187,13 @@ lemma relu_slope {lo hi : ℚ} {a b : ℝ} (ha : (lo : ℝ) ≤ a ∧ a ≤ hi) 
       · rw [max_eq_left h, max_eq_left h']; constructor <;> linarith) a b
     exact ⟨t, by simpa using t1, by simpa using t2, ht⟩
 
-/-- The leaky ReLU of slope `α ≥ 0`: a slope in `leakyT α lo hi` between two points of
-`[lo, hi]`. -/
-lemma leaky_slope {α lo hi : ℚ} (hα : 0 ≤ α) {a b : ℝ} (ha : (lo : ℝ) ≤ a ∧ a ≤ hi)
+/-- The leaky ReLU of any slope `α` (also `α > 1` or `α < 0`): a slope in `leakyT α lo hi`
+between two points of `[lo, hi]`, as each change is a mix of a change of slope 1 and one of
+slope `α`. -/
+lemma leaky_slope {α lo hi : ℚ} {a b : ℝ} (ha : (lo : ℝ) ≤ a ∧ a ≤ hi)
     (hb : (lo : ℝ) ≤ b ∧ b ≤ hi) :
     ∃ t : ℝ, ((leakyT α lo hi).1 : ℝ) ≤ t ∧ t ≤ (leakyT α lo hi).2 ∧
       leakyRR α b - leakyRR α a = t * (b - a) := by
-  have hα' : (0 : ℝ) ≤ α := by exact_mod_cast hα
   have hneg : ∀ x : ℝ, x ≤ 0 → leakyRR α x = α * x := by
     intro x hx
     unfold leakyRR
@@ -572,13 +574,12 @@ theorem GOp.slope_mem (op : GOp) {n : ℕ} {dx : ℕ → ℝ} {vx vy : Array (Ar
     rw [hp] at hx hy
     exact slope_mapOp hx hy (hS s) (fun k a b ha hb => relu_slope ha hb)
   | leaky s α =>
-    simp only [GOp.ok, decide_eq_true_eq] at hok
     rcases hp : nodeB bs s with ⟨l, u⟩
     simp only [GOp.slope, hp, Option.some.injEq] at hsl
     subst hsl
     have hx := hbx s; have hy := hby s
     rw [hp] at hx hy
-    exact slope_mapOp hx hy (hS s) (fun k a b ha hb => leaky_slope hok ha hb)
+    exact slope_mapOp hx hy (hS s) (fun k a b ha hb => leaky_slope ha hb)
   | add a b =>
     simp only [GOp.ok, beq_iff_eq] at hok
     simp only [GOp.slope, Option.some.injEq] at hsl

@@ -1,0 +1,75 @@
+{
+ "kind": "similitude",
+ "quantities": [
+  {
+   "name": "R",
+   "unit": "N"
+  },
+  {
+   "name": "rho",
+   "unit": "kg/m3"
+  },
+  {
+   "name": "v",
+   "unit": "m/s"
+  },
+  {
+   "name": "L",
+   "unit": "m"
+  },
+  {
+   "name": "g",
+   "unit": "m/s2"
+  },
+  {
+   "name": "nu",
+   "unit": "m2/s"
+  }
+ ],
+ "groups": [
+  {
+   "name": "resistance coefficient",
+   "exponents": {
+    "R": 1,
+    "rho": -1,
+    "v": -2,
+    "L": -2
+   }
+  },
+  {
+   "name": "Froude number squared",
+   "exponents": {
+    "v": 2,
+    "g": -1,
+    "L": -1
+   }
+  },
+  {
+   "name": "Reynolds number",
+   "exponents": {
+    "v": 1,
+    "L": 1,
+    "nu": -1
+   }
+  }
+ ],
+ "model": {
+  "R": 30,
+  "rho": 1025,
+  "v": 3,
+  "L": 4,
+  "g": 9.81,
+  "nu": 1.19e-06
+ },
+ "prototype": {
+  "rho": 1025,
+  "v": 10,
+  "L": 100,
+  "g": 9.81,
+  "nu": 1.19e-06
+ },
+ "target": "R",
+ "unmatched": [
+  "Reynolds number"
+ ]
+}

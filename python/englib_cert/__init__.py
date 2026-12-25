@@ -289,6 +289,7 @@ kind                                   producers
 ``net-graph-slopes``                   ``net_graph_slopes_certificate``
 ``niederer-benchmark``                 ``niederer_benchmark_certificate``
 ``noise-dose``                         ``noise_dose_certificate``
+``normalized-equation``                ``normalized_equation_certificate``
 ``nuclear-steel``                      ``nuclear_steel_certificate``
 ``nyquist-rate``                       ``nyquist_rate_certificate``
 ``operating-range``                    ``operating_range_certificate``
@@ -308,6 +309,7 @@ kind                                   producers
 ``pcr``                                ``pcr_certificate``
 ``pest-balance``                       ``pest_balance_certificate``
 ``photo-overlap``                      ``photo_overlap_certificate``
+``pi-groups``                          ``pi_groups_certificate``
 ``pid``                                ``pid_certificate``
 ``piezo-stroke``                       ``piezo_stroke_certificate``
 ``pipe-insulation``                    ``pipe_insulation_certificate``
@@ -372,6 +374,7 @@ kind                                   producers
 ``settling-capture``                   ``settling_capture_certificate``
 ``shaft-strength``                     ``shaft_strength_certificate``
 ``silo-pressure``                      ``silo_pressure_certificate``
+``similitude``                         ``similitude_certificate``
 ``single-points``                      ``single_points_certificate``
 ``sliding-mode``                       ``sliding_mode_certificate``
 ``slope-reduction``                    ``slope_reduction_certificate``
@@ -924,6 +927,12 @@ from .craft_checks import (  # noqa: F401
     light_tie_certificate,
     rocket_thrust_certificate,
     turn_radius_certificate,
+)
+from .dimensional import (  # noqa: F401
+    normalized_equation_certificate,
+    pi_groups,
+    pi_groups_certificate,
+    similitude_certificate,
 )
 from .drawing import (  # noqa: F401
     cable_currents,

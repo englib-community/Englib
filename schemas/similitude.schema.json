@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/similitude.schema.json",
+  "title": "Englib similitude certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "quantities",
+    "groups",
+    "model",
+    "prototype",
+    "target"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "similitude"
+    },
+    "bases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Further base units (a bit, a currency)."
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "symbol",
+          "value",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "value": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "pi": {
+            "type": "integer"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Units declared by the certificate: 1 symbol = value · π^pi unit."
+    },
+    "quantities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "exponents"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "exponents": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "The exponent of each quantity in the group (rational; a quantity left out has 0)."
+          }
+        }
+      },
+      "description": "The dimensionless groups, a complete set."
+    },
+    "repeating": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Values on the model, every quantity, each in its unit."
+    },
+    "prototype": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Values on the prototype, every quantity but the target."
+    },
+    "target": {
+      "type": "string",
+      "description": "The quantity measured on the model and predicted for the prototype."
+    },
+    "prediction": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The prediction, in the target's unit (required unless the target has exponent ±1 in its group)."
+    },
+    "unmatched": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Groups not matched, assumed not to matter."
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}

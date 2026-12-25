@@ -35,19 +35,27 @@ default the node just before it). The output of the network is its last node. Th
   correlation indexing (as in deep-learning libraries);
 * `scale`: `y_k = scale_c x_k + shift_c`, channel `c` of entry `k` among `channels` equal
   blocks: a batch normalisation at inference, or any per-channel affine map;
-* `relu`, `leakyRelu` (`slope` at least 0), `add` (`inputs`: two nodes of the same size);
+* `relu`, `leakyRelu` (`slope`: any fraction; `x` above 0, `slope · x` below), `add`
+  (`inputs`: two nodes of the same size);
 * `maxpool2d`: the maximum over windows `size` with `stride` (default `size`), no padding;
+* `maxpool`: output `k` is the maximum of the entries `groups[k]` of its input (each group
+  nonempty, any indices of the input): max pooling of any shape, or the maximum of several
+  entries;
+* `globalMaxPool`: the maximum of each of `channels` equal blocks (global max pooling);
 * `sigmoid`, `tanh`, `softmax` (over the whole vector).
 
 The checker expands `dense`, `sparse`, `conv2d` and `scale` into sparse affine maps and
-`maxpool2d` into groups (`Englib.Core.NeuralNet.Graph`), then propagates boxes through them, on
-each cell of an optional split of the input box. The network means its value over the real
-numbers; `e^x` in the sigmoid, tanh and softmax is enclosed by `Englib.Core.Elementary.Exp`.
+`maxpool2d`, `globalMaxPool` into groups (`Englib.Core.NeuralNet.Graph`), then propagates boxes
+through them, on each cell of an optional split of the input box. The network means its value
+over the real numbers; `e^x` in the sigmoid, tanh and softmax is enclosed by
+`Englib.Core.Elementary.Exp`. A leaky ReLU of a negative slope is not monotone: it is bounded by
+its least value (at an end or at 0) and its greatest (at an end).
 
 ## Main definitions
 
 * `Cert.GraphNetLit`, `Cert.VerifiedGraphNet`, `Cert.verifyGraphNetJson`.
-* `Cert.conv2dRows`, `Cert.pool2dGroups`, `Cert.scaleRows`: the expansions.
+* `Cert.conv2dRows`, `Cert.pool2dGroups`, `Cert.globalGroups`, `Cert.scaleRows`: the
+  expansions.
 
 ## Main statements
 
@@ -70,7 +78,7 @@ open Englib.NeuralNet
 /-- One operation of a network graph in JSON; which fields it needs depends on `op`. -/
 structure GraphOpLit where
   /-- `"dense"`, `"sparse"`, `"conv2d"`, `"scale"`, `"relu"`, `"leakyRelu"`, `"add"`,
-  `"maxpool2d"`, `"sigmoid"`, `"tanh"` or `"softmax"`. -/
+  `"maxpool2d"`, `"maxpool"`, `"globalMaxPool"`, `"sigmoid"`, `"tanh"` or `"softmax"`. -/
   op : String
   /-- The node it reads (default: the node just before it). -/
   input : Option Nat := none
@@ -84,9 +92,11 @@ structure GraphOpLit where
   kernel : Option (Array (Array (Array (Array RatLit)))) := none
   /-- `dense`, `sparse`, `conv2d`: biases (one per output, one per output channel). -/
   bias : Option (Array RatLit) := none
-  /-- `leakyRelu`: the slope below 0 (at least 0). -/
+  /-- `leakyRelu`: the slope below 0 (any fraction; usually between 0 and 1). -/
   slope : Option RatLit := none
-  /-- `conv2d`, `maxpool2d`, `scale`: the channels of the input. -/
+  /-- `maxpool`: the indices of the input whose maximum is each output. -/
+  groups : Option (Array (Array Nat)) := none
+  /-- `conv2d`, `maxpool2d`, `scale`, `globalMaxPool`: the channels of the input. -/
   channels : Option Nat := none
   /-- `conv2d`, `maxpool2d`: the rows of the input image. -/
   height : Option Nat := none
@@ -170,6 +180,12 @@ def pool2dGroups (C H W kh kw sh sw : Nat) : Array (Array Nat) := Id.run do
             g := g.push ((c * H + y * sh + i) * W + x * sw + j)
         out := out.push g
   out
+
+/-- The groups of a global max pooling of `n` entries in `C` equal blocks: block `c` is the
+entries `c · (n / C), …, (c + 1) · (n / C) − 1`. -/
+def globalGroups (n C : Nat) : Array (Array Nat) :=
+  let per := n / C
+  (Array.range C).map fun c => (Array.range per).map (c * per + ·)
 
 /-- The rows and terms of a per-channel affine map on `n` entries in `C` equal blocks:
 `y_k = s_c x_k + t_c`, `c = k / (n / C)`. -/
@@ -300,7 +316,6 @@ def readOp (k : Nat) (o : GraphOpLit) (sizes : Array Nat) : Except String (GOp �
   | "leakyRelu" =>
     let a ← need s!"{name}.slope" o.slope
     if a.den == 0 then throw s!"{name}.slope: zero denominator"
-    unless decide (0 ≤ a.toRat) do throw s!"{name}.slope: must be at least 0"
     pure (.leaky src a.toRat, n)
   | "add" =>
     let some #[a, b] := o.inputs | throw s!"{name}.inputs: two nodes expected"
@@ -317,6 +332,20 @@ def readOp (k : Nat) (o : GraphOpLit) (sizes : Array Nat) : Except String (GOp �
       throw s!"{name}.size: a window of at least 1 × 1 within the image expected"
     unless 0 < sh ∧ 0 < sw do throw s!"{name}.stride: at least 1"
     let g := pool2dGroups C H W kh kw sh sw
+    pure (.maxpool src g, g.size)
+  | "maxpool" =>
+    let G ← need s!"{name}.groups" o.groups
+    unless 0 < G.size do throw s!"{name}.groups: at least one group"
+    for g in G, r in [0:G.size] do
+      unless 0 < g.size do throw s!"{name}.groups[{r}]: empty (at least one index)"
+      for i in g do
+        unless i < n do throw s!"{name}.groups[{r}]: index {i} outside the {n} inputs"
+    pure (.maxpool src G, G.size)
+  | "globalMaxPool" =>
+    let C ← need s!"{name}.channels" o.channels
+    unless 0 < C ∧ n % C = 0 ∧ C ≤ n do
+      throw s!"{name}.channels: {C} does not divide the {n} entries of its input"
+    let g := globalGroups n C
     pure (.maxpool src g, g.size)
   | other => throw s!"{name}.op: unknown operation \"{other}\""
 

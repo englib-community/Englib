@@ -289,6 +289,7 @@
         "net-graph-slopes",
         "niederer-benchmark",
         "noise-dose",
+        "normalized-equation",
         "nuclear-steel",
         "nyquist-rate",
         "operating-range",
@@ -308,6 +309,7 @@
         "pcr",
         "pest-balance",
         "photo-overlap",
+        "pi-groups",
         "pid",
         "piezo-stroke",
         "pipe-insulation",
@@ -372,6 +374,7 @@
         "settling-capture",
         "shaft-strength",
         "silo-pressure",
+        "similitude",
         "single-points",
         "sliding-mode",
         "slope-reduction",
@@ -4695,6 +4698,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "normalized-equation"
+          }
+        }
+      },
+      "then": {
+        "$ref": "normalized-equation.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "nuclear-steel"
           }
         }
@@ -4971,6 +4989,21 @@
       },
       "then": {
         "$ref": "photo-overlap.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "pi-groups"
+          }
+        }
+      },
+      "then": {
+        "$ref": "pi-groups.schema.json"
       }
     },
     {
@@ -5931,6 +5964,21 @@
       },
       "then": {
         "$ref": "silo-pressure.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "similitude"
+          }
+        }
+      },
+      "then": {
+        "$ref": "similitude.schema.json"
       }
     },
     {

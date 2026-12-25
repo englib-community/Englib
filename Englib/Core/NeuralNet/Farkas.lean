@@ -20,8 +20,10 @@ module checks a **complete** kind of proof, of the shape that search-based (comp
 of ReLU networks can produce: a tree of case splits on the phases of neurons, with a Farkas
 certificate at each leaf.
 
-The claim: for every input `x` in the box `[lo, hi]`, the output `y` of the network satisfies
-`c · y ≤ d`.
+The claim: for every input `x` in the box `[lo, hi]` that meets the input constraints
+`a_i · x ≤ b_i` (if any: the box cut by a polytope), the output `y` of the network satisfies
+`c · y ≤ d`, and each further claim `c' · y ≤ d'` (if any: a conjunction of linear claims, such as
+"output 0 is the largest").
 
 The variables are the input of each layer (`(2ℓ, j)`) and the output of its affine map
 (`(2ℓ + 1, j)`). Each lies in an interval (`Bounds`): at the root, the input box and interval
@@ -32,16 +34,17 @@ learned during the search). Narrowing `z` narrows `a = max(0, z)` as well.
 
 A leaf or a lemma gives multipliers `m` for linear facts that hold for the true values: the
 affine maps (`z = W x + b`), `a ≥ z`, the triangle `a ≤ u (z − l) / (u − l)` (for
-`l < 0 < u`, the interval of `z`), and `a = z` when `l ≥ 0`. For the form `t` to prove
-(`d − c · y` at a leaf, `v − V k` for a lemma), the checker forms `R = t − Σ m · fact` and bounds
-it from below over the intervals (Farkas' lemma for a linear program whose variables are
-bounded). If that bound is at least 0 then `t ≥ R ≥ 0`. Any multipliers are
-sound, so a producer may compute them in floating point; only their quality depends on it.
+`l < 0 < u`, the interval of `z`), `a = z` when `l ≥ 0`, and the input constraints
+`b_i − a_i · x ≥ 0`. For the form `t` to prove (`d − c · y` at a leaf, for each claim;
+`v − V k` for a lemma), the checker forms `R = t − Σ m · fact` and bounds it from below over the
+intervals (Farkas' lemma for a linear program whose variables are bounded). If that bound is at
+least 0 then `t ≥ R ≥ 0`. Any multipliers are sound, so a producer may compute them in floating
+point; only their quality depends on it.
 
 ## Main definitions
 
 * `Farkas.V`: the values of the variables for an input `x`. `Farkas.Inv`: a table of intervals
-  holds them.
+  holds them. `Farkas.Meets`: an input meets a claim.
 
 ## Main statements
 
@@ -49,19 +52,24 @@ sound, so a producer may compute them in floating point; only their quality depe
 * `Farkas.init_inv`, `Farkas.narrow_inv`: the intervals at the root hold the values of the
   variables for every input in the box, and so do the intervals narrowed by a true fact.
 * `Farkas.leafOk_sound`: a passing leaf or lemma proves its form.
-* `Farkas.sound`: **if the check passes, `c · y ≤ d` for every input in the box**.
+* `Farkas.sound_all`: **if the check passes, every claim holds for every input of the box that
+  meets the input constraints**.
+* `Farkas.sound`: the same without input constraints or further claims: `c · y ≤ d`.
 
 ## Implementation notes
 
 Inputs and weights are exact fractions, as in `Englib.Core.NeuralNet`; a deployed network that
-rounds needs a margin. The checker does not propagate a narrowed interval to the next layers by
-itself: a producer that wants it writes lemmas.
+rounds needs a margin. The input constraints do not narrow the intervals at the root (the box
+does): a producer that wants tighter intervals proves them as lemmas. The checker does not
+propagate a narrowed interval to the next layers by itself: a producer that wants it writes
+lemmas.
 
 ## Summary
 
 - Contents: proofs of properties of ReLU networks by case splits on neurons and Farkas
   multipliers, as complete verifiers search for them
-- Results: **a passing proof tree shows that every input in the box meets the claim**
+- Results: **a passing proof tree shows that every input in the box (cut by linear input
+  constraints, if any) meets every claim**
 -/
 
 @[expose] public section
@@ -319,9 +327,11 @@ theorem init_inv {x : List ℚ} (hx : InBox Q.lo Q.hi x) : Inv Q x (initB Q) := 
           show (default : Layer).W = [] from rfl]
     simp [hv]
 
+variable {X : Extra}
+
 /-- **Narrowing by a true fact keeps the values of the variables in their intervals.** -/
 theorem narrow_inv {x : List ℚ} {B : Bounds} (hB : Inv Q x B) {k : Key} {p : ℚ × ℚ}
-    (hp : p.1 ≤ V Q x k ∧ V Q x k ≤ p.2) : Inv Q x (narrow (prep Q) B k p) := by
+    (hp : p.1 ≤ V Q x k ∧ V Q x k ≤ p.2) : Inv Q x (narrow (prep Q X) B k p) := by
   have hq : (meet (B.get k) p).1 ≤ V Q x k ∧ V Q x k ≤ (meet (B.get k) p).2 :=
     ⟨max_le (hB k).1 hp.1, le_min (hB k).2 hp.2⟩
   have h1 := put_inv hB hq
@@ -347,27 +357,44 @@ theorem narrow_inv {x : List ℚ} {B : Bounds} (hB : Inv Q x B) {k : Key} {p : �
 variable (Q)
 
 lemma row_eq {ℓ : ℕ} (hl : ℓ < Q.net.length) (j : ℕ) :
-    (prep Q).row ℓ j = (Q.net.getD ℓ default).W.getD j [] := by
+    (prep Q X).row ℓ j = (Q.net.getD ℓ default).W.getD j [] := by
   simp only [Prep.row, prep, arr_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
   simp [List.getElem?_eq_getElem hl]
 
 lemma bi_eq {ℓ : ℕ} (hl : ℓ < Q.net.length) (j : ℕ) :
-    (prep Q).bi ℓ j = (Q.net.getD ℓ default).b.getD j 0 := by
+    (prep Q X).bi ℓ j = (Q.net.getD ℓ default).b.getD j 0 := by
   simp only [Prep.bi, prep, arr_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
   simp [List.getElem?_eq_getElem hl]
 
 lemma nOut_eq {ℓ : ℕ} (hl : ℓ < Q.net.length) :
-    (prep Q).nOut ℓ = min (Q.net.getD ℓ default).W.length (Q.net.getD ℓ default).b.length := by
+    (prep Q X).nOut ℓ = min (Q.net.getD ℓ default).W.length (Q.net.getD ℓ default).b.length := by
   simp only [Prep.nOut, prep, arr_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
   simp [List.getElem?_eq_getElem hl]
 
+lemma V_input (x : List ℚ) (hn : 0 < Q.net.length) (t : ℕ) : V Q x (0, t) = x.getD t 0 := by
+  have h := ins_zero Q.net x hn
+  simp only [V, Nat.zero_mod, Nat.zero_div, ↓reduceIte, h]
+
+lemma nCon_eq : (prep Q X).nCon = min X.A.length X.b.length := by
+  simp [Prep.nCon, prep]
+
 variable {Q}
 
-/-- Each fact a leaf or a lemma may use holds for the true values, times its multiplier. -/
-theorem entry_nonneg {x : List ℚ} {B : Bounds} (hB : Inv Q x B) {e : Entry} {q : ℚ × Form}
-    (h : entryForm (prep Q) B e = some q) : 0 ≤ q.1 * q.2.eval (V Q x) := by
+/-- The value of input constraint `i`: `b_i − a_i · x`. -/
+lemma conForm_eval {x : List ℚ} (hn : 0 < Q.net.length) (i : ℕ) :
+    (conForm (prep Q X) i).eval (V Q x) = X.b.getD i 0 - dot (X.A.getD i []) x := by
+  simp only [Form.eval, conForm, evalTerms_terms, Nat.zero_add, V_input Q x hn,
+    ← dot_eq_dotF]
+  simp only [prep, arr_getD]
+  ring
+
+/-- Each fact a leaf or a lemma may use holds for the true values, times its multiplier, when
+the input meets the input constraints. -/
+theorem entry_nonneg {x : List ℚ} {B : Bounds} (hB : Inv Q x B) (hP : InPoly X.A X.b x)
+    {e : Entry} {q : ℚ × Form}
+    (h : entryForm (prep Q X) B e = some q) : 0 ≤ q.1 * q.2.eval (V Q x) := by
   obtain ⟨kd, ℓ, j, m⟩ := e
-  have hnL : (prep Q).nL = Q.net.length := rfl
+  have hnL : (prep Q X).nL = Q.net.length := rfl
   simp only [entryForm, hnL] at h
   have hz := hB (2 * ℓ + 1, j)
   rw [V_odd] at hz
@@ -378,13 +405,13 @@ theorem entry_nonneg {x : List ℚ} {B : Bounds} (hB : Inv Q x B) {e : Entry} {q
     simp only [Form.eval, reluForm, evalTerms, List.map_cons, List.map_nil, List.sum_cons,
       List.sum_nil, V_post Q x h1, V_odd]
     ring
-  split_ifs at h with h0 h0' h1 h1' h2 h2' h3 h3'
+  split_ifs at h with h0 h0' h1 h1' h2 h2' h3 h3' h4 h4'
   · -- the affine map
     obtain rfl := Option.some.inj h
     have hl := h0'.1
     have hj := h0'.2
     rw [nOut_eq Q hl] at hj
-    have hv : (affForm (prep Q) ℓ j).eval (V Q x) = 0 := by
+    have hv : (affForm (prep Q X) ℓ j).eval (V Q x) = 0 := by
       simp only [Form.eval, affForm, evalTerms_cons, evalTerms_terms, V_odd, Nat.zero_add,
         V_even, row_eq Q hl, bi_eq Q hl, ← dot_eq_dotF, zv, affine]
       rw [affine_getD _ _ _ _ (lt_of_lt_of_le hj (min_le_left _ _))
@@ -422,6 +449,13 @@ theorem entry_nonneg {x : List ℚ} {B : Bounds} (hB : Inv Q x B) {e : Entry} {q
     obtain rfl := Option.some.inj h
     obtain ⟨hl, hph⟩ := h3'
     rw [relu_eval hl, max_eq_right (hph.trans hz.1), sub_self, mul_zero]
+  · -- an input constraint
+    obtain rfl := Option.some.inj h
+    obtain ⟨hn, -, hj, hm⟩ := h4'
+    rw [nCon_eq] at hj
+    rw [conForm_eval hn]
+    exact mul_nonneg hm (by
+      linarith [hP j (lt_of_lt_of_le hj (min_le_left _ _)) (lt_of_lt_of_le hj (min_le_right _ _))])
 
 /-! ### Leaves and lemmas, then the tree -/
 
@@ -456,19 +490,21 @@ lemma rest_eval (t : Form) (W : Key → ℚ) (fs : List (ℚ × Form)) :
     rw [evalTerms_scale]
     linarith
 
-variable (Q) in
-lemma target_eval (hn : 0 < Q.net.length) (x : List ℚ) :
-    (target (prep Q)).eval (V Q x) = Q.d - dot Q.c (eval Q.net x) := by
-  have hnL : (prep Q).nL = Q.net.length := rfl
+variable (Q X) in
+lemma target_eval (hn : 0 < Q.net.length) (x : List ℚ) (i : ℕ) :
+    (target (prep Q X) i).eval (V Q x) =
+      ((claims Q X).getD i ([], 0)).2 - dot ((claims Q X).getD i ([], 0)).1 (eval Q.net x) := by
+  have hnL : (prep Q X).nL = Q.net.length := rfl
   simp only [Form.eval, target, evalTerms_terms, hnL, Nat.zero_add, V_odd]
   rw [eval_eq _ _ hn, dot_eq_dotF]
-  simp only [zv, show (prep Q).Q = Q from rfl]
+  simp only [zv, show (prep Q X).cl = (claims Q X).toArray from rfl, arr_getD]
   ring
 
 /-- **A passing leaf or lemma proves its form**: `t ≥ 0` for the values of the variables, when
 the intervals hold them. -/
-theorem leafOk_sound {x : List ℚ} {B : Bounds} (hB : Inv Q x B) {t : Form} {es : List Entry}
-    (h : leafOk (prep Q) B t es = true) : 0 ≤ t.eval (V Q x) := by
+theorem leafOk_sound {x : List ℚ} {B : Bounds} (hB : Inv Q x B) (hP : InPoly X.A X.b x)
+    {t : Form} {es : List Entry}
+    (h : leafOk (prep Q X) B t es = true) : 0 ≤ t.eval (V Q x) := by
   unfold leafOk at h
   split at h
   · exact absurd h (by simp)
@@ -480,7 +516,7 @@ theorem leafOk_sound {x : List ℚ} {B : Bounds} (hB : Inv Q x B) {t : Form} {es
       refine List.sum_nonneg fun y hy => ?_
       obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hy
       obtain ⟨e, _, he⟩ := mem_of_mapM _ es fs hfs q hq
-      exact entry_nonneg hB he
+      exact entry_nonneg hB hP he
     linarith
 
 lemma side_mem {x : List ℚ} {B : Bounds} (hB : Inv Q x B) (k : Key) (up : Bool) (v : ℚ)
@@ -490,24 +526,40 @@ lemma side_mem {x : List ℚ} {B : Bounds} (hB : Inv Q x B) (k : Key) (up : Bool
   · simp only [Bool.false_eq_true, ite_false, side] at h ⊢; exact ⟨h, (hB k).2⟩
   · simp only [ite_true, side] at h ⊢; exact ⟨(hB k).1, h⟩
 
-lemma obls_sound (hn : 0 < Q.net.length) {x : List ℚ} :
+/-- A claim holds for the input `x`: `c · y ≤ d` for its output `y`. -/
+def Meets (Q : Query) (x : List ℚ) (cd : List ℚ × ℚ) : Prop := dot cd.1 (eval Q.net x) ≤ cd.2
+
+lemma leafObls_sound (hn : 0 < Q.net.length) {x : List ℚ} {B : Bounds} (hB : Inv Q x B)
+    (hP : InPoly X.A X.b x) (ess : List (List Entry))
+    (h : ∀ o ∈ leafObls (prep Q X) B ess, leafOk (prep Q X) o.1 o.2.1 o.2.2 = true) :
+    ∀ i < (claims Q X).length, Meets Q x ((claims Q X).getD i ([], 0)) := by
+  intro i hi
+  have hs : (prep Q X).cl.size = (claims Q X).length := by
+    rw [show (prep Q X).cl = (claims Q X).toArray from rfl, List.size_toArray]
+  have hm : (B, target (prep Q X) i, ess.getD i []) ∈ leafObls (prep Q X) B ess :=
+    List.mem_map.2 ⟨i, List.mem_range.2 (by rw [hs]; exact hi), rfl⟩
+  have := leafOk_sound hB hP (h (B, target (prep Q X) i, ess.getD i []) hm)
+  rw [target_eval Q X hn] at this
+  unfold Meets
+  linarith
+
+lemma obls_sound (hn : 0 < Q.net.length) {x : List ℚ} (hP : InPoly X.A X.b x) :
     ∀ (t : PTree) (B : Bounds), Inv Q x B →
-      (∀ o ∈ obls (prep Q) B t, leafOk (prep Q) o.1 o.2.1 o.2.2 = true) →
-        dot Q.c (eval Q.net x) ≤ Q.d
-  | .leaf es, B, hB, h => by
-    have := leafOk_sound hB (h (B, target (prep Q), es) (by simp [obls]))
-    rw [target_eval Q hn] at this
-    linarith
+      (∀ o ∈ obls (prep Q X) B t, leafOk (prep Q X) o.1 o.2.1 o.2.2 = true) →
+        ∀ i < (claims Q X).length, Meets Q x ((claims Q X).getD i ([], 0))
+  | .leaf es, B, hB, h => leafObls_sound hn hB hP [es] h
+  | .leaves ess, B, hB, h => leafObls_sound hn hB hP ess h
   | .split k v t0 t1, B, hB, h => by
     rcases le_total (V Q x k) v with hv | hv
-    · exact obls_sound hn t0 _ (narrow_inv hB (side_mem hB k true v (by simpa using hv)))
-        fun o ho => h o (by simp [obls, ho])
-    · exact obls_sound hn t1 _ (narrow_inv hB (side_mem hB k false v (by simpa using hv)))
-        fun o ho => h o (by simp [obls, ho])
+    · exact obls_sound hn hP t0 _ (narrow_inv hB (side_mem hB k true v (by simpa using hv)))
+        fun o ho => h o (by rw [obls]; exact List.mem_append_left _ ho)
+    · exact obls_sound hn hP t1 _ (narrow_inv hB (side_mem hB k false v (by simpa using hv)))
+        fun o ho => h o (by rw [obls]; exact List.mem_append_right _ ho)
   | .lemma k up v es t, B, hB, h => by
-    have hl := leafOk_sound hB (h (B, boundForm k up v, es) (by simp [obls]))
-    refine obls_sound hn t _ (narrow_inv hB (side_mem hB k up v ?_))
-      fun o ho => h o (by simp [obls, ho])
+    have hl := leafOk_sound hB hP
+      (h (B, boundForm k up v, es) (by rw [obls]; exact List.mem_cons_self ..))
+    refine obls_sound hn hP t _ (narrow_inv hB (side_mem hB k up v ?_))
+      fun o ho => h o (by rw [obls]; exact List.mem_cons_of_mem _ ho)
     cases up
     · simp only [boundForm, Bool.false_eq_true, ite_false, Form.eval, evalTerms, List.map_cons,
         List.map_nil, List.sum_cons, List.sum_nil] at hl ⊢
@@ -516,12 +568,27 @@ lemma obls_sound (hn : 0 < Q.net.length) {x : List ℚ} :
         List.sum_cons, List.sum_nil] at hl ⊢
       linarith
 
-/-- **If the check passes, every input in the box meets the claim**: `c · y ≤ d` for the output
+/-- **If the check passes, every input in the box that meets the input constraints meets every
+claim**: `c · y ≤ d` for each claim `(c, d)` (`Q.c`, `Q.d` and those of `X.more`) and the output
 `y` of the network (in exact arithmetic). -/
-theorem sound {t : PTree} (h : check (prep Q) t = true) {x : List ℚ} (hx : InBox Q.lo Q.hi x) :
-    dot Q.c (eval Q.net x) ≤ Q.d := by
+theorem sound_all {t : PTree} (h : check (prep Q X) t = true) {x : List ℚ}
+    (hx : InBox Q.lo Q.hi x) (hP : InPoly X.A X.b x) :
+    ∀ cd ∈ claims Q X, dot cd.1 (eval Q.net x) ≤ cd.2 := by
   rw [check, Bool.and_eq_true, Par.all_eq, List.all_eq_true] at h
-  exact obls_sound (of_decide_eq_true h.1) t (prep Q).B0 (init_inv hx) fun o ho => h.2 o ho
+  have := obls_sound (Q := Q) (of_decide_eq_true h.1) hP t (prep Q X).B0 (init_inv hx)
+    fun o ho => h.2 o ho
+  intro cd hcd
+  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hcd
+  have h' := this i hi
+  simp only [Meets, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi,
+    Option.getD_some] at h'
+  exact h'
+
+/-- **If the check passes, every input in the box meets the claim**: `c · y ≤ d` for the output
+`y` of the network (in exact arithmetic). The case without input constraints or further claims. -/
+theorem sound {t : PTree} (h : check (prep Q) t = true) {x : List ℚ} (hx : InBox Q.lo Q.hi x) :
+    dot Q.c (eval Q.net x) ≤ Q.d :=
+  sound_all h hx (fun i hi => by simp at hi) _ (List.mem_cons_self ..)
 
 end Farkas
 

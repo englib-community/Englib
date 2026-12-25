@@ -434,12 +434,15 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 ## How wrong can a computer model be?
 
 - How far can a finite element answer for a heated rod be from the true one? [`bar_error_heated_rod.py`](../examples/python/bar_error_heated_rod.py)
+- Do the outputs of a neural network run in bfloat16 stay within bounds for every input [`bfloat16_net.py`](../examples/python/bfloat16_net.py)
+- Are these dimensionless groups complete, this scale model right, this equation well normalized? [`dimensional.py`](../examples/python/dimensional.py)
 - How wrong is a finite element model of a solid block? [`elastic_block_error.py`](../examples/python/elastic_block_error.py)
 - How wrong is a finite element model of a plate? [`elastic_cantilever_error.py`](../examples/python/elastic_cantilever_error.py)
 - Is the error estimate of my finite element program reliable? [`elastic_zz_effectivity.py`](../examples/python/elastic_zz_effectivity.py)
 - How much error can a loop, a recursion or a time-stepping scheme accumulate? [`error_accumulation.py`](../examples/python/error_accumulation.py)
 - Is my explicit time step small enough for this mesh? [`explicit_step.py`](../examples/python/explicit_step.py)
 - How far can a sum, dot product, polynomial, linear solve, loop or formula computed in [`float_error_bound.py`](../examples/python/float_error_bound.py)
+- How far can a measurement error move the score of a network with pooling? [`leaky_maxpool_graph.py`](../examples/python/leaky_maxpool_graph.py)
 - Is a floating-point answer close enough to the exact one? [`linear_system.py`](../examples/python/linear_system.py)
 - Is any element of my mesh inverted or badly shaped? [`mesh_quality.py`](../examples/python/mesh_quality.py)
 - Does a code reach its formal order, and how large is the numerical error of a result? [`mesh_study.py`](../examples/python/mesh_study.py)
@@ -449,6 +452,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - How wrong can a finite element solution be? [`plate_error_heat.py`](../examples/python/plate_error_heat.py)
 - Do the outputs of an int8 neural network stay within bounds for every input? [`quantized_net.py`](../examples/python/quantized_net.py)
 - Does the output of a neural network meet a linear property for every input of a box? [`relu_proof.py`](../examples/python/relu_proof.py)
+- Does the output of a neural network meet several linear claims for every input of a [`relu_proof_polytope.py`](../examples/python/relu_proof_polytope.py)
 - Can a small change of an image change the class a network gives it? [`residual_cnn.py`](../examples/python/residual_cnn.py)
 - Can a measurement error change the class a neural network gives? [`softmax_classifier.py`](../examples/python/softmax_classifier.py)
 - Does the temperature of a heated plate stay below its limit everywhere? [`sparse_system_plate.py`](../examples/python/sparse_system_plate.py)

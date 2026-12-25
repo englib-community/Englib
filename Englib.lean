@@ -377,6 +377,8 @@ public import Englib.Cert.Core.Credibility
 public import Englib.Cert.Core.Credibility.Meaning
 public import Englib.Cert.Core.DesignCode
 public import Englib.Cert.Core.DesignCode.Meaning
+public import Englib.Cert.Core.Dimensional
+public import Englib.Cert.Core.Dimensional.Meaning
 public import Englib.Cert.Core.Dynamics.Controllability
 public import Englib.Cert.Core.Dynamics.Controllability.Meaning
 public import Englib.Cert.Core.Dynamics.ExplicitStep
@@ -1153,6 +1155,8 @@ public import Englib.Core.Country
 public import Englib.Core.Country.Defs
 public import Englib.Core.Credibility
 public import Englib.Core.Credibility.Defs
+public import Englib.Core.Dimensional
+public import Englib.Core.Dimensional.Defs
 public import Englib.Core.Dynamics.CentralDifference
 public import Englib.Core.Dynamics.CentralDifference.Defs
 public import Englib.Core.Dynamics.Controllability

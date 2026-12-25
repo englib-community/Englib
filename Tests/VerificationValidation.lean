@@ -227,7 +227,7 @@ def resid : List NeuralNet.GOp := [.relu 0, .add 1 0]
 #guard !decide (Cert.GraphNetCheck resid [-1] [1] [1] [0] [2])
 #guard decide (Cert.GraphNetCheck (resid ++ [.leaky 2 (1 / 10), .maxpool 3 #[#[0]]]) [-1] [1] [1]
   [-1 / 10] [2])
-#guard !decide (Cert.GraphNetCheck [.leaky 0 (-1)] [-1] [1] [1] [-10] [10])
+#guard !decide (Cert.GraphNetCheck [.leaky 0 (-1)] [-1] [1] [1] [1 / 10] [10])
 /- The sigmoid at 0 is 1/2 exactly (e^0 = 1 is enclosed exactly), and tanh at 0 is 0; the
 softmax of two equal entries is 1/2 each. Over [0, 1], the sigmoid lies within [1/2, 0.7311]
 (σ(1) = 0.731058…). -/

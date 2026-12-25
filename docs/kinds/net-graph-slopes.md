@@ -29,7 +29,8 @@ their **slopes** (difference quotients) with respect to each input
 - an affine map combines the slope intervals of its inputs by the sign of each weight;
 - a sum adds them;
 - ReLU multiplies them by 1 where its box is at least 0, by 0 where it is at most 0, else by
-  `[0, 1]`; leaky ReLU likewise with its slope;
+  `[0, 1]`; leaky ReLU likewise with its slope `a`, any fraction (`a` instead of 0, and the
+  interval between `a` and 1 where the box contains 0);
 - the sigmoid multiplies them by `[0, 1/4]` and tanh by `[0, 1]` (mean value theorem);
 - max pooling takes the least and greatest over each group.
 

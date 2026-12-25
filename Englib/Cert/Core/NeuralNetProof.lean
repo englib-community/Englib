@@ -11,10 +11,11 @@ public import Englib.Core.NeuralNet.Farkas.Defs
 /-!
 # Proofs of properties of ReLU networks by case splits (JSON)
 
-A `relu-proof` certificate claims that every input of a box gives an output `y` of a feed-forward
-ReLU network with `objective · y ≤ bound`. Its proof is a tree of case splits, lemmas and leaves,
-with Farkas multipliers at each leaf and lemma, of the shape that search-based verifiers can
-produce (`Englib.Core.NeuralNet.Farkas`). Unlike `relu-bounds`, this can prove any
+A `relu-proof` certificate claims that every input of a box (cut, if given, by linear constraints
+`a · x ≤ b`: a polytope) gives an output `y` of a feed-forward ReLU network with
+`objective · y ≤ bound` (and each further claim of `claims`). Its proof is a tree of case splits,
+lemmas and leaves, with Farkas multipliers at each leaf and lemma, of the shape that search-based
+verifiers can produce (`Englib.Core.NeuralNet.Farkas`). Unlike `relu-bounds`, this can prove any
 property that holds, given enough splits.
 
 ```json
@@ -35,7 +36,14 @@ the output of the affine map of layer `ℓ`; `"var": "x"` for the input of layer
 the subtree that uses it. A leaf or a proof lists multipliers: `fact` is `[kind, ℓ, j]` with
 kind 0 the affine map of layer `ℓ`, output `j` (`z = W x + b`, any sign), 1 `a ≥ z` (`m ≥ 0`),
 2 the triangle `a ≤ u (z − l) / (u − l)` (`m ≥ 0`, for `l < 0 < u`), 3 `a = z` when `l ≥ 0`
-(any sign), where `[l, u]` is the interval of `z` at that node.
+(any sign), where `[l, u]` is the interval of `z` at that node; 4 (`[4, 0, i]`) input constraint
+`i`, `a_i · x ≤ b_i` (`m ≥ 0`).
+
+Optional: `inputConstraints`, a list of `{"a": [...], "b": r}` (each `a · x ≤ b`); `claims`, a
+list of `{"objective": [...], "bound": r}` proved as well (with `objective` and `bound` given or
+not: the claims are then theirs first, followed by `claims`). With several claims a leaf is
+`{"leaves": [[...], [...], ...]}`, one list of multipliers per claim, in order; `"leaf": [...]`
+gives those of the first claim only (the others must then hold with no multipliers).
 
 ## Main definitions
 
@@ -44,7 +52,8 @@ kind 0 the affine map of layer `ℓ`, output `j` (`z = W x + b`, any sign), 1 `a
 ## Main statements
 
 * `Cert.VerifiedReluProof.holds` (in `Englib.Cert.Core.NeuralNetProof.Meaning`): **every input in
-  the box meets the claim**, for the network in exact arithmetic.
+  the box that meets the input constraints meets every claim**, for the network in exact
+  arithmetic.
 
 ## Tags
 
@@ -86,8 +95,26 @@ structure ReluNodeLit where
   atLeast : Option RatLit := none
   /-- The multipliers proving a lemma. -/
   proof : Option (Array ReluMultLit) := none
-  /-- A leaf: its multipliers. -/
+  /-- A leaf: its multipliers (for the first claim). -/
   leaf : Option (Array ReluMultLit) := none
+  /-- A leaf with several claims: the multipliers of each claim, in order. -/
+  leaves : Option (Array (Array ReluMultLit)) := none
+  deriving FromJson, ToJson
+
+/-- A linear constraint `a · x ≤ b` on the input. -/
+structure ReluConLit where
+  /-- Its weights, one per input. -/
+  a : Array RatLit
+  /-- Its bound. -/
+  b : RatLit
+  deriving FromJson, ToJson
+
+/-- A claim `objective · y ≤ bound` on the output. -/
+structure ReluClaimLit where
+  /-- The weights of the outputs. -/
+  objective : Array RatLit
+  /-- The bound. -/
+  bound : RatLit
   deriving FromJson, ToJson
 
 /-- Raw (untrusted) `relu-proof` certificate. -/
@@ -100,10 +127,14 @@ structure ReluProofLit where
   inputLow : Array RatLit
   /-- Upper ends of the input box. -/
   inputHigh : Array RatLit
-  /-- The weights `c` of the outputs in the claim `c · y ≤ bound`. -/
-  objective : Array RatLit
+  /-- The weights `c` of the outputs in the claim `c · y ≤ bound` (or give `claims`). -/
+  objective : Option (Array RatLit) := none
   /-- The bound of the claim. -/
-  bound : RatLit
+  bound : Option RatLit := none
+  /-- Linear constraints on the input, beyond the box (optional). -/
+  inputConstraints : Option (Array ReluConLit) := none
+  /-- Further claims, all to be proved (optional). -/
+  claims : Option (Array ReluClaimLit) := none
   /-- The proof tree, in preorder. -/
   nodes : Array ReluNodeLit
   /-- A name for the network or the property (optional). -/
@@ -114,10 +145,12 @@ structure ReluProofLit where
 structure VerifiedReluProof where
   /-- The query. -/
   Q : Query
+  /-- The input constraints and further claims. -/
+  X : Extra
   /-- The proof tree. -/
   t : PTree
   /-- **Proof**: the check passes. -/
-  ok : check (prep Q) t = true
+  ok : check (prep Q X) t = true
 
 /-- The multipliers of a leaf or a lemma. -/
 def reluMults (what : String) (es : Array ReluMultLit) :
@@ -139,20 +172,21 @@ def reluKey (i : Nat) (field : String) (nd : ReluNodeLit) (v : Array Nat) :
   | some "x" => return (2 * v[0]!, v[1]!)
   | some s => throw s!"nodes[{i}].var: \"z\" or \"x\", not \"{s}\""
 
-/-- The tree from its preorder list, from node `i`: the tree and the next node. -/
-def reluTree (nodes : Array ReluNodeLit) : Nat → Nat → Except String (PTree × Nat)
+/-- The tree from its preorder list, from node `i`: the tree and the next node (`nc` claims: a
+`leaves` node gives one list of multipliers per claim). -/
+def reluTree (nodes : Array ReluNodeLit) (nc : Nat) : Nat → Nat → Except String (PTree × Nat)
   | 0, _ => throw "nodes: the tree is too deep (a split without its two cases?)"
   | fuel + 1, i => do
     let some nd := nodes[i]? | throw s!"nodes: node {i} is missing (a split needs two cases)"
-    match nd.split, nd.lemma, nd.leaf with
-    | some s, none, none =>
+    match nd.split, nd.lemma, nd.leaf, nd.leaves with
+    | some s, none, none, none =>
       let k ← reluKey i "split" nd s
       let v := (nd.value.map RatLit.toRat).getD 0
       if let some r := nd.value then checkVector s!"nodes[{i}].value" #[r] 1
-      let (t0, k0) ← reluTree nodes fuel (i + 1)
-      let (t1, k1) ← reluTree nodes fuel k0
+      let (t0, k0) ← reluTree nodes nc fuel (i + 1)
+      let (t1, k1) ← reluTree nodes nc fuel k0
       return (.split k v t0 t1, k1)
-    | none, some s, none =>
+    | none, some s, none, none =>
       let k ← reluKey i "lemma" nd s
       let (up, r) ← match nd.atMost, nd.atLeast with
         | some r, none => pure (true, r)
@@ -160,11 +194,18 @@ def reluTree (nodes : Array ReluNodeLit) : Nat → Nat → Except String (PTree 
         | _, _ => throw s!"nodes[{i}]: a lemma gives either atMost or atLeast"
       checkVector s!"nodes[{i}].{if up then "atMost" else "atLeast"}" #[r] 1
       let es ← reluMults s!"nodes[{i}].proof" (nd.proof.getD #[])
-      let (t, k1) ← reluTree nodes fuel (i + 1)
+      let (t, k1) ← reluTree nodes nc fuel (i + 1)
       return (.lemma k up r.toRat es t, k1)
-    | none, none, some es =>
+    | none, none, some es, none =>
       return (.leaf (← reluMults s!"nodes[{i}].leaf" es), i + 1)
-    | _, _, _ => throw s!"nodes[{i}]: give one of split, lemma or leaf"
+    | none, none, none, some ess =>
+      unless ess.size = nc do
+        throw s!"nodes[{i}].leaves: one list of multipliers per claim ({nc}), got {ess.size}"
+      let mut out : List (List (Nat × Nat × Nat × Rat)) := []
+      for es in ess.reverse, r in [0:ess.size] do
+        out := (← reluMults s!"nodes[{i}].leaves[{ess.size - 1 - r}]" es) :: out
+      return (.leaves out, i + 1)
+    | _, _, _, _ => throw s!"nodes[{i}]: give one of split, lemma, leaf or leaves"
 
 /-- The name of a variable, for messages. -/
 def reluKeyName (k : Englib.NeuralNet.Farkas.Key) : String :=
@@ -172,16 +213,21 @@ def reluKeyName (k : Englib.NeuralNet.Farkas.Key) : String :=
   else if k.1 = 0 then s!"input {k.2}"
   else s!"a of layer {k.1 / 2 - 1} neuron {k.2}"
 
-/-- Where each check of `obls` comes from, in the same order. -/
-def reluWhere : List String → PTree → List String
-  | path, .leaf _ => [s!"the leaf at {reluPath path}"]
+/-- Where each check of `obls` comes from, in the same order (`n` claims). -/
+def reluWhere (n : Nat) : List String → PTree → List String
+  | path, .leaf _ => leafWhere path
+  | path, .leaves _ => leafWhere path
   | path, .split k v t0 t1 =>
-    reluWhere (s!"{reluKeyName k} ≤ {showShort v}" :: path) t0 ++
-      reluWhere (s!"{reluKeyName k} ≥ {showShort v}" :: path) t1
+    reluWhere n (s!"{reluKeyName k} ≤ {showShort v}" :: path) t0 ++
+      reluWhere n (s!"{reluKeyName k} ≥ {showShort v}" :: path) t1
   | path, .lemma k up v _ t =>
     let fact := s!"{reluKeyName k} {if up then "≤" else "≥"} {showShort v}"
-    s!"the lemma {fact} at {reluPath path}" :: reluWhere (fact :: path) t
+    s!"the lemma {fact} at {reluPath path}" :: reluWhere n (fact :: path) t
 where
+  /-- The checks of a leaf: one per claim. -/
+  leafWhere (path : List String) : List String :=
+    if n = 1 then [s!"the leaf at {reluPath path}"]
+    else (List.range n).map fun i => s!"claim {i} at the leaf at {reluPath path}"
   /-- A path, from the root. -/
   reluPath (path : List String) : String :=
     if path.isEmpty then "the root" else String.intercalate ", " path.reverse
@@ -189,6 +235,7 @@ where
 /-- The numbers of leaves and of lemmas of a tree. -/
 def reluCount : PTree → Nat × Nat
   | .leaf _ => (1, 0)
+  | .leaves _ => (1, 0)
   | .split _ _ t0 t1 => let a := reluCount t0; let b := reluCount t1; (a.1 + b.1, a.2 + b.2)
   | .lemma _ _ _ _ t => let a := reluCount t; (a.1, a.2 + 1)
 
@@ -200,7 +247,8 @@ def reluLeafError (P : Prep) (B : Englib.NeuralNet.Farkas.Bounds)
     let e := es[r]!
     s!"multiplier {r} (fact [{e.1}, {e.2.1}, {e.2.2.1}]) may not be used here: no such fact, a \
       negative multiplier for an inequality, a triangle for a neuron whose z is not of both \
-      signs, or a = z for a neuron whose z may be negative"
+      signs, a = z for a neuron whose z may be negative, or an input constraint that is not \
+      [4, 0, i] with i a constraint and m ≥ 0"
   | none =>
     let fs := es.filterMap (entryForm P B)
     s!"the rest t − Σ m · fact may be negative: its lower bound over the intervals is \
@@ -222,24 +270,45 @@ def verifyReluProof (cert : ReluProofLit) : Except String VerifiedReluProof := d
       checkVector s!"layers[{i}].weights[{r}]" row width
     checkVector s!"layers[{i}].bias" L.bias L.weights.size
     width := L.weights.size
-  checkVector "objective" cert.objective width
-  checkVector "bound" #[cert.bound] 1
+  let first ← match cert.objective, cert.bound with
+    | some c, some d =>
+      checkVector "objective" c width
+      checkVector "bound" #[d] 1
+      pure [(ratList c, d.toRat)]
+    | none, none => pure []
+    | _, _ => throw "objective, bound: give both or neither"
+  let mut more : List (List Rat × Rat) := []
+  let cls := cert.claims.getD #[]
+  for cl in cls.reverse, r in [0:cls.size] do
+    let i := cls.size - 1 - r
+    checkVector s!"claims[{i}].objective" cl.objective width
+    checkVector s!"claims[{i}].bound" #[cl.bound] 1
+    more := (ratList cl.objective, cl.bound.toRat) :: more
+  let (c, d, others) ← match first ++ more with
+    | (c, d) :: rest => pure (c, d, rest)
+    | [] => throw "objective: give objective and bound, or claims"
+  let cons := cert.inputConstraints.getD #[]
+  for con in cons, i in [0:cons.size] do
+    checkVector s!"inputConstraints[{i}].a" con.a n
+    checkVector s!"inputConstraints[{i}].b" #[con.b] 1
+  let X : Extra := ⟨cons.toList.map (fun c => ratList c.a), cons.toList.map (fun c => c.b.toRat),
+    others⟩
   let l := ratList cert.inputLow
   let u := ratList cert.inputHigh
   for a in l, b in u, j in [0:n] do
     unless decide (a ≤ b) do throw s!"inputHigh[{j}]: {showShort b} is below inputLow[{j}]"
   let net : List Layer := cert.layers.toList.map fun L =>
     { W := L.weights.toList.map ratList, b := ratList L.bias }
-  let Q : Query := ⟨net, l, u, ratList cert.objective, cert.bound.toRat⟩
-  let (t, k) ← reluTree cert.nodes (cert.nodes.size + 1) 0
+  let Q : Query := ⟨net, l, u, c, d⟩
+  let (t, k) ← reluTree cert.nodes (others.length + 1) (cert.nodes.size + 1) 0
   unless k = cert.nodes.size do
     throw s!"nodes: {cert.nodes.size - k} nodes after the end of the tree"
-  let P := prep Q
+  let P := prep Q X
   if h : check P t = true then
-    return ⟨Q, t, h⟩
+    return ⟨Q, X, t, h⟩
   else
     let os := obls P P.B0 t
-    for o in os, w in reluWhere [] t do
+    for o in os, w in reluWhere P.cl.size [] t do
       unless leafOk P o.1 o.2.1 o.2.2 do
         throw s!"{w}: {reluLeafError P o.1 o.2.1 o.2.2}"
     throw "the check failed"
@@ -269,13 +338,18 @@ open Englib.Run Englib.Cert
 def checkReluProof : KindCheck := .json fun j => do
   let V ← verifyReluProofOfJson j
   let (nLeaves, nLemmas) := reluCount V.t
+  let nCon := min V.X.A.length V.X.b.length
+  let inputs := if nCon = 0 then "every input in the box"
+    else s!"every input in the box that meets the {nCon} input constraints"
+  let claim := if V.X.more.isEmpty then s!"objective · output ≤ {showShort V.Q.d}"
+    else s!"each of the {V.X.more.length + 1} claims"
   pure ("proved",
-    s!"  (every input in the box gives objective · output ≤ {showShort V.Q.d}; \
+    s!"  ({inputs} gives {claim}; \
       {V.Q.net.length} layers, {nLeaves} leaves, {nLemmas} lemmas; ",
     ["the network in exact arithmetic: floating-point inference rounds and needs a margin",
       "the weights are those of the deployed network (the checker trusts them)",
       "whether the network is an accurate model is a validation question",
-      "the input box covers the inputs the network will see"])
+      "the input set (box and constraints) covers the inputs the network will see"])
 
 /-- The certificate kinds of this module, with their handlers and help lines. -/
 def kinds : List KindEntry := [

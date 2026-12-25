@@ -2,7 +2,7 @@
 
 | `kind` | Claim |
 |---|---|
-| `"relu-proof"` | every input in a box gives an output `y` of a feed-forward ReLU network with `objective · y ≤ bound`, proved by case splits, lemmas and Farkas multipliers |
+| `"relu-proof"` | every input in a box (cut by linear constraints, if given) gives an output `y` of a feed-forward ReLU network with `objective · y ≤ bound` (and each further claim), proved by case splits, lemmas and Farkas multipliers |
 
 Interval propagation ([`relu-bounds`](relu-bounds.md)) is sound but loose, and may never prove a
 property that holds. Complete search-based verifiers split the cases of the neurons
@@ -32,6 +32,7 @@ lemma lists multipliers `m` of facts that hold there, where `[l, u]` is the inte
 | `[1, ℓ, j]` | `a ≥ z` | `m ≥ 0` |
 | `[2, ℓ, j]` | the triangle `a ≤ u (z − l) / (u − l)`, for `l < 0 < u` | `m ≥ 0` |
 | `[3, ℓ, j]` | `a = z`, for `l ≥ 0` (an active neuron) | any sign |
+| `[4, 0, i]` | input constraint `i` of `inputConstraints`: `a_i · x ≤ b_i` | `m ≥ 0` |
 
 For the form to prove, `t` (`bound − objective · y` at a leaf; `atMost − v` or `v − atLeast` for
 a lemma on `v`), the checker forms `t − Σ m · fact`, a linear form in the variables, and bounds
@@ -58,8 +59,22 @@ compute them in floating point; only their quality depends on it.
 layer `ℓ` instead of `z`; `value`, default 0) is followed by the subtree of its case `≤ value`
 (for `z` at 0, the inactive neuron), then that of its case `≥ value`; a lemma
 (`"lemma": [ℓ, j]`, `atMost` or `atLeast`, `proof`) is followed by its subtree. A lower bound
-`objective · y ≥ L` is the claim `(−objective) · y ≤ −L`; a property of several outputs needs
-one certificate per linear claim.
+`objective · y ≥ L` is the claim `(−objective) · y ≤ −L`.
+
+**Polytopes and several claims.** The input set may be the box cut by linear constraints, given
+as `"inputConstraints": [{"a": [...], "b": r}, ...]`, each `a · x ≤ b` (a diamond
+`|x₁| + |x₂| ≤ 1`, a simplex, a region where some inputs are ordered). Leaves and lemmas then use
+the fact `[4, 0, i]`, `b_i − a_i · x ≥ 0`. The box stays required: the checker bounds every
+variable by an interval, and the constraints do not narrow those intervals by themselves (a
+producer proves the narrower bounds as lemmas, with `"var": "x"` for an input). Several claims
+on the output, all to hold (a conjunction, such as "output 0 exceeds each other output by a
+margin"), are given as `"claims": [{"objective": [...], "bound": r}, ...]`, after `objective`
+and `bound` if those are given. They share the tree: each leaf is then
+`{"leaves": [[...], [...], ...]}`, one list of multipliers per claim, in order (`"leaf"` gives
+those of the first claim only: the other claims must then hold over the intervals with no
+multipliers). A property that is a disjunction of linear claims is not covered. Theorem
+`Farkas.sound_all`: **if the check passes, every input of the box that meets the constraints
+meets every claim**.
 
 The Python producer `relu_proof_certificate` searches for the tree. At each node it solves a
 linear program over the facts (with HiGHS when SciPy is installed, else a simplex in pure
@@ -72,7 +87,9 @@ hidden layers of 8: 240 leaves and 1.5 s without lemmas; 41 leaves, 3447 lemmas 
 lemmas at every node), since each leaf already uses every fact; so the default is
 `lemmas="none"`. Lemmas pay where a bound is cheap to prove and serves many leaves, as with the
 bounds that a verifier learns while it searches. When the claim is false the producer reports an
-input that breaks it.
+input that breaks it. With `input_constraints` and `claims` it writes the fields above; with
+constraints it first proves, as lemmas, the bounds they give to the inputs and to the neurons of
+the first layer, by the same linear programs.
 
 **What it does not prove**: the network in exact arithmetic is checked, while inference in
 floating point rounds at every operation (leave a margin; a proved margin is on the roadmap);

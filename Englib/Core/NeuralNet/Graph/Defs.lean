@@ -26,7 +26,8 @@ namespace NeuralNet
 * `affine src rows b`: `y_i = b_i + Σ_{(j, w) ∈ rows_i} w · x_j`, with sparse rows (a dense or a
   convolution layer, a folded batch normalisation);
 * `relu src`: `max(0, x)`;
-* `leaky src a`: `x` if `x ≥ 0`, otherwise `a x` (a leaky ReLU, with `a ≥ 0`);
+* `leaky src a`: `x` if `x ≥ 0`, otherwise `a x` (a leaky ReLU for `0 ≤ a < 1`; any rational
+  slope is allowed: `a > 1` is still increasing, `a < 0` is not monotone, `a = −1` is `|x|`);
 * `add a b`: the sum of two vectors (a residual connection);
 * `maxpool src groups`: `y_k = max_{j ∈ groups_k} x_j` (max pooling; each group nonempty);
 * `sigmoid src`: `1 / (1 + e^(−x))`; `tanh src`: `tanh x`;
@@ -65,6 +66,17 @@ def sdotHi (row : Array (Nat × Rat)) (l u : Array Rat) : Rat :=
 
 /-- The leaky rectified linear unit of slope `a`. -/
 def leakyR (a x : Rat) : Rat := if 0 ≤ x then x else a * x
+
+/-- The least value of the leaky ReLU of slope `a` over `[lo, hi]`: `leakyR a lo` if `a ≥ 0`,
+as it is then increasing; otherwise (it decreases below 0 and increases above) `lo` if
+`lo ≥ 0`, `a · hi` if `hi ≤ 0`, else its value 0 at 0. -/
+def leakyLo (a lo hi : Rat) : Rat :=
+  if 0 ≤ a then leakyR a lo else if 0 ≤ lo then lo else if hi ≤ 0 then a * hi else 0
+
+/-- The greatest value of the leaky ReLU of slope `a` over `[lo, hi]`: `leakyR a hi` if `a ≥ 0`,
+otherwise the greater of its values at the two ends (it is then convex). -/
+def leakyHi (a lo hi : Rat) : Rat :=
+  if 0 ≤ a then leakyR a hi else max (leakyR a lo) (leakyR a hi)
 
 /-- The maximum of a vector over a group of indices (0 for an empty group). -/
 def gmax (x : Array Rat) (g : Array Nat) : Rat :=
@@ -110,12 +122,12 @@ def softHi (l u : Array Rat) : Array Rat :=
 def nodeB (bs : Array (Array Rat × Array Rat)) (i : Nat) : Array Rat × Array Rat :=
   bs.getD i (#[], #[])
 
-/-- The conditions of an operation: a leaky slope at least 0, nonempty groups, and the two
-vectors of a sum of the same length. -/
+/-- The conditions of an operation: nonempty groups, and the two vectors of a sum of the same
+length (a leaky slope may be any fraction). -/
 def GOp.ok (bs : Array (Array Rat × Array Rat)) : GOp → Bool
   | .affine _ _ _ => true
   | .relu _ => true
-  | .leaky _ a => decide (0 ≤ a)
+  | .leaky _ _ => true
   | .add a b => (nodeB bs a).1.size == (nodeB bs b).1.size
   | .maxpool _ groups => groups.all (·.size > 0)
   | .sigmoid _ | .tanh _ | .softmax _ => true
@@ -127,7 +139,9 @@ def GOp.box (bs : Array (Array Rat × Array Rat)) : GOp → Array Rat × Array R
     (Array.zipWith (fun row bi => bi + sdotLo row l u) rows b,
       Array.zipWith (fun row bi => bi + sdotHi row l u) rows b)
   | .relu s => let (l, u) := nodeB bs s; (l.map (max 0), u.map (max 0))
-  | .leaky s a => let (l, u) := nodeB bs s; (l.map (leakyR a), u.map (leakyR a))
+  | .leaky s a =>
+    let (l, u) := nodeB bs s
+    (Array.zipWith (leakyLo a) l u, Array.zipWith (leakyHi a) l u)
   | .add a b =>
     let (la, ua) := nodeB bs a
     let (lb, ub) := nodeB bs b

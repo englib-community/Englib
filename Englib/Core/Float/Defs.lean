@@ -108,24 +108,28 @@ def binary64Extended : Binary := ⟨64, 16383⟩
 /-- `bfloat16`: 1 sign bit, 8 exponent bits, 7 trailing significand bits and an exponent bias of
 127 (OCP 8-bit Floating Point Specification (OFP8), Revision 1.0, 2023, clause 4.1, after
 Google, "The bfloat16 numerical format"): precision 8 and `emax` 127, the 16 high bits of a
-`binary32` encoding. Hardware that flushes its subnormal numbers to zero has the model
-`Fmt.flush`. -/
+`binary32` encoding (`Float.Binary.bfloat16_decode`). No standard defines it: it is defined by
+its use, as this truncated `binary32`. The model rounds to nearest, ties to even, as Google's
+Cloud TPU documentation ("Improve your model's performance with bfloat16") says of conversions
+from `binary32`; a certificate may ask for another direction where its checker allows it. The
+same page says that TPUs flush `bfloat16` subnormal numbers to zero, with the model
+`Fmt.flush`, and accumulate matrix products in `binary32`. -/
 def bfloat16 : Binary := ⟨8, 127⟩
 
 /-- `E5M2` of the OCP 8-bit Floating Point Specification (OFP8), Revision 1.0, 2023: 5 exponent
-bits with bias 15, 2 trailing significand bits (clause 4.2, Table 1: `emax` 15, `emin` −14),
+bits with bias 15, 2 trailing significand bits (clause 5.1, Table 1: `emax` 15, `emin` −14),
 infinities and NaNs encoded as in IEEE 754 (Table 2): precision 3 and `emax` 15, largest finite
 number 57344. -/
 def e5m2 : Binary := ⟨3, 15⟩
 
 /-- The grid of `E4M3` of the OCP 8-bit Floating Point Specification (OFP8), Revision 1.0, 2023:
-precision 4 and `emin` −6 (clause 4.2, Table 1), so the numbers `n · 2^q`, `|n| < 16`, `q ≥ −9`.
+precision 4 and `emin` −6 (clause 5.1, Table 1), so the numbers `n · 2^q`, `|n| < 16`, `q ≥ −9`.
 `E4M3` has no infinities and gives its top exponent to finite numbers (`emax` 8, Table 1), but
 its largest number is 448 (Table 2, `S.1111.110`), since `S.1111.111` is NaN: it is this
 format with the exponent unbounded above, cut at 448 (`Fmt.e4m3`). -/
 def e4m3Grid : Binary := ⟨4, 7⟩
 
-/-- The largest number of `E4M3`, 448 (`max_E4M3`, OFP8 Revision 1.0, clause 4.2, Table 2). -/
+/-- The largest number of `E4M3`, 448 (`max_E4M3`, OFP8 Revision 1.0, clause 5.1, Table 2). -/
 def e4m3Max : Rat := 448
 
 /-- The format of a name: `"binary16"`, `"binary32"`, `"binary64"`, `"binary128"`,
@@ -217,7 +221,7 @@ def decode (B : Binary) (bits : Nat) : Option Rat :=
   (B.decodeParts bits).map fun (neg, n, q) => (if neg then -1 else 1) * (n : Rat) * pow2 q
 
 /-- The fields of the `E4M3` number encoded by the low 8 bits of `bits` (OFP8 Revision 1.0,
-clause 4.2: sign `S`, biased exponent `E` of 4 bits with bias 7, trailing significand `M` of 3
+clause 5.1: sign `S`, biased exponent `E` of 4 bits with bias 7, trailing significand `M` of 3
 bits): `(negative, n, q)` for `± n · 2^q`, or `none` for the NaN `S.1111.111` (Table 2; there
 are no infinities). `E = 0` gives `n = M`, `q = −9`; otherwise `n = 8 + M`, `q = E − 10`. -/
 def decodeE4M3Parts (bits : Nat) : Option (Bool × Nat × Int) :=

@@ -1,0 +1,141 @@
+{
+ "kind": "normalized-equation",
+ "quantities": [
+  {
+   "name": "m",
+   "unit": "kg"
+  },
+  {
+   "name": "c",
+   "unit": "N s/m"
+  },
+  {
+   "name": "k",
+   "unit": "N/m"
+  },
+  {
+   "name": "a",
+   "unit": "m/s2"
+  },
+  {
+   "name": "v",
+   "unit": "m/s"
+  },
+  {
+   "name": "x",
+   "unit": "m"
+  },
+  {
+   "name": "F",
+   "unit": "N"
+  }
+ ],
+ "references": [
+  {
+   "name": "M",
+   "unit": "kg"
+  },
+  {
+   "name": "K",
+   "unit": "N/m"
+  },
+  {
+   "name": "X",
+   "unit": "m"
+  },
+  {
+   "name": "T",
+   "unit": "s"
+  }
+ ],
+ "scales": {
+  "m": {
+   "M": 1
+  },
+  "c": {
+   "M": 1,
+   "T": -1
+  },
+  "k": {
+   "K": 1
+  },
+  "a": {
+   "X": 1,
+   "T": -2
+  },
+  "v": {
+   "X": 1,
+   "T": -1
+  },
+  "x": {
+   "X": 1
+  },
+  "F": {
+   "K": 1,
+   "X": 1
+  }
+ },
+ "terms": [
+  {
+   "coefficient": 1,
+   "factors": {
+    "m": 1,
+    "a": 1
+   }
+  },
+  {
+   "coefficient": 1,
+   "factors": {
+    "c": 1,
+    "v": 1
+   }
+  },
+  {
+   "coefficient": 1,
+   "factors": {
+    "k": 1,
+    "x": 1
+   }
+  },
+  {
+   "coefficient": -1,
+   "factors": {
+    "F": 1
+   }
+  }
+ ],
+ "reference": {
+  "coefficient": 1,
+  "group": {
+   "K": 1,
+   "X": 1
+  }
+ },
+ "normalized": [
+  {
+   "coefficient": 1,
+   "group": {
+    "M": 1,
+    "T": -2,
+    "K": -1
+   }
+  },
+  {
+   "coefficient": 1,
+   "group": {
+    "M": 1,
+    "T": -2,
+    "K": -1
+   }
+  },
+  {
+   "coefficient": 1,
+   "group": {}
+  },
+  {
+   "coefficient": -1,
+   "group": {}
+  }
+ ],
+ "name": "mass-spring-damper"
+}

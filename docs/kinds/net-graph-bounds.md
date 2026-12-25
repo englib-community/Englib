@@ -34,9 +34,11 @@ This kind takes a network as a list of operations, each reading earlier nodes.
 | `conv2d` | `channels`, `height`, `width`, `kernel[o][c][i][j]`, `bias[o]`, `stride`, `padding` | a 2-D convolution (cross-correlation, as in deep-learning libraries), zero padding |
 | `scale` | `channels`, `scale`, `shift` | `scale_c x + shift_c` in each channel: a batch normalisation at inference |
 | `relu` | | `max(0, x)` |
-| `leakyRelu` | `slope` (at least 0) | `x`, or `slope · x` below 0 |
+| `leakyRelu` | `slope`: any fraction | `x`, or `slope · x` below 0 (`slope = −1` gives `\|x\|`) |
 | `add` | `inputs`: two nodes of the same size | their sum: a residual connection |
 | `maxpool2d` | `channels`, `height`, `width`, `size`, `stride` (default `size`) | the maximum over each window, no padding |
+| `maxpool` | `groups`: lists of indices of the input, each nonempty | output `k` is the maximum of the entries `groups[k]`: pooling of any shape (1-D, 3-D, overlapping, padded by repeating an index) or the maximum of several entries |
+| `globalMaxPool` | `channels` (dividing the size of the input) | the maximum of each of `channels` equal blocks |
 | `sigmoid` | | `1 / (1 + e^(−x))` |
 | `tanh` | | `tanh x` |
 | `softmax` | | `e^(x_i) / Σ_j e^(x_j)` over the whole vector: probabilities |
@@ -48,11 +50,14 @@ that no image in the box changes the class. After a softmax, a lower bound above
 probability does the same.
 
 **What the checker computes.** It expands `dense`, `sparse`, `conv2d` and `scale` into sparse
-affine maps and `maxpool2d` into groups of indices (`Cert.conv2dRows`, `Cert.pool2dGroups`,
-`Cert.scaleRows`). Then it propagates boxes through the graph (interval bound propagation), on
-each cell of an optional split of the input box (`splits`). An affine map is bounded by the sign
-of each weight. ReLU, leaky ReLU, max pooling, the sigmoid and tanh are monotone in each input,
-so their bounds come from the ends. Softmax entry `i` is `1 / (1 + e^(−x_i) Σ_{j ≠ i}
+affine maps and `maxpool2d`, `globalMaxPool` into groups of indices (`Cert.conv2dRows`,
+`Cert.pool2dGroups`, `Cert.globalGroups`, `Cert.scaleRows`). Then it propagates boxes through
+the graph (interval bound propagation), on each cell of an optional split of the input box
+(`splits`). An affine map is bounded by the sign of each weight. ReLU, max pooling, the sigmoid, tanh and the leaky ReLU of slope at least 0
+(also above 1) are monotone in each input, so their bounds come from the ends. The leaky ReLU
+of a negative slope is not monotone: its least value over `[l, u]` is `l` if `l ≥ 0`,
+`slope · u` if `u ≤ 0`, else 0 (at its kink); its greatest is at one of the ends
+(`NeuralNet.leaky_mem`). Softmax entry `i` is `1 / (1 + e^(−x_i) Σ_{j ≠ i}
 e^(x_j))`: it grows with `x_i` and falls with the others, so each bound takes `x_i` at one end
 and the others at the other.
 

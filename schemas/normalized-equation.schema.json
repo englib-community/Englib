@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/normalized-equation.schema.json",
+  "title": "Englib normalized-equation certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "quantities",
+    "references",
+    "scales",
+    "terms",
+    "reference",
+    "normalized"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "normalized-equation"
+    },
+    "bases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Further base units (a bit, a currency)."
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "symbol",
+          "value",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "value": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "pi": {
+            "type": "integer"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Units declared by the certificate: 1 symbol = value · π^pi unit."
+    },
+    "quantities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "The reference quantities and their units."
+    },
+    "scales": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "integer"
+        }
+      },
+      "description": "The scale of each quantity: {quantity: {reference: integer power}}."
+    },
+    "terms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "coefficient",
+          "factors"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "coefficient": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "factors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "{quantity: integer power}"
+          }
+        }
+      },
+      "description": "The terms of the equation, whose sum is 0."
+    },
+    "reference": {
+      "type": "object",
+      "required": [
+        "coefficient"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "coefficient": {
+          "$ref": "common.schema.json#/$defs/rat"
+        },
+        "group": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "{reference: integer power}"
+        }
+      },
+      "description": "The reference scale the equation is divided by."
+    },
+    "normalized": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "coefficient"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "coefficient": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "group": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "{reference: integer power}"
+          }
+        }
+      },
+      "description": "The normalized coefficient of each term: a number times a dimensionless group of the references."
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}

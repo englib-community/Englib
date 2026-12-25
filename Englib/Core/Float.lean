@@ -41,7 +41,7 @@ and `0`) are defined the same way (`Binary.roundDirRaw`), with twice the error b
   `binary64Extended`; `bfloat16`; `e5m2` and the grid of `E4M3` (`e4m3Grid`, cut at 448) of the
   OCP 8-bit Floating Point Specification (OFP8), Revision 1.0, 2023.
 * `Binary.decode`, `Binary.decodeE4M3`: the number an encoding stands for (IEEE 754-2019,
-  clause 3.4; OFP8, clause 4.2).
+  clause 3.4; OFP8, clause 5.1).
 * `Float.rne`: rounding to the nearest integer, ties to even.
 * `Binary.roundRaw`, `Binary.round`: rounding to nearest in a format, without and with
   overflow; `Binary.roundDirRaw`: rounding in any direction `Dir`.
@@ -63,6 +63,10 @@ and `0`) are defined the same way (`Binary.roundDirRaw`), with twice the error b
   `Binary.abs_roundRaw_le_of_isFloat`: rounding does not pass a number of the format.
 * `Binary.decode_spec`, `Binary.decodeE4M3_spec`: every decoded number is a finite number of the
   format.
+* `Binary.bfloat16_decode`: `bfloat16` is the upper half of a `binary32` encoding;
+  `Binary.bfloat16_isFloat_binary32`, `Binary.bfloat16_mul_isFloat_binary32`: its numbers, and
+  their products unless tiny, are `binary32` numbers; `Binary.bfloat16_roundRaw_err`: its
+  rounding error, `|fl(x) − x| ≤ |x| / 2^8 + 2^(−134)`.
 
 ## Tags
 
@@ -590,7 +594,7 @@ theorem abs_roundRaw_le_of_isFloat (B : Binary) {M x : ℚ} (hM : B.IsFloat M) (
     linarith
 
 /-- **A decoded `E4M3` number is a number of its grid, at most 448 in magnitude** (OFP8 Revision
-1.0, clause 4.2, Table 2). -/
+1.0, clause 5.1, Table 2). -/
 theorem decodeE4M3_spec {bits : ℕ} {x : ℚ} (h : decodeE4M3 bits = some x) :
     e4m3Grid.IsFloat x ∧ |x| ≤ e4m3Max := by
   unfold decodeE4M3 decodeE4M3Parts at h
@@ -635,6 +639,129 @@ theorem decodeE4M3_spec {bits : ℕ} {x : ℚ} (h : decodeE4M3 bits = some x) :
       have : (2 : ℚ) ^ (4 : ℤ) = 16 := by norm_num
       have := zpow_nonneg (by norm_num : (0 : ℚ) ≤ 2) ((E : ℤ) - 10)
       nlinarith
+
+/-! ### `bfloat16`, the upper half of `binary32` -/
+
+/-- The exponent field of `bfloat16` has 8 bits. -/
+theorem expBits_bfloat16 : bfloat16.expBits = 8 := by decide
+
+/-- The exponent field of `binary32` has 8 bits. -/
+theorem expBits_binary32 : binary32.expBits = 8 := by decide
+
+/-- **`bfloat16` is `binary32` cut to its upper 16 bits**: the 16 low bits of `bits`, decoded as
+`bfloat16`, give the number (or the infinity or NaN: `none` for both) that they give as the high
+half of a `binary32` encoding whose low half is zero. So widening `bfloat16` to `binary32` pads
+16 zero bits and is exact. Encodings only: it says nothing about how a program rounds a
+`binary32` number to `bfloat16`. -/
+theorem bfloat16_decode (bits : ℕ) :
+    bfloat16.decode bits = binary32.decode (bits * 2 ^ 16) := by
+  unfold decode decodeParts
+  rw [expBits_bfloat16, expBits_binary32]
+  have hp : bfloat16.p - 1 = 7 := rfl
+  have hp' : binary32.p - 1 = 23 := rfl
+  have h23 : (2 : ℕ) ^ 23 = 2 ^ 7 * 2 ^ 16 := by norm_num
+  have h31 : (2 : ℕ) ^ (23 + 8) = 2 ^ (7 + 8) * 2 ^ 16 := by norm_num
+  have hT : bits * 2 ^ 16 % 2 ^ 23 = bits % 2 ^ 7 * 2 ^ 16 := by
+    rw [h23, Nat.mul_mod_mul_right]
+  have hE : bits * 2 ^ 16 / 2 ^ 23 = bits / 2 ^ 7 := by
+    rw [h23, Nat.mul_div_mul_right _ _ (by positivity)]
+  have hS : bits * 2 ^ 16 / 2 ^ (23 + 8) = bits / 2 ^ (7 + 8) := by
+    rw [h31, Nat.mul_div_mul_right _ _ (by positivity)]
+  rw [hp, hp']
+  dsimp only
+  rw [hT, hE, hS]
+  have hq : bfloat16.qmin = -133 := rfl
+  have hq' : binary32.qmin = -149 := rfl
+  have he : (bfloat16.emax : ℤ) = 127 := rfl
+  have he' : (binary32.emax : ℤ) = 127 := rfl
+  rw [hq, hq', he, he']
+  generalize bits % 2 ^ 7 = T
+  generalize bits / 2 ^ 7 % 2 ^ 8 = E
+  generalize decide (bits / 2 ^ (7 + 8) % 2 = 1) = neg
+  split_ifs <;> simp only [Option.map_some, Option.map_none, pow2_eq]
+  · congr 1
+    rw [show (-149 : ℤ) = -133 + -16 by norm_num, zpow_add₀ (by norm_num)]
+    push_cast; ring
+  · congr 1
+    rw [show (E : ℤ) - 127 - (23 : ℕ) = (E : ℤ) - 127 - (7 : ℕ) + -16 by push_cast; ring,
+      zpow_add₀ (by norm_num)]
+    push_cast; ring
+
+/-- A number of a format is a number of every format with at least its precision and at most
+its least exponent of the last bit `qmin` (exponent range unbounded above). -/
+theorem IsFloat.mono {B B' : Binary} (hp : B.p ≤ B'.p) (hq : B'.qmin ≤ B.qmin) {y : ℚ}
+    (h : B.IsFloat y) : B'.IsFloat y := by
+  obtain ⟨m, q, rfl, hm, hq0⟩ := h
+  refine ⟨m, q, rfl, hm.trans_le ?_, hq.trans hq0⟩
+  exact pow_le_pow_right₀ (by norm_num) hp
+
+/-- **Rounding keeps the numbers of the format**: `roundRaw x = x` when `x` is a number of the
+format (exponent range unbounded above; `round` adds the check for overflow). -/
+theorem roundRaw_eq_self (B : Binary) {x : ℚ} (hx : B.IsFloat x) : B.roundRaw x = x := by
+  have := B.roundRaw_nearest x hx
+  rw [sub_self, abs_zero] at this
+  exact sub_eq_zero.mp (abs_nonpos_iff.mp this)
+
+/-- **Every `bfloat16` number is a `binary32` number** (precision 8 ≤ 24, last bit `2^(−133)`
+at the least, a multiple of `2^(−149)`): converting `bfloat16` to `binary32` is exact
+(`roundRaw_eq_self`). -/
+theorem bfloat16_isFloat_binary32 {y : ℚ} (h : bfloat16.IsFloat y) : binary32.IsFloat y :=
+  h.mono (by decide) (by decide)
+
+/-- **The product of two `bfloat16` numbers is a `binary32` number** unless it is not zero and
+below `2^(−134)` in magnitude: its significand has at most 16 bits, at most the 24 of
+`binary32`, and its last bit is at least `2^(−149)` once the product is at least `2^(−134)`. So
+a `binary32` multiply-accumulate unit computes such products exactly (`roundRaw_eq_self`; the
+overflow above the largest `binary32` number is checked apart). A tiny product, below
+`2^(−134)`, may lose bits: it is rounded among the subnormal numbers of `binary32`. This is the
+reason the products of `bfloat16` weights and activations may be taken exact (`"products":
+"exact"` in `relu-float-bounds`), the inputs then being `bfloat16` numbers: an assumption on
+the program, not checked by this theorem. Hardware that flushes `binary32` subnormal results to
+zero may also flush a product below `2^(−126)`, which this theorem does not cover. -/
+theorem bfloat16_mul_isFloat_binary32 {a b : ℚ} (ha : bfloat16.IsFloat a)
+    (hb : bfloat16.IsFloat b) (h : a * b = 0 ∨ 1 / 2 ^ 134 ≤ |a * b|) :
+    binary32.IsFloat (a * b) := by
+  obtain ⟨m, q, rfl, hm, hq⟩ := ha
+  obtain ⟨n, r, rfl, hn, hr⟩ := hb
+  have hq' : (-133 : ℤ) ≤ q := hq
+  have hr' : (-133 : ℤ) ≤ r := hr
+  have e : (m : ℚ) * 2 ^ q * (n * 2 ^ r) = ((m * n : ℤ) : ℚ) * 2 ^ (q + r) := by
+    rw [zpow_add₀ (by norm_num)]; push_cast; ring
+  have hmn : |m * n| < 2 ^ 16 := by
+    rw [abs_mul]
+    have hm8 : |m| < 2 ^ 8 := hm
+    have hn8 : |n| < 2 ^ 8 := hn
+    nlinarith [abs_nonneg m, abs_nonneg n]
+  have h24 : |m * n| < 2 ^ binary32.p := hmn.trans_le (by decide)
+  by_cases hs : (-149 : ℤ) ≤ q + r
+  · exact ⟨m * n, q + r, e, h24, hs⟩
+  · rw [e] at h ⊢
+    rcases h with h0 | hlow
+    · rw [h0]; exact ⟨0, binary32.qmin, by simp, by simp, le_rfl⟩
+    · exfalso
+      have hmn' : ((|m * n| : ℤ) : ℚ) ≤ 2 ^ 16 - 1 := by
+        have : |m * n| ≤ 2 ^ 16 - 1 := by omega
+        exact_mod_cast this
+      have hz : (2 : ℚ) ^ (q + r) ≤ 2 ^ (-150 : ℤ) :=
+        zpow_le_zpow_right₀ (by norm_num) (by omega)
+      rw [abs_mul, abs_of_pos (by positivity : (0 : ℚ) < 2 ^ (q + r)), ← Int.cast_abs] at hlow
+      have h0 : (0 : ℚ) ≤ ((|m * n| : ℤ) : ℚ) := by exact_mod_cast abs_nonneg _
+      have : ((|m * n| : ℤ) : ℚ) * 2 ^ (q + r) ≤ (2 ^ 16 - 1) * 2 ^ (-150 : ℤ) :=
+        mul_le_mul hmn' hz (by positivity) (by norm_num)
+      norm_num at this hlow
+      linarith
+
+/-- **The error of rounding to `bfloat16`**, to nearest, ties to even (`roundRaw_err` with
+`u = 2^(−8)` and `eta = 2^(−134)`): `|fl(x) − x| ≤ |x| / 2^8 + 2^(−134)`, the exponent range
+unbounded above. Not covered: subnormal results flushed to zero (`Fmt.flush`), other rounding
+directions (`roundDirRaw_err`), overflow (`round`). -/
+theorem bfloat16_roundRaw_err (x : ℚ) :
+    |bfloat16.roundRaw x - x| ≤ |x| / 2 ^ 8 + 1 / 2 ^ 134 := by
+  have := bfloat16.roundRaw_err (by decide) x
+  have hu : bfloat16.u = 1 / 2 ^ 8 := rfl
+  have he : bfloat16.eta = 1 / 2 ^ 134 := rfl
+  rw [hu, he] at this
+  linarith
 
 end Binary
 

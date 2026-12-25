@@ -85,6 +85,25 @@ structure Query where
   /-- The bound of the claim. -/
   d : Rat
 
+/-- What a query may add to the box and the claim: linear constraints `A x ≤ b` on the input
+(row `i` of `A` with entry `i` of `b`; the input set is then the box cut by this polytope), and
+further claims `c' · y ≤ d'` that must hold as well (a conjunction). The default adds nothing. -/
+structure Extra where
+  /-- The rows `a_i` of the input constraints `a_i · x ≤ b_i`. -/
+  A : List (List Rat) := []
+  /-- The right-hand sides `b_i` of the input constraints. -/
+  b : List Rat := []
+  /-- Further claims `(c', d')`, each `c' · y ≤ d'`. -/
+  more : List (List Rat × Rat) := []
+
+/-- The input `x` meets the constraints `a_i · x ≤ b_i` (for each `i` with both a row and a
+right-hand side). -/
+def InPoly (A : List (List Rat)) (b : List Rat) (x : List Rat) : Prop :=
+  ∀ i, i < A.length → i < b.length → dot (A.getD i []) x ≤ b.getD i 0
+
+/-- Every claim of a query: `c · y ≤ d` first, then the further ones. -/
+def claims (Q : Query) (X : Extra) : List (List Rat × Rat) := (Q.c, Q.d) :: X.more
+
 /-- A table of intervals, one per variable: `B[i][j]` is that of variable `(i, j)`. -/
 abbrev Bounds := Array (Array (Rat × Rat))
 
@@ -112,6 +131,14 @@ def initB (Q : Query) : Bounds :=
 structure Prep where
   /-- The query. -/
   Q : Query
+  /-- The input constraints and further claims. -/
+  X : Extra
+  /-- The rows of the input constraints. -/
+  conA : Array (List Rat)
+  /-- The right-hand sides of the input constraints. -/
+  conB : Array Rat
+  /-- The claims. -/
+  cl : Array (List Rat × Rat)
   /-- The weight rows of each layer. -/
   rows : Array (Array (List Rat))
   /-- The biases of each layer. -/
@@ -119,9 +146,10 @@ structure Prep where
   /-- The intervals at the root. -/
   B0 : Bounds
 
-/-- The tables of a query. -/
-def prep (Q : Query) : Prep :=
-  { Q := Q, rows := (Q.net.map fun L => L.W.toArray).toArray,
+/-- The tables of a query, with its input constraints and further claims (none by default). -/
+def prep (Q : Query) (X : Extra := {}) : Prep :=
+  { Q := Q, X := X, conA := X.A.toArray, conB := X.b.toArray, cl := (claims Q X).toArray,
+    rows := (Q.net.map fun L => L.W.toArray).toArray,
     bias := (Q.net.map fun L => L.b.toArray).toArray, B0 := initB Q }
 
 namespace Prep
@@ -139,6 +167,9 @@ def bi (ℓ j : Nat) : Rat := (P.bias.getD ℓ #[]).getD j 0
 
 /-- The number of outputs of layer `ℓ` (rows that have a bias). -/
 def nOut (ℓ : Nat) : Nat := min (P.rows.getD ℓ #[]).size (P.bias.getD ℓ #[]).size
+
+/-- The number of input constraints (those with both a row and a right-hand side). -/
+def nCon : Nat := min P.conA.size P.conB.size
 
 end Prep
 
@@ -168,13 +199,16 @@ def triForm (l u : Rat) (ℓ j : Nat) : Form :=
   let s := u / (u - l)
   ⟨[((2 * ℓ + 1, j), s), ((2 * ℓ + 2, j), -1)], -(s * l)⟩
 
+/-- Input constraint `i`: `b_i − a_i · x`, at least 0 on the input set. -/
+def conForm (P : Prep) (i : Nat) : Form := ⟨terms 0 0 (P.conA.getD i []), P.conB.getD i 0⟩
+
 /-- A multiplier: `(kind, ℓ, j, m)`. -/
 abbrev Entry := Nat × Nat × Nat × Rat
 
 /-- The fact named by a multiplier `(kind, ℓ, j, m)` with its multiplier, if it may be used with
 it under the intervals `B` (`[l, u]` that of `z`): kind 0, the affine map (any sign); 1,
-`a ≥ z` (`m ≥ 0`); 2, the triangle (`m ≥ 0`, and `l < 0 < u`); 3, `a = z` (any sign; `l ≥ 0`).
-Kinds 1 to 3 need a hidden neuron. -/
+`a ≥ z` (`m ≥ 0`); 2, the triangle (`m ≥ 0`, and `l < 0 < u`); 3, `a = z` (any sign; `l ≥ 0`);
+4, input constraint `j` (`ℓ = 0`, `m ≥ 0`). Kinds 1 to 3 need a hidden neuron. -/
 def entryForm (P : Prep) (B : Bounds) (e : Entry) : Option (Rat × Form) :=
   let kd := e.1
   let ℓ := e.2.1
@@ -190,10 +224,14 @@ def entryForm (P : Prep) (B : Bounds) (e : Entry) : Option (Rat × Form) :=
     else none
   else if kd = 3 then
     if ℓ + 1 < P.nL ∧ 0 ≤ lu.1 then some (m, reluForm ℓ j) else none
+  else if kd = 4 then
+    if 0 < P.nL ∧ ℓ = 0 ∧ j < P.nCon ∧ 0 ≤ m then some (m, conForm P j) else none
   else none
 
-/-- The claim as a form: `d − c · y`, where `y` is the output of the last layer. -/
-def target (P : Prep) : Form := ⟨terms (2 * (P.nL - 1) + 1) 0 P.Q.c, P.Q.d⟩
+/-- Claim `i` as a form: `d − c · y`, where `y` is the output of the last layer. -/
+def target (P : Prep) (i : Nat) : Form :=
+  let cd := P.cl.getD i ([], 0)
+  ⟨terms (2 * (P.nL - 1) + 1) 0 cd.1, cd.2⟩
 
 /-- A bound on variable `k` as a form: `v − V k` (`upper`) or `V k − v`. -/
 def boundForm (k : Key) (upper : Bool) (v : Rat) : Form :=
@@ -213,8 +251,10 @@ def leafOk (P : Prep) (B : Bounds) (t : Form) (es : List Entry) : Bool :=
 
 /-- A proof tree. -/
 inductive PTree where
-  /-- A leaf: multipliers proving the claim. -/
+  /-- A leaf: multipliers proving the claim (the first one; the others with nothing). -/
   | leaf (es : List Entry)
+  /-- A leaf: multipliers proving each claim, in order. -/
+  | leaves (ess : List (List Entry))
   /-- A case split on variable `k`: `V k ≤ v`, then `V k ≥ v` (a neuron's phases for `v = 0`). -/
   | split (k : Key) (v : Rat) (below above : PTree)
   /-- A lemma: multipliers proving `V k ≤ v` (`upper`) or `V k ≥ v`, used in the subtree. -/
@@ -224,9 +264,15 @@ inductive PTree where
 def side (B : Bounds) (k : Key) (upper : Bool) (v : Rat) : Rat × Rat :=
   if upper then ((B.get k).1, v) else (v, (B.get k).2)
 
+/-- What a leaf asks to check: each claim, with the multipliers given for it. -/
+def leafObls (P : Prep) (B : Bounds) (ess : List (List Entry)) :
+    List (Bounds × Form × List Entry) :=
+  (List.range P.cl.size).map fun i => (B, target P i, ess.getD i [])
+
 /-- What a tree asks to check: each leaf and each lemma, with its intervals and its form. -/
 def obls (P : Prep) : Bounds → PTree → List (Bounds × Form × List Entry)
-  | B, .leaf es => [(B, target P, es)]
+  | B, .leaf es => leafObls P B [es]
+  | B, .leaves ess => leafObls P B ess
   | B, .split k v t0 t1 =>
     obls P (narrow P B k (side B k true v)) t0 ++ obls P (narrow P B k (side B k false v)) t1
   | B, .lemma k up v es t =>

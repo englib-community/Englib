@@ -22,7 +22,9 @@ of earlier nodes (`GOp`), and gives them their meaning over the real numbers (`G
 **The bound.** Each operation maps boxes to boxes (interval bound propagation), in exact
 rational arithmetic:
 - an affine map by the sign of each weight (`sdotLo`, `sdotHi`);
-- ReLU, leaky ReLU, max pooling at the ends, as they are monotone in each input;
+- ReLU, max pooling and the leaky ReLU of slope `a ≥ 0` (also `a > 1`) at the ends, as they are
+  monotone in each input; the leaky ReLU of slope `a < 0` (not monotone: `a = −1` is `|x|`) by
+  its least value, at an end or at its kink 0, and its greatest, at an end (`leaky_mem`);
 - the sigmoid and tanh at the ends too, with `e^x` enclosed by `Englib.Core.Elementary.Exp`;
 - softmax entry `i` as `1 / (1 + e^(−x_i) Σ_{j ≠ i} e^(x_j))`, decreasing in the other entries
   and increasing in `x_i`: each bound takes `x_i` at one end and the others at the other.
@@ -43,6 +45,7 @@ node: its bounds are the property's.
   box**, if every operation met its conditions.
 * `NeuralNet.gEval_mem_of_cells`: the same on a split of the box, for rational inputs.
 * `NeuralNet.tanh_eq`: `tanh x = 2 σ(2x) − 1`, how tanh is bounded.
+* `NeuralNet.leaky_mem`: the bounds of the leaky ReLU of any slope over an interval.
 
 ## Implementation notes
 
@@ -167,6 +170,20 @@ lemma at0_zipWith' {γ : Type} [Zero γ] (f : γ → γ → γ) (a b : Array γ)
   · rfl
 
 /-! ### Each operation keeps a vector in its box -/
+
+/-- A map entry by entry whose bounds `fq lo hi`, `gq lo hi` hold for every point of `[lo, hi]`
+keeps a vector in the box of those bounds. -/
+lemma box_map2 {fq gq : ℚ → ℚ → ℚ} {fr : ℝ → ℝ}
+    (hb : ∀ (a b : ℚ) (x : ℝ), (a : ℝ) ≤ x → x ≤ b → (fq a b : ℝ) ≤ fr x ∧ fr x ≤ (gq a b : ℝ))
+    {l u : Array ℚ} {x : Array ℝ} (h : BoxA l u x) :
+    BoxA (Array.zipWith fq l u) (Array.zipWith gq l u) (x.map fr) := by
+  obtain ⟨h1, h2, h3⟩ := h
+  refine ⟨by simp [h1, h2], by simp [h1, h2], fun j => ?_⟩
+  rw [at0_zipWith', at0_zipWith', at0_map, h1, h2]
+  by_cases hj : j < x.size
+  · simp only [hj, and_self, ↓reduceIte]
+    exact hb _ _ _ (h3 j).1 (h3 j).2
+  · simp [hj]
 
 /-- A map entry by entry, bounded below by `fq` and above by `gq`, keeps a vector in the mapped
 box. -/
@@ -304,6 +321,25 @@ lemma leakyRR_mono {a : ℚ} (ha : 0 ≤ a) (s t : ℝ) (h : s ≤ t) : leakyRR 
   · linarith
   · nlinarith
   · exact mul_le_mul_of_nonneg_left h ha'
+
+/-- **The leaky ReLU of any slope stays within `leakyLo`, `leakyHi`** on `[lo, hi]`: for
+`a ≥ 0` by monotonicity, for `a < 0` because it is at least 0 and largest at an end. -/
+theorem leaky_mem {a lo hi : ℚ} {x : ℝ} (h1 : (lo : ℝ) ≤ x) (h2 : x ≤ hi) :
+    (leakyLo a lo hi : ℝ) ≤ leakyRR a x ∧ leakyRR a x ≤ (leakyHi a lo hi : ℝ) := by
+  unfold leakyLo leakyHi
+  by_cases ha : 0 ≤ a
+  · simp only [ha, ↓reduceIte, leakyR_cast]
+    exact ⟨leakyRR_mono ha _ _ h1, leakyRR_mono ha _ _ h2⟩
+  have ha' : (a : ℝ) < 0 := by exact_mod_cast lt_of_not_ge ha
+  simp only [ha, ↓reduceIte]
+  push_cast [leakyR_cast]
+  unfold leakyRR
+  constructor
+  · split_ifs <;> push_cast at * <;> nlinarith
+  · split_ifs <;>
+      first
+      | exact le_max_of_le_right (by linarith)
+      | exact le_max_of_le_left (by nlinarith)
 
 lemma expLoQ_le (q : ℚ) : (ExpBounds.expLoQ q : ℝ) ≤ Real.exp q := by
   rw [ExpBounds.expLoQ_eq]; exact ExpBounds.expLo_le q
@@ -475,10 +511,7 @@ theorem GOp.box_mem (op : GOp) {vals : Array (Array ℝ)} {bs : Array (Array ℚ
   | relu s =>
     exact box_map (fun a x hax => by push_cast; exact max_le_max le_rfl hax)
       (fun b x hbx => by push_cast; exact max_le_max le_rfl hbx) (h s)
-  | leaky s a =>
-    simp only [GOp.ok, decide_eq_true_eq] at hok
-    exact box_map (fun q x hqx => by rw [leakyR_cast]; exact leakyRR_mono hok _ _ hqx)
-      (fun q x hqx => by rw [leakyR_cast]; exact leakyRR_mono hok _ _ hqx) (h s)
+  | leaky s a => exact box_map2 (fun lo hi x h1 h2 => leaky_mem h1 h2) (h s)
   | add a b => exact box_add (h a) (h b)
   | maxpool s groups => exact box_maxpool groups (h s)
   | sigmoid s => exact box_map (fun _ _ hax => sigLo_le hax) (fun _ _ hbx => le_sigHi hbx) (h s)

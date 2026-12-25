@@ -1,0 +1,60 @@
+{
+ "kind": "pi-groups",
+ "quantities": [
+  {
+   "name": "F",
+   "unit": "N"
+  },
+  {
+   "name": "rho",
+   "unit": "kg/m3"
+  },
+  {
+   "name": "v",
+   "unit": "m/s"
+  },
+  {
+   "name": "D",
+   "unit": "m"
+  },
+  {
+   "name": "mu",
+   "unit": "Pa s"
+  }
+ ],
+ "groups": [
+  {
+   "name": "drag coefficient",
+   "exponents": {
+    "F": 1,
+    "rho": -1,
+    "v": -2,
+    "D": -2
+   }
+  },
+  {
+   "name": "Reynolds number",
+   "exponents": {
+    "rho": 1,
+    "v": 1,
+    "D": 1,
+    "mu": -1
+   }
+  }
+ ],
+ "values": {
+  "F": 0.12,
+  "rho": 998,
+  "v": 2,
+  "D": 0.05,
+  "mu": 0.001
+ },
+ "bounds": [
+  {
+   "group": "Reynolds number",
+   "lower": 10000,
+   "upper": 200000
+  }
+ ],
+ "name": "drag of a sphere"
+}

@@ -9,8 +9,6 @@
     "layers",
     "inputLow",
     "inputHigh",
-    "objective",
-    "bound",
     "nodes"
   ],
   "additionalProperties": false,
@@ -72,11 +70,61 @@
       "items": {
         "$ref": "common.schema.json#/$defs/rat"
       },
-      "description": "Weights c of the outputs in the claim c · y ≤ bound."
+      "description": "Weights c of the outputs in the claim c · y ≤ bound (give objective and bound, or claims, or both)."
     },
     "bound": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "The bound d of the claim c · y ≤ d."
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Further claims objective · y ≤ bound, all to be proved (after objective and bound if given).",
+      "items": {
+        "type": "object",
+        "required": [
+          "objective",
+          "bound"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "objective": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          },
+          "bound": {
+            "$ref": "common.schema.json#/$defs/rat"
+          }
+        }
+      }
+    },
+    "inputConstraints": {
+      "type": "array",
+      "description": "Linear constraints a · x ≤ b on the input: the input set is the box cut by them (a polytope).",
+      "items": {
+        "type": "object",
+        "required": [
+          "a",
+          "b"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "One weight per input."
+          },
+          "b": {
+            "$ref": "common.schema.json#/$defs/rat"
+          }
+        }
+      }
     },
     "nodes": {
       "type": "array",
@@ -144,7 +192,7 @@
                   },
                   "minItems": 3,
                   "maxItems": 3,
-                  "description": "[kind, layer, neuron]: 0 the affine map z = W x + b (any sign), 1 a ≥ z (m ≥ 0), 2 the triangle a ≤ u (z − l)/(u − l) (m ≥ 0, l < 0 < u), 3 a = z for an active neuron (any sign)."
+                  "description": "[kind, layer, neuron]: 0 the affine map z = W x + b (any sign), 1 a ≥ z (m ≥ 0), 2 the triangle a ≤ u (z − l)/(u − l) (m ≥ 0, l < 0 < u), 3 a = z for an active neuron (any sign), 4 with [4, 0, i] input constraint i (m ≥ 0)."
                 },
                 "m": {
                   "$ref": "common.schema.json#/$defs/rat"
@@ -171,10 +219,42 @@
                   },
                   "minItems": 3,
                   "maxItems": 3,
-                  "description": "[kind, layer, neuron]: 0 the affine map z = W x + b (any sign), 1 a ≥ z (m ≥ 0), 2 the triangle a ≤ u (z − l)/(u − l) (m ≥ 0, l < 0 < u), 3 a = z for an active neuron (any sign)."
+                  "description": "[kind, layer, neuron]: 0 the affine map z = W x + b (any sign), 1 a ≥ z (m ≥ 0), 2 the triangle a ≤ u (z − l)/(u − l) (m ≥ 0, l < 0 < u), 3 a = z for an active neuron (any sign), 4 with [4, 0, i] input constraint i (m ≥ 0)."
                 },
                 "m": {
                   "$ref": "common.schema.json#/$defs/rat"
+                }
+              }
+            }
+          },
+          "leaves": {
+            "type": "array",
+            "minItems": 1,
+            "description": "A leaf with several claims: one list of multipliers per claim, in order (as many lists as claims).",
+            "items": {
+              "type": "array",
+              "description": "Farkas multipliers of the facts that hold at this leaf.",
+              "items": {
+                "type": "object",
+                "required": [
+                  "fact",
+                  "m"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "fact": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "description": "[kind, layer, neuron]: 0 the affine map z = W x + b (any sign), 1 a ≥ z (m ≥ 0), 2 the triangle a ≤ u (z − l)/(u − l) (m ≥ 0, l < 0 < u), 3 a = z for an active neuron (any sign), 4 with [4, 0, i] input constraint i (m ≥ 0)."
+                  },
+                  "m": {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  }
                 }
               }
             }
@@ -195,6 +275,11 @@
                 {
                   "required": [
                     "leaf"
+                  ]
+                },
+                {
+                  "required": [
+                    "leaves"
                   ]
                 }
               ]
@@ -218,8 +303,17 @@
               }
             ],
             "not": {
-              "required": [
-                "leaf"
+              "anyOf": [
+                {
+                  "required": [
+                    "leaf"
+                  ]
+                },
+                {
+                  "required": [
+                    "leaves"
+                  ]
+                }
               ]
             }
           },
@@ -238,6 +332,35 @@
                   "required": [
                     "lemma"
                   ]
+                },
+                {
+                  "required": [
+                    "leaves"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "leaves"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "split"
+                  ]
+                },
+                {
+                  "required": [
+                    "lemma"
+                  ]
+                },
+                {
+                  "required": [
+                    "leaf"
+                  ]
                 }
               ]
             }
@@ -248,5 +371,26 @@
     "name": {
       "type": "string"
     }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "objective",
+        "bound"
+      ]
+    },
+    {
+      "required": [
+        "claims"
+      ]
+    }
+  ],
+  "dependentRequired": {
+    "objective": [
+      "bound"
+    ],
+    "bound": [
+      "objective"
+    ]
   }
 }

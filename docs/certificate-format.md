@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 447 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 450 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -70,9 +70,11 @@ The 447 kinds, by the field of the module that checks them. Each page gives the 
 | `"nasa-credibility"` | every factor of a NASA-STD-7009B capability or results assessment reaches the threshold set by the project | [Credibility of models and simulations: NASA-STD-7009B assessment levels](kinds/nasa-credibility.md) |
 | `"net-graph-bounds"` | every input in a box gives outputs of a network graph within the claimed bounds | [Network graphs (convolutions, residual connections, pooling): output bounds over a box](kinds/net-graph-bounds.md) |
 | `"net-graph-slopes"` | over a box of inputs, outputs of a network graph grow or fall with given inputs, and change by at most claimed Lipschitz bounds | [Network graphs: monotonicity and Lipschitz bounds over a box](kinds/net-graph-slopes.md) |
+| `"normalized-equation"` | the equation holds exactly when its normalized form does, and every normalized coefficient is a number times a dimensionless group of the references | [Normalized equations: the same equation in dimensionless form](kinds/normalized-equation.md) |
 | `"order-of-accuracy"` | on the two finest meshes, the observed order of accuracy is within a tolerance of the formal order | [Code verification: observed order of accuracy](kinds/order-of-accuracy.md) |
 | `"paired-comparison"` | simulated and measured values at the same sites differ by an RMS error of at most `maxRms`, and their Pearson correlation is at least `minCorrelation` | [Validation: RMS error and correlation of paired values](kinds/paired-comparison.md) |
 | `"pcmm"` | every element of a simulation effort is assessed at or above the maturity its project requires | [Simulation maturity: predictive capability maturity model](kinds/pcmm.md) |
+| `"pi-groups"` | the groups are dimensionless, independent and complete: any relation between the quantities that does not depend on the units is a relation between the groups; given values put each bounded group in its range | [Dimensionless groups: a complete set (Buckingham's Π theorem)](kinds/pi-groups.md) |
 | `"plastic-collapse"` | a ductile structure carries a required load factor, with its collapse factor bracketed | [Plastic collapse certificates](kinds/plastic-collapse.md) |
 | `"plate-error"` | the energy of the error of a finite element solution on a rectangular plate is at most `tol²` | [Plate-error certificates](kinds/plate-error.md) |
 | `"polygon-section"` | the exact area, centroid and second moments (and section moduli) of a cross-section bounded by polygons, with holes; the rings are simple, apart, and the holes inside | [Cross-section certificates](kinds/polygon-section.md) |
@@ -80,10 +82,11 @@ The 447 kinds, by the field of the module that checks them. Each page gives the 
 | `"quantized-net-bounds"` | every input in a box gives outputs of a quantised network, run in integer arithmetic, within the claimed bounds, and no accumulator overflows | [Quantised neural networks in integer arithmetic: output bounds over a box of inputs](kinds/quantized-net-bounds.md) |
 | `"relu-bounds"` | every input in a box gives outputs of a feed-forward ReLU network within the claimed bounds | [Neural networks: output bounds over a box of inputs](kinds/relu-bounds.md) |
 | `"relu-float-bounds"` | every input in a box gives outputs of a feed-forward ReLU network, run in a binary floating-point format, within the claimed bounds | [Neural networks run in floating point: output bounds over a box of inputs](kinds/relu-float-bounds.md) |
-| `"relu-proof"` | every input in a box gives an output `y` of a feed-forward ReLU network with `objective · y ≤ bound`, proved by case splits, lemmas and Farkas multipliers | [Neural networks: a property proved by case splits on neurons](kinds/relu-proof.md) |
+| `"relu-proof"` | every input in a box (cut by linear constraints, if given) gives an output `y` of a feed-forward ReLU network with `objective · y ≤ bound` (and each further claim), proved by case splits, lemmas and Farkas multipliers | [Neural networks: a property proved by case splits on neurons](kinds/relu-proof.md) |
 | `"risk-informed-credibility"` | a credibility plan or assessment is consistent with its model risk: the risk follows from the grades, every level below the commensurate one has a rationale, and every assessed level reaches its goal | [Risk-informed credibility (FDA 2023 guidance)](kinds/risk-informed-credibility.md) |
 | `"robust"` | a design formula stays within limits for every value of its inputs in their ranges | [Robust check certificates](kinds/robust.md) |
 | `"root"` | an equation has a solution in a given range, for every value of the other inputs | [Root certificates](kinds/root.md) |
+| `"similitude"` | the model and the prototype have the same value of every matched group, and the prediction gives the prototype the model's value of the group that holds the measured quantity | [Scale models: similitude and the prediction for the prototype](kinds/similitude.md) |
 | `"sos-lyapunov"` | a polynomial system `ẋ = f(x)` has a polynomial Lyapunov function: every state bounded, or decaying | [Sum-of-squares certificates for polynomial systems](kinds/sos-lyapunov.md) |
 | `"sos-region"` | a polynomial system is stable inside a region `V(x) < c` (region of attraction) | [Region-of-attraction certificates](kinds/sos-region.md) |
 | `"sparse-model"` | a model with few terms fits measured data within a tolerance, and (optionally) no term can be dropped or no model with fewer terms fits | [Sparse model certificates](kinds/sparse-model.md) |

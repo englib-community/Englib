@@ -7,7 +7,9 @@
 A certificate of kind `float-error-bound` gives a `format` (`"binary16"`, `"binary32"`,
 `"binary64"` or `"binary128"`, IEEE 754-2019 clause 3.6, or `"binary64Extended"`, the least
 extended format of `binary64` of clause 3.7, Table 3.7: precision 64, `emax` 16383, as the x87
-registers; a wider one is covered too), an `algorithm` with its inputs, a `bound`, and
+registers; a wider one is covered too; or the formats of machine learning `"bfloat16"`, the
+upper 16 bits of `binary32`, precision 8, and `"e5m2"` of the OCP 8-bit Floating Point
+Specification (OFP8), Revision 1.0), an `algorithm` with its inputs, a `bound`, and
 optionally:
 
 - `rounding`: the direction of every operation, `"tiesToEven"` (the default),
