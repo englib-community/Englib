@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 326" width="440" height="326" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>The three cases of a ReLU over an interval</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="326" fill="#ffffff"/><rect x="8.0" y="8.0" width="208.0" height="132.0" rx="6" fill="#ffffff" stroke="#d9d9d9" stroke-width="1.5"/>
+<text x="18.0" y="28.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">off: u ≤ 0</text>
+<line x1="37.2" y1="116.0" x2="186.8" y2="116.0" stroke="#555555" stroke-width="1"/>
+<line x1="112.0" y1="122.0" x2="112.0" y2="51.4" stroke="#555555" stroke-width="1"/>
+<path d="M37.2 116.0 L112.0 116.0 L176.6 51.4" fill="none" stroke="#555555" stroke-width="1.5" stroke-dasharray="4 3"/>
+<path d="M44.0 116.0 L98.4 116.0" fill="none" stroke="#1f5fa8" stroke-width="4"/>
+<line x1="44.0" y1="112.0" x2="44.0" y2="120.0" stroke="#191919" stroke-width="1.5"/>
+<text x="44.0" y="134.0" font-size="13" text-anchor="middle" fill="#191919">l</text>
+<line x1="98.4" y1="112.0" x2="98.4" y2="120.0" stroke="#191919" stroke-width="1.5"/>
+<text x="98.4" y="134.0" font-size="13" text-anchor="middle" fill="#191919">u</text>
+<text x="18.0" y="50.0" font-size="14" text-anchor="start" fill="#1f5fa8" font-weight="700">a = 0</text>
+<rect x="224.0" y="8.0" width="208.0" height="132.0" rx="6" fill="#ffffff" stroke="#d9d9d9" stroke-width="1.5"/>
+<text x="234.0" y="28.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">on: l ≥ 0</text>
+<line x1="253.2" y1="116.0" x2="402.8" y2="116.0" stroke="#555555" stroke-width="1"/>
+<line x1="328.0" y1="122.0" x2="328.0" y2="51.4" stroke="#555555" stroke-width="1"/>
+<path d="M253.2 116.0 L328.0 116.0 L392.6 51.4" fill="none" stroke="#555555" stroke-width="1.5" stroke-dasharray="4 3"/>
+<path d="M341.6 102.4 L396.0 48.0" fill="none" stroke="#1f5fa8" stroke-width="4"/>
+<line x1="341.6" y1="112.0" x2="341.6" y2="120.0" stroke="#191919" stroke-width="1.5"/>
+<text x="341.6" y="134.0" font-size="13" text-anchor="middle" fill="#191919">l</text>
+<line x1="396.0" y1="112.0" x2="396.0" y2="120.0" stroke="#191919" stroke-width="1.5"/>
+<text x="396.0" y="134.0" font-size="13" text-anchor="middle" fill="#191919">u</text>
+<text x="234.0" y="50.0" font-size="14" text-anchor="start" fill="#1f5fa8" font-weight="700">a = z</text>
+<rect x="8.0" y="150.0" width="424.0" height="160.0" rx="6" fill="#ffffff" stroke="#d9d9d9" stroke-width="1.5"/>
+<text x="18.0" y="170.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">unstable: l &lt; 0 &lt; u</text>
+<line x1="46.6" y1="286.0" x2="257.8" y2="286.0" stroke="#555555" stroke-width="1"/>
+<line x1="152.2" y1="292.0" x2="152.2" y2="185.2" stroke="#555555" stroke-width="1"/>
+<path d="M94.6 286.0 L152.2 286.0 L238.6 199.6 Z" fill="url(#h)" stroke="#d9702b" stroke-width="2"/>
+<path d="M46.6 286.0 L152.2 286.0 L243.4 194.8" fill="none" stroke="#555555" stroke-width="1.5" stroke-dasharray="4 3"/>
+<path d="M94.6 286.0 L152.2 286.0 L238.6 199.6" fill="none" stroke="#1f5fa8" stroke-width="4"/>
+<line x1="94.6" y1="282.0" x2="94.6" y2="290.0" stroke="#191919" stroke-width="1.5"/>
+<text x="94.6" y="304.0" font-size="13" text-anchor="middle" fill="#191919">l</text>
+<line x1="238.6" y1="282.0" x2="238.6" y2="290.0" stroke="#191919" stroke-width="1.5"/>
+<text x="238.6" y="304.0" font-size="13" text-anchor="middle" fill="#191919">u</text>
+<text x="272.0" y="176.0" font-size="14" text-anchor="start" fill="#1f5fa8" font-weight="700">a in the triangle</text>
+<text x="272.0" y="204.0" font-size="14" text-anchor="start" fill="#191919">a ≥ 0</text>
+<text x="272.0" y="226.0" font-size="14" text-anchor="start" fill="#191919">a ≥ z</text>
+<text x="272.0" y="248.0" font-size="14" text-anchor="start" fill="#191919">a ≤ u (z − l) / (u − l)</text>
+<text x="272.0" y="278.0" font-size="13" text-anchor="start" fill="#555555">blue: the true ReLU</text>
+<text x="272.0" y="296.0" font-size="13" text-anchor="start" fill="#555555">hatched: what is allowed</text></svg>

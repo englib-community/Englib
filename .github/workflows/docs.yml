@@ -74,6 +74,13 @@ jobs:
           python3 -m pip install --quiet markdown
           python3 scripts/build_site.py --out site
 
+      # The guide as a PDF for a reMarkable 2 (Chrome is on the runner).
+      - name: Build the PDF of the machine-learning guide
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-dejavu
+          python3 scripts/build_guide_pdf.py --out site/machine-learning.pdf
+
       # Runs doc-gen4 (API reference into site/docs) and deploys site/.
       - uses: leanprover-community/docgen-action@main
         id: build-docgen

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 308" width="440" height="308" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>Interval propagation through a network with two neurons</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="308" fill="#ffffff"/><text x="46.0" y="20.0" font-size="13" text-anchor="middle" fill="#555555">inputs</text>
+<text x="168.0" y="20.0" font-size="13" text-anchor="middle" fill="#555555">z = W x</text>
+<text x="290.0" y="20.0" font-size="13" text-anchor="middle" fill="#555555">a = max(0, z)</text>
+<text x="398.0" y="20.0" font-size="13" text-anchor="middle" fill="#555555">output</text>
+<line x1="68.0" y1="90.0" x2="144.0" y2="90.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="81.8" y="80.0" width="20.0" height="17.0" rx="2" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="90.8" y="94.0" font-size="13" text-anchor="middle" fill="#555555">1</text>
+<line x1="68.0" y1="90.0" x2="144.0" y2="200.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="81.8" y="113.0" width="20.0" height="17.0" rx="2" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="90.8" y="127.0" font-size="13" text-anchor="middle" fill="#555555">1</text>
+<line x1="192.0" y1="90.0" x2="266.0" y2="90.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="314.0" y1="90.0" x2="378.0" y2="136.8" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="68.0" y1="200.0" x2="144.0" y2="90.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="81.8" y="157.0" width="20.0" height="17.0" rx="2" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="90.8" y="171.0" font-size="13" text-anchor="middle" fill="#555555">1</text>
+<line x1="68.0" y1="200.0" x2="144.0" y2="200.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="81.8" y="190.0" width="20.0" height="17.0" rx="2" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="90.8" y="204.0" font-size="13" text-anchor="middle" fill="#555555">−1</text>
+<line x1="192.0" y1="200.0" x2="266.0" y2="200.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="314.0" y1="200.0" x2="378.0" y2="153.2" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<circle cx="46" cy="90" r="22" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="46.0" y="95.0" font-size="15" text-anchor="middle" fill="#191919" font-weight="700">x₁</text>
+<text x="46.0" y="132.0" font-size="14" text-anchor="middle" fill="#1f5fa8" font-weight="700">[−1, 1]</text>
+<circle cx="46" cy="200" r="22" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="46.0" y="205.0" font-size="15" text-anchor="middle" fill="#191919" font-weight="700">x₂</text>
+<text x="46.0" y="242.0" font-size="14" text-anchor="middle" fill="#1f5fa8" font-weight="700">[−1, 1]</text>
+<circle cx="168" cy="90" r="22" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="168.0" y="95.0" font-size="15" text-anchor="middle" fill="#191919" font-weight="700">z₁</text>
+<text x="168.0" y="132.0" font-size="14" text-anchor="middle" fill="#1f5fa8" font-weight="700">[−2, 2]</text>
+<circle cx="168" cy="200" r="22" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="168.0" y="205.0" font-size="15" text-anchor="middle" fill="#191919" font-weight="700">z₂</text>
+<text x="168.0" y="242.0" font-size="14" text-anchor="middle" fill="#1f5fa8" font-weight="700">[−2, 2]</text>
+<circle cx="290" cy="90" r="22" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="290.0" y="95.0" font-size="15" text-anchor="middle" fill="#191919" font-weight="700">a₁</text>
+<text x="290.0" y="132.0" font-size="14" text-anchor="middle" fill="#1f5fa8" font-weight="700">[0, 2]</text>
+<circle cx="290" cy="200" r="22" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="290.0" y="205.0" font-size="15" text-anchor="middle" fill="#191919" font-weight="700">a₂</text>
+<text x="290.0" y="242.0" font-size="14" text-anchor="middle" fill="#1f5fa8" font-weight="700">[0, 2]</text>
+<circle cx="400" cy="145" r="22" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="400.0" y="150.0" font-size="15" text-anchor="middle" fill="#191919" font-weight="700">y</text>
+<text x="398.0" y="187.0" font-size="14" text-anchor="middle" fill="#1f5fa8" font-weight="700">[0, 4]</text>
+<text x="220.0" y="276.0" font-size="13" text-anchor="middle" fill="#191919">The true range of y is [0, 2]: z₁ and z₂ cannot both be 2,</text>
+<text x="220.0" y="293.0" font-size="13" text-anchor="middle" fill="#191919">but intervals forget that.</text></svg>

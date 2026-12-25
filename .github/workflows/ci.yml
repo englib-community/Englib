@@ -112,6 +112,7 @@ jobs:
           python3 scripts/regen.py --check
           python3 scripts/check_layers.py
           python3 scripts/check_guide.py
+          python3 scripts/check_ml_guide.py
           python3 -m unittest discover -s python/tests
           lake env lean scripts/LitFields.lean > "$RUNNER_TEMP/fields.json"
           python3 scripts/schemas.py --check --lean "$RUNNER_TEMP/fields.json"
@@ -170,6 +171,8 @@ jobs:
           sudo apt-get install -y gfortran octave
       - name: Certificate corpus and all language examples
         run: examples/run_all.sh
+      - name: Run the code of the machine-learning guide
+        run: python3 scripts/check_ml_guide.py --run
 
   notebook:
     name: Execute the Jupyter notebook

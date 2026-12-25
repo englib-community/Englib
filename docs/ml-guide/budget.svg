@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 348" width="440" height="348" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>Margin budget of each deployment</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="348" fill="#ffffff"/><text x="8.0" y="20.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">How much of the proved margin each version may use</text>
+<line x1="262.4" y1="34.0" x2="262.4" y2="288.0" stroke="#d9702b" stroke-width="2.5" stroke-dasharray="7 4"/>
+<text x="152.0" y="60.0" font-size="13" text-anchor="end" fill="#191919">binary32</text>
+<rect x="160.0" y="44.0" width="2.0" height="22.0" rx="3" fill="#1f5fa8" stroke="none" stroke-width="1.5"/>
+<text x="167.0" y="60.0" font-size="13" text-anchor="start" fill="#191919">0.00002  ✓</text>
+<text x="152.0" y="94.0" font-size="13" text-anchor="end" fill="#191919">pruned below 0.1</text>
+<rect x="160.0" y="78.0" width="5.3" height="22.0" rx="3" fill="#1f5fa8" stroke="none" stroke-width="1.5"/>
+<text x="172.3" y="94.0" font-size="13" text-anchor="start" fill="#191919">0.04  ✓</text>
+<text x="152.0" y="128.0" font-size="13" text-anchor="end" fill="#191919">binary16</text>
+<rect x="160.0" y="112.0" width="22.3" height="22.0" rx="3" fill="#1f5fa8" stroke="none" stroke-width="1.5"/>
+<text x="189.3" y="128.0" font-size="13" text-anchor="start" fill="#191919">0.17  ✓</text>
+<text x="152.0" y="162.0" font-size="13" text-anchor="end" fill="#191919">bfloat16, sums in 32</text>
+<rect x="160.0" y="146.0" width="41.3" height="22.0" rx="3" fill="#1f5fa8" stroke="none" stroke-width="1.5"/>
+<text x="208.3" y="162.0" font-size="13" text-anchor="start" fill="#191919">0.32  ✓</text>
+<text x="152.0" y="196.0" font-size="13" text-anchor="end" fill="#191919">int8</text>
+<rect x="160.0" y="180.0" width="73.8" height="22.0" rx="3" fill="#1f5fa8" stroke="none" stroke-width="1.5"/>
+<text x="269.4" y="196.0" font-size="13" text-anchor="start" fill="#191919">0.58  ✓</text>
+<text x="152.0" y="230.0" font-size="13" text-anchor="end" fill="#191919">bfloat16 only</text>
+<rect x="160.0" y="214.0" width="184.0" height="22.0" rx="3" fill="url(#h)" stroke="#d9702b" stroke-width="1.5"/>
+<text x="351.0" y="230.0" font-size="13" text-anchor="start" fill="#191919">1.44  ✗</text>
+<text x="152.0" y="264.0" font-size="13" text-anchor="end" fill="#191919">weights to 1 decimal</text>
+<rect x="160.0" y="248.0" width="223.0" height="22.0" rx="3" fill="url(#h)" stroke="#d9702b" stroke-width="1.5"/>
+<text x="390.0" y="264.0" font-size="13" text-anchor="start" fill="#191919">1.74  ✗</text>
+<text x="262.4" y="302.0" font-size="13" text-anchor="middle" fill="#191919">proved margin: 0.8</text>
+<text x="8.0" y="328.0" font-size="13" text-anchor="start" fill="#555555">✓ the claim holds for that version; ✗ not proved for it</text></svg>

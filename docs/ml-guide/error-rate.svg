@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 338" width="440" height="338" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>Exact binomial tail against the error rate</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="338" fill="#ffffff"/><text x="8.0" y="20.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Chance of at most 17 errors in 500 items</text>
+<line x1="46.0" y1="266.0" x2="424.0" y2="266.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="40.0" y="271.0" font-size="13" text-anchor="end" fill="#555555">0</text>
+<line x1="46.0" y1="153.0" x2="424.0" y2="153.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="40.0" y="158.0" font-size="13" text-anchor="end" fill="#555555">0.5</text>
+<line x1="46.0" y1="40.0" x2="424.0" y2="40.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="40.0" y="45.0" font-size="13" text-anchor="end" fill="#555555">1</text>
+<rect x="277.1" y="40.0" width="146.9" height="226.0" rx="0" fill="url(#h)" stroke="none" stroke-width="1.5"/>
+<path d="M46.0 43.0 L49.8 43.8 L53.6 44.7 L57.3 45.7 L61.1 46.9 L64.9 48.3 L68.7 49.9 L72.5 51.7 L76.2 53.7 L80.0 55.9 L83.8 58.4 L87.6 61.1 L91.4 64.1 L95.1 67.3 L98.9 70.8 L102.7 74.4 L106.5 78.4 L110.3 82.5 L114.0 86.9 L117.8 91.4 L121.6 96.2 L125.4 101.1 L129.2 106.1 L132.9 111.3 L136.7 116.6 L140.5 122.0 L144.3 127.5 L148.1 133.0 L151.8 138.5 L155.6 144.1 L159.4 149.6 L163.2 155.1 L167.0 160.5 L170.7 165.8 L174.5 171.1 L178.3 176.2 L182.1 181.2 L185.9 186.1 L189.6 190.9 L193.4 195.5 L197.2 199.9 L201.0 204.2 L204.8 208.3 L208.5 212.2 L212.3 215.9 L216.1 219.5 L219.9 222.9 L223.7 226.1 L227.4 229.1 L231.2 232.0 L235.0 234.7 L238.8 237.2 L242.6 239.5 L246.3 241.7 L250.1 243.8 L253.9 245.7 L257.7 247.5 L261.5 249.1 L265.2 250.7 L269.0 252.1 L272.8 253.4 L276.6 254.6 L280.4 255.6 L284.1 256.7 L287.9 257.6 L291.7 258.4 L295.5 259.2 L299.3 259.9 L303.0 260.5 L306.8 261.1 L310.6 261.6 L314.4 262.1 L318.2 262.5 L321.9 262.9 L325.7 263.2 L329.5 263.5 L333.3 263.8 L337.1 264.0 L340.8 264.3 L344.6 264.5 L348.4 264.6 L352.2 264.8 L356.0 264.9 L359.7 265.1 L363.5 265.2 L367.3 265.3 L371.1 265.4 L374.9 265.4 L378.6 265.5 L382.4 265.6 L386.2 265.6 L390.0 265.7 L393.8 265.7 L397.5 265.8 L401.3 265.8 L405.1 265.8 L408.9 265.8 L412.7 265.9 L416.4 265.9 L420.2 265.9 L424.0 265.9" fill="none" stroke="#1f5fa8" stroke-width="3"/>
+<line x1="46.0" y1="254.7" x2="424.0" y2="254.7" stroke="#191919" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="52.0" y="248.7" font-size="13" text-anchor="start" fill="#191919">risk 5 %</text>
+<circle cx="277.1" cy="254.7" r="6" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<rect x="285.1" y="125.9" width="118.0" height="42.0" rx="3" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="291.1" y="142.9" font-size="13" text-anchor="start" fill="#191919">rejected: above</text>
+<text x="291.1" y="159.9" font-size="14" text-anchor="start" fill="#191919" font-weight="700">5.06 %</text>
+<text x="46.0" y="284.0" font-size="13" text-anchor="middle" fill="#555555">2 %</text>
+<text x="121.6" y="284.0" font-size="13" text-anchor="middle" fill="#555555">3 %</text>
+<text x="197.2" y="284.0" font-size="13" text-anchor="middle" fill="#555555">4 %</text>
+<text x="272.8" y="284.0" font-size="13" text-anchor="middle" fill="#555555">5 %</text>
+<text x="348.4" y="284.0" font-size="13" text-anchor="middle" fill="#555555">6 %</text>
+<text x="424.0" y="284.0" font-size="13" text-anchor="middle" fill="#555555">7 %</text>
+<text x="235.0" y="303.0" font-size="13" text-anchor="middle" fill="#555555">true error rate</text>
+<text x="8.0" y="325.0" font-size="13" text-anchor="start" fill="#191919">Observed: 17 of 500 = 3.4 %.</text></svg>

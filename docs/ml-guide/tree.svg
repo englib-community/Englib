@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 380" width="440" height="380" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>The proof tree of the toy network, with the arithmetic of each leaf</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="380" fill="#ffffff"/><rect x="120.0" y="8.0" width="200.0" height="48.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="220.0" y="28.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">sign of z₁?</text>
+<text x="220.0" y="46.0" font-size="13" text-anchor="middle" fill="#555555">z₁ = x₁ + x₂</text>
+<line x1="170.0" y1="56.0" x2="92.0" y2="106.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="270.0" y1="56.0" x2="306.0" y2="106.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="70.0" y="84.0" font-size="14" text-anchor="start" fill="#191919">z₁ ≤ 0</text>
+<text x="300.0" y="84.0" font-size="14" text-anchor="start" fill="#191919">z₁ ≥ 0</text>
+<rect x="8.0" y="108.0" width="164.0" height="92.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="90.0" y="132.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Leaf 1</text>
+<text x="90.0" y="150.0" font-size="13" text-anchor="middle" fill="#555555">a₁ = 0, so y = a₂</text>
+<text x="90.0" y="168.0" font-size="13" text-anchor="middle" fill="#555555">and a₂ ≤ 2</text>
+<text x="90.0" y="186.0" font-size="13" text-anchor="middle" fill="#555555">y ≤ 2  ✓</text>
+<rect x="216.0" y="108.0" width="200.0" height="48.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="316.0" y="128.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">sign of z₂?</text>
+<text x="316.0" y="146.0" font-size="13" text-anchor="middle" fill="#555555">z₂ = x₁ − x₂</text>
+<line x1="270.0" y1="156.0" x2="160.0" y2="236.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="340.0" y1="156.0" x2="340.0" y2="236.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="132.0" y="222.0" font-size="14" text-anchor="start" fill="#191919">z₂ ≤ 0</text>
+<text x="350.0" y="206.0" font-size="14" text-anchor="start" fill="#191919">z₂ ≥ 0</text>
+<rect x="36.0" y="238.0" width="164.0" height="92.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="118.0" y="262.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Leaf 2</text>
+<text x="118.0" y="280.0" font-size="13" text-anchor="middle" fill="#555555">a₂ = 0, so y = a₁</text>
+<text x="118.0" y="298.0" font-size="13" text-anchor="middle" fill="#555555">and a₁ ≤ 2</text>
+<text x="118.0" y="316.0" font-size="13" text-anchor="middle" fill="#555555">y ≤ 2  ✓</text>
+<rect x="232.0" y="238.0" width="200.0" height="92.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="332.0" y="262.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Leaf 3</text>
+<text x="332.0" y="280.0" font-size="13" text-anchor="middle" fill="#555555">both on: y = z₁ + z₂</text>
+<text x="332.0" y="298.0" font-size="13" text-anchor="middle" fill="#555555">= 2 x₁, and x₁ ≤ 1</text>
+<text x="332.0" y="316.0" font-size="13" text-anchor="middle" fill="#555555">y ≤ 2  ✓</text>
+<text x="220.0" y="360.0" font-size="13" text-anchor="middle" fill="#191919">Every input falls in at least one leaf, so y ≤ 2 everywhere.</text></svg>

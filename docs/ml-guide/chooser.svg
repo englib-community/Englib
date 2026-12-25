@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 598" width="440" height="598" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>Which check answers which question</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="598" fill="#ffffff"/><text x="8.0" y="21.0" font-size="14" text-anchor="start" fill="#555555" font-weight="700">The function</text>
+<rect x="8.0" y="28.0" width="424.0" height="50.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="20.0" y="48.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Do the outputs stay in a range?</text>
+<text x="20.0" y="68.0" font-size="13" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">→ relu-bounds, net-graph-bounds</text>
+<rect x="8.0" y="85.0" width="424.0" height="50.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="20.0" y="105.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Intervals too loose? A linear claim?</text>
+<text x="20.0" y="125.0" font-size="13" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">→ relu-proof</text>
+<rect x="8.0" y="142.0" width="424.0" height="50.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="20.0" y="162.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Is the property a VNN-LIB file?</text>
+<text x="20.0" y="182.0" font-size="13" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">→ vnnlib-proof</text>
+<rect x="8.0" y="199.0" width="424.0" height="50.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="20.0" y="219.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Does it respect a trend? How sensitive?</text>
+<text x="20.0" y="239.0" font-size="13" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">→ net-graph-slopes</text>
+<text x="8.0" y="271.0" font-size="14" text-anchor="start" fill="#555555" font-weight="700">The deployed version</text>
+<rect x="8.0" y="278.0" width="424.0" height="50.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="20.0" y="298.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Does the float version agree?</text>
+<text x="20.0" y="318.0" font-size="13" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">→ relu-float-gap, …-float-bounds</text>
+<rect x="8.0" y="335.0" width="424.0" height="50.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="20.0" y="355.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Does the int8 version agree?</text>
+<text x="20.0" y="375.0" font-size="13" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">→ quantized-net-gap, …-net-bounds</text>
+<rect x="8.0" y="392.0" width="424.0" height="50.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="20.0" y="412.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Pruned, rounded, fused: the same?</text>
+<text x="20.0" y="432.0" font-size="13" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">→ relu-equivalence</text>
+<text x="8.0" y="464.0" font-size="14" text-anchor="start" fill="#555555" font-weight="700">The data</text>
+<rect x="8.0" y="471.0" width="424.0" height="50.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="20.0" y="491.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">How often is it wrong?</text>
+<text x="20.0" y="511.0" font-size="13" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">→ error-rate-bound</text>
+<rect x="8.0" y="528.0" width="424.0" height="50.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="20.0" y="548.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">When should it say “I don’t know”?</text>
+<text x="20.0" y="568.0" font-size="13" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">→ conformal-coverage</text></svg>

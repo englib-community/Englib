@@ -30,6 +30,7 @@ PAGES = {  # source -> (output, navigation title or None)
     "docs/daily-usage.md": ("daily-usage.html", "Daily usage"),
     "docs/tutorial.md": ("tutorial.html", "Tutorial"),
     "docs/beginners-guide.md": ("beginners-guide.html", "Beginner's guide"),
+    "docs/machine-learning.md": ("machine-learning.html", "Machine learning"),
     "docs/organization.md": ("organization.html", "Organisation"),
     "docs/certificate-format.md": ("certificate-format.html", "Certificates"),
     "docs/architecture.md": ("architecture.html", "Architecture"),
@@ -42,6 +43,8 @@ PAGES = {  # source -> (output, navigation title or None)
     "docs/certificate-kinds.md": ("certificate-kinds.html", None),
     "docs/examples-by-problem.md": ("examples-by-problem.html", "Examples"),
 }
+#: The figures of the machine-learning guide (made by docs/ml-guide/figures.py).
+FIGURES = "docs/ml-guide/"
 # One page per field (docs/fields/*.md), linked from the overview on the home page.
 PAGES.update({f"docs/fields/{p.name}": (f"field-{p.stem}.html", None)
               for p in sorted((ROOT / "docs" / "fields").glob("*.md"))})
@@ -64,6 +67,9 @@ pre code { background: none; padding: 0; }
 table { border-collapse: collapse; margin: 1rem 0; display: block; overflow-x: auto; }
 th, td { border: 1px solid #d0d7de; padding: .35rem .6rem; vertical-align: top; }
 th { background: #f6f8fa; }
+img { max-width: 100%; height: auto; background: #fff; border-radius: 6px; }
+p > img:only-child { display: block; margin: 1.2rem auto; width: min(100%, 34rem); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 4px solid #1f5fa8; }
 footer { max-width: 60rem; margin: 0 auto; padding: 1rem 1.5rem 2rem; color: #59636e;
          font-size: .9em; border-top: 1px solid #d0d7de; }
 @media (prefers-color-scheme: dark) {
@@ -89,6 +95,8 @@ def rewrite_link(target: str, source: str) -> str:
         return PAGES[rel][0] + suffix
     if rel == "docs/paper/englib.pdf":
         return "englib.pdf"
+    if rel.startswith(FIGURES) and rel.endswith(".svg"):
+        return rel.removeprefix("docs/")
     kind = "tree" if resolved.is_dir() else "blob"
     return f"{REPO}/{kind}/main/{rel}{suffix}"
 
@@ -133,6 +141,9 @@ def main() -> int:
     pdf = ROOT / "docs" / "paper" / "englib.pdf"
     if pdf.exists():
         shutil.copy(pdf, out / "englib.pdf")
+    (out / "ml-guide").mkdir(exist_ok=True)
+    for figure in sorted((ROOT / FIGURES).glob("*.svg")):
+        shutil.copy(figure, out / "ml-guide" / figure.name)
     # The slides: each deck's text version and its PDF, when built (the Docs workflow builds
     # them in docs/slides/; latexmk -outdir=build locally). The general deck's text version is
     # slides/index.html; its first address, englib-slides.html, sends to it.

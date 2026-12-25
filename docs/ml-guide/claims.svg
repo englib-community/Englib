@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 376" width="440" height="376" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>What is proved, what is measured, what stays your judgement</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="376" fill="#ffffff"/><rect x="8.0" y="8.0" width="424.0" height="74.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="22.0" y="33.0" font-size="15" text-anchor="start" fill="#191919" font-weight="700">The network as a function</text>
+<text x="418.0" y="33.0" font-size="13" text-anchor="end" fill="#191919" font-weight="700">PROVED</text>
+<text x="22.0" y="53.0" font-size="13" text-anchor="start" fill="#555555">bounds, properties, trends, for every</text>
+<text x="22.0" y="70.0" font-size="13" text-anchor="start" fill="#555555">input of a set</text>
+<rect x="8.0" y="92.0" width="424.0" height="74.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="22.0" y="117.0" font-size="15" text-anchor="start" fill="#191919" font-weight="700">The network as deployed</text>
+<text x="418.0" y="117.0" font-size="13" text-anchor="end" fill="#191919" font-weight="700">PROVED*</text>
+<text x="22.0" y="137.0" font-size="13" text-anchor="start" fill="#555555">rounding, integers, pruning: a bound on</text>
+<text x="22.0" y="154.0" font-size="13" text-anchor="start" fill="#555555">the distance to the exact network</text>
+<rect x="8.0" y="176.0" width="424.0" height="74.0" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="22.0" y="201.0" font-size="15" text-anchor="start" fill="#191919" font-weight="700">The network on data</text>
+<text x="418.0" y="201.0" font-size="13" text-anchor="end" fill="#191919" font-weight="700">PROVED IF</text>
+<text x="22.0" y="221.0" font-size="13" text-anchor="start" fill="#555555">error rate, coverage: a probability,</text>
+<text x="22.0" y="238.0" font-size="13" text-anchor="start" fill="#555555">if the sample is a fair one</text>
+<rect x="8.0" y="260.0" width="424.0" height="74.0" rx="6" fill="url(#h)" stroke="#d9702b" stroke-width="1.5"/>
+<rect x="16.0" y="267.0" width="408.0" height="60.0" rx="4" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="22.0" y="285.0" font-size="15" text-anchor="start" fill="#191919" font-weight="700">The network and the world</text>
+<text x="418.0" y="285.0" font-size="13" text-anchor="end" fill="#191919" font-weight="700">NOT PROVED</text>
+<text x="22.0" y="305.0" font-size="13" text-anchor="start" fill="#555555">right inputs, right question, right use:</text>
+<text x="22.0" y="322.0" font-size="13" text-anchor="start" fill="#555555">tests, standards, judgement</text>
+<text x="8.0" y="360.0" font-size="13" text-anchor="start" fill="#555555">* in the stated model of the arithmetic</text></svg>

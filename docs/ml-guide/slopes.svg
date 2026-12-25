@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 380" width="440" height="380" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>Least slope of the margin with the vibration, on 12 boxes</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="380" fill="#ffffff"/><text x="8.0" y="20.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Least slope of the margin with the vibration</text>
+<rect x="41.0" y="213.0" width="122.0" height="58.0" rx="3" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1"/>
+<text x="102.0" y="248.0" font-size="16" text-anchor="middle" fill="#191919" font-weight="700">+3.6</text>
+<rect x="41.0" y="153.0" width="122.0" height="58.0" rx="3" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1"/>
+<text x="102.0" y="188.0" font-size="16" text-anchor="middle" fill="#191919" font-weight="700">+21.2</text>
+<rect x="41.0" y="93.0" width="122.0" height="58.0" rx="3" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1"/>
+<text x="102.0" y="128.0" font-size="16" text-anchor="middle" fill="#191919" font-weight="700">+12.3</text>
+<rect x="41.0" y="33.0" width="122.0" height="58.0" rx="3" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1"/>
+<text x="102.0" y="68.0" font-size="16" text-anchor="middle" fill="#191919" font-weight="700">+12.3</text>
+<rect x="165.0" y="213.0" width="122.0" height="58.0" rx="3" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1"/>
+<text x="226.0" y="248.0" font-size="16" text-anchor="middle" fill="#191919" font-weight="700">+3.3</text>
+<rect x="165.0" y="153.0" width="122.0" height="58.0" rx="3" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1"/>
+<text x="226.0" y="188.0" font-size="16" text-anchor="middle" fill="#191919" font-weight="700">+13.9</text>
+<rect x="165.0" y="93.0" width="122.0" height="58.0" rx="3" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1"/>
+<text x="226.0" y="128.0" font-size="16" text-anchor="middle" fill="#191919" font-weight="700">+13.9</text>
+<rect x="165.0" y="33.0" width="122.0" height="58.0" rx="3" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1"/>
+<text x="226.0" y="68.0" font-size="16" text-anchor="middle" fill="#191919" font-weight="700">+13.9</text>
+<rect x="289.0" y="213.0" width="122.0" height="58.0" rx="3" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1"/>
+<text x="350.0" y="248.0" font-size="16" text-anchor="middle" fill="#191919" font-weight="700">+7.4</text>
+<rect x="289.0" y="153.0" width="122.0" height="58.0" rx="3" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1"/>
+<text x="350.0" y="188.0" font-size="16" text-anchor="middle" fill="#191919" font-weight="700">+21.3</text>
+<rect x="289.0" y="93.0" width="122.0" height="58.0" rx="3" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1"/>
+<text x="350.0" y="128.0" font-size="16" text-anchor="middle" fill="#191919" font-weight="700">+21.3</text>
+<rect x="289.0" y="33.0" width="122.0" height="58.0" rx="3" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1"/>
+<text x="350.0" y="68.0" font-size="16" text-anchor="middle" fill="#191919" font-weight="700">+13.7</text>
+<text x="34.0" y="277.0" font-size="13" text-anchor="end" fill="#555555">0</text>
+<text x="34.0" y="157.0" font-size="13" text-anchor="end" fill="#555555">0.5</text>
+<text x="34.0" y="37.0" font-size="13" text-anchor="end" fill="#555555">1</text>
+<text x="40.0" y="289.0" font-size="13" text-anchor="middle" fill="#555555">0</text>
+<text x="164.0" y="289.0" font-size="13" text-anchor="middle" fill="#555555">⅓</text>
+<text x="288.0" y="289.0" font-size="13" text-anchor="middle" fill="#555555">⅔</text>
+<text x="412.0" y="289.0" font-size="13" text-anchor="middle" fill="#555555">1</text>
+<text x="226.0" y="306.0" font-size="13" text-anchor="middle" fill="#555555">flow →   (vibration goes up)</text>
+<text x="8.0" y="330.0" font-size="13" text-anchor="start" fill="#191919">One box for everything: least slope −3.0, so refused.</text>
+<text x="8.0" y="350.0" font-size="13" text-anchor="start" fill="#191919">Twelve boxes: every slope is above 0, so the margin always</text>
+<text x="8.0" y="367.0" font-size="13" text-anchor="start" fill="#191919">grows with the vibration.</text></svg>
