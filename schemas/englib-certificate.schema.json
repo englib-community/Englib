@@ -286,6 +286,7 @@
         "muscle-force",
         "nasa-credibility",
         "net-graph-bounds",
+        "net-graph-float-bounds",
         "net-graph-slopes",
         "niederer-benchmark",
         "noise-dose",
@@ -345,6 +346,7 @@
         "regen-energy",
         "relu-bounds",
         "relu-float-bounds",
+        "relu-float-gap",
         "relu-proof",
         "remediation",
         "repetition-code",
@@ -4653,6 +4655,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "net-graph-float-bounds"
+          }
+        }
+      },
+      "then": {
+        "$ref": "net-graph-float-bounds.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "net-graph-slopes"
           }
         }
@@ -5529,6 +5546,21 @@
       },
       "then": {
         "$ref": "relu-float-bounds.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "relu-float-gap"
+          }
+        }
+      },
+      "then": {
+        "$ref": "relu-float-gap.schema.json"
       }
     },
     {

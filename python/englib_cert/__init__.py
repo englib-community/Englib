@@ -286,6 +286,7 @@ kind                                   producers
 ``muscle-force``                       ``muscle_force_certificate``
 ``nasa-credibility``                   ``nasa_credibility_certificate``
 ``net-graph-bounds``                   ``net_graph_bounds_certificate``
+``net-graph-float-bounds``             ``net_graph_float_bounds_certificate``
 ``net-graph-slopes``                   ``net_graph_slopes_certificate``
 ``niederer-benchmark``                 ``niederer_benchmark_certificate``
 ``noise-dose``                         ``noise_dose_certificate``
@@ -345,6 +346,7 @@ kind                                   producers
 ``regen-energy``                       ``regen_energy_certificate``
 ``relu-bounds``                        ``relu_bounds_certificate``
 ``relu-float-bounds``                  ``relu_float_bounds_certificate``
+``relu-float-gap``                     ``relu_float_gap_certificate``
 ``relu-proof``                         ``relu_proof_certificate``
 ``remediation``                        ``remediation_certificate``
 ``repetition-code``                    ``repetition_code_certificate``
@@ -1299,6 +1301,15 @@ from .neural_net import (  # noqa: F401
     relu_float_bounds,
     relu_float_bounds_certificate,
     relu_proof_certificate,
+)
+from .neural_net_float_gap import (  # noqa: F401
+    relu_float_gap,
+    relu_float_gap_certificate,
+)
+from .neural_net_graph_float import (  # noqa: F401
+    graph_float_bounds,
+    graph_float_eval,
+    net_graph_float_bounds_certificate,
 )
 from .onnx_net import (  # noqa: F401
     onnx_nodes,

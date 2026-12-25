@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/relu-float-gap.schema.json",
+  "title": "Englib relu-float-gap certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "format",
+    "layers",
+    "inputLow",
+    "inputHigh",
+    "gap"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "relu-float-gap"
+    },
+    "format": {
+      "enum": [
+        "binary16",
+        "binary32",
+        "binary64",
+        "bfloat16",
+        "e5m2",
+        "e4m3"
+      ],
+      "description": "The format of the sums (and of the products and outputs unless products and output say otherwise). bfloat16: the upper 16 bits of binary32 (precision 8); every rounding to nearest, ties to even; e5m2 and e4m3: OCP 8-bit Floating Point Specification (OFP8), Revision 1.0."
+    },
+    "products": {
+      "description": "The format of the products, or exact (as tensor cores compute the products of binary16 or bfloat16 numbers). Default: format.",
+      "enum": [
+        "exact",
+        "binary16",
+        "binary32",
+        "binary64",
+        "bfloat16",
+        "e5m2",
+        "e4m3"
+      ]
+    },
+    "output": {
+      "description": "The format each output of a layer is rounded to (for example binary16 when the next layer reads its inputs in it). Default: none, kept as summed.",
+      "enum": [
+        "binary16",
+        "binary32",
+        "binary64",
+        "bfloat16",
+        "e5m2",
+        "e4m3"
+      ]
+    },
+    "subnormals": {
+      "enum": [
+        "keep",
+        "flush"
+      ],
+      "description": "flush if subnormal results may be flushed to zero (as Cloud TPUs do in bfloat16): the least positive normal number of each format joins its absolute error; default keep"
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Affine layers, input first; ReLU between them, none after the last.",
+      "items": {
+        "type": "object",
+        "required": [
+          "weights",
+          "bias"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "weights": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            },
+            "description": "One row per output."
+          },
+          "bias": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          }
+        }
+      }
+    },
+    "inputLow": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Lower ends of the input box."
+    },
+    "inputHigh": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Upper ends of the input box."
+    },
+    "splits": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "Equal parts along each input (default 1)."
+    },
+    "gap": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Claimed bound on |y_float[k] - y_exact[k]| for each output k: the network run in floating point against the same network in exact arithmetic, at the same input, for every input of the box."
+    },
+    "training": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      },
+      "description": "Training inputs; the input box must lie within their range."
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}

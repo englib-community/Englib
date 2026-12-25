@@ -80,7 +80,9 @@
 | `Core.Modes.Residual` | natural frequencies enclosed from computed mode shapes and their residuals, for sparse models with lumped masses | **some mode has `(λ − μ)² vᵀ M v ≤ rᵀ M⁻¹ r`** |
 | `Core.NeuralNet` | feed-forward ReLU networks, interval bound propagation, input splitting | **every input in a box gives an output within the computed bounds** |
 | `Core.NeuralNet.Farkas` | proofs of properties of ReLU networks by case splits on neurons and Farkas multipliers, as complete verifiers search for them | **a passing proof tree shows that every input in the box (cut by linear input constraints, if any) meets every claim** |
+| `Core.NeuralNet.FloatGap` | the distance between a ReLU network run in floating point and its exact twin, at the same input | **every input in a box gives, in floating point, outputs within the propagated gaps of the exact outputs** |
 | `Core.NeuralNet.Graph` | networks as graphs of sparse affine maps, ReLU, leaky ReLU, sums, max pooling, sigmoid, tanh and softmax | **every input in a box gives an output within the computed bounds** |
+| `Core.NeuralNet.GraphFloat` | network graphs (sparse affine maps, ReLU, leaky ReLU, sums, max pooling) run in floating point, mixed precision | **every input in a box gives, in floating point, an output within the computed bounds** |
 | `Core.NeuralNet.Quantized` | quantised networks in integer arithmetic: zero points, fixed-point multipliers, rounding rules, clamps | **every input in a box gives an output within the computed bounds**, and no accumulator overflows |
 | `Core.NeuralNet.Rounded` | rounding to nearest in a binary format, sums in any order, ReLU networks run in floating point | **every input in a box gives, in floating point, an output within the computed bounds** |
 | `Core.NeuralNet.Slope` | interval bounds on the slopes of network graphs | **monotonicity and Lipschitz bounds of a network over a box of inputs** |

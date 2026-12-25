@@ -488,9 +488,11 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   - inference in floating point (done for binary16, binary32 and binary64, sums in any order,
     with or without fused multiply-add: `relu-float-bounds`; bfloat16, mixed precision and
     hardware that flushes subnormal numbers to zero done 2026-12-25, field `subnormals`;
-    integer quantisation: `quantized-net-bounds`); next: rounding errors through network
-    graphs (`net-graph-bounds` run in a float format), and the gap between a float network and
-    its exact twin over a whole box;
+    integer quantisation: `quantized-net-bounds`; network graphs in a float format,
+    `net-graph-float-bounds`, and the gap between a float network and its exact twin over a
+    whole box, `relu-float-gap`, done 2026-12-25); next: the gap of a quantised network to its
+    float reference, smooth activations with proved library error bounds, tighter gaps (ReLU
+    clipping, intersection with the float bounds);
   - other activations that are piecewise linear (done 2026-12-25: leaky ReLU of any slope,
     max pooling over any groups, global max pooling, in `net-graph-bounds` and
     `net-graph-slopes`) and properties with several linear constraints on the input (done

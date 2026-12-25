@@ -47,6 +47,8 @@ each row's output lies within `rowErr` of its exact range (`neuron_mem`).
 
 ## Main statements
 
+* `NeuralNet.neuron_err`: the output of a row as run is within `rowErr` of the exact value at
+  the same input.
 * `NeuralNet.evalF_mem_boundsF`: **every input in the box gives, in floating point, an output in
   the propagated box**, whatever the order of the sums.
 * `NeuralNet.evalF_mem_of_cells`: the same on a split of the box.
@@ -159,11 +161,11 @@ lemma prods : ∀ (w l u x : List ℚ), InBox l u x →
     · have hx : xs.length = ls.length := inBox_length h
       simp [nProd, hx] at i3 ⊢
 
-/-- **One row, as run**: every input in the box gives an output between `rowLo` and `rowHi`,
-if `rowOk`. -/
-theorem neuron_mem {P : Prec} {w l u x : List ℚ} {b y : ℚ} (hx : InBox l u x)
+/-- **One row, as run: its error.** Every input in the box gives an output within `rowErr` of
+the exact value `b + w · x` at the same input, if `rowOk`. -/
+theorem neuron_err {P : Prec} {w l u x : List ℚ} {b y : ℚ} (hx : InBox l u x)
     (hok : rowOk P w b l u = true) (hy : Neuron P w x b y) :
-    rowLo P w b l u ≤ y ∧ y ≤ rowHi P w b l u := by
+    |y - (b + dot w x)| ≤ rowErr P w b l u := by
   simp only [rowOk, Bool.and_eq_true, decide_eq_true_eq] at hok
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hu, he⟩, hnu⟩, hpu⟩, hpe⟩, hA⟩, hP⟩, hou⟩, hoe⟩, hO⟩ := hok
   obtain ⟨ps, s, hR, hT, hY⟩ := hy
@@ -184,10 +186,8 @@ theorem neuron_mem {P : Prec} {w l u x : List ℚ} {b y : ℚ} (hx : InBox l u x
   obtain ⟨r1, r2, r3⟩ := rounded hR' (fun t ht => by
     have := abs_le_sum_abs ht; linarith)
   rw [s3] at r1 r2 r3
-  -- The bound on `(1 + u)^n`.
   have hpow : (1 + F.u) ^ n ≤ Pa := (pow_le_inv hu hnu).trans (le_upQ _)
   have hpow1 : 1 ≤ (1 + F.u) ^ n := one_le_pow₀ (by linarith)
-  -- The terms of the sum: the bias and the rounded products.
   have hlen : (b :: ps).length - 1 = n := by simp [r3, n]
   have hS : ((b :: ps).map abs).sum ≤ rowA' P n A := by
     simp only [List.map_cons, List.sum_cons, rowA']
@@ -212,7 +212,6 @@ theorem neuron_mem {P : Prec} {w l u x : List ℚ} {b y : ℚ} (hx : InBox l u x
     simp only [E1, rowErr1]
     rw [q]
     linarith
-  -- The rounding of the output.
   have hdot : |b + dot w x| ≤ A := by
     have h1 := abs_add_le b (dot w x)
     have h2 : |dot w x| ≤ (ts.map abs).sum := s1 ▸ abs_sum_le ts
@@ -221,12 +220,18 @@ theorem neuron_mem {P : Prec} {w l u x : List ℚ} {b y : ℚ} (hx : InBox l u x
     have := abs_sub_abs_le_abs_sub s (b + dot w x); linarith
   have hout := hY.fmtOr (A + E1) (hs.trans hO)
   have e4 : Fo.u * |s| ≤ Fo.u * (A + E1) := mul_le_mul_of_nonneg_left hs hou
-  have total : |y - (b + dot w x)| ≤ rowErr P w b l u := by
-    have tri := abs_add_le (y - s) (s - (b + dot w x))
-    have q : y - (b + dot w x) = y - s + (s - (b + dot w x)) := by ring
-    simp only [rowErr]
-    rw [q]
-    linarith
+  have tri := abs_add_le (y - s) (s - (b + dot w x))
+  have q : y - (b + dot w x) = y - s + (s - (b + dot w x)) := by ring
+  simp only [rowErr]
+  rw [q]
+  linarith
+
+/-- **One row, as run**: every input in the box gives an output between `rowLo` and `rowHi`,
+if `rowOk`. -/
+theorem neuron_mem {P : Prec} {w l u x : List ℚ} {b y : ℚ} (hx : InBox l u x)
+    (hok : rowOk P w b l u = true) (hy : Neuron P w x b y) :
+    rowLo P w b l u ≤ y ∧ y ≤ rowHi P w b l u := by
+  have total := neuron_err hx hok hy
   obtain ⟨d1, d2⟩ := dot_mem w l u x hx
   have := abs_le.1 total
   constructor
