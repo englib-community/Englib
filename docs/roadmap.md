@@ -355,7 +355,8 @@ sigmoid, tanh and softmax (`net-graph-bounds`), floating point in dense networks
 subnormals, smooth activations with a declared library accuracy), integer quantisation
 (`quantized-net-bounds`), and the distances between a network as run and its reference
 (`relu-float-gap`, `quantized-net-gap`), the distance between two networks of the same shape
-(`relu-equivalence`), at least one of several claims at each input (`relu-proof`,
+(`relu-equivalence`), claims on a network as it runs, in floating point or in integers
+(`relu-deployed`), at least one of several claims at each input (`relu-proof`,
 `anyOf`), VNN-LIB queries read by the checker and proved ([vnnlib.md](vnnlib.md),
 `vnnlib-proof`), case trees of other
 verifiers used as a guide (APTP files), exact

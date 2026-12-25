@@ -339,6 +339,8 @@
 | `Cert.Core.Modes` | [`"frequency-bands"`](../kinds/frequency-bands.md) |
 | `Cert.Core.NeuralNet.Meaning` | Neural network output bounds certificates: what a verified one means |
 | `Cert.Core.NeuralNet` | [`"relu-bounds"`](../kinds/relu-bounds.md) |
+| `Cert.Core.NeuralNetDeployed.Meaning` | NeuralNetDeployed: what a verified one means |
+| `Cert.Core.NeuralNetDeployed` | [`"relu-float-gap"`](../kinds/relu-float-gap.md), [`"quantized-net-gap"`](../kinds/quantized-net-gap.md), [`"relu-proof"`](../kinds/relu-proof.md), [`"relu-deployed"`](../kinds/relu-deployed.md) |
 | `Cert.Core.NeuralNetEquiv.Meaning` | Equivalence of two ReLU networks over a box: what a verified certificate means |
 | `Cert.Core.NeuralNetEquiv` | [`"relu-equivalence"`](../kinds/relu-equivalence.md) |
 | `Cert.Core.NeuralNetFloat.Meaning` | Bounds on a ReLU network run in floating point: what a verified certificate means |

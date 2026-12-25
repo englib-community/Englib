@@ -450,6 +450,8 @@ public import Englib.Cert.Core.Modes.Residuals
 public import Englib.Cert.Core.Modes.Residuals.Meaning
 public import Englib.Cert.Core.NeuralNet
 public import Englib.Cert.Core.NeuralNet.Meaning
+public import Englib.Cert.Core.NeuralNetDeployed
+public import Englib.Cert.Core.NeuralNetDeployed.Meaning
 public import Englib.Cert.Core.NeuralNetEquiv
 public import Englib.Cert.Core.NeuralNetEquiv.Meaning
 public import Englib.Cert.Core.NeuralNetFloat
@@ -1308,6 +1310,8 @@ public import Englib.Core.Modes.Residual.Defs
 public import Englib.Core.Modes.Shape
 public import Englib.Core.NeuralNet
 public import Englib.Core.NeuralNet.Defs
+public import Englib.Core.NeuralNet.Deployed
+public import Englib.Core.NeuralNet.Deployed.Defs
 public import Englib.Core.NeuralNet.Equiv
 public import Englib.Core.NeuralNet.Equiv.Defs
 public import Englib.Core.NeuralNet.Farkas

@@ -436,6 +436,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - How far can a finite element answer for a heated rod be from the true one? [`bar_error_heated_rod.py`](../examples/python/bar_error_heated_rod.py)
 - Do the outputs of a neural network run in bfloat16 stay within bounds for every input [`bfloat16_net.py`](../examples/python/bfloat16_net.py)
 - What does a test set prove about a classifier's error rate and prediction sets? [`conformal_coverage.py`](../examples/python/conformal_coverage.py)
+- Does a property of a neural network still hold once it runs in half precision or in 8-bit [`deployed_network.py`](../examples/python/deployed_network.py)
 - Are these dimensionless groups complete, this scale model right, this equation well normalized? [`dimensional.py`](../examples/python/dimensional.py)
 - How wrong is a finite element model of a solid block? [`elastic_block_error.py`](../examples/python/elastic_block_error.py)
 - How wrong is a finite element model of a plate? [`elastic_cantilever_error.py`](../examples/python/elastic_cantilever_error.py)

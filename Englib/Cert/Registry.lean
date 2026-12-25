@@ -172,6 +172,7 @@ public import Englib.Cert.Core.Modes.Combination
 public import Englib.Cert.Core.Modes.Frequencies
 public import Englib.Cert.Core.Modes.Residuals
 public import Englib.Cert.Core.NeuralNet
+public import Englib.Cert.Core.NeuralNetDeployed
 public import Englib.Cert.Core.NeuralNetEquiv
 public import Englib.Cert.Core.NeuralNetFloat
 public import Englib.Cert.Core.NeuralNetFloatGap
@@ -623,6 +624,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreModesResiduals.kinds,
   Englib.Cert.Kinds.CoreModes.kinds,
   Englib.Cert.Kinds.CoreNeuralNet.kinds,
+  Englib.Cert.Kinds.CoreNeuralNetDeployed.kinds,
   Englib.Cert.Kinds.CoreNeuralNetEquiv.kinds,
   Englib.Cert.Kinds.CoreNeuralNetFloat.kinds,
   Englib.Cert.Kinds.CoreNeuralNetFloatGap.kinds,

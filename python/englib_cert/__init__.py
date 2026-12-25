@@ -349,6 +349,7 @@ kind                                   producers
 ``recycling-cap``                      ``recycling_cap_certificate``
 ``regen-energy``                       ``regen_energy_certificate``
 ``relu-bounds``                        ``relu_bounds_certificate``
+``relu-deployed``                      ``relu_deployed_certificate``
 ``relu-equivalence``                   ``relu_equivalence_certificate``
 ``relu-float-bounds``                  ``relu_float_bounds_certificate``
 ``relu-float-gap``                     ``relu_float_gap_certificate``
@@ -1330,6 +1331,10 @@ from .neural_net import (  # noqa: F401
     relu_float_bounds,
     relu_float_bounds_certificate,
     relu_proof_certificate,
+)
+from .neural_net_deployed import (  # noqa: F401
+    DeployedMarginError,
+    relu_deployed_certificate,
 )
 from .neural_net_equiv import (  # noqa: F401
     batch_norm_affine,

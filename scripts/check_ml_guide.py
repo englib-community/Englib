@@ -9,8 +9,8 @@
 - every ``lean`` block is code of the repository: after ``<!-- from FILE -->`` it is in that file,
   otherwise it is a region ``-- [guide: …]`` of Tests/MLGuide.lean, all of them in order;
 - the figures of docs/ml-guide are up to date;
-- the ``python`` blocks, run one after the other, print the ``text`` block that follows each (a block
-  after ``<!-- not run -->`` is left out). This needs the checker: Englib built, or the package
+- the ``python`` blocks, run one after the other, print the ``text`` block that follows each (a
+  block after ``<!-- not run -->`` is left out). This needs the checker: Englib built, or the package
   ``englib-check``, or ``--checker PATH``.
 """
 

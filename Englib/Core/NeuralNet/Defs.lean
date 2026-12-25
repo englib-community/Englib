@@ -24,7 +24,7 @@ structure Layer where
   W : List (List Rat)
   /-- The biases, one per output. -/
   b : List Rat
-  deriving Repr, Inhabited
+  deriving Repr, Inhabited, DecidableEq
 
 /-- The dot product of a row and an input (the shorter length is used). -/
 def dot (w x : List Rat) : Rat := (List.zipWith (· * ·) w x).sum

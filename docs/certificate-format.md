@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 458 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 459 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -86,6 +86,7 @@ The 458 kinds, by the field of the module that checks them. Each page gives the 
 | `"quantized-net-bounds"` | every input in a box gives outputs of a quantised network, run in integer arithmetic, within the claimed bounds, and no accumulator overflows | [Quantised neural networks in integer arithmetic: output bounds over a box of inputs](kinds/quantized-net-bounds.md) |
 | `"quantized-net-gap"` | at every input of a box, a quantised network run in integer arithmetic on the quantised input gives dequantised outputs within the claimed gaps of its reference network at the same input | [Quantised neural networks: the gap to their reference network](kinds/quantized-net-gap.md) |
 | `"relu-bounds"` | every input in a box gives outputs of a feed-forward ReLU network within the claimed bounds | [Neural networks: output bounds over a box of inputs](kinds/relu-bounds.md) |
+| `"relu-deployed"` | every input in a box (cut by linear constraints, if given) gives outputs of a feed-forward ReLU network, **as run** in floating point or in integers, with `objective · y ≤ bound` (and each further claim; or at least one of several claims) | [Neural networks: a property of the network as deployed](kinds/relu-deployed.md) |
 | `"relu-equivalence"` | at every input of a box, two feed-forward ReLU networks of the same shape (a network and its pruned, rounded or fused copy), both in exact arithmetic, give outputs within the claimed gaps of each other | [Neural networks: equivalence of two networks over a box](kinds/relu-equivalence.md) |
 | `"relu-float-bounds"` | every input in a box gives outputs of a feed-forward ReLU network, run in a binary floating-point format, within the claimed bounds | [Neural networks run in floating point: output bounds over a box of inputs](kinds/relu-float-bounds.md) |
 | `"relu-float-gap"` | at every input of a box, a feed-forward ReLU network run in a binary floating-point format gives outputs within the claimed gaps of the same network in exact arithmetic | [Neural networks: the gap between floating point and exact arithmetic](kinds/relu-float-gap.md) |

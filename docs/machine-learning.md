@@ -14,7 +14,7 @@ All the data are invented. The Python here is run by the project's tests, and th
 are its real output.
 
 *State of the project: 25 December 2026, development version after 0.9.4. Release 0.9.4 has three
-of the thirteen checks: `relu-bounds`, `relu-proof` (one claim on a box) and `relu-float-bounds`. The others need the development version until the next release.*
+of the fourteen checks: `relu-bounds`, `relu-proof` (one claim on a box) and `relu-float-bounds`. The others need the development version until the next release.*
 
 ## Contents
 
@@ -406,7 +406,8 @@ So a vibration sensor that is wrong by 0.01 (0.1 mm/s) moves the margin by at mo
 ## 9 From the model to the device
 
 The proof so far is about exact arithmetic. The device rounds. Verifiers that ignore this can be
-fooled on purpose ([arXiv:2003.03021](https://arxiv.org/abs/2003.03021)). Englib's answer is a
+fooled on purpose ([arXiv:2003.03021](https://arxiv.org/abs/2003.03021),
+[arXiv:2506.01054](https://arxiv.org/abs/2506.01054)). Englib's answer is a
 **budget**:
 
 > We proved a margin of 0.8. If the device's two scores are together within 0.8 of the exact ones,
@@ -488,8 +489,37 @@ What to take from this:
 - **binary32** costs almost nothing here, **binary16** a fifth of the budget, **int8** most of it;
 - **bfloat16** alone is not shown to work, but with sums kept in binary32, as accelerators do, it is;
 - "not shown" is about the worst case. A run at random inputs is usually far closer;
-- distances add. Pruned *and* run in binary16: bound each step and add the gaps. This addition is
-  yours: no certificate joins the pieces yet.
+- distances add. Pruned *and* run in binary16: bound each step and add the gaps, or state the proof on
+  the pruned network from the start.
+
+**One certificate for the device.** The budget is a way to think. To claim something, let one certificate do
+the sum. In [`relu-deployed`](kinds/relu-deployed.md) the claim is about the scores **as computed**, and the
+checker takes the gap off by itself:
+
+```python
+from englib_cert import DeployedMarginError, relu_deployed_certificate
+
+claim = dict(layers=NET, input_low=LOW, input_high=HIGH,
+             objective=[-1, 1], bound=0, splits=[32, 4])
+int8 = dict(layers=layers, output_scales=scales,
+            input_scale=F(1, 255), input_min=-128, input_max=127,
+            rounding="tiesAway")
+ask(relu_deployed_certificate(**claim, fmt="binary16"),
+    relu_deployed_certificate(**claim, integers=int8))
+try:
+    relu_deployed_certificate(**claim, fmt="bfloat16")
+except DeployedMarginError:
+    print("bfloat16: not enough margin")
+```
+
+```text
+ACCEPTED proved
+ACCEPTED proved
+bfloat16: not enough margin
+```
+
+This is the statement to put in a report: *for every flow, and every vibration up to 3 mm/s, the scores
+computed in half precision, in any order of the sums, never raise an alarm.*
 
 Two sister checks bound the outputs of the deployed network directly, without a reference:
 [`relu-float-bounds`](kinds/relu-float-bounds.md) and
@@ -652,6 +682,7 @@ What each family covers:
 | [`relu-float-gap`](kinds/relu-float-gap.md) | distance between float and exact |
 | [`quantized-net-bounds`](kinds/quantized-net-bounds.md) | bounds of an integer network, no overflow |
 | [`quantized-net-gap`](kinds/quantized-net-gap.md) | distance between integer and reference |
+| [`relu-deployed`](kinds/relu-deployed.md) | linear claims on the network as it runs, in float or integers |
 | [`relu-equivalence`](kinds/relu-equivalence.md) | distance between two networks of one shape |
 | [`error-rate-bound`](kinds/error-rate-bound.md) | upper confidence bound of an error rate |
 | [`conformal-coverage`](kinds/conformal-coverage.md) | coverage of prediction sets |
@@ -891,6 +922,14 @@ disappears. The factor `Σ |wᵢ|` explains the growth with depth.
 **Smooth functions.** No standard fixes the accuracy of `exp` or `tanh` in a library. The certificate must
 **declare** it, and the report repeats the assumption.
 
+**From the gap to a claim.** If output `k` as run is within `G_k` of the exact one, then
+
+> `c · y_run ≤ c · y + Σ |c_k| G_k`.
+
+So to claim `c · y_run ≤ d`, prove the stricter `c · y ≤ d − Σ |c_k| G_k` on the exact network. That is
+theorem `NeuralNet.Deployed.claims_of_near`, and all that `relu-deployed` adds to the checks it joins. The
+same step serves integers.
+
 ## 21 Integers and equivalence
 
 **Integers.** An 8-bit layer computes
@@ -1116,6 +1155,7 @@ theorems are the mathematics below.
 | `relu-float-gap` | `Cert.VerifiedReluFloatGap.near` | `NeuralNet.evalF_near_gapsT` |
 | `quantized-net-bounds` | `Cert.VerifiedQuantNet.mem`, `acc` | `NeuralNet.qEval_mem_qBounds`, `acc_le` |
 | `quantized-net-gap` | `Cert.VerifiedQuantGap.near`, `acc` | `NeuralNet.qgGaps_near` |
+| `relu-deployed` | `Cert.VerifiedReluDeployed.holds`, `holds_any` | `NeuralNet.Deployed.claims_of_near`, `any_of_near` |
 | `relu-equivalence` | `Cert.VerifiedReluEquivalence.near` | `NeuralNet.eval_near_gapsE` |
 | `error-rate-bound` | `Cert.VerifiedErrorRateBound.rejects` | `Statistics.binomial_Iic_le_of_le` |
 | `conformal-coverage` | `Cert.VerifiedConformalCoverage.coverage` | `Statistics.exchangeable_coverage` |
@@ -1157,8 +1197,8 @@ verify. So is the rounding of the input itself, before the network reads it.
 **What is trusted but not proved**: the reader of JSON, the reader of VNN-LIB text, the ONNX reader (Python),
 Lean's compiler and runtime when you use the native program.
 
-**Joining results.** Adding gaps to a margin, or covering a range with several boxes, is a short argument
-of yours. No certificate writes it down.
+**Joining results.** Covering a range with several boxes, or adding the gaps of several steps, is a short
+argument of yours. No certificate writes it down.
 
 **Statistics.** The sample must be fair and unused before. No drift detection. Several claims from the same
 test set need the risk divided among them.
@@ -1199,6 +1239,18 @@ They solve another half of the problem. State-of-the-art verifiers combine bound
 branch and bound ([arXiv:2103.06624](https://arxiv.org/abs/2103.06624)) and go much further in size. Their
 answer rests on a large floating-point program. Englib offers a small, proved checker for the answer. Its own
 search is modest. The two should meet: a fast verifier writes the evidence, Englib checks it. Section 28 says how far that is.
+
+**How does it compare with TorchLean?**
+[TorchLean](https://arxiv.org/abs/2602.22631) is the closest project: neural networks in Lean 4, with a style
+like PyTorch. It is much broader. It covers training, proved automatic differentiation, attention, an
+executable model of binary32, interval and CROWN bounds, certificates for α,β-CROWN bounds, physics-informed
+networks and controllers. Its aim is one meaning shared by the program that trains and the one that is
+analysed. Englib is narrower and goes deeper in other places: exact fractions throughout, proof trees with
+multipliers, the VNN-LIB text read by the checker itself (there, a Python step extracts the property), any
+order of the sums, 8-bit integers, claims on data, and a small program that runs without Lean. According to its
+paper, its competition benchmarks are checked with ordinary binary64 numbers at run time, and matching the
+hardware is a stated assumption. We have read the paper, not tested the code. The two could share
+certificates.
 
 **Why not mixed-integer programming?**
 It is an excellent search method ([arXiv:1711.07356](https://arxiv.org/abs/1711.07356)). Its solvers use
@@ -1329,7 +1381,6 @@ verifier split, not *why* each case is closed. A fast verifier also needs to wri
 | Idea | What it needs |
 |---|---|
 | Prove the operating range of your own surrogate model | sections 5, 6 and 9 |
-| One certificate that adds a margin and a gap | a theorem of a few lines, a new kind |
 | A new activation for graphs (GELU, SiLU) | bounds and slopes on an interval |
 | Turn CROWN bounds into leaves of a proof tree | a Python producer; no Lean change |
 | Formalise the completeness argument | linear programming duality over `ℚ` |
@@ -1376,6 +1427,8 @@ All are free to read.
 | Attacks on verifiers by rounding | Jia and Rinard, [arXiv:2003.03021](https://arxiv.org/abs/2003.03021) |
 | Branch and bound on GPUs (β-CROWN) | Wang et al., [arXiv:2103.06624](https://arxiv.org/abs/2103.06624) |
 | Conformal prediction, introduction | Angelopoulos and Bates, [arXiv:2107.07511](https://arxiv.org/abs/2107.07511) |
+| Neural networks in Lean (TorchLean) | [arXiv:2602.22631](https://arxiv.org/abs/2602.22631) |
+| Verified in theory, unsound when deployed | Szász, Bánhelyi and Jelasity, [arXiv:2506.01054](https://arxiv.org/abs/2506.01054) |
 | NP-completeness | Sälzer and Lange, [arXiv:2108.13179](https://arxiv.org/abs/2108.13179) |
 | Conformal risk control | Angelopoulos et al., [arXiv:2208.02814](https://arxiv.org/abs/2208.02814) |
 | Verification competition | Brix et al., [arXiv:2301.05815](https://arxiv.org/abs/2301.05815) |

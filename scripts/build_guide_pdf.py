@@ -5,8 +5,8 @@
     python3 scripts/build_guide_pdf.py [--out site/machine-learning.pdf]
 
 The pages have the size of the screen of a reMarkable 2 (1404 x 1872 pixels at 226 per inch), so
-that the text needs no zoom there; the PDF also has an outline. Black text, no grey or coloured text:
-the figures carry their meaning by labels and hatching. Run by the Docs workflow.
+that the text needs no zoom there; the PDF also has an outline. Black text, no coloured text: the
+figures carry their meaning by labels and hatching. Run by the Docs workflow.
 """
 
 from __future__ import annotations

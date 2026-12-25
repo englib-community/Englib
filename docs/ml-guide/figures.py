@@ -118,7 +118,8 @@ def pipeline() -> Svg:
 
 def layers_of_claims() -> Svg:
     s = Svg(368, "What is proved, what is measured, what stays your judgement")
-    rows = [("The network as a function", ["bounds, properties, trends, for every", "input of a set"],
+    rows = [("The network as a function", ["bounds, properties, trends, for every",
+                                            "input of a set"],
              "PROVED", PALE, BLUE),
             ("The network as deployed", ["rounding, integers, pruning: a bound on",
                                          "the distance to the exact network"], "PROVED*", PALE,
@@ -449,17 +450,18 @@ def conformal() -> Svg:
 
 
 def chooser() -> Svg:
-    s = Svg(590, "Which check answers which question")
+    s = Svg(647, "Which check answers which question")
     rows = [("Do the outputs stay in a range?", "relu-bounds, net-graph-bounds"),
             ("Intervals too loose? A linear claim?", "relu-proof"),
             ("Is the property a VNN-LIB file?", "vnnlib-proof"),
             ("Does it respect a trend? How sensitive?", "net-graph-slopes"),
             ("Does the float version agree?", "relu-float-gap, …-float-bounds"),
             ("Does the int8 version agree?", "quantized-net-gap, …-net-bounds"),
+            ("Does the claim hold on the device?", "relu-deployed"),
             ("Pruned, rounded, fused: the same?", "relu-equivalence"),
             ("How often is it wrong?", "error-rate-bound"),
             ("When should it say “I don’t know”?", "conformal-coverage")]
-    heads = {0: "The function", 4: "The deployed version", 7: "The data"}
+    heads = {0: "The function", 4: "The deployed version", 8: "The data"}
     y = 6
     for i, (q, k) in enumerate(rows):
         if i in heads:

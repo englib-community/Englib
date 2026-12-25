@@ -349,6 +349,7 @@
         "recycling-cap",
         "regen-energy",
         "relu-bounds",
+        "relu-deployed",
         "relu-equivalence",
         "relu-float-bounds",
         "relu-float-gap",
@@ -5597,6 +5598,21 @@
       },
       "then": {
         "$ref": "relu-bounds.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "relu-deployed"
+          }
+        }
+      },
+      "then": {
+        "$ref": "relu-deployed.schema.json"
       }
     },
     {
