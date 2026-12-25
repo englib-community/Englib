@@ -450,6 +450,8 @@ public import Englib.Cert.Core.Modes.Residuals
 public import Englib.Cert.Core.Modes.Residuals.Meaning
 public import Englib.Cert.Core.NeuralNet
 public import Englib.Cert.Core.NeuralNet.Meaning
+public import Englib.Cert.Core.NeuralNetEquiv
+public import Englib.Cert.Core.NeuralNetEquiv.Meaning
 public import Englib.Cert.Core.NeuralNetFloat
 public import Englib.Cert.Core.NeuralNetFloat.Meaning
 public import Englib.Cert.Core.NeuralNetFloatGap
@@ -479,6 +481,8 @@ public import Englib.Cert.Core.StateMachine
 public import Englib.Cert.Core.StateMachine.Meaning
 public import Englib.Cert.Core.Statistics.Binomial
 public import Englib.Cert.Core.Statistics.Binomial.Meaning
+public import Englib.Cert.Core.Statistics.Conformal
+public import Englib.Cert.Core.Statistics.Conformal.Meaning
 public import Englib.Cert.Core.Statistics.Poisson
 public import Englib.Cert.Core.Statistics.Poisson.Meaning
 public import Englib.Cert.Core.Structure.Buckling
@@ -500,6 +504,8 @@ public import Englib.Cert.Core.VarietyReduction.Meaning
 public import Englib.Cert.Core.Verification
 public import Englib.Cert.Core.Verification.Cohort
 public import Englib.Cert.Core.Verification.Cohort.Meaning
+public import Englib.Cert.Core.Verification.Manufactured
+public import Englib.Cert.Core.Verification.Manufactured.Meaning
 public import Englib.Cert.Core.Verification.Meaning
 public import Englib.Cert.Core.Water
 public import Englib.Cert.Core.Water.Balance
@@ -1300,6 +1306,8 @@ public import Englib.Core.Modes.Residual.Defs
 public import Englib.Core.Modes.Shape
 public import Englib.Core.NeuralNet
 public import Englib.Core.NeuralNet.Defs
+public import Englib.Core.NeuralNet.Equiv
+public import Englib.Core.NeuralNet.Equiv.Defs
 public import Englib.Core.NeuralNet.Farkas
 public import Englib.Core.NeuralNet.Farkas.Defs
 public import Englib.Core.NeuralNet.FloatGap
@@ -1357,6 +1365,8 @@ public import Englib.Core.StateMachine
 public import Englib.Core.StateMachine.Defs
 public import Englib.Core.Statistics.Binomial
 public import Englib.Core.Statistics.Binomial.Defs
+public import Englib.Core.Statistics.Conformal
+public import Englib.Core.Statistics.Conformal.Defs
 public import Englib.Core.Statistics.Poisson
 public import Englib.Core.Statistics.Poisson.Defs
 public import Englib.Core.Structure.Energy
@@ -1395,6 +1405,8 @@ public import Englib.Core.Verification.Cohort
 public import Englib.Core.Verification.Cohort.Defs
 public import Englib.Core.Verification.GridConvergence
 public import Englib.Core.Verification.GridConvergence.Defs
+public import Englib.Core.Verification.Manufactured
+public import Englib.Core.Verification.Manufactured.Defs
 public import Englib.Core.Verification.Order
 public import Englib.Core.Water
 public import Englib.Core.Water.Balance

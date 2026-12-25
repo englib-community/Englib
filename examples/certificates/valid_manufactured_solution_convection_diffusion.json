@@ -1,0 +1,183 @@
+{
+ "kind": "manufactured-solution",
+ "variables": [
+  "x"
+ ],
+ "operator": [
+  {
+   "coefficient": [
+    {
+     "c": -1,
+     "e": []
+    },
+    {
+     "c": -0.5,
+     "e": [
+      1
+     ]
+    }
+   ],
+   "derivative": [
+    2
+   ]
+  },
+  {
+   "coefficient": [
+    {
+     "c": 1,
+     "e": []
+    },
+    {
+     "c": 1,
+     "e": [
+      1
+     ]
+    }
+   ],
+   "derivative": [
+    1
+   ]
+  },
+  {
+   "coefficient": [
+    {
+     "c": 2,
+     "e": []
+    },
+    {
+     "c": 1,
+     "e": [
+      2
+     ]
+    }
+   ],
+   "derivative": [
+    0
+   ]
+  }
+ ],
+ "solution": [
+  {
+   "c": 0.5,
+   "e": []
+  },
+  {
+   "c": 1,
+   "e": [
+    1
+   ]
+  },
+  {
+   "c": -2,
+   "e": [
+    3
+   ]
+  },
+  {
+   "c": 1,
+   "e": [
+    5
+   ]
+  }
+ ],
+ "source": [
+  {
+   "c": 2,
+   "e": []
+  },
+  {
+   "c": 15,
+   "e": [
+    1
+   ]
+  },
+  {
+   "c": 0.5,
+   "e": [
+    2
+   ]
+  },
+  {
+   "c": -29,
+   "e": [
+    3
+   ]
+  },
+  {
+   "c": -5,
+   "e": [
+    4
+   ]
+  },
+  {
+   "c": 5,
+   "e": [
+    5
+   ]
+  },
+  {
+   "c": 1,
+   "e": [
+    7
+   ]
+  }
+ ],
+ "box": {
+  "lower": [
+   0
+  ],
+  "upper": [
+   1
+  ]
+ },
+ "boundary": [
+  {
+   "axis": 0,
+   "side": "lower",
+   "condition": "neumann",
+   "value": [
+    {
+     "c": -1,
+     "e": []
+    }
+   ]
+  },
+  {
+   "axis": 0,
+   "side": "upper",
+   "condition": "dirichlet",
+   "value": [
+    {
+     "c": 0.5,
+     "e": []
+    }
+   ]
+  }
+ ],
+ "convergence": [
+  {
+   "formalOrder": 2,
+   "tolerance": 0.1,
+   "levels": [
+    {
+     "spacing": 0.125,
+     "error": 0.0103202
+    },
+    {
+     "spacing": 0.0625,
+     "error": 0.00258487
+    },
+    {
+     "spacing": 0.03125,
+     "error": 0.000646518
+    },
+    {
+     "spacing": 0.015625,
+     "error": 0.000161648
+    }
+   ],
+   "quantity": "largest nodal error of u"
+  }
+ ],
+ "equation": "-(1 + x/2) u'' + (1 + x) u' + (2 + x^2) u = f on [0, 1]"
+}

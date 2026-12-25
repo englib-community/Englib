@@ -96,6 +96,18 @@ lemma inBox_widen : ∀ {l u x a e : List ℚ}, InBox l u x → Near a x e →
   | _ :: _, _ :: _, _ :: _, _ :: _, _ :: _, ⟨hl, hu, h⟩, ⟨h1, h2, h'⟩ =>
     ⟨by linarith, by linarith, inBox_widen h h'⟩
 
+/-- A dot product of a difference of rows of the same length. -/
+lemma dot_subL : ∀ (a b x : List ℚ), a.length = b.length → dot (subL a b) x = dot a x - dot b x
+  | [], [], _, _ => by simp [dot, subL]
+  | _ :: _, _ :: _, [], _ => by simp [dot, subL]
+  | a :: as, b :: bs, v :: x, h => by
+    have ih := dot_subL as bs x (by simpa using h)
+    have hd : ∀ c cs d ds, dot (c :: cs) (d :: ds) = c * d + dot cs ds := fun _ _ _ _ => by
+      simp [dot]
+    simp only [subL, List.zipWith_cons_cons] at ih ⊢
+    rw [hd, hd, hd, ih]
+    ring
+
 /-- **The error carried in from the inputs**: inputs within `e` of each other give dot products
 within `Σ |w_i| e_i`. -/
 lemma dot_sub_le : ∀ (w a x e : List ℚ), Near a x e → |dot w a - dot w x| ≤ absDot w e

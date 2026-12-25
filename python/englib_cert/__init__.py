@@ -89,6 +89,7 @@ kind                                   producers
 ``compound-return``                    ``compound_return_certificate``
 ``concrete-section``                   ``concrete_section_certificate``
 ``confinement-energy``                 ``confinement_energy_certificate``
+``conformal-coverage``                 ``conformal_coverage_certificate``
 ``containment``                        ``containment_certificate``
 ``contour``                            ``contour_certificate``
 ``controllability``                    ``controllability_certificate``
@@ -166,6 +167,7 @@ kind                                   producers
 ``equipment-effectiveness``            ``equipment_effectiveness_certificate``
 ``erlang``                             ``erlang_certificate``
 ``error-accumulation``                 ``error_accumulation_certificate``
+``error-rate-bound``                   ``error_rate_bound_certificate``
 ``escape-speed``                       ``escape_speed_certificate``
 ``ev-range``                           ``ev_range_certificate``
 ``evacuation``                         ``evacuation_certificate``
@@ -268,6 +270,7 @@ kind                                   producers
 ``machines``                           ``machines_certificate``
 ``machining-cost``                     ``machining_cost_certificate``
 ``main-circuit``                       ``main_circuit_certificate``
+``manufactured-solution``              ``manufactured_solution_certificate``
 ``map-area``                           ``map_area_certificate``
 ``mass-sensor``                        ``mass_sensor_certificate``
 ``mealy-equivalence``                  ``mealy_equivalence_certificate``
@@ -346,9 +349,10 @@ kind                                   producers
 ``recycling-cap``                      ``recycling_cap_certificate``
 ``regen-energy``                       ``regen_energy_certificate``
 ``relu-bounds``                        ``relu_bounds_certificate``
+``relu-equivalence``                   ``relu_equivalence_certificate``
 ``relu-float-bounds``                  ``relu_float_bounds_certificate``
 ``relu-float-gap``                     ``relu_float_gap_certificate``
-``relu-proof``                         ``relu_proof_certificate``
+``relu-proof``                         ``relu_proof_certificate``, ``vnnlib_plan_check``
 ``remediation``                        ``remediation_certificate``
 ``repetition-code``                    ``repetition_code_certificate``
 ``requirements``                       ``requirements_certificate``
@@ -825,6 +829,13 @@ from .computing_checks import (  # noqa: F401
     amdahl_speedup_certificate,
     gate_budget_certificate,
 )
+from .conformal import (  # noqa: F401
+    conformal_coverage_certificate,
+    conformal_rank,
+    conformal_threshold,
+    error_rate_bound_certificate,
+    prediction_set,
+)
 from .contraction import (  # noqa: F401
     contraction_certificate,
 )
@@ -1187,6 +1198,15 @@ from .lr1 import (  # noqa: F401
     lr1_automaton,
     lr1_conflicts,
 )
+from .manufactured import (  # noqa: F401
+    manufactured_boundary,
+    manufactured_solution_certificate,
+    manufactured_source,
+    poly_derivative,
+    poly_product,
+    poly_restriction,
+    poly_value,
+)
 from .manufacturing import (  # noqa: F401
     machines_certificate,
     queue_certificate,
@@ -1302,6 +1322,15 @@ from .neural_net import (  # noqa: F401
     relu_float_bounds,
     relu_float_bounds_certificate,
     relu_proof_certificate,
+)
+from .neural_net_equiv import (  # noqa: F401
+    batch_norm_affine,
+    fuse_layers,
+    prune_layers,
+    relu_equivalence,
+    relu_equivalence_certificate,
+    relu_post_eval,
+    round_layers,
 )
 from .neural_net_float_gap import (  # noqa: F401
     relu_float_gap,
@@ -1603,6 +1632,19 @@ from .verification import (  # noqa: F401
     risk_informed_credibility_certificate,
     validation_comparison,
     validation_comparison_certificate,
+)
+from .vnnlib import (  # noqa: F401
+    VnnlibAtom,
+    VnnlibCase,
+    VnnlibCounterexample,
+    VnnlibProperty,
+    dense_layers,
+    parse_vnnlib,
+    read_vnnlib,
+    vnnlib_cases,
+    vnnlib_plan_check,
+    vnnlib_relu_proofs,
+    vnnlib_unsafe,
 )
 from .wind_checks import (  # noqa: F401
     betz_limit_certificate,

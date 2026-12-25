@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 453 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 457 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -36,6 +36,7 @@ The 453 kinds, by the field of the module that checks them. Each page gives the 
 | `"cfg-useful"` | every production of a context-free grammar is used in some derivation of a string of tokens from the start symbol | [Context-free grammar: every production is useful](kinds/cfg-useful.md) |
 | `"cohort-convergence"` | on the chosen mesh, the discretization error of every case of a cohort, against its finest mesh, is at most a bound | [Solution verification over a cohort: the mesh is fine enough for every case](kinds/cohort-convergence.md) |
 | `"combinations"` | a linear structure holds under every combination of its actions | [Load combination certificates](kinds/combinations.md) |
+| `"conformal-coverage"` | a threshold on a model's scores, calibrated on `n` items, gives prediction sets that hold the true answer with probability at least `1 − α` for exchangeable data | [Conformal coverage certificates](kinds/conformal-coverage.md) |
 | `"controllability"` | the inputs can steer every state; the sensors can see every state | [Controllability certificates](kinds/controllability.md) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous-time Lyapunov certificates](kinds/ctlti-lyapunov.md) |
 | `"design-code"` | demand at most capacity in every check of a cited law or standard, for every input in range (the copy of the rule needs review) | [Design-code certificates](kinds/design-code.md) |
@@ -47,6 +48,7 @@ The 453 kinds, by the field of the module that checks them. Each page gives the 
 | `"elastic-tri-error"` | the energy of the error of an approximate displacement of a plane elastic body on a mesh of triangles is at most `tol²` | [Elastic-tri-error certificates](kinds/elastic-tri-error.md) |
 | `"equations"` | a system of equations has exactly one solution in a box, for every value of its parameters | [Equations certificates](kinds/equations.md) |
 | `"error-accumulation"` | an error carried from step to step of a repeated computation, amplified by at most `L` and increased by at most `δ` at each step, stays within a bound | [Error accumulation certificates](kinds/error-accumulation.md) |
+| `"error-rate-bound"` | a test set with `k` errors in `n` items shows, at confidence `1 − α`, that a model's error rate is at most a bound | [Error rate bound certificates](kinds/error-rate-bound.md) |
 | `"explicit-step"` | a time step is stable for the central difference scheme with lumped masses | [Explicit time step certificates](kinds/explicit-step.md) |
 | `"failure-probability-bound"` | `n` independent trials with `k` failures show, at confidence `1 − α`, that the failure probability is at most a bound | [Failure probability bound certificates](kinds/failure-probability-bound.md) |
 | `"failure-rate-bound"` | `k` failures in an exposure `T` show, at confidence `1 − α`, that a constant failure rate is at most a bound (a lower bound on the MTBF) | [Failure rate bound certificates](kinds/failure-rate-bound.md) |
@@ -61,6 +63,7 @@ The 453 kinds, by the field of the module that checks them. Each page gives the 
 | `"integer-ranges"` | an integer computation, or a loop, keeps every value within its type (or a range claimed), for every input within its range | [Integer ranges: no overflow, for every input](kinds/integer-ranges.md) |
 | `"linear-system"` | the floating-point answer of a linear model is close to the exact one, and within limits | [Linear system certificates](kinds/linear-system.md) |
 | `"lp-optimal"` | a plan is the cheapest within a gap, among all plans that meet the constraints | [Optimal plan certificates](kinds/lp-optimal.md) |
+| `"manufactured-solution"` | the source term given to a code is the differential operator applied to the manufactured solution, `L u = f` at every point; optionally, the boundary data are those of `u`, and the code's errors against `u` show its formal order | [Code verification: a manufactured solution with its source term proved](kinds/manufactured-solution.md) |
 | `"mealy-equivalence"` | two Mealy machines give the same outputs on every sequence of inputs (`equivalent`), or the right one does on every sequence the left one allows (`conforms`) | [Mealy machines: equivalent, or conforming](kinds/mealy-equivalence.md) |
 | `"measurement-uncertainty"` | the combined standard uncertainty of a measurement result is at most the one claimed, from the standard uncertainties of its inputs | [Measurement uncertainty certificates](kinds/measurement-uncertainty.md) |
 | `"mesh-quality"` | no element of a mesh is inverted, and its angles and edges are within the claimed bounds | [Mesh quality certificates](kinds/mesh-quality.md) |
@@ -83,6 +86,7 @@ The 453 kinds, by the field of the module that checks them. Each page gives the 
 | `"quantized-net-bounds"` | every input in a box gives outputs of a quantised network, run in integer arithmetic, within the claimed bounds, and no accumulator overflows | [Quantised neural networks in integer arithmetic: output bounds over a box of inputs](kinds/quantized-net-bounds.md) |
 | `"quantized-net-gap"` | at every input of a box, a quantised network run in integer arithmetic on the quantised input gives dequantised outputs within the claimed gaps of its reference network at the same input | [Quantised neural networks: the gap to their reference network](kinds/quantized-net-gap.md) |
 | `"relu-bounds"` | every input in a box gives outputs of a feed-forward ReLU network within the claimed bounds | [Neural networks: output bounds over a box of inputs](kinds/relu-bounds.md) |
+| `"relu-equivalence"` | at every input of a box, two feed-forward ReLU networks of the same shape (a network and its pruned, rounded or fused copy), both in exact arithmetic, give outputs within the claimed gaps of each other | [Neural networks: equivalence of two networks over a box](kinds/relu-equivalence.md) |
 | `"relu-float-bounds"` | every input in a box gives outputs of a feed-forward ReLU network, run in a binary floating-point format, within the claimed bounds | [Neural networks run in floating point: output bounds over a box of inputs](kinds/relu-float-bounds.md) |
 | `"relu-float-gap"` | at every input of a box, a feed-forward ReLU network run in a binary floating-point format gives outputs within the claimed gaps of the same network in exact arithmetic | [Neural networks: the gap between floating point and exact arithmetic](kinds/relu-float-gap.md) |
 | `"relu-proof"` | every input in a box (cut by linear constraints, if given) gives an output `y` of a feed-forward ReLU network with `objective · y ≤ bound` (and each further claim), proved by case splits, lemmas and Farkas multipliers | [Neural networks: a property proved by case splits on neurons](kinds/relu-proof.md) |

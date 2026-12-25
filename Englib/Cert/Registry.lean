@@ -172,6 +172,7 @@ public import Englib.Cert.Core.Modes.Combination
 public import Englib.Cert.Core.Modes.Frequencies
 public import Englib.Cert.Core.Modes.Residuals
 public import Englib.Cert.Core.NeuralNet
+public import Englib.Cert.Core.NeuralNetEquiv
 public import Englib.Cert.Core.NeuralNetFloat
 public import Englib.Cert.Core.NeuralNetFloatGap
 public import Englib.Cert.Core.NeuralNetGraph
@@ -186,6 +187,7 @@ public import Englib.Cert.Core.Reliability.Hierarchy
 public import Englib.Cert.Core.SparseModel
 public import Englib.Cert.Core.StateMachine
 public import Englib.Cert.Core.Statistics.Binomial
+public import Englib.Cert.Core.Statistics.Conformal
 public import Englib.Cert.Core.Statistics.Poisson
 public import Englib.Cert.Core.Structure.Combinations
 public import Englib.Cert.Core.Structure.PlasticCollapse
@@ -196,6 +198,7 @@ public import Englib.Cert.Core.Validation
 public import Englib.Cert.Core.VarietyReduction
 public import Englib.Cert.Core.Verification
 public import Englib.Cert.Core.Verification.Cohort
+public import Englib.Cert.Core.Verification.Manufactured
 public import Englib.Cert.Core.Water
 public import Englib.Cert.Core.Water.Balance
 public import Englib.Cert.Core.Water.Wet
@@ -619,6 +622,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreModesResiduals.kinds,
   Englib.Cert.Kinds.CoreModes.kinds,
   Englib.Cert.Kinds.CoreNeuralNet.kinds,
+  Englib.Cert.Kinds.CoreNeuralNetEquiv.kinds,
   Englib.Cert.Kinds.CoreNeuralNetFloat.kinds,
   Englib.Cert.Kinds.CoreNeuralNetFloatGap.kinds,
   Englib.Cert.Kinds.CoreNeuralNetGraph.kinds,
@@ -633,6 +637,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreSparseModel.kinds,
   Englib.Cert.Kinds.CoreStateMachine.kinds,
   Englib.Cert.Kinds.CoreStatisticsBinomial.kinds,
+  Englib.Cert.Kinds.CoreStatisticsConformal.kinds,
   Englib.Cert.Kinds.CoreStatisticsPoisson.kinds,
   Englib.Cert.Kinds.CoreCombinations.kinds,
   Englib.Cert.Kinds.CorePlasticCollapse.kinds,
@@ -642,6 +647,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreValidation.kinds,
   Englib.Cert.Kinds.CoreVarietyReduction.kinds,
   Englib.Cert.Kinds.CoreVerificationCohort.kinds,
+  Englib.Cert.Kinds.CoreVerificationManufactured.kinds,
   Englib.Cert.Kinds.CoreVerification.kinds,
   Englib.Cert.Kinds.CoreWaterBalance.kinds,
   Englib.Cert.Kinds.CoreWaterWet.kinds,

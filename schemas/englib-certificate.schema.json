@@ -89,6 +89,7 @@
         "compound-return",
         "concrete-section",
         "confinement-energy",
+        "conformal-coverage",
         "containment",
         "contour",
         "controllability",
@@ -166,6 +167,7 @@
         "equipment-effectiveness",
         "erlang",
         "error-accumulation",
+        "error-rate-bound",
         "escape-speed",
         "ev-range",
         "evacuation",
@@ -268,6 +270,7 @@
         "machines",
         "machining-cost",
         "main-circuit",
+        "manufactured-solution",
         "map-area",
         "mass-sensor",
         "mealy-equivalence",
@@ -346,6 +349,7 @@
         "recycling-cap",
         "regen-energy",
         "relu-bounds",
+        "relu-equivalence",
         "relu-float-bounds",
         "relu-float-gap",
         "relu-proof",
@@ -1701,6 +1705,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "conformal-coverage"
+          }
+        }
+      },
+      "then": {
+        "$ref": "conformal-coverage.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "containment"
           }
         }
@@ -2847,6 +2866,21 @@
       },
       "then": {
         "$ref": "error-accumulation.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "error-rate-bound"
+          }
+        }
+      },
+      "then": {
+        "$ref": "error-rate-bound.schema.json"
       }
     },
     {
@@ -4386,6 +4420,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "manufactured-solution"
+          }
+        }
+      },
+      "then": {
+        "$ref": "manufactured-solution.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "map-area"
           }
         }
@@ -5547,6 +5596,21 @@
       },
       "then": {
         "$ref": "relu-bounds.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "relu-equivalence"
+          }
+        }
+      },
+      "then": {
+        "$ref": "relu-equivalence.schema.json"
       }
     },
     {

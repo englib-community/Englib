@@ -72,8 +72,9 @@ margin"), are given as `"claims": [{"objective": [...], "bound": r}, ...]`, afte
 and `bound` if those are given. They share the tree: each leaf is then
 `{"leaves": [[...], [...], ...]}`, one list of multipliers per claim, in order (`"leaf"` gives
 those of the first claim only: the other claims must then hold over the intervals with no
-multipliers). A property that is a disjunction of linear claims is not covered. Theorem
-`Farkas.sound_all`: **if the check passes, every input of the box that meets the constraints
+multipliers). A property that is a disjunction of linear claims is not covered by one
+certificate; the Python reader of [VNN-LIB properties](../vnnlib.md) proves many of them with
+several. Theorem `Farkas.sound_all`: **if the check passes, every input of the box that meets the constraints
 meets every claim**.
 
 The Python producer `relu_proof_certificate` searches for the tree. At each node it solves a

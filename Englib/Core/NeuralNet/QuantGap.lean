@@ -218,18 +218,6 @@ lemma dot_deqW {sx : ℚ} (hsx : sx ≠ 0) (sy m zx : ℚ) : ∀ (w q : List ℚ
     rw [hd, hd, ih]
     field_simp
 
-/-- A dot product of a difference of rows of the same length. -/
-lemma dot_subL : ∀ (a b x : List ℚ), a.length = b.length → dot (subL a b) x = dot a x - dot b x
-  | [], [], _, _ => by simp [dot, subL]
-  | _ :: _, _ :: _, [], _ => by simp [dot, subL]
-  | a :: as, b :: bs, v :: x, h => by
-    have ih := dot_subL as bs x (by simpa using h)
-    have hd : ∀ c cs d ds, dot (c :: cs) (d :: ds) = c * d + dot cs ds := fun _ _ _ _ => by
-      simp [dot]
-    simp only [subL, List.zipWith_cons_cons] at ih ⊢
-    rw [hd, hd, hd, ih]
-    ring
-
 /-- **A row before rounding**: the requantised value of a quantised row, in the units of the
 reference, is within `preGap` of the reference pre-activation. -/
 theorem pre_near {sx sy m zx bq br : ℚ} {wq wr l u e x q : List ℚ} (hsx : 0 < sx)

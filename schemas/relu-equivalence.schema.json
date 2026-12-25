@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/relu-equivalence.schema.json",
+  "title": "Englib relu-equivalence certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "layers",
+    "layers2",
+    "inputLow",
+    "inputHigh",
+    "gap"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "relu-equivalence"
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The first network: affine layers, input first, each with an optional affine map per output after it (scale, shift); ReLU between layers (after the affine map per output), none after the last.",
+      "items": {
+        "type": "object",
+        "required": [
+          "weights",
+          "bias"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "weights": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            },
+            "description": "One row per output."
+          },
+          "bias": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          },
+          "scale": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "The factor of each output, applied after the dense map and before ReLU (as a batch normalisation at inference: gamma / sqrt(var + eps), given as an exact number). One per row. Default: no scaling."
+          },
+          "shift": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "The number added to each output after the scaling and before ReLU (beta - scale * mean for a batch normalisation). One per row. Default: no shift."
+          }
+        }
+      }
+    },
+    "layers2": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The second network: affine layers of the same sizes as those of the first, input first; ReLU between them, none after the last.",
+      "items": {
+        "type": "object",
+        "required": [
+          "weights",
+          "bias"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "weights": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            },
+            "description": "One row per output."
+          },
+          "bias": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          }
+        }
+      }
+    },
+    "inputLow": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Lower ends of the input box."
+    },
+    "inputHigh": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Upper ends of the input box."
+    },
+    "splits": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "Equal parts along each input (default 1)."
+    },
+    "gap": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Claimed bound on |y2[k] - y1[k]| for each output k: the second network against the first, both in exact arithmetic, at the same input, for every input of the box."
+    },
+    "training": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      },
+      "description": "Training inputs; the input box must lie within their range."
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}

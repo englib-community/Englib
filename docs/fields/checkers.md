@@ -339,6 +339,8 @@
 | `Cert.Core.Modes` | [`"frequency-bands"`](../kinds/frequency-bands.md) |
 | `Cert.Core.NeuralNet.Meaning` | Neural network output bounds certificates: what a verified one means |
 | `Cert.Core.NeuralNet` | [`"relu-bounds"`](../kinds/relu-bounds.md) |
+| `Cert.Core.NeuralNetEquiv.Meaning` | Equivalence of two ReLU networks over a box: what a verified certificate means |
+| `Cert.Core.NeuralNetEquiv` | [`"relu-equivalence"`](../kinds/relu-equivalence.md) |
 | `Cert.Core.NeuralNetFloat.Meaning` | Bounds on a ReLU network run in floating point: what a verified certificate means |
 | `Cert.Core.NeuralNetFloat` | [`"relu-float-bounds"`](../kinds/relu-float-bounds.md) |
 | `Cert.Core.NeuralNetFloatGap.Meaning` | The gap between a ReLU network in floating point and in exact arithmetic: what a verified |
@@ -368,6 +370,8 @@
 | `Cert.Core.StateMachine` | [`"state-machine"`](../kinds/state-machine.md) |
 | `Cert.Core.Statistics.Binomial.Meaning` | Failure probability bound certificates: what a verified one means |
 | `Cert.Core.Statistics.Binomial` | [`"failure-probability-bound"`](../kinds/failure-probability-bound.md) |
+| `Cert.Core.Statistics.Conformal.Meaning` | Error rate and conformal coverage certificates: what a verified one means |
+| `Cert.Core.Statistics.Conformal` | [`"error-rate-bound"`](../kinds/error-rate-bound.md), [`"conformal-coverage"`](../kinds/conformal-coverage.md) |
 | `Cert.Core.Statistics.Poisson.Meaning` | Failure rate bound certificates: what a verified one means |
 | `Cert.Core.Statistics.Poisson` | [`"failure-rate-bound"`](../kinds/failure-rate-bound.md) |
 | `Cert.Core.Structure.Buckling.Meaning` | Buckling certificates: what a verified one means |
@@ -388,6 +392,8 @@
 | `Cert.Core.VarietyReduction` | [`"variety-reduction"`](../kinds/variety-reduction.md) |
 | `Cert.Core.Verification.Cohort.Meaning` | Mesh studies over a cohort: what a verified certificate means |
 | `Cert.Core.Verification.Cohort` | [`"cohort-convergence"`](../kinds/cohort-convergence.md) |
+| `Cert.Core.Verification.Manufactured.Meaning` | Manufactured-solution certificates: what a verified one means |
+| `Cert.Core.Verification.Manufactured` | [`"manufactured-solution"`](../kinds/manufactured-solution.md) |
 | `Cert.Core.Verification.Meaning` | Code and solution verification certificates: what a verified one means |
 | `Cert.Core.Verification` | [`"order-of-accuracy"`](../kinds/order-of-accuracy.md), [`"grid-convergence"`](../kinds/grid-convergence.md) |
 | `Cert.Core.Water.Balance.Meaning` | Boiler and turbine certificates: what a verified one means |

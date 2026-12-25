@@ -112,6 +112,7 @@ jobs:
           python3 scripts/regen.py --check
           python3 scripts/check_layers.py
           python3 scripts/check_guide.py
+          python3 -m unittest discover -s python/tests
           lake env lean scripts/LitFields.lean > "$RUNNER_TEMP/fields.json"
           python3 scripts/schemas.py --check --lean "$RUNNER_TEMP/fields.json"
           lake build --wfail Englib

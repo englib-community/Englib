@@ -1,0 +1,219 @@
+{
+ "kind": "manufactured-solution",
+ "variables": [
+  "x",
+  "y"
+ ],
+ "operator": [
+  {
+   "coefficient": [
+    {
+     "c": -1,
+     "e": []
+    }
+   ],
+   "derivative": [
+    2,
+    0
+   ]
+  },
+  {
+   "coefficient": [
+    {
+     "c": -1,
+     "e": []
+    }
+   ],
+   "derivative": [
+    0,
+    2
+   ]
+  }
+ ],
+ "solution": [
+  {
+   "c": 1,
+   "e": []
+  },
+  {
+   "c": -1,
+   "e": [
+    0,
+    1
+   ]
+  },
+  {
+   "c": 3,
+   "e": [
+    1
+   ]
+  },
+  {
+   "c": -2,
+   "e": [
+    1,
+    4
+   ]
+  },
+  {
+   "c": 1,
+   "e": [
+    2,
+    3
+   ]
+  },
+  {
+   "c": 1,
+   "e": [
+    4,
+    1
+   ]
+  }
+ ],
+ "source": [
+  {
+   "c": -2,
+   "e": [
+    0,
+    3
+   ]
+  },
+  {
+   "c": 24,
+   "e": [
+    1,
+    2
+   ]
+  },
+  {
+   "c": -18,
+   "e": [
+    2,
+    1
+   ]
+  }
+ ],
+ "box": {
+  "lower": [
+   0,
+   0
+  ],
+  "upper": [
+   1,
+   1
+  ]
+ },
+ "boundary": [
+  {
+   "axis": 0,
+   "side": "lower",
+   "condition": "dirichlet",
+   "value": [
+    {
+     "c": 1,
+     "e": []
+    },
+    {
+     "c": -1,
+     "e": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "axis": 0,
+   "side": "upper",
+   "condition": "dirichlet",
+   "value": [
+    {
+     "c": 4,
+     "e": []
+    },
+    {
+     "c": 1,
+     "e": [
+      0,
+      3
+     ]
+    },
+    {
+     "c": -2,
+     "e": [
+      0,
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "axis": 1,
+   "side": "lower",
+   "condition": "dirichlet",
+   "value": [
+    {
+     "c": 1,
+     "e": []
+    },
+    {
+     "c": 3,
+     "e": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "axis": 1,
+   "side": "upper",
+   "condition": "dirichlet",
+   "value": [
+    {
+     "c": 1,
+     "e": [
+      1
+     ]
+    },
+    {
+     "c": 1,
+     "e": [
+      2
+     ]
+    },
+    {
+     "c": 1,
+     "e": [
+      4
+     ]
+    }
+   ]
+  }
+ ],
+ "convergence": [
+  {
+   "formalOrder": 2,
+   "tolerance": 0.1,
+   "levels": [
+    {
+     "spacing": 0.25,
+     "error": 0.00509208
+    },
+    {
+     "spacing": 0.125,
+     "error": 0.00140961
+    },
+    {
+     "spacing": 0.0625,
+     "error": 0.00036133
+    },
+    {
+     "spacing": 0.03125,
+     "error": 9.05811e-05
+    }
+   ],
+   "quantity": "largest nodal error of u"
+  }
+ ],
+ "equation": "-u_xx - u_yy = f in the unit square, u given on the boundary"
+}

@@ -435,6 +435,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 - How far can a finite element answer for a heated rod be from the true one? [`bar_error_heated_rod.py`](../examples/python/bar_error_heated_rod.py)
 - Do the outputs of a neural network run in bfloat16 stay within bounds for every input [`bfloat16_net.py`](../examples/python/bfloat16_net.py)
+- What does a test set prove about a classifier's error rate and prediction sets? [`conformal_coverage.py`](../examples/python/conformal_coverage.py)
 - Are these dimensionless groups complete, this scale model right, this equation well normalized? [`dimensional.py`](../examples/python/dimensional.py)
 - How wrong is a finite element model of a solid block? [`elastic_block_error.py`](../examples/python/elastic_block_error.py)
 - How wrong is a finite element model of a plate? [`elastic_cantilever_error.py`](../examples/python/elastic_cantilever_error.py)
@@ -444,6 +445,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - How far can a sum, dot product, polynomial, linear solve, loop or formula computed in [`float_error_bound.py`](../examples/python/float_error_bound.py)
 - How far can a measurement error move the score of a network with pooling? [`leaky_maxpool_graph.py`](../examples/python/leaky_maxpool_graph.py)
 - Is a floating-point answer close enough to the exact one? [`linear_system.py`](../examples/python/linear_system.py)
+- Is the source term of a manufactured solution right, and does the code reach its order? [`manufactured_solution.py`](../examples/python/manufactured_solution.py)
 - Is any element of my mesh inverted or badly shaped? [`mesh_quality.py`](../examples/python/mesh_quality.py)
 - Does a code reach its formal order, and how large is the numerical error of a result? [`mesh_study.py`](../examples/python/mesh_study.py)
 - Are the natural frequencies my solver computed right? [`mode_residuals.py`](../examples/python/mode_residuals.py)
@@ -452,6 +454,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - How wrong can a finite element solution be? [`plate_error_heat.py`](../examples/python/plate_error_heat.py)
 - Do the outputs of an int8 neural network stay within bounds for every input? [`quantized_net.py`](../examples/python/quantized_net.py)
 - How far can an int8 quantised network be from the float network it was made from? [`quantized_net_gap.py`](../examples/python/quantized_net_gap.py)
+- Does a pruned, rounded or fused neural network still compute what the original computed? [`relu_equivalence.py`](../examples/python/relu_equivalence.py)
 - How far can a neural network run in half precision be from the same network in exact arithmetic? [`relu_float_gap.py`](../examples/python/relu_float_gap.py)
 - Does the output of a neural network meet a linear property for every input of a box? [`relu_proof.py`](../examples/python/relu_proof.py)
 - Does the output of a neural network meet several linear claims for every input of a [`relu_proof_polytope.py`](../examples/python/relu_proof_polytope.py)
@@ -465,6 +468,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is this mesh fine enough? [`tri_angle_torsion.py`](../examples/python/tri_angle_torsion.py)
 - How good is a Zienkiewicz–Zhu error estimate? [`tri_zz_effectivity.py`](../examples/python/tri_zz_effectivity.py)
 - Is a model's error, seen through one experiment, within what the use allows? [`validation_comparison.py`](../examples/python/validation_comparison.py)
+- Can a VNN-LIB property of a neural network be proved without trusting the verifier? [`vnnlib_property.py`](../examples/python/vnnlib_property.py)
 
 ## Several fields at once
 

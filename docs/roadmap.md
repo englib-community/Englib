@@ -192,9 +192,9 @@ built on one cites its edition and clause from the official text, never from mem
 
 - **Code verification** (is the program solving its equations?). Done: observed order of
   accuracy and grid convergence (`order-of-accuracy`, `grid-convergence`,
-  `cohort-convergence`). Next: the method of manufactured solutions as a kind (the source term
-  derived exactly from a polynomial or rational solution by the checker, so that the producer
-  cannot manufacture the wrong problem); convergence in time and in space together; the
+  `cohort-convergence`). The method of manufactured solutions for linear operators and polynomial solutions
+  (`manufactured-solution`, done 2026-12-25). Next: nonlinear operators, systems of equations
+  and rational solutions; convergence in time and in space together; the
   observed order when the three grids are not in a constant ratio, with the bracket of the
   root proved; conservation checks of a discrete scheme (mass, momentum, energy summed over
   the cells of the result, exactly).
@@ -354,7 +354,10 @@ sigmoid, tanh and softmax (`net-graph-bounds`), floating point in dense networks
 (`relu-float-bounds`, `net-graph-float-bounds`, mixed precision, bfloat16, flushing
 subnormals, smooth activations with a declared library accuracy), integer quantisation
 (`quantized-net-bounds`), and the distances between a network as run and its reference
-(`relu-float-gap`, `quantized-net-gap`), all done by 2026-12-25.
+(`relu-float-gap`, `quantized-net-gap`), the distance between two networks of the same shape
+(`relu-equivalence`), VNN-LIB properties read in Python ([vnnlib.md](vnnlib.md)), exact
+confidence bounds of an error rate (`error-rate-bound`) and split conformal prediction
+(`conformal-coverage`), all done by 2026-12-25.
 
 ### 1. What the network computes
 
@@ -506,11 +509,12 @@ as evidence. All of these are exact finite computations plus a cited inequality.
 
 ### Order of work
 
-1. Slope certificates on graphs with split multipliers, and the reader of VNN-LIB properties
-   (opens the competition benchmarks to the checker).
-2. Conformal prediction, randomized smoothing and exact confidence bounds (small, exact, and
-   useful to every producer at once).
-3. Network equivalence and exporter identities (what was verified is what runs).
+1. Slope certificates on graphs with split multipliers, and a disjunction of claims proved by
+   one `relu-proof` tree, so that the step from the certificates to a VNN-LIB answer, checked in
+   Python today, is proved in Lean.
+2. Randomized smoothing, conformal risk control, and faster exact binomial tails for test sets
+   of many thousands of items.
+3. Equivalence of networks of different shapes, and exporter identities on graphs.
 4. Lipschitz and semidefinite certificates; closed loops and learned Lyapunov functions.
 5. Residual bounds for models of physics; transformers; data and privacy accounting.
 

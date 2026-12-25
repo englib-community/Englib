@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/manufactured-solution.schema.json",
+  "title": "Englib manufactured-solution certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "variables",
+    "operator",
+    "solution",
+    "source"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "manufactured-solution"
+    },
+    "variables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The names of the variables x0, x1, ... (space, then time if any)."
+    },
+    "operator": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The terms a(x) D^alpha of the linear differential operator L.",
+      "items": {
+        "type": "object",
+        "required": [
+          "coefficient",
+          "derivative"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "coefficient": {
+            "$ref": "common.schema.json#/$defs/poly",
+            "description": "The coefficient polynomial a."
+          },
+          "derivative": {
+            "$ref": "common.schema.json#/$defs/exponents",
+            "description": "The orders of derivation in x0, x1, ... (missing ones are 0)."
+          }
+        }
+      }
+    },
+    "solution": {
+      "$ref": "common.schema.json#/$defs/poly",
+      "description": "The manufactured solution u."
+    },
+    "source": {
+      "$ref": "common.schema.json#/$defs/poly",
+      "description": "The source term f given to the code; the checker proves f = L u."
+    },
+    "box": {
+      "type": "object",
+      "description": "The range of each variable; needed with boundary conditions.",
+      "required": [
+        "lower",
+        "upper"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "lower": {
+          "$ref": "common.schema.json#/$defs/vector",
+          "description": "The lower end of each variable."
+        },
+        "upper": {
+          "$ref": "common.schema.json#/$defs/vector",
+          "description": "The upper end of each variable."
+        }
+      }
+    },
+    "boundary": {
+      "type": "array",
+      "description": "The boundary conditions given to the code, each on a face of the box.",
+      "items": {
+        "type": "object",
+        "required": [
+          "axis",
+          "side",
+          "condition",
+          "value"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "axis": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The variable that is constant on the face."
+          },
+          "side": {
+            "enum": [
+              "lower",
+              "upper"
+            ],
+            "description": "Which end of that variable."
+          },
+          "condition": {
+            "enum": [
+              "dirichlet",
+              "neumann",
+              "robin"
+            ],
+            "description": "u = g; du/dn = g (outward normal); alpha u + beta du/dn = g."
+          },
+          "value": {
+            "$ref": "common.schema.json#/$defs/poly",
+            "description": "The data g given to the code."
+          },
+          "alpha": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "The factor of u (robin only)."
+          },
+          "beta": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "The factor of du/dn (robin only)."
+          }
+        }
+      }
+    },
+    "convergence": {
+      "type": "array",
+      "description": "Mesh studies of the code's error against u, each checked as an order-of-accuracy certificate.",
+      "items": {
+        "type": "object",
+        "required": [
+          "formalOrder",
+          "tolerance",
+          "levels"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "formalOrder": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Formal order of accuracy of the scheme."
+          },
+          "tolerance": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Largest accepted difference between observed and formal order."
+          },
+          "levels": {
+            "type": "array",
+            "minItems": 2,
+            "description": "The meshes, coarse to fine.",
+            "items": {
+              "type": "object",
+              "required": [
+                "spacing",
+                "error"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "spacing": {
+                  "$ref": "common.schema.json#/$defs/rat",
+                  "description": "Mesh spacing or time step (any unit)."
+                },
+                "error": {
+                  "$ref": "common.schema.json#/$defs/rat",
+                  "description": "Discretization error against the manufactured solution (positive)."
+                }
+              }
+            }
+          },
+          "quantity": {
+            "type": "string",
+            "description": "What the error measures."
+          }
+        }
+      }
+    },
+    "equation": {
+      "type": "string",
+      "description": "The equation in words (for the report)."
+    }
+  }
+}

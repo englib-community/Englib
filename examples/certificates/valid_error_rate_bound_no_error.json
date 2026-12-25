@@ -1,0 +1,7 @@
+{
+ "kind": "error-rate-bound",
+ "items": 1000,
+ "errors": 0,
+ "bound": 0.003,
+ "risk": 0.05
+}
