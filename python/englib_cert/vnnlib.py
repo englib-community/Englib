@@ -60,7 +60,7 @@ from pathlib import Path
 from typing import Mapping, Sequence
 
 from ._common import _rat
-from .neural_net import ReluCounterexample, relu_eval, relu_proof_certificate
+from .neural_net import ReluCounterexample, _relu_nodes, relu_eval
 
 __all__ = [
     "VnnlibAtom",
@@ -458,16 +458,18 @@ def _any_of(case: VnnlibCase) -> list[dict]:
 
 def vnnlib_proof_certificate(text: str, layers, *, max_leaves: int = 4096, lemmas: str = "none",
                              name: str | None = None,
-                             regions: Mapping[int, Sequence] | None = None) -> dict:
+                             regions: Mapping[int, Sequence] | None = None,
+                             search: str = "auto") -> dict:
     """A ``vnnlib-proof`` certificate: the VNN-LIB query ``text`` (the text of the file) is
     ``unsat`` for the dense ReLU network ``layers``, so there is no counterexample.
 
     Raises ``VnnlibCounterexample`` when an input that meets the assertions is found (it is checked
     in exact arithmetic), and ``ValueError`` when neither a proof nor a counterexample is found
     within ``max_leaves`` leaves per disjunct, or when the property cannot be stated (see
-    ``parse_vnnlib`` and ``vnnlib_cases``). ``max_leaves`` and ``lemmas`` are passed to
-    ``relu_proof_certificate``, and so is ``regions[i]``, if given, for disjunct ``i``: the cases
-    into which another verifier divided it (``vnnlib_proof_from_aptp`` reads them from a file)."""
+    ``parse_vnnlib`` and ``vnnlib_cases``). ``max_leaves``, ``lemmas`` and ``search`` are passed
+    to ``relu_proof_certificate``, and so is ``regions[i]``, if given, for disjunct ``i``: the cases
+    into which another verifier divided it (``vnnlib_proof_from_aptp`` reads them from a file); only
+    the search by linear programs follows them."""
     prop = parse_vnnlib(text)
     layers = [([[Fraction(w) for w in row] for row in W], [Fraction(b) for b in bias])
               for W, bias in layers]
@@ -478,12 +480,18 @@ def vnnlib_proof_certificate(text: str, layers, *, max_leaves: int = 4096, lemma
                          f"outputs, the network {len(layers[0][0][0])} and "
                          f"{len(layers[-1][0])}")
 
+    seen: set = set()
+
     def tried(x):
+        if tuple(x) in seen:                    # the disjuncts often have the same box
+            return
+        seen.add(tuple(x))
         i = vnnlib_unsafe(prop, layers, x)
         if i is not None:
             raise VnnlibCounterexample(i, x, relu_eval(layers, x))
 
     proofs: list[list] = []
+    cache: dict = {}
     for i, case in enumerate(vnnlib_cases(prop)):
         if case.empty:
             proofs.append([])
@@ -492,17 +500,19 @@ def vnnlib_proof_certificate(text: str, layers, *, max_leaves: int = 4096, lemma
         for x in ([(a + b) / 2 for a, b in zip(lo, hi)], lo, hi):
             tried(x)
         try:
-            cert = relu_proof_certificate(
-                layers=layers, input_low=lo, input_high=hi, any_of=_any_of(case),
-                input_constraints=list(case.input_constraints) or None, lemmas=lemmas,
-                max_leaves=max_leaves, regions=(regions or {}).get(i))
+            nodes = _relu_nodes(
+                layers, list(lo), list(hi), [], list(case.input_constraints),
+                [(cl.get("inputs", []), cl.get("objective", []), cl["bound"],
+                  cl.get("strict", False)) for cl in _any_of(case)],
+                lemmas=lemmas, max_leaves=max_leaves, regions=(regions or {}).get(i),
+                search=search, cache=cache)
         except ReluCounterexample as err:
             tried(err.input)
             raise ValueError(f"VNN-LIB disjunct {i}: no proof and no counterexample found "
                              "(an input on the edge of a strict bound)") from err
         except ValueError as err:
             raise ValueError(f"VNN-LIB disjunct {i}: {err}") from err
-        proofs.append(cert["nodes"])
+        proofs.append(nodes)
     out = {"kind": "vnnlib-proof", "property": text,
            "layers": [{"weights": [[_rat(w) for w in row] for row in W],
                        "bias": [_rat(b) for b in bias]} for W, bias in layers],

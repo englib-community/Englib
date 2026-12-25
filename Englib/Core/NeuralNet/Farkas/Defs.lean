@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Float.Defs
 public import Englib.Core.NeuralNet.Defs
 public import Englib.Core.Parallel.Defs
 
@@ -143,12 +144,21 @@ def meet (p q : Rat × Rat) : Rat × Rat := (max p.1 q.1, min p.2 q.2)
 /-- The intervals at the root of a proof: the input box, then interval propagation, layer by
 layer (`(2ℓ, ·)`: the inputs of layer `ℓ`; `(2ℓ + 1, ·)`: its affine outputs). -/
 def initB (Q : Query) : Bounds :=
+  let bs := insB Q.net Q.lo Q.hi
   Array.ofFn (n := 2 * Q.net.length) fun i =>
-    let lu := (insB Q.net Q.lo Q.hi).getD (i.val / 2) ([], [])
+    let lu := bs.getD (i.val / 2) ([], [])
     if i.val % 2 = 0 then (lu.1.zip lu.2).toArray
     else
       let L := Q.net.getD (i.val / 2) default
       ((affLo L lu.1 lu.2).zip (affHi L lu.1 lu.2)).toArray
+
+/-- A common denominator of the weights of a layer: those of a layer are then integers over it, and
+the sums of `backRow` are sums of integers, quicker than those of fractions. -/
+def commonDen (W : List (List Rat)) : Nat :=
+  W.foldl (fun D row => row.foldl (fun D w => D.lcm w.den) D) 1
+
+/-- The integer `w · D`, for a multiple `D` of the denominator of `w`. -/
+def overDen (D : Nat) (w : Rat) : Int := w.num * ((D / w.den : Nat) : Int)
 
 /-- A query with its tables computed once, for quick look-ups. -/
 structure Prep where
@@ -168,6 +178,10 @@ structure Prep where
   rows : Array (Array (List Rat))
   /-- The biases of each layer. -/
   bias : Array (Array Rat)
+  /-- A common denominator of the weights of each layer. -/
+  den : Array Nat
+  /-- The weights over it, as integers. -/
+  irows : Array (Array (List Int))
   /-- The intervals at the root. -/
   B0 : Bounds
 
@@ -176,7 +190,19 @@ def prep (Q : Query) (X : Extra := {}) : Prep :=
   { Q := Q, X := X, conA := X.A.toArray, conB := X.b.toArray, cl := (claims Q X).toArray,
     any := X.any.toArray,
     rows := (Q.net.map fun L => L.W.toArray).toArray,
-    bias := (Q.net.map fun L => L.b.toArray).toArray, B0 := initB Q }
+    bias := (Q.net.map fun L => L.b.toArray).toArray,
+    den := (Q.net.map fun L => commonDen L.W).toArray,
+    irows := (Q.net.map fun L =>
+      let D := commonDen L.W
+      (L.W.map fun row => row.map (overDen D)).toArray).toArray,
+    B0 := initB Q }
+
+/-- The tables of another query on the same network and box, with those of the network and of the
+root taken from `P0`. -/
+def Prep.reuse (P0 : Prep) (Q : Query) (X : Extra) : Prep :=
+  { Q := Q, X := X, conA := X.A.toArray, conB := X.b.toArray, cl := (claims Q X).toArray,
+    any := X.any.toArray, rows := P0.rows, bias := P0.bias, den := P0.den, irows := P0.irows,
+    B0 := P0.B0 }
 
 namespace Prep
 
@@ -299,49 +325,241 @@ def noneOk (P : Prep) (B : Bounds) (es : List Entry) : Bool :=
     let r := (rest ⟨[], 0⟩ fs).low B.get
     decide (0 < r) || (decide (0 ≤ r) && es.any (breaks P))
 
+/-! ### Backward linear bounds
+
+A lower bound of a linear form in the variables of the network, computed by going back through its
+layers. At a neuron, `A · max(0, z)` with `z` in `[l, u]` is at least `d z + k` for **any** slope
+`d`, with `k` the constant `reluConst`. So the slopes may come from anywhere: a certificate, or a
+rule. -/
+
+/-- The slopes that a certificate gives: for each hidden layer, pairs of a neuron and its slope, in
+increasing order of the neurons. A neuron without one gets `autoSlope`. -/
+abbrev Slopes := Array (List (Nat × Rat))
+
+/-- The greatest `k` with `d z + k ≤ A max(0, z)` for every `z` of `[l, u]`: the difference is
+linear on each side of 0, so it is least at an end or at 0. -/
+def reluConst (A d l u : Rat) : Rat :=
+  let e := min (A * max 0 l - d * l) (A * max 0 u - d * u)
+  if l < 0 ∧ 0 < u then min 0 e else e
+
+/-- The slopes are rounded to multiples of `2^(−slopeBits)`, so that numbers stay short from layer
+to layer. Any value gives true bounds. -/
+def slopeBits : Nat := 40
+
+/-- The slope of a neuron when none is given: `A` where the ReLU is on, `0` where it is off; for an
+unstable neuron the upper line of the triangle when `A < 0`, and for `A ≥ 0` the line `z` or `0`,
+the nearer to the ReLU. -/
+def autoSlope (A l u : Rat) : Rat :=
+  if 0 ≤ l then A
+  else if u ≤ 0 then 0
+  else if 0 ≤ A then (if -l < u then A else 0)
+  else A * u / (u - l)
+
+/-- The slope of neuron `j`, from the head of the list if it is there, and the rest of the list. -/
+def pickSlope (A : Rat) (lu : Rat × Rat) (j : Nat) : List (Nat × Rat) → Rat × List (Nat × Rat)
+  | [] => (autoSlope A lu.1 lu.2, [])
+  | p :: ps => if p.1 = j then (p.2, ps) else (autoSlope A lu.1 lu.2, p :: ps)
+
+/-- `acc + d · row`, the shorter one extended by zeros. -/
+def axpy (d : Rat) : List Rat → List Rat → List Rat
+  | [], acc => acc
+  | w :: ws, [] => d * w :: axpy d ws []
+  | w :: ws, a :: as => (a + d * w) :: axpy d ws as
+
+/-- `acc + d · row` in integers. -/
+def iaxpy (d : Int) : List Int → List Int → List Int
+  | [], acc => acc
+  | w :: ws, [] => d * w :: iaxpy d ws []
+  | w :: ws, a :: as => (a + d * w) :: iaxpy d ws as
+
+/-- One layer back: from the coefficients `A_j` of the outputs of the ReLU of layer `ℓ`, neuron `j`
+first, to a constant and the coefficients of the inputs of layer `ℓ`, added to `c` and `acc`. These
+are integers, over `2^slopeBits` times the common denominator of the weights of the layer. -/
+def backRow (P : Prep) (B : Bounds) (ℓ : Nat) :
+    Nat → List Rat → List (Nat × Rat) → Rat → List Int → Rat × List Int
+  | _, [], _, c, acc => (c, acc)
+  | j, A :: As, ps, c, acc =>
+    if j < P.nOut ℓ then
+      let lu := B.get (2 * ℓ + 1, j)
+      let dp := pickSlope A lu j ps
+      let i := (dp.1 * 2 ^ slopeBits).floor
+      let d : Rat := i / 2 ^ slopeBits
+      backRow P B ℓ (j + 1) As dp.2 (c + reluConst A d lu.1 lu.2 + d * P.bi ℓ j)
+        (if i = 0 then acc else iaxpy i ((P.irows.getD ℓ #[]).getD j []) acc)
+    else backRow P B ℓ (j + 1) As ps c acc
+
+/-- The least value of `Σ e_i x_i` over the intervals of the inputs, from input `i`. -/
+def backIn (B : Bounds) : Nat → List Rat → Rat
+  | _, [] => 0
+  | i, e :: es =>
+    (if 0 ≤ e then e * (B.get (0, i)).1 else e * (B.get (0, i)).2) + backIn B (i + 1) es
+
+/-- A lower bound of `c + A · (input of layer ℓ) + e · x`, `x` the input of the network. -/
+def backFrom (P : Prep) (B : Bounds) (sl : Slopes) (e : List Rat) : Nat → Rat → List Rat → Rat
+  | 0, c, A => c + backIn B 0 (axpy 1 e A)
+  | ℓ + 1, c, A =>
+    let r := backRow P B ℓ 0 A (sl.getD ℓ []) c []
+    let u : Rat := 1 / (2 ^ slopeBits * P.den.getD ℓ 1)
+    backFrom P B sl e ℓ r.1 (r.2.map fun a : Int => (a : Rat) * u)
+
+/-- `c + C · z` for the outputs `z` of the affine map of layer `ℓ`, from output `j`, as a constant
+and coefficients of its inputs, added to `c` and `acc`. -/
+def backAff (P : Prep) (ℓ : Nat) : Nat → List Rat → Rat → List Rat → Rat × List Rat
+  | _, [], c, acc => (c, acc)
+  | j, C :: Cs, c, acc =>
+    if j < P.nOut ℓ then backAff P ℓ (j + 1) Cs (c + C * P.bi ℓ j) (axpy C (P.row ℓ j) acc)
+    else backAff P ℓ (j + 1) Cs c acc
+
+/-- `Σ w · row` and `Σ w · b` over a list of `(w, row, b)`. -/
+def combo : List (Rat × List Rat × Rat) → List Rat × Rat
+  | [] => ([], 0)
+  | q :: qs => let r := combo qs; (axpy q.1 q.2.1 r.1, q.1 * q.2.2 + r.2)
+
+/-- What a backward leaf gives, for a claim. -/
+structure Back where
+  /-- The slopes. -/
+  slopes : Slopes := #[]
+  /-- The weights of the broken claims of `any` (at least 0), when there are some. -/
+  any : List Rat := []
+  /-- The multipliers of the input constraints (at least 0). -/
+  con : List Rat := []
+
+/-- The input constraints with their multipliers. -/
+def Back.cons (P : Prep) (b : Back) : List (Rat × List Rat × Rat) :=
+  (List.zip b.con (P.X.A.zip P.X.b)).map fun q => (q.1, q.2.1, q.2.2)
+
+/-- The claims of `any` with their weights: on the outputs. -/
+def Back.outs (P : Prep) (b : Back) : List (Rat × List Rat × Rat) :=
+  (List.zip b.any P.X.any).map fun q => (q.1, q.2.c, q.2.d)
+
+/-- The claims of `any` with their weights: on the inputs. -/
+def Back.inps (P : Prep) (b : Back) : List (Rat × List Rat × Rat) :=
+  (List.zip b.any P.X.any).map fun q => (q.1, q.2.a, 0)
+
+/-- A lower bound of `d − c · y − Σ m (b_i − a_i · x) − f · x` over the intervals, with `m` the
+multipliers of the input constraints. -/
+def Back.low (P : Prep) (B : Bounds) (b : Back) (c f : List Rat) (d : Rat) : Rat :=
+  let k := combo (b.cons P)
+  let r := backAff P (P.nL - 1) 0 (c.map (- ·)) (d - k.2) []
+  backFrom P B b.slopes (axpy (-1) f k.1) (P.nL - 1) r.1 r.2
+
+/-- A backward proof of claim `i` under the intervals `B`. -/
+def backOk (P : Prep) (B : Bounds) (i : Nat) (b : Back) : Bool :=
+  let cd := P.cl.getD i ([], 0)
+  b.con.all (fun m => decide (0 ≤ m)) && decide (0 ≤ b.low P B cd.1 [] cd.2)
+
+/-- A backward proof that no input breaks every claim of `any` under the intervals `B`: the weighted
+sum of `d − a · x − c · y`, at most 0 for such an input, is above 0; or at least 0, when a claim
+that is not strict has a weight above 0. -/
+def backNone (P : Prep) (B : Bounds) (b : Back) : Bool :=
+  let o := combo (b.outs P)
+  let r := b.low P B o.1 (combo (b.inps P)).1 o.2
+  b.con.all (fun m => decide (0 ≤ m)) && b.any.all (fun m => decide (0 ≤ m)) &&
+    (decide (0 < r) || (decide (0 ≤ r) &&
+      (List.zip b.any P.X.any).any fun q => decide (0 < q.1) && !q.2.strict))
+
+/-- Bounds of output `j` of the affine map of layer `ℓ`, by going back, rounded outward. -/
+def backRange (P : Prep) (B : Bounds) (ℓ j : Nat) : Rat × Rat :=
+  (Float.downQ (backFrom P B #[] [] ℓ (P.bi ℓ j) (P.row ℓ j)),
+    Float.upQ (-backFrom P B #[] [] ℓ (-P.bi ℓ j) ((P.row ℓ j).map (- ·))))
+
+/-- How many neurons a task takes when their ranges are computed. -/
+def rangeChunk : Nat := 4
+
+/-- The intervals with those of the unstable neurons of layer `ℓ` narrowed by `backRange`. -/
+def rangesAt (P : Prep) (B : Bounds) (ℓ : Nat) : Bounds :=
+  let js := (List.range (P.nOut ℓ)).filter fun j =>
+    let lu := B.get (2 * ℓ + 1, j)
+    decide (lu.1 < 0) && decide (0 < lu.2)
+  (Par.map rangeChunk (fun j => (j, backRange P B ℓ j)) js).foldl
+    (fun B q => narrow P B (2 * ℓ + 1, q.1) q.2) B
+
+/-- The intervals narrowed layer by layer: those of the first layer are exact already. -/
+def ranges (P : Prep) (B : Bounds) : Bounds :=
+  (List.range' 1 (P.nL - 2)).foldl (rangesAt P) B
+
+/-- The tables of a network and a box, with no claim: they serve every query on them. -/
+def basePrep (net : List Layer) (lo hi : List Rat) : Prep := prep ⟨net, lo, hi, [], 0⟩
+
+/-- The intervals narrowed from those of the root, which depend on the network and the box only. -/
+def rootRanges (net : List Layer) (lo hi : List Rat) : Bounds :=
+  let P := basePrep net lo hi
+  ranges P P.B0
+
+/-! ### The tree -/
+
 /-- A proof tree. -/
 inductive PTree where
   /-- A leaf: multipliers proving the claim (the first one; the others with nothing). -/
   | leaf (es : List Entry)
   /-- A leaf: multipliers proving each claim, in order. -/
   | leaves (ess : List (List Entry))
+  /-- A leaf: a backward bound proving each claim, in order (or, for `any`, the first one). -/
+  | back (bs : List Back)
   /-- A case split on variable `k`: `V k ≤ v`, then `V k ≥ v` (a neuron's phases for `v = 0`). -/
   | split (k : Key) (v : Rat) (below above : PTree)
   /-- A lemma: multipliers proving `V k ≤ v` (`upper`) or `V k ≥ v`, used in the subtree. -/
   | lemma (k : Key) (upper : Bool) (v : Rat) (es : List Entry) (next : PTree)
+  /-- The intervals of the hidden neurons narrowed by backward bounds (`ranges`), for the subtree.
+  -/
+  | ranges (next : PTree)
 
 /-- The interval `V k ≤ v` (`upper`) or `V k ≥ v`, with the other end from `B`. -/
 def side (B : Bounds) (k : Key) (upper : Bool) (v : Rat) : Rat × Rat :=
   if upper then ((B.get k).1, v) else (v, (B.get k).2)
 
-/-- Something to check: at some intervals, multipliers that prove a form at least 0, or (`none`)
-that no input there breaks every claim of `any`. -/
-abbrev Obl := Bounds × Option Form × List Entry
+/-- Something to prove at some intervals, and how. -/
+inductive Goal where
+  /-- By multipliers, that a form is at least 0, or (`none`) that no input breaks every claim of
+  `any`. -/
+  | farkas (t : Option Form) (es : List Entry)
+  /-- By a backward bound, claim `i`, or (`none`) that no input breaks every claim of `any`. -/
+  | back (i : Option Nat) (b : Back)
+
+/-- Something to check: a goal at some intervals. -/
+abbrev Obl := Bounds × Goal
 
 /-- The check of an `Obl`. -/
 def oblOk (P : Prep) (o : Obl) : Bool :=
-  match o.2.1 with
-  | some t => leafOk P o.1 t o.2.2
-  | none => noneOk P o.1 o.2.2
+  match o.2 with
+  | .farkas (some t) es => leafOk P o.1 t es
+  | .farkas none es => noneOk P o.1 es
+  | .back (some i) b => backOk P o.1 i b
+  | .back none b => backNone P o.1 b
 
 /-- What a leaf asks to check: each claim, with the multipliers given for it; or, for at least one
 claim of `any`, that not all of them are broken. -/
 def leafObls (P : Prep) (B : Bounds) (ess : List (List Entry)) : List Obl :=
-  if P.any.isEmpty then (List.range P.cl.size).map fun i => (B, some (target P i), ess.getD i [])
-  else [(B, none, ess.getD 0 [])]
+  if P.any.isEmpty then
+    (List.range P.cl.size).map fun i => (B, .farkas (some (target P i)) (ess.getD i []))
+  else [(B, .farkas none (ess.getD 0 []))]
+
+/-- The same for a leaf with backward bounds. -/
+def backObls (P : Prep) (B : Bounds) (bs : List Back) : List Obl :=
+  if P.any.isEmpty then
+    (List.range P.cl.size).map fun i => (B, .back (some i) (bs.getD i {}))
+  else [(B, .back none (bs.getD 0 {}))]
 
 /-- What a tree asks to check: each leaf and each lemma, with its intervals and its form. -/
 def obls (P : Prep) : Bounds → PTree → List Obl
   | B, .leaf es => leafObls P B [es]
   | B, .leaves ess => leafObls P B ess
+  | B, .back bs => backObls P B bs
   | B, .split k v t0 t1 =>
     obls P (narrow P B k (side B k true v)) t0 ++ obls P (narrow P B k (side B k false v)) t1
   | B, .lemma k up v es t =>
-    (B, some (boundForm k up v), es) :: obls P (narrow P B k (side B k up v)) t
+    (B, .farkas (some (boundForm k up v)) es) :: obls P (narrow P B k (side B k up v)) t
+  | B, .ranges t => obls P (ranges P B) t
 
 /-- **The check**: the network has a layer, and every leaf and lemma passes (on several cores). -/
 def check (P : Prep) (t : PTree) : Bool :=
   decide (0 < P.nL) && Par.all (oblOk P) (obls P P.B0 t)
+
+/-- The same check, when the intervals `R` are known to be `ranges P P.B0`. -/
+def checkFrom (P : Prep) (R : Thunk Bounds) (t : PTree) : Bool :=
+  match t with
+  | .ranges t => decide (0 < P.nL) && Par.all (oblOk P) (obls P R.get t)
+  | t => check P t
 
 end Farkas
 

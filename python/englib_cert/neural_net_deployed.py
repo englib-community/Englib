@@ -47,6 +47,7 @@ def relu_deployed_certificate(*, layers: Layers, input_low: Sequence, input_high
                               products: str | None = None, output: str | None = None,
                               subnormals: str = "keep", integers: Mapping | None = None,
                               max_leaves: int = 4096, lemmas: str = "none",
+                              search: str = "auto",
                               name: str | None = None) -> dict:
     """A ``relu-deployed`` certificate: the claims hold for the outputs of the network as it runs.
 
@@ -56,7 +57,8 @@ def relu_deployed_certificate(*, layers: Layers, input_low: Sequence, input_high
     dictionary with ``layers`` (of ``quantize_layer``), ``output_scales``, ``input_scale``,
     ``input_min``, ``input_max``, ``rounding`` and optionally ``input_zero`` and
     ``accumulator_bits``, as in ``quantized_net_gap``: the claims are then about the dequantised
-    outputs. ``splits`` cuts the box for the gaps only.
+    outputs. ``splits`` cuts the box for the gaps only. ``max_leaves``, ``lemmas`` and ``search``
+    are those of ``relu_proof_certificate``.
 
     Raises ``ReluCounterexample`` when the claims are false for the network in exact arithmetic,
     ``DeployedMarginError`` when they hold there at the input found but by less than the gap, and
@@ -97,7 +99,7 @@ def relu_deployed_certificate(*, layers: Layers, input_low: Sequence, input_high
             layers=layers, input_low=input_low, input_high=input_high, objective=objective,
             bound=None if bound is None else less(objective or [], bound), claims=strict_claims,
             any_of=strict_any, input_constraints=input_constraints, lemmas=lemmas,
-            max_leaves=max_leaves, name=name)
+            max_leaves=max_leaves, name=name, search=search)
     except ReluCounterexample as e:
         y = relu_eval(layers, e.input)
         if any_of is not None:

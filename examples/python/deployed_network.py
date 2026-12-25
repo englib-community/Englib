@@ -3,8 +3,9 @@
 data are invented.
 
 The pump monitor of the machine-learning guide (``docs/ml-guide/pump.py``): flow and vibration in,
-the scores of "normal" and "alarm" out. The claim: for every flow, and every vibration up to 3 mm/s, the
-alarm does not win. One ``relu-deployed`` certificate proves it for the scores **as computed**:
+the scores of "normal" and "alarm" out. The claim: for every flow, and every vibration up to 3
+mm/s, the alarm does not win. One ``relu-deployed`` certificate proves it for the scores **as
+computed**:
 
 - in ``binary16`` (half precision), whatever the order of the sums;
 - in 8-bit integers, with its requantisation and its 32-bit accumulators.
@@ -78,7 +79,7 @@ def bfloat16_not_shown() -> str:
 def main() -> int:
     for name, c in GOOD.items():
         print(f"{name}: gaps {[round(float(F(g)), 4) for g in c['gap']]}, "
-              f"{sum('leaf' in n for n in c['nodes'])} leaves")
+              f"{1 + sum('split' in n for n in c['nodes'])} leaves")
     said = bfloat16_not_shown()
     print(f"bfloat16: {said}")
     ok_all = bool(said)

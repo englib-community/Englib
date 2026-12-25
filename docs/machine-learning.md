@@ -279,7 +279,7 @@ for top in ("0.32", "0.33", "0.34"):
 ```text
 0.32 proved: no alarm
 0.33 proved: no alarm
-0.34 false alarm at flow 0.54, vibration 0.34
+0.34 false alarm at flow 0.53, vibration 0.34
 ```
 
 So the monitor is silent for certain up to 3.3 mm/s, and not up to 3.4 mm/s. That is a design number:
@@ -339,7 +339,7 @@ except VnnlibCounterexample as e:
 
 ```text
 ACCEPTED unsat
-sat: flow 0.477, vibration 0.400
+sat: flow 0.544, vibration 0.374
 ```
 
 The checker reads the text itself, so no translation has to be trusted. Two warnings:
@@ -828,10 +828,35 @@ refused. This is the reason why a floating-point search can end in an exact proo
 - When a region is empty, the multipliers show that its facts contradict each other. The producer finds
   them with a second linear program that measures the least total violation of the facts.
 
-**How the producer searches.** At each node it solves the linear program (HiGHS through SciPy, or a
-simplex in plain Python). If the exact check accepts the dual values, the node becomes a leaf.
-Otherwise it splits the neuron whose ReLU the solution violates most. It also tries the solution as a real
-input: if that breaks the claim, it is a counterexample.
+**Backward bounds: the same proof, much smaller.** Writing every multiplier is wasteful. One fact does the
+work of the table above. On an interval `[l, u]`, and for **any** slope `d`,
+
+> `A · max(0, z) ≥ d z + k`, with `k` the least of `A · max(0, z) − d z` at `z = l`, `z = u` and `z = 0`.
+
+It is true because the difference is linear on each side of 0, so it is least at an end or at the corner.
+In the library this is `NeuralNet.Farkas.reluConst_le`. Now go back through the network:
+
+1. start from `bound − c · y`;
+2. replace each ReLU of the last hidden layer by such a line, and put `z = W x + b` in its place;
+3. do the same one layer down, until only the inputs are left;
+4. take the ends of the box.
+
+On the toy, without a split: `2 − a₁ − a₂` with the slopes −1/2 gives `2 − x₁ − 2`, at least −1. So `y ≤ 3`, the
+bound of the triangles. In leaf 3 the slopes are −1, and the bound is 0 again.
+
+So a leaf needs no numbers at all, or a few slopes. This is the method known as CROWN
+([arXiv:1811.00866](https://arxiv.org/abs/1811.00866)), and with slopes that use the splits, β-CROWN
+([arXiv:2103.06624](https://arxiv.org/abs/2103.06624)). Here every step is done in exact arithmetic.
+
+**Ranges first.** The bound is only as good as the intervals `[l, u]`. A node `{"ranges": true}` asks the
+checker to tighten the interval of every neuron by its own backward bound, layer by layer. This matters more
+than anything else: see the table of section 18.
+
+**How the producer searches.** It looks for a counterexample by descent. Then, at each node, it computes the
+backward bound in floating point and improves the slopes by a few steps of ascent. If the bound is good
+enough, the node is a leaf. Otherwise it splits the neuron whose triangle costs the most. A claim that holds
+with equality, or an input set that is not a box, goes to a second search. That one solves a linear program at
+each node and writes the multipliers.
 
 ## 18 Completeness and cost
 
@@ -849,18 +874,33 @@ general: the question is NP-complete, even for very simple networks
 **Measured** on trained networks. The larger ones ran on a shared virtual machine with varying load, so
 read the times as orders of magnitude:
 
-| Network | Input radius | Leaves | Search | Check | Certificate |
-|---|---|---|---|---|---|
-| pump, 2 inputs, 2 × 4 | whole box | 4 | 0.1 s | 0.01 s | 10 kB |
-| 5 inputs, 2 × 50 | 0.03 | 4 | 1.4 s | 0.5 s | 0.1 MB |
-| 5 inputs, 2 × 50 | 0.08 | 1533 | 226 s | 5 s | 7 MB |
-| 5 inputs, 4 × 50 | 0.03 | 957 | 375 s | 18 s | 9 MB |
-| 64 inputs (digits), 4 × 50 | 0.05 | 1215 | 692 s | 54 s | 16 MB |
-| 64 inputs (digits), 4 × 50 | 0.07 | no answer | stopped at 900 s | | |
+| Network | Input radius | Leaves | Search | Check | Proof | With linear programs |
+|---|---|---|---|---|---|---|
+| pump, 2 inputs, 2 × 4 | whole box | 4 | 0.1 s | 0.01 s | 0.3 kB | 4 leaves |
+| 5 inputs, 2 × 50 | 0.03 | 4 | 0.1 s | 0.1 s | 0.2 kB | 4 leaves, 1.4 s |
+| 5 inputs, 2 × 50 | 0.08 | 44 | 1 s | 0.2 s | 9 kB | 1533 leaves, 226 s |
+| 5 inputs, 4 × 50 | 0.03 | 5 | 0.3 s | 0.3 s | 0.6 kB | 957 leaves, 375 s |
+| 64 inputs (digits), 4 × 50 | 0.05 | 9 | 1.3 s | 0.6 s | 0.6 kB | 1215 leaves, 692 s |
+| 64 inputs (digits), 4 × 50 | 0.12 | 2502 | 21 s | 9 s | 1.1 MB | no answer in 900 s |
+| 64 inputs (digits), 4 × 200 | 0.05 | 9 | 3 s | 3 s | 0.6 kB | not tried |
+| 64 inputs (digits), 6 × 256 | 0.03 | 9 | 8 s | 12 s | 0.6 kB | not tried |
 
-The leaves are those of all the proofs of a property (one for each other class). Some images at radius
-0.05 got no answer in 900 s either. So: hundreds of neurons, not millions. On the larger proofs checking was
-10 to 40 times faster than searching, and it uses all the processor's cores.
+The leaves are those of all the proofs of a property (one proof for each other class, so 9 for the digits means
+that no neuron was split). The proof is what the certificate holds beside the network and the property. The last
+two rows ran on a machine with 16 processors, whose cores the checker uses all.
+
+What to read in it:
+
+- **Tighter ranges beat more splits.** 957 leaves became 5 on the same property, because each neuron starts from
+  a better interval.
+- **The cost of a check** is about one pass back through the network for each neuron of unknown sign. It grows
+  with the cube of the width and the square of the depth. That is what limits the size now: 1,536 neurons in
+  the last row, not millions.
+- **Training for verifiability pays.** The 6 × 256 network was trained again with interval bounds in its loss. Its
+  check at the same radius took 3 s instead of 12, as few neurons keep an unknown sign. Every property we tried
+  on it was proved; two of the six tried on the first network at radii 0.03 and 0.05 are false, and one got no
+  answer in 300 s.
+- **The difficulty grows with the radius.** At some point the splits multiply, for this method as for any other.
 
 ## 19 Slopes
 
@@ -1146,7 +1186,7 @@ theorems are the mathematics below.
 | Check | Certificate theorem | Core theorem |
 |---|---|---|
 | `relu-bounds` | `Cert.VerifiedReluBounds.mem` | `NeuralNet.eval_mem_bounds`, `eval_mem_of_cells` |
-| `relu-proof` | `Cert.VerifiedReluProof.holds`, `holds_any`, `unsafe_empty` | `NeuralNet.Farkas.sound_all`, `sound_any` |
+| `relu-proof` | `Cert.VerifiedReluProof.holds`, `holds_any`, `unsafe_empty` | `NeuralNet.Farkas.sound_all`, `sound_any`; `reluConst_le`, `backFrom_le` |
 | `vnnlib-proof` | `Cert.VerifiedVnnlib.unsat` | `NeuralNet.Vnnlib.unsat_sound` |
 | `net-graph-bounds` | `Cert.VerifiedGraphNet.mem` | `NeuralNet.gEval_mem_gBounds` |
 | `net-graph-slopes` | `Cert.VerifiedSlopes.lipschitz`, `monotone` | `NeuralNet.gEval_slope` |
@@ -1179,8 +1219,8 @@ checked by the computer:
 
 ## 26 Limits
 
-**Size.** Hundreds of ReLU neurons for proof trees; larger for interval checks, whose cost grows with the
-number of weights. Vision models of industrial size and language models are out of reach.
+**Size.** One to two thousand ReLU neurons for proof trees, in fully connected networks. Interval checks go
+further: their cost grows with the number of weights. Vision models of industrial size and language models are out of reach.
 
 **Tightness.** Interval bounds widen with depth. The graph checks (convolutions, softmax) have only
 intervals and cells, no proof trees.
@@ -1235,18 +1275,19 @@ The proof format is, for linear claims on ReLU networks over boxes (section 18; 
 formalised). The search is not: it can stop without an answer, and says so.
 
 **How does it compare with α,β-CROWN and other verifiers?**
-They solve another half of the problem. State-of-the-art verifiers combine bound propagation on GPUs with
-branch and bound ([arXiv:2103.06624](https://arxiv.org/abs/2103.06624)) and go much further in size. Their
-answer rests on a large floating-point program. Englib offers a small, proved checker for the answer. Its own
-search is modest. The two should meet: a fast verifier writes the evidence, Englib checks it. Section 28 says how far that is.
+The method is the same family: backward linear bounds, with branch and bound
+([arXiv:2103.06624](https://arxiv.org/abs/2103.06624)). They run it on GPUs, on convolutional networks and much
+larger ones, and their answer rests on a large floating-point program. Englib computes each bound again in exact
+arithmetic, in a small checker that is proved correct. Its own search runs on a processor and is simpler. The two
+should meet: the slopes and splits that such a verifier finds are exactly the evidence that our checker reads.
 
 **How does it compare with TorchLean?**
 [TorchLean](https://arxiv.org/abs/2602.22631) is the closest project: neural networks in Lean 4, with a style
 like PyTorch. It is much broader. It covers training, proved automatic differentiation, attention, an
 executable model of binary32, interval and CROWN bounds, certificates for α,β-CROWN bounds, physics-informed
 networks and controllers. Its aim is one meaning shared by the program that trains and the one that is
-analysed. Englib is narrower and goes deeper in other places: exact fractions throughout, proof trees with
-multipliers, the VNN-LIB text read by the checker itself (there, a Python step extracts the property), any
+analysed. Englib is narrower and goes deeper in other places: exact fractions throughout, trees of splits with their
+slopes or multipliers, the VNN-LIB text read by the checker itself (there, a Python step extracts the property), any
 order of the sums, 8-bit integers, claims on data, and a small program that runs without Lean. According to its
 paper, its competition benchmarks are checked with ordinary binary64 numbers at run time, and matching the
 hardware is a stated assumption. We have read the paper, not tested the code. The two could share
@@ -1254,14 +1295,18 @@ certificates.
 
 **Why not mixed-integer programming?**
 It is an excellent search method ([arXiv:1711.07356](https://arxiv.org/abs/1711.07356)). Its solvers use
-floating point with tolerances, so their answer needs a certificate too. A tree of splits with multipliers
-is one.
+floating point with tolerances, so their answer needs a certificate too. A tree of splits with slopes or
+multipliers is one.
 
-**Why Farkas multipliers and not bound propagation (CROWN)?**
-Backward linear bounds ([arXiv:1811.00866](https://arxiv.org/abs/1811.00866)) are a cheap way to choose
-multipliers for the same relaxation ([arXiv:1902.08722](https://arxiv.org/abs/1902.08722)). So their bounds can
-be turned into leaves of our kind. A dedicated check of the slopes would be smaller and faster on large
-networks; it is on the roadmap.
+**Do you use bound propagation (CROWN) or Farkas multipliers?**
+Both. They are two ways to write a dual solution of the same relaxation
+([arXiv:1902.08722](https://arxiv.org/abs/1902.08722)). Backward bounds are the default: small files and a fast
+check. Multipliers remain for claims that hold with equality and for input sets cut by constraints. One tree
+may mix them.
+
+**What do you trust in a backward bound?**
+Not the slopes: any slope gives a true bound. The checker computes the bound itself, in fractions, and the
+theorem covers that computation, including the rounding of the slopes to short numbers.
 
 **Do you verify the training?**
 No. Training only has to produce weights. Training *for* verifiability
@@ -1269,16 +1314,16 @@ No. Training only has to produce weights. Training *for* verifiability
 neurons.
 
 **Why exact fractions? Isn't it slow?**
-It removes a whole class of doubt: there is no tolerance to discuss. The cost is real, 5 to 54 s for
-the larger proofs of section 18. Long fractions are the main cost, so the float and gap checks round
-their bounds outward to about 64 bits, which stays sound.
+It removes a whole class of doubt: there is no tolerance to discuss. Long fractions are the main cost. So the
+checker keeps its numbers short in ways that stay sound: slopes are rounded to 40 bits (any slope is valid),
+ranges and gaps are rounded outward, and long sums are done in integers.
 
 **Is the checker faster than the search?**
-For the larger proofs of section 18, by 10 to 40 times. This is not a law. For interval bounds, checking *is* the
-computation, done again exactly.
+They are close. A backward bound leaves the arithmetic to the checker, so checking repeats the last step of the
+search, exactly. What it saves is the search itself: all the splits and slopes that were tried and dropped.
 
 **Could a proof exploit a numerical error of your solver?**
-No. The solver only suggests multipliers. The checker recomputes each leaf with fractions.
+No. The search only suggests splits, slopes or multipliers. The checker recomputes each leaf with fractions.
 
 ### About floating point
 
@@ -1360,17 +1405,17 @@ of intervals; leave some margin in the claim; make the network smaller, or retra
 
 ## 28 Perspectives
 
-**First step done: proofs of other verifiers.** Englib reads the case trees that a verifier writes in the
+**What we learned from other verifiers.** Englib reads the case trees that a verifier writes in the
 APTP text format ([Duong and Nguyen](https://roars.dev/pubs/duong2025generating.pdf)) and uses them to guide its
 own search. We tried it with the public verifier NeuralSAT. The certificates were accepted, but the help was
 small: 13 % fewer leaves with its neuron splits, more leaves with its input splits
 ([details](vnnlib.md#proofs-from-other-verifiers)). The lesson is worth knowing. Such a file says *where* the
-verifier split, not *why* each case is closed. A fast verifier also needs to write its **bounds**.
+verifier split, not *why* each case is closed. NeuralSAT had proved many of these properties without any split,
+by tighter bounds. That is what led to the backward bounds of section 17.
 
 **Next on the [roadmap](roadmap.md#machine-learning)**, in order:
 
-1. linear bounds (slopes) for graphs with split multipliers, and VNN-LIB for graphs: convolutional networks
-   with real proof trees;
+1. backward bounds for graphs, and VNN-LIB for graphs: convolutional networks with real proof trees;
 2. randomized smoothing and conformal risk control ([arXiv:2208.02814](https://arxiv.org/abs/2208.02814));
 3. equivalence of networks of different shapes; exact identities of exporters;
 4. semidefinite Lipschitz bounds; networks as controllers in a closed loop; learned Lyapunov functions;
@@ -1382,7 +1427,7 @@ verifier split, not *why* each case is closed. A fast verifier also needs to wri
 |---|---|
 | Prove the operating range of your own surrogate model | sections 5, 6 and 9 |
 | A new activation for graphs (GELU, SiLU) | bounds and slopes on an interval |
-| Turn CROWN bounds into leaves of a proof tree | a Python producer; no Lean change |
+| Write our leaves directly from a GPU verifier | a Python producer; no Lean change |
 | Formalise the completeness argument | linear programming duality over `ℚ` |
 | Closed loop: a network that controls a tank level | output bounds as input of an invariant check |
 
@@ -1395,6 +1440,7 @@ The [beginner's guide](beginners-guide.md) and [methods](methods.md) say how to 
 | **Activation pattern** | which ReLUs are on and which are off |
 | **Adversarial example** | a small change of the input that changes the answer |
 | **Box** | a lower and an upper bound for each input |
+| **Backward bound** | a bound found by going from the output to the inputs, section 17 |
 | **Branch and bound** | split into cases, bound each, repeat |
 | **Certificate** | a file with a claim and the evidence to check it |
 | **Complete** | able to prove every true claim of a class |

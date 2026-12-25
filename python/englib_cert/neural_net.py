@@ -19,6 +19,7 @@ import bisect
 import itertools
 import math
 from fractions import Fraction
+from functools import cached_property
 from typing import Mapping, Sequence
 
 from ._common import _rat, fraction_text
@@ -1004,6 +1005,11 @@ class _ReluSearch:
         self.any_of = list(any_of)
         self.claims, self.cons = list(claims), list(cons)
         self.nL = len(net)
+
+    @cached_property
+    def B0(self):
+        """The intervals at the root (``initB``), computed when a linear program needs them."""
+        net, lo, hi = self.net, self.lo, self.hi
         B = {(0, j): (a, b) for j, (a, b) in enumerate(zip(lo, hi))}
         bl, bh = lo, hi
         for ell, (W, b) in enumerate(net):
@@ -1027,9 +1033,17 @@ class _ReluSearch:
                     size += sum((abs(w) * max(abs(e) for e in B[(ell, t)])
                                  for t, w in enumerate(v)), Fraction(0))
             B[_SLACK] = (-size, size)
-        self.B0 = B
-        self.keys = sorted(B)
-        self.col = {k: i for i, k in enumerate(self.keys)}
+        return B
+
+    @cached_property
+    def keys(self):
+        """The variables, in the order of the columns of the linear programs."""
+        return sorted(self.B0)
+
+    @cached_property
+    def col(self):
+        """The column of each variable."""
+        return {k: i for i, k in enumerate(self.keys)}
 
     def narrow(self, B, k, p):
         """``narrow`` of the checker: ``V k`` in ``p``, and ``a = max(0, z)`` with ``z``."""
@@ -1328,76 +1342,15 @@ def _guide_cut(regions, B):
             [r for r, cut in live if k not in cut or cut[k][1] is None or cut[k][1] > v])
 
 
-def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: Sequence,
-                           objective: Sequence | None = None, bound=None,
-                           claims: Sequence | None = None, any_of: Sequence | None = None,
-                           input_constraints: Sequence | None = None, lemmas: str = "none",
-                           max_leaves: int = 4096, name: str | None = None,
-                           regions: Sequence[Mapping] | None = None) -> dict:
-    """A ``relu-proof`` certificate: every input in the box ``[input_low, input_high]`` gives an
-    output ``y`` with ``objective · y ≤ bound``.
-
-    ``claims``, a list of pairs ``(objective, bound)``, adds claims that must all hold (after
-    ``objective`` and ``bound`` if given); a leaf then proves each of them. ``any_of``, a list of
-    dictionaries ``{"objective": c, "inputs": a, "bound": d, "strict": False}`` (``objective`` or
-    ``inputs`` may be left out), replaces all these claims: every input then meets **at least one**
-    of ``a · x + c · y ≤ d`` (``<`` when strict), which one depending on the input. The proof
-    supposes that an input breaks all of them and finds a contradiction. ``input_constraints``,
-    a list of pairs ``(a, b)``, restricts the inputs to those of the box with ``a · x ≤ b`` for
-    each (a polytope cut by the box); the producer then first proves, as lemmas, the bounds that
-    the constraints give to the inputs and to the neurons of the first layer.
-
-    The proof is found by a search over case splits, as complete verifiers do. With ``lemmas`` set to
-    ``"root"`` or ``"all"`` (default ``"none"``), the bounds of the neurons whose sign is unknown
-    are first tightened, at the root or at every node: a linear program over the facts gives each
-    bound and its multipliers, written as a lemma. That needs fewer splits but, on the networks
-    tried, more time to check, since each leaf already solves the whole linear program; it is
-    there to compare. Then a linear program over the facts that hold
-    at the node (the affine maps, ``a ≥ z`` and the triangle for the neurons of unknown sign,
-    ``a = z`` for the others, the intervals of every variable) is solved in floating point; its
-    dual values become the Farkas multipliers of a leaf when the checker's exact computation
-    accepts them; otherwise the neuron whose ReLU the solution violates most is split (an input
-    is split in two when no neuron is left). Raises ``ReluCounterexample`` (a ``ValueError``)
-    when the claim is false and an input that shows it is found, and ``ValueError`` when more than
-    ``max_leaves`` leaves would be needed.
-
-    ``regions``, the cases into which another verifier divided the problem, makes the search
-    follow its splits. Each region is a dictionary from variables to intervals ``(low, high)``,
-    ``None`` for no bound: the variable ``(2ℓ + 1, j)`` is output ``j`` of the affine map of layer
-    ``ℓ`` (``(None, 0)`` for an inactive neuron, ``(0, None)`` for an active one; only 0 is a
-    bound there) and ``(0, i)`` is input ``i``. They are suggestions: a node that is proved
-    earlier is not split, a region that is not proved is split further, and regions that leave a
-    part out only make the search find its own way there."""
+def _relu_nodes(net, lo, hi, cls, cons, anys, *, lemmas="none", max_leaves=4096, regions=None,
+                search="auto", cache=None) -> list[dict]:
+    """The nodes of a ``relu-proof`` tree, from exact arguments (``relu_proof_certificate`` says
+    what they mean). ``cache``, a dictionary, keeps what depends on the network and the box only,
+    for further calls."""
     if lemmas not in ("root", "all", "none"):
         raise ValueError('lemmas: "root", "all" or "none"')
-    if (objective is None) != (bound is None):
-        raise ValueError("objective, bound: give both or neither")
-    net = _layers(layers)
-    lo = [_exact(a) for a in input_low]
-    hi = [_exact(a) for a in input_high]
-    cls = ([] if objective is None else [(objective, bound)]) + list(claims or [])
-    if any_of is not None:
-        if cls:
-            raise ValueError("any_of replaces objective, bound and claims")
-        if not any_of:
-            raise ValueError("any_of: at least one claim")
-    elif not cls:
-        raise ValueError("give objective and bound, claims, or any_of")
-    n_out = len(net[-1][1])
-    anys = []
-    for i, cl in enumerate(any_of or []):
-        if not {"bound"} < set(cl) <= {"objective", "inputs", "bound", "strict"} or not (
-                {"objective", "inputs"} & set(cl)):
-            raise ValueError(f"any_of[{i}]: give bound, with objective, inputs or both "
-                             "(and strict if it is)")
-        a = [_exact(v) for v in cl.get("inputs", [])]
-        c = [_exact(v) for v in cl.get("objective", [])]
-        if ("inputs" in cl and len(a) != len(lo)) or ("objective" in cl and len(c) != n_out):
-            raise ValueError(f"any_of[{i}]: {len(lo)} weights of inputs and {n_out} of outputs "
-                             "are expected")
-        anys.append((a, c, _exact(cl["bound"]), bool(cl.get("strict", False))))
-    cls = [([_exact(a) for a in c], _exact(d)) for c, d in cls]
-    cons = [([_exact(a) for a in row], _exact(b)) for row, b in (input_constraints or [])]
+    if search not in ("auto", "bounds", "lp"):
+        raise ValueError('search: "auto", "bounds" or "lp"')
     S = _ReluSearch(net, lo, hi, cls, cons, anys)
     guide = []
     for i, r in enumerate(regions or []):
@@ -1424,7 +1377,7 @@ def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: S
                                             f"{[float(a) for a in x]}")
             return
         c, d = cls[i]
-        y = relu_eval(layers, x)
+        y = relu_eval(net, x)
         val = sum((ci * yi for ci, yi in zip(c, y)), Fraction(0))
         if val > d:
             raise ReluCounterexample(
@@ -1482,7 +1435,115 @@ def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: S
             raise ValueError("no proof found (numerical trouble in the search)")
         branch(B, (0, i), (l + u) / 2)
 
-    grow(S.B0, True, guide)
+    def test(x):
+        counterexample({(0, j): float(a) for j, a in enumerate(x)}, 0)
+        for i in range(1, len(cls)):
+            counterexample({(0, j): float(a) for j, a in enumerate(x)}, i)
+
+    by_lp = bool(cons or lemmas != "none")
+    if search == "bounds" and (by_lp or guide):
+        raise ValueError('search="bounds" takes no input_constraints, regions or lemmas')
+    got = None
+    if search != "lp" and not by_lp:
+        try:
+            from ._backward import search as backward
+        except ImportError:                     # no numpy
+            if search == "bounds":
+                raise
+        else:
+            got = backward(net, lo, hi, cls, anys, max_leaves, test, cache)
+    if got is not None:
+        nodes = got
+    elif search == "bounds":
+        raise ValueError("no proof found by backward bounds: the claim may hold by almost nothing")
+    else:
+        grow(S.B0, True, guide)
+    return nodes
+
+
+def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: Sequence,
+                           objective: Sequence | None = None, bound=None,
+                           claims: Sequence | None = None, any_of: Sequence | None = None,
+                           input_constraints: Sequence | None = None, lemmas: str = "none",
+                           max_leaves: int = 4096, name: str | None = None,
+                           regions: Sequence[Mapping] | None = None,
+                           search: str = "auto") -> dict:
+    """A ``relu-proof`` certificate: every input in the box ``[input_low, input_high]`` gives an
+    output ``y`` with ``objective · y ≤ bound``.
+
+    ``claims``, a list of pairs ``(objective, bound)``, adds claims that must all hold (after
+    ``objective`` and ``bound`` if given); a leaf then proves each of them. ``any_of``, a list of
+    dictionaries ``{"objective": c, "inputs": a, "bound": d, "strict": False}`` (``objective`` or
+    ``inputs`` may be left out), replaces all these claims: every input then meets **at least one**
+    of ``a · x + c · y ≤ d`` (``<`` when strict), which one depending on the input. The proof
+    supposes that an input breaks all of them and finds a contradiction. ``input_constraints``,
+    a list of pairs ``(a, b)``, restricts the inputs to those of the box with ``a · x ≤ b`` for
+    each (a polytope cut by the box); the producer then first proves, as lemmas, the bounds that
+    the constraints give to the inputs and to the neurons of the first layer.
+
+    The proof is found by a search over case splits, as complete verifiers do. ``search`` chooses
+    how a case is closed:
+
+    - ``"bounds"`` (needs numpy): by linear bounds propagated back through the layers, first for the
+      ranges of the neurons, then for the claim. The certificate holds the splits and some slopes;
+      the checker recomputes the bounds. This is by far the faster way, in search and in size.
+    - ``"lp"``: by a linear program at each node, whose dual values the certificate holds. It can
+      prove a claim that holds with equality, and takes ``input_constraints``, ``lemmas`` and
+      ``regions``.
+    - ``"auto"`` (the default): ``"bounds"`` when it applies, then ``"lp"`` if it does not succeed
+      (``regions`` then serve the second only).
+
+    What follows is about ``"lp"``. With ``lemmas`` set to
+    ``"root"`` or ``"all"`` (default ``"none"``), the bounds of the neurons whose sign is unknown
+    are first tightened, at the root or at every node: a linear program over the facts gives each
+    bound and its multipliers, written as a lemma. That needs fewer splits but, on the networks
+    tried, more time to check, since each leaf already solves the whole linear program; it is
+    there to compare. Then a linear program over the facts that hold
+    at the node (the affine maps, ``a ≥ z`` and the triangle for the neurons of unknown sign,
+    ``a = z`` for the others, the intervals of every variable) is solved in floating point; its
+    dual values become the Farkas multipliers of a leaf when the checker's exact computation
+    accepts them; otherwise the neuron whose ReLU the solution violates most is split (an input
+    is split in two when no neuron is left). Raises ``ReluCounterexample`` (a ``ValueError``)
+    when the claim is false and an input that shows it is found, and ``ValueError`` when more than
+    ``max_leaves`` leaves would be needed.
+
+    ``regions``, the cases into which another verifier divided the problem, makes the search
+    follow its splits. Each region is a dictionary from variables to intervals ``(low, high)``,
+    ``None`` for no bound: the variable ``(2ℓ + 1, j)`` is output ``j`` of the affine map of layer
+    ``ℓ`` (``(None, 0)`` for an inactive neuron, ``(0, None)`` for an active one; only 0 is a
+    bound there) and ``(0, i)`` is input ``i``. They are suggestions: a node that is proved
+    earlier is not split, a region that is not proved is split further, and regions that leave a
+    part out only make the search find its own way there."""
+    if (objective is None) != (bound is None):
+        raise ValueError("objective, bound: give both or neither")
+    net = _layers(layers)
+    lo = [_exact(a) for a in input_low]
+    hi = [_exact(a) for a in input_high]
+    cls = ([] if objective is None else [(objective, bound)]) + list(claims or [])
+    if any_of is not None:
+        if cls:
+            raise ValueError("any_of replaces objective, bound and claims")
+        if not any_of:
+            raise ValueError("any_of: at least one claim")
+    elif not cls:
+        raise ValueError("give objective and bound, claims, or any_of")
+    n_out = len(net[-1][1])
+    anys = []
+    for i, cl in enumerate(any_of or []):
+        if not {"bound"} < set(cl) <= {"objective", "inputs", "bound", "strict"} or not (
+                {"objective", "inputs"} & set(cl)):
+            raise ValueError(f"any_of[{i}]: give bound, with objective, inputs or both "
+                             "(and strict if it is)")
+        a = [_exact(v) for v in cl.get("inputs", [])]
+        c = [_exact(v) for v in cl.get("objective", [])]
+        if ("inputs" in cl and len(a) != len(lo)) or ("objective" in cl and len(c) != n_out):
+            raise ValueError(f"any_of[{i}]: {len(lo)} weights of inputs and {n_out} of outputs "
+                             "are expected")
+        anys.append((a, c, _exact(cl["bound"]), bool(cl.get("strict", False))))
+    cls = [([_exact(a) for a in c], _exact(d)) for c, d in cls]
+    cons = [([_exact(a) for a in row], _exact(b)) for row, b in (input_constraints or [])]
+    nodes = _relu_nodes(net, lo, hi, cls, cons, anys, lemmas=lemmas, max_leaves=max_leaves,
+                        regions=regions, search=search)
     cert: dict = {"kind": "relu-proof",
                   "layers": [{"weights": [[_rat(_exact(w)) for w in row] for row in W],
                               "bias": [_rat(_exact(b)) for b in bias]} for W, bias in layers],

@@ -66,12 +66,13 @@ class Reader(unittest.TestCase):
 
 class Search(unittest.TestCase):
     def test_follows_the_splits(self):
-        cert = vnnlib_proof_from_aptp(PROPERTY, NET, [proof()])
+        cert = vnnlib_proof_from_aptp(PROPERTY, NET, [proof()], search="lp")
         self.assertEqual(cert["property"], PROPERTY)
         self.assertEqual(splits(cert)[0], {"split": [0, 0]})
 
     def test_a_missing_leaf_is_searched(self):
-        cert = vnnlib_proof_from_aptp(PROPERTY, NET, [proof("(assert (or (and (< N_4 0))))")])
+        cert = vnnlib_proof_from_aptp(PROPERTY, NET, [proof("(assert (or (and (< N_4 0))))")],
+                                      search="lp")
         self.assertEqual(splits(cert)[0], {"split": [0, 3]})
         leaves = sum("leaf" in n for n in cert["proofs"][0])
         self.assertEqual(leaves, len(splits(cert)) + 1)
@@ -79,7 +80,7 @@ class Search(unittest.TestCase):
     def test_boxes(self):
         text = ("(assert (or (and (>= X_0 -1)(<= X_0 0.25)(<= X_1 1))"
                 "(and (>= X_0 0.25)(<= X_1 0.5)) (and (>= X_0 0.25)(>= X_1 0.5))))")
-        cert = vnnlib_proof_from_aptp(PROPERTY, NET, [proof(text)])
+        cert = vnnlib_proof_from_aptp(PROPERTY, NET, [proof(text)], search="lp")
         self.assertEqual(splits(cert)[0], {"split": [0, 0], "var": "x", "value": 0.25})
 
     def test_a_false_property_is_refuted(self):

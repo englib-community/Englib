@@ -41,6 +41,12 @@ def all {α : Type u} (p : α → Bool) (l : List α) : Bool :=
   let tasks := ((chunks chunkSize l).map fun ch => Task.spawn fun _ => ch.all p).toArray
   tasks.toList.all Task.get
 
+/-- `f` applied to each entry of `l`, one task per chunk of `c` entries (`c` small when each entry
+is long to compute). -/
+def map {α : Type u} {β : Type v} (c : Nat) (f : α → β) (l : List α) : List β :=
+  let tasks := ((chunks c l).map fun ch => Task.spawn fun _ => ch.map f).toArray
+  tasks.toList.flatMap Task.get
+
 /-- The sum of `f` over `l`, one task per chunk of `chunkSize` pieces, added in order. -/
 def sum {α : Type u} {β : Type v} [Add β] [Zero β] (f : α → β) (l : List α) : β :=
   let tasks := ((chunks chunkSize l).map fun ch => Task.spawn fun _ => (ch.map f).sum).toArray

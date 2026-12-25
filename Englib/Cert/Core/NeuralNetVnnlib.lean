@@ -356,7 +356,8 @@ def verifyVnnlib (cert : VnnlibProofLit) : Except String VerifiedVnnlib := do
   for nodes in cert.proofs, i in [0:cert.proofs.size] do
     if nodes.isEmpty then ts := ts.push none
     else
-      match reluTree nodes 1 (nodes.size + 1) 0 with
+      let na := ((D.getD i []).filter fun a => !a.onInputs).length
+      match reluTree nodes 1 (max na 1) (nodes.size + 1) 0 with
       | .error e => throw s!"proofs[{i}], {e}"
       | .ok (t, k) =>
         unless k = nodes.size do

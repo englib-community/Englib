@@ -8,7 +8,8 @@ Interval propagation ([`relu-bounds`](relu-bounds.md)) is sound but loose, and m
 property that holds. Complete search-based verifiers split the cases of the neurons
 (`max(0, z)` is `z` when `z ≥ 0`, active, and `0` when `z ≤ 0`, inactive) until a linear
 argument works in each case. Such a search can write down its proof: a tree of case splits,
-with a Farkas vector at each leaf. This kind checks a proof of that shape. The verifier is not trusted.
+with evidence at each leaf: a Farkas vector, or the slopes of linear bounds. This kind checks a proof of
+that shape. The verifier is not trusted.
 
 The network is a list of affine layers `x ↦ W x + b`, with ReLU between them and none after the
 last, as for `relu-bounds`. The variables are the inputs `x` of each layer (for layer 0, the
@@ -62,6 +63,36 @@ layer `ℓ` instead of `z`; `value`, default 0) is followed by the subtree of it
 (`"lemma": [ℓ, j]`, `atMost` or `atLeast`, `proof`) is followed by its subtree. A lower bound
 `objective · y ≥ L` is the claim `(−objective) · y ≤ −L`.
 
+**Backward bounds.** A leaf may leave the arithmetic to the checker. To bound a linear form of the
+outputs from below, the checker goes back through the layers. At a neuron it replaces
+`A · max(0, z)`, with `z` in `[l, u]`, by a line `d z + k` that lies below it:
+
+- `k` is the least of `A · max(0, z) − d z` over `[l, u]`; the function is linear on each side of 0, so
+  the least is at `l`, at `u` or at 0 (`NeuralNet.Farkas.reluConst_le`);
+- **any slope `d` gives a true bound**. The triangle, the split of a neuron and a slope found by
+  optimisation are all this one fact.
+
+At the inputs it takes the ends of the box. Two nodes use this:
+
+```json
+"nodes": [ {"ranges": true},
+           {"split": [1, 4]},
+           {"backward": [{}]},
+           {"backward": [{"neurons": [[3, 7], [1]], "slopes": [[0.25, -1.5], [0.5]]}]} ]
+```
+
+- `{"ranges": true}`, followed by its subtree, narrows the intervals of all the hidden neurons of unknown
+  sign, layer by layer, by their own backward bounds. No evidence is needed;
+- `{"backward": [...]}` is a leaf, with one entry per claim (one entry with `anyOf`). An empty entry
+  uses the checker's slopes: `A` for an active neuron, 0 for an inactive one, the upper line of the
+  triangle when `A < 0`, else `z` or 0, the nearer to the ReLU. `neurons` and `slopes` list, for each hidden
+  layer, neurons that need another slope. `constraints` gives multipliers of the input constraints and
+  `weights` those of the claims of `anyOf` (1 each by default), all at least 0.
+
+The slopes are rounded to multiples of `2^(−40)` and the sums are done in integers, so the numbers stay
+short whatever the depth. Such a proof is small: often the splits alone. The theorems are the same, for
+trees that mix the two kinds of leaves.
+
 **Polytopes and several claims.** The input set may be the box cut by linear constraints, given
 as `"inputConstraints": [{"a": [...], "b": r}, ...]`, each `a · x ≤ b` (a diamond
 `|x₁| + |x₂| ≤ 1`, a simplex, a region where some inputs are ordered). Leaves and lemmas then use
@@ -104,7 +135,11 @@ VNN-LIB properties are proved ([`vnnlib-proof`](vnnlib-proof.md)). When
 the multipliers are allowed but do not suffice, the refusal is `"not-proved"` (better multipliers or
 more splits may prove the claim).
 
-The Python producer `relu_proof_certificate` searches for the tree. At each node it solves a
+The Python producer `relu_proof_certificate` searches for the tree. By default (`search="auto"`) it uses
+backward bounds when numpy is installed, with slopes improved by a few steps of ascent, and splits the
+neuron whose triangle costs the most. When the claim holds by very little, linear programs may need fewer
+leaves. A claim that holds with equality, and `input_constraints`, go to
+the second way, `search="lp"`. That one, at each node, solves a
 linear program over the facts (with HiGHS when SciPy is installed, else a simplex in pure
 Python) and keeps its dual values as a leaf when the checker's exact computation accepts them;
 otherwise it splits the neuron whose ReLU the solution violates most, or an input when no neuron

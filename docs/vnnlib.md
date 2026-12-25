@@ -121,7 +121,8 @@ cert = vnnlib_proof_from_aptp(text, layers, [Path(p).read_text() for p in proof_
 split; the multipliers are found again here, and a leaf that is not proved is split further. A
 wrong or incomplete file costs time and never gives a wrong answer.
 
-**How much it helps**, measured with the public verifier NeuralSAT on trained networks (2 and 4
+**How much it helps** the search by linear programs (`search="lp"`), the only one that follows it, measured
+with the public verifier NeuralSAT on trained networks (2 and 4
 hidden layers of 32 or 50 neurons; 5 or 64 inputs; at most 900 s each):
 
 | Splits in the file | Properties | Both searches ended | Leaves without the file | Leaves with it |
@@ -133,8 +134,12 @@ The checker accepted every certificate that was made. With neuron splits there w
 property was proved only without the file, and none only with it. Splits on inputs made the
 proofs longer. The verifier closed its leaves with tighter bounds than a linear program over the
 intervals of one propagation, and the file does not say which: 2 to 40 leaves there became 10 to 1145
-here. So use such a file with neuron splits when you have it, and do not expect it to prove what the
-search alone cannot.
+here.
+
+That is why the search now uses tighter bounds itself. By default, backward bounds are tried first
+([how they work](kinds/relu-proof.md)), and they prove all the 68 properties of this test, where the linear
+programs proved 54, with fewer leaves than the best of the two columns above. A file of another verifier
+helps only where they do not succeed.
 
 Example: `examples/python/vnnlib_property.py` (a property that holds, with a disjunct of two
 atoms of which neither is false everywhere, and the same property on a wider box, refuted by a

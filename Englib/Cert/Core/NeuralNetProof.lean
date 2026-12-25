@@ -39,6 +39,16 @@ kind 0 the affine map of layer `ℓ`, output `j` (`z = W x + b`, any sign), 1 `a
 (any sign), where `[l, u]` is the interval of `z` at that node; 4 (`[4, 0, i]`) input constraint
 `i`, `a_i · x ≤ b_i` (`m ≥ 0`).
 
+Two kinds of node hold a **backward bound**, which the checker computes by itself, going back
+through the layers from the claim to the inputs. At a neuron it replaces `A · max(0, z)` by a line
+`d z + k`, which is below it on the interval of `z` for any slope `d`, with the best constant `k`:
+- `{"ranges": true}`, followed by its subtree, narrows the intervals of all the hidden neurons that
+  way, layer by layer;
+- `{"backward": [{...}]}` is a leaf, with one entry per claim (one entry with `anyOf`). An entry may
+  be empty; it may give slopes better than the checker's own, `neurons` (for each hidden layer, some of
+  its neurons, in increasing order) and `slopes` (theirs), and the multipliers of the input
+  constraints, `constraints`, and of the claims of `anyOf`, `weights` (1 each by default).
+
 Optional: `inputConstraints`, a list of `{"a": [...], "b": r}` (each `a · x ≤ b`); `claims`, a
 list of `{"objective": [...], "bound": r}` proved as well (with `objective` and `bound` given or
 not: the claims are then theirs first, followed by `claims`). With several claims a leaf is
@@ -86,7 +96,19 @@ structure ReluMultLit where
   m : RatLit
   deriving FromJson, ToJson
 
-/-- A node of the proof tree: a split, a lemma or a leaf. -/
+/-- A backward bound for one claim. -/
+structure ReluBackLit where
+  /-- For each hidden layer, the neurons whose slope is given, in increasing order. -/
+  neurons : Option (Array (Array Nat)) := none
+  /-- Their slopes. -/
+  slopes : Option (Array (Array RatLit)) := none
+  /-- The weights of the claims of `anyOf` (default: 1 each). -/
+  weights : Option (Array RatLit) := none
+  /-- The multipliers of the input constraints (default: 0 each). -/
+  constraints : Option (Array RatLit) := none
+  deriving FromJson, ToJson
+
+/-- A node of the proof tree: a split, a lemma, the ranges, or a leaf. -/
 structure ReluNodeLit where
   /-- A case split on the variable `[layer, neuron]`: `≤ value`, then `≥ value` (its two subtrees
   follow, in that order). -/
@@ -109,6 +131,11 @@ structure ReluNodeLit where
   leaf : Option (Array ReluMultLit) := none
   /-- A leaf with several claims: the multipliers of each claim, in order. -/
   leaves : Option (Array (Array ReluMultLit)) := none
+  /-- A leaf proved by backward bounds, one per claim, in order. -/
+  backward : Option (Array ReluBackLit) := none
+  /-- `true`: the intervals of the hidden neurons are narrowed by backward bounds; the subtree
+  follows. -/
+  ranges : Option Bool := none
   deriving FromJson, ToJson
 
 /-- A linear constraint `a · x ≤ b` on the input. -/
@@ -197,19 +224,52 @@ def reluKey (i : Nat) (field : String) (nd : ReluNodeLit) (v : Array Nat) :
   | some "x" => return (2 * v[0]!, v[1]!)
   | some s => throw s!"nodes[{i}].var: \"z\" or \"x\", not \"{s}\""
 
+/-- A backward bound, for `na` claims of `anyOf`. -/
+def reluBack (what : String) (na : Nat) (b : ReluBackLit) : Except String Back := do
+  let ns := b.neurons.getD #[]
+  let ds := b.slopes.getD #[]
+  unless ns.size = ds.size do
+    throw s!"{what}: neurons and slopes list {ns.size} and {ds.size} layers"
+  let mut sl : Slopes := #[]
+  for n in ns, d in ds, i in [0:ns.size] do
+    checkVector s!"{what}.slopes[{i}]" d n.size
+    unless (List.range (n.size - 1)).all fun k => n[k]! < n[k + 1]! do
+      throw s!"{what}.neurons[{i}]: give them in increasing order"
+    sl := sl.push (n.toList.zip (ratList d))
+  if let some w := b.weights then checkVector s!"{what}.weights" w na
+  if let some m := b.constraints then checkVector s!"{what}.constraints" m m.size
+  return { slopes := sl, any := (b.weights.map ratList).getD (List.replicate na 1),
+           con := (b.constraints.map ratList).getD [] }
+
 /-- The tree from its preorder list, from node `i`: the tree and the next node (`nc` claims: a
-`leaves` node gives one list of multipliers per claim). -/
-def reluTree (nodes : Array ReluNodeLit) (nc : Nat) : Nat → Nat → Except String (PTree × Nat)
+`leaves` or `backward` node gives one entry per claim; `na` claims of `anyOf`). -/
+def reluTree (nodes : Array ReluNodeLit) (nc : Nat) (na : Nat := 0) :
+    Nat → Nat → Except String (PTree × Nat)
   | 0, _ => throw "nodes: the tree is too deep (a split without its two cases?)"
   | fuel + 1, i => do
     let some nd := nodes[i]? | throw s!"nodes: node {i} is missing (a split needs two cases)"
+    if nd.backward.isSome || nd.ranges.isSome then
+      if nd.split.isSome || nd.lemma.isSome || nd.leaf.isSome || nd.leaves.isSome then
+        throw s!"nodes[{i}]: give one of split, lemma, ranges, leaf, leaves or backward"
+      match nd.backward, nd.ranges with
+      | some bs, none =>
+        unless bs.size = nc do
+          throw s!"nodes[{i}].backward: one entry per claim ({nc}), got {bs.size}"
+        let mut out : List Back := []
+        for b in bs.reverse, r in [0:bs.size] do
+          out := (← reluBack s!"nodes[{i}].backward[{bs.size - 1 - r}]" na b) :: out
+        return (.back out, i + 1)
+      | none, some true =>
+        let (t, k) ← reluTree nodes nc na fuel (i + 1)
+        return (.ranges t, k)
+      | _, _ => throw s!"nodes[{i}]: ranges is true, on a node of its own"
     match nd.split, nd.lemma, nd.leaf, nd.leaves with
     | some s, none, none, none =>
       let k ← reluKey i "split" nd s
       let v := (nd.value.map RatLit.toRat).getD 0
       if let some r := nd.value then checkVector s!"nodes[{i}].value" #[r] 1
-      let (t0, k0) ← reluTree nodes nc fuel (i + 1)
-      let (t1, k1) ← reluTree nodes nc fuel k0
+      let (t0, k0) ← reluTree nodes nc na fuel (i + 1)
+      let (t1, k1) ← reluTree nodes nc na fuel k0
       return (.split k v t0 t1, k1)
     | none, some s, none, none =>
       let k ← reluKey i "lemma" nd s
@@ -219,7 +279,7 @@ def reluTree (nodes : Array ReluNodeLit) (nc : Nat) : Nat → Nat → Except Str
         | _, _ => throw s!"nodes[{i}]: a lemma gives either atMost or atLeast"
       checkVector s!"nodes[{i}].{if up then "atMost" else "atLeast"}" #[r] 1
       let es ← reluMults s!"nodes[{i}].proof" (nd.proof.getD #[])
-      let (t, k1) ← reluTree nodes nc fuel (i + 1)
+      let (t, k1) ← reluTree nodes nc na fuel (i + 1)
       return (.lemma k up r.toRat es t, k1)
     | none, none, some es, none =>
       return (.leaf (← reluMults s!"nodes[{i}].leaf" es), i + 1)
@@ -230,7 +290,7 @@ def reluTree (nodes : Array ReluNodeLit) (nc : Nat) : Nat → Nat → Except Str
       for es in ess.reverse, r in [0:ess.size] do
         out := (← reluMults s!"nodes[{i}].leaves[{ess.size - 1 - r}]" es) :: out
       return (.leaves out, i + 1)
-    | _, _, _, _ => throw s!"nodes[{i}]: give one of split, lemma, leaf or leaves"
+    | _, _, _, _ => throw s!"nodes[{i}]: give one of split, lemma, ranges, leaf, leaves or backward"
 
 /-- The name of a variable, for messages. -/
 def reluKeyName (k : Englib.NeuralNet.Farkas.Key) : String :=
@@ -242,6 +302,8 @@ def reluKeyName (k : Englib.NeuralNet.Farkas.Key) : String :=
 def reluWhere (n : Nat) : List String → PTree → List String
   | path, .leaf _ => leafWhere path
   | path, .leaves _ => leafWhere path
+  | path, .back _ => leafWhere path
+  | path, .ranges t => reluWhere n path t
   | path, .split k v t0 t1 =>
     reluWhere n (s!"{reluKeyName k} ≤ {showShort v}" :: path) t0 ++
       reluWhere n (s!"{reluKeyName k} ≥ {showShort v}" :: path) t1
@@ -261,6 +323,8 @@ where
 def reluCount : PTree → Nat × Nat
   | .leaf _ => (1, 0)
   | .leaves _ => (1, 0)
+  | .back _ => (1, 0)
+  | .ranges t => reluCount t
   | .split _ _ t0 t1 => let a := reluCount t0; let b := reluCount t1; (a.1 + b.1, a.2 + b.2)
   | .lemma _ _ _ _ t => let a := reluCount t; (a.1, a.2 + 1)
 
@@ -283,19 +347,29 @@ def reluLeafError (P : Prep) (B : Englib.NeuralNet.Farkas.Bounds)
 /-- Why something to check fails: at least one claim of `anyOf` (no form), or a claim or lemma. The
 refusal of multipliers that are allowed but do not suffice is marked "not proved". -/
 def reluOblError (P : Prep) (where' : String) (o : Obl) : String :=
-  let bad := o.2.2.any fun e => (entryForm P o.1 e).isNone
-  match o.2.1 with
-  | some t =>
-    let e := s!"{where'}: {reluLeafError P o.1 t o.2.2}"
-    if bad then e else notProved e
-  | none =>
-    if bad then s!"{where'}: {reluLeafError P o.1 ⟨[], 0⟩ o.2.2}"
+  let bad (es : List Entry) := es.any fun e => (entryForm P o.1 e).isNone
+  match o.2 with
+  | .farkas (some t) es =>
+    let e := s!"{where'}: {reluLeafError P o.1 t es}"
+    if bad es then e else notProved e
+  | .farkas none es =>
+    if bad es then s!"{where'}: {reluLeafError P o.1 ⟨[], 0⟩ es}"
     else
-      let r := (rest ⟨[], 0⟩ (o.2.2.filterMap (entryForm P o.1))).low o.1.get
+      let r := (rest ⟨[], 0⟩ (es.filterMap (entryForm P o.1))).low o.1.get
       notProved s!"{where'}: the multipliers do not exclude an input that breaks every claim of \
         anyOf: Σ m · fact may reach {showShort (-r)}, which must be below 0, or 0 with a positive \
         multiplier on a broken claim that is not strict; split more, add lemmas or improve the \
         multipliers"
+  | .back i b =>
+    if b.con.any (fun m => decide (m < 0)) || b.any.any (fun m => decide (m < 0)) then
+      s!"{where'}: weights and constraints must be at least 0"
+    else
+      let r := match i with
+        | some i => let cd := P.cl.getD i ([], 0); b.low P o.1 cd.1 [] cd.2
+        | none => let q := combo (b.outs P); b.low P o.1 q.1 (combo (b.inps P)).1 q.2
+      notProved s!"{where'}: the backward bound leaves room for {showShort r}, which must be at \
+        least 0{if i.isNone then " (above 0 unless a claim is not strict)" else ""}; split more or \
+        give better slopes"
 
 /-- The claims of `anyOf`, for `n` inputs and `width` outputs. -/
 def reluAny (n width : Nat) (cls : Array ReluAnyLit) : Except String (List AnyClaim) := do
@@ -367,7 +441,7 @@ def verifyReluProof (cert : ReluProofLit) : Except String VerifiedReluProof := d
   for a in l, b in u, j in [0:n] do
     unless decide (a ≤ b) do throw s!"inputHigh[{j}]: {showShort b} is below inputLow[{j}]"
   let Q : Query := ⟨net, l, u, c, d⟩
-  let (t, k) ← reluTree cert.nodes (others.length + 1) (cert.nodes.size + 1) 0
+  let (t, k) ← reluTree cert.nodes (others.length + 1) any.length (cert.nodes.size + 1) 0
   unless k = cert.nodes.size do
     throw s!"nodes: {cert.nodes.size - k} nodes after the end of the tree"
   let P := prep Q X

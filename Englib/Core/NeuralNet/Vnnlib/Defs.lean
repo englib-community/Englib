@@ -243,11 +243,31 @@ def caseOk (net : List Layer) (n m : Nat) (c : List Atom) (t : Option PTree) : B
     | none => false
     | some t => Farkas.check (Farkas.prep Q X) t
 
+/-- The box of a disjunct. -/
+def boxOf (net : List Layer) (n m : Nat) (c : List Atom) : Option (List Rat × List Rat) :=
+  (mkCase net n m c).map fun q => (q.1.lo, q.1.hi)
+
+/-- `caseOk`, with the tables `P0` of the network and the box `b`, and the ranges `R` of its
+neurons, computed once for the disjuncts that have this box. -/
+def caseOkWith (net : List Layer) (n m : Nat) (b : List Rat × List Rat)
+    (P0 : Thunk Farkas.Prep) (R : Thunk Farkas.Bounds) (c : List Atom) (t : Option PTree) : Bool :=
+  match mkCase net n m c with
+  | none => false
+  | some (Q, X) => emptyBox Q || match t with
+    | none => false
+    | some t =>
+      if Q.lo = b.1 ∧ Q.hi = b.2 then Farkas.checkFrom (P0.get.reuse Q X) R t
+      else Farkas.check (Farkas.prep Q X) t
+
 /-- **The check of a property**: a proof for each disjunct of the assertions, in order. -/
 def unsatB (net : List Layer) (n m : Nat) (fs : List Formula) (ts : List (Option PTree)) : Bool :=
   match (conj fs).dnf with
   | none => false
-  | some D => D.length == ts.length && (D.zip ts).all fun p => caseOk net n m p.1 p.2
+  | some D =>
+    let b := (D.head?.bind (boxOf net n m)).getD ([], [])
+    let P0 := Thunk.mk fun _ => Farkas.basePrep net b.1 b.2
+    let R := Thunk.mk fun _ => Farkas.ranges P0.get P0.get.B0
+    D.length == ts.length && (D.zip ts).all fun p => caseOkWith net n m b P0 R p.1 p.2
 
 end Vnnlib
 

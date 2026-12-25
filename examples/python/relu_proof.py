@@ -5,12 +5,17 @@ A ReLU network with two inputs, two hidden layers of 8 neurons and random float 
 training run would leave them) is examined on the box [-1, 1]². On a grid of inputs its output
 stays between about -0.79 and 0.0101. Interval propagation (``relu-bounds``) shows only that it
 stays below 0.45, even after splitting the box into 16 cells. A proof by case splits on the
-phases of the neurons, with Farkas multipliers at the leaves (``relu-proof``, the shape of proof
-that complete verifiers can produce), shows that it stays below 0.02 and above -0.8 for every
+phases of the neurons (``relu-proof``) shows that it stays below 0.02 and above -0.8 for every
 input of the box. The claim that it stays below 0.01 is false (the input (-0.2, -0.15) gives
 0.0101) and is refused.
-The upper bound is also proved with lemmas: bounds on the hidden neurons proved once at the root
-and used by every leaf (``lemmas="root"``).
+The upper bound is proved in three ways:
+
+- by linear bounds propagated back through the layers (``search="bounds"``, the default): the
+  certificate holds the splits and some slopes, and the checker recomputes the bounds;
+- by Farkas multipliers at the leaves (``search="lp"``), the shape of proof that complete verifiers
+  can produce;
+- by the same with lemmas: bounds on the hidden neurons proved once at the root and used by every
+  leaf (``lemmas="root"``).
 
 Usage:
     python3 relu_proof.py            # build, check, print a summary
@@ -52,10 +57,15 @@ def grid(n=40):
 
 
 #: The claims: output ≤ 0.02, and output ≥ -0.8 (that is, -output ≤ 0.8).
+BOUNDS = relu_proof_certificate(layers=NET, input_low=LOW, input_high=HIGH, objective=[1],
+                                bound=F(1, 50), search="bounds",
+                                name="random 2-8-8-1, output at most 0.02, by backward bounds")
 UPPER = relu_proof_certificate(layers=NET, input_low=LOW, input_high=HIGH, objective=[1],
-                               bound=F(1, 50), name="random 2-8-8-1, output at most 0.02")
+                               bound=F(1, 50), search="lp",
+                               name="random 2-8-8-1, output at most 0.02")
 LOWER = relu_proof_certificate(layers=NET, input_low=LOW, input_high=HIGH, objective=[-1],
-                               bound=F(4, 5), name="random 2-8-8-1, output at least -0.8")
+                               bound=F(4, 5), search="lp",
+                               name="random 2-8-8-1, output at least -0.8")
 
 
 UPPER_LEMMAS = relu_proof_certificate(layers=NET, input_low=LOW, input_high=HIGH, objective=[1],
@@ -71,9 +81,12 @@ def too_tight():
     return c
 
 
-GOOD = {"relu_proof_random_upper": UPPER, "relu_proof_random_lower": LOWER,
+GOOD = {"relu_proof_random_bounds": BOUNDS, "relu_proof_random_upper": UPPER,
+        "relu_proof_random_lower": LOWER,
         "relu_proof_random_upper_lemmas": UPPER_LEMMAS}
-BAD = {"relu_proof_random_too_tight": too_tight()}
+BAD = {"relu_proof_random_too_tight": too_tight(),
+       "relu_proof_random_bounds_too_tight": dict(BOUNDS, bound=0.01, name="Backward bounds, "
+                                                  "output at most 0.01 (false)")}
 
 
 def main() -> int:
@@ -82,6 +95,9 @@ def main() -> int:
     print(f"grid of 41 × 41 inputs: output from {float(min(ys)):.4f} to {float(max(ys)):.4f}")
     print(f"interval propagation, 16 cells: output at most {float(hi16[0]):.4f}")
     lem = sum("lemma" in n for n in UPPER_LEMMAS["nodes"])
+    print(f"backward bounds: {len(BOUNDS['nodes'])} nodes, "
+          f"{len(json.dumps(BOUNDS['nodes'])) / 1000:.1f} kB; "
+          f"multipliers: {len(json.dumps(UPPER['nodes'])) / 1000:.1f} kB")
     print(f"proof trees: {len(UPPER['nodes'])} and {len(LOWER['nodes'])} nodes; with lemmas, "
           f"{len(UPPER_LEMMAS['nodes'])} nodes of which {lem} lemmas\n")
     results = check(list(GOOD.values()) + list(BAD.values()))

@@ -349,7 +349,8 @@ the end.
 
 **Done.** Interval propagation (`relu-bounds`), linear slopes (`net-graph-slopes`), case
 splits with Farkas multipliers and lemmas (`relu-proof`, with polytope inputs and several
-claims), network graphs with convolutions, residual connections, leaky ReLU, max pooling,
+claims), or with backward linear bounds that the checker computes from slopes, for the ranges of the
+neurons and at the leaves, network graphs with convolutions, residual connections, leaky ReLU, max pooling,
 sigmoid, tanh and softmax (`net-graph-bounds`), floating point in dense networks and graphs
 (`relu-float-bounds`, `net-graph-float-bounds`, mixed precision, bfloat16, flushing
 subnormals, smooth activations with a declared library accuracy), integer quantisation
@@ -368,8 +369,8 @@ confidence bounds of an error rate (`error-rate-bound`) and split conformal pred
 - **Linear relaxation with optimised slopes** (the family of arXiv:1811.00866 and
   arXiv:1711.00851): the producer gives a lower and an upper slope per neuron and, for the
   optimised variants, the multipliers of the split constraints (arXiv:2103.06624); the checker
-  propagates the linear bounds backwards in exact arithmetic. `net-graph-slopes` has the
-  first step; next: slopes for every activation of the graphs (sigmoid, tanh, products and
+  propagates the linear bounds backwards in exact arithmetic. Done for dense ReLU networks
+  (`relu-proof`, nodes `ranges` and `backward`); next, the graphs of `net-graph-bounds`: slopes for every activation of the graphs (sigmoid, tanh, products and
   divisions, by chords and tangents the checker proves on the interval), multipliers of
   splits, and bounds proved once and shared between the cells of a split.
 - **Branch and bound with these bounds as leaves**: `relu-proof` closes a leaf by Farkas
@@ -514,7 +515,7 @@ as evidence. All of these are exact finite computations plus a cited inequality.
 
 ### Order of work
 
-1. Slope certificates on graphs with split multipliers, and VNN-LIB queries on graphs
+1. Backward bounds on graphs with splits (done for dense networks), and VNN-LIB queries on graphs
    (convolutions, residual connections), not only on dense networks.
 2. Randomized smoothing, conformal risk control, and faster exact binomial tails for test sets
    of many thousands of items.

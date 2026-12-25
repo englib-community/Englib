@@ -443,6 +443,37 @@ theorem caseOk_sound {net : List Layer} {n m : ℕ} {c : List Atom} {t : Option 
         rw [hnet] at h'
         exact hcl v hv h'
 
+lemma mkCase_net {net : List Layer} {n m : ℕ} {c : List Atom} {Q : Query} {X : Extra}
+    (h : mkCase net n m c = some (Q, X)) : Q.net = net := by
+  simp only [mkCase, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def,
+    Option.some.injEq, Prod.mk.injEq] at h
+  obtain ⟨_, _, _, _, _, _, _, _, rfl, _⟩ := h
+  rfl
+
+/-- Computing the ranges once does not change the check. -/
+lemma caseOkWith_eq (net : List Layer) (n m : ℕ) (b : List ℚ × List ℚ) (c : List Atom)
+    (t : Option PTree) :
+    caseOkWith net n m b (Thunk.mk fun _ => Farkas.basePrep net b.1 b.2)
+        (Thunk.mk fun _ => Farkas.ranges (Farkas.basePrep net b.1 b.2)
+          (Farkas.basePrep net b.1 b.2).B0) c t =
+      caseOk net n m c t := by
+  unfold caseOkWith caseOk
+  cases h : mkCase net n m c with
+  | none => rfl
+  | some q =>
+    obtain ⟨Q, X⟩ := q
+    cases t with
+    | none => rfl
+    | some t =>
+      dsimp only
+      split_ifs with hb
+      · have hP : (Farkas.basePrep net b.1 b.2).reuse Q X = Farkas.prep Q X := by
+          rw [← mkCase_net h, ← hb.1, ← hb.2]; rfl
+        rw [show (Thunk.mk fun _ => Farkas.basePrep net b.1 b.2).get =
+          Farkas.basePrep net b.1 b.2 from rfl, hP, Farkas.checkFrom_eq]
+        rw [mkCase_net h, hb.1, hb.2]; rfl
+      · rfl
+
 /-- **If the check passes, the query is `unsat`**: no input `x` of the network (a list of `n`
 fractions), with the output that the network gives it in exact arithmetic, meets all the
 assertions. -/
@@ -454,13 +485,14 @@ theorem unsat_sound {net : List Layer} {n m : ℕ} {fs : List Formula} {ts : Lis
   split at h
   · exact absurd h (by simp)
   · next D hD =>
+    dsimp only at h
     rw [Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h
     obtain ⟨c, hc, ha⟩ := dnf_sound _ D hD (conj_holds hf)
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hc
     have hi' : i < (D.zip ts).length := by rw [List.length_zip, ← h.1]; simpa using hi
     have := h.2 _ (List.getElem_mem hi')
     rw [List.getElem_zip] at this
-    exact caseOk_sound this hx ha
+    exact caseOk_sound ((caseOkWith_eq net n m _ _ _).symm.trans this) hx ha
 
 end Vnnlib
 

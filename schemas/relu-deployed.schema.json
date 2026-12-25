@@ -362,7 +362,7 @@
     "nodes": {
       "type": "array",
       "minItems": 1,
-      "description": "The proof tree in preorder: a split is followed by its case ≤ value, then its case ≥ value; a lemma by the subtree that uses it.",
+      "description": "The proof tree in preorder: a split is followed by its case ≤ value, then its case ≥ value; a lemma, or the ranges, by the subtree that uses it.",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -491,6 +491,56 @@
                 }
               }
             }
+          },
+          "backward": {
+            "type": "array",
+            "minItems": 1,
+            "description": "A leaf proved by backward linear bounds, which the checker computes: one entry per claim, in order (one entry with anyOf). An entry may be empty.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "neurons": {
+                  "type": "array",
+                  "description": "For each hidden layer, the neurons whose slope is given, in increasing order. The others get the checker's own slopes.",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "slopes": {
+                  "type": "array",
+                  "description": "Their slopes, any numbers: the bound is true whatever they are.",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/rat"
+                    }
+                  }
+                },
+                "weights": {
+                  "type": "array",
+                  "description": "The weights of the claims of anyOf, at least 0 (default: 1 each).",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  }
+                },
+                "constraints": {
+                  "type": "array",
+                  "description": "The multipliers of the input constraints, at least 0 (default: 0 each).",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  }
+                }
+              }
+            }
+          },
+          "ranges": {
+            "const": true,
+            "description": "The intervals of the hidden neurons are narrowed by backward linear bounds, layer by layer; the subtree follows."
           }
         },
         "oneOf": [
@@ -507,12 +557,22 @@
                 },
                 {
                   "required": [
+                    "ranges"
+                  ]
+                },
+                {
+                  "required": [
                     "leaf"
                   ]
                 },
                 {
                   "required": [
                     "leaves"
+                  ]
+                },
+                {
+                  "required": [
+                    "backward"
                   ]
                 }
               ]
@@ -539,12 +599,61 @@
               "anyOf": [
                 {
                   "required": [
+                    "split"
+                  ]
+                },
+                {
+                  "required": [
+                    "ranges"
+                  ]
+                },
+                {
+                  "required": [
                     "leaf"
                   ]
                 },
                 {
                   "required": [
                     "leaves"
+                  ]
+                },
+                {
+                  "required": [
+                    "backward"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "ranges"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "split"
+                  ]
+                },
+                {
+                  "required": [
+                    "lemma"
+                  ]
+                },
+                {
+                  "required": [
+                    "leaf"
+                  ]
+                },
+                {
+                  "required": [
+                    "leaves"
+                  ]
+                },
+                {
+                  "required": [
+                    "backward"
                   ]
                 }
               ]
@@ -568,7 +677,17 @@
                 },
                 {
                   "required": [
+                    "ranges"
+                  ]
+                },
+                {
+                  "required": [
                     "leaves"
+                  ]
+                },
+                {
+                  "required": [
+                    "backward"
                   ]
                 }
               ]
@@ -592,7 +711,51 @@
                 },
                 {
                   "required": [
+                    "ranges"
+                  ]
+                },
+                {
+                  "required": [
                     "leaf"
+                  ]
+                },
+                {
+                  "required": [
+                    "backward"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "backward"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "split"
+                  ]
+                },
+                {
+                  "required": [
+                    "lemma"
+                  ]
+                },
+                {
+                  "required": [
+                    "ranges"
+                  ]
+                },
+                {
+                  "required": [
+                    "leaf"
+                  ]
+                },
+                {
+                  "required": [
+                    "leaves"
                   ]
                 }
               ]

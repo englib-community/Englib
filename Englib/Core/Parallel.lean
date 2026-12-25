@@ -81,6 +81,12 @@ theorem sum_range {β : Type*} [AddCommMonoid β] (f : ℕ → β) (n : ℕ) :
   | succ n ih => rw [List.range_succ, List.map_append, List.sum_append, ih,
       Finset.sum_range_succ]; simp
 
+/-- **`Par.map` is `List.map`**, whatever the size of the chunks. -/
+theorem map_eq {α β : Type*} (c : ℕ) (f : α → β) (l : List α) : map c f l = l.map f := by
+  simp only [map, List.flatMap_map]
+  have : (fun ch : List α => (Task.spawn fun _ => ch.map f).get) = fun ch => ch.map f := rfl
+  rw [this, List.flatMap_def, ← List.map_flatten, flatten_chunks]
+
 /-- **`Par.all` is the plain check.** -/
 theorem all_eq {α : Type*} (p : α → Bool) (l : List α) : all p l = l.all p := by
   simp only [all, List.all_map]

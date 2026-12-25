@@ -96,7 +96,7 @@ def scan() -> tuple[dict[str, list[str]], dict[str, set[str]], list[str]]:
             elif isinstance(n, ast.ImportFrom) and n.level == 1 and n.module is None:
                 problems.append(f"{m}.py:{n.lineno}: imports from the package (`from . import`);"
                                 " import from the module that defines the name")
-        if not own:
+        if not own and not m.startswith("_"):        # a private helper may export nothing
             problems.append(f"{m}.py: no __all__ (the names it exports)")
         # The kinds each function names, directly or through the functions of this module it
         # calls (a producer often leaves the dictionary to a private helper).
