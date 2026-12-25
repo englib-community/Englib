@@ -88,6 +88,7 @@
 | `Core.NeuralNet.Quantized` | quantised networks in integer arithmetic: zero points, fixed-point multipliers, rounding rules, clamps | **every input in a box gives an output within the computed bounds**, and no accumulator overflows |
 | `Core.NeuralNet.Rounded` | rounding to nearest in a binary format, sums in any order, ReLU networks run in floating point | **every input in a box gives, in floating point, an output within the computed bounds** |
 | `Core.NeuralNet.Slope` | interval bounds on the slopes of network graphs | **monotonicity and Lipschitz bounds of a network over a box of inputs** |
+| `Core.NeuralNet.Vnnlib` | properties of ReLU networks as VNN-LIB writes them, their normal form, and the query of each disjunct | **a passing check shows that no input and output of the network meet all the assertions** |
 | `Core.ODE`, `Core.ODE.Check`, `Core.ODE.Euclid`, `Core.ODE.Coord`, `Core.ODE.Path`, `Core.ODE.Matrix` | trajectories of differential equations | **every true solution stays within the Grönwall bound of a solver's path; errors shrink when the system damps them, also when it swings (in new coordinates); one path covers a range of parameters** |
 | `Core.Parallel` | sums and checks over a list, one task per chunk | **equal to the plain sum and check, by proof** |
 | `Core.Poly`, `Core.FiniteElement.Bar` | exact integrals of polynomials; error bounds of finite elements on a bar | **every exact solution is within `tol` of the finite element solution when `L η² / (2a) ≤ tol²`** |

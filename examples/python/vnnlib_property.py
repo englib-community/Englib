@@ -8,14 +8,13 @@ two properties below are written by hand for a small dense ReLU network (2 input
 layers of 4 and 3 neurons, 3 outputs). The unsafe set has two parts: "output 0 is at most 0.1",
 or "output 1 is at least output 0 while output 0 is at least 1.5".
 
-- On the box [-0.5, 0.5]² the property holds. ``vnnlib_relu_proofs`` gives one ``relu-proof``
-  certificate per part: output 0 stays above 0.1; and, for the second part, neither atom is
-  false everywhere, but at each input at least one of them is (``anyOf``). The checker accepts
-  both, and ``vnnlib_plan_check`` finds that their claims are those of the property: the query is
-  ``unsat``, there is no counterexample.
+- On the box [-0.5, 0.5]² the property holds: one ``vnnlib-proof`` certificate, with the text of the
+  property, the network and a proof for each part. Output 0 stays above 0.1; and, for the second
+  part, neither atom is false everywhere, but at each input at least one of them is. The checker reads
+  the text itself: the query is ``unsat``, there is no counterexample.
 - On the box [-1, 1]² the property is false: the producer returns a counterexample, checked in
   exact arithmetic, and no certificate.
-- refused: the first certificate with the box of the second property.
+- refused: the same proof with the text of the second property, and with a stricter unsafe set.
 
 Usage:
     python3 vnnlib_property.py            # build, check, print a summary
@@ -27,15 +26,14 @@ Topic: How wrong can a computer model be?
 
 from __future__ import annotations
 
-import copy
 import json
 import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
 from englib_cert import ENGLIB_HOME, check
-from englib_cert.vnnlib import (VnnlibCounterexample, parse_vnnlib, vnnlib_plan_check,
-                                vnnlib_relu_proofs, vnnlib_unsafe)
+from englib_cert.vnnlib import (VnnlibCounterexample, parse_vnnlib, vnnlib_proof_certificate,
+                                vnnlib_unsafe)
 
 #: The network: layers (weights, bias), ReLU between them.
 NET = [([[1, -1], [1, 1], [-1, 2], [F(1, 2), 1]], [0, F(-1, 2), F(1, 4), 0]),
@@ -63,47 +61,39 @@ def vnnlib_text(radius: str) -> str:
 """
 
 
-HOLDS = parse_vnnlib(vnnlib_text("0.5"))
-FAILS = parse_vnnlib(vnnlib_text("1.0"))
-PLAN = vnnlib_relu_proofs(HOLDS, NET, name="VNN-LIB property on the box of radius 0.5")
+HOLDS, FAILS = vnnlib_text("0.5"), vnnlib_text("1.0")
+PROOF = vnnlib_proof_certificate(HOLDS, NET, name="Invented property, box of radius 0.5")
 
 
 def refuted():
     """The counterexample that the producer finds for the false property."""
     try:
-        vnnlib_relu_proofs(FAILS, NET)
+        vnnlib_proof_certificate(FAILS, NET)
     except VnnlibCounterexample as e:
         return e
     return None
 
 
-def wider_box():
-    """The first certificate, claimed for the box of the false property."""
-    c = copy.deepcopy(PLAN[0]["certificate"])
-    c["inputLow"], c["inputHigh"] = [-1, -1], [1, 1]
-    c["name"] = "VNN-LIB property on the box of radius 1 (false), proof of radius 0.5"
-    return c
-
-
-GOOD = {f"relu_proof_vnnlib_disjunct_{p['disjunct']}": p["certificate"] for p in PLAN}
-BAD = {"relu_proof_vnnlib_wider_box": wider_box()}
+GOOD = {"vnnlib_proof": PROOF}
+BAD = {
+    "vnnlib_proof_wider_box": dict(PROOF, property=FAILS, name="The proof of radius 0.5, radius 1"),
+    "vnnlib_proof_stricter": dict(PROOF, property=HOLDS.replace("(<= Y_0 1e-1)", "(<= Y_0 1)"),
+                                  name="Output 0 at most 1 is unsafe: false at some input"),
+}
 
 
 def main() -> int:
-    for p in PLAN:
-        c = p["certificate"]
-        print(f"disjunct {p['disjunct']}: at least one of {c['anyOf']}, {len(c['nodes'])} nodes")
-    problems = vnnlib_plan_check(HOLDS, NET, PLAN)
-    print("plan against the property:", "as stated" if not problems else problems)
+    for i, nodes in enumerate(PROOF["proofs"]):
+        print(f"disjunct {i}: {len(nodes)} nodes")
     cex = refuted()
-    ok_all = not problems and cex is not None
+    ok_all = cex is not None
     if cex is not None:
         print(f"radius 1: {cex}")
-        ok_all &= vnnlib_unsafe(FAILS, NET, cex.input) == cex.disjunct
+        ok_all &= vnnlib_unsafe(parse_vnnlib(FAILS), NET, cex.input) == cex.disjunct
     results = check(list(GOOD.values()) + list(BAD.values()))
     names = list(GOOD) + [f"(should fail) {k}" for k in BAD]
     for name, res in zip(names, results):
-        print(f"{name:46s} {res.verdict if res.ok else 'REFUSED: ' + str(res.error)[:120]}")
+        print(f"{name:40s} {res.verdict if res.ok else 'REFUSED: ' + str(res.error)[:120]}")
         ok_all &= res.ok != name.startswith("(should fail)")
     if "--write" in sys.argv:
         out = ENGLIB_HOME / "examples" / "certificates"

@@ -181,6 +181,7 @@ public import Englib.Cert.Core.NeuralNetProof
 public import Englib.Cert.Core.NeuralNetQuantGap
 public import Englib.Cert.Core.NeuralNetQuantized
 public import Englib.Cert.Core.NeuralNetSlopes
+public import Englib.Cert.Core.NeuralNetVnnlib
 public import Englib.Cert.Core.ODE.Trajectory
 public import Englib.Cert.Core.Reliability.FaultTree
 public import Englib.Cert.Core.Reliability.Hierarchy
@@ -631,6 +632,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreNeuralNetQuantGap.kinds,
   Englib.Cert.Kinds.CoreNeuralNetQuantized.kinds,
   Englib.Cert.Kinds.CoreNeuralNetSlopes.kinds,
+  Englib.Cert.Kinds.CoreNeuralNetVnnlib.kinds,
   Englib.Cert.Kinds.CoreTrajectory.kinds,
   Englib.Cert.Kinds.CoreReliabilityFaultTree.kinds,
   Englib.Cert.Kinds.CoreReliabilityHierarchy.kinds,

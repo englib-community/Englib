@@ -311,6 +311,18 @@ def reluAny (n width : Nat) (cls : Array ReluAnyLit) : Except String (List AnyCl
              d := cl.bound.toRat, strict := cl.strict.getD false } :: out
   return out
 
+/-- The network given by `layers`, for `n` inputs, and its number of outputs. -/
+def reluNet (layers : Array NetLayerLit) (n : Nat) : Except String (List Layer × Nat) := do
+  let mut width := n
+  for L in layers, i in [0:layers.size] do
+    unless 0 < L.weights.size do throw s!"layers[{i}].weights: at least one row"
+    for row in L.weights, r in [0:L.weights.size] do
+      checkVector s!"layers[{i}].weights[{r}]" row width
+    checkVector s!"layers[{i}].bias" L.bias L.weights.size
+    width := L.weights.size
+  return (layers.toList.map fun L => { W := L.weights.toList.map ratList, b := ratList L.bias },
+    width)
+
 /-- Validate a raw `relu-proof` certificate. -/
 def verifyReluProof (cert : ReluProofLit) : Except String VerifiedReluProof := do
   unless cert.kind = "relu-proof" do
@@ -320,13 +332,7 @@ def verifyReluProof (cert : ReluProofLit) : Except String VerifiedReluProof := d
   unless 0 < cert.layers.size do throw "layers: at least one layer"
   checkVector "inputLow" cert.inputLow n
   checkVector "inputHigh" cert.inputHigh n
-  let mut width := n
-  for L in cert.layers, i in [0:cert.layers.size] do
-    unless 0 < L.weights.size do throw s!"layers[{i}].weights: at least one row"
-    for row in L.weights, r in [0:L.weights.size] do
-      checkVector s!"layers[{i}].weights[{r}]" row width
-    checkVector s!"layers[{i}].bias" L.bias L.weights.size
-    width := L.weights.size
+  let (net, width) ← reluNet cert.layers n
   let first ← match cert.objective, cert.bound with
     | some c, some d =>
       checkVector "objective" c width
@@ -360,8 +366,6 @@ def verifyReluProof (cert : ReluProofLit) : Except String VerifiedReluProof := d
   let u := ratList cert.inputHigh
   for a in l, b in u, j in [0:n] do
     unless decide (a ≤ b) do throw s!"inputHigh[{j}]: {showShort b} is below inputLow[{j}]"
-  let net : List Layer := cert.layers.toList.map fun L =>
-    { W := L.weights.toList.map ratList, b := ratList L.bias }
   let Q : Query := ⟨net, l, u, c, d⟩
   let (t, k) ← reluTree cert.nodes (others.length + 1) (cert.nodes.size + 1) 0
   unless k = cert.nodes.size do

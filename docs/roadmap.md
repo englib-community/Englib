@@ -356,7 +356,8 @@ subnormals, smooth activations with a declared library accuracy), integer quanti
 (`quantized-net-bounds`), and the distances between a network as run and its reference
 (`relu-float-gap`, `quantized-net-gap`), the distance between two networks of the same shape
 (`relu-equivalence`), at least one of several claims at each input (`relu-proof`,
-`anyOf`), which states a VNN-LIB query exactly ([vnnlib.md](vnnlib.md)), exact
+`anyOf`), VNN-LIB queries read by the checker and proved ([vnnlib.md](vnnlib.md),
+`vnnlib-proof`), exact
 confidence bounds of an error rate (`error-rate-bound`) and split conformal prediction
 (`conformal-coverage`), all done by 2026-12-25.
 
@@ -510,8 +511,8 @@ as evidence. All of these are exact finite computations plus a cited inequality.
 
 ### Order of work
 
-1. Slope certificates on graphs with split multipliers, and one certificate for a whole VNN-LIB
-   query (all its disjuncts, each proved by `anyOf` today), read from the file by the checker.
+1. Slope certificates on graphs with split multipliers, and VNN-LIB queries on graphs
+   (convolutions, residual connections), not only on dense networks.
 2. Randomized smoothing, conformal risk control, and faster exact binomial tails for test sets
    of many thousands of items.
 3. Equivalence of networks of different shapes, and exporter identities on graphs.

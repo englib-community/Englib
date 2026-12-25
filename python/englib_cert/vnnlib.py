@@ -1,4 +1,4 @@
-"""Properties in the VNN-LIB format, read and turned into ``relu-proof`` certificates.
+"""Properties in the VNN-LIB format, read and proved of a network (``vnnlib-proof``).
 
 VNN-LIB (https://www.vnnlib.org) is the property format of the neural-network verification
 competition (arXiv:2301.05815): the network is an ONNX file and the property a text file in a
@@ -37,22 +37,14 @@ refused with its line: ``not``, ``=>``, ``let``, ``ite``, products of variables,
 and the commands of version 2 of the standard (``declare-network``, ``declare-input``, tensors
 with indices), which this reader does not take.
 
-**From a property to certificates.** The formula is put in disjunctive normal form: the
-counterexamples are the union of the *disjuncts*, each a conjunction of atoms
-``a · x + g · y ≤ b`` (or ``<``). The property holds when every disjunct is empty. For one
-disjunct, the atoms on one input give a box (which must bound every input) and those on several
-inputs linear constraints; every other atom, on the outputs or on both, must be false for at least
-one of them at each input of that set. That is what ``relu-proof`` states with ``anyOf``: at each
-input **at least one** of the negated atoms ``−a · x − g · y < −b`` holds (``≤ −b`` for a strict
-atom). One certificate per disjunct, with no margin and nothing lost: the claim of the certificate
-is the emptiness of the disjunct itself.
-
-**What is proved**: the Lean checker proves each certificate (theorem
-``Cert.VerifiedReluProof.holds_any``). That the certificates are those of the property (the same
-network, and for each disjunct its box, its constraints and its negated atoms) is a comparison of
-data, made by ``vnnlib_plan_check`` in exact arithmetic but in Python, not in Lean; so are the
-reading of the file and its normal form. Together: the VNN-LIB query is ``unsat``, there is no
-counterexample.
+**From a property to a certificate.** ``vnnlib_proof_certificate`` writes a ``vnnlib-proof``
+certificate: the text of the property, the network, and a proof for each *disjunct* of the
+assertions' disjunctive normal form, each a conjunction of atoms ``a · x + g · y ≤ b`` (or ``<``).
+The atoms on one input give a box (which must bound every input) and those on several inputs
+linear constraints; the proof, a tree as in ``relu-proof`` with ``anyOf``, shows that every input
+of that set makes at least one of the other atoms false. The Lean checker reads the text itself,
+and the step from the assertions as written to these proofs is proved
+(``Cert.VerifiedVnnlib.unsat``): this module is not trusted.
 
 **What is not proved**: the network is evaluated in exact arithmetic on the numbers of the
 file, while the tools of the competition run it in floating point (see ``relu-float-gap`` for
@@ -67,7 +59,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Sequence
 
-from ._common import read_fraction
+from ._common import _rat
 from .neural_net import ReluCounterexample, relu_eval, relu_proof_certificate
 
 __all__ = [
@@ -80,8 +72,7 @@ __all__ = [
     "vnnlib_cases",
     "vnnlib_unsafe",
     "dense_layers",
-    "vnnlib_relu_proofs",
-    "vnnlib_plan_check",
+    "vnnlib_proof_certificate",
 ]
 
 #: The default limit on the number of disjuncts of the normal form (a conjunction of ``or``
@@ -465,110 +456,55 @@ def _any_of(case: VnnlibCase) -> list[dict]:
     return out
 
 
-def _fractions(layers) -> list:
-    return [([[Fraction(w) for w in row] for row in W], [Fraction(b) for b in bias])
-            for W, bias in layers]
+def vnnlib_proof_certificate(text: str, layers, *, max_leaves: int = 4096, lemmas: str = "none",
+                             name: str | None = None) -> dict:
+    """A ``vnnlib-proof`` certificate: the VNN-LIB query ``text`` (the text of the file) is
+    ``unsat`` for the dense ReLU network ``layers``, so there is no counterexample.
 
-
-def vnnlib_relu_proofs(prop, layers, *, max_leaves: int = 4096, lemmas: str = "none",
-                       name: str | None = None) -> list[dict]:
-    """A plan that proves the VNN-LIB property ``prop`` (a ``VnnlibProperty`` or its text) for
-    the dense ReLU network ``layers``: the query is ``unsat``, there is no counterexample.
-
-    The plan is a list ``{"disjunct": i, "certificate": {...}}``, one per disjunct: the
-    ``relu-proof`` certificate proves that every input of the disjunct's input set makes at least
-    one of its other atoms false. A disjunct whose box is empty needs no proof and has
-    ``"certificate": None``. Check each certificate with the checker, and the plan against the
-    property with ``vnnlib_plan_check``.
-
-    Raises ``VnnlibCounterexample`` when an input that breaks the property is found (it is
-    checked in exact arithmetic), and ``ValueError`` when neither a proof nor a counterexample
-    is found within ``max_leaves`` leaves, or when the property cannot be stated (see
-    ``vnnlib_cases``). ``max_leaves`` (per disjunct) and ``lemmas`` are passed to
+    Raises ``VnnlibCounterexample`` when an input that meets the assertions is found (it is checked
+    in exact arithmetic), and ``ValueError`` when neither a proof nor a counterexample is found
+    within ``max_leaves`` leaves per disjunct, or when the property cannot be stated (see
+    ``parse_vnnlib`` and ``vnnlib_cases``). ``max_leaves`` and ``lemmas`` are passed to
     ``relu_proof_certificate``."""
-    if isinstance(prop, str):
-        prop = parse_vnnlib(prop)
-    layers = _fractions(layers)
+    prop = parse_vnnlib(text)
+    layers = [([[Fraction(w) for w in row] for row in W], [Fraction(b) for b in bias])
+              for W, bias in layers]
     if not layers or any(not W for W, _ in layers):
         raise ValueError("the network needs at least one layer, and no layer may be empty")
     if len(layers[0][0][0]) != prop.n_inputs or len(layers[-1][0]) != prop.n_outputs:
         raise ValueError(f"the property has {prop.n_inputs} inputs and {prop.n_outputs} "
                          f"outputs, the network {len(layers[0][0][0])} and "
                          f"{len(layers[-1][0])}")
-    plan: list[dict] = []
 
     def tried(x):
         i = vnnlib_unsafe(prop, layers, x)
         if i is not None:
             raise VnnlibCounterexample(i, x, relu_eval(layers, x))
 
-    for i, case in enumerate(vnnlib_cases(prop)):
-        cert = None
-        if not case.empty:
-            lo, hi = case.input_low, case.input_high
-            for x in ([(l + u) / 2 for l, u in zip(lo, hi)], lo, hi):
-                tried(x)
-            try:
-                cert = relu_proof_certificate(
-                    layers=layers, input_low=lo, input_high=hi, any_of=_any_of(case),
-                    input_constraints=list(case.input_constraints) or None, lemmas=lemmas,
-                    max_leaves=max_leaves,
-                    name=None if name is None else f"{name}, disjunct {i}")
-            except ReluCounterexample as err:
-                tried(err.input)
-                raise ValueError(f"VNN-LIB disjunct {i}: no proof and no counterexample found "
-                                 "(an input on the edge of a strict bound)") from err
-            except ValueError as err:
-                raise ValueError(f"VNN-LIB disjunct {i}: {err}") from err
-        plan.append({"disjunct": i, "certificate": cert})
-    return plan
-
-
-def vnnlib_plan_check(prop, layers, plan: Sequence[dict]) -> list[str]:
-    """What is wrong in a plan of ``vnnlib_relu_proofs`` as a proof of ``prop`` for ``layers``;
-    an empty list when nothing is. Exact arithmetic.
-
-    Checked: each disjunct with a box that is not empty has a ``relu-proof`` certificate on the
-    network ``layers``, with its box, its input constraints and, as ``anyOf``, its other atoms
-    negated. **Not checked here**: the certificates themselves, which is the checker's work. When
-    this list is empty and the checker accepts every certificate, no input and output of the
-    network meet all the assertions of the property."""
-    if isinstance(prop, str):
-        prop = parse_vnnlib(prop)
-    net = _fractions(layers)
-    certs: dict = {}
-    for p in plan:
-        certs.setdefault(p.get("disjunct"), []).append(p.get("certificate"))
-
-    def read(v):
-        return [read_fraction(a) for a in v]
-
-    def claim(cl, get):
-        def weights(k):                 # no weights and zero weights are the same claim
-            w = get(cl.get(k, []))
-            return w if any(w) else []
-        return (weights("objective"), weights("inputs"), get([cl["bound"]])[0],
-                cl.get("strict", False) is True)
-
-    problems: list[str] = []
+    proofs: list[list] = []
     for i, case in enumerate(vnnlib_cases(prop)):
         if case.empty:
+            proofs.append([])
             continue
-        got = certs.get(i, [])
-        where = f"disjunct {i}"
-        if len(got) != 1 or not isinstance(got[0], dict) or got[0].get("kind") != "relu-proof":
-            problems.append(f"{where}: one relu-proof certificate is expected")
-            continue
-        c = got[0]
-        if [([read(row) for row in L["weights"]], read(L["bias"])) for L in c["layers"]] != net:
-            problems.append(f"{where}: the certificate is on another network")
-        if (read(c["inputLow"]) != list(case.input_low)
-                or read(c["inputHigh"]) != list(case.input_high)):
-            problems.append(f"{where}: the certificate is on another box")
-        if ([(read(k["a"]), read_fraction(k["b"])) for k in c.get("inputConstraints", [])]
-                != [(list(a), b) for a, b in case.input_constraints]):
-            problems.append(f"{where}: the input constraints are not those of the disjunct")
-        if ([claim(cl, read) for cl in c.get("anyOf", [])]
-                != [claim(cl, list) for cl in _any_of(case)]):
-            problems.append(f"{where}: anyOf is not the negated atoms of the disjunct")
-    return problems
+        lo, hi = case.input_low, case.input_high
+        for x in ([(a + b) / 2 for a, b in zip(lo, hi)], lo, hi):
+            tried(x)
+        try:
+            cert = relu_proof_certificate(
+                layers=layers, input_low=lo, input_high=hi, any_of=_any_of(case),
+                input_constraints=list(case.input_constraints) or None, lemmas=lemmas,
+                max_leaves=max_leaves)
+        except ReluCounterexample as err:
+            tried(err.input)
+            raise ValueError(f"VNN-LIB disjunct {i}: no proof and no counterexample found "
+                             "(an input on the edge of a strict bound)") from err
+        except ValueError as err:
+            raise ValueError(f"VNN-LIB disjunct {i}: {err}") from err
+        proofs.append(cert["nodes"])
+    out = {"kind": "vnnlib-proof", "property": text,
+           "layers": [{"weights": [[_rat(w) for w in row] for row in W],
+                       "bias": [_rat(b) for b in bias]} for W, bias in layers],
+           "proofs": proofs}
+    if name is not None:
+        out["name"] = name
+    return out

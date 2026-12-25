@@ -100,7 +100,7 @@ that they cannot all be broken together, without saying which one holds. Theorem
 `Cert.VerifiedReluProof.holds_any`: **every input of the box that meets the constraints meets at
 least one of the claims**. `Cert.VerifiedReluProof.unsafe_empty` states the same of a forbidden
 set: no input gives a pair of input and output that breaks them all. This is how
-[VNN-LIB properties](../vnnlib.md) are proved, one certificate per disjunct of the unsafe set. When
+VNN-LIB properties are proved ([`vnnlib-proof`](vnnlib-proof.md)). When
 the multipliers are allowed but do not suffice, the refusal is `"not-proved"` (better multipliers or
 more splits may prove the claim).
 

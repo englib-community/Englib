@@ -352,7 +352,7 @@ kind                                   producers
 ``relu-equivalence``                   ``relu_equivalence_certificate``
 ``relu-float-bounds``                  ``relu_float_bounds_certificate``
 ``relu-float-gap``                     ``relu_float_gap_certificate``
-``relu-proof``                         ``relu_proof_certificate``, ``vnnlib_plan_check``
+``relu-proof``                         ``relu_proof_certificate``
 ``remediation``                        ``remediation_certificate``
 ``repetition-code``                    ``repetition_code_certificate``
 ``requirements``                       ``requirements_certificate``
@@ -449,6 +449,7 @@ kind                                   producers
 ``vessel``                             ``vessel_certificate``
 ``vibration-decay``                    ``vibration_decay_certificate``
 ``vibration-frequency``                ``frequency_certificate``
+``vnnlib-proof``                       ``vnnlib_proof_certificate``
 ``vortex-shedding``                    ``vortex_shedding_certificate``
 ``voyage-fuel``                        ``voyage_fuel_certificate``
 ``wash-stages``                        ``wash_stages_certificate``
@@ -1643,8 +1644,7 @@ from .vnnlib import (  # noqa: F401
     parse_vnnlib,
     read_vnnlib,
     vnnlib_cases,
-    vnnlib_plan_check,
-    vnnlib_relu_proofs,
+    vnnlib_proof_certificate,
     vnnlib_unsafe,
 )
 from .wind_checks import (  # noqa: F401

@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/vnnlib-proof.schema.json",
+  "title": "Englib vnnlib-proof certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "property",
+    "layers",
+    "proofs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "vnnlib-proof"
+    },
+    "name": {
+      "type": "string"
+    },
+    "property": {
+      "type": "string",
+      "description": "The text of the VNN-LIB file (version 1 form: X_i, Y_j of type Real; assertions that describe a counterexample)."
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Affine layers, input first; ReLU between them, none after the last.",
+      "items": {
+        "type": "object",
+        "required": [
+          "weights",
+          "bias"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "weights": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            },
+            "description": "One row per output."
+          },
+          "bias": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          }
+        }
+      }
+    },
+    "proofs": {
+      "type": "array",
+      "description": "One proof tree per disjunct of the disjunctive normal form of the assertions, in order.",
+      "items": {
+        "type": "array",
+        "description": "The proof tree of a disjunct, in preorder, as in relu-proof with anyOf; empty when the box of the disjunct is empty.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "split": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "A case split on the variable [layer, neuron]."
+            },
+            "lemma": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "A lemma on the variable [layer, neuron]."
+            },
+            "var": {
+              "enum": [
+                "z",
+                "x"
+              ],
+              "description": "The variable of a split or lemma: z (default), the output of the affine map of the layer; x, its input."
+            },
+            "value": {
+              "$ref": "common.schema.json#/$defs/rat",
+              "description": "Where a split cuts (default 0)."
+            },
+            "atMost": {
+              "$ref": "common.schema.json#/$defs/rat",
+              "description": "The upper bound a lemma proves."
+            },
+            "atLeast": {
+              "$ref": "common.schema.json#/$defs/rat",
+              "description": "The lower bound a lemma proves."
+            },
+            "proof": {
+              "type": "array",
+              "description": "The multipliers proving a lemma.",
+              "items": {
+                "type": "object",
+                "required": [
+                  "fact",
+                  "m"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "fact": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "description": "[kind, layer, neuron]: 0 the affine map z = W x + b (any sign), 1 a ≥ z (m ≥ 0), 2 the triangle a ≤ u (z − l)/(u − l) (m ≥ 0, l < 0 < u), 3 a = z for an active neuron (any sign), 4 with [4, 0, i] input constraint i (m ≥ 0), 5 with [5, 0, i] claim i of anyOf is broken (m ≥ 0)."
+                  },
+                  "m": {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  }
+                }
+              }
+            },
+            "leaf": {
+              "type": "array",
+              "description": "Farkas multipliers of the facts that hold at this leaf.",
+              "items": {
+                "type": "object",
+                "required": [
+                  "fact",
+                  "m"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "fact": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "description": "[kind, layer, neuron]: 0 the affine map z = W x + b (any sign), 1 a ≥ z (m ≥ 0), 2 the triangle a ≤ u (z − l)/(u − l) (m ≥ 0, l < 0 < u), 3 a = z for an active neuron (any sign), 4 with [4, 0, i] input constraint i (m ≥ 0), 5 with [5, 0, i] claim i of anyOf is broken (m ≥ 0)."
+                  },
+                  "m": {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  }
+                }
+              }
+            },
+            "leaves": {
+              "type": "array",
+              "minItems": 1,
+              "description": "A leaf with several claims: one list of multipliers per claim, in order (as many lists as claims).",
+              "items": {
+                "type": "array",
+                "description": "Farkas multipliers of the facts that hold at this leaf.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "fact",
+                    "m"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "fact": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "description": "[kind, layer, neuron]: 0 the affine map z = W x + b (any sign), 1 a ≥ z (m ≥ 0), 2 the triangle a ≤ u (z − l)/(u − l) (m ≥ 0, l < 0 < u), 3 a = z for an active neuron (any sign), 4 with [4, 0, i] input constraint i (m ≥ 0), 5 with [5, 0, i] claim i of anyOf is broken (m ≥ 0)."
+                    },
+                    "m": {
+                      "$ref": "common.schema.json#/$defs/rat"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "split"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "lemma"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "leaf"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "leaves"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "required": [
+                "lemma",
+                "proof"
+              ],
+              "oneOf": [
+                {
+                  "required": [
+                    "atMost"
+                  ]
+                },
+                {
+                  "required": [
+                    "atLeast"
+                  ]
+                }
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "leaf"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "leaves"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "required": [
+                "leaf"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "split"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "lemma"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "leaves"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "required": [
+                "leaves"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "split"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "lemma"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "leaf"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

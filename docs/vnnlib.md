@@ -2,10 +2,10 @@
 
 [VNN-LIB](https://www.vnnlib.org) is the property format of the neural-network verification
 competition (its first years are described in [arXiv:2301.05815](https://arxiv.org/abs/2301.05815)):
-the network is an ONNX file, the property a text file in a subset of SMT-LIB. The Python module
-`englib_cert.vnnlib` reads such a file and, for a dense ReLU network, produces
-[`relu-proof`](kinds/relu-proof.md) certificates that together prove the property. No new kind
-is needed and nothing is added to the checker.
+the network is an ONNX file, the property a text file in a subset of SMT-LIB. A
+[`vnnlib-proof`](kinds/vnnlib-proof.md) certificate holds the text of such a file, a dense ReLU
+network and a proof; the checker reads the text itself. The Python module `englib_cert.vnnlib` reads
+the same form and searches for the proof.
 
 ## The format that is read
 
@@ -51,71 +51,59 @@ negate the condition on the outputs first.
 `set-logic`, `set-info`, `set-option`, `check-sat`, `get-model` and `exit` are skipped. The
 reader is a small s-expression parser in the module itself; no other package is needed.
 
-## From a property to `relu-proof`
+## From a property to a proof
 
-The formula is put in disjunctive normal form: the counterexamples are the union of the
+The assertions are put in disjunctive normal form: the counterexamples are the union of the
 *disjuncts*, each a conjunction of atoms `a · x + g · y ≤ b` (or `<`). **The property holds when
 every disjunct is empty.** For one disjunct:
 
-- an atom on one input narrows the box (`inputLow`, `inputHigh`; every input needs both bounds);
-- an atom on several inputs is a linear constraint (`inputConstraints`);
-- every other atom, on the outputs or on inputs and outputs together, is negated and becomes a
-  claim of `anyOf`: `−a · x − g · y < −b` (`≤` when the atom is strict).
+- an atom on one input narrows the box (every input needs both bounds);
+- an atom on several inputs is a linear constraint;
+- every other atom, on the outputs or on inputs and outputs together, must be false for at least one
+  of them at each input of that set.
 
-An input of this set is a counterexample when it meets all the other atoms, so the disjunct is
-empty exactly when **every input of the set meets at least one of the claims of `anyOf`**: that is
-what the certificate proves, one certificate per disjunct. There is no margin, and nothing is lost
-in the translation. (A strict bound on the inputs is taken as not strict, which can only add
-inputs.) A disjunct without other atoms is empty only if its input set is; the claim is then
-`0 ≤ −1`, which no input meets.
+That last part is what [`relu-proof`](kinds/relu-proof.md) proves with `anyOf`, and a `vnnlib-proof`
+certificate holds one such proof per disjunct, with no margin. One thing is lost in the translation: a
+strict bound on the inputs is taken as not strict, which can only add inputs, so a property that
+fails only on an edge that such a bound excludes gets no proof.
 
-The search may still stop without an answer, after `max_leaves` leaves or when the floating-point
-linear programs do not give multipliers that the exact check accepts, as can happen when the
-property holds by almost nothing. The producer then says so; it never reports a property as proved
-or refuted without the certificates or the counterexample.
+The search may stop without an answer, after `max_leaves` leaves or when the floating-point linear
+programs do not give multipliers that the exact check accepts, as can happen when the property holds
+by almost nothing. It then says so; it never reports a property as proved or refuted without the
+certificate or the counterexample.
 
 ## What is proved, and by whom
 
-`vnnlib_relu_proofs(property, layers)` returns a *plan*: a list `{"disjunct", "certificate"}`, one
-per disjunct.
-
-1. **The Lean checker** proves each certificate: every input of the box that meets the constraints
-   meets at least one of the claims, in exact arithmetic (theorem
-   `Cert.VerifiedReluProof.holds_any`).
-2. **`vnnlib_plan_check(property, layers, plan)`** compares, in Python, the data of the
-   certificates with the property: the same network, and for each disjunct its box, its
-   constraints and its negated atoms. Reading the file and its normal form are Python too. This part
-   is not proved in Lean; it holds no reasoning about the network, and what each certificate claims
-   can be read in it.
-
-Both together: **the VNN-LIB query is `unsat`; no input and output of the network meet all the
-assertions.** When the property is false, `vnnlib_relu_proofs` raises `VnnlibCounterexample`
-with an input, checked in exact arithmetic against the property (`vnnlib_unsafe`).
+The Lean checker reads the text and checks the proof; theorem `Cert.VerifiedVnnlib.unsat`: **no input
+and output of the network meet all the assertions**. The step from the assertions as written to the
+box, the constraints and the claims of each disjunct is part of that theorem. The Python module is
+not trusted: a mistake in it gives a certificate that is refused.
 
 **What is not proved.** The network is evaluated in exact arithmetic on the numbers of the
 files, while the tools of the competition run it in floating point: a property that holds by
 less than the rounding may get a different answer there (see
 [`relu-float-gap`](kinds/relu-float-gap.md) for the distance between the two). Only dense ReLU
-networks are taken.
+networks are taken. The layers are those in the certificate: that they are those of an ONNX file is
+the ONNX reader's work, in Python.
 
 ## Use
 
 ```python
+from pathlib import Path
 from englib_cert import check, onnx_nodes
-from englib_cert.vnnlib import (dense_layers, read_vnnlib, vnnlib_plan_check,
-                                vnnlib_relu_proofs)
+from englib_cert.vnnlib import dense_layers, vnnlib_proof_certificate
 
 layers = dense_layers(onnx_nodes("net.onnx")[0])   # or a list of (weights, bias)
-prop = read_vnnlib("prop.vnnlib")
-plan = vnnlib_relu_proofs(prop, layers)            # raises VnnlibCounterexample if false
-assert not vnnlib_plan_check(prop, layers, plan)
-assert all(r.ok for r in check([p["certificate"] for p in plan if p["certificate"]]))
+text = Path("prop.vnnlib").read_text()
+cert = vnnlib_proof_certificate(text, layers)      # raises VnnlibCounterexample if false
+result = check([cert])[0]
+assert result.verdict == "unsat"
 ```
 
 `dense_layers` takes the nodes that the ONNX reader returns when they are a chain of dense
-layers with a ReLU between each two. A disjunct whose box is empty (a lower bound above an upper
-bound) needs no proof and has `"certificate": None`.
+layers with a ReLU between each two.
 
 Example: `examples/python/vnnlib_property.py` (a property that holds, with a disjunct of two
-atoms of which neither is false everywhere, and the same property on a wider box, refuted by a counterexample).
-Tests of the reader: `python/tests/test_vnnlib.py`.
+atoms of which neither is false everywhere, and the same property on a wider box, refuted by a
+counterexample). Tests of the Python reader: `python/tests/test_vnnlib.py`; of the checker's:
+`Tests/VnnlibProof.lean`.

@@ -450,6 +450,7 @@
         "vessel",
         "vibration-decay",
         "vibration-frequency",
+        "vnnlib-proof",
         "vortex-shedding",
         "voyage-fuel",
         "wash-stages",
@@ -7111,6 +7112,21 @@
       },
       "then": {
         "$ref": "vibration-frequency.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "vnnlib-proof"
+          }
+        }
+      },
+      "then": {
+        "$ref": "vnnlib-proof.schema.json"
       }
     },
     {

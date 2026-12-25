@@ -1,11 +1,10 @@
-"""Tests of the VNN-LIB reader (``englib_cert.vnnlib``): the parser, the translation to the
-data of ``relu-proof`` and the plans. They need no checker: ``python3 -m unittest
+"""Tests of the VNN-LIB reader (``englib_cert.vnnlib``): the parser, its cases and the
+certificates. They need no checker: ``python3 -m unittest
 python/tests/test_vnnlib.py`` from the repository, or ``pytest``.
 """
 
 from __future__ import annotations
 
-import copy
 import sys
 import unittest
 from fractions import Fraction as F
@@ -14,8 +13,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from englib_cert.vnnlib import (VnnlibAtom, VnnlibCounterexample, dense_layers,  # noqa: E402
-                                parse_vnnlib, vnnlib_cases, vnnlib_plan_check,
-                                vnnlib_relu_proofs, vnnlib_unsafe)
+                                parse_vnnlib, vnnlib_cases, vnnlib_proof_certificate,
+                                vnnlib_unsafe)
 
 
 def decls(n, m):
@@ -160,89 +159,55 @@ class Cases(unittest.TestCase):
 
 
 class Proofs(unittest.TestCase):
+    """The certificates written; `Tests/VnnlibProof.lean` checks proofs in Lean."""
+
+    def leaves(self, text, layers=ABS):
+        c = vnnlib_proof_certificate(text, layers)
+        self.assertEqual((c["kind"], c["property"]), ("vnnlib-proof", text))
+        return [sum("leaf" in k for k in p) for p in c["proofs"]]
+
     def test_one_atom(self):
-        text = decls(1, 2) + box([-1], [1]) + "(assert (<= (+ Y_0 Y_1) -0.5))"
-        plan = vnnlib_relu_proofs(text, ABS)
-        self.assertEqual(len(plan), 1)
-        c = plan[0]["certificate"]
-        self.assertEqual((c["kind"], c["anyOf"]), ("relu-proof", [
-            {"objective": [-1, -1], "bound": 0.5, "strict": True}]))
-        self.assertEqual(vnnlib_plan_check(text, ABS, plan), [])
+        self.assertEqual(len(self.leaves(
+            decls(1, 2) + box([-1], [1]) + "(assert (<= (+ Y_0 Y_1) -0.5))")), 1)
 
     def test_strict_atom_on_the_edge(self):
-        text = decls(1, 2) + box([-1], [1]) + "(assert (< (+ Y_0 Y_1) 0))"
-        plan = vnnlib_relu_proofs(text, ABS)        # |x| < 0 never holds, by no margin
-        self.assertEqual(vnnlib_plan_check(text, ABS, plan), [])
-        closed = decls(1, 2) + box([-1], [1]) + "(assert (<= (+ Y_0 Y_1) 0))"
+        self.leaves(decls(1, 2) + box([-1], [1]) + "(assert (< (+ Y_0 Y_1) 0))")
         with self.assertRaises(VnnlibCounterexample) as e:
-            vnnlib_relu_proofs(closed, ABS)
+            self.leaves(decls(1, 2) + box([-1], [1]) + "(assert (<= (+ Y_0 Y_1) 0))")
         self.assertEqual(e.exception.input, [F(0)])
-        self.assertIn("negated atoms", vnnlib_plan_check(closed, ABS, plan)[0])
 
     def test_different_inputs_break_different_atoms(self):
-        text = decls(1, 2) + box([-1], [1]) + "(assert (and (>= Y_0 0.5) (>= Y_1 0.5)))"
-        plan = vnnlib_relu_proofs(text, ABS)
-        self.assertEqual(len(plan), 1)
-        self.assertEqual(len(plan[0]["certificate"]["anyOf"]), 2)
-        self.assertEqual(vnnlib_plan_check(text, ABS, plan), [])
-        self.assertIn("one relu-proof certificate", vnnlib_plan_check(text, ABS, [])[0])
+        self.leaves(decls(1, 2) + box([-1], [1]) + "(assert (and (>= Y_0 0.5) (>= Y_1 0.5)))")
 
     def test_atom_on_inputs_and_outputs(self):
         # |x| < x never holds; |x| <= x does, for x >= 0
         text = decls(1, 2) + box([-1], [1]) + "(assert (< (+ Y_0 Y_1) X_0))"
-        plan = vnnlib_relu_proofs(text, ABS)
-        self.assertEqual(plan[0]["certificate"]["anyOf"],
-                         [{"objective": [-1, -1], "inputs": [1], "bound": 0}])
-        self.assertEqual(vnnlib_plan_check(text, ABS, plan), [])
+        self.leaves(text)
         with self.assertRaises(VnnlibCounterexample):
-            vnnlib_relu_proofs(text.replace("(< ", "(<= "), ABS)
+            self.leaves(text.replace("(< ", "(<= "))
 
-    def test_input_set_empty_by_its_constraints(self):
-        text = decls(2, 1) + box([0, 0], [1, 1]) + "(assert (>= (+ X_0 X_1) 3))"
-        plan = vnnlib_relu_proofs(text, [([[1, 1]], [0])])
-        self.assertEqual(plan[0]["certificate"]["anyOf"], [{"inputs": [0, 0], "bound": -1}])
-        self.assertEqual(vnnlib_plan_check(text, [([[1, 1]], [0])], plan), [])
+    def test_empty_input_sets(self):
+        by_box = decls(1, 2) + box([1], [-1])
+        self.assertEqual(vnnlib_proof_certificate(by_box, ABS)["proofs"], [[]])
+        by_constraint = decls(2, 1) + box([0, 0], [1, 1]) + "(assert (>= (+ X_0 X_1) 3))"
+        self.assertEqual(self.leaves(by_constraint, [([[1, 1]], [0])]), [1])
 
     def test_counterexample_from_the_search(self):
         text = decls(1, 2) + box([-1], [0.7]) + "(assert (<= (+ Y_0 Y_1) 0.05))"
-        p = parse_vnnlib(text)
         with self.assertRaises(VnnlibCounterexample) as e:
-            vnnlib_relu_proofs(p, ABS)
+            vnnlib_proof_certificate(text, ABS)
         x = e.exception.input
         self.assertLessEqual(abs(x[0]), F(1, 20))
-        self.assertEqual(vnnlib_unsafe(p, ABS, x), 0)
-        self.assertIsNone(vnnlib_unsafe(p, ABS, [F(1, 2)]))
+        self.assertEqual(vnnlib_unsafe(parse_vnnlib(text), ABS, x), 0)
+        self.assertIsNone(vnnlib_unsafe(parse_vnnlib(text), ABS, [F(1, 2)]))
 
     def test_no_output_atom(self):
-        text = decls(1, 2) + box([-1], [1])
         with self.assertRaises(VnnlibCounterexample):
-            vnnlib_relu_proofs(text, ABS)
-        empty = decls(1, 2) + box([1], [-1])
-        plan = vnnlib_relu_proofs(empty, ABS)
-        self.assertIsNone(plan[0]["certificate"])
-        self.assertEqual(vnnlib_plan_check(empty, ABS, plan), [])
-
-    def test_plan_check_finds_changes(self):
-        text = decls(1, 2) + box([-1], [1]) + "(assert (<= (+ Y_0 Y_1) -0.5))"
-        plan = vnnlib_relu_proofs(text, ABS)
-        for change, why in [
-                (lambda c: c["anyOf"][0].__setitem__("objective", [-1, 0]), "negated atoms"),
-                (lambda c: c["anyOf"][0].__setitem__("bound", 1), "negated atoms"),
-                (lambda c: c["anyOf"][0].pop("strict"), "negated atoms"),
-                (lambda c: c["anyOf"].append({"objective": [1, 1], "bound": 9}), "negated atoms"),
-                (lambda c: c.__setitem__("inputHigh", [0.5]), "another box"),
-                (lambda c: c["layers"][0]["bias"].__setitem__(0, 1), "another network"),
-                (lambda c: c.__setitem__("inputConstraints", [{"a": [1], "b": 0}]),
-                 "input constraints")]:
-            bad = copy.deepcopy(plan)
-            change(bad[0]["certificate"])
-            self.assertIn(why, " ".join(vnnlib_plan_check(text, ABS, bad)))
-        other = decls(1, 2) + box([-2], [1]) + "(assert (<= (+ Y_0 Y_1) -0.5))"
-        self.assertIn("another box", " ".join(vnnlib_plan_check(other, ABS, plan)))
+            vnnlib_proof_certificate(decls(1, 2) + box([-1], [1]), ABS)
 
     def test_sizes_must_agree(self):
         with self.assertRaisesRegex(ValueError, "2 inputs and 1 outputs"):
-            vnnlib_relu_proofs(decls(2, 1) + box([0, 0], [1, 1]), ABS)
+            vnnlib_proof_certificate(decls(2, 1) + box([0, 0], [1, 1]), ABS)
 
 
 if __name__ == "__main__":
