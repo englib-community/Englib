@@ -178,6 +178,342 @@ and what to add. Most useful first.
 finished system solves the real problem, security against tampering, installation procedures,
 and why a trade-off was chosen. Englib can still hold the result of these as evidence.
 
+## Verification and validation: the methods to add
+
+Englib's part in verification and validation is the part that can be checked exactly: a
+producer (a solver, a verifier, a statistics package, a training pipeline) does the search and
+writes its evidence; the checker recomputes what is cheap and proves the claim from it. The
+methods below are the state of the art that fits this pattern, in the order we mean to take
+them. Each item says what the certificate would hold and what stays evidence. Works are cited
+only if they are freely readable; a standard is named by issuer and designation, and a kind
+built on one cites its edition and clause from the official text, never from memory.
+
+### Shared methods (`Core`), used by every field
+
+- **Code verification** (is the program solving its equations?). Done: observed order of
+  accuracy and grid convergence (`order-of-accuracy`, `grid-convergence`,
+  `cohort-convergence`). Next: the method of manufactured solutions as a kind (the source term
+  derived exactly from a polynomial or rational solution by the checker, so that the producer
+  cannot manufacture the wrong problem); convergence in time and in space together; the
+  observed order when the three grids are not in a constant ratio, with the bracket of the
+  root proved; conservation checks of a discrete scheme (mass, momentum, energy summed over
+  the cells of the result, exactly).
+- **Solution verification** (how large is the numerical error of this run?). Done: proved
+  bounds for several finite elements, residual bounds of linear systems, Krawczyk's test for
+  nonlinear systems. Next: equilibrated-flux bounds for elasticity, plates and shells (see the
+  finite element entry below); residual and dual-weighted bounds for time stepping; a
+  posteriori bounds of eigenvalues from both sides (done for natural frequencies: `mode-residuals`,
+  `mode-frequencies`; next, buckling loads and generalized problems with a singular mass
+  matrix); iterative solvers stopped early (the algebraic error separated from the
+  discretisation error).
+- **Reachability and invariants** (does the model stay in its safe set, for every input?).
+  Done: invariant ellipsoids, sums of squares, linear loops in floating point. Next: zonotope
+  and polynomial-zonotope flowpipes of linear and polynomial systems, checked step by step
+  (the producer gives the sets, the checker proves each inclusion); Taylor models with a
+  proved remainder for nonlinear vector fields; barrier certificates (polynomial, by sums of
+  squares; piecewise affine, by linear programs); control barrier functions with input limits;
+  hybrid systems with guards and resets (an invariant per mode and a proof at each jump).
+- **Uncertainty quantification.** Done: worst case over ranges, first-order combination,
+  failure-probability bounds, the area validation metric (`area-metric`). Next: the
+  propagation of distributions with a guarantee, in three steps of increasing cost:
+  probability boxes and interval-valued probabilities (sound for any dependence between the
+  inputs, by the Fréchet bounds); polynomial chaos with a proved truncation bound for
+  polynomial models (the moments are exact rational numbers when the inputs' moments are);
+  Monte Carlo results accepted with a distribution-free confidence bound (Hoeffding,
+  Clopper–Pearson, the Dvoretzky–Kiefer–Wolfowitz band), the sample being evidence. Then
+  first-order and second-order reliability (the design point checked as a constrained
+  optimum, the linearisation error bounded over a region), subset simulation and importance
+  sampling accepted only with their variance bound, and Sobol' sensitivity indices of
+  polynomial models computed exactly.
+- **Validation against experiments.** Done: `validation-comparison`, `paired-comparison`,
+  `area-metric`, `calibration-line`, `calibration-chain`, validity ranges
+  (`Core.Validity`). Next: the validation hierarchy as a checked structure (unit problems,
+  benchmarks, subsystems, the system; each level's evidence named, coverage of the
+  application's range of parameters proved by a hull or a box in the dimensionless groups of
+  `Core.Dimensional`); extrapolation flagged and refused by the type; calibration kept apart
+  from validation (the same data may not serve both: a check on the identifiers of the data
+  sets); Bayesian calibration results accepted as data with the posterior's checks that can be
+  redone exactly (credible intervals of conjugate models, exact for the normal and the
+  beta–binomial cases).
+- **Credibility and assurance.** Done: `nasa-credibility`, `risk-informed-credibility`,
+  `pcmm`, `assurance-case`, `requirements`. Next: the tracing from each credibility factor to
+  the certificates that support it (a factor's level may not exceed what its evidence
+  supports); assurance-case patterns for learned components (below); a single report that
+  joins the code-verification, solution-verification, validation and uncertainty certificates
+  of one prediction and proves the total bound it states (numerical + input + model-form, the
+  three kept apart as the validation standards require).
+- **Proof formats of other tools.** A checker is most useful where producers already write
+  proofs. Done: Farkas multipliers, sums of squares, Krawczyk data, case trees. Next: LRAT
+  proofs of propositional unsatisfiability (for logic, scheduling and configuration kinds),
+  VIPR certificates of mixed-integer programs (branch-and-bound trees with dual bounds; for
+  `variety-reduction`, unit commitment, layouts), Alethe proofs of SMT solvers for linear
+  arithmetic, dual certificates of second-order cone and semidefinite programs with the
+  rounding to exact numbers done by the producer and checked here.
+- **Statistics on data**: the entry "Statistical tests on data" under Next.
+
+### By field
+
+Each line gives the next methods beyond what the field has today
+([classification.md](classification.md) lists the fields and their modules).
+
+- **Civil and building**: limit analysis as linear and second-order cone programs with both
+  theorems (a static and a kinematic certificate bracket the collapse load; done for trusses
+  and plane frames, next slabs by yield lines and equilibrium fields, masonry arches by
+  thrust lines, slopes and footings by the two bounds); shakedown under variable loads
+  (Melan's theorem, a residual stress field as the certificate); geometric nonlinearity
+  (a bound on second-order effects, then a proved bracket of the critical load from an
+  eigenvalue enclosure); response spectrum and time-history checks with the time-integration
+  error bounded (Newmark's scheme: stability and period error for the step used); progressive
+  collapse beyond one removed member; structural reliability by first-order methods with the
+  linearisation bounded; model updating from measured modes accepted with its residuals
+  (`mode-residuals` on the updated model).
+- **Mechanical and materials**: fatigue under variable amplitude (rainflow counting recomputed
+  exactly, the damage sum proved for the counted cycles; multiaxial criteria as cited laws);
+  fracture (stress-intensity bounds from path-independent integrals computed on two paths,
+  crack growth integrated with a proved bound); contact and friction as complementarity
+  problems (the solution checked by its complementarity conditions, which are exact);
+  plasticity return maps (the stress on or inside the yield surface, the flow rule's
+  consistency); homogenisation with the Voigt–Reuss brackets (done: `composite-modulus`) and the
+  tighter Hashin–Shtrikman ones, a computed effective stiffness being refused outside its
+  bracket; tolerance stack-ups with statistical claims that state their assumption.
+- **Fluid and thermal**: conservation of mass, momentum and energy over the cells of a result;
+  boundedness and monotonicity of transported scalars (a discrete maximum principle, checked
+  on the scheme's coefficients); entropy inequalities of compressible schemes; proved bounds
+  for laminar benchmark flows; turbulence models only as validated models with a validity
+  range in their dimensionless groups; radiation view factors (reciprocity and summation,
+  exact); heat-exchanger networks by pinch analysis (the minimum utility as a linear program
+  with its dual).
+- **Control**: integral quadratic constraints (the multiplier and the matrix inequality in
+  exact numbers), structured singular value upper bounds with their scalings, gain and
+  phase margins proved from a Nyquist enclosure, model predictive control (recursive
+  feasibility and stability from a terminal set and cost, each an inclusion or an
+  inequality the checker proves; explicit laws checked region by region), contraction metrics,
+  observers and Kalman filters (the Riccati solution checked, the error bound of a fixed-gain
+  filter), sampled-data and event-triggered loops, and the closed loop with a learned
+  controller (below).
+- **Electrical, electronics and communications**: optimal power flow with a convex relaxation
+  and its dual (a proved lower bound of the cost, the gap to the operating point stated),
+  transient stability by energy functions, security under two outages, harmonic limits;
+  circuit equivalence and timing (static timing as longest paths, checked), bounded model
+  checking of digital designs with LRAT proofs, error-correcting codes (minimum distance by a
+  certificate), link budgets with fading margins as cited models, schedulability of real-time
+  tasks (response-time analysis as a fixed point, checked).
+- **Chemical, process and biotechnology**: mass and energy balances with reaction invariants
+  (atoms and charge conserved by every stoichiometry; data reconciliation as a weighted
+  least-squares problem with its optimality conditions, gross-error tests);
+  thermodynamic consistency of equilibrium data (the Gibbs–Duhem relation as an integral test
+  with a bound), steady states of reactors enclosed by Krawczyk's test and their stability by
+  the eigenvalues' enclosure, multiplicity excluded by a degree argument on an interval;
+  runaway criteria as cited laws; pharmacokinetic and bioprocess models with positivity and
+  mass conservation proved for the compartment structure.
+- **Aerospace, automotive and maritime**: flutter and divergence margins from an eigenvalue
+  enclosure of the aeroelastic model, loads envelopes (every case of a table covered),
+  trajectory and reentry corridors by reachability, mass properties and stability margins
+  with ranges; functional safety (fault trees: done, `fault-tree`; next, common causes, Markov models
+  of repairable systems with exact steady states, minimal cut sets proved complete) and the
+  safety of the intended function for driving automation (scenario coverage as a checked
+  combinatorial claim, not a claim about the world); intact and damage stability with the
+  curve integrated exactly on the given offsets, seakeeping only as validated models.
+- **Biomedical**: the credibility of computational models of devices (risk-informed, done;
+  next, the mapping from each activity to its evidence, with applicability of the validation
+  to the context of use as a range check), in-silico trial cohorts (coverage of the patient
+  parameters, `cohort-convergence` done), dose calculations with units and limits, alarm
+  logic as state machines with LRAT proofs.
+- **Environmental and resources**: water-quality and air-dispersion models with conservation
+  and positivity proved, calibration and validation periods kept apart, hydrological models
+  judged by cited efficiency criteria recomputed exactly, life-cycle inventories as linear
+  systems with their residual, reserves and grades with sampling bounds.
+- **Geomatics and metrology**: least-squares adjustments (the normal equations' solution
+  checked by its residual, redundancy and reliability numbers recomputed, outlier tests with
+  their distribution's tail bounded), traceability chains with uncertainty budgets (done) and
+  the Monte Carlo propagation of distributions accepted with a confidence band.
+- **Manufacturing and nanotechnology**: process capability with confidence bounds,
+  acceptance sampling plans (exact binomial and hypergeometric tails), gauge repeatability and
+  reproducibility as a variance decomposition recomputed exactly, tolerance analysis in 3D,
+  scheduling and cutting plans with VIPR or dual certificates.
+- **Finance and engineering practice**: risk measures with their estimation bound, cash-flow
+  claims under ranges of rates (done for points), project networks (shortest plans, done: `schedule`; next,
+  resource-constrained schedules with a proved lower bound), requirements coverage and
+  hazard logs traced to evidence.
+
+## Machine learning
+
+The claims worth checking about a learned model are of five kinds, and they need different
+evidence: what the network computes on a set of inputs (verification proper); what the
+deployed arithmetic does to it; how the model behaves on the data distribution (statistics);
+what the training did (data and optimisation); and whether the system that contains the model
+is safe (control, monitoring, assurance). Englib takes them in this order. Reference points:
+the benchmarks and the property format of the verification competition (arXiv:2301.05815;
+networks in ONNX, properties in VNN-LIB), and for the regulatory side the documents listed at
+the end.
+
+**Done.** Interval propagation (`relu-bounds`), linear slopes (`net-graph-slopes`), case
+splits with Farkas multipliers and lemmas (`relu-proof`, with polytope inputs and several
+claims), network graphs with convolutions, residual connections, leaky ReLU, max pooling,
+sigmoid, tanh and softmax (`net-graph-bounds`), floating point in dense networks and graphs
+(`relu-float-bounds`, `net-graph-float-bounds`, mixed precision, bfloat16, flushing
+subnormals, smooth activations with a declared library accuracy), integer quantisation
+(`quantized-net-bounds`), and the distances between a network as run and its reference
+(`relu-float-gap`, `quantized-net-gap`), all done by 2026-12-25.
+
+### 1. What the network computes
+
+- **Linear relaxation with optimised slopes** (the family of arXiv:1811.00866 and
+  arXiv:1711.00851): the producer gives a lower and an upper slope per neuron and, for the
+  optimised variants, the multipliers of the split constraints (arXiv:2103.06624); the checker
+  propagates the linear bounds backwards in exact arithmetic. `net-graph-slopes` has the
+  first step; next: slopes for every activation of the graphs (sigmoid, tanh, products and
+  divisions, by chords and tangents the checker proves on the interval), multipliers of
+  splits, and bounds proved once and shared between the cells of a split.
+- **Branch and bound with these bounds as leaves**: `relu-proof` closes a leaf by Farkas
+  multipliers of the triangle relaxation; next, leaves closed by a slope certificate (cheaper
+  to check on large networks), input splitting for low-dimensional inputs, and a measured
+  checking cost near-linear in the size of the tree times the network.
+- **Readers for existing proof formats**, where stable: the unsatisfiability proofs of
+  complete verifiers, and the VNN-LIB property files, so that a competition instance and its
+  proof become one certificate without hand translation.
+- **Mixed-integer formulations** (arXiv:1711.07356): a branch-and-bound tree with dual bounds
+  in the VIPR form, for the properties that need exact answers (the largest output, the least
+  adversarial distance) rather than a yes or no.
+- **Semidefinite relaxations** (arXiv:1811.01057) and **Lipschitz constants**
+  (arXiv:1906.04893): a certificate is a positive semidefinite matrix in exact numbers,
+  checked by an `L D Lᵀ` factorization as the Lyapunov kinds do. First the global constant of
+  a network in the 2-norm (products of exact bounds of the layers' norms, then the
+  semidefinite bound), then local constants over a box. Networks that are 1-Lipschitz by
+  construction (orthogonal or norm-bounded layers) get a direct check of each layer and a
+  robustness radius from the margin, with the float gap added.
+- **More architectures**: attention and transformers (arXiv:2002.06622: bounds through the
+  products of two variables and the softmax, which `net-graph-bounds` now has the pieces
+  for), recurrent networks unrolled over a horizon and by an invariant, graph networks,
+  normalisation layers at inference, piecewise-polynomial activations, binarised networks (a
+  propositional encoding with an LRAT proof), tree ensembles (arXiv:1906.03849: exact
+  robustness of trees and boosted ensembles by a clique argument the checker can redo), and
+  Gaussian-process and kernel models (their predictive mean is a finite sum: bounds over a
+  box by interval arithmetic with `Core.Elementary`).
+- **Properties beyond a box**: robustness radii in the 1-, 2- and ∞-norms; monotonicity in an
+  input and convexity (signs of the Clarke Jacobian over the box, from the slope bounds);
+  equivalence of two networks (pruned, distilled, retrained, or converted between
+  frameworks) as a bound on the difference of their outputs over a box, which is the float
+  and quantised gap generalised to any pair; output ranges that feed another kind (the
+  network as a component of a controller or of a design check, with its proved range as the
+  other kind's input range); invariance to a transformation given as a set (rotations and
+  brightness, enclosed by intervals of the transformed pixels).
+- **Models of physics** (surrogates and physics-informed networks): an a posteriori bound of
+  the residual of the differential equation over the domain, by interval bounds of the
+  network's derivatives, then the error bound of the equation's stability estimate; this
+  turns a surrogate into a solution with a proved error for the linear elliptic and parabolic
+  problems Englib already bounds. Conservation and positivity of a learned closure proved
+  over its input range; operator networks on a finite set of sensors as a finite network.
+
+### 2. What the deployed arithmetic does
+
+- Next for floating point: a proof that the tighter gaps never exceed the old ones; sums of
+  similar terms with a bound by the depth of the summation tree; libraries' fused and
+  vectorised kernels (blocked summation orders are already covered by "any order"; next, the
+  products accumulated in a wider register); convolution by fast transforms or Winograd's
+  scheme, which are different computations and need their own error bound.
+- Next for integers: the requantisation rules of the common runtimes written as named,
+  versioned laws (as design checks name theirs), per-channel scales, saturating additions of
+  residual connections, lookup-table activations checked entry by entry, and the gap to the
+  reference with the propagated ranges.
+- Compiler and conversion equivalence: the same graph before and after an exporter's or an
+  optimiser's rewriting (constant folding, fusion of a normalisation into a convolution: an
+  exact identity the checker proves on the weights), so that what was verified is what runs.
+- Hash-bound artifacts: a certificate names the network file by its SHA-256 (done for
+  arrays); next, the ONNX file itself read by the checker for the operators it supports,
+  without a producer in between.
+
+### 3. Statistical claims on data
+
+A test set is a sample: a claim about the population is a probability bound, with the sampling
+as evidence. All of these are exact finite computations plus a cited inequality.
+
+- **Accuracy and error rates** with a confidence bound that holds at every sample size
+  (Clopper–Pearson; Hoeffding and empirical Bernstein for bounded losses), several metrics at
+  once with a correction for multiplicity, and a comparison of two models on the same items
+  (an exact sign test).
+- **Conformal prediction** (arXiv:2107.07511): the checker recomputes the scores' quantile on
+  the calibration set and proves the stated coverage `1 − α` for exchangeable data; then
+  conformal risk control (arXiv:2208.02814) for losses other than miscoverage, and the
+  weighted form for a known covariate shift. Exchangeability stays evidence.
+- **Randomized smoothing** (arXiv:1902.02918): from the counts of the samples, a proved lower
+  confidence bound of the top class's probability and the certified radius it gives, in exact
+  arithmetic with certified bounds of the normal quantile (`Core.Elementary`); the sampler and
+  its seed are evidence.
+- **Calibration**: expected calibration error on a binning, with its sampling bound; reliability
+  of predicted intervals.
+- **Generalisation bounds that are not vacuous** (arXiv:1703.11008): a PAC-Bayes bound checked
+  from the empirical loss, the divergence between prior and posterior and the sample size (an
+  inversion of the binary relative entropy, enclosed by `Core.Elementary`); compression
+  bounds for pruned and quantised models.
+- **Distribution shift and operational domain**: membership of an input in the validated
+  range (`Core.Validity`: a box, a hull, a union of cells with enough data in each), coverage
+  of the operational design domain by the test set as a combinatorial claim (every
+  combination of `t` conditions present: a covering array, checked exactly), and
+  out-of-distribution monitors with a proved false-alarm rate on the calibration data.
+- **Fairness and privacy** as checkable quantities: group metrics with confidence bounds on
+  given data; the privacy accounting of noisy training (arXiv:1702.07476: the composition of
+  Rényi bounds over the steps and the conversion to `(ε, δ)`, recomputed exactly from the
+  noise scale, the sampling rate and the number of steps).
+
+### 4. What the training did
+
+- **Data**: the data set bound by hash; splits proved disjoint (by identifiers or by hashes of
+  the items, so that a leak between training and test sets is refused); label and schema
+  constraints; coverage of the declared ranges; duplicates.
+- **Poisoning**: robustness of a prediction to `k` changed training items by partition and
+  vote (arXiv:2006.14768: the checker recounts the votes of the base models and proves the
+  certified number of items), for models trained that way.
+- **Certified training** (arXiv:1805.12514 and later): nothing to prove about the training
+  itself; the resulting network is checked by section 1, and this is how networks large
+  enough to matter become verifiable. The producers' side (`englib_cert`) should offer a
+  bound-propagation pass that writes the slope certificates directly from a training run.
+- **Reproducibility**: a training log as an `error-accumulation` claim is out of reach; the
+  checkable part is that the stored weights are those evaluated (hashes) and that the
+  reported metrics are those recomputed from the stored predictions.
+
+### 5. The system around the model
+
+- **Closed loops with a learned controller**: reachable sets of the plant and the network
+  together over a horizon (the network's output range from section 1 as the plant's input set
+  at each step; then relational bounds that keep the dependence), and invariants; the
+  benchmark problems are those of the verification competitions for systems with neural
+  controllers.
+- **Learned certificates** (arXiv:2005.00611, survey arXiv:2202.11762): a Lyapunov, barrier or
+  contraction function given as a network, with the decrease condition proved over the region
+  by the verifiers of section 1 (a property with several linear and bilinear terms: the
+  polytope form of `relu-proof`, then quadratic forms by slopes). The search by
+  counterexamples is the producer's; the proof is one certificate.
+- **Runtime assurance**: a simplex architecture checked as a hybrid system (the switch to the
+  verified fallback happens inside its invariant set); monitors with a proved detection
+  bound; a shield for a learned policy as a state machine with its safety proved.
+- **Reinforcement learning**: policies on finite models with exact value bounds (a linear
+  program's dual), safety of a policy on an abstraction with the abstraction's error bound.
+- **Language models and other very large models**: out of scope for proofs about the network;
+  in scope are the statistical claims of section 3 on evaluation sets and the checks of what
+  surrounds them (schemas of outputs, units and ranges of numbers they produce, a design
+  checked by its own kind whoever proposed it). An answer that is a design is verified as a
+  design.
+- **Assurance cases for learned components**: the argument from data requirements, through
+  the verification and statistical certificates above, to the system claim, with each leaf an
+  Englib certificate or named evidence (`assurance-case`). Documents to align the factors
+  with, each to be cited by edition and clause when a kind uses it: ISO/IEC TR 24029-1 and
+  ISO/IEC 24029-2 (robustness of neural networks), ISO 21448 (safety of the intended
+  functionality), ISO/PAS 8800 (road vehicles, artificial intelligence), UL 4600 (autonomous
+  products), the concept paper of the European Union Aviation Safety Agency on machine
+  learning applications, Regulation (EU) 2024/1689, and for models of physics the validation
+  standards ASME V&V 10, V&V 20 and V&V 40 and NASA-STD-7009.
+
+### Order of work
+
+1. Slope certificates on graphs with split multipliers, and the reader of VNN-LIB properties
+   (opens the competition benchmarks to the checker).
+2. Conformal prediction, randomized smoothing and exact confidence bounds (small, exact, and
+   useful to every producer at once).
+3. Network equivalence and exporter identities (what was verified is what runs).
+4. Lipschitz and semidefinite certificates; closed loops and learned Lyapunov functions.
+5. Residual bounds for models of physics; transformers; data and privacy accounting.
+
 ## Next
 - **Compliance** (`Core.Compliance`, done: foundation; first Eurocode clauses in
   `Civil.Steel.EN1993Compression`, not yet independently reviewed): more clauses,
@@ -480,27 +816,7 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
     the error only up to constants that depend on the mesh);
   - time-dependent heat conduction and coupled hydro-mechanics (space and time errors) once the
     steady problems are done.
-- **Neural network verification.** `relu-bounds` (interval propagation, sound but loose) and
-  `relu-proof` (case splits on neurons with Farkas multipliers at the leaves, the proofs that
-  complete verifiers can produce, with lemmas, bounds proved once and used in the rest of the
-  tree; done). Next:
-  - readers for the proof files that existing verifiers write, where their format is stable;
-  - inference in floating point (done for binary16, binary32 and binary64, sums in any order,
-    with or without fused multiply-add: `relu-float-bounds`; bfloat16, mixed precision and
-    hardware that flushes subnormal numbers to zero done 2026-12-25, field `subnormals`;
-    integer quantisation: `quantized-net-bounds`; network graphs in a float format,
-    `net-graph-float-bounds`, and the gap between a float network and its exact twin over a
-    whole box, `relu-float-gap`, done 2026-12-25); the gap of a quantised network to its
-    reference, `quantized-net-gap`, smooth activations in float graphs with a declared library
-    accuracy (field `library`), and tighter float gaps, done 2026-12-25); next: a proof that the
-    tighter gaps never exceed the old ones, tighter quantised gaps (propagated ranges), sums of
-    similar terms (a depth bound on the summation tree);
-  - other activations that are piecewise linear (done 2026-12-25: leaky ReLU of any slope,
-    max pooling over any groups, global max pooling, in `net-graph-bounds` and
-    `net-graph-slopes`) and properties with several linear constraints on the input (done
-    2026-12-25: `relu-proof` fields `inputConstraints` and `claims`, a polytope cut from the
-    box and several claims proved by one tree); next: smooth activations (sigmoid, tanh,
-    softmax) with certified bounds of `exp` from `Core.Elementary`.
+- **Neural network verification**: see [Machine learning](#machine-learning) above.
 - **Variety reduction** (done: `Core.VarietyReduction`, kind `variety-reduction`, weak
   duality of the linear relaxation). Next: substitution rules given as a table (who may replace
   whom) as well as by comparing properties; a cost that falls with the quantity ordered;
