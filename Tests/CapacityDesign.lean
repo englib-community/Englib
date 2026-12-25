@@ -177,6 +177,39 @@ within a strength of 10. -/
 /- Refused: states and constraints together. -/
 #guard !cdOk (consCert 6 (cdMults cdHalf cdHalf) (storey (some 12) (some 12) ++ oneState 6 6))
 
+/-- The storey in columns: no `demand`, `terms` or `multipliers`, but `demandMatrix`,
+`constraintMatrix` and `multiplierMatrix` (with the strength `vs` and multiplier `y`). -/
+def consColumns (vs : Int) (y : String) (more : String := "") : String :=
+  "{\"kind\":\"capacity-design\",\"overstrength\":" ++ cdr 1 ++ ",\"fuses\":[" ++
+  "{\"name\":\"a\",\"strength\":" ++ cdr 10 ++ "},{\"name\":\"b\",\"strength\":" ++
+  cdr 10 ++ "}],\"parts\":[{\"name\":\"shear\",\"strength\":" ++ cdr vs ++ "}]," ++
+  "\"constraints\":[{\"name\":\"storey\",\"lower\":" ++ cdr 12 ++ ",\"upper\":" ++
+  cdr 12 ++ "}],\"demandMatrix\":[[" ++ cdHalf ++ "," ++ cdHalf ++ "]]," ++
+  "\"constraintMatrix\":[[1,1]],\"multiplierMatrix\":{\"upper\":[[" ++ y ++
+  "]],\"lower\":[[" ++ y ++ "]]}" ++ more ++ "}"
+
+/- Accepted: the columns give the same certificate as the accepted storey above. -/
+#guard cdOk (consColumns 6 cdHalf)
+/- Refused: the same columns with a strength of 5. -/
+#guard !cdOk (consColumns 5 cdHalf)
+/- Refused: a row of the demand matrix of the wrong length. -/
+#guard !cdOk ((consColumns 6 cdHalf).replace "\"demandMatrix\":[[" "\"demandMatrix\":[[0,")
+/- Refused: a demand given twice, in `demand` and in `demandMatrix`. -/
+#guard !cdOk ((consColumns 6 cdHalf).replace "\"name\":\"shear\","
+  "\"name\":\"shear\",\"demand\":[],")
+
+/-- The message of a refusal of `s` (empty if it passes). -/
+def cdWhy (s : String) : String :=
+  match Cert.verifyCapacityDesignJson s with | .ok _ => "" | .error e => e
+
+/- Not proved with these multipliers (`0`, the box bound): the refusal says so, and the
+command-line checker reports `"outcome": "not-proved"`. -/
+#guard Cert.refusalOutcome (cdWhy (consColumns 6 "0")) == "not-proved"
+#guard Cert.refusalOutcome (cdWhy (consCert 6 "" (storey (some 12) (some 12)))) == "not-proved"
+/- A malformed certificate is refused otherwise. -/
+#guard Cert.refusalOutcome (cdWhy (consCert 6 (cdMults cdHalf cdHalf "roof")
+  (storey (some 12) (some 12)))) == "refused"
+
 /-- With a certificate without `states`, every protected part holds over the fuse forces within
 the overstrength that satisfy the constraints. -/
 example (V : Cert.VerifiedCapacityDesign) (hs : V.states = none) {x : Fin V.f → ℚ}

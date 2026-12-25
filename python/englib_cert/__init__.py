@@ -329,6 +329,7 @@ kind                                   producers
 ``pv-string``                          ``pv_string_certificate``
 ``quantise-error``                     ``quantise_error_certificate``
 ``quantized-net-bounds``               ``quantized_net_bounds_certificate``
+``quantized-net-gap``                  ``quantized_net_gap_certificate``
 ``queue``                              ``queue_certificate``
 ``queue-delay``                        ``queue_delay_certificate``
 ``radiation-loss``                     ``radiation_loss_certificate``
@@ -1310,6 +1311,12 @@ from .neural_net_graph_float import (  # noqa: F401
     graph_float_bounds,
     graph_float_eval,
     net_graph_float_bounds_certificate,
+)
+from .neural_net_quant_gap import (  # noqa: F401
+    dequantized_eval,
+    quantize_input,
+    quantized_net_gap,
+    quantized_net_gap_certificate,
 )
 from .onnx_net import (  # noqa: F401
     onnx_nodes,

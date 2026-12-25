@@ -168,7 +168,8 @@ def constraint_multipliers(fuses: Sequence[dict], parts: Sequence[dict],
 def capacity_design_certificate(fuses: Sequence[dict], parts: Sequence[dict],
                                 overstrength, *, amplified: Sequence[dict] | None = None,
                                 states: Sequence[dict] | None = None,
-                                constraints: Sequence[dict] | None = None) -> dict:
+                                constraints: Sequence[dict] | None = None,
+                                columns: bool = False) -> dict:
     """A ``capacity-design`` certificate for the fuses and parts (as for ``capacity_design``).
 
     ``amplified``: groups ``{"name", "factor" k, "overstrength" (bool, optional), "omegaMin",
@@ -187,7 +188,12 @@ def capacity_design_certificate(fuses: Sequence[dict], parts: Sequence[dict],
     limit optional), linear constraints on the fuse forces (an equilibrium, a mechanism). The
     parts are then checked over the forces within the overstrength that satisfy them all, each
     with its ``multipliers`` (``{"upper": [(constraint name, y)], "lower": [...]}``), computed by
-    ``constraint_multipliers`` (SciPy) for the parts that do not give them."""
+    ``constraint_multipliers`` (SciPy) for the parts that do not give them.
+
+    ``columns``: write the demands, the constraints' terms and the multipliers as matrices
+    (``demandMatrix``, ``constraintMatrix``, ``multiplierMatrix``), one column per fuse or
+    constraint: the same certificate, whose large matrices ``with_array_files`` can move to
+    array files."""
     def fuse(u):
         o = {"name": u["name"], "strength": _rat(Fraction(u["strength"]))}
         if "reverse" in u:
@@ -260,7 +266,38 @@ def capacity_design_certificate(fuses: Sequence[dict], parts: Sequence[dict],
                            for n, a in sorted(merged.items(), key=lambda t: order[t[0]])]}
             o.update(opt(c, ["lower", "upper"]))
             cert["constraints"].append(o)
-    return cert
+    return _columns(cert) if columns else cert
+
+
+def _columns(cert: dict) -> dict:
+    """``cert`` with its demands, constraint terms and multipliers as matrices."""
+    fuses = [u["name"] for u in cert["fuses"]]
+    cons = [c["name"] for c in cert.get("constraints", [])]
+
+    def row(terms, names, key, value):
+        r = [0] * len(names)
+        at = {n: i for i, n in enumerate(names)}
+        for t in terms:
+            r[at[t[key]]] = t[value]
+        return r
+
+    out = dict(cert)
+    out["parts"] = [{k: v for k, v in p.items() if k not in ("demand", "multipliers")}
+                    for p in cert["parts"]]
+    out["demandMatrix"] = [row(p.get("demand", []), fuses, "fuse", "factor")
+                           for p in cert["parts"]]
+    if cons:
+        out["constraints"] = [{k: v for k, v in c.items() if k != "terms"}
+                              for c in cert["constraints"]]
+        out["constraintMatrix"] = [row(c["terms"], fuses, "fuse", "factor")
+                                   for c in cert["constraints"]]
+        mm = {side: [row(p.get("multipliers", {}).get(side, []), cons, "constraint",
+                         "multiplier") for p in cert["parts"]]
+              for side in ("upper", "lower")
+              if any(p.get("multipliers", {}).get(side) for p in cert["parts"])}
+        if mm:
+            out["multiplierMatrix"] = mm
+    return out
 
 
 def interaction_parts(name: str, axial: Sequence, moment: Sequence, sides: Sequence,

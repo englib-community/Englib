@@ -101,7 +101,9 @@ report `"verdict"` (`"subcritical"`, `"supercritical"` or `"k-bounded"`), `"unkn
 `"country"`, `"law"`, `"reading"`, `"months"` and `"evidenceNeeded"`; cash flows report
 `"verdict"` (`"irr-bracketed"` or `"npv"`), `"npv"` at the discount rate,
 `"irrBracket"` and `"conventional"`), or
-`{"file": ..., "ok": false, "error": "..."}`.
+`{"file": ..., "ok": false, "error": "...", "outcome": ...}`, the outcome `"not-proved"` when the
+certificate's evidence does not prove its claim but better evidence may (`notProvedPrefix`), and
+`"refused"` otherwise (a malformed certificate, or a claim found false).
 
 With `--report`, each line also has `"sha256"` (the SHA-256 of the file's bytes), `"englib"`
 (the version), `"commit"` (the value of the environment variable `ENGLIB_COMMIT`, which

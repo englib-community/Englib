@@ -10,8 +10,9 @@ any order (so any kernel, with or without fused multiply-add), the output differ
 output at the same input by at most the claimed gap.
 
 Results:
-* binary16: a gap of about 0.08, about 50 times the largest gap seen at random inputs (the
-  bound holds for every rounding and every order of the sums);
+* binary16: a gap of about 0.057, about 41 times the largest gap seen at random inputs (the
+  bound holds for every rounding and every order of the sums); the looser gap of earlier
+  versions of the checker, about 0.077 (56 times), is still accepted;
 * the same network run in binary32 and binary64: gaps about 2^13 and 2^42 times smaller;
 * refused: binary16 claimed with half the gap the checker computes.
 
@@ -80,7 +81,13 @@ def cert(fmt, gap=None, name=""):
                                       name=f"random 2-16-16-1 in binary16, {name}")
 
 
-GOOD = {"relu_float_gap_binary16": cert("binary16", name="run in binary16")}
+#: The gap of binary16 that the checker computed before it bounded the rounding of the sums by
+#: the signs of their terms (``gaps`` instead of ``gapsT``): a claim made then stays valid.
+EARLIER_GAP = Fraction(5695880944213020433, 73786976294838206464)
+
+GOOD = {"relu_float_gap_binary16": cert("binary16", [EARLIER_GAP], name="run in binary16"),
+        "relu_float_gap_binary16_tighter":
+        cert("binary16", name="run in binary16, the tighter gap")}
 BAD = {"relu_float_gap_binary16_tight":
        cert("binary16", [GAPS["binary16"] / 2], name="half the gap of binary16 claimed")}
 
@@ -129,7 +136,9 @@ def main() -> int:
     inputs = [[f16(rng.uniform(-1, 1)) for _ in range(2)] for _ in range(300)]
     worst = max(abs(simulate(x)[0] - relu_eval(NET, x)[0]) for x in inputs)
     print(f"binary16 simulated at {len(inputs)} random inputs: largest gap {float(worst):.3e}")
-    ok_all = worst <= GAPS["binary16"]
+    print(f"proved / largest seen, binary16: {float(GAPS['binary16'] / worst):.1f} "
+          f"(earlier versions of the checker: {float(EARLIER_GAP / worst):.1f})")
+    ok_all = worst <= GAPS["binary16"] < EARLIER_GAP
     np_gaps = numpy_gaps(inputs)
     if np_gaps is not None:
         for name, fmt in (("float16", "binary16"), ("float32", "binary32")):

@@ -1,0 +1,59 @@
+{
+ "kind": "capacity-design",
+ "overstrength": 1.25,
+ "fuses": [
+  {
+   "name": "brace 1",
+   "strength": 800,
+   "reverse": 450
+  },
+  {
+   "name": "brace 2",
+   "strength": 800,
+   "reverse": 450
+  }
+ ],
+ "parts": [
+  {
+   "name": "shared footing",
+   "demand": [
+    {
+     "fuse": "brace 1",
+     "factor": 0.6
+    },
+    {
+     "fuse": "brace 2",
+     "factor": 0.6
+    }
+   ],
+   "strength": 850,
+   "other": 150,
+   "reverse": 550,
+   "multipliers": {
+    "upper": [
+     {
+      "constraint": "storey shear",
+      "multiplier": 0.25
+     }
+    ]
+   }
+  }
+ ],
+ "constraints": [
+  {
+   "name": "storey shear",
+   "terms": [
+    {
+     "fuse": "brace 1",
+     "factor": 0.8
+    },
+    {
+     "fuse": "brace 2",
+     "factor": 0.8
+    }
+   ],
+   "lower": -900,
+   "upper": 900
+  }
+ ]
+}

@@ -110,8 +110,9 @@ limit optional (at least one given). -/
 structure CDConstraintLit where
   /-- Name. -/
   name : String
-  /-- Its terms (fuses in the order of `fuses`, each once). -/
-  terms : Array CDTermLit
+  /-- Its terms (fuses in the order of `fuses`, each once; with `constraintMatrix`, leave it
+  out). -/
+  terms : Option (Array CDTermLit) := none
   /-- Lower limit (default none). -/
   lower : Option RatLit := none
   /-- Upper limit (default none). -/
@@ -122,8 +123,8 @@ structure CDConstraintLit where
 structure CDPartLit where
   /-- Name. -/
   name : String
-  /-- The terms of its demand. -/
-  demand : Array CDTermLit
+  /-- The terms of its demand (default none; with `demandMatrix`, leave it out). -/
+  demand : Option (Array CDTermLit) := none
   /-- Demand from other actions (default 0). -/
   other : Option RatLit := none
   /-- Strength. -/
@@ -178,6 +179,15 @@ structure CDAmpLit where
   parts : Array CDAmpPartLit
   deriving FromJson, ToJson, Repr, Inhabited
 
+/-- The multipliers of every part as matrices (raw): row `p` holds the multipliers of part `p`,
+column `j` those of constraint `j` (`0`: none). -/
+structure CDMultMatrixLit where
+  /-- Multipliers bounding the demands from above (default none). -/
+  upper : Option (Array (Array RatLit)) := none
+  /-- Multipliers bounding the demands from below (default none). -/
+  lower : Option (Array (Array RatLit)) := none
+  deriving FromJson, ToJson, Repr, Inhabited
+
 /-- A state of the fuses (raw): a name and the force of each fuse (an object
 `{fuse name: force}`; a fuse left out carries 0). -/
 structure CDStateLit where
@@ -205,7 +215,88 @@ structure CapacityDesignLit where
   /-- Linear constraints on the fuse forces: the parts are checked over the forces within the
   overstrength that satisfy them all (optional; not with `states`). -/
   constraints : Option (Array CDConstraintLit) := none
+  /-- The demands as a matrix (optional, in place of each part's `demand`): row `p` for part
+  `p`, column `k` the factor of fuse `k` (`0`: no term). -/
+  demandMatrix : Option (Array (Array RatLit)) := none
+  /-- The terms of the constraints as a matrix (optional, in place of each constraint's
+  `terms`): row `j` for constraint `j`, column `k` the factor of fuse `k`. -/
+  constraintMatrix : Option (Array (Array RatLit)) := none
+  /-- The multipliers of the parts as matrices (optional, in place of each part's
+  `multipliers`). -/
+  multiplierMatrix : Option CDMultMatrixLit := none
   deriving FromJson, ToJson
+
+/-- The terms of row `w` of a matrix over the fuses `names`: one term per entry other than `0`. -/
+def cdRowTerms (names : Array String) (w : String) (row : Array RatLit) :
+    Except String (Array CDTermLit) := do
+  unless row.size = names.size do
+    throw s!"{w}: {row.size} entries, expected {names.size} (one per fuse)"
+  checkVector w row names.size
+  pure <| (row.zip names).filterMap fun (a, n) =>
+    if a.toRat = 0 then none else some { fuse := n, factor := a }
+
+/-- The multipliers of row `w` of a matrix over the constraints `names`: one per entry other than
+`0`. -/
+def cdRowMults (names : Array String) (w : String) (row : Array RatLit) :
+    Except String (Array CDMultLit) := do
+  unless row.size = names.size do
+    throw s!"{w}: {row.size} entries, expected {names.size} (one per constraint)"
+  checkVector w row names.size
+  pure <| (row.zip names).filterMap fun (a, n) =>
+    if a.toRat = 0 then none else some { constraint := n, multiplier := a }
+
+/-- The certificate with its matrices (`demandMatrix`, `constraintMatrix`, `multiplierMatrix`)
+written as the terms and multipliers of each part and constraint: the columnar form of large
+certificates (whose matrices can be in array files) read as the usual one. -/
+def cdColumns (c : CapacityDesignLit) : Except String CapacityDesignLit := do
+  let fuses := c.fuses.map (·.name)
+  let rows (w : String) (M : Array (Array RatLit)) (n : Nat) : Except String Unit := do
+    unless M.size = n do throw s!"{w}: {M.size} rows, expected {n}"
+  let mut parts := c.parts
+  if let some M := c.demandMatrix then
+    rows "demandMatrix" M parts.size
+    for i in [0:parts.size] do
+      let P := parts[i]!
+      if P.demand.isSome then
+        throw s!"parts[{i}] ({P.name}): give its demand in `demand` or in `demandMatrix`, \
+          not both"
+      parts := parts.set! i { P with demand := some (← cdRowTerms fuses
+        s!"demandMatrix[{i}]" M[i]!) }
+  let mut cons := c.constraints.getD #[]
+  if let some M := c.constraintMatrix then
+    rows "constraintMatrix" M cons.size
+    for j in [0:cons.size] do
+      let C := cons[j]!
+      if C.terms.isSome then
+        throw s!"constraints[{j}] ({C.name}): give its terms in `terms` or in \
+          `constraintMatrix`, not both"
+      cons := cons.set! j { C with terms := some (← cdRowTerms fuses
+        s!"constraintMatrix[{j}]" M[j]!) }
+  if let some Y := c.multiplierMatrix then
+    let names := cons.map (·.name)
+    for i in [0:parts.size] do
+      let P := parts[i]!
+      if P.multipliers.isSome then
+        throw s!"parts[{i}] ({P.name}): give its multipliers in `multipliers` or in \
+          `multiplierMatrix`, not both"
+    let side (nm : String) (o : Option (Array (Array RatLit))) :
+        Except String (Option (Array (Array CDMultLit))) := do
+      let some M := o | pure none
+      rows s!"multiplierMatrix.{nm}" M parts.size
+      let mut out := #[]
+      for i in [0:M.size] do
+        out := out.push (← cdRowMults names s!"multiplierMatrix.{nm}[{i}]" M[i]!)
+      pure (some out)
+    let up ← side "upper" Y.upper
+    let dn ← side "lower" Y.lower
+    for i in [0:parts.size] do
+      let P := parts[i]!
+      let m : CDMultsLit := { upper := up.map (·[i]!), lower := dn.map (·[i]!) }
+      parts := parts.set! i { P with multipliers := some m }
+  let constraints := if c.constraints.isSome then some cons else none
+  pure { c with
+    parts := parts, constraints := constraints, demandMatrix := none,
+    constraintMatrix := none, multiplierMatrix := none }
 
 /-- A verified `capacity-design` certificate. -/
 structure VerifiedCapacityDesign where
@@ -235,6 +326,7 @@ structure VerifiedCapacityDesign where
 
 /-- Validate a raw `capacity-design` certificate. -/
 def verifyCapacityDesign (c : CapacityDesignLit) : Except String VerifiedCapacityDesign := do
+  let c ← cdColumns c
   unless c.kind = "capacity-design" do
     throw s!"kind: expected \"capacity-design\", got \"{c.kind}\""
   checkVector "overstrength" #[c.overstrength] 1
@@ -255,7 +347,8 @@ def verifyCapacityDesign (c : CapacityDesignLit) : Except String VerifiedCapacit
     checkVector s!"parts[{p}]" (#[P.strength] ++ P.reverse.toArray ++ P.other.toArray)
       (1 + P.reverse.toArray.size + P.other.toArray.size)
     let mut terms : Array (Fin f × Rat) := #[]
-    for t in P.demand, q in [0:P.demand.size] do
+    let dem := P.demand.getD #[]
+    for t in dem, q in [0:dem.size] do
       checkVector s!"parts[{p}].demand[{q}].factor" #[t.factor] 1
       match idx.get? t.fuse with
       | some k =>
@@ -332,7 +425,8 @@ def verifyCapacityDesign (c : CapacityDesignLit) : Except String VerifiedCapacit
     checkVector w (C.lower.toArray ++ C.upper.toArray)
       (C.lower.toArray.size + C.upper.toArray.size)
     let mut terms : Array (Fin f × Rat) := #[]
-    for t in C.terms, q in [0:C.terms.size] do
+    let ts := C.terms.getD #[]
+    for t in ts, q in [0:ts.size] do
       checkVector s!"{w}.terms[{q}].factor" #[t.factor] 1
       match idx.get? t.fuse with
       | some k =>
@@ -444,9 +538,10 @@ def verifyCapacityDesign (c : CapacityDesignLit) : Except String VerifiedCapacit
           constraints {names m.up})"
       | some u =>
         unless decide (u ≤ P.hi) do
-          throw s!"{w}: with the constraints and the multipliers given, the demand is at most \
-            {showShort u}, above its strength {showShort P.hi}{beyondText u P.hi}: not proved \
-            (better multipliers, from an optimal dual solution, may lower this bound)"
+          throw <| notProved s!"{w}: with the constraints and the multipliers given, the \
+            demand is at most {showShort u}, above its strength {showShort P.hi}\
+            {beyondText u P.hi} (better multipliers, from an optimal dual solution, may lower \
+            this bound)"
       if let some lo := P.lo then
         match D.cLower cons P m.down with
         | none => throw s!"{w}: a multiplier of the lower side needs a limit its constraint \
@@ -454,9 +549,9 @@ def verifyCapacityDesign (c : CapacityDesignLit) : Except String VerifiedCapacit
             upper; constraints {names m.down})"
         | some lw =>
           unless decide (lo ≤ lw) do
-            throw s!"{w}: with the constraints and the multipliers given, the demand is at \
-              least {showShort lw}, beyond its strength the other way {showShort lo}\
-              {beyondText lw lo}: not proved (better multipliers, from an optimal dual \
+            throw <| notProved s!"{w}: with the constraints and the multipliers given, the \
+              demand is at least {showShort lw}, beyond its strength the other way \
+              {showShort lo}{beyondText lw lo} (better multipliers, from an optimal dual \
               solution, may raise this bound)"
     throw "the design does not pass"
 

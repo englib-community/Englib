@@ -1,0 +1,103 @@
+# Quantised neural networks: the gap to their reference network
+
+| `kind` | Claim |
+|---|---|
+| `"quantized-net-gap"` | at every input of a box, a quantised network run in integer arithmetic on the quantised input gives dequantised outputs within the claimed gaps of its reference network at the same input |
+
+A network deployed in 8-bit integers is made from a reference network, usually the float
+network before quantisation. A property proved of the reference ([`relu-bounds`](relu-bounds.md),
+[`relu-proof`](relu-proof.md)) holds for the deployed network only up to the distance between
+the two at the same input. A `quantized-net-gap` certificate bounds that distance.
+
+It has the quantised network of a [`quantized-net-bounds`](quantized-net-bounds.md) certificate
+(`rounding`, `accumulatorBits`, `layers`), the quantisation of the input, the scale of the output
+of each layer, the reference network (the `layers` of `relu-bounds`, as `reference`), the input
+box and a claimed gap per output:
+
+```json
+{ "kind": "quantized-net-gap", "rounding": "tiesAway",
+  "inputScale": "1/127", "inputMin": -128, "inputMax": 127,
+  "layers": [ { "weights": [[...], ...], "bias": [...], "inputZero": 0,
+                "multiplier": [...], "outputZero": -128,
+                "outputMin": -128, "outputMax": 127 }, ... ],
+  "outputScales": ["5176101/536870912", ...],
+  "reference": [ { "weights": [[...], ...], "bias": [...] }, ... ],
+  "inputLow": [-1, -1], "inputHigh": [1, 1], "splits": [4, 4],
+  "gap": [0.26] }
+```
+
+**The model** (`Englib/Core/NeuralNet/QuantGap.lean`):
+- the input `x` is any rational in the box. It is quantised as
+  `q = clamp(inputMin, inputMax, inputZero + R(x / inputScale))`, with `R` the rounding of
+  the certificate. `inputZero` is optional: by default the `inputZero` of the first layer;
+- the quantised layers are those of `quantized-net-bounds`, in exact integer arithmetic;
+- the output `q` of layer `i` dequantises to `outputScales[i] · (q − outputZero)`. The last
+  scale and zero point dequantise the network's output;
+- the reference has ReLU between its layers and none after the last. Each quantised hidden
+  layer must clamp from its zero point (`outputMin = outputZero`, a fused ReLU). Each layer's
+  `inputZero` must be the `outputZero` of the layer before. Each reference layer has the
+  shape of its quantised layer.
+
+It claims that for every input `x` of the box, `|s_out (q_y[k] − z_out) − y[k]| ≤ gap[k]` for
+every output `k`, where `q_y` is the output of the quantised network and `y` that of the
+reference at the same `x`.
+
+**What the checker computes.** On each cell of the split box, layer by layer: the interval
+`[l, u]` of each reference value (interval propagation, as in `relu-bounds`) and a bound `e` on
+the distance between the dequantised value and the reference value. For the input,
+`e = inputScale · (err + saturation)`. `err` is `1/2` for the roundings to nearest and `1`
+for `floor`, `ceil` and `towardZero`. The saturation is how far `inputZero + x / inputScale`
+may leave `[inputMin, inputMax]` over the cell.
+
+A row with integer weights `w`, bias `b` and multiplier `m`, input scale `s_x`, output scale
+`s_y`, and reference row `w_r`, `b_r`, has the dequantised weights `ŵ_j = s_y m w_j / s_x`.
+Its requantised value before rounding, `s_y m (b + Σ w_j (q_j − z_x))`, is
+`s_y m b + Σ ŵ_j x̂_j`, with `x̂` the dequantised input. Its distance to the reference
+pre-activation `b_r + Σ w_rj x_j` is at most
+
+`max |(s_y m b − b_r) + (ŵ − w_r) · x|` over the cell (exact) `+ Σ |ŵ_j| e_j`.
+
+The first term is the quantisation of the weights and bias; the second carries in the error of
+the inputs. The checker then adds:
+- the rounding of the requantisation, `s_y · err`;
+- the saturation of the clamp: `s_y` times the distance by which the reference value, in steps
+  of `s_y` from the zero point, may leave the clamp's range. For a hidden layer only the top of
+  the clamp counts, since its bottom is ReLU.
+
+ReLU and clamps are 1-Lipschitz. When the reference value of a row is at most `h`, both
+values after ReLU lie in `[0, max(0, h + g)]`, so the gap after ReLU is
+`min(g, max(0, h + g))`: `0` for a row with `h + g ≤ 0`. Each
+gap is rounded up to about 64 significant bits. The checker checks that the gaps of the last
+layer are at most the claimed ones. It also refuses an accumulator that may exceed
+`2^(accumulatorBits − 1) − 1` in magnitude for some input in the range of its layer's input
+(the input range for the first layer, the clamp of the layer before for the others). Unlike
+`quantized-net-bounds`, this check uses the whole range, not the propagated bounds.
+
+**What it proves**:
+- `Cert.VerifiedQuantGap.near` (and `abs_sub_le`, output by output): **for every input of
+  the box, the quantised network run on the quantised input gives dequantised outputs within
+  the claimed gaps of the reference outputs at the same input** (`NeuralNet.quant_near_of_cells`,
+  through `NeuralNet.qgGaps_near`);
+- `Cert.VerifiedQuantGap.acc`: no accumulator of any layer leaves its range, at any input
+  (`NeuralNet.accFits_of`).
+
+The proofs are in `Englib/Core/NeuralNet/QuantGap.lean` and
+`Englib/Cert/Core/NeuralNetQuantGap/Meaning.lean`.
+
+**With `relu-float-gap`.** The reference is often the float network itself, its weights given as
+the exact values of the stored floats. A [`relu-float-gap`](relu-float-gap.md) certificate for
+the same weights bounds the distance between the reference in exact arithmetic and the network
+as run in floating point. By the triangle inequality, the sum of the two gaps bounds the distance
+between the quantised network and the float network as run.
+
+**What it does not prove**: that the runtime computes this formula (see
+`quantized-net-bounds`), or that it quantises the input with the same rounding. The inputs are
+rationals (every float is one); nothing is proved for an irrational input. The gaps are absolute, componentwise and worst-case. They grow with depth, by about
+`Σ |ŵ_j|` per layer, and a run at random inputs usually stays far below them. The integers and
+the reference weights are those given. Whether the reference network is an accurate model is a
+validation question.
+
+**Producer.** `quantize_input`, `dequantized_eval`, `quantized_net_gap` and
+`quantized_net_gap_certificate` in `python/englib_cert/neural_net_quant_gap.py`; the layers
+from `quantize_layer`. Example: `examples/python/quantized_net_gap.py`. Schema:
+[`schemas/quantized-net-gap.schema.json`](../../schemas/quantized-net-gap.schema.json).

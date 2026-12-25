@@ -35,10 +35,22 @@ Each operation is modelled as run: an affine row (`dense`, `sparse`, `conv2d`, `
 row of `relu-float-bounds`, its terms summed in any order; `add`, each entry rounded in
 `format`, then in `output`; `relu`, `maxpool2d`, `maxpool` and `globalMaxPool` exact; a leaky
 ReLU's product `slope · x` rounded as an entry of an `add`, unless the slope is 0 or 1.
-**`sigmoid`, `tanh` and `softmax` are refused**: their value in floating point depends on a
-library's exponential, whose accuracy is not proved. The checker propagates boxes widened by
-the rounding error of each operation, on each cell of an optional split of the input box, and
-checks that no rounded result can overflow.
+**`sigmoid`, `tanh` and `softmax` are refused** unless the certificate declares the accuracy of
+the library they need, in the optional field `"library"`:
+
+```json
+"library": { "exp": 1, "sigmoid": 4, "tanh": 4, "subtractMax": true }
+```
+
+each a number `c` (a fraction above 0) of unit roundoffs of `format`: the library is
+**assumed** to return, for an exact value `r`, a number within `c (u |r| + η)` of `r` (1 for a
+correctly rounded function, `2 k` for one documented to be within `k` units in the last place).
+`sigmoid` needs `sigmoid` or `exp` (then `1 / (1 + e^(−x))`, the sum and the quotient rounded in
+`format`), `tanh` needs `tanh`, `softmax` needs `exp` (each input less the largest, rounded,
+unless `subtractMax` is false; the exponentials summed in any order; each quotient rounded). The
+result then **depends on that declared accuracy, which the checker cannot verify**. The checker
+propagates boxes widened by the rounding error of each operation, on each cell of an optional
+split of the input box, and checks that no rounded result can overflow.
 
 ## Main definitions
 
@@ -47,7 +59,8 @@ checks that no rounded result can overflow.
 ## Main statements
 
 * `Cert.VerifiedGraphFloat.mem` (in `Englib.Cert.Core.NeuralNetGraphFloat.Meaning`): **every
-  input in the box gives, in floating point, outputs within the claimed bounds**.
+  input in the box gives, in floating point, outputs within the claimed bounds**, if the library
+  meets its declared accuracy.
 
 ## Tags
 
@@ -62,6 +75,19 @@ namespace Englib.Cert
 
 open Englib.NeuralNet
 open Englib.Float (Fmt)
+
+/-- Raw (untrusted) declared accuracy of the library (`NeuralNet.Lib`): each a number of unit
+roundoffs of the format of the sums. -/
+structure LibraryLit where
+  /-- The error of the exponential. -/
+  exp : Option RatLit := none
+  /-- The error of a library sigmoid (used instead of the exponential for `sigmoid`). -/
+  sigmoid : Option RatLit := none
+  /-- The error of the hyperbolic tangent. -/
+  tanh : Option RatLit := none
+  /-- Whether the softmax subtracts the largest input first (default `true`). -/
+  subtractMax : Option Bool := none
+  deriving FromJson, ToJson, Repr
 
 /-- Raw (untrusted) `net-graph-float-bounds` certificate: a `net-graph-bounds` certificate with
 the precisions of `relu-float-bounds`. -/
@@ -78,6 +104,9 @@ structure GraphFloatLit where
   output : Option String := none
   /-- `"flush"` if subnormal results may be flushed to zero; `"keep"` (the default) if not. -/
   subnormals : Option String := none
+  /-- The declared accuracy of the library (an assumption), needed by `sigmoid`, `tanh` and
+  `softmax`. -/
+  library : Option LibraryLit := none
   /-- The operations, in order (those of `net-graph-bounds`). -/
   nodes : Array GraphOpLit
   /-- Lower ends of the input box. -/
@@ -98,19 +127,19 @@ structure GraphFloatLit where
 
 /-- Whether one cell passes: every operation met its conditions and the propagated box of the
 output, rounding included, lies inside the claimed one. -/
-def graphFloatCellOk (P : Prec) (ops : List GOp) (c : List Rat × List Rat) (A B : List Rat) :
-    Bool :=
-  let r := gBoundsF P ops c.1.toArray c.2.toArray
+def graphFloatCellOk (P : Prec) (L : Lib) (ops : List GOp) (c : List Rat × List Rat)
+    (A B : List Rat) : Bool :=
+  let r := gBoundsF P L ops c.1.toArray c.2.toArray
   r.1 && decide (Within r.2.1.toList r.2.2.toList A B)
 
 /-- The check: one positive split per input, and every cell passes. -/
-def GraphFloatCheck (P : Prec) (ops : List GOp) (l u : List Rat) (ks : List Nat)
+def GraphFloatCheck (P : Prec) (L : Lib) (ops : List GOp) (l u : List Rat) (ks : List Nat)
     (A B : List Rat) : Prop :=
   ks.length = l.length ∧ (∀ k ∈ ks, 0 < k) ∧
-    ∀ c ∈ cells l u ks, graphFloatCellOk P ops c A B = true
+    ∀ c ∈ cells l u ks, graphFloatCellOk P L ops c A B = true
 
-instance (P : Prec) (ops : List GOp) (l u : List Rat) (ks : List Nat) (A B : List Rat) :
-    Decidable (GraphFloatCheck P ops l u ks A B) := by
+instance (P : Prec) (L : Lib) (ops : List GOp) (l u : List Rat) (ks : List Nat)
+    (A B : List Rat) : Decidable (GraphFloatCheck P L ops l u ks A B) := by
   unfold GraphFloatCheck; infer_instance
 
 /-- A verified `net-graph-float-bounds` certificate. -/
@@ -121,6 +150,8 @@ structure VerifiedGraphFloat where
   flush : Bool
   /-- The precisions. -/
   P : Prec
+  /-- The declared accuracy of the library (an assumption, not checked). -/
+  L : Lib
   /-- The operations. -/
   ops : List GOp
   /-- Input box, lower ends. -/
@@ -136,11 +167,25 @@ structure VerifiedGraphFloat where
   /-- Whether the training range was checked. -/
   trained : Bool
   /-- **Proof** of the check. -/
-  ok : GraphFloatCheck P ops l u ks A B
+  ok : GraphFloatCheck P L ops l u ks A B
 
-/-- The operations without a floating-point model here: their value depends on a library's
-exponential, whose accuracy is not proved. -/
+/-- The operations without a floating-point model here unless the accuracy of the library is
+declared: their value depends on a library whose accuracy is not proved. -/
 def noFloatModel : List String := ["sigmoid", "tanh", "softmax"]
+
+/-- Whether the library `L` declares what the operation named `op` needs: `exp` or `sigmoid`
+for `sigmoid`, `tanh` for `tanh`, `exp` for `softmax` (any other operation needs nothing). -/
+def libHas (L : Lib) : String → Bool
+  | "sigmoid" => L.sigmoid.isSome || L.exp.isSome
+  | "tanh" => L.tanh.isSome
+  | "softmax" => L.exp.isSome
+  | _ => true
+
+/-- What the operation named `op` needs from `library`, for the report. -/
+def libNeeds : String → String
+  | "sigmoid" => "\"exp\" or \"sigmoid\""
+  | "tanh" => "\"tanh\""
+  | _ => "\"exp\""
 
 /-- What an operation's conditions are about, for the report. -/
 def floatWhat : GOp → String
@@ -150,18 +195,26 @@ def floatWhat : GOp → String
       length)"
   | .leaky .. => "a product slope · x may exceed the largest number of its format"
   | .maxpool .. => "an empty group"
-  | _ => "no floating-point model"
+  | .relu .. => "none"
+  | .sigmoid .. => "the library's exponential may overflow (e^(-x) above the largest number of \
+      the format), the denominator 1 + e^(-x) may overflow, or a declared accuracy is below 0 \
+      or above 1/u"
+  | .tanh .. => "a declared accuracy is below 0, or the result may exceed the largest number \
+      of the output format"
+  | .softmax .. => "an exponential or the sum of the exponentials may overflow, the sum may \
+      come near 0 with the declared accuracy and the rounding of its terms, the vector is too \
+      long for the precision of the sums, or a declared accuracy is below 0 or above 1/u"
 
 /-- Say why a cell fails: the first operation whose conditions fail, or the first output
 bound. -/
-def graphFloatWhy (P : Prec) (ops : List GOp) (c : List Rat × List Rat) (A B : List Rat) :
-    Except String Unit := do
+def graphFloatWhy (P : Prec) (L : Lib) (ops : List GOp) (c : List Rat × List Rat)
+    (A B : List Rat) : Except String Unit := do
   let cell := s!"the cell from {c.1.map showShort} to {c.2.map showShort}"
   let mut bs : Array (Array Rat × Array Rat) := #[(c.1.toArray, c.2.toArray)]
   for op in ops, k in [0:ops.length] do
-    unless op.okF P bs do throw s!"nodes[{k}]: on {cell}, {floatWhat op}"
-    bs := bs.push (op.boxF P bs)
-  let r := gBoundsF P ops c.1.toArray c.2.toArray
+    unless op.okF P L bs do throw s!"nodes[{k}]: on {cell}, {floatWhat op}"
+    bs := bs.push (op.boxF P L bs)
+  let r := gBoundsF P L ops c.1.toArray c.2.toArray
   for a in r.2.1, b in r.2.2, alo in A, bhi in B, j in [0:A.length] do
     unless decide (alo ≤ a) do
       throw s!"outputLow[{j}]: the propagated bound {showShort a} on {cell}, rounding \
@@ -191,6 +244,19 @@ def verifyGraphFloat (c : GraphFloatLit) : Except String VerifiedGraphFloat := d
       | some G => pure (some G)
       | none => throw s!"output: expected {names}, got \"{o}\""
   let P : Prec := ⟨prod, F, out⟩
+  let lib := c.library.getD {}
+  let acc (what : String) : Option RatLit → Except String (Option Rat)
+    | none => pure none
+    | some r => do
+      let q := r.toRat
+      unless decide (0 < q) do
+        throw s!"library.{what}: {showShort q} is not above 0 (an exact result is impossible: \
+          the model would have no run, and the claim would say nothing)"
+      pure (some q)
+  let lexp ← acc "exp" lib.exp
+  let lsig ← acc "sigmoid" lib.sigmoid
+  let ltanh ← acc "tanh" lib.tanh
+  let L : Lib := ⟨lexp, lsig, ltanh, lib.subtractMax.getD true⟩
   let n := c.inputLow.size
   unless 0 < n do throw "inputLow: at least one input"
   unless 0 < c.nodes.size do throw "nodes: at least one operation"
@@ -199,10 +265,11 @@ def verifyGraphFloat (c : GraphFloatLit) : Except String VerifiedGraphFloat := d
   let mut sizes : Array Nat := #[n]
   let mut ops : Array GOp := #[]
   for o in c.nodes, k in [0:c.nodes.size] do
-    if noFloatModel.contains o.op then
+    if noFloatModel.contains o.op && !libHas L o.op then
       throw s!"nodes[{k}].op: \"{o.op}\" is refused in floating point: its value depends on \
-        the library's exponential, whose accuracy is not proved (net-graph-bounds bounds it \
-        over the real numbers)"
+        the library, whose accuracy is not proved (net-graph-bounds bounds it over the real \
+        numbers); declare the library's accuracy in library.{libNeeds o.op} to have it \
+        assumed"
     let (op, m) ← readOp k o sizes
     ops := ops.push op
     sizes := sizes.push m
@@ -226,10 +293,10 @@ def verifyGraphFloat (c : GraphFloatLit) : Except String VerifiedGraphFloat := d
       pure true
   let A := ratList c.outputLow
   let B := ratList c.outputHigh
-  if hok : GraphFloatCheck P ops.toList l u ks A B then
-    pure ⟨(pn, fmt, c.output), flush, P, ops.toList, l, u, ks, A, B, trained, hok⟩
+  if hok : GraphFloatCheck P L ops.toList l u ks A B then
+    pure ⟨(pn, fmt, c.output), flush, P, L, ops.toList, l, u, ks, A, B, trained, hok⟩
   else
-    for cell in cells l u ks do graphFloatWhy P ops.toList cell A B
+    for cell in cells l u ks do graphFloatWhy P L ops.toList cell A B
     throw "internal: bounds"
 
 /-- `verifyGraphFloat` of a certificate's JSON value. -/
@@ -267,10 +334,41 @@ def checkGraphFloat : KindCheck := .json fun j => do
     | none => ("", "")
   let sub := if V.flush then "may flush subnormal results to zero"
     else "does not flush subnormal numbers to zero"
+  let uses (p : Englib.NeuralNet.GOp → Bool) := V.ops.any p
+  let usesSig := uses fun | .sigmoid _ => true | _ => false
+  let usesTanh := uses fun | .tanh _ => true | _ => false
+  let usesSoft := uses fun | .softmax _ => true | _ => false
+  let units (q : Rat) (r : String) := s!"within c (u |r| + η) of its exact value r = {r}, \
+    with c = {showShort q} and the unit roundoff u and the absolute error η of {fmt}"
+  let expUnits (q : Rat) := s!"at least 0 and {units q "e^x"} where e^x does not overflow"
+  let libOut := match out with
+    | some o => s!", its result rounded to nearest in {o}"
+    | none => ""
+  let shift := if V.L.shift then "subtracts the largest input from each, rounded,"
+    else "does not subtract the largest input,"
+  let caveat := " (declared in library: an assumption the checker cannot verify, on which the \
+    bounds depend)"
+  let libs : List String :=
+    (match usesSig, V.L.sigmoid, V.L.exp with
+      | true, some q, _ => [s!"the library's sigmoid is {units q "σ(x)"}{libOut}"]
+      | true, none, some q => [s!"the library's exponential is {expUnits q}, and \
+          the sigmoid is computed as 1 / (1 + e^(-x)), the sum and the quotient rounded to \
+          nearest in {fmt}{elemOut}"]
+      | _, _, _ => []) ++
+    (match usesTanh, V.L.tanh with
+      | true, some q => [s!"the library's tanh is {units q "tanh x"}{libOut}"]
+      | _, _ => []) ++
+    (match usesSoft, V.L.exp with
+      | true, some q => [s!"the library's exponential is {expUnits q}, and the \
+          softmax {shift} takes the exponentials, sums them in any order and divides each by \
+          the sum, rounded to nearest in {fmt}{elemOut}"]
+      | _, _ => [])
+  let assumed := if libs.isEmpty then "" else "; ASSUMING the declared library accuracy"
   pure ("bounded",
     s!"  ({run}, sums in any order; {V.ops.length} operations, \
       {(Englib.NeuralNet.cells V.l V.u V.ks).length} cells\
-      {if V.trained then "; within the training range" else ""}; ",
+      {if V.trained then "; within the training range" else ""}{assumed}; ",
+    libs.map (· ++ caveat) ++
     [s!"the program {prods}, rounds every partial sum of an affine map to nearest in \
         {fmt}{affOut}, every entry of a sum of two vectors and every product of a leaky ReLU \
         to nearest in {fmt}{elemOut} ({sub}, no other intermediate format, no approximate \
@@ -283,6 +381,7 @@ def checkGraphFloat : KindCheck := .json fun j => do
 def kinds : List KindEntry := [
   { kind := "net-graph-float-bounds", check := checkGraphFloat,
     help := "  kind = net-graph-float-bounds: a network graph run in floating point maps every\n" ++
-      "    input of a box into the claimed bounds (sigmoid, tanh, softmax refused)\n" }]
+      "    input of a box into the claimed bounds (sigmoid, tanh, softmax only with a declared\n" ++
+      "    library accuracy, assumed)\n" }]
 
 end Englib.Cert.Kinds.CoreNeuralNetGraphFloat

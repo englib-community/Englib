@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/quantized-net-gap.schema.json",
+  "title": "Englib quantized-net-gap certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "rounding",
+    "inputScale",
+    "inputMin",
+    "inputMax",
+    "layers",
+    "outputScales",
+    "reference",
+    "inputLow",
+    "inputHigh",
+    "gap"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "quantized-net-gap"
+    },
+    "rounding": {
+      "enum": [
+        "tiesToEven",
+        "tiesUp",
+        "tiesAway",
+        "floor",
+        "ceil",
+        "towardZero"
+      ],
+      "description": "The rounding to an integer of the quantised input and of each requantised value: to nearest with ties to even, up (floor(s + 1/2)) or away from zero; down (an arithmetic shift right), up, or toward zero."
+    },
+    "accumulatorBits": {
+      "type": "integer",
+      "minimum": 2,
+      "description": "Bits of the accumulator, sign included (default 32): every partial sum must stay within 2^(bits-1) - 1 in magnitude."
+    },
+    "inputScale": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Scale of the input (greater than 0): the input x is quantised as clamp(inputMin, inputMax, inputZero + R(x / inputScale))."
+    },
+    "inputZero": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Zero point of the input (an integer; default: the inputZero of the first layer, which must equal it)."
+    },
+    "inputMin": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Least quantised input (an integer)."
+    },
+    "inputMax": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Greatest quantised input (an integer)."
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Quantised layers, input first, as in quantized-net-bounds. Output i is clamp(outputMin, outputMax, outputZero + R(multiplier_i * (bias_i + sum_j weights_ij * (x_j - inputZero)))). A hidden layer must have outputMin = outputZero (a fused ReLU); each inputZero must be the outputZero of the layer before.",
+      "items": {
+        "type": "object",
+        "required": [
+          "weights",
+          "bias",
+          "inputZero",
+          "multiplier",
+          "outputZero",
+          "outputMin",
+          "outputMax"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "weights": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            },
+            "description": "Integers, one row per output."
+          },
+          "bias": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "Integers, in the accumulator's scale."
+          },
+          "inputZero": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Zero point of the input (an integer)."
+          },
+          "multiplier": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "One exact fraction at least 0 per row (a fixed-point multiplier M0 * 2^-shift)."
+          },
+          "outputZero": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Zero point of the output (an integer)."
+          },
+          "outputMin": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Least output (an integer); outputZero fuses a ReLU."
+          },
+          "outputMax": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Greatest output (an integer)."
+          }
+        }
+      }
+    },
+    "outputScales": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Scale of the output of each layer (greater than 0): an output q dequantises to scale * (q - outputZero). The last is the scale of the network's output."
+    },
+    "reference": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The reference network, input first: affine layers with rational weights (the exact values of the stored floats), ReLU between them, none after the last; one per quantised layer, of the same shape.",
+      "items": {
+        "type": "object",
+        "required": [
+          "weights",
+          "bias"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "weights": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            },
+            "description": "One row per output."
+          },
+          "bias": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          }
+        }
+      }
+    },
+    "inputLow": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Lower ends of the input box."
+    },
+    "inputHigh": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Upper ends of the input box."
+    },
+    "splits": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "Equal parts along each input (default 1)."
+    },
+    "gap": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Claimed bound on |s_out (q_y[k] - z_out) - y_ref[k]| for each output k: the quantised network run on the quantised input, dequantised, against the reference network at the same input, for every input of the box."
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}

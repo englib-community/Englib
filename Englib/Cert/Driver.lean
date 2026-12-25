@@ -62,6 +62,10 @@ def run (kinds : List KindEntry) (special : String → Option Special) (usage : 
     let sha := if full then Sha256.hex raw.toUTF8 else ""
     let report : Report := fun ok fields text => do
       unless ok do failed.set true
+      -- a refusal says whether it is "not proved with the data given" or another refusal
+      let fields := if ok then fields else match fields.lookup "error" with
+        | some (.str e) => fields ++ [("outcome", toJson (refusalOutcome e))]
+        | _ => fields
       if json then
         let summary := ((text.trimAscii.toString.dropPrefix ": ").toString.dropPrefix "(").toString
         let g := kindGuarantees.lookup kind

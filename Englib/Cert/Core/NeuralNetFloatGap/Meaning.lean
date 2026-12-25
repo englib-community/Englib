@@ -35,7 +35,7 @@ multiply-add, outputs rounded or not), `|y_k − (eval net x)_k| ≤ G_k` for ea
 same number of outputs. -/
 theorem VerifiedReluFloatGap.near (V : VerifiedReluFloatGap) {x y : List ℚ}
     (hx : InBox V.I.l V.I.u x) (hy : EvalF V.P V.I.net x y) : Near y (eval V.I.net x) V.G :=
-  evalF_near_of_cells V.P V.I.net V.ok.1 V.ok.2.1 V.ok.2.2 hx hy
+  evalF_near_of_cellsT V.P V.I.net V.ok.1 V.ok.2.1 V.ok.2.2 hx hy
 
 /-- The same, output by output: `|y_k − (eval net x)_k| ≤ G_k` for every index `k`. -/
 theorem VerifiedReluFloatGap.abs_sub_le (V : VerifiedReluFloatGap) {x y : List ℚ}

@@ -63,9 +63,20 @@ checker writes the demand as `Σ y · (constraint) + (what is left)`, bounds the
 constraints' limits (a positive multiplier uses the upper limit on the upper side, a negative
 one the lower limit) and what is left by the fuses' ranges, all in exact arithmetic. Any
 multipliers give a valid bound; an optimal dual solution gives the best one (Python:
-`constraint_multipliers`, with SciPy, fills in the multipliers a part does not give). A refusal
-here means "not proved with these multipliers", not that the part fails. The constraints are
+`constraint_multipliers`, with SciPy, fills in the multipliers a part does not give). A part
+without multipliers, or without those of one side, has the multipliers `0` on that side: its
+demand is bounded by the fuses' ranges alone, as without constraints (the box bound). A refusal
+here means "not proved with these multipliers", not that the part fails: its message starts with
+`not proved: ` and the JSON line of `englib-check --json` has `"outcome": "not-proved"` (any
+other refusal: `"refused"`). The constraints are
 assumptions, listed in the report: forces that break one are not covered.
+
+**Columns** (optional, for large designs). `demandMatrix` (one row per part, one column per
+fuse in the order of `fuses`, `0` for no term), `constraintMatrix` (one row per constraint) and
+`multiplierMatrix` (`{"upper": ..., "lower": ...}`, one row per part, one column per constraint,
+`0` for none) give the same data as the parts' `demand`, the constraints' `terms` and the
+parts' `multipliers`, which are then left out. Large matrices can be array files
+(`with_array_files` in Python).
 
 Not checked: the free bodies (that each demand is the right linear function of the fuse forces);
 the overstrength and resistance factors and which parts a design must protect, which are the

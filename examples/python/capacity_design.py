@@ -112,16 +112,24 @@ def main() -> int:
               "lower": -900, "upper": 900}]
     storey = capacity_design_certificate(pair, footing, OVERSTRENGTH, constraints=shear)
     box = capacity_design_certificate(pair, footing, OVERSTRENGTH)
+    # the same storey in columns (matrices, which large designs can put in array files)
+    columns = capacity_design_certificate(pair, footing, OVERSTRENGTH, constraints=shear,
+                                          columns=True)
+    # multipliers too small: not proved with these multipliers ("outcome": "not-proved")
+    weak_y = [dict(footing[0], multipliers={"upper": [("storey shear", F(1, 4))]})]
+    weak_mult = capacity_design_certificate(pair, weak_y, OVERSTRENGTH, constraints=shear)
     GOOD = {"capacity_design_frame": good, "capacity_design_amplified": amplified,
-            "capacity_design_mechanism": states, "capacity_design_storey": storey}
+            "capacity_design_mechanism": states, "capacity_design_storey": storey,
+            "capacity_design_storey_columns": columns}
     BAD = {"capacity_design_beam_shear": weak, "capacity_design_connection": nominal,
            "capacity_design_column_domain": small, "capacity_design_amplified_column": thin,
-           "capacity_design_storey_unconstrained": box}
+           "capacity_design_storey_unconstrained": box,
+           "capacity_design_storey_weak_multipliers": weak_mult}
     results = check(list(GOOD.values()) + list(BAD.values()))
     names = list(GOOD) + [f"(should fail) {k}" for k in BAD]
     ok_all = True
     for name, res in zip(names, results):
-        print(f"{name:40s} {res.verdict if res.ok else 'REFUSED: ' + str(res.error)}")
+        print(f"{name:40s} {res.verdict if res.ok else res.outcome + ': ' + str(res.error)}")
         ok_all &= res.ok != name.startswith("(should fail)")
     if "--write" in sys.argv:
         out = ENGLIB_HOME / "examples" / "certificates"

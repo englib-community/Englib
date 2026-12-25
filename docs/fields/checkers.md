@@ -349,6 +349,8 @@
 | `Cert.Core.NeuralNetGraphFloat` | [`"net-graph-float-bounds"`](../kinds/net-graph-float-bounds.md) |
 | `Cert.Core.NeuralNetProof.Meaning` | NeuralNetProof: what a verified one means |
 | `Cert.Core.NeuralNetProof` | [`"relu-proof"`](../kinds/relu-proof.md) |
+| `Cert.Core.NeuralNetQuantGap.Meaning` | The gap between a quantised network and its reference: what a verified certificate means |
+| `Cert.Core.NeuralNetQuantGap` | [`"quantized-net-gap"`](../kinds/quantized-net-gap.md) |
 | `Cert.Core.NeuralNetQuantized.Meaning` | Bounds on a quantised network: what a verified certificate means |
 | `Cert.Core.NeuralNetQuantized` | [`"quantized-net-bounds"`](../kinds/quantized-net-bounds.md) |
 | `Cert.Core.NeuralNetSlopes.Meaning` | What a verified `net-graph-slopes` certificate proves |

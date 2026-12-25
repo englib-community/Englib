@@ -1570,6 +1570,13 @@ class CheckResult:
     #: that checked it) and "guarantee" (the type it returned, whose proofs the verdict rests on)
     raw: dict | None = None
 
+    @property
+    def outcome(self) -> str | None:
+        """For a refused certificate: ``"not-proved"`` when its evidence (multipliers, a split of
+        a box, ...) does not prove its claim but better evidence may, ``"refused"`` otherwise (a
+        malformed certificate, or a claim found false); ``None`` when it passes."""
+        return None if self.ok else (self.raw or {}).get("outcome", "refused")
+
 
 def _installed_checker() -> Path | None:
     """The compiled checker of the package ``englib-check``, if it is installed."""

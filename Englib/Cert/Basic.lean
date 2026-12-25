@@ -424,6 +424,22 @@ def perStateText {n : Nat} (b : Fin n → Rat) : String :=
 /-- `π` in floating point, used only to print frequencies, never in a check. -/
 def piFloat : Float := 3.141592653589793
 
+/-- The start of the message of a refusal that means **not proved with the data given**: the
+claim may hold, but the certificate's evidence (its multipliers, its split of a box, ...) does not
+prove it, and better evidence may. Other refusals mean a malformed certificate or a claim found
+false. The command-line checker reports the first with `"outcome": "not-proved"`, the others
+with `"outcome": "refused"`. -/
+def notProvedPrefix : String := "not proved: "
+
+/-- The message `msg` of a refusal meaning "not proved with the data given"
+(`notProvedPrefix`). -/
+def notProved (msg : String) : String := notProvedPrefix ++ msg
+
+/-- The outcome reported for a refusal with message `e`: `"not-proved"` if it starts with
+`notProvedPrefix`, `"refused"` otherwise. -/
+def refusalOutcome (e : String) : String :=
+  if e.startsWith notProvedPrefix then "not-proved" else "refused"
+
 /-- How the command-line checker reports one certificate: whether it is accepted, the fields of
 its JSON line, and the text printed after the file name. Reporting `false` marks the run as
 failed. -/

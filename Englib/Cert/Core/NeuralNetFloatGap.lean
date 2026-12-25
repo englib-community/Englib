@@ -26,8 +26,8 @@ It claims that for every input `x` of the box, the network **run in floating poi
 rounding to nearest the model allows, sums in any order) gives outputs `y'` with
 `|y'_k − y_k| ≤ gap[k]`, where `y` is the output of the same network in exact arithmetic at the
 same `x` (`Englib.Core.NeuralNet.FloatGap`). The checker propagates, on each cell of the split
-box, the exact intervals and the gaps, and checks that no product, partial sum or output can
-overflow.
+box, the exact intervals, the gaps and the box of the values as run (`NeuralNet.gapsT`), and
+checks that no product, partial sum or output can overflow.
 
 ## Main definitions
 
@@ -98,12 +98,13 @@ def ReluFloatGapLit.toBounds (c : ReluFloatGapLit) : ReluBoundsLit :=
     name := c.name }
 
 /-- The check: one positive split per input, and on every cell, every row meets its conditions
-on its widened box and the propagated gaps are at most the claimed ones `G`. -/
+on the box of its values as run and the propagated gaps (`gapsT`, both networks reading the same
+inputs) are at most the claimed ones `G`. -/
 def ReluFloatGapCheck (P : Prec) (net : List Layer) (l u : List Rat) (ks : List Nat)
     (G : List Rat) : Prop :=
   ks.length = l.length ∧ (∀ k ∈ ks, 0 < k) ∧
-    ∀ c ∈ cells l u ks, (gaps P net c.1 c.2 (zeros c.1)).1 = true ∧
-      leAll (gaps P net c.1 c.2 (zeros c.1)).2 G = true
+    ∀ c ∈ cells l u ks, (gapsT P net c.1 c.2 (zeros c.1) c.1 c.2).1 = true ∧
+      leAll (gapsT P net c.1 c.2 (zeros c.1) c.1 c.2).2 G = true
 
 instance (P : Prec) (net : List Layer) (l u : List Rat) (ks : List Nat) (G : List Rat) :
     Decidable (ReluFloatGapCheck P net l u ks G) := by
@@ -124,28 +125,34 @@ structure VerifiedReluFloatGap where
   /-- **Proof** of the check. -/
   ok : ReluFloatGapCheck P I.net I.l I.u I.ks G
 
-/-- Say why a cell fails: the first row whose conditions fail, or the first gap too small. -/
+/-- Say why a cell fails: the first row whose conditions fail, or the first gap too small (the
+steps of `gapsT`). -/
 def reluFloatGapWhy (P : Prec) (net : List Layer) (c : List Rat × List Rat) (G : List Rat) :
     Except String Unit := do
   let cell := s!"the cell from {c.1.map showShort} to {c.2.map showShort}"
   let mut lo := c.1
   let mut hi := c.2
   let mut e := zeros c.1
+  let mut fl := c.1
+  let mut fh := c.2
   for L in net, i in [0:net.length] do
-    for r in L.W.zip L.b, j in [0:L.W.length] do
-      unless rowOk P r.1 r.2 (subL lo e) (addL hi e) do
+    let rs := layerT P L lo hi e (clampLo lo hi e fl) (clampHi lo hi e fh)
+    for r in rs, j in [0:rs.length] do
+      unless r.ok do
         throw s!"layers[{i}], row {j}: on {cell}, a product, a partial sum or an output may \
           exceed the largest number of its format (or the row is too long for its precision)"
-    let g := layerGap P L lo hi e
+    let g := rs.map (·.gap)
     if i + 1 = net.length then
       for a in g, b in G, j in [0:g.length] do
         unless decide (a ≤ b) do
           throw s!"gap[{j}]: the propagated gap {showShort a} on {cell} is above the \
             claimed {showShort b}; a finer split (splits) may tighten it"
-    e := reluGap (affHi L lo hi) g
-    let lo' := relu (affLo L lo hi)
-    hi := relu (affHi L lo hi)
-    lo := lo'
+    let ah := rs.map (·.ah)
+    e := reluGapT ah (rs.map (·.hi)) g
+    lo := relu (rs.map (·.al))
+    hi := relu ah
+    fl := relu (rs.map (·.lo))
+    fh := relu (rs.map (·.hi))
 
 /-- Validate a raw `relu-float-gap` certificate. -/
 def verifyReluFloatGap (c : ReluFloatGapLit) : Except String VerifiedReluFloatGap := do

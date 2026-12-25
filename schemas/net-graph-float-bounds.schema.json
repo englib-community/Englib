@@ -59,6 +59,29 @@
       ],
       "description": "flush if subnormal results may be flushed to zero (as Cloud TPUs do in bfloat16): the least positive normal number of each format joins its absolute error; default keep"
     },
+    "library": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The declared accuracy of the library that computes sigmoid, tanh and softmax: an ASSUMPTION the checker cannot verify, on which the bounds then depend. Each accuracy c (above 0; 0 is refused) is in unit roundoffs of format: the library returns, for an exact value r, a number within c (u |r| + eta) of r (1 for a correctly rounded function, 2 k for one documented to be within k ulps). Without it, sigmoid, tanh and softmax are refused.",
+      "properties": {
+        "exp": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "The accuracy of the exponential: sigmoid as 1 / (1 + exp(-x)) (sum and quotient rounded in format) and softmax."
+        },
+        "sigmoid": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "The accuracy of a library sigmoid, used instead of the exponential for sigmoid."
+        },
+        "tanh": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "The accuracy of the hyperbolic tangent (needed for tanh)."
+        },
+        "subtractMax": {
+          "type": "boolean",
+          "description": "Whether the softmax subtracts the largest input from each input (rounded) before the exponentials, as most libraries do; default true."
+        }
+      }
+    },
     "nodes": {
       "type": "array",
       "minItems": 1,
@@ -80,9 +103,12 @@
               "add",
               "maxpool2d",
               "maxpool",
-              "globalMaxPool"
+              "globalMaxPool",
+              "sigmoid",
+              "tanh",
+              "softmax"
             ],
-            "description": "The operations of net-graph-bounds but sigmoid, tanh and softmax, which are refused (no floating-point model)."
+            "description": "The operations of net-graph-bounds. sigmoid, tanh and softmax only with library (their declared accuracy is assumed)."
           },
           "input": {
             "type": "integer",

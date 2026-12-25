@@ -4,10 +4,15 @@ for every input of a box.
 
 The network, the formats (``fmt``, ``products``, ``output``, ``subnormals``), the input box and
 the splits are those of ``relu-float-bounds`` (``relu_float_bounds_certificate``). The gaps are
-computed exactly as the checker computes them (``Englib.NeuralNet.gaps``): layer by layer, the
-exact interval of each value and a bound ``e`` on the distance of the value as run; a row's gap
-is its rounding error over the box widened by ``e`` plus ``sum |w_i| e_i``, rounded up; after
-ReLU a gap ``g`` of a row whose exact value is at most ``h`` becomes ``min(g, max(0, h + g))``.
+computed exactly as the checker computes them (``Englib.NeuralNet.gapsT``): layer by layer, the
+exact interval ``[l, u]`` of each value, a bound ``e`` on the distance of the value as run, and a
+box ``[fl, fh]`` of the values as run. The values as run lie in ``[l - e, u + e]`` cut by
+``[fl, fh]`` (``clampLo``, ``clampHi``); over that box a row's rounding error ``E`` is bounded
+with the larger of the totals of its positive and of its negative terms (``rowErrT``), its gap
+is ``E + sum |w_i| e_i`` rounded up, and its value as run lies within ``E`` of its range over
+that box and within the gap of its exact range. After ReLU a gap ``d`` of a row whose exact value
+is at most ``h`` and whose value as run is at most ``f`` becomes
+``min(d, max(0, h + d), max(0, h, f))``.
 """
 
 from __future__ import annotations
@@ -16,7 +21,7 @@ from fractions import Fraction
 from typing import Sequence
 
 from ._common import _rat
-from .neural_net import (Layers, _cells, _exact, _fmt, _layers, _up,
+from .neural_net import (Layers, _cells, _down, _exact, _fmt, _layers, _up,
                          relu_float_bounds_certificate)
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
@@ -24,49 +29,69 @@ __all__ = ["relu_float_gap", "relu_float_gap_certificate"]
 
 
 def _row_err(row, bi, lo, hi, fmt, prod, out):
-    """``rowErr`` over the box ``[lo, hi]``, or ``None`` when ``rowOk`` fails."""
+    """``rowErrT`` over the box ``[lo, hi]``, or ``None`` when ``rowOkT`` fails."""
     u, eta, big = fmt
     n = min(len(row), len(lo))
-    A = sum((max(abs(w * a), abs(w * h)) for w, a, h in zip(row, lo, hi)),
-            Fraction(0)) + abs(bi)
+    zero = Fraction(0)
+    A = sum((max(abs(w * a), abs(w * h)) for w, a, h in zip(row, lo, hi)), zero) + abs(bi)
+    pos = sum((max(zero, w * a, w * h) for w, a, h in zip(row, lo, hi)), zero)
+    neg = sum((max(zero, -(w * a), -(w * h)) for w, a, h in zip(row, lo, hi)), zero)
+    M = max(pos + max(zero, bi), neg + max(zero, -bi))
     if not n * u < 1:
         return None
     pu, pe, pbig = fmt if prod == "same" else (prod or (0, 0, A))
     P = _up(1 / (1 - n * u))
-    A1 = (1 + pu) * A + n * pe
-    if A > pbig or P * (A1 + n * eta) > big:
+    M1 = M + pu * A + n * pe
+    if A > pbig or P * (M1 + n * eta) > big:
         return None
-    err = (P - 1) * A1 + n * P * eta + pu * A + n * pe
+    err = (P - 1) * M1 + n * P * eta + pu * A + n * pe
     if out is not None:
         ou, oe, obig = out
-        if A + err > obig:
+        if M + err > obig:
             return None
-        err = err + ou * (A + err) + oe
+        err = err + ou * (M + err) + oe
     return err
 
 
+def _dot_lo(row, lo, hi):
+    """``dotLo``: the least value of ``row . x`` over the box."""
+    return sum((w * (a if w >= 0 else h) for w, a, h in zip(row, lo, hi)), Fraction(0))
+
+
+def _dot_hi(row, lo, hi):
+    """``dotHi``: the greatest value of ``row . x`` over the box."""
+    return sum((w * (h if w >= 0 else a) for w, a, h in zip(row, lo, hi)), Fraction(0))
+
+
 def _gaps(net, lo, hi, fmt, prod="same", out=None):
-    """The gaps of the outputs on the cell ``[lo, hi]`` (``gaps``), or ``None`` if a row may
+    """The gaps of the outputs on the cell ``[lo, hi]`` (``gapsT``), or ``None`` if a row may
     overflow."""
-    e = [Fraction(0)] * len(lo)
+    zero = Fraction(0)
+    e = [zero] * len(lo)
+    flo, fhi = list(lo), list(hi)
     g: list[Fraction] = e
     for i, (W, b) in enumerate(net):
-        wlo = [a - d for a, d in zip(lo, e)]
-        whi = [a + d for a, d in zip(hi, e)]
-        g, alo, ahi = [], [], []
+        blo = [min(max(a - d, f), h + d) for a, h, d, f in zip(lo, hi, e, flo)]
+        bhi = [max(min(h + d, f), a - d) for a, h, d, f in zip(lo, hi, e, fhi)]
+        g, alo, ahi, nlo, nhi = [], [], [], [], []
         for row, bi in zip(W, b):
-            err = _row_err(row, bi, wlo, whi, fmt, prod, out)
+            err = _row_err(row, bi, blo, bhi, fmt, prod, out)
             if err is None:
                 return None
-            g.append(_up(err + sum((abs(w) * d for w, d in zip(row, e)), Fraction(0))))
-            alo.append(sum((w * (a if w >= 0 else h) for w, a, h in zip(row, lo, hi)),
-                           Fraction(0)) + bi)
-            ahi.append(sum((w * (h if w >= 0 else a) for w, a, h in zip(row, lo, hi)),
-                           Fraction(0)) + bi)
+            gi = _up(err + sum((abs(w) * d for w, d in zip(row, e)), zero))
+            al = _dot_lo(row, lo, hi) + bi
+            ah = _dot_hi(row, lo, hi) + bi
+            g.append(gi)
+            alo.append(al)
+            ahi.append(ah)
+            nlo.append(max(_down(_dot_lo(row, blo, bhi) + bi - err), al - gi))
+            nhi.append(min(_up(_dot_hi(row, blo, bhi) + bi + err), ah + gi))
         if i < len(net) - 1:
-            e = [min(d, max(Fraction(0), h + d)) for h, d in zip(ahi, g)]
-            lo = [max(Fraction(0), a) for a in alo]
-            hi = [max(Fraction(0), a) for a in ahi]
+            e = [min(d, max(zero, h + d), max(zero, h, f)) for h, f, d in zip(ahi, nhi, g)]
+            lo = [max(zero, a) for a in alo]
+            hi = [max(zero, a) for a in ahi]
+            flo = [max(zero, a) for a in nlo]
+            fhi = [max(zero, a) for a in nhi]
     return g
 
 

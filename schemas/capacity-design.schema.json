@@ -54,7 +54,6 @@
         "type": "object",
         "required": [
           "name",
-          "demand",
           "strength"
         ],
         "additionalProperties": false,
@@ -82,7 +81,7 @@
                 }
               }
             },
-            "description": "terms in the order of fuses, each fuse once"
+            "description": "terms in the order of fuses, each fuse once; leave it out with demandMatrix"
           },
           "other": {
             "$ref": "common.schema.json#/$defs/rat",
@@ -260,8 +259,7 @@
       "items": {
         "type": "object",
         "required": [
-          "name",
-          "terms"
+          "name"
         ],
         "additionalProperties": false,
         "anyOf": [
@@ -300,7 +298,7 @@
                 }
               }
             },
-            "description": "terms in the order of fuses, each fuse once"
+            "description": "terms in the order of fuses, each fuse once (leave it out with constraintMatrix)"
           },
           "lower": {
             "$ref": "common.schema.json#/$defs/rat"
@@ -308,6 +306,27 @@
           "upper": {
             "$ref": "common.schema.json#/$defs/rat"
           }
+        }
+      }
+    },
+    "demandMatrix": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "the demands in columns (in place of each part's demand): row p for part p, column k the factor of fuse k (0: no term); a large matrix can be an array file"
+    },
+    "constraintMatrix": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "the terms of the constraints in columns (in place of each constraint's terms): row j for constraint j, column k the factor of fuse k"
+    },
+    "multiplierMatrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "the multipliers in columns (in place of each part's multipliers): row p for part p, column j the multiplier of constraint j (0: none)",
+      "properties": {
+        "upper": {
+          "$ref": "common.schema.json#/$defs/matrix"
+        },
+        "lower": {
+          "$ref": "common.schema.json#/$defs/matrix"
         }
       }
     }

@@ -329,6 +329,7 @@
         "pv-string",
         "quantise-error",
         "quantized-net-bounds",
+        "quantized-net-gap",
         "queue",
         "queue-delay",
         "radiation-loss",
@@ -5291,6 +5292,21 @@
       },
       "then": {
         "$ref": "quantized-net-bounds.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "quantized-net-gap"
+          }
+        }
+      },
+      "then": {
+        "$ref": "quantized-net-gap.schema.json"
       }
     },
     {
