@@ -290,6 +290,7 @@ kind                                   producers
 ``nasa-credibility``                   ``nasa_credibility_certificate``
 ``net-graph-bounds``                   ``net_graph_bounds_certificate``
 ``net-graph-float-bounds``             ``net_graph_float_bounds_certificate``
+``net-graph-proof``                    ``net_graph_proof_certificate``
 ``net-graph-slopes``                   ``net_graph_slopes_certificate``
 ``niederer-benchmark``                 ``niederer_benchmark_certificate``
 ``noise-dose``                         ``noise_dose_certificate``
@@ -1353,6 +1354,10 @@ from .neural_net_graph_float import (  # noqa: F401
     graph_float_bounds,
     graph_float_eval,
     net_graph_float_bounds_certificate,
+)
+from .neural_net_graph_proof import (  # noqa: F401
+    GraphCounterexample,
+    net_graph_proof_certificate,
 )
 from .neural_net_quant_gap import (  # noqa: F401
     dequantized_eval,

@@ -370,7 +370,8 @@ confidence bounds of an error rate (`error-rate-bound`) and split conformal pred
   arXiv:1711.00851): the producer gives a lower and an upper slope per neuron and, for the
   optimised variants, the multipliers of the split constraints (arXiv:2103.06624); the checker
   propagates the linear bounds backwards in exact arithmetic. Done for dense ReLU networks
-  (`relu-proof`, nodes `ranges` and `backward`); next, the graphs of `net-graph-bounds`: slopes for every activation of the graphs (sigmoid, tanh, products and
+  (`relu-proof`, nodes `ranges` and `backward`) and for network graphs with convolutions, residual
+  connections and pooling (`net-graph-proof`); next: slopes for every activation of the graphs (sigmoid, tanh, products and
   divisions, by chords and tangents the checker proves on the interval), multipliers of
   splits, and bounds proved once and shared between the cells of a split.
 - **Branch and bound with these bounds as leaves**: `relu-proof` closes a leaf by Farkas
@@ -515,8 +516,8 @@ as evidence. All of these are exact finite computations plus a cited inequality.
 
 ### Order of work
 
-1. Backward bounds on graphs with splits (done for dense networks), and VNN-LIB queries on graphs
-   (convolutions, residual connections), not only on dense networks.
+1. VNN-LIB queries on graphs, now that they have backward bounds with splits (`net-graph-proof`)
+   (convolutions, residual connections); lines for the sigmoid and tanh, known by their range only.
 2. Randomized smoothing, conformal risk control, and faster exact binomial tails for test sets
    of many thousands of items.
 3. Equivalence of networks of different shapes, and exporter identities on graphs.

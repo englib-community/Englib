@@ -14,7 +14,7 @@ All the data are invented. The Python here is run by the project's tests, and th
 are its real output.
 
 *State of the project: 25 December 2026, development version after 0.9.4. Release 0.9.4 has three
-of the fourteen checks: `relu-bounds`, `relu-proof` (one claim on a box) and `relu-float-bounds`. The others need the development version until the next release.*
+of the fifteen checks: `relu-bounds`, `relu-proof` (one claim on a box) and `relu-float-bounds`. The others need the development version until the next release.*
 
 ## Contents
 
@@ -653,6 +653,37 @@ class 2 wins by at least 0.269
 ACCEPTED bounded
 ```
 
+Intervals stop at some point. Allow a change of 0.15 per pixel, and they no longer show the claim, although it
+is true. A [`net-graph-proof`](kinds/net-graph-proof.md) carries the claim **backward** through the convolutions,
+the residual connection and the pooling, and splits neurons when it must:
+
+```python
+from englib_cert import GraphCounterexample, net_graph_proof_certificate
+
+def images(eps):
+    return dict(input_low=[max(F(0), p - eps) for p in image],
+                input_high=[min(F(1), p + eps) for p in image])
+
+wide = images(F("0.15"))
+lowest = graph_bounds(margin, wide["input_low"], wide["input_high"])[0][0]
+print(f"intervals: margin at least {float(lowest):.2f}")
+others = [k for k in range(3) if k != best]
+claims = [([int(j == k) - int(j == best) for j in range(3)], 0)
+          for k in others]                      # no other class wins
+ask(net_graph_proof_certificate(nodes=net, claims=claims, **wide))
+try:
+    net_graph_proof_certificate(nodes=net, claims=claims, **images(F("0.5")))
+except GraphCounterexample as e:
+    y = graph_eval(net, e.input)
+    print("change of 0.5: an image becomes class", y.index(max(y)))
+```
+
+```text
+intervals: margin at least -0.44
+ACCEPTED proved
+change of 0.5: an image becomes class 0
+```
+
 The ONNX reader is a small Python module, with no `onnx` package. It is **not** proved: the certificate
 is about the operations it returns. Compare a few outputs with your runtime.
 
@@ -663,6 +694,7 @@ What each family covers:
 | `relu-bounds` | yes | | | |
 | `relu-proof`, `vnnlib-proof` | yes | | | yes |
 | `net-graph-bounds` | yes | yes | yes | |
+| `net-graph-proof` | yes | yes | by their range | yes |
 | `net-graph-slopes` | yes | yes | not softmax | |
 | `net-graph-float-bounds` | yes | yes | with a declared library accuracy | |
 
@@ -676,6 +708,7 @@ What each family covers:
 | [`relu-proof`](kinds/relu-proof.md) | linear claims on the output, by case splits |
 | [`vnnlib-proof`](kinds/vnnlib-proof.md) | a VNN-LIB file has no counterexample |
 | [`net-graph-bounds`](kinds/net-graph-bounds.md) | bounds, for graphs of operations |
+| [`net-graph-proof`](kinds/net-graph-proof.md) | linear claims, for graphs of operations, by case splits |
 | [`net-graph-slopes`](kinds/net-graph-slopes.md) | trends and Lipschitz bounds |
 | [`relu-float-bounds`](kinds/relu-float-bounds.md) | bounds, as run in floating point |
 | [`net-graph-float-bounds`](kinds/net-graph-float-bounds.md) | the same for graphs |
@@ -848,6 +881,14 @@ So a leaf needs no numbers at all, or a few slopes. This is the method known as 
 ([arXiv:1811.00866](https://arxiv.org/abs/1811.00866)), and with slopes that use the splits, β-CROWN
 ([arXiv:2103.06624](https://arxiv.org/abs/2103.06624)). Here every step is done in exact arithmetic.
 
+**On a graph** (convolutions, residual connections), each node gathers the coefficients that come back to it. An
+affine map gives its rows. A sum passes its coefficients to both terms, so `x − x` cancels exactly, which
+intervals cannot see. A maximum has a line too: for **any** slopes `d_j`,
+
+> `A · max(x) ≥ Σ d_j x_j + k`, with `k` the least over which entry is the maximum.
+
+The theorems are `GraphProof.goBack_le` and `maxConst_le`, for every *real* input.
+
 **Ranges first.** The bound is only as good as the intervals `[l, u]`. A node `{"ranges": true}` asks the
 checker to tighten the interval of every neuron by its own backward bound, layer by layer. This matters more
 than anything else: see the table of section 18.
@@ -884,10 +925,11 @@ read the times as orders of magnitude:
 | 64 inputs (digits), 4 × 50 | 0.12 | 2502 | 21 s | 9 s | 1.1 MB | no answer in 900 s |
 | 64 inputs (digits), 4 × 200 | 0.05 | 9 | 3 s | 3 s | 0.6 kB | not tried |
 | 64 inputs (digits), 6 × 256 | 0.03 | 9 | 8 s | 12 s | 0.6 kB | not tried |
+| digits, residual convolutions, 1,792 neurons | 0.05 | 1 | 4 s | 9 s | 0.1 kB | dense networks only |
 
-The leaves are those of all the proofs of a property (one proof for each other class, so 9 for the digits means
-that no neuron was split). The proof is what the certificate holds beside the network and the property. The last
-two rows ran on a machine with 16 processors, whose cores the checker uses all.
+The leaves are those of all the proofs of a property (one proof for each other class, so 9 for the dense
+networks on digits means that no neuron was split). The proof is what the certificate holds beside the network and the property. The two rows
+of 200 and 256 neurons per layer ran on a machine with 16 processors, whose cores the checker uses all.
 
 What to read in it:
 
@@ -895,11 +937,15 @@ What to read in it:
   a better interval.
 - **The cost of a check** is about one pass back through the network for each neuron of unknown sign. It grows
   with the cube of the width and the square of the depth. That is what limits the size now: 1,536 neurons in
-  the last row, not millions.
+  the last row and about 3,000 for a network trained for it (below), not millions.
+- **Convolutions are cheaper.** Each neuron reads few others, so a pass back is short. On that residual network
+  intervals prove none of eight images at any radius tried. Backward bounds prove seven at 0.05, all nine
+  claims in one leaf, and the eighth is false: the search returns the changed image.
 - **Training for verifiability pays.** The 6 × 256 network was trained again with interval bounds in its loss. Its
   check at the same radius took 3 s instead of 12, as few neurons keep an unknown sign. Every property we tried
-  on it was proved; two of the six tried on the first network at radii 0.03 and 0.05 are false, and one got no
-  answer in 300 s.
+  on it was proved, one of them with 15,377 leaves, 244 s of search and 88 s of check; two of the six tried on the first network at radii 0.03 and 0.05 are false, and one got no
+  answer in 300 s. Trained that way, 3 × 1024 neurons took about 37 s of search and 14 to 20 s of check for each
+  of nine properties.
 - **The difficulty grows with the radius.** At some point the splits multiply, for this method as for any other.
 
 ## 19 Slopes
@@ -1189,6 +1235,7 @@ theorems are the mathematics below.
 | `relu-proof` | `Cert.VerifiedReluProof.holds`, `holds_any`, `unsafe_empty` | `NeuralNet.Farkas.sound_all`, `sound_any`; `reluConst_le`, `backFrom_le` |
 | `vnnlib-proof` | `Cert.VerifiedVnnlib.unsat` | `NeuralNet.Vnnlib.unsat_sound` |
 | `net-graph-bounds` | `Cert.VerifiedGraphNet.mem` | `NeuralNet.gEval_mem_gBounds` |
+| `net-graph-proof` | `Cert.VerifiedGraphProof.holds`, `holds_any` | `NeuralNet.GraphProof.sound_all`, `goBack_le` |
 | `net-graph-slopes` | `Cert.VerifiedSlopes.lipschitz`, `monotone` | `NeuralNet.gEval_slope` |
 | `relu-float-bounds` | `Cert.VerifiedReluFloat.mem` | `NeuralNet.evalF_mem_boundsF` |
 | `net-graph-float-bounds` | `Cert.VerifiedGraphFloat.mem` | `NeuralNet.gEvalF_mem_gBoundsF` |
@@ -1222,8 +1269,8 @@ checked by the computer:
 **Size.** One to two thousand ReLU neurons for proof trees, in fully connected networks. Interval checks go
 further: their cost grows with the number of weights. Vision models of industrial size and language models are out of reach.
 
-**Tightness.** Interval bounds widen with depth. The graph checks (convolutions, softmax) have only
-intervals and cells, no proof trees.
+**Tightness.** Interval bounds widen with depth. Backward bounds do much better, but in `net-graph-proof` the
+sigmoid, tanh and softmax are known by their range only. For rounding, graphs have intervals only.
 
 **Architectures.** No attention, no recurrent cells, no trees or boosted ensembles, no Gaussian
 processes.
@@ -1415,7 +1462,7 @@ by tighter bounds. That is what led to the backward bounds of section 17.
 
 **Next on the [roadmap](roadmap.md#machine-learning)**, in order:
 
-1. backward bounds for graphs, and VNN-LIB for graphs: convolutional networks with real proof trees;
+1. VNN-LIB files for graphs, and lines for the sigmoid and tanh;
 2. randomized smoothing and conformal risk control ([arXiv:2208.02814](https://arxiv.org/abs/2208.02814));
 3. equivalence of networks of different shapes; exact identities of exporters;
 4. semidefinite Lipschitz bounds; networks as controllers in a closed loop; learned Lyapunov functions;

@@ -178,6 +178,7 @@ public import Englib.Cert.Core.NeuralNetFloat
 public import Englib.Cert.Core.NeuralNetFloatGap
 public import Englib.Cert.Core.NeuralNetGraph
 public import Englib.Cert.Core.NeuralNetGraphFloat
+public import Englib.Cert.Core.NeuralNetGraphProof
 public import Englib.Cert.Core.NeuralNetProof
 public import Englib.Cert.Core.NeuralNetQuantGap
 public import Englib.Cert.Core.NeuralNetQuantized
@@ -630,6 +631,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreNeuralNetFloatGap.kinds,
   Englib.Cert.Kinds.CoreNeuralNetGraph.kinds,
   Englib.Cert.Kinds.CoreNeuralNetGraphFloat.kinds,
+  Englib.Cert.Kinds.CoreNeuralNetGraphProof.kinds,
   Englib.Cert.Kinds.CoreNeuralNetProof.kinds,
   Englib.Cert.Kinds.CoreNeuralNetQuantGap.kinds,
   Englib.Cert.Kinds.CoreNeuralNetQuantized.kinds,

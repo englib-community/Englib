@@ -450,9 +450,10 @@ def conformal() -> Svg:
 
 
 def chooser() -> Svg:
-    s = Svg(647, "Which check answers which question")
+    s = Svg(704, "Which check answers which question")
     rows = [("Do the outputs stay in a range?", "relu-bounds, net-graph-bounds"),
             ("Intervals too loose? A linear claim?", "relu-proof"),
+            ("The same for a convolutional network?", "net-graph-proof"),
             ("Is the property a VNN-LIB file?", "vnnlib-proof"),
             ("Does it respect a trend? How sensitive?", "net-graph-slopes"),
             ("Does the float version agree?", "relu-float-gap, …-float-bounds"),
@@ -461,7 +462,7 @@ def chooser() -> Svg:
             ("Pruned, rounded, fused: the same?", "relu-equivalence"),
             ("How often is it wrong?", "error-rate-bound"),
             ("When should it say “I don’t know”?", "conformal-coverage")]
-    heads = {0: "The function", 4: "The deployed version", 8: "The data"}
+    heads = {0: "The function", 5: "The deployed version", 9: "The data"}
     y = 6
     for i, (q, k) in enumerate(rows):
         if i in heads:

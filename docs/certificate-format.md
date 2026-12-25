@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 459 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 460 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -73,6 +73,7 @@ The 459 kinds, by the field of the module that checks them. Each page gives the 
 | `"nasa-credibility"` | every factor of a NASA-STD-7009B capability or results assessment reaches the threshold set by the project | [Credibility of models and simulations: NASA-STD-7009B assessment levels](kinds/nasa-credibility.md) |
 | `"net-graph-bounds"` | every input in a box gives outputs of a network graph within the claimed bounds | [Network graphs (convolutions, residual connections, pooling): output bounds over a box](kinds/net-graph-bounds.md) |
 | `"net-graph-float-bounds"` | every input in a box gives outputs of a network graph, run in a floating-point format, within the claimed bounds | [Network graphs run in floating point: output bounds over a box](kinds/net-graph-float-bounds.md) |
+| `"net-graph-proof"` | every input in a box gives an output `y` of a network graph with `objective · y ≤ bound` (and each further claim; or at least one of several claims), proved by case splits and backward linear bounds | [Network graphs (convolutions, residual connections, pooling): a property proved by case splits](kinds/net-graph-proof.md) |
 | `"net-graph-slopes"` | over a box of inputs, outputs of a network graph grow or fall with given inputs, and change by at most claimed Lipschitz bounds | [Network graphs: monotonicity and Lipschitz bounds over a box](kinds/net-graph-slopes.md) |
 | `"normalized-equation"` | the equation holds exactly when its normalized form does, and every normalized coefficient is a number times a dimensionless group of the references | [Normalized equations: the same equation in dimensionless form](kinds/normalized-equation.md) |
 | `"order-of-accuracy"` | on the two finest meshes, the observed order of accuracy is within a tolerance of the formal order | [Code verification: observed order of accuracy](kinds/order-of-accuracy.md) |

@@ -290,6 +290,7 @@
         "nasa-credibility",
         "net-graph-bounds",
         "net-graph-float-bounds",
+        "net-graph-proof",
         "net-graph-slopes",
         "niederer-benchmark",
         "noise-dose",
@@ -4713,6 +4714,21 @@
       },
       "then": {
         "$ref": "net-graph-float-bounds.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "net-graph-proof"
+          }
+        }
+      },
+      "then": {
+        "$ref": "net-graph-proof.schema.json"
       }
     },
     {
