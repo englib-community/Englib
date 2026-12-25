@@ -103,6 +103,39 @@ assert result.verdict == "unsat"
 `dense_layers` takes the nodes that the ONNX reader returns when they are a chain of dense
 layers with a ReLU between each two.
 
+## Proofs from other verifiers
+
+Some verifiers can write how they divided the problem. `englib_cert.aptp` reads one such format, the
+*activation pattern tree proof* (APTP; Duong and Nguyen, "Generating and Checking DNN Verification
+Proofs", NeurIPS 2025, [PDF](https://roars.dev/pubs/duong2025generating.pdf)): a text file, in the
+syntax of VNN-LIB, that lists the leaves of a tree, each by the signs of some neurons or by a box of
+inputs.
+
+```python
+from englib_cert import vnnlib_proof_from_aptp
+
+cert = vnnlib_proof_from_aptp(text, layers, [Path(p).read_text() for p in proof_files])
+```
+
+**Nothing in the file is trusted.** It has no bounds and no multipliers, so it only suggests where to
+split; the multipliers are found again here, and a leaf that is not proved is split further. A
+wrong or incomplete file costs time and never gives a wrong answer.
+
+**How much it helps**, measured with the public verifier NeuralSAT on trained networks (2 and 4
+hidden layers of 32 or 50 neurons; 5 or 64 inputs; at most 900 s each):
+
+| Splits in the file | Properties | Both searches ended | Leaves without the file | Leaves with it |
+|---|---|---|---|---|
+| on neurons | 21 | 15 | 5919 | 5138 |
+| on inputs | 10 | 9 | 6206 | 15208 |
+
+The checker accepted every certificate that was made. With neuron splits there were 13 % fewer leaves, one
+property was proved only without the file, and none only with it. Splits on inputs made the
+proofs longer. The verifier closed its leaves with tighter bounds than a linear program over the
+intervals of one propagation, and the file does not say which: 2 to 40 leaves there became 10 to 1145
+here. So use such a file with neuron splits when you have it, and do not expect it to prove what the
+search alone cannot.
+
 Example: `examples/python/vnnlib_property.py` (a property that holds, with a disjunct of two
 atoms of which neither is false everywhere, and the same property on a wider box, refuted by a
 counterexample). Tests of the Python reader: `python/tests/test_vnnlib.py`; of the checker's:

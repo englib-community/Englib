@@ -15,10 +15,11 @@ floating-point format (``relu_float_bounds_certificate``).
 
 from __future__ import annotations
 
+import bisect
 import itertools
 import math
 from fractions import Fraction
-from typing import Sequence
+from typing import Mapping, Sequence
 
 from ._common import _rat, fraction_text
 
@@ -916,44 +917,64 @@ def _floor_grid(v: Fraction, den: int = 10 ** 9) -> Fraction:
     return Fraction(math.floor(v * den), den)
 
 
+#: The factors by which a Farkas vector of an empty region is tried: any positive multiple of it is
+#: one, and a claim to prove there (with a constant below 0) may need a large one.
+_FARKAS_SCALES = (1, 1e2, 1e4, 1e6, 1e9)
+
+
 def _highs(S, B, coef, facts):
     """``_ReluSearch.lp`` by HiGHS (``scipy.optimize.linprog``), or None if SciPy is missing or
-    the program is not solved to optimality (an empty region is left to the pure-Python simplex,
-    which gives a Farkas vector)."""
+    HiGHS stops without an answer (the pure-Python simplex is then tried).
+
+    HiGHS says that a region is empty without giving the Farkas vector. A second program finds it:
+    the point that violates the facts by the least total amount, which is above 0. Its dual values
+    combine the facts into a form that is at least that amount over the intervals."""
     try:
         import numpy as np
         from scipy.optimize import linprog
+        from scipy.sparse import coo_matrix, hstack, identity
     except ImportError:
         return None
-    col, nv = S.col, len(S.keys)
-    eq = [f for f in facts if f[3]]
-    ub = [f for f in facts if not f[3]]
+    nf, nv = len(facts), len(S.keys)
+    bounds = np.array([(float(B[k][0]), float(B[k][1])) for k in S.keys])
+    if not nf or (bounds[:, 0] > bounds[:, 1]).any():
+        return None
+    entries = [(i, S.col[key], float(v)) for i, f in enumerate(facts) for key, v in f[4][0].items()]
+    rows, cols, vals = zip(*entries) if entries else ((), (), ())
+    A = coo_matrix((vals, (rows, cols)), shape=(nf, nv)).tocsr()     # fact i: A_i · V + k_i ≥ 0
+    b = np.array([-float(f[4][1]) for f in facts])
+    eq = np.array([f[3] for f in facts])
+    ub = ~eq
 
-    def mat(fs, sign):
-        A = np.zeros((len(fs), nv))
-        b = np.zeros(len(fs))
-        for i, (_kd, _ell, _j, _eq, (f, k)) in enumerate(fs):
-            for key, v in f.items():
-                A[i, col[key]] += sign * float(v)
-            b[i] = -float(k) if sign > 0 else float(k)
-        return A, b
+    def solve(c, A, bounds):
+        res = linprog(c, A_ub=-A[ub] if ub.any() else None, b_ub=-b[ub] if ub.any() else None,
+                      A_eq=A[eq] if eq.any() else None, b_eq=b[eq] if eq.any() else None,
+                      bounds=bounds, method="highs")
+        if res.status != 0:
+            return res, None
+        mult = np.zeros(nf)
+        if eq.any():
+            mult[eq] = res.eqlin.marginals
+        if ub.any():
+            mult[ub] = -res.ineqlin.marginals
+        return res, mult
 
-    A_eq, b_eq = mat(eq, 1)            # a · V = −k
-    A_ub, b_ub = mat(ub, -1)           # −a · V ≤ k, that is a · V + k ≥ 0
     c = np.zeros(nv)
     for key, v in coef.items():
-        c[col[key]] = float(v)
-    bounds = [(float(B[k][0]), float(B[k][1])) for k in S.keys]
-    res = linprog(c, A_ub=A_ub if len(ub) else None, b_ub=b_ub if len(ub) else None,
-                  A_eq=A_eq if len(eq) else None, b_eq=b_eq if len(eq) else None,
-                  bounds=bounds, method="highs")
-    if res.status != 0:
+        c[S.col[key]] = float(v)
+    res, mult = solve(c, A, bounds)
+    if mult is not None:
+        point = {k: float(res.x[i]) for i, k in enumerate(S.keys)}
+        return "optimal", facts, [mult.tolist()], point
+    if res.status != 2:                     # 2: the region is empty
         return None
-    y_eq = iter(res.eqlin.marginals if len(eq) else [])
-    y_ub = iter(res.ineqlin.marginals if len(ub) else [])
-    mult = [float(next(y_eq)) if f[3] else -float(next(y_ub)) for f in facts]
-    vals = {k: float(res.x[i]) for i, k in enumerate(S.keys)}
-    return "optimal", facts, [mult], vals
+    one = identity(nf, format="csr")
+    free = np.column_stack([np.zeros(2 * nf), np.full(2 * nf, np.inf)])
+    _, mult = solve(np.concatenate([np.zeros(nv), np.ones(2 * nf)]),
+                    hstack([A, one, -one], format="csr"), np.vstack([bounds, free]))
+    if mult is None:
+        return None
+    return "infeasible", facts, [(mult * K).tolist() for K in _FARKAS_SCALES], None
 
 
 class ReluCounterexample(ValueError):
@@ -1167,7 +1188,7 @@ class _ReluSearch:
             cands = [[-v for v in y[:nf]]]
             vals = {k: float(lows[i]) + x[i] for i, k in enumerate(self.keys)}
         else:
-            cands = [[-v * K for v in y[:nf]] for K in (1, 1e2, 1e4, 1e6, 1e9)]
+            cands = [[-v * K for v in y[:nf]] for K in _FARKAS_SCALES]
             vals = None
         return status, facts, cands, vals
 
@@ -1258,11 +1279,61 @@ class _ReluSearch:
         return pick
 
 
+def _guide_cut(regions, B):
+    """The split that a covering by ``regions`` suggests at the intervals ``B``: ``(variable,
+    value, regions below, regions above)``, or None when it suggests none (a region holds all of
+    ``B``, or none meets it).
+
+    A region maps variables to intervals. When the regions are the leaves of a tree of splits, the
+    split at its root crosses none of them; so the cut taken is the one that crosses the fewest,
+    and among those the one that divides them most evenly."""
+    live = []
+    for r in regions:
+        cut = {}
+        for k, (lo, hi) in r.items():
+            l, u = B[k]
+            if (hi is not None and hi <= l < u) or (lo is not None and lo >= u > l):
+                break                       # the region does not meet these intervals
+            lo = None if lo is None or lo <= l else lo
+            hi = None if hi is None or hi >= u else hi
+            if lo is not None or hi is not None:
+                cut[k] = (lo, hi)
+        else:
+            if not cut:
+                return None
+            live.append((r, cut))
+    ends: dict = {}
+    for _, cut in live:
+        for k, (lo, hi) in cut.items():
+            los, his = ends.setdefault(k, ([], []))
+            if lo is not None:
+                los.append(lo)
+            if hi is not None:
+                his.append(hi)
+    best = None
+    for k, (los, his) in ends.items():
+        los.sort()
+        his.sort()
+        for v in sorted({*los, *his}):
+            above = len(los) - bisect.bisect_left(los, v)
+            below = bisect.bisect_right(his, v)
+            score = (len(live) - above - below, abs(above - below))
+            if best is None or score < best[0]:
+                best = (score, k, v)
+    if best is None:
+        return None
+    _, k, v = best
+    return (k, v,
+            [r for r, cut in live if k not in cut or cut[k][0] is None or cut[k][0] < v],
+            [r for r, cut in live if k not in cut or cut[k][1] is None or cut[k][1] > v])
+
+
 def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: Sequence,
                            objective: Sequence | None = None, bound=None,
                            claims: Sequence | None = None, any_of: Sequence | None = None,
                            input_constraints: Sequence | None = None, lemmas: str = "none",
-                           max_leaves: int = 4096, name: str | None = None) -> dict:
+                           max_leaves: int = 4096, name: str | None = None,
+                           regions: Sequence[Mapping] | None = None) -> dict:
     """A ``relu-proof`` certificate: every input in the box ``[input_low, input_high]`` gives an
     output ``y`` with ``objective · y ≤ bound``.
 
@@ -1288,7 +1359,15 @@ def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: S
     accepts them; otherwise the neuron whose ReLU the solution violates most is split (an input
     is split in two when no neuron is left). Raises ``ReluCounterexample`` (a ``ValueError``)
     when the claim is false and an input that shows it is found, and ``ValueError`` when more than
-    ``max_leaves`` leaves would be needed."""
+    ``max_leaves`` leaves would be needed.
+
+    ``regions``, the cases into which another verifier divided the problem, makes the search
+    follow its splits. Each region is a dictionary from variables to intervals ``(low, high)``,
+    ``None`` for no bound: the variable ``(2ℓ + 1, j)`` is output ``j`` of the affine map of layer
+    ``ℓ`` (``(None, 0)`` for an inactive neuron, ``(0, None)`` for an active one; only 0 is a
+    bound there) and ``(0, i)`` is input ``i``. They are suggestions: a node that is proved
+    earlier is not split, a region that is not proved is split further, and regions that leave a
+    part out only make the search find its own way there."""
     if lemmas not in ("root", "all", "none"):
         raise ValueError('lemmas: "root", "all" or "none"')
     if (objective is None) != (bound is None):
@@ -1320,6 +1399,17 @@ def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: S
     cls = [([_exact(a) for a in c], _exact(d)) for c, d in cls]
     cons = [([_exact(a) for a in row], _exact(b)) for row, b in (input_constraints or [])]
     S = _ReluSearch(net, lo, hi, cls, cons, anys)
+    guide = []
+    for i, r in enumerate(regions or []):
+        g = {}
+        for k, ends in r.items():
+            g[k] = tuple(None if e is None else _exact(e) for e in ends)
+            hidden = k[0] % 2 == 1 and k[0] // 2 + 1 < len(net)
+            if k not in S.B0 or not (k[0] == 0 or hidden):
+                raise ValueError(f"regions[{i}]: {k} is not an input or a hidden neuron")
+            if hidden and any(e not in (None, 0) for e in g[k]):
+                raise ValueError(f"regions[{i}]: a neuron is split at 0 only")
+        guide.append(g)
     nodes: list[dict] = []
     count = [0]
 
@@ -1342,7 +1432,16 @@ def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: S
                    f"gives objective · output = {float(val)} > {float(d)}"
                    + (f" (claim {i})" if len(cls) > 1 else ""))
 
-    def grow(B, root):
+    def branch(B, k, v, guide=(None, None)):
+        l, u = B[k]
+        if k[0] % 2 == 1:
+            nodes.append({"split": [k[0] // 2, k[1]]})
+        else:
+            nodes.append({"split": [0, k[1]], "var": "x", "value": _rat(v)})
+        grow(S.narrow(B, k, (l, v)), False, guide[0])
+        grow(S.narrow(B, k, (v, u)), False, guide[1])
+
+    def grow(B, root, guide):
         if root and cons:
             B = S.tighten_inputs(B, nodes)
         if lemmas == "all" or (lemmas == "root" and root):
@@ -1367,13 +1466,13 @@ def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: S
                 raise ValueError(f"more than {max_leaves} leaves needed")
             nodes.append({"leaf": proofs[0]} if wanted == 1 else {"leaves": proofs})
             return
+        cut = _guide_cut(guide, B) if guide else None
+        if cut is not None:
+            branch(B, cut[0], cut[1], cut[2:])
+            return
         pick = S.choose(B, vals)
         if pick is not None:
-            k = (2 * pick[0] + 1, pick[1])
-            l, u = B[k]
-            nodes.append({"split": list(pick)})
-            grow(S.narrow(B, k, (l, Fraction(0))), False)
-            grow(S.narrow(B, k, (Fraction(0), u)), False)
+            branch(B, (2 * pick[0] + 1, pick[1]), Fraction(0))
             return
         if vals is not None:
             counterexample(vals, bad)
@@ -1381,12 +1480,9 @@ def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: S
         l, u = B[(0, i)]
         if u - l < (hi[i] - lo[i]) / 2 ** 20:
             raise ValueError("no proof found (numerical trouble in the search)")
-        m = (l + u) / 2
-        nodes.append({"split": [0, i], "var": "x", "value": _rat(m)})
-        grow(S.narrow(B, (0, i), (l, m)), False)
-        grow(S.narrow(B, (0, i), (m, u)), False)
+        branch(B, (0, i), (l + u) / 2)
 
-    grow(S.B0, True)
+    grow(S.B0, True, guide)
     cert: dict = {"kind": "relu-proof",
                   "layers": [{"weights": [[_rat(_exact(w)) for w in row] for row in W],
                               "bias": [_rat(_exact(b)) for b in bias]} for W, bias in layers],

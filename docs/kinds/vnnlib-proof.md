@@ -47,7 +47,9 @@ exact arithmetic, on inputs that are fractions. That the text is read as VNN-LIB
 checker's reader (`Cert.parseVnnlib`), tested and not proved, like the reader of JSON.
 
 Python: `vnnlib_proof_certificate(text, layers)` searches for the proof, and raises
-`VnnlibCounterexample`, with the input, when the property is false.
+`VnnlibCounterexample`, with the input, when the property is false. `vnnlib_proof_from_aptp` starts from
+the case tree that another verifier wrote
+([proofs from other verifiers](../vnnlib.md#proofs-from-other-verifiers)).
 
 Schema: [`schemas/vnnlib-proof.schema.json`](../../schemas/vnnlib-proof.schema.json); authoritative
 definitions: `Englib/Core/NeuralNet/Vnnlib/Defs.lean`, `Englib/Core/NeuralNet/Vnnlib.lean`,

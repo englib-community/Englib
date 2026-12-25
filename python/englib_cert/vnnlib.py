@@ -57,7 +57,7 @@ import re
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
-from typing import Sequence
+from typing import Mapping, Sequence
 
 from ._common import _rat
 from .neural_net import ReluCounterexample, relu_eval, relu_proof_certificate
@@ -457,7 +457,8 @@ def _any_of(case: VnnlibCase) -> list[dict]:
 
 
 def vnnlib_proof_certificate(text: str, layers, *, max_leaves: int = 4096, lemmas: str = "none",
-                             name: str | None = None) -> dict:
+                             name: str | None = None,
+                             regions: Mapping[int, Sequence] | None = None) -> dict:
     """A ``vnnlib-proof`` certificate: the VNN-LIB query ``text`` (the text of the file) is
     ``unsat`` for the dense ReLU network ``layers``, so there is no counterexample.
 
@@ -465,7 +466,8 @@ def vnnlib_proof_certificate(text: str, layers, *, max_leaves: int = 4096, lemma
     in exact arithmetic), and ``ValueError`` when neither a proof nor a counterexample is found
     within ``max_leaves`` leaves per disjunct, or when the property cannot be stated (see
     ``parse_vnnlib`` and ``vnnlib_cases``). ``max_leaves`` and ``lemmas`` are passed to
-    ``relu_proof_certificate``."""
+    ``relu_proof_certificate``, and so is ``regions[i]``, if given, for disjunct ``i``: the cases
+    into which another verifier divided it (``vnnlib_proof_from_aptp`` reads them from a file)."""
     prop = parse_vnnlib(text)
     layers = [([[Fraction(w) for w in row] for row in W], [Fraction(b) for b in bias])
               for W, bias in layers]
@@ -493,7 +495,7 @@ def vnnlib_proof_certificate(text: str, layers, *, max_leaves: int = 4096, lemma
             cert = relu_proof_certificate(
                 layers=layers, input_low=lo, input_high=hi, any_of=_any_of(case),
                 input_constraints=list(case.input_constraints) or None, lemmas=lemmas,
-                max_leaves=max_leaves)
+                max_leaves=max_leaves, regions=(regions or {}).get(i))
         except ReluCounterexample as err:
             tried(err.input)
             raise ValueError(f"VNN-LIB disjunct {i}: no proof and no counterexample found "

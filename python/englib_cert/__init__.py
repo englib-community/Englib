@@ -661,6 +661,12 @@ from .aircraft_checks import (  # noqa: F401
     rocket_delta_v_certificate,
     true_airspeed_certificate,
 )
+from .aptp import (  # noqa: F401
+    AptpProof,
+    aptp_regions,
+    parse_aptp,
+    vnnlib_proof_from_aptp,
+)
 from .arithmetic import (  # noqa: F401
     adder_spec,
     adder_steps,

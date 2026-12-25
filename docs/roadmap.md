@@ -357,7 +357,8 @@ subnormals, smooth activations with a declared library accuracy), integer quanti
 (`relu-float-gap`, `quantized-net-gap`), the distance between two networks of the same shape
 (`relu-equivalence`), at least one of several claims at each input (`relu-proof`,
 `anyOf`), VNN-LIB queries read by the checker and proved ([vnnlib.md](vnnlib.md),
-`vnnlib-proof`), exact
+`vnnlib-proof`), case trees of other
+verifiers used as a guide (APTP files), exact
 confidence bounds of an error rate (`error-rate-bound`) and split conformal prediction
 (`conformal-coverage`), all done by 2026-12-25.
 
@@ -375,7 +376,8 @@ confidence bounds of an error rate (`error-rate-bound`) and split conformal pred
   to check on large networks), input splitting for low-dimensional inputs, and a measured
   checking cost near-linear in the size of the tree times the network.
 - **Readers for existing proof formats**, where stable: the unsatisfiability proofs of
-  complete verifiers, and the VNN-LIB property files, so that a competition instance and its
+  complete verifiers (case trees without bounds are read, and help little; next, formats that
+  carry bounds or multipliers), and the VNN-LIB property files, so that a competition instance and its
   proof become one certificate without hand translation.
 - **Mixed-integer formulations** (arXiv:1711.07356): a branch-and-bound tree with dual bounds
   in the VIPR form, for the properties that need exact answers (the largest output, the least
