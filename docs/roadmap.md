@@ -355,7 +355,8 @@ sigmoid, tanh and softmax (`net-graph-bounds`), floating point in dense networks
 subnormals, smooth activations with a declared library accuracy), integer quantisation
 (`quantized-net-bounds`), and the distances between a network as run and its reference
 (`relu-float-gap`, `quantized-net-gap`), the distance between two networks of the same shape
-(`relu-equivalence`), VNN-LIB properties read in Python ([vnnlib.md](vnnlib.md)), exact
+(`relu-equivalence`), at least one of several claims at each input (`relu-proof`,
+`anyOf`), which states a VNN-LIB query exactly ([vnnlib.md](vnnlib.md)), exact
 confidence bounds of an error rate (`error-rate-bound`) and split conformal prediction
 (`conformal-coverage`), all done by 2026-12-25.
 
@@ -509,9 +510,8 @@ as evidence. All of these are exact finite computations plus a cited inequality.
 
 ### Order of work
 
-1. Slope certificates on graphs with split multipliers, and a disjunction of claims proved by
-   one `relu-proof` tree, so that the step from the certificates to a VNN-LIB answer, checked in
-   Python today, is proved in Lean.
+1. Slope certificates on graphs with split multipliers, and one certificate for a whole VNN-LIB
+   query (all its disjuncts, each proved by `anyOf` today), read from the file by the checker.
 2. Randomized smoothing, conformal risk control, and faster exact binomial tails for test sets
    of many thousands of items.
 3. Equivalence of networks of different shapes, and exporter identities on graphs.

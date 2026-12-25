@@ -40,35 +40,27 @@ with indices), which this reader does not take.
 **From a property to certificates.** The formula is put in disjunctive normal form: the
 counterexamples are the union of the *disjuncts*, each a conjunction of atoms
 ``a · x + g · y ≤ b`` (or ``<``). The property holds when every disjunct is empty. For one
-disjunct, the atoms on ``x`` alone give its input set (a box, which must bound every input, cut
-by the other linear constraints) and the atoms on ``y`` alone are ``g_k · y ≤ h_k``. If
-multipliers ``λ_k ≥ 0`` and a margin ``m > 0`` are such that every input of the set gives
-``Σ λ_k (g_k · y − h_k) ≥ m``, then no input of the set meets all the atoms (their left sides
-would all be ``≤ 0``): the disjunct is empty. That inequality is one claim of ``relu-proof``,
-``(−Σ λ_k g_k) · y ≤ −Σ λ_k h_k − m``, over the input set (``inputLow``, ``inputHigh``,
-``inputConstraints``). When an atom with ``λ_k > 0`` is strict, ``m = 0`` is enough. With one
-atom, ``λ = (1)``: the atom is false, with a margin, for every input. With several atoms, one
-``λ`` may not serve the whole input set (different inputs break different atoms); the box is
-then cut in pieces, each with its own ``λ`` and its own certificate.
+disjunct, the atoms on one input give a box (which must bound every input) and those on several
+inputs linear constraints; every other atom, on the outputs or on both, must be false for at least
+one of them at each input of that set. That is what ``relu-proof`` states with ``anyOf``: at each
+input **at least one** of the negated atoms ``−a · x − g · y < −b`` holds (``≤ −b`` for a strict
+atom). One certificate per disjunct, with no margin and nothing lost: the claim of the certificate
+is the emptiness of the disjunct itself.
 
-So the result is a *plan*: for each disjunct, pieces that cover its box, each with its
-multipliers and a ``relu-proof`` certificate. **What is proved**: the Lean checker proves each
-certificate (every input of the piece that meets the constraints meets the claim, in exact
-arithmetic). That these claims are the ones of the property (the same network, the input sets
-of the disjuncts covered by the pieces, each claim a non-negative combination of the atoms) is
-checked by ``vnnlib_plan_check``, in exact arithmetic but in Python, not in Lean: it is a
-comparison of data, short enough to be read or redone. Together: the VNN-LIB query is
-``unsat``, there is no counterexample.
+**What is proved**: the Lean checker proves each certificate (theorem
+``Cert.VerifiedReluProof.holds_any``). That the certificates are those of the property (the same
+network, and for each disjunct its box, its constraints and its negated atoms) is a comparison of
+data, made by ``vnnlib_plan_check`` in exact arithmetic but in Python, not in Lean; so are the
+reading of the file and its normal form. Together: the VNN-LIB query is ``unsat``, there is no
+counterexample.
 
 **What is not proved**: the network is evaluated in exact arithmetic on the numbers of the
 file, while the tools of the competition run it in floating point (see ``relu-float-gap`` for
-the distance between the two); atoms that mix ``X`` and ``Y`` are read but cannot be translated
-(a claim of ``relu-proof`` is on the outputs alone); only dense ReLU networks are taken.
+the distance between the two); only dense ReLU networks are taken.
 """
 
 from __future__ import annotations
 
-import json
 import re
 from dataclasses import dataclass
 from fractions import Fraction
@@ -76,7 +68,7 @@ from pathlib import Path
 from typing import Sequence
 
 from ._common import read_fraction
-from .neural_net import relu_eval, relu_proof_certificate
+from .neural_net import ReluCounterexample, relu_eval, relu_proof_certificate
 
 __all__ = [
     "VnnlibAtom",
@@ -92,18 +84,9 @@ __all__ = [
     "vnnlib_plan_check",
 ]
 
-#: The default margin ``m`` by which a non-strict atom ``g · y ≤ h`` is shown false
-#: (``g · y ≥ h + m``). Any positive number is sound; it is not a tolerance of the property. A
-#: smaller margin proves properties that hold by less, with larger numbers in the certificate.
-DEFAULT_MARGIN = Fraction(1, 10 ** 6)
-
 #: The default limit on the number of disjuncts of the normal form (a conjunction of ``or``
 #: multiplies them), so that a file of an unexpected shape is refused rather than expanded.
 DEFAULT_MAX_DISJUNCTS = 4096
-
-#: The default limit on the number of boxes tried for one disjunct: its box, then the halves
-#: of each box that is not proved (a box that is halved counts, as do its two halves).
-DEFAULT_MAX_PIECES = 64
 
 _SKIPPED = ("set-logic", "set-info", "set-option", "check-sat", "get-model", "exit")
 _VERSION_2 = ("vnnlib-version", "declare-network", "declare-input", "declare-output",
@@ -142,13 +125,13 @@ class VnnlibProperty:
 @dataclass(frozen=True)
 class VnnlibCase:
     """One disjunct as ``relu-proof`` states it: the box ``[input_low, input_high]``, the
-    constraints ``a · x ≤ b`` (pairs ``(a, b)``), and the atoms on the output ``g · y ≤ h``
-    (triples ``(g, h, strict)``). ``empty``: the box has a lower bound above an upper bound, so
+    constraints ``a · x ≤ b`` (pairs ``(a, b)``), and the other atoms, those with an output
+    (``VnnlibAtom``). ``empty``: the box has a lower bound above an upper bound, so
     the disjunct has no input at all."""
     input_low: tuple
     input_high: tuple
     input_constraints: tuple
-    output_atoms: tuple
+    atoms: tuple
     empty: bool
 
 
@@ -399,9 +382,9 @@ def vnnlib_cases(prop: VnnlibProperty) -> list[VnnlibCase]:
     """The disjuncts of ``prop`` as ``relu-proof`` states them, in order.
 
     An atom on one input alone narrows the box; an atom on several inputs is an input
-    constraint; an atom on outputs alone is kept. Raises ``ValueError`` for an atom that mixes
-    inputs and outputs, and for an input without a lower or an upper bound in a disjunct (the
-    box is required)."""
+    constraint (strict ones are taken as not strict: the input set may only grow); an atom with
+    an output is kept. Raises ``ValueError`` for an input without a lower or an upper bound in a
+    disjunct (the box is required)."""
     cases = []
     for i, conj in enumerate(prop.disjuncts):
         lo: list = [None] * prop.n_inputs
@@ -409,11 +392,8 @@ def vnnlib_cases(prop: VnnlibProperty) -> list[VnnlibCase]:
         cons, outs = [], []
         for a in conj:
             nx = [j for j, c in enumerate(a.x_coef) if c != 0]
-            if nx and any(a.y_coef):
-                raise ValueError(f"VNN-LIB disjunct {i}: an atom mixes inputs and outputs, "
-                                 "which relu-proof cannot state")
-            if not nx:
-                outs.append((a.y_coef, a.bound, a.strict))
+            if any(a.y_coef):
+                outs.append(a)
             elif len(nx) == 1:
                 j = nx[0]
                 v = a.bound / a.x_coef[j]
@@ -465,56 +445,50 @@ def dense_layers(nodes: Sequence[dict]) -> list:
     return layers
 
 
-def _dot(c, v):
-    return sum((a * b for a, b in zip(c, v)), Fraction(0))
+def _any_of(case: VnnlibCase) -> list[dict]:
+    """The claims of ``anyOf`` that say that the disjunct ``case`` is empty: the negated atoms. A
+    disjunct without other atoms than those of its input set is empty only if that set is: the
+    claim is then ``0 ≤ −1``, which no input meets."""
+    if not case.atoms:
+        return [{"inputs": [Fraction(0)] * len(case.input_low), "bound": Fraction(-1)}]
+    out = []
+    for a in case.atoms:
+        cl: dict = {}
+        if any(a.y_coef):
+            cl["objective"] = [-c for c in a.y_coef]
+        if any(a.x_coef):
+            cl["inputs"] = [-c for c in a.x_coef]
+        cl["bound"] = -a.bound
+        if not a.strict:
+            cl["strict"] = True
+        out.append(cl)
+    return out
 
 
-def _claim(atoms, lam, margin, m_out):
-    """The claim ``(objective, bound)`` that shows ``Σ λ_k (g_k · y − h_k) ≥ m``, with ``m`` 0
-    when a strict atom has a positive multiplier and ``margin`` otherwise."""
-    strict = any(l > 0 and s for l, (_, _, s) in zip(lam, atoms))
-    obj = [-sum((l * g[j] for l, (g, _, _) in zip(lam, atoms)), Fraction(0))
-           for j in range(m_out)]
-    bound = -sum((l * h for l, (_, h, _) in zip(lam, atoms)), Fraction(0))
-    return obj, bound - (0 if strict else margin)
+def _fractions(layers) -> list:
+    return [([[Fraction(w) for w in row] for row in W], [Fraction(b) for b in bias])
+            for W, bias in layers]
 
 
-def _reported_input(message: str):
-    m = re.search(r"the input (\[[^\]]*\])", message)
-    return None if m is None else json.loads(m.group(1))
-
-
-def vnnlib_relu_proofs(prop, layers, *, margin=DEFAULT_MARGIN,
-                       max_pieces: int = DEFAULT_MAX_PIECES, max_leaves: int = 4096,
-                       lemmas: str = "none", name: str | None = None) -> list[dict]:
+def vnnlib_relu_proofs(prop, layers, *, max_leaves: int = 4096, lemmas: str = "none",
+                       name: str | None = None) -> list[dict]:
     """A plan that proves the VNN-LIB property ``prop`` (a ``VnnlibProperty`` or its text) for
     the dense ReLU network ``layers``: the query is ``unsat``, there is no counterexample.
 
-    The plan is a list of pieces ``{"disjunct": i, "inputLow": [...], "inputHigh": [...],
-    "multipliers": [...], "certificate": {...}}``: the boxes of the pieces of disjunct ``i``
-    cover its box, and the certificate (``relu-proof``) proves, for every input of the piece
-    that meets the input constraints of the disjunct, ``Σ λ_k (g_k · y − h_k) ≥ m`` for the
-    multipliers ``λ`` and the atoms ``g_k · y ≤ h_k`` of the disjunct, with ``m = margin``
-    (``m = 0`` when a strict atom has a positive multiplier); so no input of the piece meets
-    all the atoms. A disjunct whose box is empty gives one piece with ``"certificate": None``.
-    For each piece the multipliers tried are each atom alone, then all atoms with weight 1;
-    when none is proved the box is halved along its widest side, until ``max_pieces`` boxes
-    have been tried for the disjunct (the boxes that were halved count too). Check each
-    certificate with the checker, and the plan against the property with
-    ``vnnlib_plan_check``.
+    The plan is a list ``{"disjunct": i, "certificate": {...}}``, one per disjunct: the
+    ``relu-proof`` certificate proves that every input of the disjunct's input set makes at least
+    one of its other atoms false. A disjunct whose box is empty needs no proof and has
+    ``"certificate": None``. Check each certificate with the checker, and the plan against the
+    property with ``vnnlib_plan_check``.
 
     Raises ``VnnlibCounterexample`` when an input that breaks the property is found (it is
     checked in exact arithmetic), and ``ValueError`` when neither a proof nor a counterexample
-    is found within the limits (the property may hold by less than ``margin``), or when the
-    property cannot be stated (see ``vnnlib_cases``). ``max_leaves`` and ``lemmas`` are passed
-    to ``relu_proof_certificate``."""
+    is found within ``max_leaves`` leaves, or when the property cannot be stated (see
+    ``vnnlib_cases``). ``max_leaves`` (per disjunct) and ``lemmas`` are passed to
+    ``relu_proof_certificate``."""
     if isinstance(prop, str):
         prop = parse_vnnlib(prop)
-    margin = Fraction(margin)
-    if margin <= 0:
-        raise ValueError("margin must be positive")
-    layers = [([[Fraction(w) for w in row] for row in W], [Fraction(b) for b in bias])
-              for W, bias in layers]
+    layers = _fractions(layers)
     if not layers or any(not W for W, _ in layers):
         raise ValueError("the network needs at least one layer, and no layer may be empty")
     if len(layers[0][0][0]) != prop.n_inputs or len(layers[-1][0]) != prop.n_outputs:
@@ -529,134 +503,72 @@ def vnnlib_relu_proofs(prop, layers, *, margin=DEFAULT_MARGIN,
             raise VnnlibCounterexample(i, x, relu_eval(layers, x))
 
     for i, case in enumerate(vnnlib_cases(prop)):
-        if case.empty:
-            plan.append({"disjunct": i, "inputLow": list(case.input_low),
-                         "inputHigh": list(case.input_high), "multipliers": [],
-                         "certificate": None})
-            continue
-        atoms = case.output_atoms
-        units = [[Fraction(int(j == k)) for j in range(len(atoms))] for k in range(len(atoms))]
-        cands = units + ([[Fraction(1)] * len(atoms)] if len(atoms) != 1 else [])
-        count = [0]
-
-        def inside(x):
-            return all(_dot(a, x) <= b for a, b in case.input_constraints)
-
-        def piece(lo, hi):
-            count[0] += 1
-            if count[0] > max_pieces:
-                raise ValueError(f"VNN-LIB disjunct {i}: no proof within {max_pieces} boxes "
-                                 "(max_pieces); no counterexample found either")
-            samples = [x for x in ([(l + u) / 2 for l, u in zip(lo, hi)], list(lo), list(hi))
-                       if inside(x)]
-            outs = []
-            for x in samples:
+        cert = None
+        if not case.empty:
+            lo, hi = case.input_low, case.input_high
+            for x in ([(l + u) / 2 for l, u in zip(lo, hi)], lo, hi):
                 tried(x)
-                outs.append(relu_eval(layers, x))
-            for lam in cands:
-                obj, bound = _claim(atoms, lam, margin, prop.n_outputs)
-                if any(_dot(obj, y) > bound for y in outs):
-                    continue
-                label = None if name is None else f"{name}, disjunct {i}, piece {count[0]}"
-                try:
-                    cert = relu_proof_certificate(
-                        layers=layers, input_low=lo, input_high=hi, objective=obj,
-                        bound=bound, input_constraints=list(case.input_constraints) or None,
-                        lemmas=lemmas, max_leaves=max_leaves, name=label)
-                except ValueError as err:
-                    x = _reported_input(str(err))
-                    if x is not None:
-                        for cand in ([Fraction(a) for a in x],
-                                     [Fraction(a).limit_denominator(10 ** 9) for a in x]):
-                            cand = [min(max(a, l), u) for a, l, u in zip(cand, lo, hi)]
-                            tried(cand)
-                    continue
-                plan.append({"disjunct": i, "inputLow": list(lo), "inputHigh": list(hi),
-                             "multipliers": lam, "certificate": cert})
-                return
-            j = max(range(len(lo)), key=lambda j: hi[j] - lo[j])
-            if hi[j] == lo[j]:
-                raise ValueError(f"VNN-LIB disjunct {i}: no proof and no counterexample found")
-            mid = (lo[j] + hi[j]) / 2
-            piece(lo, hi[:j] + [mid] + hi[j + 1:])
-            piece(lo[:j] + [mid] + lo[j + 1:], hi)
-
-        piece(list(case.input_low), list(case.input_high))
+            try:
+                cert = relu_proof_certificate(
+                    layers=layers, input_low=lo, input_high=hi, any_of=_any_of(case),
+                    input_constraints=list(case.input_constraints) or None, lemmas=lemmas,
+                    max_leaves=max_leaves,
+                    name=None if name is None else f"{name}, disjunct {i}")
+            except ReluCounterexample as err:
+                tried(err.input)
+                raise ValueError(f"VNN-LIB disjunct {i}: no proof and no counterexample found "
+                                 "(an input on the edge of a strict bound)") from err
+            except ValueError as err:
+                raise ValueError(f"VNN-LIB disjunct {i}: {err}") from err
+        plan.append({"disjunct": i, "certificate": cert})
     return plan
-
-
-def _covered(lo, hi, boxes) -> bool:
-    """Whether the box ``[lo, hi]`` lies in the union of ``boxes`` (pairs of corners)."""
-    for bl, bh in boxes:
-        if all(a <= l and u <= b for a, b, l, u in zip(bl, bh, lo, hi)):
-            return True
-    for bl, bh in boxes:
-        for j in range(len(lo)):
-            for c in (bl[j], bh[j]):
-                if lo[j] < c < hi[j]:
-                    return (_covered(lo, hi[:j] + [c] + hi[j + 1:], boxes)
-                            and _covered(lo[:j] + [c] + lo[j + 1:], hi, boxes))
-    return False
 
 
 def vnnlib_plan_check(prop, layers, plan: Sequence[dict]) -> list[str]:
     """What is wrong in a plan of ``vnnlib_relu_proofs`` as a proof of ``prop`` for ``layers``;
     an empty list when nothing is. Exact arithmetic.
 
-    Checked: every certificate is a ``relu-proof`` on the network ``layers``, with the box of
-    its piece, the input constraints of its disjunct and one claim; the multipliers are
-    non-negative and the claim is at least as strong as ``Σ λ_k (g_k · y − h_k) ≥ 0``, strictly
-    stronger unless a strict atom has a positive multiplier; the pieces of each disjunct cover
-    its box. **Not checked here**: the certificates themselves, which is the checker's work.
-    When this list is empty and the checker accepts every certificate, no input and output of
-    the network meet all the assertions of the property."""
+    Checked: each disjunct with a box that is not empty has a ``relu-proof`` certificate on the
+    network ``layers``, with its box, its input constraints and, as ``anyOf``, its other atoms
+    negated. **Not checked here**: the certificates themselves, which is the checker's work. When
+    this list is empty and the checker accepts every certificate, no input and output of the
+    network meet all the assertions of the property."""
     if isinstance(prop, str):
         prop = parse_vnnlib(prop)
-    net = [([[Fraction(w) for w in row] for row in W], [Fraction(b) for b in bias])
-           for W, bias in layers]
+    net = _fractions(layers)
+    certs: dict = {}
+    for p in plan:
+        certs.setdefault(p.get("disjunct"), []).append(p.get("certificate"))
+
+    def read(v):
+        return [read_fraction(a) for a in v]
+
+    def claim(cl, get):
+        def weights(k):                 # no weights and zero weights are the same claim
+            w = get(cl.get(k, []))
+            return w if any(w) else []
+        return (weights("objective"), weights("inputs"), get([cl["bound"]])[0],
+                cl.get("strict", False) is True)
+
     problems: list[str] = []
     for i, case in enumerate(vnnlib_cases(prop)):
         if case.empty:
             continue
-        boxes = []
-        cons = [([Fraction(a) for a in row], b) for row, b in case.input_constraints]
-        for p in plan:
-            if p.get("disjunct") != i:
-                continue
-            c = p.get("certificate")
-            where = f"disjunct {i}, piece {len(boxes)}"
-            lo = [Fraction(a) for a in p["inputLow"]]
-            hi = [Fraction(a) for a in p["inputHigh"]]
-            boxes.append((lo, hi))
-            lam = [Fraction(a) for a in p["multipliers"]]
-            if not isinstance(c, dict) or c.get("kind") != "relu-proof":
-                problems.append(f"{where}: no relu-proof certificate")
-                continue
-            got = [([[read_fraction(w) for w in row] for row in L["weights"]],
-                    [read_fraction(b) for b in L["bias"]]) for L in c["layers"]]
-            if got != net:
-                problems.append(f"{where}: the certificate is on another network")
-            if ([read_fraction(a) for a in c["inputLow"]] != lo
-                    or [read_fraction(a) for a in c["inputHigh"]] != hi):
-                problems.append(f"{where}: the certificate is on another box")
-            ccons = [([read_fraction(a) for a in k["a"]], read_fraction(k["b"]))
-                     for k in c.get("inputConstraints", [])]
-            if ccons != cons:
-                problems.append(f"{where}: the input constraints are not those of the disjunct")
-            if "objective" not in c or c.get("claims"):
-                problems.append(f"{where}: one claim (objective, bound) is expected")
-                continue
-            if len(lam) != len(case.output_atoms) or any(l < 0 for l in lam):
-                problems.append(f"{where}: one non-negative multiplier per atom is expected")
-                continue
-            obj, bound = _claim(case.output_atoms, lam, Fraction(0), prop.n_outputs)
-            strict = any(l > 0 and s for l, (_, _, s) in zip(lam, case.output_atoms))
-            cobj = [read_fraction(a) for a in c["objective"]]
-            cb = read_fraction(c["bound"])
-            if cobj != obj:
-                problems.append(f"{where}: the objective is not the combination of the atoms")
-            elif not (cb <= bound if strict else cb < bound):
-                problems.append(f"{where}: the bound does not exclude the atoms")
-        if not _covered(list(case.input_low), list(case.input_high), boxes):
-            problems.append(f"disjunct {i}: the pieces do not cover its box")
+        got = certs.get(i, [])
+        where = f"disjunct {i}"
+        if len(got) != 1 or not isinstance(got[0], dict) or got[0].get("kind") != "relu-proof":
+            problems.append(f"{where}: one relu-proof certificate is expected")
+            continue
+        c = got[0]
+        if [([read(row) for row in L["weights"]], read(L["bias"])) for L in c["layers"]] != net:
+            problems.append(f"{where}: the certificate is on another network")
+        if (read(c["inputLow"]) != list(case.input_low)
+                or read(c["inputHigh"]) != list(case.input_high)):
+            problems.append(f"{where}: the certificate is on another box")
+        if ([(read(k["a"]), read_fraction(k["b"])) for k in c.get("inputConstraints", [])]
+                != [(list(a), b) for a, b in case.input_constraints]):
+            problems.append(f"{where}: the input constraints are not those of the disjunct")
+        if ([claim(cl, read) for cl in c.get("anyOf", [])]
+                != [claim(cl, list) for cl in _any_of(case)]):
+            problems.append(f"{where}: anyOf is not the negated atoms of the disjunct")
     return problems

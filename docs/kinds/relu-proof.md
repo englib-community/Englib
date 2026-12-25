@@ -2,7 +2,7 @@
 
 | `kind` | Claim |
 |---|---|
-| `"relu-proof"` | every input in a box (cut by linear constraints, if given) gives an output `y` of a feed-forward ReLU network with `objective · y ≤ bound` (and each further claim), proved by case splits, lemmas and Farkas multipliers |
+| `"relu-proof"` | every input in a box (cut by linear constraints, if given) gives an output `y` of a feed-forward ReLU network with `objective · y ≤ bound` (and each further claim; or at least one of several claims), proved by case splits, lemmas and Farkas multipliers |
 
 Interval propagation ([`relu-bounds`](relu-bounds.md)) is sound but loose, and may never prove a
 property that holds. Complete search-based verifiers split the cases of the neurons
@@ -33,6 +33,7 @@ lemma lists multipliers `m` of facts that hold there, where `[l, u]` is the inte
 | `[2, ℓ, j]` | the triangle `a ≤ u (z − l) / (u − l)`, for `l < 0 < u` | `m ≥ 0` |
 | `[3, ℓ, j]` | `a = z`, for `l ≥ 0` (an active neuron) | any sign |
 | `[4, 0, i]` | input constraint `i` of `inputConstraints`: `a_i · x ≤ b_i` | `m ≥ 0` |
+| `[5, 0, i]` | claim `i` of `anyOf` is broken (below) | `m ≥ 0` |
 
 For the form to prove, `t` (`bound − objective · y` at a leaf; `atMost − v` or `v − atLeast` for
 a lemma on `v`), the checker forms `t − Σ m · fact`, a linear form in the variables, and bounds
@@ -72,10 +73,36 @@ margin"), are given as `"claims": [{"objective": [...], "bound": r}, ...]`, afte
 and `bound` if those are given. They share the tree: each leaf is then
 `{"leaves": [[...], [...], ...]}`, one list of multipliers per claim, in order (`"leaf"` gives
 those of the first claim only: the other claims must then hold over the intervals with no
-multipliers). A property that is a disjunction of linear claims is not covered by one
-certificate; the Python reader of [VNN-LIB properties](../vnnlib.md) proves many of them with
-several. Theorem `Farkas.sound_all`: **if the check passes, every input of the box that meets the constraints
-meets every claim**.
+multipliers). Theorem `Farkas.sound_all`: **if the check passes, every input of the box that
+meets the constraints meets every claim**.
+
+**At least one of several claims.** With `"anyOf": [...]` in place of `objective`, `bound` and
+`claims`, the certificate proves that every input meets **at least one** claim of the list, which
+one depending on the input ("output 0 or output 1 wins"; a forbidden set of outputs is never
+reached). A claim is
+
+```json
+{ "objective": [1, -1], "inputs": [0, 2], "bound": 0.5, "strict": true }
+```
+
+that is `inputs · x + objective · y ≤ bound`, or `<` when `strict`; either of `objective` and
+`inputs` may be left out. The proof is by contradiction. Every leaf and every lemma may suppose
+that the input breaks all the claims, by the fact `[5, 0, i]`:
+`inputs · x + objective · y − bound ≥ 0`. A `leaf` then lists multipliers for which `Σ m · fact`,
+which cannot be negative, is
+
+- below 0 over the intervals, or
+- at most 0, with a positive multiplier on a broken claim that is not strict (it is broken only by
+  *more* than its bound, so its fact is above 0).
+
+A single multiplier on one broken claim shows that this claim holds in that case; several show
+that they cannot all be broken together, without saying which one holds. Theorem
+`Cert.VerifiedReluProof.holds_any`: **every input of the box that meets the constraints meets at
+least one of the claims**. `Cert.VerifiedReluProof.unsafe_empty` states the same of a forbidden
+set: no input gives a pair of input and output that breaks them all. This is how
+[VNN-LIB properties](../vnnlib.md) are proved, one certificate per disjunct of the unsafe set. When
+the multipliers are allowed but do not suffice, the refusal is `"not-proved"` (better multipliers or
+more splits may prove the claim).
 
 The Python producer `relu_proof_certificate` searches for the tree. At each node it solves a
 linear program over the facts (with HiGHS when SciPy is installed, else a simplex in pure
@@ -90,7 +117,9 @@ lemmas at every node), since each leaf already uses every fact; so the default i
 bounds that a verifier learns while it searches. When the claim is false the producer reports an
 input that breaks it. With `input_constraints` and `claims` it writes the fields above; with
 constraints it first proves, as lemmas, the bounds they give to the inputs and to the neurons of
-the first layer, by the same linear programs.
+the first layer, by the same linear programs. With `any_of` it looks at each node for the input
+that breaks every claim by the most: if there is none, the dual values of that program are the
+leaf.
 
 **What it does not prove**: the network in exact arithmetic is checked, while inference in
 floating point rounds at every operation (leave a margin; a proved margin is on the roadmap);

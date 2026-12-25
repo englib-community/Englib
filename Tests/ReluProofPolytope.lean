@@ -99,9 +99,11 @@ def claimsJ (b : String) : String :=
 #guard !(Cert.verifyReluProofJson ((polyJ "0.5").replace "\"a\":[1]" "\"a\":[1,0]")).isOk
 #guard !(Cert.verifyReluProofJson ((polyJ "0.5").replace "\"objective\":[1]," "")).isOk
 
-/- The meaning: every input of the box with x ≤ 1/2 gives y ≤ 1/2 and y ≤ 1. -/
-example (V : Cert.VerifiedReluProof) {x : List ℚ} (hx : InBox V.Q.lo V.Q.hi x)
-    (hP : InPoly V.X.A V.X.b x) : dot V.Q.c (eval V.Q.net x) ≤ V.Q.d :=
-  V.holds hx hP _ (List.mem_cons_self ..)
+/- The meaning: every input of the box with x ≤ 1/2 gives y ≤ 1/2 and y ≤ 1 (a certificate
+without `anyOf`). -/
+example (V : Cert.VerifiedReluProof) (ha : V.X.any = []) {x : List ℚ}
+    (hx : InBox V.Q.lo V.Q.hi x) (hP : InPoly V.X.A V.X.b x) :
+    dot V.Q.c (eval V.Q.net x) ≤ V.Q.d :=
+  V.holds hx hP (V.Q.c, V.Q.d) (by simp [claims, ha])
 
 end Englib.Tests.ReluProofPolytope

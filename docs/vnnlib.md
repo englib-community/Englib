@@ -59,59 +59,44 @@ every disjunct is empty.** For one disjunct:
 
 - an atom on one input narrows the box (`inputLow`, `inputHigh`; every input needs both bounds);
 - an atom on several inputs is a linear constraint (`inputConstraints`);
-- the atoms on the outputs are `g_k · y ≤ h_k`;
-- an atom that mixes inputs and outputs is refused: a claim of `relu-proof` is on the outputs.
+- every other atom, on the outputs or on inputs and outputs together, is negated and becomes a
+  claim of `anyOf`: `−a · x − g · y < −b` (`≤` when the atom is strict).
 
-A claim of `relu-proof` holds for every input of the set, and several claims hold together, so a
-disjunct, which is emptied by breaking *one* atom at each input, is not a list of claims. The
-mapping used is a non-negative combination: if multipliers `λ_k ≥ 0` and a margin `m > 0` give,
-for every input of the set,
+An input of this set is a counterexample when it meets all the other atoms, so the disjunct is
+empty exactly when **every input of the set meets at least one of the claims of `anyOf`**: that is
+what the certificate proves, one certificate per disjunct. There is no margin, and nothing is lost
+in the translation. (A strict bound on the inputs is taken as not strict, which can only add
+inputs.) A disjunct without other atoms is empty only if its input set is; the claim is then
+`0 ≤ −1`, which no input meets.
 
-```
-Σ λ_k (g_k · y − h_k) ≥ m
-```
-
-then no input of the set meets all the atoms, whose left sides `g_k · y − h_k` would all be at
-most 0. That is the single claim `(−Σ λ_k g_k) · y ≤ −Σ λ_k h_k − m`. When an atom with
-`λ_k > 0` is strict, `m = 0` is enough. With one atom, `λ = (1)`: the atom is false, by the
-margin, at every input. With no atom on the outputs the claim is `0 ≤ −m`, which is provable
-exactly when the input set is empty. The margin is a parameter (`margin`, default 10⁻⁶): any
-positive value is sound; it is not a tolerance of the property, only how far from equality the
-proof must stay.
-
-With several atoms, one `λ` may not serve the whole input set, since different inputs break
-different atoms. The box is then halved along its widest side, each piece with its own `λ` and
-its own certificate. The search tries each atom alone, then all atoms with weight 1, and stops
-after `max_pieces` boxes (those that were halved count too). It is not complete: a property that
-holds, above all one that holds by little more than the margin, may get no proof within the
-limits. The producer then says so; it never reports a property as proved or refuted without the
-certificates or the counterexample.
+The search may still stop without an answer, after `max_leaves` leaves or when the floating-point
+linear programs do not give multipliers that the exact check accepts, as can happen when the
+property holds by almost nothing. The producer then says so; it never reports a property as proved
+or refuted without the certificates or the counterexample.
 
 ## What is proved, and by whom
 
-`vnnlib_relu_proofs(property, layers)` returns a *plan*: a list of pieces
-`{"disjunct", "inputLow", "inputHigh", "multipliers", "certificate"}`.
+`vnnlib_relu_proofs(property, layers)` returns a *plan*: a list `{"disjunct", "certificate"}`, one
+per disjunct.
 
-1. **The Lean checker** proves each certificate: every input of the piece that meets the
-   constraints gives an output that meets the claim, in exact arithmetic (theorems
-   `Cert.VerifiedReluProof.holds` and `Farkas.sound_all`).
-2. **`vnnlib_plan_check(property, layers, plan)`** checks, in exact arithmetic but in Python,
-   that these are the claims of the property: the same network, the constraints of the disjunct,
-   one claim per certificate that is the combination above with non-negative multipliers and a
-   bound that excludes the atoms, and pieces that cover the box of each disjunct. It is a
-   comparison of data, short enough to be read or redone; it is not proved in Lean.
+1. **The Lean checker** proves each certificate: every input of the box that meets the constraints
+   meets at least one of the claims, in exact arithmetic (theorem
+   `Cert.VerifiedReluProof.holds_any`).
+2. **`vnnlib_plan_check(property, layers, plan)`** compares, in Python, the data of the
+   certificates with the property: the same network, and for each disjunct its box, its
+   constraints and its negated atoms. Reading the file and its normal form are Python too. This part
+   is not proved in Lean; it holds no reasoning about the network, and what each certificate claims
+   can be read in it.
 
 Both together: **the VNN-LIB query is `unsat`; no input and output of the network meet all the
 assertions.** When the property is false, `vnnlib_relu_proofs` raises `VnnlibCounterexample`
-with an input, checked in exact arithmetic against the property (`vnnlib_unsafe`); when it finds
-neither a proof nor a counterexample within its limits (`max_pieces`, `max_leaves`), it says so
-and returns nothing.
+with an input, checked in exact arithmetic against the property (`vnnlib_unsafe`).
 
 **What is not proved.** The network is evaluated in exact arithmetic on the numbers of the
 files, while the tools of the competition run it in floating point: a property that holds by
 less than the rounding may get a different answer there (see
-[`relu-float-gap`](kinds/relu-float-gap.md) for the distance between the two). The reading of
-the VNN-LIB file and the plan check are Python, not Lean. Only dense ReLU networks are taken.
+[`relu-float-gap`](kinds/relu-float-gap.md) for the distance between the two). Only dense ReLU
+networks are taken.
 
 ## Use
 
@@ -132,5 +117,5 @@ layers with a ReLU between each two. A disjunct whose box is empty (a lower boun
 bound) needs no proof and has `"certificate": None`.
 
 Example: `examples/python/vnnlib_property.py` (a property that holds, with a disjunct of two
-atoms proved by their sum, and the same property on a wider box, refuted by a counterexample).
+atoms of which neither is false everywhere, and the same property on a wider box, refuted by a counterexample).
 Tests of the reader: `python/tests/test_vnnlib.py`.

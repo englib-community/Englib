@@ -29,6 +29,7 @@ __all__ = [
     "relu_eval",
     "relu_float_bounds",
     "relu_float_bounds_certificate",
+    "ReluCounterexample",
     "relu_proof_certificate",
     "QUANT_ROUNDINGS",
     "quantize_layer",
@@ -955,15 +956,31 @@ def _highs(S, B, coef, facts):
     return "optimal", facts, [mult], vals
 
 
+class ReluCounterexample(ValueError):
+    """What ``relu_proof_certificate`` was asked to prove is false: the input ``input`` (exact
+    fractions, in the input set) gives an output that breaks it."""
+
+    def __init__(self, x: Sequence[Fraction], message: str):
+        self.input = list(x)
+        super().__init__(message)
+
+
+#: The variable of the linear programs of ``any_of``: by how much every claim is broken. It is not
+#: a variable of the network, and never appears in a certificate.
+_SLACK = (-1, 0)
+
+
 class _ReluSearch:
     """The intervals, the facts and the linear programs of ``relu-proof``, as the checker defines
     them (``Englib.Core.NeuralNet.Farkas``). A table of intervals ``B`` maps each variable
     ``(2ℓ, j)`` (input of layer ℓ) and ``(2ℓ + 1, j)`` (output of its affine map) to ``(l, u)``.
     ``claims`` lists the claims ``(c, d)``, each ``c · y ≤ d``; ``cons`` the input constraints
-    ``(a, b)``, each ``a · x ≤ b``."""
+    ``(a, b)``, each ``a · x ≤ b``; ``any_of`` the claims ``(a, c, d, strict)`` of which one must
+    hold, ``a · x + c · y ≤ d``: the facts then say that each is broken."""
 
-    def __init__(self, net, lo, hi, claims, cons=()):
+    def __init__(self, net, lo, hi, claims, cons=(), any_of=()):
         self.net, self.lo, self.hi = net, lo, hi
+        self.any_of = list(any_of)
         self.claims, self.cons = list(claims), list(cons)
         self.nL = len(net)
         B = {(0, j): (a, b) for j, (a, b) in enumerate(zip(lo, hi))}
@@ -980,6 +997,15 @@ class _ReluSearch:
                 bh = [max(Fraction(0), a) for a in ah]
                 for j, (a, h) in enumerate(zip(bl, bh)):
                     B[(2 * ell + 2, j)] = (a, h)
+        if self.any_of:                     # large enough never to bind
+            last = 2 * (self.nL - 1) + 1
+            size = Fraction(1)
+            for a, c, d, _ in self.any_of:
+                size += abs(d)
+                for ell, v in ((0, a), (last, c)):
+                    size += sum((abs(w) * max(abs(e) for e in B[(ell, t)])
+                                 for t, w in enumerate(v)), Fraction(0))
+            B[_SLACK] = (-size, size)
         self.B0 = B
         self.keys = sorted(B)
         self.col = {k: i for i, k in enumerate(self.keys)}
@@ -1031,7 +1057,38 @@ class _ReluSearch:
                 if w != 0:
                     f[(0, t)] = f.get((0, t), 0) - w
             out.append((4, 0, i, False, (f, b)))
+        last = 2 * (self.nL - 1) + 1
+        for i, (a, c, d, _) in enumerate(self.any_of):      # a · x + c · y − d ≥ 0
+            f = {(ell, t): w for ell, v in ((0, a), (last, c)) for t, w in enumerate(v) if w != 0}
+            out.append((5, 0, i, False, (f, -d)))
         return out
+
+    def broken(self, x):
+        """Whether the input ``x`` (exact) breaks every claim of ``any_of``."""
+        y = relu_eval(self.net, x)
+        for a, c, d, strict in self.any_of:
+            v = sum((p * q for p, q in zip(a, x)), Fraction(0)) + sum(
+                (p * q for p, q in zip(c, y)), Fraction(0))
+            if v < d or (v == d and not strict):
+                return False
+        return True
+
+    def exclude(self, B):
+        """Multipliers showing that no input at ``B`` breaks every claim of ``any_of``, or
+        ``(None, values at the optimum)``. The linear program looks for the input that breaks all
+        the claims by the most; its dual values weight the broken claims."""
+        facts = self.facts(B)
+        slack = [(kd, ell, j, eq, ({**f, _SLACK: Fraction(-1)}, k)) if kd == 5
+                 else (kd, ell, j, eq, (f, k)) for kd, ell, j, eq, (f, k) in facts]
+        _, _, cands, vals = self.lp(B, {_SLACK: Fraction(-1)}, slack)
+        for cand in cands:
+            mult = self._exact(facts, cand)
+            rest = self.low(B, ({}, Fraction(0)), facts, mult)
+            if rest > 0 or (rest == 0 and any(
+                    f[0] == 5 and m > 0 and not self.any_of[f[2]][3]
+                    for f, m in zip(facts, mult))):
+                return self._entries(facts, mult), None
+        return None, vals
 
     def target(self, i=0):
         """Claim ``i`` as a form: ``d − c · y``."""
@@ -1060,11 +1117,13 @@ class _ReluSearch:
             total += v * lo if v >= 0 else v * hi
         return total
 
-    def lp(self, B, coef):
+    def lp(self, B, coef, facts=None):
         """Minimise ``Σ coef · V`` over the relaxation at ``B``. Returns ``(status, facts,
         candidate multipliers, values of the variables at the optimum)``. Uses HiGHS through
-        SciPy when it is installed, else a simplex in pure Python."""
-        facts = self.facts(B)
+        SciPy when it is installed, else a simplex in pure Python. ``facts``: those to use, by
+        default the ones that hold at ``B``."""
+        if facts is None:
+            facts = self.facts(B)
         got = _highs(self, B, coef, facts)
         if got is not None:
             return got
@@ -1201,14 +1260,18 @@ class _ReluSearch:
 
 def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: Sequence,
                            objective: Sequence | None = None, bound=None,
-                           claims: Sequence | None = None,
+                           claims: Sequence | None = None, any_of: Sequence | None = None,
                            input_constraints: Sequence | None = None, lemmas: str = "none",
                            max_leaves: int = 4096, name: str | None = None) -> dict:
     """A ``relu-proof`` certificate: every input in the box ``[input_low, input_high]`` gives an
     output ``y`` with ``objective · y ≤ bound``.
 
     ``claims``, a list of pairs ``(objective, bound)``, adds claims that must all hold (after
-    ``objective`` and ``bound`` if given); a leaf then proves each of them. ``input_constraints``,
+    ``objective`` and ``bound`` if given); a leaf then proves each of them. ``any_of``, a list of
+    dictionaries ``{"objective": c, "inputs": a, "bound": d, "strict": False}`` (``objective`` or
+    ``inputs`` may be left out), replaces all these claims: every input then meets **at least one**
+    of ``a · x + c · y ≤ d`` (``<`` when strict), which one depending on the input. The proof
+    supposes that an input breaks all of them and finds a contradiction. ``input_constraints``,
     a list of pairs ``(a, b)``, restricts the inputs to those of the box with ``a · x ≤ b`` for
     each (a polytope cut by the box); the producer then first proves, as lemmas, the bounds that
     the constraints give to the inputs and to the neurons of the first layer.
@@ -1223,8 +1286,9 @@ def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: S
     ``a = z`` for the others, the intervals of every variable) is solved in floating point; its
     dual values become the Farkas multipliers of a leaf when the checker's exact computation
     accepts them; otherwise the neuron whose ReLU the solution violates most is split (an input
-    is split in two when no neuron is left). Raises ``ValueError`` with a counterexample when
-    the claim is false, or when more than ``max_leaves`` leaves would be needed."""
+    is split in two when no neuron is left). Raises ``ReluCounterexample`` (a ``ValueError``)
+    when the claim is false and an input that shows it is found, and ``ValueError`` when more than
+    ``max_leaves`` leaves would be needed."""
     if lemmas not in ("root", "all", "none"):
         raise ValueError('lemmas: "root", "all" or "none"')
     if (objective is None) != (bound is None):
@@ -1233,11 +1297,29 @@ def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: S
     lo = [_exact(a) for a in input_low]
     hi = [_exact(a) for a in input_high]
     cls = ([] if objective is None else [(objective, bound)]) + list(claims or [])
-    if not cls:
-        raise ValueError("give objective and bound, or claims")
+    if any_of is not None:
+        if cls:
+            raise ValueError("any_of replaces objective, bound and claims")
+        if not any_of:
+            raise ValueError("any_of: at least one claim")
+    elif not cls:
+        raise ValueError("give objective and bound, claims, or any_of")
+    n_out = len(net[-1][1])
+    anys = []
+    for i, cl in enumerate(any_of or []):
+        if not {"bound"} < set(cl) <= {"objective", "inputs", "bound", "strict"} or not (
+                {"objective", "inputs"} & set(cl)):
+            raise ValueError(f"any_of[{i}]: give bound, with objective, inputs or both "
+                             "(and strict if it is)")
+        a = [_exact(v) for v in cl.get("inputs", [])]
+        c = [_exact(v) for v in cl.get("objective", [])]
+        if ("inputs" in cl and len(a) != len(lo)) or ("objective" in cl and len(c) != n_out):
+            raise ValueError(f"any_of[{i}]: {len(lo)} weights of inputs and {n_out} of outputs "
+                             "are expected")
+        anys.append((a, c, _exact(cl["bound"]), bool(cl.get("strict", False))))
     cls = [([_exact(a) for a in c], _exact(d)) for c, d in cls]
     cons = [([_exact(a) for a in row], _exact(b)) for row, b in (input_constraints or [])]
-    S = _ReluSearch(net, lo, hi, cls, cons)
+    S = _ReluSearch(net, lo, hi, cls, cons, anys)
     nodes: list[dict] = []
     count = [0]
 
@@ -1246,13 +1328,19 @@ def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: S
         x = [min(max(a, l), u) for a, l, u in zip(x, lo, hi)]
         if not S.inside(x):
             return
+        if anys:
+            if S.broken(x):
+                raise ReluCounterexample(x, "no claim of any_of holds for the input "
+                                            f"{[float(a) for a in x]}")
+            return
         c, d = cls[i]
         y = relu_eval(layers, x)
         val = sum((ci * yi for ci, yi in zip(c, y)), Fraction(0))
         if val > d:
-            raise ValueError(f"the claim is false: the input {[float(a) for a in x]} "
-                             f"gives objective · output = {float(val)} > {float(d)}"
-                             + (f" (claim {i})" if len(cls) > 1 else ""))
+            raise ReluCounterexample(
+                x, f"the claim is false: the input {[float(a) for a in x]} "
+                   f"gives objective · output = {float(val)} > {float(d)}"
+                   + (f" (claim {i})" if len(cls) > 1 else ""))
 
     def grow(B, root):
         if root and cons:
@@ -1260,17 +1348,24 @@ def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: S
         if lemmas == "all" or (lemmas == "root" and root):
             B = S.tighten(B, nodes)
         proofs, vals, bad = [], None, 0
+        if anys:
+            entries, vals = S.exclude(B)
+            if entries is not None:
+                proofs.append([{"fact": e[:3], "m": _rat(e[3])} for e in entries])
+            elif vals is not None:
+                counterexample(vals, 0)     # a quick test, before splitting further
         for i in range(len(cls)):
             entries, vals = S.prove(B, S.target(i))
             if entries is None:
                 bad = i
                 break
             proofs.append([{"fact": e[:3], "m": _rat(e[3])} for e in entries])
-        if len(proofs) == len(cls):
+        wanted = 1 if anys else len(cls)
+        if len(proofs) == wanted:
             count[0] += 1
             if count[0] > max_leaves:
                 raise ValueError(f"more than {max_leaves} leaves needed")
-            nodes.append({"leaf": proofs[0]} if len(cls) == 1 else {"leaves": proofs})
+            nodes.append({"leaf": proofs[0]} if wanted == 1 else {"leaves": proofs})
             return
         pick = S.choose(B, vals)
         if pick is not None:
@@ -1302,6 +1397,16 @@ def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: S
     if len(cls) > (objective is not None):
         cert["claims"] = [{"objective": [_rat(a) for a in c], "bound": _rat(d)}
                           for c, d in cls[(objective is not None):]]
+    if anys:
+        cert["anyOf"] = []
+        for cl, (a, c, d, strict) in zip(any_of, anys):
+            o = {"objective": [_rat(v) for v in c]} if "objective" in cl else {}
+            if "inputs" in cl:
+                o["inputs"] = [_rat(v) for v in a]
+            o["bound"] = _rat(d)
+            if strict:
+                o["strict"] = True
+            cert["anyOf"].append(o)
     if cons:
         cert["inputConstraints"] = [{"a": [_rat(a) for a in row], "b": _rat(b)}
                                     for row, b in cons]

@@ -85,9 +85,28 @@ structure Query where
   /-- The bound of the claim. -/
   d : Rat
 
+/-- One of several claims of which at least one must hold: `a · x + c · y ≤ d` for the input `x`
+and the output `y` (`<` when `strict`). -/
+structure AnyClaim where
+  /-- The weights of the inputs (none by default: a claim on the output alone). -/
+  a : List Rat := []
+  /-- The weights of the outputs. -/
+  c : List Rat
+  /-- The bound. -/
+  d : Rat
+  /-- Whether the inequality is strict. -/
+  strict : Bool := false
+  deriving Inhabited
+
+/-- The claim holds for the input `x` and the output `y`. -/
+def AnyClaim.Holds (v : AnyClaim) (x y : List Rat) : Prop :=
+  if v.strict then dot v.a x + dot v.c y < v.d else dot v.a x + dot v.c y ≤ v.d
+
 /-- What a query may add to the box and the claim: linear constraints `A x ≤ b` on the input
 (row `i` of `A` with entry `i` of `b`; the input set is then the box cut by this polytope), and
-further claims `c' · y ≤ d'` that must hold as well (a conjunction). The default adds nothing. -/
+further claims `c' · y ≤ d'` that must hold as well (a conjunction). Or `any`, a list of claims
+of which every input must meet at least one (a disjunction); it then replaces the claim of the
+query and the further ones. The default adds nothing. -/
 structure Extra where
   /-- The rows `a_i` of the input constraints `a_i · x ≤ b_i`. -/
   A : List (List Rat) := []
@@ -95,14 +114,18 @@ structure Extra where
   b : List Rat := []
   /-- Further claims `(c', d')`, each `c' · y ≤ d'`. -/
   more : List (List Rat × Rat) := []
+  /-- If not empty, the claims of which at least one must hold, in place of all the others. -/
+  any : List AnyClaim := []
 
 /-- The input `x` meets the constraints `a_i · x ≤ b_i` (for each `i` with both a row and a
 right-hand side). -/
 def InPoly (A : List (List Rat)) (b : List Rat) (x : List Rat) : Prop :=
   ∀ i, i < A.length → i < b.length → dot (A.getD i []) x ≤ b.getD i 0
 
-/-- Every claim of a query: `c · y ≤ d` first, then the further ones. -/
-def claims (Q : Query) (X : Extra) : List (List Rat × Rat) := (Q.c, Q.d) :: X.more
+/-- The claims of a query that must all hold: `c · y ≤ d` first, then the further ones. None
+when the query is on at least one of the claims `X.any`. -/
+def claims (Q : Query) (X : Extra) : List (List Rat × Rat) :=
+  if X.any.isEmpty then (Q.c, Q.d) :: X.more else []
 
 /-- A table of intervals, one per variable: `B[i][j]` is that of variable `(i, j)`. -/
 abbrev Bounds := Array (Array (Rat × Rat))
@@ -139,6 +162,8 @@ structure Prep where
   conB : Array Rat
   /-- The claims. -/
   cl : Array (List Rat × Rat)
+  /-- The claims of which at least one must hold (empty: the claims `cl` must all hold). -/
+  any : Array AnyClaim
   /-- The weight rows of each layer. -/
   rows : Array (Array (List Rat))
   /-- The biases of each layer. -/
@@ -149,6 +174,7 @@ structure Prep where
 /-- The tables of a query, with its input constraints and further claims (none by default). -/
 def prep (Q : Query) (X : Extra := {}) : Prep :=
   { Q := Q, X := X, conA := X.A.toArray, conB := X.b.toArray, cl := (claims Q X).toArray,
+    any := X.any.toArray,
     rows := (Q.net.map fun L => L.W.toArray).toArray,
     bias := (Q.net.map fun L => L.b.toArray).toArray, B0 := initB Q }
 
@@ -202,13 +228,20 @@ def triForm (l u : Rat) (ℓ j : Nat) : Form :=
 /-- Input constraint `i`: `b_i − a_i · x`, at least 0 on the input set. -/
 def conForm (P : Prep) (i : Nat) : Form := ⟨terms 0 0 (P.conA.getD i []), P.conB.getD i 0⟩
 
+/-- Claim `i` of `any` as a form: `d − a · x − c · y`, at least 0 when the claim holds. -/
+def claimForm (P : Prep) (i : Nat) : Form :=
+  let v := P.any.getD i default
+  ⟨terms (2 * (P.nL - 1) + 1) 0 v.c ++ terms 0 0 v.a, v.d⟩
+
 /-- A multiplier: `(kind, ℓ, j, m)`. -/
 abbrev Entry := Nat × Nat × Nat × Rat
 
 /-- The fact named by a multiplier `(kind, ℓ, j, m)` with its multiplier, if it may be used with
 it under the intervals `B` (`[l, u]` that of `z`): kind 0, the affine map (any sign); 1,
 `a ≥ z` (`m ≥ 0`); 2, the triangle (`m ≥ 0`, and `l < 0 < u`); 3, `a = z` (any sign; `l ≥ 0`);
-4, input constraint `j` (`ℓ = 0`, `m ≥ 0`). Kinds 1 to 3 need a hidden neuron. -/
+4, input constraint `j` (`ℓ = 0`, `m ≥ 0`); 5, claim `j` of `any` is broken, `a · x + c · y ≥ d`
+(`ℓ = 0`, `m ≥ 0`): the proof that at least one of the claims holds is by contradiction, so every
+leaf and lemma may suppose that none does. Kinds 1 to 3 need a hidden neuron. -/
 def entryForm (P : Prep) (B : Bounds) (e : Entry) : Option (Rat × Form) :=
   let kd := e.1
   let ℓ := e.2.1
@@ -226,6 +259,8 @@ def entryForm (P : Prep) (B : Bounds) (e : Entry) : Option (Rat × Form) :=
     if ℓ + 1 < P.nL ∧ 0 ≤ lu.1 then some (m, reluForm ℓ j) else none
   else if kd = 4 then
     if 0 < P.nL ∧ ℓ = 0 ∧ j < P.nCon ∧ 0 ≤ m then some (m, conForm P j) else none
+  else if kd = 5 then
+    if 0 < P.nL ∧ ℓ = 0 ∧ j < P.any.size ∧ 0 ≤ m then some (-m, claimForm P j) else none
   else none
 
 /-- Claim `i` as a form: `d − c · y`, where `y` is the output of the last layer. -/
@@ -249,6 +284,21 @@ def leafOk (P : Prep) (B : Bounds) (t : Form) (es : List Entry) : Bool :=
   | none => false
   | some fs => decide (0 ≤ (rest t fs).low B.get)
 
+/-- A multiplier that makes a sum of facts positive, and not only at least 0: a positive one on a
+broken claim that is not strict (`a · x + c · y ≤ d` is broken only by `> d`). -/
+def breaks (P : Prep) (e : Entry) : Bool :=
+  e.1 == 5 && decide (0 < e.2.2.2) && !(P.any.getD e.2.2.1 default).strict
+
+/-- A Farkas proof that no input breaks every claim of `any` under the intervals `B`: the facts
+with their multipliers add up to at most 0 over the intervals, although each is at least 0, and
+either the sum is below 0 or one of its facts is above 0 (`breaks`). -/
+def noneOk (P : Prep) (B : Bounds) (es : List Entry) : Bool :=
+  match es.mapM (entryForm P B) with
+  | none => false
+  | some fs =>
+    let r := (rest ⟨[], 0⟩ fs).low B.get
+    decide (0 < r) || (decide (0 ≤ r) && es.any (breaks P))
+
 /-- A proof tree. -/
 inductive PTree where
   /-- A leaf: multipliers proving the claim (the first one; the others with nothing). -/
@@ -264,23 +314,34 @@ inductive PTree where
 def side (B : Bounds) (k : Key) (upper : Bool) (v : Rat) : Rat × Rat :=
   if upper then ((B.get k).1, v) else (v, (B.get k).2)
 
-/-- What a leaf asks to check: each claim, with the multipliers given for it. -/
-def leafObls (P : Prep) (B : Bounds) (ess : List (List Entry)) :
-    List (Bounds × Form × List Entry) :=
-  (List.range P.cl.size).map fun i => (B, target P i, ess.getD i [])
+/-- Something to check: at some intervals, multipliers that prove a form at least 0, or (`none`)
+that no input there breaks every claim of `any`. -/
+abbrev Obl := Bounds × Option Form × List Entry
+
+/-- The check of an `Obl`. -/
+def oblOk (P : Prep) (o : Obl) : Bool :=
+  match o.2.1 with
+  | some t => leafOk P o.1 t o.2.2
+  | none => noneOk P o.1 o.2.2
+
+/-- What a leaf asks to check: each claim, with the multipliers given for it; or, for at least one
+claim of `any`, that not all of them are broken. -/
+def leafObls (P : Prep) (B : Bounds) (ess : List (List Entry)) : List Obl :=
+  if P.any.isEmpty then (List.range P.cl.size).map fun i => (B, some (target P i), ess.getD i [])
+  else [(B, none, ess.getD 0 [])]
 
 /-- What a tree asks to check: each leaf and each lemma, with its intervals and its form. -/
-def obls (P : Prep) : Bounds → PTree → List (Bounds × Form × List Entry)
+def obls (P : Prep) : Bounds → PTree → List Obl
   | B, .leaf es => leafObls P B [es]
   | B, .leaves ess => leafObls P B ess
   | B, .split k v t0 t1 =>
     obls P (narrow P B k (side B k true v)) t0 ++ obls P (narrow P B k (side B k false v)) t1
   | B, .lemma k up v es t =>
-    (B, boundForm k up v, es) :: obls P (narrow P B k (side B k up v)) t
+    (B, some (boundForm k up v), es) :: obls P (narrow P B k (side B k up v)) t
 
 /-- **The check**: the network has a layer, and every leaf and lemma passes (on several cores). -/
 def check (P : Prep) (t : PTree) : Bool :=
-  decide (0 < P.nL) && Par.all (fun o => leafOk P o.1 o.2.1 o.2.2) (obls P P.B0 t)
+  decide (0 < P.nL) && Par.all (oblOk P) (obls P P.B0 t)
 
 end Farkas
 

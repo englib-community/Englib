@@ -101,6 +101,55 @@
         }
       }
     },
+    "anyOf": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Claims inputs · x + objective · y ≤ bound of which every input must meet at least one, in place of objective, bound and claims.",
+      "items": {
+        "type": "object",
+        "required": [
+          "bound"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "objective"
+            ]
+          },
+          {
+            "required": [
+              "inputs"
+            ]
+          }
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "objective": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "Weights of the outputs (default: none)."
+          },
+          "inputs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "Weights of the inputs (default: none)."
+          },
+          "bound": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "strict": {
+            "type": "boolean",
+            "description": "Whether the inequality is strict, < (default false)."
+          }
+        }
+      }
+    },
     "inputConstraints": {
       "type": "array",
       "description": "Linear constraints a · x ≤ b on the input: the input set is the box cut by them (a polytope).",
@@ -192,7 +241,7 @@
                   },
                   "minItems": 3,
                   "maxItems": 3,
-                  "description": "[kind, layer, neuron]: 0 the affine map z = W x + b (any sign), 1 a ≥ z (m ≥ 0), 2 the triangle a ≤ u (z − l)/(u − l) (m ≥ 0, l < 0 < u), 3 a = z for an active neuron (any sign), 4 with [4, 0, i] input constraint i (m ≥ 0)."
+                  "description": "[kind, layer, neuron]: 0 the affine map z = W x + b (any sign), 1 a ≥ z (m ≥ 0), 2 the triangle a ≤ u (z − l)/(u − l) (m ≥ 0, l < 0 < u), 3 a = z for an active neuron (any sign), 4 with [4, 0, i] input constraint i (m ≥ 0), 5 with [5, 0, i] claim i of anyOf is broken (m ≥ 0)."
                 },
                 "m": {
                   "$ref": "common.schema.json#/$defs/rat"
@@ -219,7 +268,7 @@
                   },
                   "minItems": 3,
                   "maxItems": 3,
-                  "description": "[kind, layer, neuron]: 0 the affine map z = W x + b (any sign), 1 a ≥ z (m ≥ 0), 2 the triangle a ≤ u (z − l)/(u − l) (m ≥ 0, l < 0 < u), 3 a = z for an active neuron (any sign), 4 with [4, 0, i] input constraint i (m ≥ 0)."
+                  "description": "[kind, layer, neuron]: 0 the affine map z = W x + b (any sign), 1 a ≥ z (m ≥ 0), 2 the triangle a ≤ u (z − l)/(u − l) (m ≥ 0, l < 0 < u), 3 a = z for an active neuron (any sign), 4 with [4, 0, i] input constraint i (m ≥ 0), 5 with [5, 0, i] claim i of anyOf is broken (m ≥ 0)."
                 },
                 "m": {
                   "$ref": "common.schema.json#/$defs/rat"
@@ -250,7 +299,7 @@
                     },
                     "minItems": 3,
                     "maxItems": 3,
-                    "description": "[kind, layer, neuron]: 0 the affine map z = W x + b (any sign), 1 a ≥ z (m ≥ 0), 2 the triangle a ≤ u (z − l)/(u − l) (m ≥ 0, l < 0 < u), 3 a = z for an active neuron (any sign), 4 with [4, 0, i] input constraint i (m ≥ 0)."
+                    "description": "[kind, layer, neuron]: 0 the affine map z = W x + b (any sign), 1 a ≥ z (m ≥ 0), 2 the triangle a ≤ u (z − l)/(u − l) (m ≥ 0, l < 0 < u), 3 a = z for an active neuron (any sign), 4 with [4, 0, i] input constraint i (m ≥ 0), 5 with [5, 0, i] claim i of anyOf is broken (m ≥ 0)."
                   },
                   "m": {
                     "$ref": "common.schema.json#/$defs/rat"
@@ -383,6 +432,11 @@
       "required": [
         "claims"
       ]
+    },
+    {
+      "required": [
+        "anyOf"
+      ]
     }
   ],
   "dependentRequired": {
@@ -392,5 +446,14 @@
     "bound": [
       "objective"
     ]
+  },
+  "dependentSchemas": {
+    "anyOf": {
+      "properties": {
+        "objective": false,
+        "bound": false,
+        "claims": false
+      }
+    }
   }
 }

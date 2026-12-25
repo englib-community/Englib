@@ -45,6 +45,14 @@ not: the claims are then theirs first, followed by `claims`). With several claim
 `{"leaves": [[...], [...], ...]}`, one list of multipliers per claim, in order; `"leaf": [...]`
 gives those of the first claim only (the others must then hold with no multipliers).
 
+Or `anyOf` in place of all these claims: a list of claims of which every input must meet **at least
+one**, `{"objective": [...], "bound": r}` for `objective · y ≤ bound`, with optional `inputs`
+(weights of the inputs: `inputs · x + objective · y ≤ bound`) and `strict` (`<`). The proof is by
+contradiction: every leaf and lemma may suppose that the input breaks all of them, fact
+`[5, 0, i]` (claim `i` is broken: `inputs · x + objective · y ≥ bound`, `m ≥ 0`), and a leaf
+(`"leaf"`) gives multipliers whose sum of facts is negative over the intervals, or at most 0 when
+one of them breaks a claim that is not strict.
+
 ## Main definitions
 
 * `Cert.ReluProofLit`, `Cert.VerifiedReluProof`, `Cert.verifyReluProofJson`.
@@ -54,6 +62,8 @@ gives those of the first claim only (the others must then hold with no multiplie
 * `Cert.VerifiedReluProof.holds` (in `Englib.Cert.Core.NeuralNetProof.Meaning`): **every input in
   the box that meets the input constraints meets every claim**, for the network in exact
   arithmetic.
+* `Cert.VerifiedReluProof.holds_any`: **with `anyOf`, every such input meets at least one of its
+  claims**.
 
 ## Tags
 
@@ -117,6 +127,18 @@ structure ReluClaimLit where
   bound : RatLit
   deriving FromJson, ToJson
 
+/-- One of the claims of `anyOf`: `inputs · x + objective · y ≤ bound`. -/
+structure ReluAnyLit where
+  /-- The weights of the outputs (default: none, a claim on the input alone). -/
+  objective : Option (Array RatLit) := none
+  /-- The weights of the inputs (default: none, a claim on the output alone). -/
+  inputs : Option (Array RatLit) := none
+  /-- The bound. -/
+  bound : RatLit
+  /-- Whether the inequality is strict, `<` (default false). -/
+  strict : Option Bool := none
+  deriving FromJson, ToJson
+
 /-- Raw (untrusted) `relu-proof` certificate. -/
 structure ReluProofLit where
   /-- Must be `"relu-proof"`. -/
@@ -135,6 +157,9 @@ structure ReluProofLit where
   inputConstraints : Option (Array ReluConLit) := none
   /-- Further claims, all to be proved (optional). -/
   claims : Option (Array ReluClaimLit) := none
+  /-- Claims of which every input must meet at least one, in place of `objective`, `bound` and
+  `claims` (optional). -/
+  anyOf : Option (Array ReluAnyLit) := none
   /-- The proof tree, in preorder. -/
   nodes : Array ReluNodeLit
   /-- A name for the network or the property (optional). -/
@@ -247,12 +272,44 @@ def reluLeafError (P : Prep) (B : Englib.NeuralNet.Farkas.Bounds)
     let e := es[r]!
     s!"multiplier {r} (fact [{e.1}, {e.2.1}, {e.2.2.1}]) may not be used here: no such fact, a \
       negative multiplier for an inequality, a triangle for a neuron whose z is not of both \
-      signs, a = z for a neuron whose z may be negative, or an input constraint that is not \
-      [4, 0, i] with i a constraint and m ≥ 0"
+      signs, a = z for a neuron whose z may be negative, an input constraint that is not \
+      [4, 0, i] with i a constraint and m ≥ 0, or a broken claim that is not [5, 0, i] with i a \
+      claim of anyOf and m ≥ 0"
   | none =>
     let fs := es.filterMap (entryForm P B)
     s!"the rest t − Σ m · fact may be negative: its lower bound over the intervals is \
       {showShort ((rest t fs).low B.get)}; split more, add lemmas or improve the multipliers"
+
+/-- Why something to check fails: at least one claim of `anyOf` (no form), or a claim or lemma. The
+refusal of multipliers that are allowed but do not suffice is marked "not proved". -/
+def reluOblError (P : Prep) (where' : String) (o : Obl) : String :=
+  let bad := o.2.2.any fun e => (entryForm P o.1 e).isNone
+  match o.2.1 with
+  | some t =>
+    let e := s!"{where'}: {reluLeafError P o.1 t o.2.2}"
+    if bad then e else notProved e
+  | none =>
+    if bad then s!"{where'}: {reluLeafError P o.1 ⟨[], 0⟩ o.2.2}"
+    else
+      let r := (rest ⟨[], 0⟩ (o.2.2.filterMap (entryForm P o.1))).low o.1.get
+      notProved s!"{where'}: the multipliers do not exclude an input that breaks every claim of \
+        anyOf: Σ m · fact may reach {showShort (-r)}, which must be below 0, or 0 with a positive \
+        multiplier on a broken claim that is not strict; split more, add lemmas or improve the \
+        multipliers"
+
+/-- The claims of `anyOf`, for `n` inputs and `width` outputs. -/
+def reluAny (n width : Nat) (cls : Array ReluAnyLit) : Except String (List AnyClaim) := do
+  let mut out : List AnyClaim := []
+  for cl in cls.reverse, r in [0:cls.size] do
+    let i := cls.size - 1 - r
+    if cl.objective.isNone && cl.inputs.isNone then
+      throw s!"anyOf[{i}]: give objective, inputs or both"
+    if let some c := cl.objective then checkVector s!"anyOf[{i}].objective" c width
+    if let some a := cl.inputs then checkVector s!"anyOf[{i}].inputs" a n
+    checkVector s!"anyOf[{i}].bound" #[cl.bound] 1
+    out := { a := ratList (cl.inputs.getD #[]), c := ratList (cl.objective.getD #[]),
+             d := cl.bound.toRat, strict := cl.strict.getD false } :: out
+  return out
 
 /-- Validate a raw `relu-proof` certificate. -/
 def verifyReluProof (cert : ReluProofLit) : Except String VerifiedReluProof := do
@@ -284,15 +341,21 @@ def verifyReluProof (cert : ReluProofLit) : Except String VerifiedReluProof := d
     checkVector s!"claims[{i}].objective" cl.objective width
     checkVector s!"claims[{i}].bound" #[cl.bound] 1
     more := (ratList cl.objective, cl.bound.toRat) :: more
-  let (c, d, others) ← match first ++ more with
-    | (c, d) :: rest => pure (c, d, rest)
-    | [] => throw "objective: give objective and bound, or claims"
+  let any ← reluAny n width (cert.anyOf.getD #[])
+  let (c, d, others) ← match first ++ more, cert.anyOf with
+    | (c, d) :: rest, none => pure (c, d, rest)
+    | [], none => throw "objective: give objective and bound, claims, or anyOf"
+    | [], some a =>
+      if a.isEmpty then throw "anyOf: at least one claim (none could hold)"
+      pure ([], 0, [])
+    | _ :: _, some _ =>
+      throw "anyOf: it replaces objective, bound and claims; give one or the other"
   let cons := cert.inputConstraints.getD #[]
   for con in cons, i in [0:cons.size] do
     checkVector s!"inputConstraints[{i}].a" con.a n
     checkVector s!"inputConstraints[{i}].b" #[con.b] 1
   let X : Extra := ⟨cons.toList.map (fun c => ratList c.a), cons.toList.map (fun c => c.b.toRat),
-    others⟩
+    others, any⟩
   let l := ratList cert.inputLow
   let u := ratList cert.inputHigh
   for a in l, b in u, j in [0:n] do
@@ -308,9 +371,8 @@ def verifyReluProof (cert : ReluProofLit) : Except String VerifiedReluProof := d
     return ⟨Q, X, t, h⟩
   else
     let os := obls P P.B0 t
-    for o in os, w in reluWhere P.cl.size [] t do
-      unless leafOk P o.1 o.2.1 o.2.2 do
-        throw s!"{w}: {reluLeafError P o.1 o.2.1 o.2.2}"
+    for o in os, w in reluWhere (if any.isEmpty then P.cl.size else 1) [] t do
+      unless oblOk P o do throw (reluOblError P w o)
     throw "the check failed"
 
 /-- `verifyReluProof` of a certificate's JSON value. -/
@@ -341,7 +403,8 @@ def checkReluProof : KindCheck := .json fun j => do
   let nCon := min V.X.A.length V.X.b.length
   let inputs := if nCon = 0 then "every input in the box"
     else s!"every input in the box that meets the {nCon} input constraints"
-  let claim := if V.X.more.isEmpty then s!"objective · output ≤ {showShort V.Q.d}"
+  let claim := if !V.X.any.isEmpty then s!"at least one of the {V.X.any.length} claims of anyOf"
+    else if V.X.more.isEmpty then s!"objective · output ≤ {showShort V.Q.d}"
     else s!"each of the {V.X.more.length + 1} claims"
   pure ("proved",
     s!"  ({inputs} gives {claim}; \

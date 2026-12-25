@@ -10,8 +10,8 @@ or "output 1 is at least output 0 while output 0 is at least 1.5".
 
 - On the box [-0.5, 0.5]² the property holds. ``vnnlib_relu_proofs`` gives one ``relu-proof``
   certificate per part: output 0 stays above 0.1; and, for the second part, neither atom is
-  false everywhere, but their sum is (output 1 stays below 1.5). The checker accepts both, and
-  ``vnnlib_plan_check`` finds that the two claims are those of the property: the query is
+  false everywhere, but at each input at least one of them is (``anyOf``). The checker accepts
+  both, and ``vnnlib_plan_check`` finds that their claims are those of the property: the query is
   ``unsat``, there is no counterexample.
 - On the box [-1, 1]² the property is false: the producer returns a counterexample, checked in
   exact arithmetic, and no certificate.
@@ -92,8 +92,7 @@ BAD = {"relu_proof_vnnlib_wider_box": wider_box()}
 def main() -> int:
     for p in PLAN:
         c = p["certificate"]
-        print(f"disjunct {p['disjunct']}: multipliers {[str(a) for a in p['multipliers']]}, "
-              f"claim {c['objective']} · y <= {c['bound']}, {len(c['nodes'])} nodes")
+        print(f"disjunct {p['disjunct']}: at least one of {c['anyOf']}, {len(c['nodes'])} nodes")
     problems = vnnlib_plan_check(HOLDS, NET, PLAN)
     print("plan against the property:", "as stated" if not problems else problems)
     cex = refuted()

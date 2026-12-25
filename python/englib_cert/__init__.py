@@ -1307,6 +1307,7 @@ from .network_checks import (  # noqa: F401
 )
 from .neural_net import (  # noqa: F401
     QUANT_ROUNDINGS,
+    ReluCounterexample,
     graph_bounds,
     graph_eval,
     graph_slopes,
