@@ -213,7 +213,8 @@ Why SciLean is not used yet, the module system, and how the checker is built: se
 
 * **Kernel-checked**: all theorems, and `decide +kernel` claims on fixed data
   (see the files of `Tests/` and the tutorial). CI checks that every Englib
-  declaration depends only on the three standard axioms.
+  declaration depends only on the three standard axioms. Every week, independent proof
+  checkers check them again.
 * **Proof-carrying**: `Cert.verify` returns a `VerifiedTruss` that contains a
   proof of validity. Trusted additionally: the JSON-to-object mapping in
   `Englib/Cert/Civil/Truss/Equilibrium.lean` and the Lean runtime.

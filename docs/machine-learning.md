@@ -1505,7 +1505,10 @@ binomial bound, then a formula for the radius. It is on the roadmap.
 
 **What is the trusted base?**
 With the native program: Lean's kernel for the theorems, Lean's compiler and runtime for the run, the JSON
-reader, and the definitions being the ones you mean. Inside Lean: the kernel and the definitions.
+reader, and the definitions being the ones you mean. Inside Lean: the kernel and the definitions. The kernel is not
+alone: every week, four independent proof checkers (`lean4lean`, `nanoda`, `con-leche`, `con-ron`) check all
+of Englib and the parts of Mathlib that it uses, about 470,000 declarations
+([workflow](https://github.com/englib-community/Englib/actions/workflows/proof-checkers.yml)).
 
 **Do you use `sorry` or `native_decide`?**
 No. Continuous integration checks that every declaration depends only on the three standard axioms.
