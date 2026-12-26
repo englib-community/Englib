@@ -7,7 +7,7 @@ module
 
 public import Englib.Core.NeuralNet.Graph.Defs
 public import Englib.Core.NeuralNet
-public import Englib.Core.Elementary.Exp
+public import Englib.Core.Elementary.ExpInt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
@@ -341,24 +341,11 @@ theorem leaky_mem {a lo hi : ℚ} {x : ℝ} (h1 : (lo : ℝ) ≤ x) (h2 : x ≤ 
       | exact le_max_of_le_right (by linarith)
       | exact le_max_of_le_left (by nlinarith)
 
-lemma expLoQ_le (q : ℚ) : (ExpBounds.expLoQ q : ℝ) ≤ Real.exp q := by
-  rw [ExpBounds.expLoQ_eq]; exact ExpBounds.expLo_le q
+lemma le_expUp (q : ℚ) : Real.exp q ≤ (expUp q : ℝ) := ExpInt.le_expHi q
 
-lemma le_expHiQ (q : ℚ) : Real.exp q ≤ (ExpBounds.expHiQ q : ℝ) := by
-  rw [ExpBounds.expHiQ_eq]; exact ExpBounds.le_expHi q
+lemma expDn_le (q : ℚ) : (expDn q : ℝ) ≤ Real.exp q := ExpInt.expLo_le q
 
-lemma le_expUp (q : ℚ) : Real.exp q ≤ (expUp q : ℝ) :=
-  le_trans (Real.exp_le_exp.2 (by exact_mod_cast ExpBounds.le_roundUp q))
-    (le_expHiQ (ExpBounds.roundUp q))
-
-lemma expDn_le (q : ℚ) : (expDn q : ℝ) ≤ Real.exp q := by
-  unfold expDn
-  push_cast
-  exact max_le (Real.exp_pos _).le (le_trans (expLoQ_le _)
-    (Real.exp_le_exp.2 (by exact_mod_cast ExpBounds.roundDown_le q)))
-
-lemma expDn_nonneg (q : ℚ) : (0 : ℝ) ≤ expDn q := by
-  unfold expDn; push_cast; exact le_max_left _ _
+lemma expDn_nonneg (q : ℚ) : (0 : ℝ) ≤ expDn q := by exact_mod_cast ExpInt.expLo_nonneg q
 
 /-- `sigLo a` lies below the sigmoid of every `x ≥ a`. -/
 lemma sigLo_le {a : ℚ} {x : ℝ} (h : (a : ℝ) ≤ x) : (sigLo a : ℝ) ≤ sigR x := by

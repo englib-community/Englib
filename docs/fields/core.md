@@ -29,6 +29,7 @@
 | `Core.Dynamics.StateSpace` | `StateSpace R σ ι ο`, `DLTI R n m p`, `ContLTI` | superposition, free/forced split, `x_k = Aᵏ x₀`, CT equilibria |
 | `Core.Elementary.CosPi` | exact bounds for `cos (π c)` at a fraction `c` | **`cos (π c)` within about `10⁻¹⁹ (1 + |c|)`** |
 | `Core.Elementary.Exp` | exact bounds for `exp` and `log` | **`expLo q ≤ eᑫ ≤ expHi q`, within about 10⁻¹⁵** |
+| `Core.Elementary.ExpInt` | bounds of `e^q` in integer arithmetic, for checks that need many of them | **`expLo q ≤ e^q ≤ expHi q`**, within about `10⁻²⁷` of the value |
 | `Core.Elementary.Log` | exact bounds of logarithms | **`lo ≤ log q ≤ hi`** for any positive rational |
 | `Core.Elementary.Sqrt` | exact bounds of square roots | **`lo ≤ √q ≤ hi`**, checked by squaring |
 | `Core.Elementary.Trig` | exact bounds for `sin`, `cos` and `π` | **`sin c` and `cos c` within a proved error, about 10⁻¹⁹; `piLo < π < piHi`** |
@@ -91,6 +92,7 @@
 | `Core.NeuralNet.Quantized` | quantised networks in integer arithmetic: zero points, fixed-point multipliers, rounding rules, clamps | **every input in a box gives an output within the computed bounds**, and no accumulator overflows |
 | `Core.NeuralNet.Rounded` | rounding to nearest in a binary format, sums in any order, ReLU networks run in floating point | **every input in a box gives, in floating point, an output within the computed bounds** |
 | `Core.NeuralNet.Slope` | interval bounds on the slopes of network graphs | **monotonicity and Lipschitz bounds of a network over a box of inputs** |
+| `Core.NeuralNet.SmoothLine` | lines below and above the sigmoid and tanh on an interval, from bounds of the exponential | **the functions lie between the lines, at every real point of the interval** |
 | `Core.NeuralNet.Vnnlib` | properties of ReLU networks as VNN-LIB writes them, their normal form, and the query of each disjunct | **a passing check shows that no input and output of the network meet all the assertions** |
 | `Core.ODE`, `Core.ODE.Check`, `Core.ODE.Euclid`, `Core.ODE.Coord`, `Core.ODE.Path`, `Core.ODE.Matrix` | trajectories of differential equations | **every true solution stays within the Grönwall bound of a solver's path; errors shrink when the system damps them, also when it swings (in new coordinates); one path covers a range of parameters** |
 | `Core.Parallel` | sums and checks over a list, one task per chunk | **equal to the plain sum and check, by proof** |

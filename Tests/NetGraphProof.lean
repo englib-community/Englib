@@ -73,9 +73,30 @@ def pool : List GOp := [.maxpool 0 #[#[0, 1]], .affine 0 #[#[(0, 1)]] #[0],
 #guard !check (onBox 1 [.leaky 0 (1 / 2)] [-1] (4 / 10)) here
 #guard check (onBox 1 [.leaky 0 (-1)] [-1] 0) (.split 0 0 0 here here)
 
-/- A smooth activation by its range: σ(x) ≤ 74/100 on [−1, 1]. -/
-#guard check (onBox 1 [.sigmoid 0] [1] (74 / 100)) here
-#guard !check (onBox 1 [.sigmoid 0] [1] (73 / 100)) here
+/- A smooth activation by its range, with the factor 0: σ(x) ≤ 74/100 on [−1, 1]. -/
+def range1 : Tree := .leaf [{ slopes := #[[(0, 0)]] }]
+#guard check (onBox 1 [.sigmoid 0] [1] (74 / 100)) range1
+#guard !check (onBox 1 [.sigmoid 0] [1] (73 / 100)) range1
+
+/- By its lines: tanh x − (4/5) x, at most 0.062 on [−1, 1], is shown to be at most 8/100, where the
+range gives 76/100 + 4/5. It is not at most 6/100, whatever the splits. -/
+def bend : List GOp := [.tanh 0, .affine 0 #[#[(0, -4 / 5)]] #[0], .add 1 2]
+#guard check (onBox 1 bend [1] (8 / 100)) here
+#guard !check (onBox 1 bend [1] (8 / 100)) range1
+#guard !check (onBox 1 bend [1] (6 / 100)) (.split 0 0 0 here (.split 0 0 (1 / 2) here here))
+/- On [−3, 0], x / 3 − tanh x is at most 0.44. The line shows 0.64, and two cases show 0.57: the
+lines are computed again in each case. -/
+def low3 : Query := ⟨#[.tanh 0, .affine 0 #[#[(0, 1 / 3)]] #[0], .affine 1 #[#[(0, -1)]] #[0],
+  .add 2 3], #[-3], #[0], [([1], 6 / 10)], []⟩
+#guard !check low3 here
+#guard check low3 (.split 0 0 (-6 / 5) here here)
+
+/- `sigConst` is a true bound at every point of a grid, for any slopes and points. -/
+#guard [-1, 0, 1 / 10, 1 / 4, 1].all fun s => [-5, -1, 0, 2].all fun t =>
+  [(-3, 2), (-2, -1), (1, 2), (0, 1), (-1, 0), (-1, 1)].all fun (l, u) =>
+    (List.range 9).all fun i =>
+      let z : Rat := l + (u - l) * i / 8
+      decide (s * z + SmoothLine.sigConst s t l u ≤ sigHi z)
 
 /- The ranges: max(0, |x| − 1/2) is at most 1/2, seen only with them. -/
 def deep : List GOp := [.affine 0 #[#[(0, 1)], #[(0, -1)]] #[0, 0], .relu 1,

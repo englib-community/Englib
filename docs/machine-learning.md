@@ -711,8 +711,8 @@ What each family covers:
 | `relu-bounds` | yes | | | |
 | `relu-proof`, `vnnlib-proof` | yes | | | yes |
 | `net-graph-bounds` | yes | yes | yes | |
-| `net-graph-proof` | yes | yes | by their range | yes |
-| `net-graph-deployed` | yes | yes | by their range | yes |
+| `net-graph-proof` | yes | yes | sigmoid, tanh; softmax by its range | yes |
+| `net-graph-deployed` | yes | yes | the same | yes |
 | `net-graph-slopes` | yes | yes | not softmax | |
 | `net-graph-float-bounds` | yes | yes | with a declared library accuracy | |
 
@@ -906,7 +906,11 @@ intervals cannot see. A maximum has a line too: for **any** slopes `d_j`,
 
 > `A · max(x) ≥ Σ d_j x_j + k`, with `k` the least over which entry is the maximum.
 
-The theorems are `GraphProof.goBack_le` and `maxConst_le`, for every *real* input.
+The sigmoid is convex below 0 and concave above. So a line lies below it on an interval as soon as it lies below a
+tangent on the convex side, and below the curve at the ends on the concave side. tanh follows, and the lines above,
+by symmetry. On `[−1, 1]`, the gap between the two lines of tanh is 0.11 on average, and that of its box 1.52.
+
+The theorems are `GraphProof.goBack_le`, `maxConst_le` and `SmoothLine.sigConst_le`, for every *real* input.
 
 **Ranges first.** The bound is only as good as the intervals `[l, u]`. A node `{"ranges": true}` asks the
 checker to tighten the interval of every neuron by its own backward bound, layer by layer. This matters more
@@ -1312,7 +1316,7 @@ checked by the computer:
 further: their cost grows with the number of weights. Vision models of industrial size and language models are out of reach.
 
 **Tightness.** Interval bounds widen with depth. Backward bounds do much better, but in `net-graph-proof` the
-sigmoid, tanh and softmax are known by their range only. In integers, only dense networks are covered.
+softmax is known by its range only. In integers, only dense networks are covered.
 
 **Architectures.** No attention, no recurrent cells, no trees or boosted ensembles, no Gaussian
 processes.
@@ -1504,7 +1508,7 @@ by tighter bounds. That is what led to the backward bounds of section 17.
 
 **Next on the [roadmap](roadmap.md#machine-learning)**, in order:
 
-1. VNN-LIB files for graphs, and lines for the sigmoid and tanh;
+1. VNN-LIB files for graphs, and lines for the softmax and for products;
 2. randomized smoothing and conformal risk control ([arXiv:2208.02814](https://arxiv.org/abs/2208.02814));
 3. equivalence of networks of different shapes; exact identities of exporters;
 4. semidefinite Lipschitz bounds; networks as controllers in a closed loop; learned Lyapunov functions;

@@ -68,6 +68,27 @@ class GraphProof(unittest.TestCase):
                                         objective=[1], bound=F(101, 100))
         self.assertTrue(c["proof"])
 
+    def test_tanh(self):
+        """tanh(x) - x / 3 is at most 0.435 on [-3, 3]: seen by lines, on parts of the box."""
+        nodes = [{"op": "tanh"}, {"op": "dense", "input": 0, "weights": [[F(-1, 3)]], "bias": [0]},
+                 {"op": "add", "inputs": [1, 2]}]
+        box = dict(nodes=nodes, input_low=[-3], input_high=[3], objective=[1])
+        c = net_graph_proof_certificate(**box, bound=F(45, 100))
+        self.assertIn([0, 0], [n.get("split") for n in c["proof"]])
+        with self.assertRaises(GraphCounterexample):
+            net_graph_proof_certificate(**box, bound=F(43, 100))
+
+    def test_lines(self):
+        """The lines hold on a grid, and a sigmoid lies in its box."""
+        gen = np.random.default_rng(1)
+        for kind in ("sigmoid", "tanh"):
+            for _ in range(200):
+                l, u = np.sort(gen.normal(size=2) * 4)
+                a, b, c, d = _graph_backward._lines(kind, np.array([l]), np.array([u]))
+                z = np.linspace(l, u, 50)
+                y = _graph_backward._smooth(kind, z[None])[0]
+                self.assertTrue((a * z + b <= y + 1e-12).all() and (y <= c * z + d + 1e-12).all())
+
     def test_claims(self):
         with self.assertRaises(ValueError):
             net_graph_proof_certificate(nodes=TOY, input_low=[-1, -1], input_high=[1, 1])

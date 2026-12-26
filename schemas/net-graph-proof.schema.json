@@ -404,7 +404,7 @@
                       "op": {
                         "type": "integer",
                         "minimum": 0,
-                        "description": "The operation, relu, leakyRelu or a pooling: its index in nodes."
+                        "description": "The operation, relu, leakyRelu, a pooling, sigmoid or tanh: its index in nodes."
                       },
                       "entries": {
                         "type": "array",
@@ -412,14 +412,14 @@
                           "type": "integer",
                           "minimum": 0
                         },
-                        "description": "Entries of its input (of its output for a pooling), in increasing order."
+                        "description": "Entries of its input (of its output for a pooling, sigmoid or tanh), in increasing order."
                       },
                       "values": {
                         "type": "array",
                         "items": {
                           "$ref": "common.schema.json#/$defs/rat"
                         },
-                        "description": "Their slopes; for a pooling, factors of the checker's line above the maximum (default 1)."
+                        "description": "Their slopes; for a pooling, sigmoid or tanh, factors: the part that uses the checker's line (default 1)."
                       }
                     }
                   }

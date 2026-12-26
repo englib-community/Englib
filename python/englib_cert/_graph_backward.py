@@ -3,8 +3,8 @@ sparse layers small): the search behind ``net-graph-proof``.
 
 The method is that of ``_backward`` on a graph of operations: a linear form in the output is carried
 back to the input. An affine map gives its rows, a sum passes its coefficients to both terms, a
-(leaky) ReLU is replaced by a line below it, a maximum by one of its entries or by its bound, and a
-smooth activation by the box of its output. Nothing here is trusted: the checker computes every
+(leaky) ReLU is replaced by a line below it, a maximum by one of its entries or by its bound, a
+sigmoid or a tanh by a line or by its box, and a softmax by its box. Nothing here is trusted: the checker computes every
 bound again.
 """
 
@@ -20,6 +20,9 @@ __all__ = []
 
 #: The operations known by the box of their output.
 _SMOOTH = ("sigmoid", "tanh", "softmax")
+
+#: With sigmoids or tanh and at most this many inputs, a proof halves the input box.
+FEW_INPUTS = 8
 
 #: What a cut on a maximum is worth when its coefficient is above 0 (it is then replaced by one
 #: of its entries), relative to one below 0: a choice that gave few leaves on the networks tried.
@@ -54,18 +57,58 @@ def _smooth(kind, x):
     return e / e.sum(-1, keepdims=True)
 
 
+def _sig_below(l, u):
+    """``sigBelow`` of the checker, without its rounding: slopes and constants of lines below the
+    sigmoid on ``[l, u]``."""
+    def sig(z):
+        return 1 / (1 + np.exp(-np.clip(z, -700, 700)))
+
+    def tangent(t, z):
+        p = sig(t)
+        return p + p * (1 - p) * (z - t)
+
+    l, u = np.broadcast_arrays(l, u)
+    sl, su = sig(l), sig(u)
+    chord = np.where(u > l, (su - sl) / np.maximum(u - l, 1e-300), 0.0)
+    a = np.maximum(l, -u)
+    touches = tangent(a, u) <= su           # the line through the upper end touches after l
+    lo, hi = np.broadcast_to(a, sl.shape).copy(), np.zeros(sl.shape)
+    for _ in range(12):
+        m = (lo + hi) / 2
+        ok = tangent(m, u) <= su
+        lo, hi = np.where(ok, m, lo), np.where(ok, hi, m)
+    t = np.where(l >= 0, 0.0, np.where(u <= 0, (l + u) / 2, np.where(touches, lo, l)))
+    s = np.where((l >= 0) | ((u > 0) & ~touches), chord, sig(t) * (1 - sig(t)))
+    e = np.minimum(u, 0)
+    left = np.minimum(tangent(t, l) - s * l, tangent(t, e) - s * e)
+    return s, np.where(l >= 0, np.minimum(sl - s * l, su - s * u),
+                       np.where(u > 0, np.minimum(left, su - s * u), left))
+
+
+def _lines(kind, l, u):
+    """``sigLines`` and ``tanhLines`` of the checker: slopes and constants, below and above."""
+    k = 2 if kind == "tanh" else 1
+    (a, b), (c, d) = _sig_below(k * l, k * u), _sig_below(-k * u, -k * l)
+    d = 1 - d
+    return (a, b, c, d) if k == 1 else (4 * a, 2 * b - 1, 4 * c, 2 * d - 1)
+
+
 class Graph:
     """A network graph and its input box in floating point. ``ops`` are those of ``_expand``."""
 
     def __init__(self, ops, lo, hi, run=None):
         """``run``, for a network run in floating point: its precisions (``_precisions``) and the
-        boxes of its nodes, rounding included (or None: computed here)."""
+        boxes of its nodes, rounding included (or None: computed here), then the declared
+        accuracies of the library's sigmoid and tanh (None: known by the box only)."""
         self.prec = self.boxes = None
+        lib = {"sigmoid": 0.0, "tanh": 0.0}
         if run is not None:
+            lib = {k: None if v is None else float(v) for k, v in zip(lib, run[2])}
             self.prec = [None if f is None else [float(v) for v in f] for f in run[0]]
             if run[1] is not None:
                 self.boxes = [[np.array([float(v) for v in side]) for side in box]
                               for box in run[1]]
+        self.lib = lib
         #: Bounds on the rounding errors of each operation (None: exact, or known by its box).
         self.err = [None] * len(ops)
         self.lo = np.array([float(v) for v in lo])
@@ -95,6 +138,17 @@ class Graph:
         #: The operations with a slope per entry.
         self.bent = [i for i, op in enumerate(self.ops) if op[0] == "leaky"]
         self.pools = [i for i, op in enumerate(self.ops) if op[0] == "max"]
+        #: The sigmoids and tanh with lines, and the errors that move these lines apart.
+        self.curves = {i: 0.0 for i, op in enumerate(self.ops) if lib.get(op[0]) is not None}
+        if run is not None:
+            u, eta = self.prec[1][:2]
+            for i in self.curves:
+                self.curves[i] = self._more(lib[self.ops[i][0]] * (u + eta), 1.0)
+        #: The operations with a factor per output.
+        self.mixed = self.pools + list(self.curves)
+        self._memo: dict = {}
+        #: What rounding adds to the boxes of the smooth operations, at the root.
+        self.extra: dict = {}
 
     def _more(self, e, M):
         """An error ``e`` of a value at most ``M``, with the rounding of an output."""
@@ -122,6 +176,15 @@ class Graph:
             M = np.abs(op[2] * np.minimum(l, 0))
         e = self._more(u * M + eta, M)
         return np.where(l < 0, e, 0.0) if kind == "leaky" else e
+
+    def curve(self, i, l, u):
+        """The lines of the sigmoid or tanh ``i`` over the box of its input."""
+        old = self._memo.get(i)
+        if old is None or old[0] is not l or old[1] is not u:
+            a, b, c, d = _lines(self.ops[i][0], l, u)
+            e = self.curves[i] + 1e-11      # and what the checker rounds
+            old = self._memo[i] = (l, u, (a, b - e, c, d + e))
+        return old[2]
 
     def box(self, op, low, up):
         """The box of an operation's output, from those of the nodes before it (``GOp.box``)."""
@@ -198,8 +261,8 @@ class Graph:
     def back(self, top, C, E, c, low, up, slope, keep=None, factor=None):
         """Lower bounds of ``c + C · (node top) + E · (input)`` for each row, and the inputs that
         give them. ``slope(i, A, a, l, u)`` gives the slopes at operation ``i``; ``keep`` receives,
-        for each bent or max operation, what the ascent needs; ``factor(i, A)`` gives the factors
-        of the lines above the maxima (1 by default)."""
+        for each operation that is not affine, what the ascent needs; ``factor(i, A)`` gives the
+        factors of the lines above the maxima and around the curves (1 by default)."""
         form = {top: C}
         n = len(C)
         for i in range(top - 1, -1, -1):
@@ -242,6 +305,15 @@ class Graph:
                 c = c + np.where(exact, 0.0, k).sum(-1)
                 if keep is not None:
                     keep[i] = (at, exact, w, A, line, z, top_z)
+            elif i in self.curves:
+                f = np.ones(A.shape) if factor is None else factor(i, A)
+                la, lb, ua, ub = self.curve(i, l, u)
+                B, end = A * f, np.where(A >= 0, low[i + 1], up[i + 1])
+                m, k = np.where(A >= 0, la, ua), np.where(A >= 0, lb, ub)
+                c = c + (B * k + (A - B) * end).sum(-1)
+                if keep is not None:
+                    keep[i] = (A, f, m, k, end)
+                B = B * m
             else:
                 c = c + np.where(A >= 0, A * low[i + 1], A * up[i + 1]).sum(-1)
                 if keep is not None:
@@ -249,6 +321,7 @@ class Graph:
                 continue
             form[s] = form.get(s, 0) + B
         A = form.get(0, 0) + E
+        self.last = A
         x = np.where(A >= 0, low[0], up[0])
         return c + (A * x).sum(-1), np.broadcast_to(x, (n, len(self.lo)))
 
@@ -266,6 +339,8 @@ class Graph:
             for op in self.ops:
                 l, u = self.box(op, low, up)
                 e = self.error(op, low, up)
+                if e is None:
+                    e = self.extra.get(len(low) - 1)
                 if e is not None:
                     l, u = l - e, u + e
                 low.append(l)
@@ -276,11 +351,13 @@ class Graph:
                 continue                    # its first box, a little wider than the checker's
             l, u = self.box(op, low, up)
             self.err[i] = e = self.error(op, low, up)
+            if e is None:
+                e = self.extra.get(i)
             if e is not None:
                 l, u = l - e, u + e
             low[i + 1], up[i + 1] = np.maximum(low[i + 1], l), np.minimum(up[i + 1], u)
-            if op[0] not in ("affine", "add"):
-                continue
+            if op[0] not in ("affine", "add") or (op[0] == "affine" and op[1] == 0):
+                continue                    # an affine map of the input: its interval is exact
             readers = {o[0] for o in self.ops if o[1] == i + 1 and o[0] not in ("affine", "add")}
             if readers - {"leaky"}:
                 js = np.arange(self.size[i + 1])
@@ -309,7 +386,7 @@ class Graph:
             shape = (n, self.size[s])
             par["a", i] = np.broadcast_to((up[s] > -low[s]).astype(float), shape).copy()
             par["b", i] = np.zeros(shape)
-        for i in self.pools:
+        for i in self.mixed:
             par["f", i] = np.ones((n, self.size[i + 1]))
         if mix:
             par["w", 0] = np.full((n, len(c0)), 1.0 / len(c0))
@@ -318,6 +395,9 @@ class Graph:
 
         def slope(i, A, a, l, u):
             return A * self.lines(A, a, l, u, par["a", i])[0] - sign[i] * par["b", i]
+
+        def at(i):                          # where the coefficients are in what is kept
+            return 0 if i in self.curves else 3
 
         best, slopes, coefs, weights, size, rate = None, {}, {}, None, {}, RATE
         for t in range(1, steps + 1):
@@ -331,9 +411,9 @@ class Graph:
                 best, weights = val.copy(), w
                 coefs = {i: v[0].copy() for i, v in bent.items()}
                 slopes = {i: v[1].copy() for i, v in bent.items()}
-                for i in self.pools:
+                for i in self.mixed:
                     if i in keep:
-                        coefs[i], slopes[i] = keep[i][3].copy(), par["f", i].copy()
+                        coefs[i], slopes[i] = keep[i][at(i)].copy(), par["f", i].copy()
                 size = {("b", i): 0.4 * np.abs(v[0]).max(-1, keepdims=True)
                         for i, v in bent.items()}
             else:
@@ -341,9 +421,9 @@ class Graph:
                 best = np.where(win, val, best)
                 for i, v in bent.items():
                     coefs[i][win], slopes[i][win] = v[0][win], v[1][win]
-                for i in self.pools:
+                for i in self.mixed:
                     if i in keep:
-                        coefs[i][win], slopes[i][win] = keep[i][3][win], par["f", i][win]
+                        coefs[i][win], slopes[i][win] = keep[i][at(i)][win], par["f", i][win]
                 if mix:
                     weights = np.where(win[:, None], w, weights)
             if (best > goal).all() or t == steps:
@@ -366,11 +446,16 @@ class Graph:
                     grad["b", i] = -sign[i] * gd
                     der.append(np.where(z >= 0, z, a * z) + line * gd)
                 elif kind == "max":
-                    at, exact, w, A, line, z, top_z = keep[i]
+                    j, exact, w, A, line, z, top_z = keep[i]
                     gd = h[:, op[2]] - z
                     grad["f", i] = np.where(exact, 0.0, A * (line * gd).sum(-1))
-                    der.append(np.where(exact, np.take_along_axis(h, at, -1),
+                    der.append(np.where(exact, np.take_along_axis(h, j, -1),
                                         (w * gd).sum(-1) + top_z))
+                elif i in self.curves:
+                    A, f, m, k, end = keep[i]
+                    line = m * h + k
+                    grad["f", i] = A * (line - end)
+                    der.append(f * line + (1 - f) * end)
                 else:
                     der.append(keep[i])
                 if ("sign", i) in keep:
@@ -411,7 +496,8 @@ class Graph:
 
         def factor(i, A):
             f = np.ones(A.shape)
-            js = np.nonzero((A[0] < 0) & (np.abs(slopes[i] - 1) > 1e-4))[0]
+            used = A[0] != 0 if i in self.curves else A[0] < 0
+            js = np.nonzero(used & (np.abs(slopes[i] - 1) > 1e-4))[0]
             if len(js):
                 f[0][js] = [float(f"{slopes[i][j]:.{digits}g}") for j in js]
                 given.append({"op": i, "entries": js.tolist(), "values": f[0][js].tolist()})
@@ -481,10 +567,58 @@ class Graph:
         return x[:0]
 
 
-def _only_rounding(ops, x, prec, goals, mix):
+def _by_input(ops, S, goals, goal, mix, max_leaves):
+    """A proof that halves the input box, and finds the ranges again in each part: for networks with few
+    inputs, whose sigmoids and tanh get nearly linear there. The steps of the proof, or None."""
+    C, E, c0 = goals
+    m = 1 if mix else len(c0)
+    run, extra = None, {}
+    if S.boxes is not None:
+        run = (S.prec, None, [S.lib[k] for k in ("sigmoid", "tanh")])
+        for i, op in enumerate(S.ops):
+            if op[0] in _SMOOTH:
+                l, u = S.box(op, *([box[side] for box in S.boxes] for side in (0, 1)))
+                extra[i] = np.maximum(l - S.boxes[i + 1][0], S.boxes[i + 1][1] - u).max() + 1e-12
+    out, todo, leaves = [], [(S.lo, S.hi)], 0
+    while todo:
+        lo, hi = todo.pop()
+        T = Graph(ops, lo, hi, run)
+        T.extra = extra
+        low, up = T.ranges()
+        low[0] = np.broadcast_to(low[0], (m, len(lo)))
+        sign = {i: np.zeros((m, T.size[T.ops[i][1]])) for i in T.bent}
+        val, ds, _, w = T.ascend(goals, low, up, sign, goal, mix)
+        entries = []
+        for p in range(m):
+            one = (C, E, c0) if mix else (C[p], E[p], c0[p])
+            entry, v = T.write(one, [lo] + low[1:], up, {i: d[p] for i, d in ds.items()},
+                               w[p] if mix else None, 6)
+            if v <= goal / 2:
+                break
+            entries.append(entry)
+        if len(entries) == m:
+            out += [{"ranges": True}, {"backward": entries}]
+            leaves += 1
+            continue
+        if leaves + len(todo) + 2 > max_leaves:
+            return None
+        weight = (np.abs(np.broadcast_to(T.last, (len(T.last), len(lo)))).max(0) + 1e-9) * (hi - lo)
+        j = int(weight.argmax())
+        v = float(f"{(lo[j] + hi[j]) / 2:.12g}")
+        if not lo[j] < v < hi[j]:
+            return None
+        out.append({"split": [0, j], "value": v})
+        for side in (1, 0):
+            a, b = lo.copy(), hi.copy()
+            (a if side else b)[j] = v
+            todo.append((a, b))
+    return out
+
+
+def _only_rounding(ops, x, run, goals, mix):
     """Whether the rounding errors alone leave no room for a claim at the input ``x``: no proof
     exists then, whatever the splits."""
-    S = Graph(ops, x, x, (prec, None))
+    S = Graph(ops, x, x, run)
     low, up = S.ranges()
     n = 1 if mix else len(goals[2])
     low[0] = np.broadcast_to(low[0], (n, len(x)))
@@ -518,6 +652,26 @@ def _pool_cut(S, low, up, As, p):
     return cut, gain
 
 
+def _curve_cut(S, low, up, As, p):
+    """The sigmoid or tanh whose lines cost the most in problem ``p``, as a cut of its input at 0 or
+    in the middle. With what it costs."""
+    cut, gain = None, 1e-9
+    for i in S.curves:
+        if i not in As:
+            continue
+        s = S.ops[i][1]
+        l, u = (v[s][p] if v[s].ndim == 2 else v[s] for v in (low, up))
+        a, b, c, d = _lines(S.ops[i][0], l, u)
+        loss = np.abs(As[i][p]) * ((c - a) * (l + u) / 2 + d - b)
+        j = int(loss.argmax())
+        if loss[j] > gain:
+            v = (l[j] + u[j]) / 2
+            if min(-l[j], u[j]) > 0.2 * (u[j] - l[j]):
+                v = 0.0
+            cut, gain = (s, j, float(f"{v:.6g}")), loss[j]
+    return cut, gain
+
+
 def search(ops, lo, hi, claims, any_of, max_leaves, test, run=None):
     """The steps of a proof, or None when these bounds do not give one (a claim that holds by almost
     nothing, or a smooth activation whose box is too wide). The arguments are those of
@@ -535,16 +689,20 @@ def search(ops, lo, hi, claims, any_of, max_leaves, test, run=None):
     if run is not None:                     # the centre, and the worst corner of the hardest claim
         val, xs = S.back(S.top, C, E, c0, low0, up0, S.auto)
         for x in ((S.lo + S.hi) / 2, xs[val.argmin()]):
-            if _only_rounding(ops, x, run[0], (C, E, c0), mix):
+            if _only_rounding(ops, x, (run[0], None, run[2]), (C, E, c0), mix):
                 raise ValueError("the bounds on the rounding errors alone are larger than the margin "
                                  f"of a claim, at the input {x.tolist()}: use a more precise format "
                                  "for the sums, or a weaker claim")
     top = np.maximum(np.abs(low0[-1]), np.abs(up0[-1]))
     goal = MARGIN * float((1 + np.abs(c0) + np.abs(C) @ top).max())
+    if S.curves and len(S.lo) <= FEW_INPUTS:
+        steps = _by_input(ops, S, (C, E, c0), goal, mix, max_leaves)
+        if steps is not None:
+            return steps
     m = 1 if mix else len(rows)
     found: dict = {}
     todo: list = [((), {}, [])]     # a node of the tree: its path, its signs, its other cuts
-    pooled = {S.ops[i][1] for i in S.pools}
+    pooled = {S.ops[i][1] for i in S.mixed}
     leaves = 0
     while todo:
         nodes, todo = todo[-BATCH:], todo[:-BATCH]
@@ -631,9 +789,10 @@ def search(ops, lo, hi, claims, any_of, max_leaves, test, run=None):
                 j = int(loss.argmax())
                 if loss[j] > gain:
                     cut, gain = (s, j), loss[j]
-            pool, loss = _pool_cut(S, low, up, As, p)
-            if pool is not None and loss > gain:
-                s, j, v = pool
+            other, loss = max((_pool_cut(S, low, up, As, p), _curve_cut(S, low, up, As, p)),
+                              key=lambda r: r[1] if r[0] else -1.0)
+            if other is not None and loss > gain:
+                s, j, v = other
                 found[path] = {"split": [s, j], "value": v}
                 for side in (0, 1):
                     todo.append((path + (side,), cuts, others + [(s, j, side, v)]))

@@ -280,7 +280,7 @@ theorem affineF_mem {P : Prec} {L : Lib} {bs : Boxes} {vals : Array (Array ℚ)}
     (rows : Array (Array (ℕ × ℚ))) (b : Array ℚ)
     (hB : BoxQ (nodeB bs s).1 (nodeB bs s).2 (nodeQ vals s)) {y : Array ℚ}
     (hy : (GOp.affine s rows b).RunF P L vals y) {r : (Array ℚ × Array ℚ) × Array ℤ}
-    (hr : arithF P L (intRows (.affine s rows b)) bs (.affine s rows b) = some r) :
+    (hr : (arithF P L).step (intRows (.affine s rows b)) bs (.affine s rows b) = some r) :
     BoxA r.1.1 r.1.2 (castA y) ∧ ∀ j,
       |at0 (castA y) j - at0 ((GOp.affine s rows b).evalR (vals.map castA)) j| ≤
         ((ofGrid (at0 r.2 j) : ℚ) : ℝ) := by
@@ -459,6 +459,45 @@ theorem errF_le {P : Prec} {L : Lib} {bs : Boxes} {vals : Array (Array ℚ)} (op
   | tanh _ => simp [isSmooth] at hs
   | softmax _ => simp [isSmooth] at hs
 
+/-- **The value of a library function lies between the lines**, moved apart by its declared
+error. -/
+lemma libLines_hold {P : Prec} {c : Option ℚ} {r r' : SmoothLine.Lines} {z f : ℝ} {y : ℚ}
+    (hf : |f| ≤ 1) (hr : r.Holds z f) (h : libLines P r c = some r')
+    (hy : ∀ a, c = some a → LibF P a f y) : r'.Holds z y := by
+  cases c with
+  | none => simp [libLines] at h
+  | some c =>
+    simp only [libLines] at h
+    split_ifs at h with hc
+    obtain ⟨h0, hu, he, ho⟩ := hc
+    obtain rfl := Option.some.inj h
+    obtain ⟨t, ht, hO⟩ := hy c rfl
+    refine hr.widen ?_
+    have hu' : (0 : ℝ) ≤ P.acc.u := by exact_mod_cast hu
+    have h0' : (0 : ℝ) ≤ c := by exact_mod_cast h0
+    -- the library's own error
+    have e1 : |(t : ℝ) - f| ≤ (libErr P.acc c 1 : ℚ) := by
+      refine ht.trans ?_
+      unfold libErr
+      push_cast
+      have := mul_le_mul_of_nonneg_left hf hu'
+      exact mul_le_mul_of_nonneg_left (by linarith) h0'
+    -- then the rounding of the output
+    have e2 : |t| ≤ 1 + libErr P.acc c 1 := by
+      have h1 := abs_sub_abs_le_abs_sub (t : ℝ) f
+      have : |(t : ℝ)| ≤ ((1 + libErr P.acc c 1 : ℚ) : ℝ) := by push_cast at e1 ⊢; linarith
+      exact_mod_cast this
+    have e3 : |(y : ℝ) - t| ≤ (outErr P (1 + libErr P.acc c 1) : ℚ) := by
+      exact_mod_cast out_err e2 ho hO
+    have := abs_add_le ((y : ℝ) - t) (t - f)
+    rw [sub_add_sub_cancel] at this
+    unfold libErr1
+    push_cast at e1 e3 ⊢
+    linarith
+
+lemma abs_sigR_le (x : ℝ) : |sigR x| ≤ 1 := by
+  rw [SmoothLine.sigR_eq, abs_of_nonneg (Real.sigmoid_nonneg x)]; exact Real.sigmoid_le_one x
+
 /-- **A run in floating point meets the model of errors `arithF`.** -/
 theorem run_float {P : Prec} {L : Lib} {ops : Array GOp} (h : wellFormed ops = true)
     {x : Array ℚ} {vals : Array (Array ℚ)} (hr : GRunF P L ops.toList #[x] vals) :
@@ -473,26 +512,47 @@ theorem run_float {P : Prec} {L : Lib} {ops : Array GOp} (h : wellFormed ops = t
       simp; omega
     rw [hop]
     simpa [Nat.add_comm] using this
-  refine ⟨h, fun i hi bs hB r hr => ?_⟩
-  have hst := hstep i hi
-  rw [node_cast]
-  have hB' : ∀ s ∈ reads (ops.getD i default),
-      BoxQ (nodeB bs s).1 (nodeB bs s).2 (nodeQ vals s) := fun s hs => by
-    have := hB s hs
-    rw [node_cast] at this
-    exact boxA_cast.1 this
-  generalize ops.getD i default = op at hr hst hB' ⊢
-  by_cases ha : ∃ s rows b, op = .affine s rows b
-  · obtain ⟨s, rows, b, rfl⟩ := ha
-    obtain ⟨h1, h2⟩ := affineF_mem s rows b (hB' s (by simp [reads])) hst hr
-    exact ⟨h1, fun _ => h2⟩
-  · push Not at ha
-    have hr' : (if op.okF P L bs then some (op.boxF P L bs, errF P bs op) else none) = some r := by
-      cases op <;> first | exact absurd rfl (ha _ _ _) | exact hr
-    split_ifs at hr' with hok
-    obtain rfl := (Option.some.inj hr').symm
-    exact ⟨boxA_cast.2 (GOp.boxF_mem P L op hB' hok hst),
-      fun hs => errF_le op hB' hs ha hok hst⟩
+  refine ⟨h, fun i hi bs hB r hr => ?_, fun i hi s hs j hj l u h1 h2 r hr => ?_⟩
+  · have hst := hstep i hi
+    rw [node_cast]
+    have hB' : ∀ s ∈ reads (ops.getD i default),
+        BoxQ (nodeB bs s).1 (nodeB bs s).2 (nodeQ vals s) := fun s hs => by
+      have := hB s hs
+      rw [node_cast] at this
+      exact boxA_cast.1 this
+    generalize ops.getD i default = op at hr hst hB' ⊢
+    by_cases ha : ∃ s rows b, op = .affine s rows b
+    · obtain ⟨s, rows, b, rfl⟩ := ha
+      obtain ⟨h1, h2⟩ := affineF_mem s rows b (hB' s (by simp [reads])) hst hr
+      exact ⟨h1, fun _ => h2⟩
+    · push Not at ha
+      have hr' : (if op.okF P L bs then some (op.boxF P L bs, errF P bs op) else none) =
+          some r := by
+        cases op <;> first | exact absurd rfl (ha _ _ _) | exact hr
+      split_ifs at hr' with hok
+      obtain rfl := (Option.some.inj hr').symm
+      exact ⟨boxA_cast.2 (GOp.boxF_mem P L op hB' hok hst),
+        fun hs => errF_le op hB' hs ha hok hst⟩
+  · have hst := hstep i hi
+    rw [node_cast, castA_size] at hj
+    rw [node_cast, at0_castA] at h1 h2 ⊢
+    rw [node_cast, at0_castA]
+    generalize ops.getD i default = op at hs hr hst
+    -- the value of entry `j` as run, from the entry that it reads
+    have entry : ∀ {R : ℚ → ℚ → Prop},
+        List.Forall₂ R (nodeQ vals s).toList (nodeQ vals (i + 1)).toList →
+          R (at0 (nodeQ vals s) j) (at0 (nodeQ vals (i + 1)) j) := fun hR => by
+      have := (forall₂_getD hR).2 j (by simpa using hj)
+      rw [at0_toList] at this
+      simpa [at0_eq, hj] using this
+    cases op <;> simp only [lineSrc, reduceCtorEq, Option.some.injEq] at hs <;> subst hs
+    · have hy := entry hst
+      refine libLines_hold (abs_sigR_le _) (SmoothLine.sigLines_mem h1 h2) hr fun a ha => ?_
+      simpa only [SigF, ha] using hy
+    · have hy := entry hst
+      refine libLines_hold (Real.abs_tanh_lt_one _).le (SmoothLine.tanhLines_mem h1 h2) hr
+        fun a ha => ?_
+      simpa only [TanhF, ha] using hy
 
 /-! ### The claims -/
 

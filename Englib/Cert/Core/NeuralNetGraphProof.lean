@@ -34,8 +34,8 @@ of `nodes[k]`. The claims, `objective` and `bound`, `claims` or `anyOf`, are tho
 of the nodes; `{"split": [i, j]}` cuts entry `j` of node `i` at `value` (default 0) and is
 followed by the case `≤ value`, then the case `≥ value`; `{"backward": [...]}` is a leaf, with an
 entry per claim (one with `anyOf`): some `slopes`, for entries of the input of the ReLU
-`nodes[op]` (or, for a pooling, the factors of the lines above some of its outputs), and the
-`weights` of the claims of `anyOf` (1 each by default). The checker computes every bound.
+`nodes[op]` (or, for a pooling, a sigmoid or a tanh, the factors of the lines of some outputs), and
+the `weights` of the claims of `anyOf` (1 each by default). The checker computes every bound.
 
 ## Main definitions
 
@@ -246,8 +246,8 @@ def graphProofWhy (ar : GraphProof.Arith) (Q : GraphProof.Query) (t : GraphProof
       let low := match o.claim with
         | some k =>
           let cd := Q.claims.getD k ([], 0)
-          GraphProof.claimLow Q tab o.bs o.er o.leaf cd.1 cd.2
-        | none => GraphProof.anyLow Q tab o.bs o.er o.leaf
+          GraphProof.claimLow Q tab o.st o.leaf cd.1 cd.2
+        | none => GraphProof.anyLow Q tab o.st o.leaf
       throw (notProved s!"{w}: the backward bound leaves room for {showShort low}, which must be \
         at least 0{if Q.any.isEmpty then "" else " (above 0 unless a claim is not strict)"}; split \
         more or give better slopes")

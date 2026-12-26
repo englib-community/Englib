@@ -427,59 +427,33 @@ def quantized_net_bounds_certificate(*, layers: Sequence[dict], input_low: Seque
 # net-graph-bounds: convolutions, batch norms, residual connections, max pooling
 # ---------------------------------------------------------------------------------------------
 
-_EXP_TERMS = 20
-_EXP_GRID = 10 ** 15
+#: The number 1 on the grid of ``ExpInt``, and the number of terms of its series.
+_ONE, _TERMS = 2 ** 100, 26
 
 
-def _round_down(x: Fraction) -> Fraction:
-    return Fraction(math.floor(x * _EXP_GRID), _EXP_GRID)
+def _exp_int(x: Fraction, up: bool) -> int:
+    """``ExpInt.hi`` or ``ExpInt.lo``: a bound of ``e^x``, ``x >= 0``, in integers."""
+    def div(a, b):
+        return -(-a // b) if up else a // b
 
-
-def _round_up(x: Fraction) -> Fraction:
-    return Fraction(math.ceil(x * _EXP_GRID), _EXP_GRID)
-
-
-def _exp_parts(q: Fraction):
-    m = math.ceil(abs(q)) + 1
-    r = q / m
-    t = sum((r ** i / math.factorial(i) for i in range(_EXP_TERMS)), Fraction(0))
-    rem = abs(r) ** _EXP_TERMS * Fraction(_EXP_TERMS + 1,
-                                          math.factorial(_EXP_TERMS) * _EXP_TERMS)
-    return m, t, rem
-
-
-def _exp_lo_p(q: Fraction) -> Fraction:
-    m, t, rem = _exp_parts(q)
-    return _round_down(_round_down(max(Fraction(0), t - rem)) ** m)
-
-
-def _exp_hi_p(q: Fraction) -> Fraction:
-    m, t, rem = _exp_parts(q)
-    return _round_up(_round_up(t + rem) ** m)
-
-
-def _exp_lo(q: Fraction) -> Fraction:
-    """``ExpBounds.expLoQ``: a fraction below ``e^q``."""
-    if q < 0 and _exp_hi_p(-q) > 0:
-        return 1 / _exp_hi_p(-q)
-    return _exp_lo_p(q)
-
-
-def _exp_hi(q: Fraction) -> Fraction:
-    """``ExpBounds.expHiQ``: a fraction above ``e^q``."""
-    if q < 0 and _exp_lo_p(-q) > 0:
-        return 1 / _exp_lo_p(-q)
-    return _exp_hi_p(q)
+    k = 0 if x <= 1 else math.ceil(x).bit_length()
+    r = div(x.numerator * _ONE, x.denominator << k)
+    p = 2 * _ONE if up else _ONE
+    for n in range(_TERMS, 0, -1):
+        p = _ONE + div(r * p, n * _ONE)
+    for _ in range(k):
+        p = div(p * p, _ONE)
+    return p
 
 
 def _exp_up(q: Fraction) -> Fraction:
     """``NeuralNet.expUp``."""
-    return _exp_hi(_round_up(q))
+    return Fraction(_exp_int(q, True), _ONE) if q >= 0 else Fraction(_ONE, _exp_int(-q, False))
 
 
 def _exp_dn(q: Fraction) -> Fraction:
     """``NeuralNet.expDn``."""
-    return max(Fraction(0), _exp_lo(_round_down(q)))
+    return Fraction(_exp_int(q, False), _ONE) if q >= 0 else Fraction(_ONE, _exp_int(-q, True))
 
 
 def _sig_lo(a: Fraction) -> Fraction:

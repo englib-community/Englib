@@ -37,6 +37,8 @@ are in `Englib/Core/NeuralNet/GraphDeployed.lean` (`run_float`, `affineF_mem`, `
 
 - that the program follows the stated arithmetic (see
   [`net-graph-float-bounds`](net-graph-float-bounds.md) for what the model leaves out);
+- that a sigmoid computed from the exponential follows its input: it is known by its box only (declare
+  `"sigmoid"` to have lines);
 - the accuracy of the library of a sigmoid, tanh or softmax: it is declared, and the report says so;
 - the rounding of an input before the network reads it: the box is that of the numbers it reads;
 - that the operations and weights are those of the device;

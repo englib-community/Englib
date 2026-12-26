@@ -36,20 +36,42 @@ def errF (P : Prec) (bs : Boxes) : GOp → Array Int
       up gridBits (addErr P (amax (at0 p.1 j + at0 q.1 j) (at0 p.2 j + at0 q.2 j)))
   | _ => #[]
 
+/-- A bound on the error of a library function of declared accuracy `c`, its exact value at most 1
+in size, with the rounding of the output. -/
+def libErr1 (P : Prec) (c : Rat) : Rat :=
+  let e := libErr P.acc c 1
+  e + outErr P (1 + e)
+
+/-- Lines around the values of a library function of declared accuracy `c`, from those of the exact
+one, where its result cannot overflow. -/
+def libLines (P : Prec) (r : SmoothLine.Lines) : Option Rat → Option SmoothLine.Lines
+  | none => none
+  | some c =>
+    if 0 ≤ c ∧ 0 ≤ P.acc.u ∧ 0 ≤ P.acc.eta ∧ outOk P (1 + libErr P.acc c 1) = true then
+      some (r.widen (libErr1 P c))
+    else none
+
 /-- **The arithmetic of a network run in floating point** with the precisions `P` and the library
 `L`: for an affine map, the bounds of `affineBounds` widened by the rounding error of each row
-(`rowErrA`, for its bound of `|b| + Σ |w_j x_j|`); for the others, `GOp.boxF` and `errF`. -/
-def arithF (P : Prec) (L : Lib) : Arith := fun T bs op =>
-  match op with
-  | .affine s _ b =>
-    let r := affineBounds T b (nodeB bs s).1 (nodeB bs s).2
-    let n (i : Nat) : Nat := (T.rows.getD i #[]).size
-    if (List.range r.size).all fun i => rowOkA P (n i) (ofGrid (r.getD i default).2.2) then
-      let e := r.mapIdx fun i q => up gridBits (rowErrA P (n i) (ofGrid q.2.2))
-      some ((Array.zipWith (fun q e => ofGrid (q.1 - e)) r e,
-        Array.zipWith (fun q e => ofGrid (q.2.1 + e)) r e), e)
-    else none
-  | op => if op.okF P L bs then some (op.boxF P L bs, errF P bs op) else none
+(`rowErrA`, for its bound of `|b| + Σ |w_j x_j|`); for the others, `GOp.boxF` and `errF`. The lines
+are those of a sigmoid or a tanh of declared accuracy; a sigmoid computed from the exponential has
+its box only. -/
+def arithF (P : Prec) (L : Lib) : Arith where
+  step T bs op :=
+    match op with
+    | .affine s _ b =>
+      let r := affineBounds T b (nodeB bs s).1 (nodeB bs s).2
+      let n (i : Nat) : Nat := (T.rows.getD i #[]).size
+      if (List.range r.size).all fun i => rowOkA P (n i) (ofGrid (r.getD i default).2.2) then
+        let e := r.mapIdx fun i q => up gridBits (rowErrA P (n i) (ofGrid q.2.2))
+        some ((Array.zipWith (fun q e => ofGrid (q.1 - e)) r e,
+          Array.zipWith (fun q e => ofGrid (q.2.1 + e)) r e), e)
+      else none
+    | op => if op.okF P L bs then some (op.boxF P L bs, errF P bs op) else none
+  line
+    | .sigmoid _, l, u => libLines P (SmoothLine.sigLines l u) L.sigmoid
+    | .tanh _, l, u => libLines P (SmoothLine.tanhLines l u) L.tanh
+    | _, _, _ => none
 
 /-- **The check** for the network as run in floating point. -/
 def checkF (P : Prec) (L : Lib) (Q : Query) (t : Tree) : Bool := checkWith (arithF P L) Q t

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.NeuralNet.Defs
-public import Englib.Core.Elementary.Exp.Defs
+public import Englib.Core.Elementary.ExpInt.Defs
 
 /-!
 # Networks as graphs of operations: definitions
@@ -89,13 +89,11 @@ def gmax (x : Array Rat) (g : Array Nat) : Rat :=
   | [] => 0
   | j :: js => js.foldl (fun m k => max m (at0 x k)) (at0 x j)
 
-/-- A fraction above `e^q`: `q` rounded up to the grid of `Englib.Core.Elementary.Exp`
-(`10⁻¹⁵`, so that the Taylor sums stay small whatever the size of `q`'s denominator), then
-`expHi`. -/
-def expUp (q : Rat) : Rat := ExpBounds.expHiQ (ExpBounds.roundUp q)
+/-- A fraction above `e^q` (`ExpInt.expHi`, in integers). -/
+def expUp (q : Rat) : Rat := ExpInt.expHi q
 
-/-- A fraction at least 0 below `e^q`: `q` rounded down to the grid, then `expLo`. -/
-def expDn (q : Rat) : Rat := max 0 (ExpBounds.expLoQ (ExpBounds.roundDown q))
+/-- A fraction at least 0 below `e^q` (`ExpInt.expLo`, in integers). -/
+def expDn (q : Rat) : Rat := ExpInt.expLo q
 
 /-- A lower bound of the sigmoid at `a`, so of the sigmoid of every `x ≥ a`:
 `1 / (1 + expUp (−a))`. -/

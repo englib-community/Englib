@@ -76,8 +76,8 @@ def _prove(head, nodes, input_low, input_high, objective, bound, claims, any_of,
 
     proof = search(ops, lo, hi, cls, anys, max_leaves, test, boxes and boxes(ops, lo, hi))
     if proof is None:
-        raise ValueError("no proof found: the claim may hold by almost nothing, or a smooth "
-                         "activation may need a smaller box")
+        raise ValueError("no proof found: the claim may hold by almost nothing, or a softmax "
+                         "may need a smaller box")
     cert: dict = {**head,
                   "nodes": [{k: _lit(v) for k, v in o.items()} for o in nodes],
                   "inputLow": _lit(lo), "inputHigh": _lit(hi)}
@@ -117,8 +117,8 @@ def net_graph_proof_certificate(*, nodes: Sequence[dict], input_low: Sequence,
     them: every input then meets at least one of ``a · x + c · y ≤ d``.
 
     The proof splits (leaky) ReLUs on the sign of their input and bounds each case by going back
-    through the operations. Smooth activations are bounded by their range only, so a claim that
-    needs more than that gets no proof. Needs numpy; scipy keeps large sparse layers small. Raises
+    through the operations. The sigmoid and tanh are bounded by lines, and split too; the softmax by its
+    range only, so a claim that needs more than that gets no proof. Needs numpy; scipy keeps large sparse layers small. Raises
     ``GraphCounterexample`` when the claim is false and an input that shows it is found, and
     ``ValueError`` when no proof is found within ``max_leaves`` leaves."""
     return _prove({"kind": "net-graph-proof"}, nodes, input_low, input_high, objective, bound,

@@ -1203,6 +1203,8 @@ public import Englib.Core.Elementary.CosPi
 public import Englib.Core.Elementary.CosPi.Defs
 public import Englib.Core.Elementary.Exp
 public import Englib.Core.Elementary.Exp.Defs
+public import Englib.Core.Elementary.ExpInt
+public import Englib.Core.Elementary.ExpInt.Defs
 public import Englib.Core.Elementary.Factorial
 public import Englib.Core.Elementary.Factorial.Defs
 public import Englib.Core.Elementary.Log
@@ -1338,6 +1340,8 @@ public import Englib.Core.NeuralNet.Rounded
 public import Englib.Core.NeuralNet.Rounded.Defs
 public import Englib.Core.NeuralNet.Slope
 public import Englib.Core.NeuralNet.Slope.Defs
+public import Englib.Core.NeuralNet.SmoothLine
+public import Englib.Core.NeuralNet.SmoothLine.Defs
 public import Englib.Core.NeuralNet.Vnnlib
 public import Englib.Core.NeuralNet.Vnnlib.Defs
 public import Englib.Core.ODE

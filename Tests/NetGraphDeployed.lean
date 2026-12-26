@@ -57,8 +57,8 @@ def skip : List GOp := [.affine 0 #[#[(0, 100), (1, 100)]] #[0], .affine 1 #[#[(
 def err0 (hi : Rat) : Rat :=
   let ops : Array GOp := #[.affine 0 #[#[(0, 1000)]] #[0]]
   let s := (forward (arithF b16 {}) ops (tabOf ops) #[-1] #[1] 1).getD default
-  let r := again (arithF b16 {}) ops (tabOf ops) (narrow s.1 0 0 (-hi, hi), s.2) 0
-  ofGrid (at0 (r.2.getD 0 #[]) 0)
+  let r := again (arithF b16 {}) ops (tabOf ops) { s with bs := narrow s.bs 0 0 (-hi, hi) } 0
+  ofGrid (at0 (r.er.getD 0 #[]) 0)
 #guard 1000 * u16 < err0 1 && err0 1 < 3000 * u16
 #guard err0 (1 / 10) < err0 1 / 9
 
@@ -66,7 +66,15 @@ def err0 (hi : Rat) : Rat :=
 #guard !ok [.affine 0 #[#[(0, 60000), (1, 60000)]] #[0]] [1] 1000000
 /- So is a tanh whose library declares no accuracy. -/
 #guard !ok [.tanh 0] [1, 0] 5
-#guard checkF b16 { tanh := some 2 } (onBox 2 [.tanh 0] [1, 0] (77 / 100)) here
+def range1 : Tree := .leaf [{ slopes := #[[(0, 0)]] }]
+#guard checkF b16 { tanh := some 2 } (onBox 2 [.tanh 0] [1, 0] (77 / 100)) range1
+
+/- The lines of a tanh as run: tanh x − (4/5) x is at most 8/100 on [−1, 1], with the error of the
+library and those of the product and the sum. A poor library does not show it. -/
+def bend : List GOp := [.tanh 0, .affine 0 #[#[(0, -4 / 5)], #[(1, -4 / 5)]] #[0, 0], .add 1 2]
+#guard checkF b16 { tanh := some 2 } (onBox 2 bend [1, 0] (8 / 100)) here
+#guard !checkF b16 { tanh := some 40 } (onBox 2 bend [1, 0] (8 / 100)) here
+#guard !checkF b16 {} (onBox 2 bend [1, 0] 1) here
 
 /- In JSON. -/
 def json (format : String) (bound : String) (more : String := "") : String :=

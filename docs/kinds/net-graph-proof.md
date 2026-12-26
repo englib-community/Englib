@@ -33,12 +33,12 @@ input meets at least one, which may also bear on the inputs).
 - `{"ranges": true}`, followed by its subtree, narrows the boxes of the nodes, one after the other: by the
   operation again, from the narrower boxes before it, then by backward bounds for the entries that matter
   (those of unknown sign that a ReLU reads; all those that a pooling or a smooth activation reads);
-- `{"split": [i, j]}` cuts entry `j` of node `i` at `value` (default 0), and is followed by the case
+- `{"split": [i, j]}` (node 0 is the input) cuts entry `j` of node `i` at `value` (default 0), and is followed by the case
   `≤ value`, then the case `≥ value`;
 - `{"backward": [...]}` is a leaf, with one entry per claim (one entry with `anyOf`). An empty entry uses the
   checker's slopes. `slopes` gives others, for entries of the input of the operation `nodes[op]`, a ReLU or a
-  leaky ReLU (for a pooling, factors of the checker's line above an output: 1 by default, 0 for the greatest
-  upper end); `weights` weighs the claims of `anyOf` (1 each by default).
+  leaky ReLU. For a pooling, a sigmoid or a tanh it gives factors, for entries of its output: the part of the
+  coefficient that uses the checker's line, 1 by default, 0 for the box; `weights` weighs the claims of `anyOf` (1 each by default).
 
 **What the checker computes.** It gathers, for each node, the coefficients of a linear form that is a lower bound
 of `bound − objective · y`, starting from the output:
@@ -49,7 +49,8 @@ of `bound − objective · y`, starting from the output:
 | `add` | `A` to both terms |
 | `relu`, `leakyRelu` `f` | `A f(z) ≥ d z + k` on `[l, u]`, for any slope `d`; `k` is the least difference, at `l`, at `u` or at 0 |
 | pooling | `A ≥ 0`: one entry, as the maximum is at least each of them; `A < 0`: the entry that dominates the others, or `A max(x) ≥ Σ d_j x_j + k` for slopes `d_j`, with `k` the least over the entry that is the maximum |
-| `sigmoid`, `tanh`, `softmax` | the box of the output |
+| `sigmoid`, `tanh` | a line below (`A ≥ 0`) or above (`A < 0`) the curve, for a part of `A`, and the box of the output for the rest |
+| `softmax` | the box of the output |
 
 At the input it takes the ends of the box. Any slopes give a true bound, so nothing in the proof has to be
 trusted. Slopes are rounded to multiples of `2^(−40)`, and the sums over the rows are done in integers.
@@ -66,12 +67,20 @@ one of its claims. The proofs are in `Englib/Core/NeuralNet/GraphProof.lean` (`g
 - that the operations are those of a given framework. Compare a few outputs with yours;
 - whether the network is an accurate model.
 
-**Limits.** The smooth activations are bounded by their range only, so a claim that depends on how they follow
-their input needs a small box. A refusal does not say that the claim is false.
+**The lines.** The sigmoid is convex below 0 and concave above, so a line is below it on an interval as soon as
+it is below a tangent on the one side and below the ends on the other
+(`Englib/Core/NeuralNet/SmoothLine.lean`, `sigLines_mem`, `tanhLines_mem`). The checker chooses the lines with a
+quick approximation that no proof depends on, and computes their constants with exact bounds of `e^x`. A split
+and `ranges` compute them again.
+
+**Limits.** A softmax is bounded by its range only, so a claim that depends on how it follows its input needs a
+small box. A refusal does not say that the claim is false.
 
 **Producer.** `net_graph_proof_certificate` in `python/englib_cert/neural_net_graph_proof.py` (it needs numpy;
 scipy keeps large sparse layers small). It looks for a counterexample first (`GraphCounterexample`), then
-splits ReLUs on their sign and poolings on which entry is the greatest. `onnx_nodes` reads the operations
+splits ReLUs on their sign, poolings on which entry is the greatest, and sigmoids and tanh at 0 or in the
+middle. With a sigmoid or a tanh and at most 8 inputs, it halves the input box instead, and finds the ranges
+again in each part. `onnx_nodes` reads the operations
 from an ONNX file. Example: `examples/python/cnn_proof.py`. Schema:
 [`schemas/net-graph-proof.schema.json`](../../schemas/net-graph-proof.schema.json); authoritative
 definitions: `Englib/Core/NeuralNet/GraphProof/Defs.lean`, `Englib/Cert/Core/NeuralNetGraphProof.lean`.

@@ -116,7 +116,7 @@ def verifyGraphDeployed (c : GraphDeployedLit) : Except String VerifiedGraphDepl
     let ar := GraphProof.arithF P L
     let mut bs : GraphProof.Boxes := #[(Q.lo, Q.hi)]
     for op in Q.ops, k in [0:Q.ops.size] do
-      match ar (GraphProof.intRows op) bs op with
+      match ar.step (GraphProof.intRows op) bs op with
       | some r => bs := bs.push r.1
       | none => throw s!"nodes[{k}]: on the input box, {floatWhat op}"
     graphProofWhy ar Q t

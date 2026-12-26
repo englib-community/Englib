@@ -45,7 +45,7 @@ def net_graph_deployed_certificate(*, nodes: Sequence[dict], input_low: Sequence
         r = _graph_box_float(ops, lo, hi, prec, lib, whole=True)
         if isinstance(r, str):
             raise ValueError(f"on the input box, {r}")
-        return prec, r
+        return prec, r, lib[1:3]
 
     runs = [(lambda x: graph_eval(nodes, x), "")]
     if all(f in FORMATS for f in (fmt, products or fmt, output or fmt) if f != "exact"):

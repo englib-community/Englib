@@ -73,7 +73,7 @@ class GraphDeployed(unittest.TestCase):
             ops, lo, hi = _expand(nodes, 16), [F(0)] * 16, [F(1)] * 16
             prec = _precisions("binary16", None, None, "keep")
             boxes = _graph_box_float(ops, lo, hi, prec, _library(lib), whole=True)
-            S = _graph_backward.Graph(ops, lo, hi, (prec, boxes))
+            S = _graph_backward.Graph(ops, lo, hi, (prec, boxes, _library(lib)[1:3]))
             low, up = S.ranges()
             C = gen.normal(size=(6, 2))
             bound = S.back(S.top, C, 0.0, 0.0, low, up,
