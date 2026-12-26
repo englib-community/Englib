@@ -195,7 +195,8 @@ structure VerifiedTreeEnsemble where
 
 /-! ### Reading -/
 
-/-- An entry `[input, cut]` or `[input, cut, 1]` of a preorder list; `none` if it is not an array. -/
+/-- An entry `[input, cut]` or `[input, cut, 1]` of a preorder list; `none` if it is not an
+array. -/
 def readTest (what : String) (j : Json) : Except String (Option (Nat × Nat × Bool)) :=
   match j with
   | .arr a => do
@@ -542,8 +543,8 @@ def checkTreeEnsemble : KindCheck := .json fun j => do
     s!"  ({what} for every input in the box; {plural V.M.trees.length "tree"}, \
       {run}{if leaves = 0 then "" else ", " ++ plural leaves "case"}; ",
     [arith, inputs] ++
-    (if each = 0 then [] else ["the trends of each tree alone hold as run, with no tolerance, for a \
-      program that adds the trees in one fixed order with a monotone rounding"]) ++
+    (if each = 0 then [] else ["the trends of each tree alone hold as run, with no tolerance, for \
+      a program that adds the trees in one fixed order with a monotone rounding"]) ++
     (if V.e.any (decide <| 0 < ·) then ["the base values of the program are within `baseError`"]
       else []) ++
     ["the trees are those of the deployed model (the checker trusts them)",
