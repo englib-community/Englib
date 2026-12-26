@@ -55,6 +55,13 @@ jobs:
         with:
           python-version: "3.12"
 
+      # The figures of the machine-learning slides are those of its guide, turned into PDF files.
+      - name: Make the figures of the slides
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends librsvg2-bin fonts-dejavu
+          scripts/slide_figures.sh
+
       # The slides: the Beamer PDFs (LuaLaTeX, full TeX Live); build_site.py copies them and
       # their text versions (docs/slides/*.html) to site/slides/.
       - uses: xu-cheng/latex-action@v3

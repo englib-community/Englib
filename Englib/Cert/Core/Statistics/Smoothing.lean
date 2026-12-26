@@ -123,8 +123,8 @@ def verifySmoothing (c : SmoothingLit) : Except String VerifiedSmoothing := do
         match Smoothing.PhiUp cells (radius / sigma) with
         | none => throw s!"cells: {cells} are too few for radius / sigma = \
             {showShort (radius / sigma)}"
-        | some q => throw s!"radius: it needs the class with probability {showShort q}, and the bound \
-            shows {showShort (1 - bound)}"
+        | some q => throw s!"radius: it needs the class with probability {showShort q}, and \
+            the bound shows {showShort (1 - bound)}"
     else
       throw s!"bound: if another answer came with probability {showShort bound}, at most \
         {c.samples - c.hits} of {c.samples} would have probability \
@@ -157,8 +157,9 @@ open Englib.Run Englib.Cert
 def checkSmoothing : KindCheck := .json fun j => do
   let V ← verifySmoothingOfJson j
   pure ("robust",
-    s!"  (at confidence {showShort (1 - V.risk)}, the class stays the most frequent answer to noisy \
-      copies of every input within {showShort V.radius}: {V.hits} hits in {V.samples} samples; ",
+    s!"  (at confidence {showShort (1 - V.risk)}, the class stays the most frequent answer to \
+      noisy copies of every input within {showShort V.radius}: {V.hits} hits in \
+      {V.samples} samples; ",
     ["the samples are independent, with Gaussian noise of standard deviation sigma on each \
         coordinate (a random generator that is good enough)",
       "the class was chosen before these samples, or from others",
@@ -170,7 +171,7 @@ def checkSmoothing : KindCheck := .json fun j => do
 /-- The certificate kinds of this module, with their handlers and help lines. -/
 def kinds : List KindEntry := [
   { kind := "smoothing-radius", check := checkSmoothing,
-    help := "  kind = smoothing-radius: the most frequent answer of a classifier of any size to noisy\n" ++
-      "    inputs stays the same within a radius, at a confidence\n" }]
+    help := "  kind = smoothing-radius: the most frequent answer of a classifier of any size\n" ++
+      "    to noisy inputs stays the same within a radius, at a confidence\n" }]
 
 end Englib.Cert.Kinds.CoreStatisticsSmoothing

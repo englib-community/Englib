@@ -1,9 +1,9 @@
-% Englib slides on machine learning: what a checker can prove about a trained model.
-% Build: latexmk -lualatex -outdir=build ml-validation.tex   (in this folder)
+% Englib slides on machine learning: what can be proved about a trained network, and how.
+% Build, in this folder: ../../scripts/slide_figures.sh (the figures, from docs/ml-guide), then
+% latexmk -lualatex -outdir=build ml-validation.tex
 % The text version, docs/slides/ml-validation.html, keeps the same frame titles
-% (scripts/check_slides.py). Every number and every output line here comes from the examples
-% surrogate_bounds.py, relu_proof.py and validation_comparison.py, checked by englib-check
-% at release 0.9.2.
+% (scripts/check_slides.py). The figures and the numbers are those of docs/machine-learning.md,
+% whose code and output are checked by scripts/check_ml_guide.py.
 \documentclass[aspectratio=169,10pt]{beamer}
 
 \usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
@@ -28,6 +28,7 @@
 \definecolor{elgray}{HTML}{6B6B6B}
 \definecolor{codebg}{HTML}{F4F6F8}
 \setbeamercolor{frametitle}{bg=elblue}
+\setbeamercolor{background canvas}{bg=white}
 \setbeamercolor{progress bar}{fg=elgreen}
 \setbeamercolor{alerted text}{fg=elred}
 
@@ -40,326 +41,589 @@
   left=4pt, right=4pt, top=2pt, bottom=2pt, #1}
 \newtcolorbox{idea}[1][]{halign=left, colback=elblue!6, colframe=elblue, boxrule=0.6pt, arc=2pt,
   left=5pt, right=5pt, top=3pt, bottom=3pt, fonttitle=\bfseries, #1}
+% A figure of the guide, made by scripts/slide_figures.sh: \fig{name}{share of the line}.
+\newcommand{\fig}[2]{\includegraphics[width=#2\linewidth, height=0.78\textheight,
+  keepaspectratio]{build/figures/#1.pdf}}
 \newcommand{\site}{https://englib-community.github.io/Englib/}
 
 \title{Machine learning in Englib}
-\subtitle{Checked claims about trained models: bounds, properties, validity and validation}
-\author{An open library of checked engineering models, rules and checkers}
-\date{Free and open source (Apache 2.0) \quad·\quad \url{englib-community.github.io/Englib}}
+\subtitle{What can be proved about a trained network, and how}
+\author{An open library of checked engineering models}
+\date{Free and open source (Apache 2.0)\\\url{englib-community.github.io/Englib}}
 
 \begin{document}
 
 % ---------------------------------------------------------------------------------------------
 \begin{frame}[plain]
-  \titlepage
-  \begin{tikzpicture}[remember picture, overlay]
-    \node[anchor=south east, xshift=-8mm, yshift=8mm] at (current page.south east)
-      {\qrcode[height=2.2cm]{\site slides/ml-validation.html}};
-  \end{tikzpicture}
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}{A trained model is a function nobody wrote}
-  \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
-      Networks now stand in for engineering code:
-      \begin{itemize}
-        \item a \textbf{surrogate} of a CFD run, a material law or a solver;
-        \item a \textbf{controller} or an estimator inside a loop;
-        \item a \textbf{classifier} that raises or clears an alarm.
-      \end{itemize}
-      \vspace{4pt}
-      No one can read its weights and say what it does. Tests try some inputs; the next input
-      may be the one that goes wrong.
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      {\Large\textbf{\inserttitle}\par}
+      \vspace{6pt}{\color{elgreen}\rule{\linewidth}{1pt}\par}\vspace{6pt}
+      \insertsubtitle\par\vspace{14pt}
+      {\footnotesize\insertauthor\par\vspace{4pt}\insertdate\par}
+      \vspace{12pt}\qrcode[height=1.8cm]{\site slides/ml-validation.html}
     \end{column}
-    \begin{column}{0.44\textwidth}
-      \begin{idea}[title=Today]
-        Accuracy on a test set, a plot over a grid of inputs. A statement about the points
-        tried.
-      \end{idea}
-      \vspace{4pt}
-      \begin{idea}[title=With Englib, colframe=elgreen, colback=elgreen!6]
-        A claim about \textbf{every} input of a range, in a small file that anyone can check,
-        with a proof, without trusting the tool that found it.
-      \end{idea}
+    \begin{column}{0.42\textwidth}
+      \centering\fig{pump-map}{1}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------------------------------
-\begin{frame}{Five questions about a learned model}
-  \begin{center}
-  \footnotesize
-  \begin{tabular}{@{}p{0.42\textwidth}p{0.24\textwidth}p{0.26\textwidth}@{}}
-    \toprule
-    Question & Certificate kind & Proved or checked \\
-    \midrule
-    Do its outputs stay within bounds for every input of a range? & \texttt{relu-bounds} &
-      interval propagation, proved sound \\
-    Does a linear property hold for every input of a box? & \texttt{relu-proof} &
-      case splits and Farkas multipliers \\
-    Is it used where it was trained? & \texttt{relu-bounds} (\texttt{training}) &
-      the range of the training inputs \\
-    Do its predictions match measurements? & \texttt{validation-comparison},
-      \texttt{area-metric} & exact error bounds \\
-    Is the whole effort mature enough for its use? & \texttt{nasa-credibility} &
-      every factor at its threshold \\
-    \bottomrule
-  \end{tabular}
-  \end{center}
-  \vspace{4pt}
-  \small Each kind says what it proves and what it does not. The first three are about the
-  network as a function; the last two treat it like any other model.
+\begin{frame}{Tests look at points, a proof covers the whole set}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}\small
+      A trained network is a long calculation that nobody wrote. You cannot read its weights
+      and say what it does.\par\vspace{3pt}
+      \begin{itemize}
+        \item A \textbf{test} says what it does at the inputs that you tried.
+        \item A \textbf{proof} says what it does at \emph{every} input of a set.
+      \end{itemize}
+      Example: “for every flow, and every vibration up to 3 mm/s, the pump monitor raises no
+      alarm”.\par\vspace{3pt}
+      \begin{idea}
+      Both are needed. A test finds faults. A proof excludes one fault for good.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.47\textwidth}\centering
+      \fig{test-or-proof}{1}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------------------------------
 \begin{frame}{Check the answer, not the tool that found it}
-  \centering
-  \begin{tikzpicture}[node distance=9mm, box/.style={draw=elblue, thick, rounded corners=3pt,
-      align=center, minimum height=13mm, text width=3.3cm, fill=elblue!6}]
-    \node[box] (t) {\textbf{Your tools}\\\footnotesize training, a verifier, a search};
-    \node[box, right=of t] (c) {\textbf{Certificate}\\\footnotesize JSON: the weights, the
-      box, the claim, its proof};
-    \node[box, right=of c, draw=elgreen, fill=elgreen!6] (k) {\textbf{englib-check}\\
-      \footnotesize Lean, proved sound};
-    \draw[-{Latex}, thick, elblue] (t) -- (c);
-    \draw[-{Latex}, thick, elblue] (c) -- (k);
-    \node[below=4mm of k, text width=3.6cm, align=center] {\footnotesize \ok{OK} with the
-      theorem, or \no{FAIL} with the reason};
-  \end{tikzpicture}
-  \vspace{8pt}
-  \begin{itemize}
-    \item Weights stored as floats are binary fractions: the checker reads them
-      \textbf{exactly}, with no rounding.
-    \item The search may use floating point, heuristics, any solver: a wrong step makes the
-      check fail, never a wrong \ok{OK}.
-    \item One native program, no Lean, Python or GPU needed: Linux, macOS and Windows.
-  \end{itemize}
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}[fragile]{Bounds over a range of inputs: relu-bounds}
-  \footnotesize A surrogate of the lift coefficient of a wing section, from measurements at
-  0°, 4°, 8°, 12° and 16° (invented data). The claim: \textbf{for every angle from 0° to 12°,
-  the lift coefficient is between 0.15 and 1.40}.
-\begin{code}
-\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
-layers = [(m.weight.tolist(), m.bias.tolist())     §cm«# e.g. from PyTorch»
-          §kw«for» m §kw«in» model §kw«if» isinstance(m, nn.Linear)]
-cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
-                               splits=[12], output_low=[0.15], output_high=[1.40],
-                               training=TRAINING)
-\end{Verbatim}
-\end{code}
-  \footnotesize The checker pushes intervals through the layers on each of the 12 cells: the
-  output stays between 0.200 and 1.387.
-\begin{code}[colback=elgreen!6]
-\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
-relu_bounds_lift                               §ok«bounded»
-\end{Verbatim}
-\end{code}
-\begin{code}[colback=elred!6]
-\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
-§no«REFUSED» (one cell, no split): the propagated bound 0.03 on the cell from [0] to [12] is
-        below the claimed 0.15; a finer split (splits) may tighten it
-\end{Verbatim}
-\end{code}
-  \footnotesize Proved: every input in the box gives outputs within the bounds
-  (\texttt{Cert.VerifiedReluBounds.mem}).
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}[fragile]{A network is validated only where it was trained}
-  \small With \texttt{training}, the training inputs, a box that leaves their range is refused,
-  one input at a time. The same surrogate, asked about 0° to 20° when it was trained up to 16°:
-\begin{code}[colback=elred!6]
-\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
-§no«REFUSED» inputLow, inputHigh: the box goes outside the range of the training inputs
-        (a network is not validated there)
-\end{Verbatim}
-\end{code}
-  \vspace{2pt}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{idea}[title=What it catches]
-        \small Extrapolation along any one input: a load, a temperature, an angle beyond
-        anything the network saw.
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}\small
+      \begin{itemize}
+        \item \textbf{Finding} a proof is hard. Use any program, a GPU, rounding.
+        \item \textbf{Checking} it is simple. \mbox{\texttt{englib-check}} calculates again
+        with exact fractions.
+        \item The checker itself is \textbf{proved correct} in Lean.
+      \end{itemize}
+      \begin{idea}
+      A mistake in the search can cause a refusal. It cannot cause a false “accepted”.
       \end{idea}
+      One native program of a few megabytes. No Lean, Python or GPU is needed to check.\par\vspace{3pt}
     \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{idea}[title=What it does not, colframe=elred, colback=elred!6]
-        \small A combination of usual values that training never saw (a high load at a low
-        temperature). As for every range of validity in Englib.
-      \end{idea}
+    \begin{column}{0.43\textwidth}\centering
+      \fig{pipeline}{1}
     \end{column}
   \end{columns}
-  \vspace{4pt}
-  \small Models of every kind in Englib carry their range the same way: outside it, the check
-  refuses instead of answering.
 \end{frame}
 
 % ---------------------------------------------------------------------------------------------
-\begin{frame}{Testing sees points, a proof covers the box}
-  \small A network with 2 inputs, two hidden layers of 8 neurons and random float weights, on
-  the box $[-1, 1]^2$:
-  \vspace{4pt}
-  \begin{center}
-  \footnotesize
-  \begin{tabular}{@{}p{0.40\textwidth}p{0.50\textwidth}@{}}
-    \toprule
-    Method & What it says about the output \\
-    \midrule
-    A grid of $41 \times 41$ inputs & from $-0.7914$ to $0.0101$, at those points only \\
-    Interval propagation, 16 cells & at most $0.4527$: sound, but too loose \\
-    \texttt{relu-proof}, 113 nodes & \ok{at most 0.02 for every input} \\
-    \texttt{relu-proof}, 11 nodes & \ok{at least $-0.8$ for every input} \\
-    The claim ``at most 0.01'' & \no{false}: the input $(-0.2, -0.15)$ gives $0.0101$ \\
-    \bottomrule
-  \end{tabular}
-  \end{center}
-  \vspace{4pt}
-  \small Interval propagation may never prove a property that holds. A proof by cases can,
-  and when the claim is false, the search finds an input that breaks it.
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}[fragile]{A property for every input: relu-proof}
-  \footnotesize Each ReLU neuron is either inactive ($z \le 0$, output 0) or active
-  (output $z$). The certificate is a \textbf{tree of case splits} on neurons; at each leaf, a
-  \textbf{Farkas vector} combines the linear facts that hold there into a proof of the claim.
-  Complete verifiers search this way and can write the proof down.
-\begin{code}
-\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
-cert = relu_proof_certificate(layers=NET, input_low=[-1, -1], input_high=[1, 1],
-                              objective=[1], bound=Fraction(1, 50))  §cm«# output ≤ 0.02»
-\end{Verbatim}
-\end{code}
-\begin{code}[colback=elgreen!6]
-\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
-relu_proof_random_upper                        §ok«proved»
-relu_proof_random_lower                        §ok«proved»
-relu_proof_random_upper_lemmas                 §ok«proved»
-\end{Verbatim}
-\end{code}
-  \footnotesize \textbf{Lemmas}: a bound on a neuron proved once and used by the whole subtree
-  below it, like the bounds a verifier learns while it searches (here 117 nodes, 14 of them
-  lemmas). Each proof checks in a few hundredths of a second.
-  Proved: every input in the box gives \texttt{objective · y ≤ bound}
-  (\texttt{Cert.VerifiedReluProof.holds}).
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}[fragile]{When the claim is false, the check says where}
-  \small The proof of ``at most 0.02'', with the bound changed to 0.01:
-\begin{code}[colback=elred!6]
-\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
-§no«REFUSED» the leaf at z of layer 1 neuron 1 ≤ 0, z of layer 1 neuron 6 ≥ 0,
-        z of layer 0 neuron 6 ≤ 0, z of layer 0 neuron 1 ≤ 0, z of layer 0 neuron 3 ≥ 0,
-        z of layer 1 neuron 5 ≤ 0, z of layer 1 neuron 2 ≥ 0: the rest t − Σ m · fact
-        may be negative: its lower bound over the intervals is -0.005263; split more,
-        add lemmas or improve the multipliers
-\end{Verbatim}
-\end{code}
-  \vspace{2pt}
-  \begin{itemize}
-    \item The message names the case (the phases of 7 neurons) where the argument breaks.
-    \item The Python producer, asked for the false claim, reports an input that breaks it
-      instead of a certificate.
-    \item A refusal never says the claim is false: only that this proof does not show it.
-  \end{itemize}
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}[fragile]{Does the model match the data?}
-  \footnotesize A network is a model like any other: its predictions are compared with
-  experiments. A simulated wall heat flux against one measurement (invented numbers):
-  comparison error $E$, validation uncertainty $U_\text{val}$ (numerical, input and
-  experimental), and the model error the use allows.
-\begin{code}[colback=elgreen!6]
-\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
-noise        E = +2.40, U_val = 2.200, bound 4.600 kW/m2   (allowed 5)   §ok«within»
-discrepancy  E = +19.40, U_val = 2.200, bound 21.600 kW/m2 (allowed 25)  §ok«within»
-\end{Verbatim}
-\end{code}
-\begin{code}[colback=elred!6]
-\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
-§no«REFUSED» model error bound: U_val + |E| ≈ 8.953098 kW/m2 (U_val ≈ 6.553098, E = 2.4),
-        above maxModelError = 5 kW/m2; U_val alone exceeds the requirement: the validation
-        exercise is too uncertain to decide
-\end{Verbatim}
-\end{code}
-  \footnotesize \texttt{area-metric} compares whole distributions of predictions and data;
-  \texttt{nasa-credibility} checks that every credibility factor reaches the level the project
-  set. Evidence about the conditions tested, not beyond them.
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}{What a proof says, and what it does not}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{idea}[title=Proved, colframe=elgreen, colback=elgreen!6]
-        \small
-        \begin{itemize}
-          \item For the weights given, in exact arithmetic, \textbf{every} input of the box
-            meets the claim.
-          \item The checker's arithmetic and its soundness, in Lean, with the three standard
-            axioms only.
-        \end{itemize}
+\begin{frame}{Four kinds of claims, four kinds of evidence}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}\small
+      \begin{itemize}
+        \item \textbf{Function}: a theorem for every input of the set.
+        \item \textbf{Device}: the same, with the rounding of the device.
+        \item \textbf{Data}: a statement with a probability, if the sample is fair.
+        \item \textbf{World}: nothing is proved. Tests, standards and judgement stay your
+        task.
+      \end{itemize}
+      \begin{idea}
+      No certificate says that a real pump, car or aircraft is safe.
       \end{idea}
     \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{idea}[title=Not proved, colframe=elred, colback=elred!6]
-        \small
-        \begin{itemize}
-          \item Inference in floating point rounds at every operation: leave a margin.
-          \item That the weights are those deployed, or the box the inputs met in use.
-          \item That the network models anything well: that is validation.
-          \item Boxes only, linear claims, ReLU only (for now).
-        \end{itemize}
-      \end{idea}
+    \begin{column}{0.47\textwidth}\centering
+      \fig{claims}{1}
     \end{column}
   \end{columns}
-  \vspace{6pt}
-  \small A certificate never says that a real structure, vehicle or device is safe.
 \end{frame}
 
 % ---------------------------------------------------------------------------------------------
-\begin{frame}{Next steps, and how you can help}
-  \begin{itemize}
-    \item \textbf{Floating point}: the network as it runs (binary32 or binary64, a stated order
-      of the sums), with a proved distance to the exact one; then lower precisions and
-      integer quantisation.
-    \item \textbf{Verifier proofs}: readers for the proof files that existing verifiers write,
-      where their format is stable.
-    \item \textbf{More networks and properties}: leaky ReLU, max pooling, inputs in polytopes
-      rather than boxes.
-  \end{itemize}
-  \vspace{4pt}
-  \begin{idea}[title=Join us, colframe=elgreen, colback=elgreen!6]
-    \small Send a network and a property you need proved, or a verifier whose proofs you want
-    checked. \url{github.com/englib-community/Englib}
-  \end{idea}
+\begin{frame}{First method: calculate with ranges}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}\small
+      A tiny network. Both inputs may be anything from $-$1 to 1. How large can
+      \mbox{\texttt{y}} be?\par\vspace{3pt}
+      \begin{itemize}
+        \item Replace each number by a \textbf{range}, and follow the arrows.
+        \item Result: \mbox{\texttt{y $\le$ 4}}, for every input, in one pass.
+        \item The truth is 2. Ranges forget that \mbox{\texttt{z$_1$}} and
+        \mbox{\texttt{z$_2$}} are never both 2.
+      \end{itemize}
+      \begin{idea}
+      Fast, and it works for any operation. But the ranges get too wide.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.50\textwidth}\centering
+      \fig{toy-net}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Smaller cells give a better bound}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}\small
+      \begin{itemize}
+        \item Cut the box of inputs into \textbf{cells}, and do the same in each.
+        \item The worst cell gives the bound: \mbox{\texttt{y $\le$ 3}} with 4 cells,
+        \mbox{\texttt{y $\le$ 2.25}} with 64.
+        \item Good for 2 or 3 inputs. With 20 inputs, 10 parts each make 10$^{20}$ cells.
+      \end{itemize}
+      This is the check \mbox{\texttt{relu-bounds}}, and \mbox{\texttt{net-graph-bounds}} for
+      other networks.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.50\textwidth}\centering
+      \fig{cells}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Second method: hold each ReLU between two lines}
+  \begin{columns}[c]
+    \begin{column}{0.45\textwidth}\small
+      Ranges forget how the numbers depend on the inputs. So keep \textbf{formulas}.\par\vspace{3pt}
+      \begin{itemize}
+        \item The sums are formulas already. Only ReLU has a corner.
+        \item On the range from $-$2 to 2, one straight line stays above it, and one below.
+        \item The hatched triangle is what we lose.
+      \end{itemize}
+      \begin{idea}
+      Any slope from 0 to 1 is valid below. So the slopes may come from a program that nobody
+      trusts.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.52\textwidth}\centering
+      \fig{relu-lines}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Then go back from the output to the inputs}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}\small
+      \begin{itemize}
+        \item Start from the output \mbox{\texttt{y}}.
+        \item Put a line in place of each ReLU, then the formula of each sum.
+        \item What cancels, cancels: here \mbox{\texttt{x$_2$}} disappears.
+        \item At the inputs, take the largest value of the box.
+      \end{itemize}
+      Result: \mbox{\texttt{y $\le$ 3}}, without any cell. This family of methods is known as
+      CROWN.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.50\textwidth}\centering
+      \fig{backward}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Third method: look at the cases}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}\small
+      \begin{itemize}
+        \item When the sign of \mbox{\texttt{z}} is known, ReLU is exact.
+        \item So \textbf{split}: one case for \mbox{\texttt{z $\le$ 0}}, one for
+        \mbox{\texttt{z $\ge$ 0}}.
+        \item Every input is in some \textbf{leaf} of the tree.
+        \item Result: \mbox{\texttt{y $\le$ 2}}. This is the truth.
+      \end{itemize}
+      Checks: \mbox{\texttt{relu-proof}}, \mbox{\texttt{net-graph-proof}},
+      \mbox{\texttt{vnnlib-proof}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.47\textwidth}\centering
+      \fig{tree}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{The three methods on the same question}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}\small
+      \begin{itemize}
+        \item \textbf{Ranges} find the neurons whose sign is unknown.
+        \item \textbf{Lines} give a good bound for the output.
+        \item If it is not enough, \textbf{split} one neuron, and draw the lines again.
+      \end{itemize}
+      \begin{idea}
+      The certificate holds only the splits and the slopes. The checker calculates the rest
+      itself.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.50\textwidth}\centering
+      \fig{toy-bounds}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{An example: a pump monitor}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}\small
+      \begin{itemize}
+        \item Inputs: the \textbf{flow} and the \textbf{vibration} of a pump, scaled from 0 to
+        1.
+        \item Outputs: two scores, \emph{normal} and \emph{alarm}. The larger one wins.
+        \item \textbf{Margin} = normal $-$ alarm. Above 0: no alarm.
+      \end{itemize}
+      \textbf{The question.} Can it raise a false alarm in the blue box: any flow, and a
+      vibration up to 3 mm/s?\par\vspace{3pt}
+      The data are invented. The guide has the network and all the code.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.42\textwidth}\centering
+      \fig{pump-map}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{No false alarm, for every flow}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+\begin{code}
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+proof = relu_proof_certificate(
+    layers=NET, input_low=[0, 0],
+    input_high=[1, F("0.3")],
+    objective=[-1, 1], bound=F("-0.8"))
+\end{Verbatim}
+\end{code}
+\begin{code}[colback=elgreen!6]
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+§ok«ACCEPTED» proved
+\end{Verbatim}
+\end{code}
+      \begin{itemize}
+        \item The margin is at least \textbf{0.8} in the whole box.
+        \item A proof tree with 4 leaves, checked in a hundredth of a second.
+        \item With ranges only, 128 cells give just 0.19.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{splits}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Refused means ``not shown''}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+      The proved range always contains the true one. So there are three situations.\par\vspace{3pt}
+      \begin{itemize}
+        \item Change the bound in a finished certificate: \textbf{refused}.
+        \item Is the claim false? Then the search returns an input that breaks it:
+      \end{itemize}
+\begin{code}[colback=elred!6]
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+0.33 proved: no alarm
+0.34 false alarm at flow 0.53, vibration 0.34
+\end{Verbatim}
+\end{code}
+      \begin{idea}
+      A design number: silent for certain up to 3.3 mm/s, not up to 3.4 mm/s.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{verdicts}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Does it respect a trend?}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+      More vibration should always bring the monitor closer to an alarm.\par\vspace{3pt}
+      \begin{itemize}
+        \item \mbox{\texttt{net-graph-slopes}} calculates a range for the \textbf{slope} of an
+        output.
+        \item One box: refused, too coarse. Twelve boxes: accepted in each.
+        \item The same check limits the \textbf{sensitivity}: a sensor error of 0.1 mm/s moves
+        the margin by at most 0.31 near the working point.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{slopes}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{From the exact network to the device}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      A device rounds at every operation. The largest difference to the exact network is the
+      \textbf{gap}.\par\vspace{3pt}
+      \begin{itemize}
+        \item We proved a margin of 0.8. This is a budget for rounding.
+        \item Is the gap smaller? Then the claim holds on the device too.
+        \item The bound holds for \textbf{any order} of the sums, on any number of cores.
+      \end{itemize}
+      \begin{idea}
+      One certificate says it all: \mbox{\texttt{relu-deployed}}, or
+      \mbox{\texttt{net-graph-deployed}} for convolutions.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{rounding}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{What each version of the network costs}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}\small
+      \begin{itemize}
+        \item \textbf{binary32} costs almost nothing, \textbf{binary16} a fifth of the budget.
+        \item \textbf{int8} uses most of it. The checker also excludes overflow.
+        \item \textbf{bfloat16} alone is too coarse. With sums in binary32, it fits.
+        \item \textbf{Pruning} and rounding of weights: the same method.
+      \end{itemize}
+      “Not proved” is about the worst case, not about a typical input.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.50\textwidth}\centering
+      \fig{budget}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Convolutional networks, from an ONNX file}
+  \begin{columns}[c]
+    \begin{column}{0.57\textwidth}\small
+      \begin{itemize}
+        \item Convolution, batch normalisation, residual connections, pooling, sigmoid, tanh,
+        softmax.
+        \item Claim: the class stays the same if \textbf{every pixel} moves by up to 0.15.
+        \item By ranges: not shown. By lines: \textbf{proved}.
+        \item For a change of 0.5, the search returns an image that changes class.
+      \end{itemize}
+      The ONNX reader is not proved: compare a few outputs with your own program.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.40\textwidth}\centering
+      \fig{cnn}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Why going back helps}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}\small
+      Most modern networks have \textbf{residual connections}: a value arrives along two
+      paths.\par\vspace{3pt}
+      \begin{itemize}
+        \item Ranges treat the two paths as independent, and add up both.
+        \item Going back, the two coefficients are added: \mbox{\texttt{x $-$ x = 0}},
+        exactly.
+      \end{itemize}
+      \begin{idea}
+      On a residual network for digits, ranges proved none of eight images. Lines proved
+      seven, and the eighth claim is false.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.50\textwidth}\centering
+      \fig{residual}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Smooth curves have lines too}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}\small
+      \begin{itemize}
+        \item For \mbox{\texttt{tanh}} and \mbox{\texttt{sigmoid}}, two lines hold the curve
+        on its range.
+        \item They are much closer than the range alone, the dashed box.
+        \item The checker verifies the lines itself, with proved bounds of the exponential
+        function.
+      \end{itemize}
+      Softmax has no lines yet: it is known by its range only.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.50\textwidth}\centering
+      \fig{tanh-lines}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{A network that steers a machine}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+      Small errors could grow step after step. So prove where the \textbf{state} goes.\par\vspace{3pt}
+      \begin{itemize}
+        \item Each region leads into the next, the last one into itself: the state stays there
+        \textbf{for ever}.
+        \item With errors of the model, the command and the measurement.
+        \item Inverted pendulum, 12 hidden neurons: from 7.4° down to 2.7°.
+      \end{itemize}
+      Check: \mbox{\texttt{neural-loop}}. The model of the machine must be linear.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{loop}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{How often is it wrong?}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}\small
+      A proof about the function does not say this. Data do.\par\vspace{3pt}
+      \begin{itemize}
+        \item 17 errors in 500 readings: 3.4 \% observed.
+        \item Claim: at most \textbf{5.06 \%}, with a confidence of 95 \%.
+        \item Calculated with exact fractions, valid for any number of readings.
+      \end{itemize}
+      \begin{idea}
+      Rule: no error in \mbox{\texttt{n}} readings shows about \mbox{\texttt{3 / n}}.
+      \end{idea}
+      Check: \mbox{\texttt{error-rate-bound}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.47\textwidth}\centering
+      \fig{error-rate}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Knowing when not to answer}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      Give a \textbf{set} of answers that contains the truth with a chosen probability.\par\vspace{3pt}
+      \begin{itemize}
+        \item Calibrate on 200 readings with known answers.
+        \item One answer: use it. Two answers: ask a person.
+        \item At a risk of 1 \%, 102 of 1000 readings go to a person.
+      \end{itemize}
+      No quality of the network is assumed. New readings must be like the calibration ones.\par\vspace{3pt}
+      Check: \mbox{\texttt{conformal-coverage}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{answer-sets}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Networks too large to prove}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}\small
+      \textbf{Randomized smoothing} only counts answers, so the network may have any size.\par\vspace{3pt}
+      \begin{itemize}
+        \item Add noise to one input 100,000 times: 99,000 answers “A”.
+        \item Then “A” stays the most frequent answer for \textbf{every} input within a radius
+        of 0.57.
+        \item Confidence 99.9 \%. Checked in a hundredth of a second.
+      \end{itemize}
+      It is about the classifier with noise, and it trusts the sampling.\par\vspace{3pt}
+      Check: \mbox{\texttt{smoothing-radius}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.47\textwidth}\centering
+      \fig{noise}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{How large, and how long}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+      \begin{itemize}
+        \item One to two thousand neurons today, three thousand if trained for it.
+        \item The evidence is small: 0.1 to 0.6 kB in these examples.
+        \item The difficulty grows with the size of the box, more than with the network.
+        \item Training \textbf{for} provability helps: the check of 6 $\times$ 256 fell from
+        12 s to 3 s.
+      \end{itemize}
+      Measured on a shared computer: read them as orders of magnitude.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{effort}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{What is covered today}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}\small
+      \begin{itemize}
+        \item \textbf{Exact} arithmetic and \textbf{rounding}: plain layers, convolutions,
+        pooling, residual connections, sigmoid, tanh.
+        \item \textbf{Integers}: plain layers only.
+        \item \textbf{Softmax}: by ranges only.
+        \item \textbf{Not yet}: attention, decision trees, nonlinear machines, images of
+        industrial size.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.50\textwidth}\centering
+      \fig{coverage}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Eighteen checks}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}\small
+      \begin{itemize}
+        \item Each has a page with its claim, its limits and its JSON file.
+        \item Each has a theorem in Lean: \emph{if it is accepted, the claim is true}.
+        \item VNN-LIB files are read by the checker itself.
+      \end{itemize}
+      Models are also compared with measurements: \mbox{\texttt{area-metric}},
+      \mbox{\texttt{validation-comparison}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.50\textwidth}\centering
+      \fig{family}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Where Englib stands, and what comes next}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      In the 2026 verification competition, eight programs gave a wrong answer, or one without
+      its counterexample. They reach millions of weights. Englib is smaller, but
+      \textbf{certain}.\par\vspace{3pt}
+      Next, in this order:\par\vspace{3pt}
+      \begin{itemize}
+        \item decision trees and boosted ensembles;
+        \item integer networks with convolutions;
+        \item ONNX read by the checker, VNN-LIB 2.0;
+        \item products of two unknowns: see the drawing.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{next-steps}{1}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------------------------------
 \begin{frame}[fragile]{Get started}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}\small
 \begin{code}
-\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
-git clone https://github.com/englib-community/Englib && cd Englib
-pip install englib-cert englib-check      §cm«# Python helpers and the checker»
-python3 examples/python/surrogate_bounds.py
-python3 examples/python/relu_proof.py
-englib-check examples/certificates/valid_relu_*.json
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+pip install "englib-cert[numpy,check]"
 \end{Verbatim}
 \end{code}
-  \small
-  \begin{itemize}
-    \item The checker also comes from npm, crates.io, Maven and as a container image; the
-      examples write certificates from Python, C++, Rust, Java, TypeScript and Fortran.
-    \item Each kind has a page: \texttt{docs/kinds/relu-bounds.md},
-      \texttt{docs/kinds/relu-proof.md}.
-    \item Slides and documentation: \url{englib-community.github.io/Englib}
-  \end{itemize}
+      \begin{itemize}
+        \item The \textbf{guide} starts from zero: every idea by hand first, then in Python.
+        Also as a PDF.
+        \item The newer checks need the development version, until the next release.
+        \item The checker also comes for Rust, Java, JavaScript, CMake and as a container.
+        \item Send us a network and a property that you need proved.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}\centering
+      \fig{workflow}{1}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \end{document}

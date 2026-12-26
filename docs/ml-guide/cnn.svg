@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 478" width="440" height="478" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>The small convolutional network as a graph of operations</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="478" fill="#ffffff"/><rect x="90.0" y="8.0" width="260.0" height="50.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="220.0" y="29.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">image</text>
+<text x="220.0" y="47.0" font-size="13" text-anchor="middle" fill="#555555">36 pixels</text>
+<rect x="90.0" y="86.0" width="260.0" height="50.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="220.0" y="107.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">conv2d, scale, relu</text>
+<text x="220.0" y="125.0" font-size="13" text-anchor="middle" fill="#555555">2 pictures of 6 × 6</text>
+<line x1="220.0" y1="58.0" x2="220.0" y2="84.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="90.0" y="164.0" width="260.0" height="50.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="220.0" y="185.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">conv2d</text>
+<text x="220.0" y="203.0" font-size="13" text-anchor="middle" fill="#555555">2 pictures of 6 × 6</text>
+<line x1="220.0" y1="136.0" x2="220.0" y2="162.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="90.0" y="242.0" width="260.0" height="50.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="220.0" y="263.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">add</text>
+<text x="220.0" y="281.0" font-size="13" text-anchor="middle" fill="#555555">the two paths together</text>
+<line x1="220.0" y1="214.0" x2="220.0" y2="240.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="90.0" y="320.0" width="260.0" height="50.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="220.0" y="341.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">relu, maxpool2d</text>
+<text x="220.0" y="359.0" font-size="13" text-anchor="middle" fill="#555555">keep the largest of each 2 × 2</text>
+<line x1="220.0" y1="292.0" x2="220.0" y2="318.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="90.0" y="398.0" width="260.0" height="50.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="220.0" y="419.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">dense</text>
+<text x="220.0" y="437.0" font-size="13" text-anchor="middle" fill="#555555">3 scores, one for each class</text>
+<line x1="220.0" y1="370.0" x2="220.0" y2="396.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M350.0 111.0 L396.0 111.0 L396.0 267.0" fill="none" stroke="#191919" stroke-width="1.5"/>
+<line x1="396.0" y1="267.0" x2="352.0" y2="267.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="402.0" y="194.0" font-size="13" text-anchor="start" fill="#555555">skip</text></svg>

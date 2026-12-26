@@ -12,6 +12,10 @@ public import Englib.Core.NeuralNet.GraphProof.Defs
 
 The definitions of `Englib.Control.NeuralLoop` (see there for what they mean), without its theorems,
 so that the checker runs them without Mathlib.
+
+## Field
+
+ANZSRC 2020 `400705`
 -/
 
 @[expose] public section

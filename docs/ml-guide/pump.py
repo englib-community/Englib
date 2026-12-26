@@ -24,8 +24,8 @@ WEIGHTS = [
      ["0.57", "-0.37"]),
 ]
 NET = [([[F(w) for w in row] for row in W], [F(v) for v in b]) for W, b in WEIGHTS]
-#: The same network with one output, the margin "alarm minus normal".
-MARGIN = NET[:-1] + [([[a - n for n, a in zip(*NET[-1][0])]], [NET[-1][1][1] - NET[-1][1][0]])]
+#: The same network with one output, the margin "normal minus alarm".
+MARGIN = NET[:-1] + [([[n - a for n, a in zip(*NET[-1][0])]], [NET[-1][1][0] - NET[-1][1][1]])]
 
 
 def limit(flow: float) -> float:

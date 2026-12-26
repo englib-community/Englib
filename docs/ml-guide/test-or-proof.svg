@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 270" width="440" height="270" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>Tests look at points, a proof covers the whole set</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="270" fill="#ffffff"/><text x="111.0" y="18.0" font-size="15" text-anchor="middle" fill="#191919" font-weight="700">Tests</text>
+<rect x="8.0" y="28.0" width="206.0" height="170.0" rx="2" fill="#ffffff" stroke="#555555" stroke-width="1.5"/>
+<circle cx="61.9" cy="53.5" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="91.7" cy="61.2" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="30.4" cy="98.2" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="188.7" cy="158.1" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="117.8" cy="79.5" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="50.1" cy="53.9" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="57.9" cy="177.1" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="172.2" cy="159.0" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="75.6" cy="132.0" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="154.1" cy="166.2" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="181.7" cy="51.0" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="130.7" cy="138.8" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="112.1" cy="64.7" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="106.1" cy="51.4" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="191.8" cy="167.8" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="119.9" cy="83.0" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="187.0" cy="123.9" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="182.1" cy="165.2" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="112.6" cy="100.1" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="129.4" cy="102.7" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="48.0" cy="83.8" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="169.1" cy="44.5" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="26.6" cy="132.0" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="70.2" cy="118.2" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="105.7" cy="89.4" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="203.5" cy="67.3" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="94.8" cy="68.4" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="84.2" cy="150.0" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="77.6" cy="121.8" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="186.2" cy="53.1" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="29.5" cy="72.3" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="160.3" cy="130.3" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="62.2" cy="87.7" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="51.0" cy="106.9" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="26.0" cy="142.6" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="184.6" cy="181.2" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="154.7" cy="182.0" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="21.4" cy="81.3" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="197.7" cy="154.3" r="3.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="154" cy="84" r="14" fill="url(#h)" stroke="#d9702b" stroke-width="1.5"/>
+<text x="329.0" y="18.0" font-size="15" text-anchor="middle" fill="#191919" font-weight="700">Proof</text>
+<rect x="226.0" y="28.0" width="206.0" height="170.0" rx="2" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="329.0" y="108.0" font-size="15" text-anchor="middle" fill="#191919" font-weight="700">every point</text>
+<text x="329.0" y="128.0" font-size="14" text-anchor="middle" fill="#191919">of the set, at once</text>
+<text x="8.0" y="222.0" font-size="13" text-anchor="start" fill="#191919">Each frame is the set of allowed inputs. Dots: inputs tried.</text>
+<text x="8.0" y="241.0" font-size="13" text-anchor="start" fill="#191919">Hatched: inputs where the network goes wrong. No test fell</text>
+<text x="8.0" y="260.0" font-size="13" text-anchor="start" fill="#191919">there. A proof would fail here, and so it would warn us.</text></svg>

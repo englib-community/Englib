@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Machine learning in Englib: checked claims about trained models (slides)</title>
-<meta name="description" content="Englib slides on machine learning: bounds and properties of
-ReLU networks proved for every input of a range, ranges of validity, and validation against
-data. The text version of ml-validation.pdf.">
+<title>Machine learning in Englib: what can be proved about a trained network (slides)</title>
+<meta name="description" content="Englib slides on machine learning: how a proof about a neural
+network works, what it covers on the device and on data, and what comes next. The text version of
+ml-validation.pdf.">
 <!--
-  The HTML version of docs/slides/ml-validation.tex. Self-contained: no outside fonts, scripts
-  or styles (the style and script are those of index.html). Keep the <h2> titles equal to the
+  The HTML version of docs/slides/ml-validation.tex. No outside fonts, scripts
+  or styles; the figures are those of docs/ml-guide (the style and script are those of index.html). Keep the <h2> titles equal to the
   frame titles of the .tex, in order: scripts/check_slides.py checks it in CI.
 -->
 <style>
@@ -186,6 +186,21 @@ thead th { border-bottom: 2px solid var(--blue); }
     print-color-adjust: exact; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* the figures of the guide, always on white */
+.figs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.fig { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto;
+  background: #fff; border-radius: 4px; }
+@media (min-width: 900px) and (orientation: landscape) {
+  html.present .cols { align-items: center; }
+  html.present .fig { width: auto; max-width: 100%; height: 560px; object-fit: contain; }
+  html.present .titleslide .band { padding: 40px 70px 24px; }
+  html.present .titleslide h1 { font-size: 72px; }
+  html.present .titleslide .fig { height: 500px; }
+  html.present .cols.two { grid-template-columns: 0.62fr 1.38fr; }
+  html.present .cols.two .fig { width: 49%; height: 480px; }
+  html.present .cols.two .figs { flex-wrap: nowrap; }
+}
+@media print { .fig { max-height: 125mm; width: auto; max-width: 100%; } }
 </style>
 </head>
 <body>
@@ -206,278 +221,556 @@ phone they follow one another as cards. The typeset deck, for offline use, is
 <main class="deck" id="deck">
 
 <!-- 1 title -->
-<section class="slide titleslide" id="1">
+<section class="slide titleslide" id="1" aria-label="Slide 1">
   <div class="band"><h1>Machine learning in Englib</h1></div>
-  <p class="tag">Checked claims about trained models: bounds, properties, validity and
-  validation</p>
-  <p class="meta">An open library of checked engineering models, rules and checkers<br>
-  Free and open source (Apache 2.0) ·
-  <a href="https://englib-community.github.io/Englib/">englib-community.github.io/Englib</a></p>
-</section>
-
-<!-- 2 -->
-<section class="slide" id="2">
-  <header><h2>A trained model is a function nobody wrote</h2></header>
-  <div class="body cols">
-    <div>
-      <p>Networks now stand in for engineering code:</p>
-      <ul>
-        <li>a <strong>surrogate</strong> of a CFD run, a material law or a solver;</li>
-        <li>a <strong>controller</strong> or an estimator inside a loop;</li>
-        <li>a <strong>classifier</strong> that raises or clears an alarm.</li>
-      </ul>
-      <p>No one can read its weights and say what it does. Tests try some inputs; the next input
-      may be the one that goes wrong.</p>
-    </div>
-    <div>
-      <div class="box"><h3>Today</h3>
-        <p>Accuracy on a test set, a plot over a grid of inputs. A statement about the points
-        tried.</p></div>
-      <div class="box ok"><h3>With Englib</h3>
-        <p>A claim about <strong>every</strong> input of a range, in a small file that anyone
-        can check, with a proof, without trusting the tool that found it.</p></div>
-    </div>
+  <div class="cols wc">
+  <div>
+  <p class="tag">What can be proved about a trained network, and how</p>
+  <p class="meta">An open library of checked engineering models. Free and open source (Apache 2.0).<br>
+  <a href="../machine-learning.html">The guide</a> · <a href="ml-validation.pdf">These slides as PDF</a></p>
+  </div>
+  <img class="fig" src="../ml-guide/pump-map.svg" alt="The pump monitor: decision boundary, test readings and the box to prove">
   </div>
 </section>
 
-<!-- 3 -->
-<section class="slide" id="3">
-  <header><h2>Five questions about a learned model</h2></header>
+<section class="slide" id="2" aria-label="Slide 2">
+  <header><h2>Tests look at points, a proof covers the whole set</h2></header>
   <div class="body">
-    <table style="font-size: 0.8em">
-      <thead><tr><th>Question</th><th>Certificate kind</th><th>Proved or checked</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Do its outputs stay within bounds for every input of a range?</td>
-          <td><code>relu-bounds</code></td><td>interval propagation, proved sound</td></tr>
-        <tr><td>Does a linear property hold for every input of a box?</td>
-          <td><code>relu-proof</code></td><td>case splits and Farkas multipliers</td></tr>
-        <tr><td>Is it used where it was trained?</td>
-          <td><code>relu-bounds</code> (<code>training</code>)</td>
-          <td>the range of the training inputs</td></tr>
-        <tr><td>Do its predictions match measurements?</td>
-          <td><code>validation-comparison</code>, <code>area-metric</code></td>
-          <td>exact error bounds</td></tr>
-        <tr><td>Is the whole effort mature enough for its use?</td>
-          <td><code>nasa-credibility</code></td><td>every factor at its threshold</td></tr>
-      </tbody>
-    </table>
-    <p class="small">Each kind says what it proves and what it does not. The first three are
-    about the network as a function; the last two treat it like any other model.</p>
+  <div class="cols">
+  <div class="small">
+<p>A trained network is a long calculation that nobody wrote. You cannot read its weights and say what it does.</p>
+<ul>
+<li>A <strong>test</strong> says what it does at the inputs that you tried.</li>
+<li>A <strong>proof</strong> says what it does at <em>every</em> input of a set.</li>
+</ul>
+<p>Example: “for every flow, and every vibration up to 3 mm/s, the pump monitor raises no alarm”.</p>
+<div class="box ok"><p>Both are needed. A test finds faults. A proof excludes one fault for good.</p></div>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/test-or-proof.svg" alt="Tests look at points, a proof covers the whole set">
+  </div>
+  </div>
   </div>
 </section>
 
-<!-- 4 -->
-<section class="slide" id="4">
+<section class="slide" id="3" aria-label="Slide 3">
   <header><h2>Check the answer, not the tool that found it</h2></header>
   <div class="body">
-    <div class="flow">
-      <div class="step"><b>Your tools</b>training, a verifier, a search</div>
-      <div class="arrow" aria-hidden="true">→</div>
-      <div class="step"><b>Certificate</b>JSON: the weights, the box, the claim, its proof</div>
-      <div class="arrow" aria-hidden="true">→</div>
-      <div class="step ok"><b>englib-check</b>Lean, proved sound: <span class="okw">OK</span>
-        with the theorem, or <span class="now">FAIL</span> with the reason</div>
-    </div>
-    <ul>
-      <li>Weights stored as floats are binary fractions: the checker reads them
-        <strong>exactly</strong>, with no rounding.</li>
-      <li>The search may use floating point, heuristics, any solver: a wrong step makes the
-        check fail, never a wrong <span class="okw">OK</span>.</li>
-      <li>One native program, no Lean, Python or GPU needed: Linux, macOS and Windows.</li>
-    </ul>
+  <div class="cols">
+  <div class="small">
+<ul>
+<li><strong>Finding</strong> a proof is hard. Use any program, a GPU, rounding.</li>
+<li><strong>Checking</strong> it is simple. <code>englib-check</code> calculates again with exact fractions.</li>
+<li>The checker itself is <strong>proved correct</strong> in Lean.</li>
+</ul>
+<div class="box ok"><p>A mistake in the search can cause a refusal. It cannot cause a false “accepted”.</p></div>
+<p>One native program of a few megabytes. No Lean, Python or GPU is needed to check.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/pipeline.svg" alt="From a trained network to a proved claim">
+  </div>
+  </div>
   </div>
 </section>
 
-<!-- 5 -->
-<section class="slide" id="5">
-  <header><h2>Bounds over a range of inputs: relu-bounds</h2></header>
-  <div class="body small">
-    <p>A surrogate of the lift coefficient of a wing section, from measurements at 0°, 4°, 8°,
-    12° and 16° (invented data). The claim: <strong>for every angle from 0° to 12°, the lift
-    coefficient is between 0.15 and 1.40</strong>.</p>
-<pre class="tight">layers = [(m.weight.tolist(), m.bias.tolist())     <span class="c"># e.g. from PyTorch</span>
-          <span class="k">for</span> m <span class="k">in</span> model <span class="k">if</span> isinstance(m, nn.Linear)]
-cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
-                               splits=[12], output_low=[0.15], output_high=[1.40],
-                               training=TRAINING)</pre>
-    <p>The checker pushes intervals through the layers on each of the 12 cells: the output
-    stays between 0.200 and 1.387.</p>
-<pre class="ok">relu_bounds_lift                               <span class="okw">bounded</span></pre>
-<pre class="no tight"><span class="now">REFUSED</span> (one cell, no split): the propagated bound 0.03 on the cell from [0] to [12] is
-        below the claimed 0.15; a finer split (splits) may tighten it</pre>
-    <p>Proved: every input in the box gives outputs within the bounds
-    (<code>Cert.VerifiedReluBounds.mem</code>).</p>
-  </div>
-</section>
-
-<!-- 6 -->
-<section class="slide" id="6">
-  <header><h2>A network is validated only where it was trained</h2></header>
+<section class="slide" id="4" aria-label="Slide 4">
+  <header><h2>Four kinds of claims, four kinds of evidence</h2></header>
   <div class="body">
-    <p class="small">With <code>training</code>, the training inputs, a box that leaves their
-    range is refused, one input at a time. The same surrogate, asked about 0° to 20° when it
-    was trained up to 16°:</p>
-<pre class="no tight"><span class="now">REFUSED</span> inputLow, inputHigh: the box goes outside the range of the training inputs
-        (a network is not validated there)</pre>
-    <div class="cols">
-      <div class="box"><h3>What it catches</h3>
-        <p class="small">Extrapolation along any one input: a load, a temperature, an angle
-        beyond anything the network saw.</p></div>
-      <div class="box warn"><h3>What it does not</h3>
-        <p class="small">A combination of usual values that training never saw (a high load at
-        a low temperature). As for every range of validity in Englib.</p></div>
-    </div>
-    <p class="small">Models of every kind in Englib carry their range the same way: outside it,
-    the check refuses instead of answering.</p>
+  <div class="cols">
+  <div class="small">
+<ul>
+<li><strong>Function</strong>: a theorem for every input of the set.</li>
+<li><strong>Device</strong>: the same, with the rounding of the device.</li>
+<li><strong>Data</strong>: a statement with a probability, if the sample is fair.</li>
+<li><strong>World</strong>: nothing is proved. Tests, standards and judgement stay your task.</li>
+</ul>
+<div class="box ok"><p>No certificate says that a real pump, car or aircraft is safe.</p></div>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/claims.svg" alt="What is proved, what is measured, what stays your judgement">
+  </div>
+  </div>
   </div>
 </section>
 
-<!-- 7 -->
-<section class="slide" id="7">
-  <header><h2>Testing sees points, a proof covers the box</h2></header>
+<section class="slide" id="5" aria-label="Slide 5">
+  <header><h2>First method: calculate with ranges</h2></header>
   <div class="body">
-    <p class="small">A network with 2 inputs, two hidden layers of 8 neurons and random float
-    weights, on the box [−1, 1]²:</p>
-    <table style="font-size: 0.82em">
-      <thead><tr><th>Method</th><th>What it says about the output</th></tr></thead>
-      <tbody>
-        <tr><td>A grid of 41 × 41 inputs</td><td>from −0.7914 to 0.0101, at those points only</td></tr>
-        <tr><td>Interval propagation, 16 cells</td><td>at most 0.4527: sound, but too loose</td></tr>
-        <tr><td><code>relu-proof</code>, 113 nodes</td>
-          <td><span class="okw">at most 0.02 for every input</span></td></tr>
-        <tr><td><code>relu-proof</code>, 11 nodes</td>
-          <td><span class="okw">at least −0.8 for every input</span></td></tr>
-        <tr><td>The claim “at most 0.01”</td>
-          <td><span class="now">false</span>: the input (−0.2, −0.15) gives 0.0101</td></tr>
-      </tbody>
-    </table>
-    <p class="small">Interval propagation may never prove a property that holds. A proof by
-    cases can, and when the claim is false, the search finds an input that breaks it.</p>
+  <div class="cols">
+  <div class="small">
+<p>A tiny network. Both inputs may be anything from −1 to 1. How large can <code>y</code> be?</p>
+<ul>
+<li>Replace each number by a <strong>range</strong>, and follow the arrows.</li>
+<li>Result: <code>y ≤ 4</code>, for every input, in one pass.</li>
+<li>The truth is 2. Ranges forget that <code>z₁</code> and <code>z₂</code> are never both 2.</li>
+</ul>
+<div class="box ok"><p>Fast, and it works for any operation. But the ranges get too wide.</p></div>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/toy-net.svg" alt="Interval propagation through the tiny network">
+  </div>
+  </div>
   </div>
 </section>
 
-<!-- 8 -->
-<section class="slide" id="8">
-  <header><h2>A property for every input: relu-proof</h2></header>
-  <div class="body small">
-    <p>Each ReLU neuron is either inactive (<i>z</i> ≤ 0, output 0) or active (output
-    <i>z</i>). The certificate is a <strong>tree of case splits</strong> on neurons; at each
-    leaf, a <strong>Farkas vector</strong> combines the linear facts that hold there into a
-    proof of the claim. Complete verifiers search this way and can write the proof down.</p>
-<pre class="tight">cert = relu_proof_certificate(layers=NET, input_low=[-1, -1], input_high=[1, 1],
-                              objective=[1], bound=Fraction(1, 50))  <span class="c"># output ≤ 0.02</span></pre>
-<pre class="ok tight">relu_proof_random_upper                        <span class="okw">proved</span>
-relu_proof_random_lower                        <span class="okw">proved</span>
-relu_proof_random_upper_lemmas                 <span class="okw">proved</span></pre>
-    <p><strong>Lemmas</strong>: a bound on a neuron proved once and used by the whole subtree
-    below it, like the bounds a verifier learns while it searches (here 117 nodes, 14 of them
-    lemmas). Each proof checks in a few hundredths of a second. Proved: every input in the box
-    gives <code>objective · y ≤ bound</code> (<code>Cert.VerifiedReluProof.holds</code>).</p>
-  </div>
-</section>
-
-<!-- 9 -->
-<section class="slide" id="9">
-  <header><h2>When the claim is false, the check says where</h2></header>
+<section class="slide" id="6" aria-label="Slide 6">
+  <header><h2>Smaller cells give a better bound</h2></header>
   <div class="body">
-    <p class="small">The proof of “at most 0.02”, with the bound changed to 0.01:</p>
-<pre class="no tight"><span class="now">REFUSED</span> the leaf at z of layer 1 neuron 1 ≤ 0, z of layer 1 neuron 6 ≥ 0,
-        z of layer 0 neuron 6 ≤ 0, z of layer 0 neuron 1 ≤ 0, z of layer 0 neuron 3 ≥ 0,
-        z of layer 1 neuron 5 ≤ 0, z of layer 1 neuron 2 ≥ 0: the rest t − Σ m · fact
-        may be negative: its lower bound over the intervals is -0.005263; split more,
-        add lemmas or improve the multipliers</pre>
-    <ul>
-      <li>The message names the case (the phases of 7 neurons) where the argument breaks.</li>
-      <li>The Python producer, asked for the false claim, reports an input that breaks it
-        instead of a certificate.</li>
-      <li>A refusal never says the claim is false: only that this proof does not show it.</li>
-    </ul>
+  <div class="cols">
+  <div class="small">
+<ul>
+<li>Cut the box of inputs into <strong>cells</strong>, and do the same in each.</li>
+<li>The worst cell gives the bound: <code>y ≤ 3</code> with 4 cells, <code>y ≤ 2.25</code> with 64.</li>
+<li>Good for 2 or 3 inputs. With 20 inputs, 10 parts each make 10²⁰ cells.</li>
+</ul>
+<p>This is the check <code>relu-bounds</code>, and <code>net-graph-bounds</code> for other networks.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/cells.svg" alt="The box of the tiny network cut into four cells">
+  </div>
+  </div>
   </div>
 </section>
 
-<!-- 10 -->
-<section class="slide" id="10">
-  <header><h2>Does the model match the data?</h2></header>
-  <div class="body small">
-    <p>A network is a model like any other: its predictions are compared with experiments. A
-    simulated wall heat flux against one measurement (invented numbers): comparison error
-    <i>E</i>, validation uncertainty <i>U</i><sub>val</sub> (numerical, input and
-    experimental), and the model error the use allows.</p>
-<pre class="ok tight">noise        E = +2.40, U_val = 2.200, bound 4.600 kW/m2   (allowed 5)   <span class="okw">within</span>
-discrepancy  E = +19.40, U_val = 2.200, bound 21.600 kW/m2 (allowed 25)  <span class="okw">within</span></pre>
-<pre class="no tight"><span class="now">REFUSED</span> model error bound: U_val + |E| ≈ 8.953098 kW/m2 (U_val ≈ 6.553098, E = 2.4),
-        above maxModelError = 5 kW/m2; U_val alone exceeds the requirement: the validation
-        exercise is too uncertain to decide</pre>
-    <p><code>area-metric</code> compares whole distributions of predictions and data;
-    <code>nasa-credibility</code> checks that every credibility factor reaches the level the
-    project set. Evidence about the conditions tested, not beyond them.</p>
-  </div>
-</section>
-
-<!-- 11 -->
-<section class="slide" id="11">
-  <header><h2>What a proof says, and what it does not</h2></header>
+<section class="slide" id="7" aria-label="Slide 7">
+  <header><h2>Second method: hold each ReLU between two lines</h2></header>
   <div class="body">
-    <div class="cols">
-      <div class="box ok"><h3>Proved</h3>
-        <ul class="small">
-          <li>For the weights given, in exact arithmetic, <strong>every</strong> input of the box
-            meets the claim.</li>
-          <li>The checker's arithmetic and its soundness, in Lean, with the three standard
-            axioms only.</li>
-        </ul></div>
-      <div class="box warn"><h3>Not proved</h3>
-        <ul class="small">
-          <li>Inference in floating point rounds at every operation: leave a margin.</li>
-          <li>That the weights are those deployed, or the box the inputs met in use.</li>
-          <li>That the network models anything well: that is validation.</li>
-          <li>Boxes only, linear claims, ReLU only (for now).</li>
-        </ul></div>
-    </div>
-    <p class="small">A certificate never says that a real structure, vehicle or device is
-    safe.</p>
+  <div class="cols">
+  <div class="small">
+<p>Ranges forget how the numbers depend on the inputs. So keep <strong>formulas</strong>.</p>
+<ul>
+<li>The sums are formulas already. Only ReLU has a corner.</li>
+<li>On the range from −2 to 2, one straight line stays above it, and one below.</li>
+<li>The hatched triangle is what we lose.</li>
+</ul>
+<div class="box ok"><p>Any slope from 0 to 1 is valid below. So the slopes may come from a program that nobody trusts.</p></div>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/relu-lines.svg" alt="A line above and a line below the ReLU on the range from −2 to 2">
+  </div>
+  </div>
   </div>
 </section>
 
-<!-- 12 -->
-<section class="slide" id="12">
-  <header><h2>Next steps, and how you can help</h2></header>
+<section class="slide" id="8" aria-label="Slide 8">
+  <header><h2>Then go back from the output to the inputs</h2></header>
   <div class="body">
-    <ul>
-      <li><strong>Floating point</strong>: the network as it runs (binary32 or binary64, a
-        stated order of the sums), with a proved distance to the exact one; then lower
-        precisions and integer quantisation.</li>
-      <li><strong>Verifier proofs</strong>: readers for the proof files that existing verifiers
-        write, where their format is stable.</li>
-      <li><strong>More networks and properties</strong>: leaky ReLU, max pooling, inputs in
-        polytopes rather than boxes.</li>
-    </ul>
-    <div class="box ok"><h3>Join us</h3>
-      <p class="small">Send a network and a property you need proved, or a verifier whose
-      proofs you want checked.
-      <a href="https://github.com/englib-community/Englib">github.com/englib-community/Englib</a>
-      </p></div>
+  <div class="cols">
+  <div class="small">
+<ul>
+<li>Start from the output <code>y</code>.</li>
+<li>Put a line in place of each ReLU, then the formula of each sum.</li>
+<li>What cancels, cancels: here <code>x₂</code> disappears.</li>
+<li>At the inputs, take the largest value of the box.</li>
+</ul>
+<p>Result: <code>y ≤ 3</code>, without any cell. This family of methods is known as CROWN.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/backward.svg" alt="Going back from the output to the inputs of the tiny network">
+  </div>
+  </div>
   </div>
 </section>
 
-<!-- 13 -->
-<section class="slide" id="13">
+<section class="slide" id="9" aria-label="Slide 9">
+  <header><h2>Third method: look at the cases</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li>When the sign of <code>z</code> is known, ReLU is exact.</li>
+<li>So <strong>split</strong>: one case for <code>z ≤ 0</code>, one for <code>z ≥ 0</code>.</li>
+<li>Every input is in some <strong>leaf</strong> of the tree.</li>
+<li>Result: <code>y ≤ 2</code>. This is the truth.</li>
+</ul>
+<p>Checks: <code>relu-proof</code>, <code>net-graph-proof</code>, <code>vnnlib-proof</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/tree.svg" alt="The proof tree of the toy network, with the arithmetic of each leaf">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="10" aria-label="Slide 10">
+  <header><h2>The three methods on the same question</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li><strong>Ranges</strong> find the neurons whose sign is unknown.</li>
+<li><strong>Lines</strong> give a good bound for the output.</li>
+<li>If it is not enough, <strong>split</strong> one neuron, and draw the lines again.</li>
+</ul>
+<div class="box ok"><p>The certificate holds only the splits and the slopes. The checker calculates the rest itself.</p></div>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/toy-bounds.svg" alt="Proved upper bound of the toy network by method">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="11" aria-label="Slide 11">
+  <header><h2>An example: a pump monitor</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li>Inputs: the <strong>flow</strong> and the <strong>vibration</strong> of a pump, scaled from 0 to 1.</li>
+<li>Outputs: two scores, <em>normal</em> and <em>alarm</em>. The larger one wins.</li>
+<li><strong>Margin</strong> = normal − alarm. Above 0: no alarm.</li>
+</ul>
+<p><strong>The question.</strong> Can it raise a false alarm in the blue box: any flow, and a vibration up to 3 mm/s?</p>
+<p>The data are invented. The guide has the network and all the code.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/pump-map.svg" alt="The pump monitor: decision boundary, test readings and the box to prove">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="12" aria-label="Slide 12">
+  <header><h2>No false alarm, for every flow</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<pre class="tight" tabindex="0">proof = relu_proof_certificate(
+    layers=NET, input_low=[0, 0],
+    input_high=[1, F("0.3")],
+    objective=[-1, 1], bound=F("-0.8"))</pre>
+<pre class="tight ok" tabindex="0">ACCEPTED proved</pre>
+<ul>
+<li>The margin is at least <strong>0.8</strong> in the whole box.</li>
+<li>A proof tree with 4 leaves, checked in a hundredth of a second.</li>
+<li>With ranges only, 128 cells give just 0.19.</li>
+</ul>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/splits.svg" alt="Proved least margin of the pump monitor against the number of cells">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="13" aria-label="Slide 13">
+  <header><h2>Refused means “not shown”</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>The proved range always contains the true one. So there are three situations.</p>
+<ul>
+<li>Change the bound in a finished certificate: <strong>refused</strong>.</li>
+<li>Is the claim false? Then the search returns an input that breaks it:</li>
+</ul>
+<pre class="tight no" tabindex="0">0.33 proved: no alarm
+0.34 false alarm at flow 0.53, vibration 0.34</pre>
+<div class="box ok"><p>A design number: silent for certain up to 3.3 mm/s, not up to 3.4 mm/s.</p></div>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/verdicts.svg" alt="Proved range, true range and claim: three situations">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="14" aria-label="Slide 14">
+  <header><h2>Does it respect a trend?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>More vibration should always bring the monitor closer to an alarm.</p>
+<ul>
+<li><code>net-graph-slopes</code> calculates a range for the <strong>slope</strong> of an output.</li>
+<li>One box: refused, too coarse. Twelve boxes: accepted in each.</li>
+<li>The same check limits the <strong>sensitivity</strong>: a sensor error of 0.1 mm/s moves the margin by at most 0.31 near the working point.</li>
+</ul>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/slopes.svg" alt="Greatest slope of the margin with the vibration, on 12 boxes">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="15" aria-label="Slide 15">
+  <header><h2>From the exact network to the device</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>A device rounds at every operation. The largest difference to the exact network is the <strong>gap</strong>.</p>
+<ul>
+<li>We proved a margin of 0.8. This is a budget for rounding.</li>
+<li>Is the gap smaller? Then the claim holds on the device too.</li>
+<li>The bound holds for <strong>any order</strong> of the sums, on any number of cores.</li>
+</ul>
+<div class="box ok"><p>One certificate says it all: <code>relu-deployed</code>, or <code>net-graph-deployed</code> for convolutions.</p></div>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/rounding.svg" alt="The proved margin must be larger than the gap of the device">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="16" aria-label="Slide 16">
+  <header><h2>What each version of the network costs</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li><strong>binary32</strong> costs almost nothing, <strong>binary16</strong> a fifth of the budget.</li>
+<li><strong>int8</strong> uses most of it. The checker also excludes overflow.</li>
+<li><strong>bfloat16</strong> alone is too coarse. With sums in binary32, it fits.</li>
+<li><strong>Pruning</strong> and rounding of weights: the same method.</li>
+</ul>
+<p>“Not proved” is about the worst case, not about a typical input.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/budget.svg" alt="Margin budget of each deployment">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="17" aria-label="Slide 17">
+  <header><h2>Convolutional networks, from an ONNX file</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li>Convolution, batch normalisation, residual connections, pooling, sigmoid, tanh, softmax.</li>
+<li>Claim: the class stays the same if <strong>every pixel</strong> moves by up to 0.15.</li>
+<li>By ranges: not shown. By lines: <strong>proved</strong>.</li>
+<li>For a change of 0.5, the search returns an image that changes class.</li>
+</ul>
+<p>The ONNX reader is not proved: compare a few outputs with your own program.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/cnn.svg" alt="The small convolutional network as a graph of operations">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="18" aria-label="Slide 18">
+  <header><h2>Why going back helps</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>Most modern networks have <strong>residual connections</strong>: a value arrives along two paths.</p>
+<ul>
+<li>Ranges treat the two paths as independent, and add up both.</li>
+<li>Going back, the two coefficients are added: <code>x − x = 0</code>, exactly.</li>
+</ul>
+<div class="box ok"><p>On a residual network for digits, ranges proved none of eight images. Lines proved seven, and the eighth claim is false.</p></div>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/residual.svg" alt="A residual connection: the same value along two paths">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="19" aria-label="Slide 19">
+  <header><h2>Smooth curves have lines too</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li>For <code>tanh</code> and <code>sigmoid</code>, two lines hold the curve on its range.</li>
+<li>They are much closer than the range alone, the dashed box.</li>
+<li>The checker verifies the lines itself, with proved bounds of the exponential function.</li>
+</ul>
+<p>Softmax has no lines yet: it is known by its range only.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/tanh-lines.svg" alt="The two lines that hold tanh between −1 and 1">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="20" aria-label="Slide 20">
+  <header><h2>A network that steers a machine</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>Small errors could grow step after step. So prove where the <strong>state</strong> goes.</p>
+<ul>
+<li>Each region leads into the next, the last one into itself: the state stays there <strong>for ever</strong>.</li>
+<li>With errors of the model, the command and the measurement.</li>
+<li>Inverted pendulum, 12 hidden neurons: from 7.4° down to 2.7°.</li>
+</ul>
+<p>Check: <code>neural-loop</code>. The model of the machine must be linear.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/loop.svg" alt="Proved regions of the pendulum, and simulated motions">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="21" aria-label="Slide 21">
+  <header><h2>How often is it wrong?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>A proof about the function does not say this. Data do.</p>
+<ul>
+<li>17 errors in 500 readings: 3.4 % observed.</li>
+<li>Claim: at most <strong>5.06 %</strong>, with a confidence of 95 %.</li>
+<li>Calculated with exact fractions, valid for any number of readings.</li>
+</ul>
+<div class="box ok"><p>Rule: no error in <code>n</code> readings shows about <code>3 / n</code>.</p></div>
+<p>Check: <code>error-rate-bound</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/error-rate.svg" alt="Exact binomial tail against the error rate">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="22" aria-label="Slide 22">
+  <header><h2>Knowing when not to answer</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>Give a <strong>set</strong> of answers that contains the truth with a chosen probability.</p>
+<ul>
+<li>Calibrate on 200 readings with known answers.</li>
+<li>One answer: use it. Two answers: ask a person.</li>
+<li>At a risk of 1 %, 102 of 1000 readings go to a person.</li>
+</ul>
+<p>No quality of the network is assumed. New readings must be like the calibration ones.</p>
+<p>Check: <code>conformal-coverage</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/answer-sets.svg" alt="The set of answers against the probability of an alarm">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="23" aria-label="Slide 23">
+  <header><h2>Networks too large to prove</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p><strong>Randomized smoothing</strong> only counts answers, so the network may have any size.</p>
+<ul>
+<li>Add noise to one input 100,000 times: 99,000 answers “A”.</li>
+<li>Then “A” stays the most frequent answer for <strong>every</strong> input within a radius of 0.57.</li>
+<li>Confidence 99.9 %. Checked in a hundredth of a second.</li>
+</ul>
+<p>It is about the classifier with noise, and it trusts the sampling.</p>
+<p>Check: <code>smoothing-radius</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/noise.svg" alt="Noise around an input, and around a shifted input">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="24" aria-label="Slide 24">
+  <header><h2>How large, and how long</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li>One to two thousand neurons today, three thousand if trained for it.</li>
+<li>The evidence is small: 0.1 to 0.6 kB in these examples.</li>
+<li>The difficulty grows with the size of the box, more than with the network.</li>
+<li>Training <strong>for</strong> provability helps: the check of 6 × 256 fell from 12 s to 3 s.</li>
+</ul>
+<p>Measured on a shared computer: read them as orders of magnitude.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/effort.svg" alt="Time to search and to check, by network">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="25" aria-label="Slide 25">
+  <header><h2>What is covered today</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li><strong>Exact</strong> arithmetic and <strong>rounding</strong>: plain layers, convolutions, pooling, residual connections, sigmoid, tanh.</li>
+<li><strong>Integers</strong>: plain layers only.</li>
+<li><strong>Softmax</strong>: by ranges only.</li>
+<li><strong>Not yet</strong>: attention, decision trees, nonlinear machines, images of industrial size.</li>
+</ul>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/coverage.svg" alt="Which networks can be proved, in which arithmetic">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="26" aria-label="Slide 26">
+  <header><h2>Eighteen checks</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li>Each has a page with its claim, its limits and its JSON file.</li>
+<li>Each has a theorem in Lean: <em>if it is accepted, the claim is true</em>.</li>
+<li>VNN-LIB files are read by the checker itself.</li>
+</ul>
+<p>Models are also compared with measurements: <code>area-metric</code>, <code>validation-comparison</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/family.svg" alt="The eighteen checks on machine learning, in three groups">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="27" aria-label="Slide 27">
+  <header><h2>Where Englib stands, and what comes next</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>In the 2026 verification competition, eight programs gave a wrong answer, or one without its counterexample. They reach millions of weights. Englib is smaller, but <strong>certain</strong>.</p>
+<p>Next, in this order:</p>
+<ul>
+<li>decision trees and boosted ensembles;</li>
+<li>integer networks with convolutions;</li>
+<li>ONNX read by the checker, VNN-LIB 2.0;</li>
+<li>products of two unknowns: see the drawing.</li>
+</ul>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/next-steps.svg" alt="One missing building block opens four applications">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="28" aria-label="Slide 28">
   <header><h2>Get started</h2></header>
   <div class="body">
-<pre>git clone https://github.com/englib-community/Englib &amp;&amp; cd Englib
-pip install englib-cert englib-check      <span class="c"># Python helpers and the checker</span>
-python3 examples/python/surrogate_bounds.py
-python3 examples/python/relu_proof.py
-englib-check examples/certificates/valid_relu_*.json</pre>
-    <ul class="small">
-      <li>The checker also comes from npm, crates.io, Maven and as a container image; the
-        examples write certificates from Python, C++, Rust, Java, TypeScript and Fortran.</li>
-      <li>Each kind has a page: <a href="https://github.com/englib-community/Englib/blob/main/docs/kinds/relu-bounds.md">relu-bounds</a>,
-        <a href="https://github.com/englib-community/Englib/blob/main/docs/kinds/relu-proof.md">relu-proof</a>.</li>
-      <li>Slides and documentation:
-        <a href="https://englib-community.github.io/Englib/">englib-community.github.io/Englib</a></li>
-    </ul>
+  <div class="cols">
+  <div class="small">
+<pre class="tight" tabindex="0">pip install "englib-cert[numpy,check]"</pre>
+<ul>
+<li>The <strong>guide</strong> starts from zero: every idea by hand first, then in Python. Also as a PDF.</li>
+<li>The newer checks need the development version, until the next release.</li>
+<li>The checker also comes for Rust, Java, JavaScript, CMake and as a container.</li>
+<li>Send us a network and a property that you need proved.</li>
+</ul>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/workflow.svg" alt="Certificates in a project">
+  </div>
+  </div>
   </div>
 </section>
 
@@ -485,7 +778,7 @@ englib-check examples/certificates/valid_relu_*.json</pre>
 
 <div class="controls" role="navigation" aria-label="Slide navigation">
   <button type="button" id="prev" aria-label="Previous slide">‹ Prev</button>
-  <span id="counter" aria-live="polite">1 / 13</span>
+  <span id="counter" aria-live="polite">1 / 28</span>
   <button type="button" id="next" aria-label="Next slide">Next ›</button>
   <a href="ml-validation.pdf">PDF</a>
   <a href="./">General slides</a>

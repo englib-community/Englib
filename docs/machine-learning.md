@@ -1,128 +1,320 @@
 # Machine learning in Englib: the complete guide
 
-This guide explains what Englib can prove about a trained neural network, how to use it, why it
-is right, and where it stops. It is for an engineer who knows what a neural network is, wants to
-use these checks, and wants to be able to answer a researcher's questions about them.
+A trained neural network is a long calculation. Englib can prove facts about that calculation: for example,
+that a pump monitor never raises a false alarm while the vibration is low, whatever the flow. This guide
+explains what can be proved, how it works, how to do it in Python, and where it stops.
 
-- **Ten minutes**: sections 1 to 3, then the [table of checks](#13-choose-the-right-check).
-- **An hour**: the [examples](#4-install) (sections 4 to 13), with the code.
-- **Before a discussion with researchers**: the [theory](#14-the-network-as-mathematics)
-  (14 to 22), the [limits](#26-limits) and the [questions](#27-questions-researchers-ask).
+**What you need to know already**: what machine learning is, and that a neural network turns input numbers
+into output numbers through layers of weights. Everything else is explained here before it is used. You do
+not need to know Lean, or any proof method.
 
-There is a [PDF of this guide](https://englib-community.github.io/Englib/machine-learning.pdf) with pages of the size of a reMarkable 2.
-All the data are invented. The Python here is run by the project's tests, and the results shown
-are its real output.
+**How to read it**
 
-*State of the project: 25 December 2026, development version after 0.9.4. Release 0.9.4 has three
-of the eighteen checks: `relu-bounds`, `relu-proof` (one claim on a box) and `relu-float-bounds`. The others need the development version until the next release.*
+| Part | What you find there |
+|---|---|
+| [A. The idea](#a-the-idea) | what a proof about a network is, and the few words we need |
+| [B. How it works, by hand](#b-how-it-works-by-hand) | the three methods, on a network so small that you can check every number |
+| [C. How to use it](#c-how-to-use-it) | a pump monitor, followed step by step in Python |
+| [D. The theory in detail](#d-the-theory-in-detail) | the same methods for any network, with their formulas and their cost |
+| [E. The proofs in Lean](#e-the-proofs-in-lean) | how to read the theorems, and where to find them |
+| [F. Limits and outlook](#f-limits-and-outlook) | what is not covered, common questions, the state of the art |
+
+Parts A to C are meant to be read in order. Parts D to F can wait, and you can open them where you need
+them.
+
+There is a [PDF of this guide](https://englib-community.github.io/Englib/machine-learning.pdf) with pages of
+the size of a reMarkable 2. All the data are invented. The Python code is run by the project's tests, and
+the results shown are its real output.
+
+*State of the project: 26 December 2026, development version after 0.9.4. Release 0.9.4 has three of the
+eighteen checks: `relu-bounds`, `relu-proof` (one claim on a box) and `relu-float-bounds`. The others need
+the development version until the next release.*
 
 ## Contents
 
-**Understand**: [1 The idea](#1-the-idea) · [2 What is proved](#2-what-is-proved-and-what-is-not) ·
-[3 The example](#3-the-example-a-pump-monitor)
+**A. The idea**: [1 Tests and proofs](#1-tests-and-proofs) · [2 The words we need](#2-the-words-we-need) ·
+[3 Who finds, who checks](#3-who-finds-the-proof-and-who-checks-it) · [4 What is proved, and what is
+not](#4-what-is-proved-and-what-is-not)
 
-**Use**: [4 Install](#4-install) · [5 Output bounds](#5-output-bounds) ·
-[6 Proof trees](#6-proof-trees) · [7 VNN-LIB files](#7-vnn-lib-files) ·
-[8 Trends and sensitivity](#8-trends-and-sensitivity) ·
-[9 From the model to the device](#9-from-the-model-to-the-device) ·
-[10 Error rate](#10-the-error-rate-on-data) · [11 Conformal sets](#11-knowing-when-not-to-answer) ·
-[12 Larger networks](#12-convolutions-softmax-and-onnx) ·
-[13 Choose a check](#13-choose-the-right-check)
+**B. How it works, by hand**: [5 A tiny network](#5-a-tiny-network) · [6 Ranges](#6-first-method-ranges) ·
+[7 Lines](#7-second-method-lines) · [8 Cases](#8-third-method-cases) · [9 The three methods
+together](#9-the-three-methods-together)
 
-**Theory**: [14 The network](#14-the-network-as-mathematics) ·
-[15 Intervals](#15-interval-propagation) · [16 Triangles](#16-the-triangle-relaxation) ·
-[17 Farkas proofs](#17-farkas-multipliers-and-proof-trees) ·
-[18 Completeness and cost](#18-completeness-and-cost) · [19 Slopes](#19-slopes) ·
-[20 Floating point](#20-floating-point) · [21 Integers and equivalence](#21-integers-and-equivalence) ·
-[22 Statistics](#22-statistics)
+**C. How to use it**: [10 The pump monitor](#10-the-example-a-pump-monitor) · [11
+Install](#11-install-and-load-a-network) · [12 A first proof](#12-a-first-proof-with-ranges) · [13 A
+stronger proof](#13-a-stronger-proof-with-cases) · [14 VNN-LIB files](#14-properties-in-vnn-lib-files) · [15
+Trends](#15-trends-and-sensitivity) · [16 The device](#16-from-the-exact-network-to-the-device) · [17 Error
+rate](#17-how-often-is-it-wrong) · [18 Not answering](#18-knowing-when-not-to-answer) · [19 Larger
+networks](#19-convolutions-and-larger-networks) · [20 Networks too large to
+prove](#20-networks-too-large-to-prove) · [21 A network that steers a
+machine](#21-a-network-that-steers-a-machine) · [22 Choose a check](#22-choose-the-right-check)
 
-**Lean**: [23 Reading Lean](#23-reading-lean) · [24 A theorem from end to end](#24-a-theorem-from-end-to-end) ·
-[25 Map of the theorems](#25-map-of-the-theorems)
+**D. The theory in detail**: [23 Notation](#23-notation) · [24 Ranges](#24-ranges-in-general) · [25
+Lines](#25-lines-in-general) · [26 Multipliers](#26-the-other-evidence-multipliers) · [27
+Cost](#27-what-can-always-be-proved-and-at-what-cost) · [28 Slopes](#28-slopes) · [29
+Rounding](#29-rounding) · [30 Integers](#30-integers-and-changed-networks) · [31 Statistics](#31-statistics)
 
-**Discuss**: [26 Limits](#26-limits) · [27 Questions](#27-questions-researchers-ask) ·
-[28 Perspectives](#28-perspectives) · [29 Glossary](#29-glossary) · [30 References](#30-references)
+**E. The proofs in Lean**: [32 Reading Lean](#32-reading-lean) · [33 One theorem from end to
+end](#33-one-theorem-from-end-to-end) · [34 Map of the theorems](#34-map-of-the-theorems)
+
+**F. Limits and outlook**: [35 Limits](#35-limits) · [36 Common questions](#36-common-questions) · [37 State
+of the art](#37-the-state-of-the-art-and-what-comes-next) · [38 Glossary](#38-glossary) · [39
+References](#39-references)
 
 ---
 
-# Understand
+# A. The idea
 
-## 1 The idea
+## 1 Tests and proofs
 
-A test tries some inputs. The next input may be the one that goes wrong. For a neural network this
-is a real concern: small changes of the input can change the answer
+You test a network by giving it inputs and looking at its answers. If all the answers are right, you know
+that the network is right *at these inputs*. Between them, you do not know. This is a real concern: a change
+of the input too small to notice can change the answer of a network
 ([arXiv:1312.6199](https://arxiv.org/abs/1312.6199)).
 
-A **proof** covers every input of a set at once: "for every flow, and every vibration up to
-3 mm/s, the monitor says *normal*". Englib separates two jobs:
+A **proof** is about a whole set of inputs at once. For example: "for every flow, and every vibration
+between 0 and 3 mm/s, the monitor answers *normal*". There are infinitely many such inputs, and none is left
+out.
 
-- **finding** the proof, which is hard, and may use any program, a GPU, or rounding;
-- **checking** it, which is simple, exact, and is itself proved correct.
+![Tests look at points, a proof covers the whole set](ml-guide/test-or-proof.svg)
+
+How can a computer say something about infinitely many inputs? It does not try them. It calculates with
+*ranges* and *inequalities* in place of numbers. Part B shows how, on an example that you can do by hand.
+
+Tests and proofs answer different questions, and you need both:
+
+- a **test** shows how the network behaves on typical inputs, and finds faults;
+- a **proof** excludes one precise fault on a whole set of inputs.
+
+## 2 The words we need
+
+We use these words in the same sense everywhere in the guide. The examples come from the pump monitor of
+part C.
+
+| Word | Meaning | Example |
+|---|---|---|
+| **score** | one output number of the network; a classifier has one for each class, and the largest wins | *normal* 2.29, *alarm* −2.09 |
+| **margin** | the score of the answer we want, minus the score of the other answer; above 0, we get the answer we want | 2.29 − (−2.09) = 4.38 |
+| **box** | the set of inputs we look at: a lowest and a highest value for each input | flow from 0 to 1, vibration from 0 to 0.3 |
+| **claim** | the sentence to prove, about every input of the box | "the margin is at least 0" |
+| **counterexample** | one input of the box for which the claim is false | |
+| **range** | a lowest and a highest value between which a number is sure to stay; we write `[lowest, highest]` | the margin is in `[−8.6, 25.9]` |
+
+One more thing to keep in mind is the difference between a **true range** and a **proved range**. The true
+range of an output holds exactly the values that the output takes on the box. Usually nobody knows it. The
+proved range is what a method could show. It always contains the true range, but it may be wider.
+
+This explains the three things that can happen to a claim:
+
+![Proved range, true range and claim: three situations](ml-guide/verdicts.svg)
+
+In the second case the claim is true, and yet the method cannot show it. So a refusal means "**not shown**".
+It does not mean "false". To know that a claim is false, you need a counterexample. To get out of the second
+case, you need a more precise method, and the guide presents three of them.
+
+## 3 Who finds the proof, and who checks it
+
+Finding a proof can be hard. It may take a clever search, a graphics processor, and calculations with
+rounding. Checking a proof that somebody gives you is much simpler. Englib keeps the two jobs apart:
 
 ![The path from a trained network to a proved claim](ml-guide/pipeline.svg)
 
-The file between the two is a **certificate**. It holds the weights, the set of inputs, the claim,
-and enough evidence to check the claim again. The program `englib-check` recomputes the evidence with
-exact fractions. A theorem in [Lean](https://lean-lang.org), a language for proofs checked by computer,
-says once and for all: *if the check passes, the claim is true*.
+1. **Your side.** You have a trained network. A Python function of Englib, or any other program, searches
+   for a proof of your claim.
+2. **The certificate.** The result is written to a JSON file, called a *certificate*. It contains the
+   weights of the network, the box, the claim, and the *evidence*: the information that makes the claim easy
+   to check.
+3. **The checker.** The program `englib-check` reads the certificate and does the calculation again, with
+   exact fractions and without any rounding. It answers *accepted*, or *refused* with a reason.
+4. **The theorem.** Is the checker itself right? This is proved, once and for all, in
+   [Lean](https://lean-lang.org), a language in which a computer verifies every step of a proof. The theorem
+   says: *if the checker accepts a certificate, its claim is true*.
 
-So a bug in the training code, in the search, or in our Python cannot give a false "accepted". It can
-only give a refusal.
+The consequence is important. If the training, the search or our Python code contains a mistake, you may get
+a refusal. You cannot get a false "accepted".
 
-## 2 What is proved and what is not
+Englib has eighteen kinds of claims about machine learning. We call each kind a **check**, and give it a
+name such as `relu-bounds`. Section 22 lists them all.
+
+## 4 What is proved, and what is not
+
+A claim can be about four different things:
 
 ![Four levels of claims about a network](ml-guide/claims.svg)
 
-| Claim | What you get | What you must bring |
+| The claim is about | What you get | What you must take care of |
 |---|---|---|
-| The network as a function | a theorem about **every** input of the set | the right weights and the right set |
-| The network as deployed | a bound on its distance to the exact network | a device that follows the stated arithmetic |
-| The network on data | a probability statement | a fair sample |
-| The network in the world | nothing | tests, standards, engineering judgement |
+| **the network as a function** (exact arithmetic) | a theorem for **every** input of the box | that the weights and the box are the right ones |
+| **the network as it runs** (with rounding, or in integers) | a theorem for every input of the box | that the device calculates as stated |
+| **the network on data** | a statement with a probability | that the sample is a fair one |
+| **the network in the real world** | nothing | tests, standards, engineering judgement |
 
-Three sentences to remember:
-
-1. A proof is about the **model**: the numbers in the certificate, and the set you chose.
-2. "Refused" means **not shown**. It does not mean false, unless you also get a counterexample.
-3. Nothing here says that a real pump, car or aircraft is safe. See the
-   [disclaimer](../DISCLAIMER.md).
-
-## 3 The example: a pump monitor
-
-A small network watches a centrifugal pump. It reads two numbers, both scaled to run from 0 to 1:
-
-- the **flow**, as a share of its range;
-- the **vibration**, where 1 means 10 mm/s.
-
-It gives two scores, *normal* and *alarm*. The larger one wins. A healthy pump vibrates least near its
-best flow and more on both sides, so the right limit is a curve.
-
-![Readings, the network's decision line and the box to prove](ml-guide/pump-map.svg)
-
-The network has two inputs, two hidden layers of 4 neurons with ReLU (`max(0, z)`), and two outputs.
-We ask of it what an engineer would ask:
-
-| Question | Section |
-|---|---|
-| Can it raise a false alarm while the vibration is at most 3 mm/s? | 5, 6, 7 |
-| Does more vibration always bring it closer to an alarm? | 8 |
-| Does the answer survive half precision, 8-bit integers, pruning? | 9 |
-| How often is it wrong? When should it hand over to a person? | 10, 11 |
+So a proof is always about a *model*: the numbers in the certificate, and the box you chose. Nothing here
+says that a real pump, car or aircraft is safe. See the [disclaimer](../DISCLAIMER.md).
 
 ---
 
-# Use
+# B. How it works, by hand
 
-## 4 Install
+Here are the three methods that everything else rests on. We use a network so small that you can check each
+number with a pencil.
 
-The producer is a Python package. The checker is one native program of a few megabytes, with no
-Lean or Python inside.
+## 5 A tiny network
+
+A **neuron** does two things. It adds up its inputs, each multiplied by a weight. Then, in most hidden
+layers, it applies the function **ReLU**, which keeps a positive number and replaces a negative one by 0:
+
+> `ReLU(z) = max(0, z)`.
+
+![One neuron: a weighted sum, then ReLU](ml-guide/neuron.svg)
+
+We write `z` for the sum, before ReLU, and `a` for the result, after ReLU. Our tiny network has two inputs,
+two such neurons, and one output `y` that adds the two results:
+
+> `z₁ = x₁ + x₂` and `z₂ = x₁ − x₂`,<br>
+> `a₁ = max(0, z₁)` and `a₂ = max(0, z₂)`,<br>
+> `y = a₁ + a₂`.
+
+For one input, we just follow the arrows. With `x₁ = 1` and `x₂ = 0.5`, the output is 2:
+
+![The tiny network at one input](ml-guide/toy-point.svg)
+
+**The question.** Both inputs may be anything between −1 and 1. How large can `y` be?
+
+The answer is 2, as we shall see. Try a few inputs, and you never get more. But a few inputs are a test. We
+want a proof.
+
+## 6 First method: ranges
+
+**Idea.** Replace each number by a range, and calculate with ranges.
+
+- `x₁` and `x₂` are both in `[−1, 1]`.
+- The sum `z₁ = x₁ + x₂` is largest when both are 1, and smallest when both are −1. So `z₁` is in `[−2, 2]`.
+- The difference `z₂ = x₁ − x₂` is largest when `x₁ = 1` and `x₂ = −1`. So `z₂` is also in `[−2, 2]`.
+- ReLU replaces the negative values by 0. So `a₁` and `a₂` are in `[0, 2]`.
+- The sum `y` is in `[0, 4]`.
+
+![Interval propagation through the tiny network](ml-guide/toy-net.svg)
+
+We have a first proof: **`y ≤ 4` for every input of the box**. It took one pass through the network, no more
+work than calculating one output. This method is called *interval propagation*.
+
+**Why is it not 2?** To get `y = 4`, both sums must be 2 at the same input. But `z₁ = 2` needs `x₂ = 1`, and
+`z₂ = 2` needs `x₂ = −1`. A range says how large each number can be. It does not say *when*, so the method
+cannot see that the two cases exclude each other.
+
+**A remedy: cells.** Cut the box into smaller boxes, called **cells**, and do the same calculation in each.
+In a small cell the ranges are narrow, and less is lost. The worst cell gives the bound for the whole box:
+
+![The box of the tiny network cut into four cells](ml-guide/cells.svg)
+
+Four cells give `y ≤ 3`. With 8 × 8 cells we get 2.25. More cells give a better bound, but there are quickly
+too many of them: 10 parts along each of 20 inputs make 10²⁰ cells.
+
+## 7 Second method: lines
+
+**Idea.** Do not forget how the numbers depend on the inputs. Keep *formulas* in place of ranges.
+
+The sums are no problem: `z₁ = x₁ + x₂` is a formula already. The difficulty is ReLU, which has a corner. So
+we hold it between two straight lines. We know from the first method that `z` is in `[−2, 2]`. On this
+range:
+
+![A line above and a line below the ReLU](ml-guide/relu-lines.svg)
+
+- **above**: the line through the two ends, `a ≤ (z + 2) / 2`. You can check it: at `z = −2` it gives 0, at
+  `z = 2` it gives 2, and in between ReLU stays below;
+- **below**: any line through 0 with a slope between 0 and 1, for example `a ≥ z / 4`.
+
+To find how large `y` can be, we need the line above. Now start from the output, and go **back** to the
+inputs, one layer at a time:
+
+![Going back from the output to the inputs](ml-guide/backward.svg)
+
+The second method proves **`y ≤ 3`** in one go, without any cells. The gain comes from the fifth line of the
+drawing. There, `x₂` appears once with a plus and once with a minus, and it cancels. With ranges, this
+information was lost.
+
+Such a bound is called a **backward bound**, because we went from the output back to the inputs.
+
+## 8 Third method: cases
+
+Lines alone do not reach 2, because each line is above ReLU by up to 1. But where the *sign* of `z` is
+known, nothing is lost:
+
+- if `z ≤ 0`, then `a = 0` exactly;
+- if `z ≥ 0`, then `a = z` exactly.
+
+**Idea.** We do not know the sign of `z₁`, so we look at both cases. If necessary, we do the same with `z₂`:
+
+![The proof tree of the tiny network](ml-guide/tree.svg)
+
+Every input belongs to at least one of the three cases, and `y ≤ 2` in each. So **`y ≤ 2` for every input of
+the box**. This cannot be improved, because the input `(1, 0.5)` gives exactly 2.
+
+This drawing is called a **proof tree**. Each question about a sign is a **split**, and each case at the end
+is a **leaf**. In every leaf there is a short calculation that anybody can check again. In leaf 3, it is `y
+= z₁ + z₂ = (x₁ + x₂) + (x₁ − x₂) = 2 x₁ ≤ 2`.
+
+## 9 The three methods together
+
+![Bounds of the tiny network by method](ml-guide/toy-bounds.svg)
+
+| Method | Strong point | Weak point |
+|---|---|---|
+| **ranges** | very fast, works for any operation | wide ranges, wider with each layer |
+| **lines** | keeps track of what cancels | loses a little at every ReLU whose sign is unknown |
+| **cases** | exact, with enough splits | the number of cases may double with each split |
+
+In practice they work together. Ranges tell which neurons have an unknown sign. Lines give a good bound for
+the output. If it is not good enough, one neuron is split, and the lines are drawn again in each case.
+Usually a few splits are enough, because most neurons keep the same sign on a small box.
+
+**What does the certificate contain?** With the first method, only the number of cells. With the other two,
+the splits, and the slopes of the lower lines. The checker calculates all the rest again. A bad slope or a
+useless split can only give a weaker bound, never a false one.
+
+---
+
+# C. How to use it
+
+## 10 The example: a pump monitor
+
+A small network watches a centrifugal pump. It reads two numbers, both scaled to go from 0 to 1:
+
+- the **flow**, as a share of its range;
+- the **vibration**, where 1 stands for 10 mm/s. So 0.3 means 3 mm/s.
+
+It gives two scores, *normal* and *alarm*, and the larger one is its answer. A healthy pump vibrates least
+near its best flow, and more on both sides. So the right limit for an alarm is not one number but a curve:
+
+![Readings, the network's decision line and the box to prove](ml-guide/pump-map.svg)
+
+Each mark is one reading. The dashed curve is the true limit. The thick line is the limit that the network
+has learned. The blue rectangle at the bottom is the box that we shall use: every flow, and a vibration of
+at most 3 mm/s.
+
+The network has two inputs, two hidden layers of 4 neurons with ReLU, and two outputs. We shall ask it these
+questions:
+
+| Question | Section |
+|---|---|
+| Can it raise a false alarm while the vibration is at most 3 mm/s? | 12, 13, 14 |
+| Does more vibration always bring it closer to an alarm? | 15 |
+| Is all this still true on the device, with rounding or 8-bit integers? | 16 |
+| How often is it wrong? | 17 |
+| When should it leave the decision to a person? | 18 |
+
+## 11 Install and load a network
+
+You need two programs: a Python package that *writes* certificates, and the checker that *verifies* them.
+The checker is one native program of a few megabytes. This command installs both:
 
 ```bash
 pip install "englib-cert[numpy,check]"
 ```
 
-For the checks that are newer than the last release, build the development version once (about
-5 GB of downloads, see the [tutorial](tutorial.md)):
+Many checks of this guide are newer than the last release. To try them, build the development version once
+(about 5 GB of downloads, see the [tutorial](tutorial.md)):
 
 ```bash
 git clone https://github.com/englib-community/Englib && cd Englib
@@ -130,8 +322,12 @@ lake exe cache get && lake build
 export PYTHONPATH=$PWD/python ENGLIB_HOME=$PWD
 ```
 
-Now the network. The weights were trained by [`pump.py`](ml-guide/pump.py) and rounded to two
-decimals. `Fraction` keeps them exact: `0.1` is 1/10, not the nearest binary number.
+**Write down the network.** For Englib, a network is a list of layers, and each layer is a pair *(weights,
+biases)*. There is one row of weights for each neuron. ReLU is applied between the layers, and not after the
+last one.
+
+The numbers are fractions (`F` in the code). So `0.1` is exactly 1/10, and not the nearest number that the
+computer can store. The weights below were trained by [`pump.py`](ml-guide/pump.py).
 
 ```python
 from fractions import Fraction as F
@@ -166,8 +362,12 @@ print(f"normal {float(normal):.2f}, alarm {float(alarm):.2f}")
 normal 2.29, alarm -2.09
 ```
 
-With PyTorch, take the weights as they are. A stored float is a fraction with a power of two below,
-so nothing is rounded:
+At a flow of 0.5 and a vibration of 2 mm/s, *normal* has the larger score, with a margin of 4.38. The
+function `ask` is a small helper for this guide: it sends certificates to the checker, and prints the
+answers.
+
+**With PyTorch**, take the weights as they are. A number stored by the computer is a fraction too, so
+nothing is rounded:
 
 <!-- not run -->
 ```python
@@ -175,23 +375,30 @@ NET = [(m.weight.tolist(), m.bias.tolist())
        for m in model if isinstance(m, torch.nn.Linear)]
 ```
 
-Input scaling belongs to the network: fold it into the first layer, or state the box in scaled
-units.
+If your program scales the inputs before the network, that scaling belongs to the calculation. Either
+include it in the first layer, or give the box in scaled units, as we do here.
 
-## 5 Output bounds
+## 12 A first proof, with ranges
 
-**Question.** For every flow and every vibration from 0 to 0.3, is the margin
-"alarm − normal" below 0?
+**Question.** Can the monitor raise a false alarm while the vibration is at most 3 mm/s?
 
-The margin is one number, so we merge the last layer into one row. Bounding the two scores
-separately would forget that they move together.
+**Claim.** For every flow from 0 to 1 and every vibration from 0 to 0.3, the margin "normal − alarm" is at
+least 0.
+
+**Prepare.** The margin is a single number, so we make a network that gives it directly: in the last layer,
+we subtract the row of *alarm* from the row of *normal*. This is better than two separate ranges for the two
+scores, because these would forget that the scores move together.
+
+**Look first, then ask.** The function `relu_bounds` calculates the proved range of the output, by the
+method of section 6. We try it with more and more cells: `[8, 4]` means 8 parts along the flow and 4 along
+the vibration.
 
 ```python
 from englib_cert import relu_bounds, relu_bounds_certificate
 
 last_w, last_b = NET[-1]
-MARGIN = NET[:-1] + [([[a - n for n, a in zip(*last_w)]],
-                      [last_b[1] - last_b[0]])]
+MARGIN = NET[:-1] + [([[n - a for n, a in zip(*last_w)]],
+                      [last_b[0] - last_b[1]])]
 LOW, HIGH = [0, 0], [1, F("0.3")]      # flow, vibration
 
 for splits in ([1, 1], [8, 4], [32, 4]):
@@ -199,29 +406,31 @@ for splits in ([1, 1], [8, 4], [32, 4]):
     print(splits, f"margin between {float(low[0]):.2f}"
                   f" and {float(high[0]):.2f}")
 
-ask(relu_bounds_certificate(layers=MARGIN, input_low=LOW,
-        input_high=HIGH, output_low=[-30], output_high=[0]),
-    relu_bounds_certificate(layers=MARGIN, input_low=LOW,
-        input_high=HIGH, output_low=[-30], output_high=[0],
-        splits=[32, 4]))
+claim = dict(layers=MARGIN, input_low=LOW, input_high=HIGH,
+             output_low=[0], output_high=[30])
+ask(relu_bounds_certificate(**claim),
+    relu_bounds_certificate(**claim, splits=[32, 4]))
 ```
 
 ```text
-[1, 1] margin between -25.83 and 8.58
-[8, 4] margin between -13.81 and 1.21
-[32, 4] margin between -12.38 and -0.19
-REFUSED  outputHigh[0]: the propagated bound 8.58009 on the cell from [0, 0] to [1, 0.3] is above the claimed 0; a finer split (splits) may tighten it
+[1, 1] margin between -8.58 and 25.83
+[8, 4] margin between -1.21 and 13.81
+[32, 4] margin between 0.19 and 12.38
+REFUSED  outputLow[0]: the propagated bound -8.580091 on the cell from [0, 0] to [1, 0.3] is below the claimed 0; a finer split (splits) may tighten it
 ACCEPTED bounded
 ```
 
-The first certificate is refused although the claim is true: one pass of intervals over the whole
-box is too coarse. Cutting the box into 32 × 4 cells is enough. The picture shows the price: the
-interval bound comes down slowly, cell by cell.
+**Read the answer.** The first certificate uses one cell. The proved range goes down to −8.58, so the claim
+is not shown, and the checker says where it fails. The second one cuts the box into 32 × 4 = 128 cells. Now
+the lowest proved margin is above 0, and the claim is accepted.
 
-![Bound of the margin against the number of cells](ml-guide/splits.svg)
+This is the second situation of section 2: the claim was true all the time, but the first method was too
+coarse. The next drawing shows how slowly the bound improves with the number of cells:
 
-**Stay where the network was trained.** Give the training inputs, and a box outside their range is
-refused:
+![Proved least margin against the number of cells](ml-guide/splits.svg)
+
+**Stay where the network was trained.** Outside the range of its training data, a network can answer
+anything. If you give the training inputs, the checker refuses a box that goes outside their range:
 
 ```python
 grid = [[F(i, 10), F(j, 10)] for i in range(11) for j in range(11)]
@@ -233,22 +442,26 @@ ask(relu_bounds_certificate(layers=MARGIN, input_low=[0, 0],
 REFUSED  inputLow, inputHigh: the box goes outside the range of the training inputs (a network is not validated there)
 ```
 
-This looks at one input at a time. An unusual *combination* of usual values is not detected.
+This looks at one input at a time. It does not detect an unusual *combination* of usual values.
 
-## 6 Proof trees
+## 13 A stronger proof, with cases
 
-Cells cost a factor for each input: 10 parts along 20 inputs is 10²⁰ cells. A proof tree cuts where
-it matters instead: on the sign of a neuron.
+Now the same question with the second and third methods, lines and cases. The function
+`relu_proof_certificate` searches for a proof tree.
+
+**How to write the claim.** This check writes every claim in one form: *a weighted sum of the outputs is at
+most a bound*. The outputs are *(normal, alarm)*. We want "normal − alarm is at least 0.8". Multiplied by
+−1, this is "alarm − normal is at most −0.8". So the weights are `[-1, 1]` and the bound is `−0.8`:
 
 ```python
 from englib_cert import relu_proof_certificate
 
 proof = relu_proof_certificate(
     layers=NET, input_low=LOW, input_high=HIGH,
-    objective=[-1, 1], bound=F("-0.8"))    # alarm - normal <= -0.8
+    objective=[-1, 1], bound=F("-0.8"))    # margin at least 0.8
 ask(proof)
 
-tampered = dict(proof, bound="-19/20")     # claim more than was proved
+tampered = dict(proof, bound="-19/20")     # claim more: 0.95
 print("tampered:", "accepted" if check([tampered])[0].ok else "refused")
 ```
 
@@ -257,10 +470,18 @@ ACCEPTED proved
 tampered: refused
 ```
 
-The search needed three cuts, so four leaves. The checker needs about a hundredth of a second. With the
-claim changed to −0.95 the same evidence no longer works, and the checker says at which leaf.
+**Read the answer.** The margin is at least 0.8, not only 0. The search needed three splits, so the tree has
+four leaves, where the first method needed 128 cells for less. The checker needs about a hundredth of a
+second.
 
-**When the claim is false** you get an input that breaks it, computed exactly:
+The last two lines are an experiment. We take the finished certificate and change its claim to 0.95. The
+evidence does not support this, and the checker refuses it. This is what "the search is not trusted" means
+in practice.
+
+### When the claim is false
+
+If the search finds an input for which the claim is false, it raises an exception with this input. We use
+that to look for the highest vibration without a false alarm:
 
 ```python
 from englib_cert import ReluCounterexample
@@ -282,19 +503,22 @@ for top in ("0.32", "0.33", "0.34"):
 0.34 false alarm at flow 0.53, vibration 0.34
 ```
 
-So the monitor is silent for certain up to 3.3 mm/s, and not up to 3.4 mm/s. That is a design number:
-it can be compared with the requirement.
+So the monitor is silent for certain up to 3.3 mm/s, and not up to 3.4 mm/s. This number can go into a
+design review: it can be compared with the requirement.
 
-**Richer questions**, with the same function:
+### Richer questions
+
+The same function also takes other sets of inputs and other claims:
 
 | You want | Give |
 |---|---|
-| an input set that is not a box, `a · x ≤ b` | `input_constraints=[(a, b), …]` |
-| several claims at once (this class beats all others) | `claims=[(objective, bound), …]` |
-| at least one of several claims, input by input | `any_of=[…]` |
+| a set of inputs that is not a box, by conditions `a · x ≤ b` | `input_constraints=[(a, b), …]` |
+| several claims at once, for example that one class beats all the others | `claims=[(objective, bound), …]` |
+| at least one of several claims, at each input | `any_of=[…]` |
 
-`any_of` also states an *if … then*. "If there is an alarm, the vibration is at least 0.3", over
-the whole range, is "no alarm, or vibration ≥ 0.3":
+The last one lets you say *if … then …*. Take this sentence: "**if** there is an alarm, **then** the
+vibration is at least 0.3". It means the same as "at every input, there is no alarm **or** the vibration is
+at least 0.3":
 
 ```python
 ask(relu_proof_certificate(
@@ -307,14 +531,20 @@ ask(relu_proof_certificate(
 ACCEPTED proved
 ```
 
-Reference: [`relu-proof`](kinds/relu-proof.md).
+This holds on the whole range of the inputs. The page [`relu-proof`](kinds/relu-proof.md) describes all the
+options.
 
-## 7 VNN-LIB files
+## 14 Properties in VNN-LIB files
 
-[VNN-LIB](https://www.vnnlib.org) is the common property format of verification tools, used by their
-yearly competition ([arXiv:2301.05815](https://arxiv.org/abs/2301.05815)). In its convention the file
-describes the **counterexample**. The property holds when nothing fits the description: the answer is
-`unsat`.
+Verification tools share a text format for properties, [VNN-LIB](https://www.vnnlib.org). It is used in
+their yearly competition ([arXiv:2611.24114](https://arxiv.org/abs/2611.24114)). If you receive such a file,
+you need not translate it: the checker reads the text itself.
+
+One convention may surprise you. The file describes the **counterexample**, that is, what must *not* happen.
+The property holds when nothing fits the description. The answer is then `unsat`, for "cannot be satisfied".
+If something fits, the answer is `sat`.
+
+In this file, `X_0` and `X_1` are the inputs, `Y_0` and `Y_1` the outputs:
 
 ```python
 from englib_cert.vnnlib import (VnnlibCounterexample,
@@ -342,49 +572,63 @@ ACCEPTED unsat
 sat: flow 0.544, vibration 0.374
 ```
 
-The checker reads the text itself, so no translation has to be trusted. Two warnings:
+With a vibration up to 0.3, the property is proved. With 0.4, the search finds a false alarm.
 
-- some files describe the *wanted* outputs instead. The text cannot tell you which. Read it;
-- the accepted subset is on the page [VNN-LIB properties](vnnlib.md).
+Two warnings:
 
-## 8 Trends and sensitivity
+- some files describe the *wanted* outputs instead. The text cannot tell you which it is, so read it;
+- Englib accepts a part of the language, described on the page [VNN-LIB properties](vnnlib.md).
 
-**Question.** With the flow fixed, does more vibration always bring the monitor closer to an alarm?
-A monitor that breaks this trend somewhere would be hard to defend.
+## 15 Trends and sensitivity
+
+**Question.** With the flow fixed, does more vibration always bring the monitor closer to an alarm? In other
+words, does the margin always fall when the vibration rises? A monitor that breaks this trend somewhere
+would be hard to defend.
+
+**Idea.** We need the *slope* of the margin: by how much it changes when an input changes. If the slope with
+the vibration is below 0 everywhere, the trend is proved. As before, the check calculates a range, here a
+range of slopes.
+
+This check reads the network as a list of operations, called **nodes**. That is the more general form, and
+we use it again in section 19.
 
 ```python
 from englib_cert import net_graph_slopes_certificate
 
-nodes = []                       # the same network, as a graph
+nodes = []                       # the same network, as operations
 for i, (W, b) in enumerate(MARGIN):
     nodes += [{"op": "relu"}] * (i > 0)
     nodes += [{"op": "dense", "weights": W, "bias": b}]
 
-def grows_with_vibration(low, high):
+def falls_with_vibration(low, high):
     return net_graph_slopes_certificate(
         nodes=nodes, input_low=low, input_high=high,
         monotone=[{"output": 0, "input": 1,
-                   "direction": "increasing"}])
+                   "direction": "decreasing"}])
 
-ask(grows_with_vibration([0, 0], [1, 1]))
+ask(falls_with_vibration([0, 0], [1, 1]))
 
 boxes = [([F(i, 3), F(j, 4)], [F(i + 1, 3), F(j + 1, 4)])
          for i in range(3) for j in range(4)]
-results = check([grows_with_vibration(*b) for b in boxes])
+results = check([falls_with_vibration(*b) for b in boxes])
 print(sum(r.ok for r in results), "of", len(results), "boxes accepted")
 ```
 
 ```text
-REFUSED  monotone: the slopes of output 0 with respect to input 1 lie in [-3.011712, 34.57205], which does not show it increasing; a smaller box may
+REFUSED  monotone: the slopes of output 0 with respect to input 1 lie in [-34.57205, 3.011712], which does not show it decreasing; a smaller box may
 12 of 12 boxes accepted
 ```
 
-![Least slope on each of the twelve boxes](ml-guide/slopes.svg)
+**Read the answer.** On the whole range at once, the proved range of the slope still contains positive
+values, so the trend is not shown. Cut into twelve boxes, it is shown in each of them:
 
-One box is too coarse, twelve are enough. The step from twelve boxes to the whole range is ours, and
-short: with the flow fixed, raise the vibration from box to box; the margin grows in each.
+![Greatest slope on each of the twelve boxes](ml-guide/slopes.svg)
 
-**Sensitivity.** The same check bounds how far the output moves. Near the usual working point:
+The last step, from twelve boxes to the whole range, is ours, and it is short. Fix the flow, and raise the
+vibration from box to box. The margin falls in each box, so it falls all the way.
+
+**Sensitivity.** The same check tells how far the output can move when an input is a little wrong. We ask
+near the usual working point:
 
 ```python
 c = net_graph_slopes_certificate(
@@ -401,20 +645,40 @@ at most 12.4 per unit of flow, 30.2 per unit of vibration
 ACCEPTED slopes bounded
 ```
 
-So a vibration sensor that is wrong by 0.01 (0.1 mm/s) moves the margin by at most 0.31 there.
+A vibration sensor that is wrong by 0.01, that is 0.1 mm/s, moves the margin by at most 0.01 × 30.2 = 0.31
+there. Such a limit on the change of the output is called a **Lipschitz bound**.
 
-## 9 From the model to the device
+## 16 From the exact network to the device
 
-The proof so far is about exact arithmetic. The device rounds. Verifiers that ignore this can be
-fooled on purpose ([arXiv:2003.03021](https://arxiv.org/abs/2003.03021),
-[arXiv:2506.01054](https://arxiv.org/abs/2506.01054)). Englib's answer is a
-**budget**:
+So far, the network calculated without any rounding. A real device rounds after every operation. The
+difference is small, but it exists, and methods that ignore it can be fooled on purpose
+([arXiv:2003.03021](https://arxiv.org/abs/2003.03021),
+[arXiv:2506.01054](https://arxiv.org/abs/2506.01054)).
 
-> We proved a margin of 0.8. If the device's two scores are together within 0.8 of the exact ones,
-> the claim still holds on the device.
+**Idea.** We have proved a margin of at least 0.8, more than the 0 that we need. This is a *budget* for
+rounding. Suppose that the margin on the device never differs from the exact one by more than 0.8. Then the
+device never raises a false alarm in the box either.
 
-Each kind of deployment has a check that bounds this distance, called the **gap**, at every input of
-the box.
+We call the largest possible difference between two versions of a network, at the same input, the **gap**:
+
+![The proved margin must be larger than the gap](ml-guide/rounding.svg)
+
+### Number formats
+
+Devices store numbers in different formats. Fewer bits mean less memory and more speed, but larger rounding
+errors:
+
+| Format | Bits | Rounding error of one operation, relative | Typical use |
+|---|---|---|---|
+| binary32 | 32 | 0.000 006 % | processors, graphics cards |
+| binary16 | 16 | 0.05 % | graphics cards, small devices |
+| bfloat16 | 16 | 0.4 % | accelerators for machine learning |
+| int8 | 8 | depends on the scale, see below | microcontrollers, phones |
+
+People also change the network itself to make it smaller. *Pruning* replaces small weights by 0. Others
+round the weights. Here too there are two versions of a network, and a gap between them.
+
+The next code calculates the gap of each version. Rounding may move both scores, so we add their two gaps:
 
 ```python
 from englib_cert import (prune_layers, relu_equivalence,
@@ -446,7 +710,19 @@ pruned below 0.1         0.04160   holds
 weights to 1 decimal     1.74199   not shown
 ```
 
-For 8-bit integers, choose the scales, then bound the gap of the integer network that results:
+"Not shown" is about the worst case, in which all the rounding errors push in the same direction. At a
+typical input the difference is usually much smaller.
+
+### 8-bit integers
+
+Small devices often calculate with integers from −128 to 127. Each real value is replaced by *integer ×
+scale*. This is called **quantisation**:
+
+![Real numbers replaced by steps](ml-guide/quantise.svg)
+
+A small scale gives fine steps, but large values are cut off. So the scale of each layer is chosen from the
+range of its values. The function `quantise` below does this. Then we calculate the gap of the integer
+network, and write a certificate for it:
 
 ```python
 from englib_cert import quantize_layer, quantized_net_gap_certificate
@@ -482,19 +758,21 @@ int8                     0.57641   holds
 ACCEPTED bounded
 ```
 
+All the versions together, against the budget of 0.8:
+
 ![Gap of each deployment against the proved margin](ml-guide/budget.svg)
 
-What to take from this:
+What we learn for this network:
 
-- **binary32** costs almost nothing here, **binary16** a fifth of the budget, **int8** most of it;
-- **bfloat16** alone is not shown to work, but with sums kept in binary32, as accelerators do, it is;
-- "not shown" is about the worst case. A run at random inputs is usually far closer;
-- distances add. Pruned *and* run in binary16: bound each step and add the gaps, or state the proof on
-  the pruned network from the start.
+- **binary32** costs almost nothing, **binary16** a fifth of the budget, **int8** most of it;
+- **bfloat16** alone uses too much. If the sums are kept in binary32, as accelerators do, it fits;
+- gaps add up. For a network that is pruned *and* runs in binary16, add the two gaps.
 
-**One certificate for the device.** The budget is a way to think. To claim something, let one certificate do
-the sum. In [`relu-deployed`](kinds/relu-deployed.md) the claim is about the scores **as computed**, and the
-checker takes the gap off by itself:
+### One certificate for the device
+
+The budget is a good way to think. For a report, one certificate that says it all is better. The check
+[`relu-deployed`](kinds/relu-deployed.md) is about the scores **as the device calculates them**. It takes
+the gap into account by itself:
 
 ```python
 from englib_cert import DeployedMarginError, relu_deployed_certificate
@@ -518,17 +796,18 @@ ACCEPTED proved
 bfloat16: not enough margin
 ```
 
-This is the statement to put in a report: *for every flow, and every vibration up to 3 mm/s, the scores
-computed in half precision, in any order of the sums, never raise an alarm.*
+You can now write in a report: *for every flow, and every vibration up to 3 mm/s, the scores calculated in
+half precision, with the sums in any order, never raise an alarm.*
 
-Two sister checks bound the outputs of the deployed network directly, without a reference:
+Two more checks give the range of the outputs of the device, without a comparison:
 [`relu-float-bounds`](kinds/relu-float-bounds.md) and
 [`quantized-net-bounds`](kinds/quantized-net-bounds.md).
 
-## 10 The error rate on data
+## 17 How often is it wrong?
 
-A proof about the function says nothing about how often it is wrong. That needs data. We draw 500
-labelled readings that were not used for training:
+The proofs so far were about the network as a function. They do not say how often its answer is *wrong*. For
+that we need data: readings for which we know the right answer, and that were not used for training. We draw
+500 of them.
 
 ```python
 import math, random
@@ -562,19 +841,42 @@ ask(c)
 ACCEPTED bounded
 ```
 
-The observed rate is 3.4 %. The claim is weaker and honest: at 95 % confidence, the true rate is at most
-5.06 %. If it were higher, seeing so few errors would have a chance below 5 %.
+**Read the answer.** The network was wrong 17 times in 500, that is 3.4 %. With other readings it could have
+been 15 or 20. So we do not claim 3.4 %. We claim an upper limit, 5.06 %, with a **confidence** of 95 %
+(`risk` in the code is the rest, 1/20).
+
+**Where does 5.06 % come from?** Suppose that the true error rate were 5.06 %. How likely would it be to see
+at most 17 errors in 500? The answer is 5 %. For any higher rate it is even less likely. So we reject all
+rates above 5.06 %:
 
 ![Exact binomial tail and the rejected error rates](ml-guide/error-rate.svg)
 
-**Rule of three.** With no error at all in `n` items, the bound is about `3 / n`. To show less than
-1 in 1000 you need about 3000 items without an error.
+The curve is the *binomial* distribution, the same as for counting heads in 500 throws of a coin. The
+checker calculates it with exact fractions.
 
-## 11 Knowing when not to answer
+**A useful rule.** With no error at all in `n` readings, the limit at 95 % confidence is about `3 / n`. To
+show an error rate below 1 in 1000, you need about 3000 readings without any error.
 
-**Conformal prediction** ([arXiv:2107.07511](https://arxiv.org/abs/2107.07511)) turns scores into a
-**set** of answers. With a chosen probability, here 99 %, the set holds the truth. If the set has two
-answers, a person should look.
+## 18 Knowing when not to answer
+
+Near the limit between *normal* and *alarm*, the network is unsure. It would be better to say so, and to let
+a person look.
+
+**Idea.** In place of one answer, give a **set** of answers: {normal}, {alarm}, or both. Choose the sets so
+that the true answer is inside with a probability that you fix in advance, such as 95 %. This is called
+**conformal prediction** ([arXiv:2107.07511](https://arxiv.org/abs/2107.07511)). It takes three steps:
+
+1. **Turn the scores into probabilities.** The usual function for this is *softmax*. It gives positive
+   numbers with the sum 1.
+2. **Calibrate.** Take 200 new readings with known answers. For each, note how badly the network did: 1
+   minus the probability that it gave to the *true* answer. A value near 0 is good. Sort the 200 values, and
+   take the one of rank 191. This is the *threshold*. About 95 % of the values are not above it.
+3. **Use it.** For a new reading, keep every answer whose value, 1 minus its probability, is at most the
+   threshold.
+
+![Sorted calibration scores and the threshold](ml-guide/conformal.svg)
+
+In code, for a risk of 5 % and for one of 1 %:
 
 ```python
 from englib_cert import (conformal_coverage_certificate,
@@ -605,60 +907,42 @@ risk 1%: threshold 0.7596, truth in the set 99.5 %, sets of 0/1/2 answers: [0, 8
 ACCEPTED covered
 ```
 
-![Sorted calibration scores and the threshold](ml-guide/conformal.svg)
+**Read the answer.** With a risk of 5 %, one answer is almost always enough, and for 12 readings of 1000 no
+answer fits. With a risk of 1 % the threshold is higher, so more answers pass. For 102 readings of 1000 both
+pass, and the monitor says "ask a person":
 
-At 5 % risk one answer is nearly always enough. At 1 % risk the monitor says "I am not sure" for
-102 readings out of 1000. (The 94.6 % is one sample. The promise of 95 % is about the average over many.)
-No accuracy of the network is assumed. A poor network gets large sets, not
-wrong promises.
+![The set of answers against the probability of an alarm](ml-guide/answer-sets.svg)
 
-The promise is an average over calibration sets and new readings. It is not a promise for each reading,
-each class, or this calibration set. It needs the new readings to be like the calibration ones.
+Nothing was assumed about the quality of the network. A poor network gives many sets with two answers, but
+the promise still holds.
 
-### A radius for a network of any size
+**What exactly is promised?** The probability of 95 % is an average, over the calibration readings and the
+new ones. In one experiment you may see 94.6 %, as here. It is not a promise for each single reading or for
+each class. And it holds only if the new readings are *like* the calibration readings: from the same kind of
+pump, in the same conditions.
 
-Proofs look at the weights, and do not reach the largest networks. **Randomized smoothing**
-([arXiv:1902.02918](https://arxiv.org/abs/1902.02918)) only looks at answers. Add Gaussian noise to an input, many
-times, and count the classes. The *smoothed* classifier gives the most frequent one. If it comes often enough, no
-input close to this one can have another most frequent answer.
+## 19 Convolutions and larger networks
 
-```python
-from englib_cert import smoothing_radius_certificate
-
-# 100,000 noisy copies of one input, 99,000 of them given the same class
-smooth = smoothing_radius_certificate(samples=100_000, hits=99_000, sigma=F(1, 4),
-                                      risk=F(1, 1000))
-print("another answer: at most", smooth["bound"], " radius:", smooth["radius"])
-ask(smooth)
-ask(dict(smooth, radius=0.6))
-```
-
-```text
-another answer: at most 0.01102  radius: 0.5723
-ACCEPTED robust
-REFUSED  radius: it needs the class with probability 0.991808, and the bound shows 0.98898
-```
-
-A [`smoothing-radius`](kinds/smoothing-radius.md) says that, at confidence 0.999, **every** input within that Euclidean
-distance keeps the class. It is weaker than a proof of the network: it has a risk, it is about the classifier with
-noise, and it trusts that the samples are what they should be. But the classifier may be of any kind and any size, and
-the check takes a hundredth of a second.
-
-Why it holds: along the direction of a shift, the noise is one normal variable. Among the sets with a given
-probability, a half-line loses the most when this variable is shifted (the Neyman–Pearson lemma). So a class with a
-probability of at least `Φ(R / σ)` keeps more than a half within `R`, with `Φ` the normal distribution function. This is
-the theorem `Smoothing.stdGaussian_shift_ge`, for any measurable set and any finite dimension.
-
-## 12 Convolutions, softmax and ONNX
-
-Real networks have more in them. The `net-graph-…` checks take a list of operations, each reading
-earlier results:
+Networks for images have more than plain layers. The checks with names in `net-graph-…` read a network as a
+**graph**: a list of nodes, where each node is one operation that uses the results of earlier nodes.
 
 | Group | Operations |
 |---|---|
-| Linear | `dense`, `sparse`, `conv2d`, `scale` (batch normalisation at inference), `add` (residual connections) |
-| Piecewise linear | `relu`, `leakyRelu` (any slope), `maxpool2d`, `maxpool`, `globalMaxPool` |
-| Smooth | `sigmoid`, `tanh`, `softmax` |
+| weighted sums | `dense` (a plain layer), `sparse`, `conv2d` (convolution), `scale` (batch normalisation after training), `add` |
+| with corners | `relu`, `leakyRelu`, `maxpool2d`, `maxpool`, `globalMaxPool` (the largest value of a group) |
+| smooth curves | `sigmoid`, `tanh`, `softmax` |
+
+Our example is a small network that sorts images of 6 × 6 pixels into three classes. It has a **residual
+connection**, the arrow at the side: a result skips an operation, and is added again later. Most modern
+networks use this.
+
+![The small convolutional network as a graph of operations](ml-guide/cnn.svg)
+
+### First with ranges
+
+Networks are often exchanged in files of the ONNX format. `onnx_nodes` reads such a file. Then we take one
+image, find its class, and ask: **does the class stay the same if every pixel changes by up to 0.02?** The
+box is the set of all these changed images. The margin is "score of the best class − score of the second".
 
 ```python
 from englib_cert import (ENGLIB_HOME, graph_bounds, graph_eval,
@@ -687,9 +971,12 @@ class 2 wins by at least 0.269
 ACCEPTED bounded
 ```
 
-Intervals stop at some point. Allow a change of 0.15 per pixel, and they no longer show the claim, although it
-is true. A [`net-graph-proof`](kinds/net-graph-proof.md) carries the claim **backward** through the convolutions,
-the residual connection and the pooling, and splits neurons when it must:
+The margin stays above 0.269, so the second class never wins.
+
+### Then with lines and cases
+
+If each pixel may change by 0.15, ranges are not enough any more. The check
+[`net-graph-proof`](kinds/net-graph-proof.md) uses lines and cases, as in sections 7 and 8, now on a graph:
 
 ```python
 from englib_cert import GraphCounterexample, net_graph_proof_certificate
@@ -718,8 +1005,18 @@ ACCEPTED proved
 change of 0.5: an image becomes class 0
 ```
 
-These scores are exact numbers. A [`net-graph-deployed`](kinds/net-graph-deployed.md) makes the same claim about
-the scores **as computed** in half precision, whatever the order of the sums:
+With ranges, the lowest margin was −0.44, so nothing was shown. With lines, the claim is proved. For a
+change of 0.5 it is false, and the search returns an image that changes class.
+
+Going back from the output helps especially at residual connections. There, the same value arrives along two
+paths. Ranges treat the two paths as independent. Coefficients know that they belong together:
+
+![A residual connection: the same value along two paths](ml-guide/residual.svg)
+
+### And on the device
+
+The check [`net-graph-deployed`](kinds/net-graph-deployed.md) proves the same claim for the scores as
+calculated in half precision:
 
 ```python
 from englib_cert import net_graph_deployed_certificate
@@ -735,19 +1032,99 @@ ACCEPTED proved
 REFUSED  not proved: claim 0 at the leaf at the root: the backward bound leaves room for -0.390928, which must be at least 0; split more or give better slopes
 ```
 
-The ONNX reader is a small Python module, with no `onnx` package. It is **not** proved: the certificate
-is about the operations it returns. Compare a few outputs with your runtime.
+In binary16 the claim holds. In the last line we change only the name of the format, to the coarser
+bfloat16. The same evidence is then not enough, and the checker refuses.
 
-### A network that steers a machine
+**One thing to verify yourself.** The function that reads ONNX files is ordinary Python, and it is not
+proved. The certificate is about the nodes that it returns. So compare a few outputs with those of your own
+program.
 
-A property of the network says what it answers, not what the machine does with the answers, step after step. A
-[`neural-loop`](kinds/neural-loop.md) is about the two together:
+### Which check can read which network
 
-> `x⁺ = A x + B (net(x + e) + v) + w`
+![Which networks can be proved, in which arithmetic](ml-guide/coverage.svg)
 
-with a disturbance `w`, an error `v` of the command and an error `e` of the measured state, each bounded and otherwise
-free at every step. Here is a plant with one state that grows by half at each step without control. The network
-is one tanh, so its command is at most 1:
+In detail:
+
+| Check | Plain ReLU layers | Graphs | Smooth curves | Lines and cases |
+|---|---|---|---|---|
+| `relu-bounds` | yes | | | |
+| `relu-proof`, `vnnlib-proof` | yes | | | yes |
+| `net-graph-bounds` | yes | yes | yes | |
+| `net-graph-proof`, `net-graph-deployed` | yes | yes | sigmoid, tanh; softmax by its range only | yes |
+| `net-graph-slopes` | yes | yes | not softmax | |
+| `net-graph-float-bounds` | yes | yes | if you state the accuracy of the library | |
+
+## 20 Networks too large to prove
+
+The methods above look at every neuron. They do not reach the largest networks. **Randomized smoothing**
+([arXiv:1902.02918](https://arxiv.org/abs/1902.02918)) does not look inside the network at all. It only
+counts answers, so the network may have any size.
+
+**Idea.**
+
+1. Take one input, and add random noise to it, 100,000 times. The noise is Gaussian, with a standard
+   deviation `sigma` that you choose.
+2. Let the network classify each noisy copy, and count the answers. Here 99,000 of them were "class A".
+3. Define a new classifier: *the answer that comes most often under noise*. For our input, this is class A.
+4. Now move the input a little. The noise moves with it, but the two clouds of noisy copies overlap a lot.
+   So most copies still get the answer A, and the new classifier does not change its mind.
+
+How far can we move? The worst case is that all the other answers lie on one side, just beyond a line. Then
+we can calculate how the share of other answers grows with the distance:
+
+![Noise around an input, and around a shifted input](ml-guide/noise.svg)
+
+As long as less than one half is beyond the line, class A wins. The largest distance for which this is sure
+is called the **radius**:
+
+```python
+from englib_cert import smoothing_radius_certificate
+
+# 100,000 noisy copies of one input, 99,000 of them given the same class
+smooth = smoothing_radius_certificate(samples=100_000, hits=99_000, sigma=F(1, 4),
+                                      risk=F(1, 1000))
+print("another answer: at most", smooth["bound"], " radius:", smooth["radius"])
+ask(smooth)
+ask(dict(smooth, radius=0.6))
+```
+
+```text
+another answer: at most 0.01102  radius: 0.5723
+ACCEPTED robust
+REFUSED  radius: it needs the class with probability 0.991808, and the bound shows 0.98898
+```
+
+**Read the answer.** From the counts, the share of other answers is at most 1.1 %, with a confidence of 99.9
+%. This gives a radius of 0.57. **Every** input within that distance keeps the class. A radius of 0.6 would
+need a slightly larger count, and is refused. (The distance is the usual, Euclidean one: the square root of
+the sum of the squared changes.)
+
+This is weaker than a proof of the network, for three reasons. It holds with a confidence, not for certain.
+It is about the new classifier with noise, which you must then really use. And it trusts you that the
+samples were drawn as stated. In return, the check takes a hundredth of a second for a network of any size.
+Its page is [`smoothing-radius`](kinds/smoothing-radius.md).
+
+## 21 A network that steers a machine
+
+When a network controls a machine, its answer changes the state of the machine, and the new state is its
+next input. A small error could grow, step after step. So the question is not only what the network answers,
+but **where the machine ends up**.
+
+**The model.** The state `x` holds the numbers that describe the machine, such as an angle and a speed. In
+each step, the next state is
+
+> next state = `A x + B (net(x + e) + v) + w`
+
+Here `A x` is what the machine does by itself, `net(…)` is the command of the network, and `B` is the effect
+of the command. The letters `e`, `v` and `w` are unknown errors: of the measurement, of the command, and of
+the model. Each has a limit, and may be anything within it, at each step.
+
+**Idea.** Find a **region** of states with this property: from every state of the region, the next state is
+in the region again. Then the state can never leave it, however many steps there are. If the machine starts
+in a larger region, use a chain: each region leads into the next one, and the last one leads into itself.
+
+**Example.** Take a machine with one number as its state. By itself, this number grows by half at each step.
+The network is a single tanh, whose command is always between −1 and 1:
 
 ```python
 from englib_cert import neural_loop_certificate, neural_loop_regions
@@ -769,74 +1146,89 @@ ACCEPTED stays
 from -2.0 the state gets away
 ```
 
-The certificate holds a chain of regions. Each one goes into the next, and the last one into itself. So, by
-induction, **the state stays in them for ever**. The network cannot hold the plant from 2: there, the plant grows by
-1 and the command takes back less than 1.
+![Each region is sent into the next one](ml-guide/chain.svg)
 
-`examples/python/neural_pendulum.py` does it for an inverted pendulum, with a network of 12 hidden neurons:
+**Read the answer.** Started anywhere between −1 and 1, the state goes down to ±0.16 and stays there for
+ever. The check [`neural-loop`](kinds/neural-loop.md) proves every step of the chain. From 2, however, the
+machine grows by 1 in a step, and the command takes back less than 1. So the state gets away.
+
+A larger example is in `examples/python/neural_pendulum.py`: a network with 12 hidden neurons keeps an
+inverted pendulum upright. Its state has two numbers, the angle and the speed, so its regions are areas:
 
 ![Nested regions of the pendulum with motions inside](ml-guide/loop.svg)
 
-The regions are proved for *every* motion; the simulated ones only show a few. The plant must be linear: what the
-model leaves out goes into the bound of the disturbance, on the region where that bound holds.
+The regions are proved for *every* motion. The simulated motions only show a few of them. The model `A x + B
+u` must be linear. What it leaves out must be covered by the limit on `w`.
 
-What each family covers:
+## 22 Choose the right check
 
-| Check | Dense ReLU | Graphs | Smooth activations | Proof trees |
-|---|---|---|---|---|
-| `relu-bounds` | yes | | | |
-| `relu-proof`, `vnnlib-proof` | yes | | | yes |
-| `net-graph-bounds` | yes | yes | yes | |
-| `net-graph-proof` | yes | yes | sigmoid, tanh; softmax by its range | yes |
-| `net-graph-deployed` | yes | yes | the same | yes |
-| `net-graph-slopes` | yes | yes | not softmax | |
-| `net-graph-float-bounds` | yes | yes | with a declared library accuracy | |
-
-## 13 Choose the right check
+Start from your question:
 
 ![Questions and the check that answers each](ml-guide/chooser.svg)
 
+All the checks, with links to their pages. A page describes the JSON file and all the options:
+
 | Check | It proves |
 |---|---|
-| [`relu-bounds`](kinds/relu-bounds.md) | outputs stay in a box |
-| [`relu-proof`](kinds/relu-proof.md) | linear claims on the output, by case splits |
+| [`relu-bounds`](kinds/relu-bounds.md) | the outputs stay in a box (ranges, cells) |
+| [`relu-proof`](kinds/relu-proof.md) | claims on weighted sums of the outputs (lines, cases) |
 | [`vnnlib-proof`](kinds/vnnlib-proof.md) | a VNN-LIB file has no counterexample |
-| [`net-graph-bounds`](kinds/net-graph-bounds.md) | bounds, for graphs of operations |
-| [`net-graph-proof`](kinds/net-graph-proof.md) | linear claims, for graphs of operations, by case splits |
-| [`net-graph-deployed`](kinds/net-graph-deployed.md) | the same, for the graph as run in floating point |
-| [`net-graph-slopes`](kinds/net-graph-slopes.md) | trends and Lipschitz bounds |
-| [`neural-loop`](kinds/neural-loop.md) | the state of a plant that a network steers stays in regions, for ever |
-| [`relu-float-bounds`](kinds/relu-float-bounds.md) | bounds, as run in floating point |
-| [`net-graph-float-bounds`](kinds/net-graph-float-bounds.md) | the same for graphs |
-| [`relu-float-gap`](kinds/relu-float-gap.md) | distance between float and exact |
-| [`quantized-net-bounds`](kinds/quantized-net-bounds.md) | bounds of an integer network, no overflow |
-| [`quantized-net-gap`](kinds/quantized-net-gap.md) | distance between integer and reference |
-| [`relu-deployed`](kinds/relu-deployed.md) | linear claims on the network as it runs, in float or integers |
-| [`relu-equivalence`](kinds/relu-equivalence.md) | distance between two networks of one shape |
-| [`error-rate-bound`](kinds/error-rate-bound.md) | upper confidence bound of an error rate |
-| [`smoothing-radius`](kinds/smoothing-radius.md) | a radius for a classifier of any size, at a confidence |
-| [`conformal-coverage`](kinds/conformal-coverage.md) | coverage of prediction sets |
+| [`net-graph-bounds`](kinds/net-graph-bounds.md) | the outputs of a graph stay in a box |
+| [`net-graph-proof`](kinds/net-graph-proof.md) | claims on weighted sums of the outputs of a graph |
+| [`net-graph-deployed`](kinds/net-graph-deployed.md) | the same, as calculated with rounding |
+| [`net-graph-slopes`](kinds/net-graph-slopes.md) | trends, and limits on the sensitivity |
+| [`neural-loop`](kinds/neural-loop.md) | the state of a machine that a network steers stays in regions for ever |
+| [`relu-float-bounds`](kinds/relu-float-bounds.md) | the outputs stay in a box, as calculated with rounding |
+| [`net-graph-float-bounds`](kinds/net-graph-float-bounds.md) | the same for a graph |
+| [`relu-float-gap`](kinds/relu-float-gap.md) | the gap between the network with rounding and the exact one |
+| [`quantized-net-bounds`](kinds/quantized-net-bounds.md) | the outputs of an integer network stay in a box, without overflow |
+| [`quantized-net-gap`](kinds/quantized-net-gap.md) | the gap between an integer network and the original |
+| [`relu-deployed`](kinds/relu-deployed.md) | claims on the network as it runs, with rounding or in integers |
+| [`relu-equivalence`](kinds/relu-equivalence.md) | the gap between two networks of the same shape |
+| [`error-rate-bound`](kinds/error-rate-bound.md) | an upper limit of an error rate, with a confidence |
+| [`conformal-coverage`](kinds/conformal-coverage.md) | how often a set of answers contains the truth |
+| [`smoothing-radius`](kinds/smoothing-radius.md) | a radius for a classifier of any size, with a confidence |
 
+The Python function of a check has the same name, with underscores and `_certificate` at the end:
+`relu_bounds_certificate` for `relu-bounds`. You can also write the JSON file from any other language. The
+[format](certificate-format.md) is public.
 
-The Python function of a check has its name with underscores and `_certificate`:
-`relu_bounds_certificate` for `relu-bounds`. Each link leads to the page of the check, with its JSON.
+Two general checks are useful for models too: [`area-metric`](kinds/area-metric.md) compares predictions
+with measurements, and [`error-accumulation`](kinds/error-accumulation.md) limits errors that are carried
+through a loop.
 
-Two general checks also serve models: [`area-metric`](kinds/area-metric.md) compares predictions with
-measurements, and [`error-accumulation`](kinds/error-accumulation.md) bounds errors carried through a
-loop. Any language can write the JSON; the [schemas](certificate-format.md) are public.
+**In a project**, the certificates follow the model:
 
-**In a project**, keep the certificate with the model, check it in continuous integration, and record
-the report. `check(certificates, report=True)` adds the SHA-256 of the certificate, the version of
-Englib and the name of the Lean guarantee.
+![Certificates in a project](ml-guide/workflow.svg)
+
+Keep the certificates next to the model, and let your continuous integration check them at
+each change. `check(certificates, report=True)` returns a report with the version of Englib, the name of the
+Lean theorem, and a fingerprint (SHA-256) of each certificate, so that you can show later exactly what was
+checked.
 
 ---
 
-# Theory
+# D. The theory in detail
 
-## 14 The network as mathematics
+Part B used one small network. This part gives the general form of each method, says why it is right, and
+what it costs. Each section starts from what you know from part B.
 
-A network is a list of layers. Layer `ℓ` first computes `z = W x + b`, then `a = max(0, z)`, which is
-the input `x` of the next layer. The last layer has no `max`. In Lean:
+## 23 Notation
+
+| We write | For |
+|---|---|
+| `x` | the list of inputs of a layer, `x₁, x₂, …` |
+| `W`, `b` | the weights and the biases of a layer |
+| `z = W x + b` | the sums of the layer: `zᵢ = Wᵢ₁ x₁ + Wᵢ₂ x₂ + … + bᵢ` |
+| `a = max(0, z)` | the results after ReLU, the inputs of the next layer |
+| `y` | the outputs of the network |
+| `c · y` | a weighted sum of the outputs, `c₁ y₁ + c₂ y₂ + …` |
+| `[l, u]` | a range, from the lowest value `l` to the highest value `u` |
+| `Σ` | "the sum of all" |
+
+The last layer has no ReLU. In Lean, the whole network is these few lines. They say: with no layer, the
+output is the input; with one layer `L`, calculate its sums; with more layers, calculate the sums, apply
+ReLU, and go on with the rest `Ls`:
 
 <!-- from Englib/Core/NeuralNet/Defs.lean -->
 ```lean
@@ -847,369 +1239,420 @@ def eval : List Layer → List Rat → List Rat
   | L :: Ls, x => eval Ls (relu (affine L x))
 ```
 
-**Exact numbers.** `Rat` is the type of fractions. Sums, products and comparisons of fractions are exact,
-and a float is a fraction. So the network in the theorem is the network in the file, with no
-"approximately".
+**Why fractions?** `Rat` is Lean's type of fractions. Sums, products and comparisons of fractions are exact.
+Every number stored in a computer is a fraction. So the network of the theorem is exactly the network of the
+file. The functions `sigmoid`, `tanh` and `softmax` do not give fractions. For them the theorems speak about
+real numbers, and the proved ranges are still fractions.
 
-**A box** is a lower and an upper bound for each input. `InBox l u x` says `l ≤ x ≤ u` for every
-component, with equal lengths. All the claims have the form
+**A box**, in Lean `InBox l u x`, says that `lᵢ ≤ xᵢ ≤ uᵢ` for each input. Most claims have the form:
 
-> for every `x` with `InBox l u x`, something holds of `eval net x`.
+> for every `x` in the box, *something* holds for the output at `x`.
 
-**Why fractions and not real numbers?** Every number a computer can feed to the network is a fraction.
-For the graph checks, whose `sigmoid` and `tanh` are not fractions, the meaning is stated over the real
-numbers (`GOp.evalR`), and the bounds are still fractions.
+## 24 Ranges in general
 
-## 15 Interval propagation
+**The rule for a sum.** Let each input `xᵢ` be in `[lᵢ, uᵢ]`. The sum `w₁ x₁ + w₂ x₂ + …` is lowest when
+each term is lowest. A term with a positive weight is lowest at `lᵢ`, and one with a negative weight at
+`uᵢ`. For the highest value, take the other ends.
 
-**Rule.** If each `xᵢ` lies in `[lᵢ, uᵢ]`, the least value of `w · x` takes `lᵢ` where `wᵢ ≥ 0` and `uᵢ`
-where `wᵢ < 0`. The greatest value takes the other ends. `max(0, ·)` keeps the order. Repeat layer by
-layer.
+*Example*: `2 x₁ − 3 x₂`, with both inputs in `[0, 1]`. Lowest: `2·0 − 3·1 = −3`. Highest: `2·1 − 3·0 = 2`.
 
-Take the smallest network that shows the problem, `y = max(0, x₁ + x₂) + max(0, x₁ − x₂)` on
-`[−1, 1]²`:
+**The rule for ReLU.** It never decreases when `z` increases. So `[l, u]` becomes `[max(0, l), max(0, u)]`.
 
-![Intervals through the toy network](ml-guide/toy-net.svg)
+**Why the method is right.** Each rule takes ranges that hold the inputs of an operation, and gives a range
+that holds its result. We apply it layer after layer. So the last range holds the output. In mathematics
+this step-by-step argument is called *induction*. The theorem is `NeuralNet.eval_mem_bounds`.
 
-**Why it is right.** Each step sends a box that holds the values into a box that holds the next values.
-By induction on the layers, the last box holds the output. That is theorem
-`NeuralNet.eval_mem_bounds`.
+**How much is lost.** With cells of width `h`, the loss is at most a constant times `h`. So it goes to 0 as
+the cells get smaller. For the tiny network, `k × k` cells give the bound `2 + 2/k`. But the constant grows
+with the number of layers, and the number of cells grows very fast with the number of inputs.
 
-**Why it is loose.** Each `z` is treated as if it were free of the others. `z₁ = 2` needs `x₂ = 1`,
-`z₂ = 2` needs `x₂ = −1`. This is called the **dependency problem**.
+**When nothing is lost.** If raising an input can only raise the output, for each input (or only lower it),
+then the extreme values are at a corner of the box, and ranges find them exactly.
 
-**What cells do.** With cells of width `h`, the error is at most a constant times `h`, so it goes to 0.
-On the toy the bound is `2 + 2/k` with `k × k` cells. But the constant grows with the depth, and the
-number of cells with a power of the number of inputs.
+## 25 Lines in general
 
-![Bounds of the toy network by method](ml-guide/toy-bounds.svg)
+### One ReLU
 
-**When it is exact.** If every path from an input to the output has the same sign, one corner of the
-box gives the extreme, and intervals reach it with no loss. Our first version of the pump monitor, with
-an alarm that only grows with each input, was of this kind: one pass gave the exact answer. In theory,
-networks that suit intervals are always available: for any continuous function there is a network close
-to it whose interval bounds are nearly exact ([arXiv:1909.13846](https://arxiv.org/abs/1909.13846)).
-Finding them by training is another matter.
-
-## 16 The triangle relaxation
-
-To do better, keep the links between neurons as linear inequalities. A ReLU over an interval `[l, u]`
-has three cases:
+For a neuron with the range `[l, u]` there are three cases:
 
 ![The three cases of a ReLU](ml-guide/triangle.svg)
 
-The unstable case replaces two lines by the smallest convex set that holds them, a triangle. The result
-is a **linear program**: maximise a linear function under linear constraints.
+If `u ≤ 0`, the neuron is **off** and its result is 0. If `l ≥ 0`, it is **on** and its result is `z`. In
+both cases nothing is lost. If `l < 0 < u`, the sign is unknown, and the neuron is called **unstable**. Then
+the true points (the thick blue line) are replaced by the smallest region with straight sides that holds
+them, a triangle. This is called the *triangle relaxation*. A **relaxation** is an easier problem that
+allows more than the true one. So its bound is safe.
 
-On the toy: `l = −2`, `u = 2`, so `a ≤ (z + 2) / 2`. Then
+### Going back through a layer
 
-> `y = a₁ + a₂ ≤ (z₁ + z₂ + 4) / 2 = (2 x₁ + 4) / 2 = x₁ + 2 ≤ 3`.
+When we go back from the output, each `a` arrives with a coefficient `A`. We need a lower or an upper line
+for the product `A · max(0, z)`. One simple fact is enough for both. For **any** slope `d`:
 
-Better than 4, because the `x₂` cancelled. Still not 2. This is a known barrier: relaxing each neuron on
-its own leaves a gap that no cleverer dual method of this family removes
-([arXiv:1902.08722](https://arxiv.org/abs/1902.08722)). To close it, split cases.
+> `A · max(0, z) ≥ d · z + k`, where `k` is the smallest value of `A · max(0, z) − d · z` at the three points `z = l`, `z = u` and `z = 0`.
 
-## 17 Farkas multipliers and proof trees
+*Why?* The difference `A · max(0, z) − d · z` consists of two straight pieces, joined at 0. Such a function
+is smallest at an end or at the corner.
 
-**Splitting.** An unstable neuron is either off (`z ≤ 0`, so `a = 0`) or on (`z ≥ 0`, so `a = z`). In each
-case its ReLU is exactly linear. Splitting a few neurons is often enough:
+*Example*: `A = −1`, the range `[−2, 2]`, and the slope `d = −1/2`. At the three points the difference is
+−1, −1 and 0. So `k = −1`, and `−max(0, z) ≥ −z/2 − 1`. This is the line `a ≤ (z + 2)/2` of section 7, with
+the signs changed.
 
-![The proof tree of the toy network](ml-guide/tree.svg)
+The whole method, for the claim `c · y ≤ d₀`:
 
-**The evidence at a leaf.** How do you convince a sceptic that a linear program has no value above the
-bound? You do not show the solver's work. You show **multipliers** (Farkas' lemma, the certificate side of
-linear programming duality): numbers that combine the known facts into the claim.
+1. Start with the expression `d₀ − c · y`. We want to show that it is at least 0.
+2. Replace each ReLU of the last hidden layer by its line. Now only the sums `z` of that layer are left.
+3. Put `W x + b` in place of `z`. Now only the results of the layer before are left.
+4. Repeat until only the inputs are left. Then take the lowest value over the box, by the rule for a sum.
 
-The checker knows these facts, each written as "something ≥ 0" or "something = 0":
+A bad slope gives a weak bound, but still a true one. That is why the slopes may come from a program that we
+do not trust. This method is known as CROWN ([arXiv:1811.00866](https://arxiv.org/abs/1811.00866)). With the
+splits it is known as β-CROWN ([arXiv:2103.06624](https://arxiv.org/abs/2103.06624)). In Englib, the checker
+does each step with exact fractions.
 
-| Fact | Holds when | Multiplier |
+### Better ranges first
+
+The lines depend on the range `[l, u]` of each neuron: a narrow range gives a small triangle. So the checker
+first uses the same method to calculate a better range for each neuron, layer by layer, and only then the
+bound of the output. This matters more than anything else. In one example of section 27, it reduced the
+proof from 957 leaves to 5.
+
+### Graphs
+
+In a graph, a result may be used at several places. Each of them sends back a coefficient, and we add them
+up. So `x − x` gives the coefficient 0, as we saw in section 19. There are lines for the other operations
+too:
+
+- **The largest of several values.** For any slopes `dⱼ`, `A · max(x) ≥ Σ dⱼ xⱼ + k`. Here `k` is the
+  smallest value that is possible, over the choice of which `xⱼ` is the largest.
+- **`tanh` and `sigmoid`.** These curves bend one way on the left of 0, and the other way on the right. A
+  tangent, or a line through the end points, stays on one side of the curve, and this is what the theorem
+  checks. Two parallel lines hold the curve much better than a range:
+
+![The two lines that hold tanh between −1 and 1](ml-guide/tanh-lines.svg)
+
+The theorems are `reluConst_le` for the ReLU, `maxConst_le` for the maximum, `SmoothLine.sigConst_le` for
+the smooth curves, and `GraphProof.goBack_le` for the whole way back.
+
+## 26 The other evidence: multipliers
+
+Sometimes the claim holds with nothing to spare, or the inputs satisfy extra conditions. Then the search may
+use a second kind of evidence.
+
+**Idea.** In a leaf we know some facts, such as "`1 − x₁` is at least 0". If a sum of known facts, each
+multiplied by a suitable number, gives the claim, then the claim is proved. These numbers are called
+**Farkas multipliers**, after a theorem which says that for linear facts such multipliers always exist.
+
+*Example*, leaf 3 of the tiny network. Both neurons are on. We want `2 − y ≥ 0`. We know:
+
+| Fact | Multiplied by | Adds to the sum |
 |---|---|---|
-| `z − W x − b = 0` | always | any sign |
-| `a − z ≥ 0` | always | ≥ 0 |
-| `u (z − l) / (u − l) − a ≥ 0` | `l < 0 < u` | ≥ 0 |
-| `a − z = 0` | `l ≥ 0` | any sign |
-| `b − a · x ≥ 0` | an input constraint | ≥ 0 |
-| "claim `i` is broken" | with `any_of`, by contradiction | ≥ 0 |
+| `y = a₁ + a₂`, so `a₁ + a₂ − y = 0` | 1 | `a₁ + a₂ − y` |
+| `a₁ = z₁`, so `z₁ − a₁ = 0` | 1 | `z₁ − a₁` |
+| `a₂ = z₂`, so `z₂ − a₂ = 0` | 1 | `z₂ − a₂` |
+| `z₁ = x₁ + x₂`, so `x₁ + x₂ − z₁ = 0` | 1 | `x₁ + x₂ − z₁` |
+| `z₂ = x₁ − x₂`, so `x₁ − x₂ − z₂ = 0` | 1 | `x₁ − x₂ − z₂` |
+| `x₁ ≤ 1`, so `1 − x₁ ≥ 0` | 2 | `2 − 2 x₁` |
 
-To prove `t ≥ 0`, where `t = bound − c · y`, the checker computes `R = t − Σ m · fact`, a linear form,
-and its least value over the intervals of the variables. If that is at least 0, then
+Add up the last column. Almost everything cancels, and `2 − y` is left. All the facts are at least 0, so `2
+− y ≥ 0`. Done.
 
-> `t = R + Σ m · fact ≥ 0 + 0`.
+**The rule for the signs.** A fact "= 0" may have any multiplier. A fact "≥ 0" needs a multiplier that is
+not negative. The facts that the checker knows are the sums of each layer, the three sides of the triangle,
+`a = z` or `a = 0` when the sign is known, the box, and the extra conditions on the inputs.
 
-**By hand, leaf 3 of the toy.** The claim is `t = 2 − y`. All multipliers are −1:
+**The checker does not ask where the multipliers come from.** It calculates the sum. If the result does not
+show the claim, the leaf is refused. So a solver that rounds can still lead to an exact proof.
 
-| Subtract −1 × | The form becomes |
+Three details, for those who look into a certificate:
+
+- a **lemma** proves a better range for one neuron, and all the leaves below it may use it;
+- a split may also cut the range of an input, or of any neuron at any value;
+- some cases contain no input at all, for example "`z₁ ≥ 0` and `z₁ ≤ −1`". There the multipliers show that
+  the facts contradict each other.
+
+One tree may use lines in some leaves and multipliers in others.
+
+## 27 What can always be proved, and at what cost
+
+Two words are common in this field:
+
+- **sound**: what is accepted is true. For Englib's checker, this is proved in Lean.
+- **complete**: everything true can be shown.
+
+**Is there always a proof?** Yes, for a claim `c · y ≤ d₀` on a box and a network with ReLU: split *every*
+neuron. In each case the network is one linear formula, and there the multipliers always exist. (This
+argument is standard mathematics. We have not formalised it in Lean.)
+
+**Is it always found?** No. With `n` unstable neurons there may be `2ⁿ` cases. The problem is known to be
+hard in general, even for very simple networks: it is *NP-complete*
+([arXiv:2108.13179](https://arxiv.org/abs/2108.13179)). The search stops at a limit that you can set,
+`max_leaves`, and says so.
+
+### Measurements
+
+These are trained networks. "5 inputs, 2 × 50" means two hidden layers of 50 neurons. The *radius* is how
+far each input may move, on a scale where the inputs go from 0 to 1. The larger networks were measured on a
+shared computer, so read the times as orders of magnitude.
+
+| Network | Radius | Leaves | Search | Check | Size of the evidence |
+|---|---|---|---|---|---|
+| pump, 2 inputs, 2 × 4 | whole box | 4 | 0.1 s | 0.01 s | 0.3 kB |
+| 5 inputs, 2 × 50 | 0.03 | 4 | 0.1 s | 0.1 s | 0.2 kB |
+| 5 inputs, 2 × 50 | 0.08 | 44 | 1 s | 0.2 s | 9 kB |
+| 5 inputs, 4 × 50 | 0.03 | 5 | 0.3 s | 0.3 s | 0.6 kB |
+| digits (64 inputs), 4 × 50 | 0.05 | 9 | 1.3 s | 0.6 s | 0.6 kB |
+| digits, 4 × 50 | 0.12 | 2502 | 21 s | 9 s | 1.1 MB |
+| digits, 4 × 200 | 0.05 | 9 | 3 s | 3 s | 0.6 kB |
+| digits, 6 × 256 | 0.03 | 9 | 8 s | 12 s | 0.6 kB |
+| digits, residual convolutions, 1,792 neurons | 0.05 | 1 | 4 s | 9 s | 0.1 kB |
+
+For the digits, one property is nine claims: the right class beats each of the nine others. With one proof for
+each claim, 9 leaves mean that no neuron had to be split. For the convolutions, one proof covers the nine
+claims in a single leaf.
+
+![Time to search and to check, by network](ml-guide/effort.svg)
+
+What the measurements show:
+
+- **The radius decides.** On the same network, a radius of 0.12 in place of 0.05 raised the leaves from 9 to
+  2502.
+- **The width and the depth decide the cost of a check.** The checker goes back through the network once for
+  each unstable neuron. For plain layers this grows with the cube of the width and the square of the depth.
+  In convolutions each neuron reads few others, so it is cheaper.
+- **Lines are worth the effort.** On the residual network, ranges prove none of eight images at any radius
+  that we tried. Lines prove seven at the radius 0.05. The eighth claim is false, and the search returns the
+  changed image.
+- **Better ranges beat more splits.** An earlier version used multipliers only. For "5 inputs, 4 × 50" it
+  needed 957 leaves and 375 s, in place of 5 leaves and 0.3 s.
+
+**Networks can be trained to be easy to prove.** We trained the 6 × 256 network again, with ranges included
+in the training loss. Fewer neurons were then unstable, and the check took 3 s in place of 12. Trained in
+this way, a network of 3 × 1024 neurons needed about 37 s of search and 14 to 20 s of check for each of nine
+properties.
+
+**What rounding costs.** We tried 120 properties of five convolutional networks, for the scores as
+calculated in several formats. 10 of the properties are false. For the others:
+
+| Arithmetic | Proved | No proof found |
+|---|---|---|
+| exact, or binary32 | 110 | 0 |
+| sums in binary32, results stored in binary16 | 109 | 1 |
+| sums in binary32, results stored in bfloat16 | 102 | 8 |
+| everything in binary16 | 30 | 80 |
+
+In the last row, each neuron adds up to hundreds of terms in low precision. In the worst case, the errors
+are larger than the margin.
+
+## 28 Slopes
+
+Section 15 used the slope of the output. ReLU has a corner, where the derivative does not exist. So we use
+the slope between *two points* instead, the slope of a **chord**:
+
+![The slope of a chord, for a ReLU](ml-guide/chord.svg)
+
+Take two inputs `x` and `y` of the box. The change of an output can be written as
+
+> `f(y) − f(x) = s₁ (y₁ − x₁) + s₂ (y₂ − x₂) + …`
+
+with a slope `sⱼ` for each input. The checker calculates a range for each slope, by the rules of this table:
+
+| Operation | What happens to the range of the slope |
 |---|---|
-| | `2 − y` |
-| `y − a₁ − a₂ = 0` | `2 − a₁ − a₂` |
-| `a₁ − z₁ = 0` and `a₂ − z₂ = 0` | `2 − z₁ − z₂` |
-| `z₁ − x₁ − x₂ = 0` and `z₂ − x₁ + x₂ = 0` | `2 − 2 x₁` |
-
-With `x₁ ≤ 1` the least value is 0. Done: `y ≤ 2` in this leaf.
-
-**Any multipliers are safe.** The checker does not ask where they come from or whether they are optimal.
-A solver may compute them with rounding. If they are poor, the least value is below 0 and the leaf is
-refused. This is the reason why a floating-point search can end in an exact proof.
-
-**Three refinements.**
-
-- A **lemma** node proves a tighter interval of one variable once, for all the leaves below it.
-- A split may also cut an input, or any variable at any value.
-- When a region is empty, the multipliers show that its facts contradict each other. The producer finds
-  them with a second linear program that measures the least total violation of the facts.
-
-**Backward bounds: the same proof, much smaller.** Writing every multiplier is wasteful. One fact does the
-work of the table above. On an interval `[l, u]`, and for **any** slope `d`,
-
-> `A · max(0, z) ≥ d z + k`, with `k` the least of `A · max(0, z) − d z` at `z = l`, `z = u` and `z = 0`.
-
-It is true because the difference is linear on each side of 0, so it is least at an end or at the corner.
-In the library this is `NeuralNet.Farkas.reluConst_le`. Now go back through the network:
-
-1. start from `bound − c · y`;
-2. replace each ReLU of the last hidden layer by such a line, and put `z = W x + b` in its place;
-3. do the same one layer down, until only the inputs are left;
-4. take the ends of the box.
-
-On the toy, without a split: `2 − a₁ − a₂` with the slopes −1/2 gives `2 − x₁ − 2`, at least −1. So `y ≤ 3`, the
-bound of the triangles. In leaf 3 the slopes are −1, and the bound is 0 again.
-
-So a leaf needs no numbers at all, or a few slopes. This is the method known as CROWN
-([arXiv:1811.00866](https://arxiv.org/abs/1811.00866)), and with slopes that use the splits, β-CROWN
-([arXiv:2103.06624](https://arxiv.org/abs/2103.06624)). Here every step is done in exact arithmetic.
-
-**On a graph** (convolutions, residual connections), each node gathers the coefficients that come back to it. An
-affine map gives its rows. A sum passes its coefficients to both terms, so `x − x` cancels exactly, which
-intervals cannot see. A maximum has a line too: for **any** slopes `d_j`,
-
-> `A · max(x) ≥ Σ d_j x_j + k`, with `k` the least over which entry is the maximum.
-
-The sigmoid is convex below 0 and concave above. So a line lies below it on an interval as soon as it lies below a
-tangent on the convex side, and below the curve at the ends on the concave side. tanh follows, and the lines above,
-by symmetry. On `[−1, 1]`, the gap between the two lines of tanh is 0.11 on average, and that of its box 1.52.
-
-The theorems are `GraphProof.goBack_le`, `maxConst_le` and `SmoothLine.sigConst_le`, for every *real* input.
-
-**Ranges first.** The bound is only as good as the intervals `[l, u]`. A node `{"ranges": true}` asks the
-checker to tighten the interval of every neuron by its own backward bound, layer by layer. This matters more
-than anything else: see the table of section 18.
-
-**How the producer searches.** It looks for a counterexample by descent. Then, at each node, it computes the
-backward bound in floating point and improves the slopes by a few steps of ascent. If the bound is good
-enough, the node is a leaf. Otherwise it splits the neuron whose triangle costs the most. A claim that holds
-with equality, or an input set that is not a box, goes to a second search. That one solves a linear program at
-each node and writes the multipliers.
-
-## 18 Completeness and cost
-
-**Sound**: an accepted claim is true. This is proved in Lean.
-
-**Complete**, for the proof format: every true claim `c · y ≤ d` on a box has such a tree. Split every
-hidden neuron: each leaf is then a linear program with exact fractions, and linear programming duality
-gives fractional multipliers. This argument is standard mathematics; it is not formalised in Englib.
-
-**The search is not complete in practice.** The tree may need up to `2ⁿ` leaves for `n` unstable neurons,
-and the solver rounds. The producer stops at `max_leaves` and says so. There is no way around this in
-general: the question is NP-complete, even for very simple networks
-([arXiv:2108.13179](https://arxiv.org/abs/2108.13179)).
-
-**Measured** on trained networks. The larger ones ran on a shared virtual machine with varying load, so
-read the times as orders of magnitude:
-
-| Network | Input radius | Leaves | Search | Check | Proof | With linear programs |
-|---|---|---|---|---|---|---|
-| pump, 2 inputs, 2 × 4 | whole box | 4 | 0.1 s | 0.01 s | 0.3 kB | 4 leaves |
-| 5 inputs, 2 × 50 | 0.03 | 4 | 0.1 s | 0.1 s | 0.2 kB | 4 leaves, 1.4 s |
-| 5 inputs, 2 × 50 | 0.08 | 44 | 1 s | 0.2 s | 9 kB | 1533 leaves, 226 s |
-| 5 inputs, 4 × 50 | 0.03 | 5 | 0.3 s | 0.3 s | 0.6 kB | 957 leaves, 375 s |
-| 64 inputs (digits), 4 × 50 | 0.05 | 9 | 1.3 s | 0.6 s | 0.6 kB | 1215 leaves, 692 s |
-| 64 inputs (digits), 4 × 50 | 0.12 | 2502 | 21 s | 9 s | 1.1 MB | no answer in 900 s |
-| 64 inputs (digits), 4 × 200 | 0.05 | 9 | 3 s | 3 s | 0.6 kB | not tried |
-| 64 inputs (digits), 6 × 256 | 0.03 | 9 | 8 s | 12 s | 0.6 kB | not tried |
-| digits, residual convolutions, 1,792 neurons | 0.05 | 1 | 4 s | 9 s | 0.1 kB | dense networks only |
-
-The leaves are those of all the proofs of a property (one proof for each other class, so 9 for the dense
-networks on digits means that no neuron was split). The proof is what the certificate holds beside the network and the property. The two rows
-of 200 and 256 neurons per layer ran on a machine with 16 processors, whose cores the checker uses all.
-
-What to read in it:
-
-- **Tighter ranges beat more splits.** 957 leaves became 5 on the same property, because each neuron starts from
-  a better interval.
-- **The cost of a check** is about one pass back through the network for each neuron of unknown sign. It grows
-  with the cube of the width and the square of the depth. That is what limits the size now: 1,536 neurons in
-  the last row and about 3,000 for a network trained for it (below), not millions.
-- **Convolutions are cheaper.** Each neuron reads few others, so a pass back is short. On that residual network
-  intervals prove none of eight images at any radius tried. Backward bounds prove seven at 0.05, all nine
-  claims in one leaf, and the eighth is false: the search returns the changed image.
-- **Rounding costs little, unless sums are in half precision.** The same 120 properties of five convolutional
-  networks (8 images, three radii each; 10 are false), for the outputs as run, at the same cost of check:
-
-  | Arithmetic | Proved | False | No proof |
-  |---|---|---|---|
-  | exact, or `binary32` | 110 | 10 | 0 |
-  | sums in `binary32`, outputs in `binary16` | 109 | 10 | 1 |
-  | sums in `binary32`, outputs in `bfloat16` | 102 | 10 | 8 |
-  | everything in `binary16` | 30 | 10 | 80 |
-
-  In the last row, a neuron adds up to hundreds of terms. In the worst order, the error may exceed the margin. The
-  producer then says so at once.
-- **Training for verifiability pays.** The 6 × 256 network was trained again with interval bounds in its loss. Its
-  check at the same radius took 3 s instead of 12, as few neurons keep an unknown sign. Every property we tried
-  on it was proved, one of them with 15,377 leaves, 244 s of search and 88 s of check; two of the six tried on the first network at radii 0.03 and 0.05 are false, and one got no
-  answer in 300 s. Trained that way, 3 × 1024 neurons took about 37 s of search and 14 to 20 s of check for each
-  of nine properties.
-- **The difficulty grows with the radius.** At some point the splits multiply, for this method as for any other.
-
-## 19 Slopes
-
-For two inputs `x`, `y` of the box, write the change of an output as `Σ sⱼ (yⱼ − xⱼ)`. The numbers `sⱼ` are
-**slopes of a chord**, not derivatives, so the corner of the ReLU needs no special care. The checker
-carries an interval for each slope:
-
-| Operation | The slope interval is |
-|---|---|
-| affine map | combined by the sign of each weight |
-| ReLU on `[l, u]` | multiplied by 1 if `l ≥ 0`, by 0 if `u ≤ 0`, else by `[0, 1]` |
-| sigmoid, tanh | multiplied by `[0, 1/4]`, by `[0, 1]` |
+| weighted sum | combined by the sign of each weight, as in section 24 |
+| ReLU | times 1 if the neuron is on, times 0 if it is off, otherwise times `[0, 1]` |
+| sigmoid, tanh | times `[0, 1/4]`, times `[0, 1]` |
 | sum of two nodes | added |
-| max pooling | the least and greatest of the group |
+| maximum | the lowest and the highest of the group |
 
-Two theorems follow. **Trend**: if the interval of `sⱼ` is at least 0, the output does not fall when
-input `j` rises. **Lipschitz**: `|f(y) − f(x)| ≤ Σ Lⱼ |yⱼ − xⱼ|` with `Lⱼ` the largest `|sⱼ|`.
+Two results follow:
 
-This is a local bound, one number per input. Bounds of the Euclidean norm by semidefinite programming
-([arXiv:1906.04893](https://arxiv.org/abs/1906.04893)) are tighter and are not here yet.
+- **Trend**: if the range of `sⱼ` is not below 0, the output never falls when input `j` rises. If it is not
+  above 0, the output never rises.
+- **Sensitivity**: the output changes by at most `L₁ |y₁ − x₁| + L₂ |y₂ − x₂| + …`, where `Lⱼ` is the
+  largest size of `sⱼ`.
 
-## 20 Floating point
+## 29 Rounding
 
-**The model.** An operation with exact result `x` returns some `y` with
+### One operation
 
-> `|y − x| ≤ u |x| + η`, as long as `|x|` is at most the largest number of the format.
+A device calculates an operation, and rounds the exact result `r` to a number `r'` that it can store. We
+only use this fact:
+
+> `|r' − r| ≤ u · |r| + η`, if `|r|` is not larger than the largest number of the format.
+
+Here `u` is the relative error of the format, and `η` is a tiny number for results close to 0. In Lean:
 
 <!-- from Englib/Core/Float/Error.lean -->
 ```lean
 def Rounds (F : Fmt) (x y : ℚ) : Prop := |x| ≤ F.max → |y - x| ≤ F.u * |x| + F.eta
 ```
 
-| Format | Bits kept | Relative error `u` | Largest number |
-|---|---|---|---|
-| binary32 | 24 | 2⁻²⁴ ≈ 6 × 10⁻⁸ | about 3 × 10³⁸ |
-| binary16 | 11 | 2⁻¹¹ ≈ 5 × 10⁻⁴ | 65504 |
-| bfloat16 | 8 | 2⁻⁸ ≈ 4 × 10⁻³ | about 3 × 10³⁸ |
-| E4M3 | 4 | 2⁻⁴ ≈ 6 × 10⁻² | 448 |
+| Format | Relative error `u` | Largest number |
+|---|---|---|
+| binary32 | 2⁻²⁴ ≈ 6 × 10⁻⁸ | about 3 × 10³⁸ |
+| binary16 | 2⁻¹¹ ≈ 5 × 10⁻⁴ | 65504 |
+| bfloat16 | 2⁻⁸ ≈ 4 × 10⁻³ | about 3 × 10³⁸ |
+| E4M3, an 8-bit format | 2⁻⁴ ≈ 6 × 10⁻² | 448 |
 
-`η` covers the tiny *subnormal* numbers. That rounding to nearest meets this model is itself a theorem
-(`Float.rounds_roundRaw`), not an assumption.
+That rounding to the nearest number satisfies this inequality is itself a theorem (`Float.rounds_roundRaw`).
 
-**The order of the sums is free.** A library may add the terms of a row in any order, in blocks, on
-several cores. The model of a sum, `TSum`, allows any tree over any permutation, so the bound holds for
-every library and every number of threads. For `k` terms the error is at most
-`((1 + u)^(k−1) − 1) Σ |tᵢ|`, plus the small term in `η`.
+### A sum of many terms
 
-**The gap recursion.** Let `e` bound the distance between the values as run and the exact ones at the
-input of a layer. For a row `w`, at its output:
+With rounding, the result of a sum depends on the *order* of the additions. Libraries choose the order
+themselves: in blocks, or on several cores. So Englib assumes no order. Its bound holds for **every** order
+and every grouping. For `k` terms `t₁, …, t_k`, the error is at most
 
-> `g = (rounding error of the row) + Σ |wᵢ| eᵢ`.
+> `((1 + u)^(k−1) − 1) · Σ |tᵢ|`, plus a small term with `η`.
 
-ReLU does not increase a distance. If both values are surely negative, both become 0 and the gap
-disappears. The factor `Σ |wᵢ|` explains the growth with depth.
+### Through the layers
 
-**Mixed precision** uses separate formats for the products, the sums and the stored output. That is why
-"bfloat16 with sums in binary32" fits our budget and pure bfloat16 does not.
+Let `eᵢ` be the gap of input `i` of a layer. At the output of a neuron with the weights `w`, the gap is at
+most
 
-**Smooth functions.** No standard fixes the accuracy of `exp` or `tanh` in a library. The certificate must
-**declare** it, and the report repeats the assumption.
+> (rounding error of this sum) + `Σ |wᵢ| · eᵢ`.
 
-**From the gap to a claim.** If output `k` as run is within `G_k` of the exact one, then
+ReLU never makes a gap larger. So we calculate the gap layer after layer, like a range. The factor `Σ |wᵢ|`
+explains why the gap grows with the depth.
 
-> `c · y_run ≤ c · y + Σ |c_k| G_k`.
+### From the gap to the claim
 
-So to claim `c · y_run ≤ d`, prove the stricter `c · y ≤ d − Σ |c_k| G_k` on the exact network. That is
-theorem `NeuralNet.Deployed.claims_of_near`, and all that `relu-deployed` adds to the checks it joins. The
-same step serves integers.
+Let `Gₖ` be the gap of output `k`. The weighted sum `c · y` on the device differs from the exact one by at
+most `Σ |cₖ| Gₖ`. So, to claim `c · y ≤ d₀` for the device, it is enough to prove a stricter claim for the
+exact network:
 
-**Errors carried back.** For graphs, `net-graph-deployed` does better than one gap at the end. Each output of an
-operation, as run, is its exact result plus an error `e_j` with `|e_j| ≤ E_j`. In the backward pass of section 17,
-a coefficient `A_j` arrives there, so the error costs at most
+> `c · y ≤ d₀ − Σ |cₖ| Gₖ`.
 
-> `Σ |A_j| E_j`.
+This is the budget of section 16, as a formula. The theorem is `NeuralNet.Deployed.claims_of_near`.
 
-Each error counts for what it does to the *claim*, and those that come back through both branches of a residual
-connection may cancel. Narrower ranges also give smaller errors. One theorem, `GraphProof.checkWith_sound`, covers
-exact and rounded networks: exact arithmetic is the case `E = 0`.
+### A finer calculation for graphs
 
-## 21 Integers and equivalence
+The gap at the output treats all errors alike. The check `net-graph-deployed` does better. When it goes back
+through the graph, the result of node `j` arrives with a coefficient `Aⱼ`. If the rounding error of this
+node is at most `Eⱼ`, it changes the claim by at most `|Aⱼ| · Eⱼ`. All the errors together cost
 
-**Integers.** An 8-bit layer computes
+> `Σ |Aⱼ| Eⱼ`.
 
-> `q = clamp(lo, hi, z_out + R(m · (b + Σ wⱼ (xⱼ − z_in))))`
+So an error counts only as much as it matters for *this* claim. If the coefficient cancels, the error costs
+nothing.
 
-with `R` a rounding to an integer and `m` a fixed-point number. Everything is an integer or an exact
-fraction, so there is no rounding model to trust. Each step keeps the order, so the least and greatest
-values of the accumulator give the least and greatest outputs. The checker also shows that the 32-bit
-accumulator cannot overflow, in any order of the sum.
+### Library functions
 
-The gap to the reference network adds four sources in each layer: quantised weights, the error carried
-in, the rounding `R`, and saturation of the clamp.
+No standard says how accurate `exp` or `tanh` must be in a library. So you must state the accuracy in the
+certificate, and the report repeats it as an assumption.
 
-**What to verify yourself**: that your runtime uses this formula. Some runtimes round twice. Then the
-bound does not apply as it is.
+## 30 Integers and changed networks
 
-**Two networks of one shape.** For a row `w₁` of the first network and `w₂` of the second:
+### Integers
 
-> `w₂ · x₂ − w₁ · x₁ = (w₂ − w₁) · x₁ + w₂ · (x₂ − x₁)`.
+A neuron with 8-bit integers calculates
 
-The first part is the change of the weights, the second the difference carried in. A batch normalisation
-fused into the layer before it is an exact identity, and the checker proves a gap of exactly 0.
+> `q = clamp(z_out + round(m · (b + Σ wⱼ (qⱼ − z_in))))`.
 
-## 22 Statistics
+In words: subtract the zero point `z_in` of the inputs, add up in a large integer, multiply by a scale
+factor `m`, round to an integer, add the zero point `z_out`, and cut the result to the range from −128 to
+127 (`clamp`). A *zero point* is the integer that stands for 0.
 
-**Error rate.** Let `p` be the true error rate, and `X` the number of errors in `n` independent items. The
-checker computes `P(X ≤ k)` at the claimed bound `pᵤ` as an exact fraction and requires it to be at most
-the risk `α`. Then a theorem finishes: `P(X ≤ k)` **decreases** as `p` grows
-(`Statistics.binomial_Iic_antitone`), so every `p ≥ pᵤ` is rejected too. The least such `pᵤ` is the
-one-sided Clopper–Pearson bound. No normal approximation is used.
+Everything here is an integer or an exact fraction. So ranges can be calculated exactly, step by step. The
+checker also shows that the large integer never overflows its 32 bits, in any order of the sum.
 
-**Conformal coverage.** The proof is a counting argument, short enough to tell:
+The gap to the original network has four sources in each layer: the weights were rounded, the inputs already
+have a gap, the result is rounded, and large values are cut.
 
-1. Put the `n` calibration scores and the new score together: `n + 1` numbers. At least `k` of them have
-   fewer than `k` others strictly below them, even with ties.
-2. If the items are **exchangeable** (their order carries no information), the new one is as likely as
-   any other to be one of those `k`. So it is with probability at least `k / (n + 1)`.
-3. If it is, its score is at most the threshold, the calibration score of rank `k`.
-4. With `k = ⌈(n + 1)(1 − α)⌉` this gives at least `1 − α`.
+**What to verify yourself**: that your software uses this formula. Some programs round twice. Then the bound
+does not apply as it is.
 
-For 200 items and `α = 5 %`: `k = ⌈190.95⌉ = 191`. The full theorem, for any probability space and any
-threshold rule that leaves `k` scores at or below it, is `Statistics.exchangeable_coverage`.
+### Two networks of the same shape
+
+A pruned network has other weights than the original one. Let a neuron have the weights `w` and the inputs
+`x` in the first network, and `w'` and `x'` in the second. Then
+
+> `w' · x' − w · x = (w' − w) · x + w' · (x' − x)`.
+
+The first part comes from the change of the weights, the second from the gap of the inputs. Again, the gap
+is calculated layer after layer.
+
+## 31 Statistics
+
+### The error rate
+
+Let `p` be the true, unknown error rate, and `k` the number of errors that we saw in `n` readings. The
+readings must be independent. Let `P(p)` be the probability to see *at most* `k` errors if the rate is `p`.
+The checker does two things:
+
+1. it calculates `P` at the claimed limit, as an exact fraction, and verifies that it is not above the risk,
+   for example 5 %;
+2. it uses the theorem that `P(p)` falls when `p` rises (`Statistics.binomial_Iic_antitone`). So every
+   higher rate is rejected too.
+
+The smallest limit that passes is called the *Clopper–Pearson* bound. It uses no approximation, so it also
+holds for a small `n`.
+
+### Conformal prediction
+
+The proof is a counting argument. We have the values of `n` calibration readings, and the value of one new
+reading, `n + 1` numbers in all.
+
+1. Suppose that the readings are **exchangeable**: every order of them is equally likely. This is true, for
+   example, when they are drawn independently from the same source.
+2. Then the new value is equally likely to have any rank among the `n + 1` numbers. So it is among the `k`
+   smallest with a probability of at least `k / (n + 1)`.
+3. If it is among them, it is not above the calibration value of rank `k`, the threshold. Then the true
+   answer is in the set.
+4. We want a probability of at least `1 − risk`. So we choose `k` as `(n + 1)(1 − risk)`, rounded up.
+
+For 200 readings and a risk of 5 %, `201 × 0.95 = 190.95`, so `k = 191`. This is the rank that we used in
+section 18. The theorem is `Statistics.exchangeable_coverage`.
+
+### Randomized smoothing
+
+Let `p` be the probability of class A under noise. The checker first finds a lower limit of `p` from the
+counts, as for the error rate.
+
+Now move the input by a distance `R`. Which arrangement of the other classes is the worst? The answer is the
+drawing of section 20: all of them on one side, beyond a straight line across the direction of the move.
+This is the *Neyman–Pearson lemma*. In this worst case, class A keeps more than one half as long as
+
+> `p > Φ(R / sigma)`
+
+where `Φ` is the distribution function of the normal distribution: `Φ(t)` is the probability that a standard
+normal number is at most `t`. In the example, `sigma = 0.25` and `p ≥ 0.98898`. This gives `R = 0.5723`.
+
+The theorem is `Smoothing.stdGaussian_shift_ge`. It holds for any classifier and any number of inputs.
 
 ---
 
-# Lean
+# E. The proofs in Lean
 
-## 23 Reading Lean
+## 32 Reading Lean
 
-You do not need Lean to use the checks. You need a little to read what they promise.
+You do not need Lean to use the checks. You need a little of it to read what they promise. This section
+teaches that much.
+
+### The vocabulary
 
 | You see | It means |
 |---|---|
-| `x : ℚ` | `x` is a fraction (`Rat` in programs, `ℚ` in theorems: the same type) |
-| `List ℚ`, `Array ℚ` | a list, an array of fractions |
+| `x : ℚ` | `x` is a fraction. `ℚ` and `Rat` are the same type |
+| `List ℚ` | a list of fractions |
 | `structure Layer where …` | a record with named fields |
-| `inductive PTree where \| leaf … \| split …` | a type with several shapes, here a tree |
-| `def f (x : A) : B := …` | a function from `A` to `B`; it can be run |
-| `\| [] => … \| L :: Ls => …` | one case for the empty list, one for "first element, then the rest" |
-| `Prop` | a statement, true or false |
-| `Bool` | a computed answer, `true` or `false` |
-| `theorem name (h : P) : Q := …` | from a proof `h` of `P`, a proof of `Q` |
+| `inductive PTree where …` | a type with several forms, here a tree: a leaf or a split |
+| `def f (x : A) : B := …` | a function that takes an `A` and gives a `B` |
+| `\| [] => …`, `\| L :: Ls => …` | two cases: the empty list, and "a first element `L`, then the rest `Ls`" |
+| `theorem name (h : P) : Q := …` | if `P` holds, then `Q` holds. After `:=` comes the proof |
 | `{x : List ℚ}` | an argument that Lean finds by itself |
-| `∀ x, …`, `∃ x, …`, `¬`, `∧`, `∨`, `→` | for all, exists, not, and, or, implies |
-| `P.1`, `P.2` | the two parts of a pair, or of an "and" |
-| `by …` | a proof written as a list of steps, the *tactics* |
-| `#guard e` | fail the build unless `e` computes to `true` |
+| `∀`, `∃`, `¬`, `∧`, `∨`, `→` | for all, there is, not, and, or, implies |
+| `P.1`, `P.2` | the first and the second part of a pair |
+| `by …` | a proof written as a list of steps |
+| `#guard e` | a test: the build fails if `e` is not `true` |
 
-**The key idea: `Bool` and `Prop`.** The checker is a function that returns a `Bool`. The claim is a `Prop`.
-A **soundness theorem** joins them. Here is the one of the proof trees, as it stands in the library:
+### Two kinds of "true"
+
+This is the most important idea. Lean has two different things:
+
+- a **`Bool`** is a *calculated answer*, `true` or `false`. The checker is a function that gives a `Bool`;
+- a **`Prop`** is a *mathematical sentence*. It is not calculated. It must be proved.
+
+A **soundness theorem** connects the two. This is the one for proof trees:
 
 <!-- from Englib/Core/NeuralNet/Farkas.lean -->
 ```lean
@@ -1217,10 +1660,19 @@ theorem sound {t : PTree} (h : check (prep Q) t = true) {x : List ℚ}
     (hx : InBox Q.lo Q.hi x) : dot Q.c (eval Q.net x) ≤ Q.d
 ```
 
-Read it aloud: "for any tree `t`, if the check of the query `Q` with `t` gives `true`, then for any `x` in
-the box, `c · output ≤ d`." The names `h` and `hx` are the two hypotheses.
+Read it piece by piece:
 
-**The box.** A definition by cases on three lists at once. The last line refuses unequal lengths:
+- `h : check (prep Q) t = true`: suppose that the checker, for the question `Q` and the tree `t`, calculated
+  `true`;
+- `hx : InBox Q.lo Q.hi x`: and let `x` be an input in the box of `Q`;
+- `dot Q.c (eval Q.net x) ≤ Q.d`: then `c · y ≤ d` holds for the output `y` of the network at `x`.
+
+This is the sentence "if the checker accepts, the claim is true", in Lean.
+
+### A definition
+
+This is the box. Three lists are read in parallel: the lowest values, the highest values, and the inputs.
+The last line refuses lists of different lengths:
 
 <!-- from Englib/Core/NeuralNet/Defs.lean -->
 ```lean
@@ -1231,7 +1683,9 @@ def InBox : List Rat → List Rat → List Rat → Prop
   | _, _, _ => False
 ```
 
-**A real proof.** Interval propagation is right, in five lines:
+### A proof
+
+This is the theorem behind section 6, "the proved range holds the output", in five lines:
 
 <!-- from Englib/Core/NeuralNet.lean -->
 ```lean
@@ -1243,11 +1697,16 @@ theorem eval_mem_bounds : ∀ (net : List Layer) {l u x : List ℚ}, InBox l u x
   | L :: L' :: Ls, _, _, _, h => eval_mem_bounds (L' :: Ls) (relu_mem (affine_mem L h))
 ```
 
-This is an induction written as a recursive function. No layer: the hypothesis `h` is the answer. One
-layer: use the lemma `affine_mem`. More layers: apply `affine_mem`, then `relu_mem`, then the theorem
-itself to the shorter network.
+It is the argument of section 24, "layer after layer":
 
-**One level down**, the fact about a row, `dotLo ≤ w · x ≤ dotHi`, has a proof with tactics:
+- no layer: the output is the input, so the assumption `h` is already the answer;
+- one layer: use the fact `affine_mem`, the rule for sums;
+- more layers: use `affine_mem`, then `relu_mem`, the rule for ReLU, and then the theorem itself for the
+  remaining layers.
+
+### A proof with steps
+
+One level deeper, the rule for a sum is proved with *tactics*. Each line is one step:
 
 <!-- from Englib/Core/NeuralNet.lean -->
 ```lean
@@ -1259,27 +1718,29 @@ itself to the shorter network.
     · constructor <;> nlinarith
 ```
 
-| Tactic | What it does |
+| Step | What it does |
 |---|---|
-| `obtain ⟨a, b⟩ := …` | takes an "and" apart and names the pieces |
-| `have h : P := …` | proves a small fact and keeps it |
-| `simp`, `simp only [f]` | simplifies, by unfolding the names given |
-| `split_ifs with hw` | one goal for `0 ≤ w`, one for the contrary |
-| `constructor <;> t` | splits an "and" in two and applies `t` to both |
-| `linarith`, `nlinarith` | closes goals of linear (nearly linear) inequalities |
-| `exact e`, `intro x`, `omega` | gives the proof; takes "for all `x`"; integer arithmetic |
+| `obtain ⟨a, b⟩ := …` | takes an "and" apart, and names the two parts |
+| `have h : P := …` | proves a small fact, for use below |
+| `simp only [f]` | replaces a name by its definition |
+| `split_ifs with hw` | looks at two cases: the weight is not negative, or it is |
+| `constructor <;> t` | proves both parts of an "and" with `t` |
+| `nlinarith` | finishes a proof of inequalities by itself |
 
-**Two files for each check.** `Defs.lean` holds what the checker runs, with no large library, so the
-program is small. The theorems are in the file next to it. That is the reason for `module` and
-`public import` at the top of the files.
+### Two details of the library
 
-**Proofs inside data.** A `VerifiedReluBounds` is a record whose last field, `ok`, is a *proof* that the
-check passed. A value of this type cannot be built without it. That is what the checker returns.
+- **Two files for each check.** `Defs.lean` holds what the checker runs. The file next to it holds the
+  theorems. So the program stays small.
+- **Data that carry their proof.** The checker returns a record such as `VerifiedReluBounds`. One of its
+  fields is a *proof* that the check passed. Without this proof, Lean does not let anybody build the record.
 
-## 24 A theorem from end to end
+## 33 One theorem from end to end
 
-The toy network, with nothing left out. This file is
+Here is the tiny network of part B once more, now in Lean, with nothing left out. The file is
 [`Tests/MLGuide.lean`](../Tests/MLGuide.lean), and the project's tests check it.
+
+**Step 1: the network.** Two layers, each with its weights and biases. The two `#guard` lines repeat what we
+did by hand in sections 5 and 6:
 
 ```lean
 /-- y = max(0, x₁ + x₂) + max(0, x₁ − x₂). -/
@@ -1291,8 +1752,8 @@ def toy : List Layer :=
 #guard bounds toy [-1, -1] [1, 1] = ([0], [4])      -- interval propagation over the box
 ```
 
-**Intervals**: `y ≤ 4` for every input. `decide +kernel` asks Lean's kernel to compute that the box found
-lies in the box claimed:
+**Step 2: the first method.** We claim `0 ≤ y ≤ 4`. The proof uses the theorem `eval_mem_bounds` of the last
+section. The words `decide +kernel` ask Lean to calculate that the proved range fits in the claimed one:
 
 ```lean
 /-- Every input of the box gives an output between 0 and 4. -/
@@ -1301,8 +1762,10 @@ theorem toy_le_four {x : List ℚ} (hx : InBox [-1, -1] [1, 1] x) :
   InBox.mono (by decide +kernel) (eval_mem_bounds toy hx)
 ```
 
-**The tree** of section 17. An entry `(kind, ℓ, j, m)` names a fact by its kind, layer and neuron, with its
-multiplier `m`. The key `(1, 0)` is `z₁`, `(1, 1)` is `z₂`:
+**Step 3: the third method.** We write the claim `y ≤ 2`, and the tree of section 8. The splits are on `(1,
+0)`, which is `z₁`, and on `(1, 1)`, which is `z₂`. Each leaf holds multipliers, as in section 26. An entry
+`(kind, layer, neuron, m)` names one fact and its multiplier `m`. (The multipliers are −1 here, because the
+checker subtracts the facts instead of adding them.)
 
 ```lean
 /-- The claim: y ≤ 2 on the box [−1, 1]². -/
@@ -1321,7 +1784,10 @@ def tree : Farkas.PTree :=
 #guard !Farkas.check (Farkas.prep { claim with d := 19 / 10 }) tree   -- y ≤ 1.9 is false
 ```
 
-**The theorem**: `y ≤ 2` for every input.
+The last `#guard` is a test in the other direction: for the false claim `y ≤ 1.9`, the same tree is refused.
+
+**Step 4: the theorem.** First, Lean calculates that the checker says `true`. Then the soundness theorem
+turns this into the claim:
 
 ```lean
 /-- The proof tree passes, recomputed by Lean's kernel. -/
@@ -1335,24 +1801,24 @@ theorem toy_le_two {x : List ℚ} (hx : InBox [-1, -1] [1, 1] x) :
   Farkas.sound tree_ok hx
 ```
 
-`#print axioms toy_le_two` lists what the theorem rests on: `propext`, `Classical.choice` and `Quot.sound`,
-the three standard axioms of Lean. Nothing else.
+The command `#print axioms toy_le_two` lists everything that the theorem rests on. The answer is `propext`,
+`Classical.choice` and `Quot.sound`, the three standard axioms of Lean, and nothing else.
 
-**Two ways to trust a check.** This matters in a discussion, so be precise:
+**Two levels of trust.** The same check can be done in two ways:
 
-| | Everyday: `englib-check` | Strictest: inside Lean |
+| | Everyday: the program `englib-check` | Strictest: inside Lean, as above |
 |---|---|---|
-| Who computes the check | the compiled program | Lean's kernel, or a proof it checks |
-| You also trust | Lean's compiler and runtime, the JSON reader | the kernel only |
-| Pump proof (4 leaves) | about 0.01 s | about 20 s |
-| Use it for | daily work, large proofs | a small, critical claim |
+| Who calculates | the compiled program | the *kernel*, the small core of Lean that verifies every proof |
+| What you trust besides | Lean's compiler, and the part that reads the JSON file | nothing |
+| Time for the pump, 4 leaves | about 0.01 s | about 20 s |
+| Good for | daily work, large proofs | a small claim of great importance |
 
-## 25 Map of the theorems
+## 34 Map of the theorems
 
-All names are in the namespace `Englib`. "Certificate" theorems take a verified certificate; "core"
-theorems are the mathematics below.
+All names start with `Englib.`, which we leave out. The first theorem speaks about an accepted certificate.
+The second holds the mathematics behind it.
 
-| Check | Certificate theorem | Core theorem |
+| Check | About an accepted certificate | The mathematics |
 |---|---|---|
 | `relu-bounds` | `Cert.VerifiedReluBounds.mem` | `NeuralNet.eval_mem_bounds`, `eval_mem_of_cells` |
 | `relu-proof` | `Cert.VerifiedReluProof.holds`, `holds_any`, `unsafe_empty` | `NeuralNet.Farkas.sound_all`, `sound_any`; `reluConst_le`, `backFrom_le` |
@@ -1360,8 +1826,8 @@ theorems are the mathematics below.
 | `net-graph-bounds` | `Cert.VerifiedGraphNet.mem` | `NeuralNet.gEval_mem_gBounds` |
 | `net-graph-proof` | `Cert.VerifiedGraphProof.holds`, `holds_any` | `NeuralNet.GraphProof.sound_all`, `goBack_le` |
 | `net-graph-deployed` | `Cert.VerifiedGraphDeployed.holds`, `holds_any` | `NeuralNet.GraphProof.soundF_all`, `run_float` |
-| `neural-loop` | `Cert.VerifiedNeuralLoop.stays`, `limits_hold` | `Control.NeuralLoop.step_mem`, `gEval_ops` |
 | `net-graph-slopes` | `Cert.VerifiedSlopes.lipschitz`, `monotone` | `NeuralNet.gEval_slope` |
+| `neural-loop` | `Cert.VerifiedNeuralLoop.stays`, `limits_hold` | `Control.NeuralLoop.step_mem`, `gEval_ops` |
 | `relu-float-bounds` | `Cert.VerifiedReluFloat.mem` | `NeuralNet.evalF_mem_boundsF` |
 | `net-graph-float-bounds` | `Cert.VerifiedGraphFloat.mem` | `NeuralNet.gEvalF_mem_gBoundsF` |
 | `relu-float-gap` | `Cert.VerifiedReluFloatGap.near` | `NeuralNet.evalF_near_gapsT` |
@@ -1370,11 +1836,11 @@ theorems are the mathematics below.
 | `relu-deployed` | `Cert.VerifiedReluDeployed.holds`, `holds_any` | `NeuralNet.Deployed.claims_of_near`, `any_of_near` |
 | `relu-equivalence` | `Cert.VerifiedReluEquivalence.near` | `NeuralNet.eval_near_gapsE` |
 | `error-rate-bound` | `Cert.VerifiedErrorRateBound.rejects` | `Statistics.binomial_Iic_le_of_le` |
-| `smoothing-radius` | `Cert.VerifiedSmoothing.needs`, `rejects` | `Smoothing.stdGaussian_shift_ge`, `half_lt_prob` |
 | `conformal-coverage` | `Cert.VerifiedConformalCoverage.coverage` | `Statistics.exchangeable_coverage` |
+| `smoothing-radius` | `Cert.VerifiedSmoothing.needs`, `rejects` | `Smoothing.stdGaussian_shift_ge`, `half_lt_prob` |
 
-**The definitions worth reading** before you rely on a theorem. If these say what you mean, the rest is
-checked by the computer:
+**What to read before you rely on a theorem.** Lean guarantees that the proof is right. It cannot know
+whether the sentence says what you *mean*. For this, read the definitions that it uses. They are short:
 
 | Definition | File in `Englib/Core/` |
 |---|---|
@@ -1388,274 +1854,272 @@ checked by the computer:
 
 ---
 
-# Discuss
+# F. Limits and outlook
 
-## 26 Limits
+## 35 Limits
 
-**Size.** One to two thousand ReLU neurons for proof trees (three thousand in networks trained for it). Interval checks go
-further: their cost grows with the number of weights. Vision models of industrial size are out of
-reach for proofs; randomized smoothing gives them a radius, at a confidence. Language models are out of reach.
+**Size.** Proofs with lines and cases reach one to two thousand neurons, or three thousand if the network
+was trained for it. Ranges go further. Image networks of industrial size are out of reach for proofs; for
+them there is only randomized smoothing. Large language models are out of reach.
 
-**Tightness.** Interval bounds widen with depth. Backward bounds do much better, but in `net-graph-proof` the
-softmax is known by its range only. In integers, only dense networks are covered.
+**Kinds of networks.** There is no attention, so no transformers. There are no recurrent networks, no
+decision trees or boosted ensembles, and no Gaussian processes. The softmax is known by its range only. In
+integers, only plain layers are covered.
 
-**Architectures.** No attention, no recurrent cells, no trees or boosted ensembles, no Gaussian
-processes.
+**Sets of inputs.** A box, or for `relu-proof` a box with linear conditions. There are no rotations of an
+image, and no "all natural images". A box around an image also contains many pictures that no camera would
+take.
 
-**Input sets.** Boxes, and for `relu-proof` boxes cut by linear constraints. No Euclidean balls, rotations
-or "natural-looking images". A box around an image holds much that is not an image.
+**Machines.** In `neural-loop`, the model of the machine must be linear.
 
-**The device.** The models of rounding are stated and precise. That your runtime follows them is for you to
-verify. So is the rounding of the input itself, before the network reads it.
+**The device.** The rules of rounding are stated precisely. That your device follows them is for you to
+verify. The same goes for the rounding of the inputs, before the network reads them.
 
-**What is trusted but not proved**: the reader of JSON, the reader of VNN-LIB text, the ONNX reader (Python),
-Lean's compiler and runtime when you use the native program.
+**Parts that are trusted, not proved.** These are the part that reads JSON files, the part that reads
+VNN-LIB texts, the Python function that reads ONNX files, and, for the native program, Lean's compiler.
 
-**Joining results.** Covering a range with several boxes, or adding the gaps of several steps, is a short
-argument of yours. No certificate writes it down.
+**Putting results together.** If you cover a range with several boxes, or add the gaps of several steps,
+that last step is your own argument. No certificate writes it down.
 
-**Statistics.** The sample must be fair and unused before. No drift detection. Several claims from the same
-test set need the risk divided among them.
+**Data.** The sample must be fair, and must not have been used before. Nothing detects that the data change
+with time. If you make several claims from the same data, divide the risk among them.
 
-**Meaning.** The question may be the wrong one. A proof of the wrong property is still a proof.
+**The question itself.** A proof of the wrong claim is still a proof. Nobody but you can check that the
+claim is the one that matters.
 
-## 27 Questions researchers ask
+## 36 Common questions
 
-### About the claims
+### The claims
 
-**What exactly is verified: the network, or a model of it?**
-A model: the weights in the certificate, in exact arithmetic. The gap checks then bound the distance to
-the network as run in a stated floating-point or integer arithmetic.
+**Is a proof better than a test?**
+It answers another question. A test shows the behaviour on typical inputs. A proof excludes one fault on a
+whole set. Use both.
 
-**Is this better than testing?**
-It answers another question. Testing finds faults and measures behaviour on realistic inputs. A proof
-excludes faults on a set, realistic or not. Use both.
+**Is the real network proved, or a model of it?**
+A model: the weights in the certificate, in exact arithmetic. The checks of section 16 then add the rounding
+of the device.
 
-**Isn't robustness in a small box around each input artificial?**
-Often, yes. Low-dimensional engineering problems are different: the box "every flow, vibration up to
-3 mm/s" is the real operating range, and the property is a requirement.
+**Small boxes around single images look artificial. Are they useful?**
+They measure robustness, not much more. For engineering problems with few inputs it is different. "Every
+flow, and a vibration up to 3 mm/s" is a real operating range, and the claim is a requirement.
 
 **Do you prove that the network is accurate?**
-No. `error-rate-bound` gives a confidence bound from data. Accuracy against physics is a validation question.
-
-**What if the specification is wrong?**
-Then the proof is of no use. That is why the certificate holds the claim in readable form, and why the
-guide lists the definitions to read.
-
-### About the method
-
-**Is it complete?**
-The proof format is, for linear claims on ReLU networks over boxes (section 18; the argument is not
-formalised). The search is not: it can stop without an answer, and says so.
-
-**How does it compare with α,β-CROWN and other verifiers?**
-The method is the same family: backward linear bounds, with branch and bound
-([arXiv:2103.06624](https://arxiv.org/abs/2103.06624)). They run it on GPUs, on convolutional networks and much
-larger ones, and their answer rests on a large floating-point program. Englib computes each bound again in exact
-arithmetic, in a small checker that is proved correct. Its own search runs on a processor and is simpler. The two
-should meet: the slopes and splits that such a verifier finds are exactly the evidence that our checker reads.
-
-**How does it compare with TorchLean?**
-[TorchLean](https://arxiv.org/abs/2602.22631) is the closest project: neural networks in Lean 4, with a style
-like PyTorch. It is much broader. It covers training, proved automatic differentiation, attention, an
-executable model of binary32, interval and CROWN bounds, certificates for α,β-CROWN bounds, physics-informed
-networks and controllers. Its aim is one meaning shared by the program that trains and the one that is
-analysed. Englib is narrower and goes deeper in other places: exact fractions throughout, trees of splits with their
-slopes or multipliers, the VNN-LIB text read by the checker itself (there, a Python step extracts the property), any
-order of the sums, 8-bit integers, claims on data, and a small program that runs without Lean. According to its
-paper, its competition benchmarks are checked with ordinary binary64 numbers at run time, and matching the
-hardware is a stated assumption. We have read the paper, not tested the code. The two could share
-certificates.
-
-**Why not mixed-integer programming?**
-It is an excellent search method ([arXiv:1711.07356](https://arxiv.org/abs/1711.07356)). Its solvers use
-floating point with tolerances, so their answer needs a certificate too. A tree of splits with slopes or
-multipliers is one.
-
-**Do you use bound propagation (CROWN) or Farkas multipliers?**
-Both. They are two ways to write a dual solution of the same relaxation
-([arXiv:1902.08722](https://arxiv.org/abs/1902.08722)). Backward bounds are the default: small files and a fast
-check. Multipliers remain for claims that hold with equality and for input sets cut by constraints. One tree
-may mix them.
-
-**What do you trust in a backward bound?**
-Not the slopes: any slope gives a true bound. The checker computes the bound itself, in fractions, and the
-theorem covers that computation, including the rounding of the slopes to short numbers.
-
-**Do you verify the training?**
-No. Training only has to produce weights. Training *for* verifiability
-([arXiv:1711.00851](https://arxiv.org/abs/1711.00851)) helps a lot, as it gives networks with few unstable
-neurons.
-
-**Why exact fractions? Isn't it slow?**
-It removes a whole class of doubt: there is no tolerance to discuss. Long fractions are the main cost. So the
-checker keeps its numbers short in ways that stay sound: slopes are rounded to 40 bits (any slope is valid),
-ranges and gaps are rounded outward, and long sums are done in integers.
-
-**Is the checker faster than the search?**
-They are close. A backward bound leaves the arithmetic to the checker, so checking repeats the last step of the
-search, exactly. What it saves is the search itself: all the splits and slopes that were tried and dropped.
-
-**Could a proof exploit a numerical error of your solver?**
-No. The search only suggests splits, slopes or multipliers. The checker recomputes each leaf with fractions.
-
-### About floating point
-
-**Is your float model real IEEE 754?**
-It is an error model that contains it. For rounding to nearest in the binary formats, the project proves that
-the model holds. It allows more behaviours than any one machine, so its bounds hold for all of them.
-
-**Which summation order do you assume?**
-None. Any order, any grouping, with or without fused multiply-add.
-
-**What about flush-to-zero, fast-math or approximate hardware?**
-Flushing subnormal numbers: covered if you declare it. Reordering of sums: covered. Approximate reciprocals or
-other substitutes: not covered.
-
-**Why is the bfloat16 bound so much worse than what I measure?**
-The bound assumes that all roundings push the same way, in every layer. Real errors partly cancel. For our
-network the proof says 1.44; that is a guarantee, not a forecast.
-
-**What about GPUs that change results from run to run?**
-Changes from summation order are inside the model. That is one of its aims.
-
-### About statistics
-
-**Is 95 % confidence the probability that the claim is true?**
-No. It is a property of the procedure: applied again and again, it gives a wrong bound at most 5 % of the time.
-
-**Why Clopper–Pearson? It is conservative.**
-Because it holds at every sample size, and exact fractions make it easy to check.
-
-**Is conformal coverage conditional on the input?**
-No. It is an average over inputs. Coverage can be poor in one region and high in another. Calibrate per group if
-that matters.
-
-**What if the data drift?**
-Exchangeability fails, and with it the guarantee. The checker lists this as evidence that you must supply.
-
-**Why no randomized smoothing?**
-It scales to large networks ([arXiv:1902.02918](https://arxiv.org/abs/1902.02918)) and fits this approach: a
-binomial bound, then a formula for the radius. It is on the roadmap.
-
-### About Lean and trust
-
-**What is the trusted base?**
-With the native program: Lean's kernel for the theorems, Lean's compiler and runtime for the run, the JSON
-reader, and the definitions being the ones you mean. Inside Lean: the kernel and the definitions. The kernel is not
-alone: every week, four independent proof checkers (`lean4lean`, `nanoda`, `con-leche`, `con-ron`) check all
-of Englib and the parts of Mathlib that it uses, about 470,000 declarations
-([workflow](https://github.com/englib-community/Englib/actions/workflows/proof-checkers.yml)).
-
-**Do you use `sorry` or `native_decide`?**
-No. Continuous integration checks that every declaration depends only on the three standard axioms.
-
-**What if the soundness theorem has a wrong statement?**
-That is the right worry. A proof cannot protect against a bad definition. The definitions are short on
-purpose, and the tests include false claims that must be refused.
-
-**Why Lean and not Coq/Rocq or Isabelle?**
-Lean is a proof assistant and an ordinary compiled language at once, so the function in the theorem is the
-function that runs. Mathlib brings the probability theory. Mature work on floating point exists in the other
-systems.
-
-**Can I use a certificate without Lean?**
-Yes. The checker is a stand-alone program for Linux, macOS and Windows, with packages for several languages.
-The JSON format is documented, so you can also write a second checker.
-
-**What does the proof cover that a careful C++ checker would not?**
-The link between code and mathematics. A C++ checker may be right; here, that is a theorem.
-
-### About use
-
-**Can this go into a safety case?**
-As evidence for a precise claim, yes. It does not replace the argument around it. See
-[`assurance-case`](kinds/assurance-case.md) for a way to structure one.
-
-**How do I know that the deployed weights are the ones in the certificate?**
-The report has the SHA-256 of the certificate, and weights can be read from array files named by their hash.
-Comparing with the device is a step of your release process.
+No. Accuracy is about data. `error-rate-bound` gives a limit with a confidence.
 
 **My claim is refused. What now?**
-In this order: look for a counterexample with `relu_proof_certificate`; split the box; use a proof tree in place
-of intervals; leave some margin in the claim; make the network smaller, or retrain it to be easier to verify.
+In this order: search for a counterexample with `relu_proof_certificate`; cut the box into cells; use lines
+and cases in place of ranges; claim a little less; use a smaller network, or train it to be easy to prove.
 
-## 28 Perspectives
+### The method
 
-**What we learned from other verifiers.** Englib reads the case trees that a verifier writes in the
-APTP text format ([Duong and Nguyen](https://roars.dev/pubs/duong2025generating.pdf)) and uses them to guide its
-own search. We tried it with the public verifier NeuralSAT. The certificates were accepted, but the help was
-small: 13 % fewer leaves with its neuron splits, more leaves with its input splits
-([details](vnnlib.md#proofs-from-other-verifiers)). The lesson is worth knowing. Such a file says *where* the
-verifier split, not *why* each case is closed. NeuralSAT had proved many of these properties without any split,
-by tighter bounds. That is what led to the backward bounds of section 17.
+**Why exact fractions? Is that not slow?**
+They remove a whole class of doubts: there is no tolerance to discuss. Long fractions do cost time. So the
+checker shortens them where this is safe. Slopes are rounded, since any slope is valid, and ranges are
+rounded outwards.
 
-**Next on the [roadmap](roadmap.md#machine-learning)**, in order:
+**Is checking faster than searching?**
+The times are often close. The checker repeats the last step of the search, exactly. What it saves is
+everything that was tried and dropped.
 
-1. VNN-LIB files for graphs, and lines for the softmax and for products;
-2. conformal risk control ([arXiv:2208.02814](https://arxiv.org/abs/2208.02814));
-3. equivalence of networks of different shapes; exact identities of exporters;
-4. semidefinite Lipschitz bounds; closed loops with a nonlinear plant; learned Lyapunov functions;
-5. error bounds for physics-informed networks; transformers.
+**Can a rounding error in the search lead to a wrong proof?**
+No. The search only suggests splits, slopes and multipliers. The checker calculates the rest itself.
 
-**Project ideas**, from small to large:
+**Why not use a solver for mixed-integer programs?**
+It is a good way to search ([arXiv:1711.07356](https://arxiv.org/abs/1711.07356)). But such solvers round
+too, so their answer also needs evidence that can be checked.
 
-| Idea | What it needs |
+**Do you verify the training?**
+No. Training only has to produce weights. But training *for* provability helps a lot
+([arXiv:1711.00851](https://arxiv.org/abs/1711.00851)).
+
+### The device
+
+**Is your model of rounding the real standard, IEEE 754?**
+It includes it. For rounding to the nearest number, this is proved. The model allows more than any one
+machine does, so the bounds hold for all of them.
+
+**Which order of the sums do you assume?**
+None. Any order and any grouping are covered, with or without combined multiply-and-add instructions. So a
+graphics card that gives slightly different results from run to run is covered too.
+
+**What about "fast math" options?**
+Reordered sums are covered. Replacing tiny numbers by 0 is covered if you declare it. Approximate divisions
+and similar shortcuts are not.
+
+**Why is the proved gap so much larger than the difference that I measure?**
+The proof assumes that all the errors push the same way, in every layer. Real errors partly cancel. The
+proved gap is a guarantee, not a forecast.
+
+### The statistics
+
+**Does "95 % confidence" mean that the claim is true with a probability of 95 %?**
+No. It is a property of the method: used again and again, it gives a wrong limit in at most 5 % of the
+cases.
+
+**Is the promise of conformal prediction valid for each input?**
+No, it is an average. It can be worse in one region and better in another. If this matters, calibrate each
+group separately.
+
+**What if the data change with time?**
+Then the readings are no longer exchangeable, and the promise is lost. The checker lists this as something
+that you must show.
+
+### Lean and trust
+
+**What exactly must I trust?**
+With the native program: Lean's kernel, for the theorems; Lean's compiler and the part that reads the JSON
+file; and that the definitions say what you mean. Inside Lean: only the kernel and the definitions. A
+[weekly workflow](https://github.com/englib-community/Englib/actions/workflows/proof-checkers.yml) also has
+the proofs verified by four independent programs (`lean4lean`, `nanoda`, `con-leche`, `con-ron`).
+
+**Do you use `sorry` or `native_decide`?**
+No. These are two shortcuts that would weaken a proof. The tests verify that every theorem rests on the
+three standard axioms only.
+
+**What if a theorem says the wrong thing?**
+That is the right worry, since a proof cannot protect against a wrong definition. For this reason the
+definitions are short, and the tests contain false claims that must be refused.
+
+**What does this give me that a carefully written checker in C++ does not?**
+The link between the program and the mathematics. The C++ program may be right. Here, that is a theorem.
+
+**Do I need Lean to use it?**
+No. The checker is a program of its own for Linux, macOS and Windows, with packages for several languages.
+
+### Use in a project
+
+**Can a certificate be part of a safety case?**
+Yes, as evidence for one precise claim. It does not replace the argument around it. The check
+[`assurance-case`](kinds/assurance-case.md) helps to structure one.
+
+**How do I know that the device has the same weights as the certificate?**
+The report contains a fingerprint (SHA-256) of the certificate. Comparing the weights with the device is a
+step of your own release process.
+
+## 37 The state of the art, and what comes next
+
+### Where the field stands
+
+Verifiers for neural networks are compared every year in a competition. According to the report of 2026
+([arXiv:2611.24114](https://arxiv.org/abs/2611.24114)):
+
+- the best programs use the methods of this guide, lines and cases, on graphics cards;
+- the problems go from a collision warning system with 5 inputs to image networks with millions of weights,
+  small vision transformers, controllers and power networks;
+- eight programs, among them the winner, gave at least one wrong answer, or one without the counterexample
+  that they owed;
+- a long-term goal is to require a proof for each answer "the property holds".
+
+The last two points are the reason for Englib. Its place is not to search faster, but to make the answer
+certain.
+
+### How Englib compares
+
+| Topic | Elsewhere | Englib today |
+|---|---|---|
+| Size | millions of weights, on graphics cards | one to three thousand neurons |
+| Certainty of the answer | mostly programs with rounding, not proved | exact, and proved in Lean |
+| Rounding of the device | mostly ignored; proved for one kind of robustness ([arXiv:2603.13334](https://arxiv.org/abs/2603.13334)) | several formats, any order of the sums |
+| Integers | some tools | plain layers |
+| Transformers | small ones ([arXiv:2002.06622](https://arxiv.org/abs/2002.06622)) | no |
+| Trees and boosted ensembles | yes ([arXiv:1906.03849](https://arxiv.org/abs/1906.03849), [arXiv:2402.14988](https://arxiv.org/abs/2402.14988)) | no |
+| Controllers | nonlinear machines ([arXiv:2609.16298](https://arxiv.org/abs/2609.16298)) | linear machines, for all time |
+| Properties | VNN-LIB 2.0, with several networks in one property ([arXiv:2605.07451](https://arxiv.org/abs/2605.07451)) | a part of VNN-LIB 1.0, for plain layers |
+| Data | many methods, few of them checked | error rate, conformal sets, smoothing, all proved |
+
+**Other work with machine-checked proofs.** [TorchLean](https://arxiv.org/abs/2602.22631) is the closest
+project: neural networks in Lean 4, in the style of PyTorch. It covers much more, such as training and
+attention. Englib goes further in other places: exact fractions, proof trees, integers, rounding in any
+order, claims about data, and a small checker that runs without Lean. We have read the TorchLean paper, not
+tested its code. Another verified program, written in Dafny, certifies single answers of networks that were
+trained to change slowly ([arXiv:2505.06958](https://arxiv.org/abs/2505.06958)). PICID writes proofs in a
+standard format for logic solvers ([arXiv:2503.12083](https://arxiv.org/abs/2503.12083)).
+
+### What comes next
+
+In the order in which we think it helps most; the [roadmap](roadmap.md#machine-learning) has the details:
+
+1. **Decision trees and boosted ensembles.** They are common for tables of measurements, and exact
+   arithmetic suits them well.
+2. **Integer networks with convolutions**, the usual form on small devices, with the rounding rules of the
+   common software.
+3. **ONNX files read by the checker itself**, and VNN-LIB 2.0 for graphs. Then nothing between your file and
+   the proof has to be trusted, and Englib can be measured on the problems of the competition.
+4. **Products of two variables, and the softmax, with lines.** This one step opens transformers, nonlinear
+   machines and power networks.
+5. **Larger networks**, with the evidence found by verifiers on graphics cards.
+6. **Watching a network in use**: alarms for unusual inputs and for changing data, with a proved rate of
+   false alarms.
+7. **Nonlinear machines**, and networks that model physics, with a proved error.
+
+Step 4 deserves a drawing, because so much depends on it:
+
+![One missing building block opens four applications](ml-guide/next-steps.svg)
+
+### Projects to try
+
+| Project | What it needs |
 |---|---|
-| Prove the operating range of your own surrogate model | sections 5, 6 and 9 |
-| A new activation for graphs (GELU, SiLU) | bounds and slopes on an interval |
-| Write our leaves directly from a GPU verifier | a Python producer; no Lean change |
-| Formalise the completeness argument | linear programming duality over `ℚ` |
-| Closed loop: a network that controls a tank level | a linear model of the tank, and section 12 |
+| Prove the operating range of your own network | sections 12, 13 and 16 |
+| A network that controls the level of a tank | a linear model of the tank, and section 21 |
+| A new activation function for graphs, such as GELU | its ranges and slopes |
+| Write our certificates directly from another verifier | Python only, no Lean |
 
-The [beginner's guide](beginners-guide.md) and [methods](methods.md) say how to start.
+The [beginner's guide](beginners-guide.md) and the page on [methods](methods.md) say how to start.
 
-## 29 Glossary
+## 38 Glossary
 
-| Word | Meaning |
-|---|---|
-| **Activation pattern** | which ReLUs are on and which are off |
-| **Adversarial example** | a small change of the input that changes the answer |
-| **Box** | a lower and an upper bound for each input |
-| **Backward bound** | a bound found by going from the output to the inputs, section 17 |
-| **Branch and bound** | split into cases, bound each, repeat |
-| **Certificate** | a file with a claim and the evidence to check it |
-| **Complete** | able to prove every true claim of a class |
-| **Exchangeable** | the order of the items carries no information |
-| **Farkas multipliers** | numbers that combine known facts into the claim |
-| **Gap** | bound on the distance between two versions of a network at the same input |
-| **IBP** | interval bound propagation, section 15 |
-| **Kernel** | the small part of Lean that checks every proof |
-| **Lipschitz bound** | limit on the change of the output per change of the input |
-| **Margin** | difference between two scores; its sign is the decision |
-| **Relaxation** | an easier, larger problem whose answer still bounds the true one |
-| **Sound** | never accepts a false claim |
-| **Unstable neuron** | a neuron whose `z` may have either sign on the box |
-| **`unsat`** | no counterexample exists |
+| Word | Meaning | Section |
+|---|---|---|
+| **backward bound** | a bound found by going from the output back to the inputs, with lines | 7, 25 |
+| **box** | a lowest and a highest value for each input | 2 |
+| **cell** | one piece of a box that was cut | 6 |
+| **certificate** | the file with the network, the claim and the evidence | 3 |
+| **check** | one of the kinds of claims that Englib can verify, such as `relu-proof` | 3, 22 |
+| **checker** | the program `englib-check` | 3 |
+| **claim** | the sentence to prove | 2 |
+| **complete** | able to show every true claim | 27 |
+| **conformal prediction** | a set of answers that contains the truth with a chosen probability | 18, 31 |
+| **counterexample** | an input for which the claim is false | 2 |
+| **exchangeable** | every order of the data is equally likely | 31 |
+| **gap** | the largest difference between two versions of a network, at the same input | 16, 29 |
+| **graph** | a network as a list of operations, called nodes | 19 |
+| **interval propagation** | the calculation with ranges, layer by layer; also called IBP | 6, 24 |
+| **kernel** | the small core of Lean that verifies every proof | 33 |
+| **leaf** | one case at the end of a proof tree | 8 |
+| **Lipschitz bound** | a limit on how fast the output can change | 15, 28 |
+| **margin** | the score that we want to win, minus the other one | 2 |
+| **multipliers** | numbers that combine known facts into the claim | 26 |
+| **proof tree** | the splits and the cases of a proof | 8 |
+| **quantisation** | replacing real numbers by integers with a scale | 16, 30 |
+| **range** | a lowest and a highest value | 2 |
+| **relaxation** | an easier problem that allows more than the true one | 25 |
+| **ReLU** | the function `max(0, z)` | 5 |
+| **sound** | accepts only what is true | 27 |
+| **split** | looking at two cases separately | 8 |
+| **unstable neuron** | a neuron whose sum may be positive or negative on the box | 25 |
 
-## 30 References
+## 39 References
 
-All are free to read.
+All of them are free to read. To learn the subject from the beginning, start with the first one.
 
 | Topic | Work |
 |---|---|
-| Adversarial examples | Szegedy et al., [arXiv:1312.6199](https://arxiv.org/abs/1312.6199) |
-| Convex relaxation and training | Wong and Kolter, [arXiv:1711.00851](https://arxiv.org/abs/1711.00851) |
-| Mixed-integer verification | Tjeng, Xiao and Tedrake, [arXiv:1711.07356](https://arxiv.org/abs/1711.07356) |
-| Linear bound propagation (CROWN) | Zhang et al., [arXiv:1811.00866](https://arxiv.org/abs/1811.00866) |
-| Limits of single-neuron relaxations | Salman et al., [arXiv:1902.08722](https://arxiv.org/abs/1902.08722) |
+| A textbook | Albarghouthi, *Introduction to Neural Network Verification*, [arXiv:2109.10317](https://arxiv.org/abs/2109.10317) |
+| Small changes that fool a network | Szegedy et al., [arXiv:1312.6199](https://arxiv.org/abs/1312.6199) |
+| Relaxation, and training for provability | Wong and Kolter, [arXiv:1711.00851](https://arxiv.org/abs/1711.00851) |
+| Mixed-integer programs | Tjeng, Xiao and Tedrake, [arXiv:1711.07356](https://arxiv.org/abs/1711.07356) |
+| Lines (CROWN) | Zhang et al., [arXiv:1811.00866](https://arxiv.org/abs/1811.00866) |
+| Limits of one line for each neuron | Salman et al., [arXiv:1902.08722](https://arxiv.org/abs/1902.08722) |
+| Lines and cases (β-CROWN) | Wang et al., [arXiv:2103.06624](https://arxiv.org/abs/2103.06624) |
+| The problem is hard in general | Sälzer and Lange, [arXiv:2108.13179](https://arxiv.org/abs/2108.13179) |
+| Verifiers fooled by rounding | Jia and Rinard, [arXiv:2003.03021](https://arxiv.org/abs/2003.03021) |
+| Verified in theory, wrong on the device | Szász, Bánhelyi and Jelasity, [arXiv:2506.01054](https://arxiv.org/abs/2506.01054) |
 | Randomized smoothing | Cohen, Rosenfeld and Kolter, [arXiv:1902.02918](https://arxiv.org/abs/1902.02918) |
-| Semidefinite Lipschitz bounds | Fazlyab et al., [arXiv:1906.04893](https://arxiv.org/abs/1906.04893) |
-| Networks suited to intervals | Baader, Mirman and Vechev, [arXiv:1909.13846](https://arxiv.org/abs/1909.13846) |
-| Attacks on verifiers by rounding | Jia and Rinard, [arXiv:2003.03021](https://arxiv.org/abs/2003.03021) |
-| Branch and bound on GPUs (β-CROWN) | Wang et al., [arXiv:2103.06624](https://arxiv.org/abs/2103.06624) |
-| Conformal prediction, introduction | Angelopoulos and Bates, [arXiv:2107.07511](https://arxiv.org/abs/2107.07511) |
-| Neural networks in Lean (TorchLean) | [arXiv:2602.22631](https://arxiv.org/abs/2602.22631) |
-| Verified in theory, unsound when deployed | Szász, Bánhelyi and Jelasity, [arXiv:2506.01054](https://arxiv.org/abs/2506.01054) |
-| NP-completeness | Sälzer and Lange, [arXiv:2108.13179](https://arxiv.org/abs/2108.13179) |
-| Conformal risk control | Angelopoulos et al., [arXiv:2208.02814](https://arxiv.org/abs/2208.02814) |
-| Verification competition | Brix et al., [arXiv:2301.05815](https://arxiv.org/abs/2301.05815) |
+| Conformal prediction | Angelopoulos and Bates, [arXiv:2107.07511](https://arxiv.org/abs/2107.07511) |
+| Neural networks in Lean | TorchLean, [arXiv:2602.22631](https://arxiv.org/abs/2602.22631) |
+| The competition of 2026 | Ladner et al., [arXiv:2611.24114](https://arxiv.org/abs/2611.24114) |
 
 Inside the project: [roadmap](roadmap.md) · [certificate format](certificate-format.md) ·
-[architecture](architecture.md) · [VNN-LIB properties](vnnlib.md) ·
-[slides on machine learning](https://englib-community.github.io/Englib/slides/ml-validation.html)
+[architecture](architecture.md) · [VNN-LIB properties](vnnlib.md) · [slides on machine
+learning](https://englib-community.github.io/Englib/slides/ml-validation.html)

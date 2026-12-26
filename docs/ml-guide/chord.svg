@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 270" width="440" height="270" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>The slope of a chord, for a ReLU</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="270" fill="#ffffff"/><line x1="16.8" y1="200.0" x2="320.2" y2="200.0" stroke="#555555" stroke-width="1"/>
+<line x1="150.0" y1="206.0" x2="150.0" y2="37.2" stroke="#555555" stroke-width="1"/>
+<path d="M16.8 200.0 L150.0 200.0 L305.4 44.6" fill="none" stroke="#1f5fa8" stroke-width="4"/>
+<line x1="76.0" y1="200.0" x2="261.0" y2="89.0" stroke="#191919" stroke-width="2.5" stroke-dasharray="7 4"/>
+<circle cx="76.0" cy="200.0" r="5" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="261.0" cy="89.0" r="5" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<text x="173.0" y="124.5" font-size="14" text-anchor="end" fill="#191919" font-weight="700">slope 0.6</text>
+<text x="76.0" y="220.0" font-size="14" text-anchor="middle" fill="#191919">x</text>
+<text x="261.0" y="220.0" font-size="14" text-anchor="middle" fill="#191919">y</text>
+<text x="320.2" y="60.0" font-size="13" text-anchor="start" fill="#191919">Both left of 0:</text>
+<text x="320.2" y="80.0" font-size="13" text-anchor="start" fill="#191919" font-weight="700">slope 0.</text>
+<text x="320.2" y="106.0" font-size="13" text-anchor="start" fill="#191919">Both right of 0:</text>
+<text x="320.2" y="126.0" font-size="13" text-anchor="start" fill="#191919" font-weight="700">slope 1.</text>
+<text x="320.2" y="152.0" font-size="13" text-anchor="start" fill="#191919">One on each side:</text>
+<text x="320.2" y="172.0" font-size="13" text-anchor="start" fill="#191919" font-weight="700">between 0 and 1.</text>
+<text x="8.0" y="250.0" font-size="13" text-anchor="start" fill="#555555">The dashed chord joins two points of the graph of ReLU.</text></svg>

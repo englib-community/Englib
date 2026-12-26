@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 368" width="440" height="368" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>The eighteen checks on machine learning, in three groups</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="368" fill="#ffffff"/><rect x="4.0" y="4.0" width="432.0" height="120.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="16.0" y="25.0" font-size="15" text-anchor="start" fill="#191919" font-weight="700">The network as a function</text>
+<text x="16.0" y="47.0" font-size="14" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">relu-bounds</text>
+<text x="228.0" y="47.0" font-size="14" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">relu-proof</text>
+<text x="16.0" y="69.0" font-size="14" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">vnnlib-proof</text>
+<text x="228.0" y="69.0" font-size="14" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">net-graph-bounds</text>
+<text x="16.0" y="91.0" font-size="14" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">net-graph-proof</text>
+<text x="228.0" y="91.0" font-size="14" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">net-graph-slopes</text>
+<text x="16.0" y="113.0" font-size="14" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">neural-loop</text>
+<rect x="4.0" y="134.0" width="432.0" height="120.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="16.0" y="155.0" font-size="15" text-anchor="start" fill="#191919" font-weight="700">The network as it runs</text>
+<text x="16.0" y="177.0" font-size="14" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">relu-float-bounds</text>
+<text x="228.0" y="177.0" font-size="14" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">relu-float-gap</text>
+<text x="16.0" y="199.0" font-size="14" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">net-graph-float-bounds</text>
+<text x="228.0" y="199.0" font-size="14" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">relu-deployed</text>
+<text x="16.0" y="221.0" font-size="14" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">net-graph-deployed</text>
+<text x="228.0" y="221.0" font-size="14" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">quantized-net-bounds</text>
+<text x="16.0" y="243.0" font-size="14" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">quantized-net-gap</text>
+<text x="228.0" y="243.0" font-size="14" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">relu-equivalence</text>
+<rect x="4.0" y="264.0" width="432.0" height="76.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="16.0" y="285.0" font-size="15" text-anchor="start" fill="#191919" font-weight="700">The network on data</text>
+<text x="16.0" y="307.0" font-size="14" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">error-rate-bound</text>
+<text x="228.0" y="307.0" font-size="14" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">conformal-coverage</text>
+<text x="16.0" y="329.0" font-size="14" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">smoothing-radius</text></svg>

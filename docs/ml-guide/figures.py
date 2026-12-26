@@ -163,7 +163,7 @@ def pump_map() -> Svg:
         lo, hi, q = F(1, 5), F(1), F(i, 60)
         for _ in range(14):
             mid = (lo + hi) / 2
-            lo, hi = (lo, mid) if relu_eval(MARGIN, [q, mid])[0] > 0 else (mid, hi)
+            lo, hi = (lo, mid) if relu_eval(MARGIN, [q, mid])[0] < 0 else (mid, hi)
         pts.append((px(q), py(lo)))
     s.path(pts, INK, 3)
     s.rect(px(0.3), py(0.225), 0.42 * size, 24, "#ffffff", r=3)
@@ -182,35 +182,6 @@ def pump_map() -> Svg:
     s.text(224, y, "network", 13)
     s.line(290, y - 5, 316, y - 5, SOFT, 1.5, "5 4")
     s.text(322, y, "true limit", 13)
-    return s
-
-
-def toy_net() -> Svg:
-    s = Svg(300, "Interval propagation through a network with two neurons")
-    cols = [(46, "inputs"), (168, "z = W x"), (290, "a = max(0, z)"), (398, "output")]
-    for x, t in cols:
-        s.text(x, 20, t, 13, "middle", SOFT)
-    ys = (90, 200)
-    for a in ys:
-        for b, w in zip(ys, ("1", "1") if a == ys[0] else ("1", "−1")):
-            s.line(68, a, 144, b, arrow=True)
-            t = 0.3
-            s.rect(68 + 76 * t - 9, a + (b - a) * t - 10, 20, 17, "#ffffff", r=2)
-            s.text(68 + 76 * t, a + (b - a) * t + 4, w, 13, "middle", SOFT)
-        s.line(192, a, 266, a, arrow=True)
-        s.line(314, a, 378, 145 + (a - 145) * 0.15, arrow=True)
-    for x, names, iv in ((46, ("x₁", "x₂"), "[−1, 1]"), (168, ("z₁", "z₂"), "[−2, 2]"),
-                         (290, ("a₁", "a₂"), "[0, 2]")):
-        for y, n in zip(ys, names):
-            s.add(f'<circle cx="{x}" cy="{y}" r="22" fill="{PALE}" stroke="{BLUE}" '
-                  'stroke-width="1.5"/>')
-            s.text(x, y + 5, n, 15, "middle", bold=True)
-            s.text(x, y + 42, iv, 14, "middle", BLUE, True)
-    s.add(f'<circle cx="400" cy="145" r="22" fill="{PALE}" stroke="{BLUE}" stroke-width="1.5"/>')
-    s.text(400, 150, "y", 15, "middle", bold=True)
-    s.text(398, 187, "[0, 4]", 14, "middle", BLUE, True)
-    s.text(220, 276, "The true range of y is [0, 2]: z₁ and z₂ cannot both be 2,", 13, "middle")
-    s.text(220, 293, "but intervals forget that.", 13, "middle")
     return s
 
 
@@ -250,10 +221,10 @@ def triangle() -> Svg:
 
 
 def toy_bounds() -> Svg:
-    rows = [("one interval pass", F(relu_bounds(TOY, [-1, -1], [1, 1], [1, 1])[1][0]))]
+    rows = [("ranges, one pass", F(relu_bounds(TOY, [-1, -1], [1, 1], [1, 1])[1][0]))]
     rows += [(f"{k} × {k} cells", F(relu_bounds(TOY, [-1, -1], [1, 1], [k, k])[1][0]))
              for k in (2, 4, 8)]
-    rows += [("triangles, no split", F(3)), ("proof tree, 3 leaves", F(2))]
+    rows += [("lines, no split", F(3)), ("proof tree, 3 leaves", F(2))]
     s = Svg(50 + 34 * len(rows) + 30, "Proved upper bound of the toy network by method")
     s.text(8, 20, "Proved upper bound of y (the truth is 2)", 14, bold=True)
     x0, k = 158, 60
@@ -290,27 +261,27 @@ def tree() -> Svg:
 
 def splits() -> Svg:
     ks = [1, 2, 4, 8, 16, 32, 64]
-    vals = [float(relu_bounds(MARGIN, *BOX, [k, 4])[1][0]) for k in ks]
-    s = Svg(336, "Interval bound of the pump margin against the number of cells")
-    s.text(8, 20, "Proved bound of the margin “alarm − normal”", 14, bold=True)
-    x0, x1, y0, y1, lo, hi = 46, 420, 44, 276, -2, 10
+    vals = [float(relu_bounds(MARGIN, *BOX, [k, 4])[0][0]) for k in ks]
+    s = Svg(336, "Proved least margin of the pump monitor against the number of cells")
+    s.text(8, 20, "Proved least margin “normal − alarm”", 14, bold=True)
+    x0, x1, y0, y1, lo, hi = 46, 420, 44, 276, -10, 2
     px = lambda i: x0 + 16 + (x1 - x0 - 32) * i / (len(ks) - 1)    # noqa: E731
     py = lambda v: y1 - (y1 - y0) * (v - lo) / (hi - lo)           # noqa: E731
-    for v in range(-2, 11, 2):
+    s.rect(x0, py(hi), x1 - x0, py(0) - py(hi), PALE, r=0)
+    for v in range(-10, 3, 2):
         s.line(x0, py(v), x1, py(v), INK if v == 0 else GRID, 1.5 if v == 0 else 1)
-        s.text(x0 - 6, py(v) + 5, str(v).replace("-", "−"), 13, "end", SOFT)
-    s.line(x0, py(-0.8), x1, py(-0.8), ORANGE, 2.5, "7 4")
-    s.text(x0 + 6, py(-0.8) + 18, "proof tree with 4 leaves: −0.8", 13)
+        s.text(x0 - 6, py(v) + 5, num(v, 0), 13, "end", SOFT)
+    s.line(x0, py(0.8), x1, py(0.8), ORANGE, 2.5, "7 4")
+    s.text(x0 + 6, py(0.8) - 6, "proof tree with 4 leaves: 0.8", 13)
     s.path([(px(i), py(v)) for i, v in enumerate(vals)], BLUE, 2.5)
     for i, (k, v) in enumerate(zip(ks, vals)):
         s.dot(px(i), py(v), 5)
         s.text(px(i), y1 + 18, str(4 * k), 13, "middle", SOFT)
         if i < 5:
-            s.text(px(i) + 9, py(v) - 8, num(v, 1), 13)
-    s.text(x1 - 4, py(0) - 50, "below 0: never an alarm", 13, "end", SOFT)
-    s.text((x0 + x1) / 2, y1 + 38, "cells of the input box (interval method)", 13, "middle", SOFT)
-    s.text(8, 336, "From 128 cells on, the interval bound is below 0 too.", 13, fill=SOFT)
-    assert vals[4] > 0 > vals[5]
+            s.text(px(i) + 9, py(v) + 18, num(v, 1), 13)
+    s.text((x0 + x1) / 2, y1 + 38, "number of cells (interval method)", 13, "middle", SOFT)
+    s.text(8, 336, "Above 0: never an alarm in the box. Reached from 128 cells on.", 13, fill=SOFT)
+    assert vals[4] < 0 < vals[5]
     return s
 
 
@@ -360,25 +331,25 @@ def slopes() -> Svg:
     nodes = []
     for i, (w, b) in enumerate(MARGIN):
         nodes += [{"op": "relu"}] * (i > 0) + [{"op": "dense", "weights": w, "bias": b}]
-    whole = graph_slopes(nodes, [0, 0], [1, 1])[0][0][1]
-    s = Svg(372, "Least slope of the margin with the vibration, on 12 boxes")
-    s.text(8, 20, "Least slope of the margin with the vibration", 14, bold=True)
+    whole = graph_slopes(nodes, [0, 0], [1, 1])[1][0][1]
+    s = Svg(372, "Greatest slope of the margin with the vibration, on 12 boxes")
+    s.text(8, 20, "Greatest slope of the margin with the vibration", 14, bold=True)
     x0, y0, cw, ch = 40, 32, 124, 60
     for i in range(3):
         for j in range(4):
-            v = graph_slopes(nodes, [F(i, 3), F(j, 4)], [F(i + 1, 3), F(j + 1, 4)])[0][0][1]
-            assert v > 0
+            v = graph_slopes(nodes, [F(i, 3), F(j, 4)], [F(i + 1, 3), F(j + 1, 4)])[1][0][1]
+            assert v < 0
             x, y = x0 + i * cw, y0 + (3 - j) * ch
             s.rect(x + 1, y + 1, cw - 2, ch - 2, PALE, BLUE, 1, 3)
-            s.text(x + cw / 2, y + ch / 2 + 6, "+" + num(v, 1), 16, "middle", bold=True)
+            s.text(x + cw / 2, y + ch / 2 + 6, num(v, 1), 16, "middle", bold=True)
     for t in range(0, 5, 2):
         s.text(x0 - 6, y0 + 4 * ch - t * ch + 5, f"{t / 4:g}", 13, "end", SOFT)
     for t in range(4):
         s.text(x0 + t * cw, y0 + 4 * ch + 17, ("0", "⅓", "⅔", "1")[t], 13, "middle", SOFT)
     s.text(x0 + 1.5 * cw, y0 + 4 * ch + 34, "flow →   (vibration goes up)", 13, "middle", SOFT)
-    s.text(8, 330, f"One box for everything: least slope {num(whole, 1)}, so refused.", 13)
-    s.text(8, 350, "Twelve boxes: every slope is above 0, so the margin always", 13)
-    s.text(8, 367, "grows with the vibration.", 13)
+    s.text(8, 330, f"One box for everything: the slope may reach +{num(whole, 1)}: refused.", 13)
+    s.text(8, 350, "Twelve boxes: every slope is below 0, so the margin always", 13)
+    s.text(8, 367, "falls when the vibration rises.", 13)
     return s
 
 
@@ -539,10 +510,498 @@ def chooser() -> Svg:
     return s
 
 
+def test_or_proof() -> Svg:
+    s = Svg(262, "Tests look at points, a proof covers the whole set")
+    rng = random.Random(4)
+    for k, t in enumerate(("Tests", "Proof")):
+        x = 8 + 218 * k
+        s.text(x + 103, 18, t, 15, "middle", bold=True)
+        s.rect(x, 28, 206, 170, PALE if k else "#ffffff", BLUE if k else SOFT, r=2)
+        if k == 0:
+            for _ in range(42):
+                a, b = x + rng.uniform(10, 196), rng.uniform(38, 188)
+                if math.hypot(a - (x + 146), b - 84) > 22:
+                    s.dot(a, b, 3.5)
+            s.add(f'<circle cx="{x + 146}" cy="84" r="14" fill="url(#h)" stroke="{ORANGE}" '
+                  'stroke-width="1.5"/>')
+        else:
+            s.text(x + 103, 108, "every point", 15, "middle", bold=True)
+            s.text(x + 103, 128, "of the set, at once", 14, "middle")
+    s.text(8, 222, "Each frame is the set of allowed inputs. Dots: inputs tried.", 13)
+    s.text(8, 241, "Hatched: inputs where the network goes wrong. No test fell", 13)
+    s.text(8, 260, "there. A proof would fail here, and so it would warn us.", 13)
+    return s
+
+
+def neuron() -> Svg:
+    s = Svg(228, "One neuron: a weighted sum, then ReLU")
+    for y, n, v, w in ((60, "x₁", "1", "× 1"), (140, "x₂", "0.5", "× (−1)")):
+        s.add(f'<circle cx="36" cy="{y}" r="22" fill="{PALE}" stroke="{BLUE}" '
+              'stroke-width="1.5"/>')
+        s.text(36, y + 5, n, 15, "middle", bold=True)
+        s.text(36, y + 40, "= " + v, 14, "middle")
+        s.line(58, y, 138, 100 + (y - 100) * 0.3, arrow=True)
+        s.text(100, y + (-6 if y < 100 else 14), w, 14, "middle")
+    s.box(140, 66, 128, 68, ["sum z", "1 − 0.5 = 0.5"], "#ffffff", INK, size=15)
+    s.line(268, 100, 298, 100, arrow=True)
+    s.box(300, 66, 132, 68, ["ReLU a", "max(0, 0.5) = 0.5"], size=15)
+    s.text(220, 24, "inputs × weights, added up; then ReLU", 14, "middle", SOFT)
+    s.text(8, 206, "ReLU keeps a positive number and replaces a negative one", 13)
+    s.text(8, 224, "by 0. A bias, when there is one, is added to the sum.", 13)
+    return s
+
+
+def net_figure(title: str, labels, out: str, notes) -> Svg:
+    """The toy network, with a label under each node."""
+    s = Svg(262 + 18 * len(notes), title)
+    for x, t in ((46, "inputs"), (168, "sums z"), (290, "after ReLU, a"), (398, "output")):
+        s.text(x, 20, t, 13, "middle", SOFT)
+    ys = (74, 178)
+    for a in ys:
+        for b, w in zip(ys, ("1", "1") if a == ys[0] else ("1", "−1")):
+            s.line(68, a, 145, b, arrow=True)
+            s.rect(81, a + (b - a) * 0.3 - 10, 20, 17, "#ffffff", r=2)
+            s.text(91, a + (b - a) * 0.3 + 4, w, 13, "middle", SOFT)
+        s.line(190, a, 267, a, arrow=True)
+        s.line(312, a, 378, 126 + (a - 126) * 0.15, arrow=True)
+    for x, n1, lab in zip((46, 168, 290), "xza", labels):
+        for y, n, v in zip(ys, (n1 + "₁", n1 + "₂"), lab):
+            s.add(f'<circle cx="{x}" cy="{y}" r="22" fill="{PALE}" stroke="{BLUE}" '
+                  'stroke-width="1.5"/>')
+            s.text(x, y + 5, n, 15, "middle", bold=True)
+            s.text(x, y + 41, v, 14, "middle", bold=True)
+    s.add(f'<circle cx="400" cy="126" r="22" fill="{PALE}" stroke="{BLUE}" stroke-width="1.5"/>')
+    s.text(400, 131, "y", 15, "middle", bold=True)
+    s.text(400, 167, out, 14, "middle", bold=True)
+    for i, t in enumerate(notes):
+        s.text(220, 254 + 18 * i, t, 13, "middle")
+    return s
+
+
+def toy_point() -> Svg:
+    return net_figure("The tiny network at one input", (("1", "0.5"), ("1.5", "0.5"),
+                                                        ("1.5", "0.5")), "2",
+                      ("z₁ = x₁ + x₂,  z₂ = x₁ − x₂,  y = a₁ + a₂",))
+
+
+def toy_net() -> Svg:
+    return net_figure("Interval propagation through the tiny network",
+                      (("[−1, 1]",) * 2, ("[−2, 2]",) * 2, ("[0, 2]",) * 2), "[0, 4]",
+                      ("z₁ = 2 needs x₂ = 1, and z₂ = 2 needs x₂ = −1:",
+                       "they never happen together, but the ranges do not know."))
+
+
+def verdicts() -> Svg:
+    s = Svg(334, "Proved range, true range and claim: three situations")
+    k = lambda v: 40 + 90 * v    # noqa: E731
+    rows = (("claim: y ≤ 4.25", 4.25, "Accepted: the proved range is below the claim."),
+            ("claim: y ≤ 3", 3, "Refused, although true: the proved range is too wide."),
+            ("claim: y ≤ 1", 1, "False: some input gives more than 1 (a counterexample)."))
+    s.text(8, 18, "Two ranges and a claim", 14, bold=True)
+    for i, (c, lim, t) in enumerate(rows):
+        y = 40 + 84 * i
+        at = k(lim)
+        s.rect(k(0), y, k(4) - k(0), 16, "url(#h)", ORANGE, r=2)
+        s.rect(k(0), y + 18, k(2) - k(0), 16, BLUE, r=2)
+        s.line(at, y - 8, at, y + 40, INK, 3)
+        s.text(at + (5 if i else -5), y - 8, c, 13, "start" if i else "end",
+               bold=True)
+        s.text(8, y + 54, t, 13)
+    s.rect(12, 300, 22, 13, "url(#h)", ORANGE, r=2)
+    s.text(40, 311, "proved range", 13)
+    s.rect(150, 300, 22, 13, BLUE, r=2)
+    s.text(178, 311, "true range", 13)
+    s.line(280, 298, 280, 316, INK, 3)
+    s.text(288, 311, "limit in the claim", 13)
+    s.text(8, 334, "The proved range always contains the true one.", 13, fill=SOFT)
+    return s
+
+
+def cells() -> Svg:
+    s = Svg(276, "The box of the tiny network cut into four cells")
+    s.text(8, 18, "Largest y proved in each cell", 14, bold=True)
+    x0, y0, c = 40, 32, 100
+    for i in range(2):
+        for j in range(2):
+            lo = [F(i - 1), F(j - 1)]
+            v = relu_bounds(TOY, lo, [a + 1 for a in lo], [1, 1])[1][0]
+            x, y = x0 + c * i, y0 + c * (1 - j)
+            s.rect(x + 1, y + 1, c - 2, c - 2, PALE, BLUE, r=2)
+            s.text(x + c / 2, y + c / 2 + 6, f"y ≤ {float(v):g}", 16, "middle", bold=True)
+    for t in range(3):
+        s.text(x0 + c * t, y0 + 2 * c + 17, num(t - 1, 0), 13, "middle", SOFT)
+        s.text(x0 - 6, y0 + 2 * c - c * t + 5, num(t - 1, 0), 13, "end", SOFT)
+    s.text(x0 + c, y0 + 2 * c + 35, "x₁ →   (x₂ goes up)", 13, "middle", SOFT)
+    for i, t in enumerate(("One pass over the", "whole box: y ≤ 4.", "", "Four cells: the worst",
+                           "cell gives y ≤ 3.", "", "Every input is in some", "cell, so y ≤ 3 holds",
+                           "everywhere.")):
+        s.text(262, 62 + 20 * i, t, 14)
+    return s
+
+
+def relu_lines() -> Svg:
+    s = Svg(290, "A line above and a line below the ReLU on the range from −2 to 2")
+    cx, cy, k = 170, 220, 72
+    px, py = (lambda z: cx + k * z), (lambda a: cy - k * a)
+    s.path([(px(-2), py(0)), (px(0), py(0)), (px(2), py(2))], ORANGE, 1, "url(#h)", close=True)
+    s.line(px(-2.2), cy, px(2.3), cy, SOFT, 1)
+    s.line(cx, cy + 6, cx, py(2.4), SOFT, 1)
+    s.path([(px(-2), py(0)), (px(0), py(0)), (px(2), py(2))], BLUE, 4.5)
+    s.path([(px(-2), py(0)), (px(2), py(2))], INK, 2.5, dash="8 4")
+    s.path([(px(-2), py(-0.5)), (px(2), py(0.5))], INK, 1.5, dash="2 4")
+    for z in (-2, 0, 2):
+        s.text(px(z) - (16 if z == -2 else 0), cy + 20, num(z, 0), 13, "middle", SOFT)
+    s.text(px(2.3) + 4, cy + 5, "z", 14)
+    s.text(cx + 8, py(2.4) + 8, "a", 14)
+    s.text(8, 40, "upper line:", 14, bold=True)
+    s.text(8, 60, "a ≤ (z + 2) / 2", 14)
+    s.text(px(2) + 8, py(2) + 6, "ReLU (blue)", 13)
+    s.text(px(2) + 8, py(0.5) + 6, "a lower line:", 14, bold=True)
+    s.text(px(2) + 8, py(0.5) + 25, "a ≥ z / 4", 14)
+    s.text(8, 290, "Any slope from 0 to 1 gives a valid lower line through 0.", 13)
+    return s
+
+
+def backward() -> Svg:
+    rows = [("y", "= a₁ + a₂", "the output"),
+            ("a", "≤ (z₁ + 2)/2 + (z₂ + 2)/2", "one line above each ReLU"),
+            ("z", "= (z₁ + z₂)/2 + 2", "the same, tidied up"),
+            ("x", "= (x₁ + x₂ + x₁ − x₂)/2 + 2", "put in z₁ and z₂"),
+            ("x", "= x₁ + 2", "x₂ has cancelled!"),
+            ("", "≤ 1 + 2 = 3", "the largest x₁ is 1")]
+    s = Svg(34 + 56 * len(rows), "Going back from the output to the inputs of the tiny network")
+    s.text(8, 18, "From the output back to the inputs", 14, bold=True)
+    for i, (_, f, why) in enumerate(rows):
+        y = 30 + 56 * i
+        end = i == len(rows) - 1
+        s.rect(40, y, 230, 38, PALE if i in (4, 5) else "#ffffff", BLUE if i in (4, 5) else INK,
+               r=6)
+        s.text(52, y + 25, f, 15, bold=end)
+        s.text(280, y + 25, why, 13, fill=SOFT)
+        if i == 0:
+            s.text(28, y + 25, "y", 16, "end", bold=True)
+        if not end:
+            s.line(155, y + 38, 155, y + 54, arrow=True)
+    return s
+
+
+def residual() -> Svg:
+    s = Svg(218, "A residual connection: the same value along two paths")
+    s.box(8, 66, 74, 46, ["x", "[−1, 1]"])
+    s.box(170, 14, 100, 46, ["copy: x", "[−1, 1]"], "#ffffff", INK)
+    s.box(170, 118, 100, 46, ["× (−1): −x", "[−1, 1]"], "#ffffff", INK)
+    s.box(346, 66, 86, 46, ["sum y", "x − x = 0"])
+    s.line(82, 84, 168, 40, arrow=True)
+    s.line(82, 94, 168, 138, arrow=True)
+    s.line(270, 40, 344, 82, arrow=True)
+    s.line(270, 138, 344, 96, arrow=True)
+    s.text(8, 192, "Forward, with ranges: [−1, 1] + [−1, 1] = [−2, 2].", 13)
+    s.text(8, 212, "Backward, with coefficients: 1 · x − 1 · x = 0. Exact.", 13, bold=True)
+    return s
+
+
+def tanh_lines() -> Svg:
+    s = Svg(300, "The two lines that hold tanh between −1 and 1")
+    cx, cy, k, t1 = 220, 134, 100, math.tanh(1)
+    px, py = (lambda z: cx + 1.6 * k * z), (lambda a: cy - 1.15 * k * a)
+    d = 0.63
+    g = max(math.tanh(-1 + i / 500) - d * (-1 + i / 500) for i in range(1001)) + 0.002
+    s.rect(px(-1), py(t1), px(1) - px(-1), py(-t1) - py(t1), "none", ORANGE, 1.5, 0, "6 4")
+    s.path([(px(-1), py(-d - g)), (px(1), py(d - g)), (px(1), py(d + g)), (px(-1), py(-d + g))],
+           INK, 1.5, PALE, close=True)
+    s.line(px(-1.15), cy, px(1.15), cy, SOFT, 1)
+    s.line(cx, py(1), cx, py(-1), SOFT, 1)
+    s.path([(px(-1 + i / 40), py(math.tanh(-1 + i / 40))) for i in range(81)], BLUE, 4)
+    s.text(px(-1), py(-1) + 20, "z = −1", 13, "middle", SOFT)
+    s.text(px(1), py(-1) + 20, "z = 1", 13, "middle", SOFT)
+    s.line(12, 282, 38, 282, BLUE, 4)
+    s.text(44, 287, "tanh", 13)
+    s.rect(96, 275, 26, 13, PALE, INK, r=0)
+    s.text(128, 287, "between two lines", 13)
+    s.rect(262, 275, 26, 13, "none", ORANGE, 1.5, 0, "6 4")
+    s.text(294, 287, "range only", 13)
+    return s
+
+
+def rounding() -> Svg:
+    s = Svg(246, "The proved margin must be larger than the gap of the device")
+    k = lambda v: 40 + 250 * v    # noqa: E731
+    s.text(8, 18, "Margin “normal − alarm”", 14, bold=True)
+    s.line(20, 92, 426, 92, SOFT, 1.5, arrow=True)
+    s.rect(20, 74, k(0) - 20, 36, "url(#h)", r=0)
+    for v, t in ((0, "0"), (0.8, "0.8")):
+        s.line(k(v), 66, k(v), 118, INK, 2.5)
+        s.text(k(v), 136, t, 14, "middle", bold=True)
+    s.rect(k(0.8), 78, 426 - k(0.8) - 14, 28, PALE, BLUE, r=2)
+    s.text(k(0.8) + 8, 52, "exact network:", 13)
+    s.text(k(0.8) + 8, 68, "always here", 13)
+    s.text(20, 62, "alarm", 13)
+    s.line(k(0.8), 166, k(0.8 - 0.17), 166, BLUE, 2, arrow=True)
+    s.text(8, 171, "binary16, gap 0.17", 13)
+    s.line(k(0.8), 196, 22, 196, ORANGE, 2, arrow=True)
+    s.text(k(0.8) + 8, 171, "still above 0  ✓", 13)
+    s.text(k(0.8) + 8, 201, "may cross 0  ✗", 13)
+    s.text(8, 218, "bfloat16, gap 1.44 (the arrow goes further than the page)", 13)
+    s.text(8, 243, "Rounding may move the margin by at most the gap.", 13, fill=SOFT)
+    return s
+
+
+def quantise() -> Svg:
+    s = Svg(296, "Real numbers replaced by steps")
+    s.text(8, 18, "Real value → stored integer × scale", 14, bold=True)
+    x0, y0, w, n = 40, 250, 270, 8
+    st = w / n
+    s.line(x0, y0, x0 + w + 16, y0, SOFT, 1.5, arrow=True)
+    s.line(x0, y0, x0, 28, SOFT, 1.5, arrow=True)
+    s.line(x0, y0, x0 + 210, y0 - 210, SOFT, 1.5, "5 4")
+    for i in range(7):
+        a = max(0, i - 0.5) * st * 210 / 236
+        b = min((i + 0.5) * st * 210 / 236, 210)
+        y = y0 - i * st * 210 / 236
+        s.line(x0 + a, y, x0 + b, y, BLUE, 4)
+        s.text(x0 - 6, y + 5, str(i), 13, "end", SOFT)
+    top = y0 - 6 * st * 210 / 236
+    s.line(x0 + 6.5 * st * 210 / 236, top, x0 + w, top, ORANGE, 4)
+    for i, t in enumerate(("dashed: exact", "blue: stored", "orange: too large,", "cut to the largest",
+                           "stored number")):
+        s.text(322, 70 + 20 * i, t, 13)
+    s.text(x0 + w / 2, 272, "real value", 13, "middle", SOFT)
+    s.text(8, 294, "The error is at most half a step, except where it is cut.", 13)
+    return s
+
+
+def answer_sets() -> Svg:
+    q = {r: float(conformal_threshold([round(1 - softmax(a, v)[y], 4)
+                                       for a, v, y in items(8, 200)], r))
+         for r in (F(1, 20), F(1, 100))}
+    s = Svg(250, "The set of answers against the probability of an alarm")
+    k = lambda p: 20 + 400 * p    # noqa: E731
+    s.text(8, 18, "Answer given, by the network's probability of “alarm”", 14, bold=True)
+    for i, (r, t) in enumerate(q.items()):
+        y = 56 + 84 * i
+        s.text(8, y - 8, f"risk {float(r):.0%}, threshold {t:.2f}", 13, bold=True)
+        lo, hi = min(t, 1 - t), max(t, 1 - t)
+        s.rect(k(0), y, k(lo) - k(0), 34, PALE, BLUE, r=2)
+        s.rect(k(hi), y, k(1) - k(hi), 34, "#ffffff", INK, r=2)
+        s.rect(k(lo), y, k(hi) - k(lo), 34, "url(#h)", ORANGE, r=2)
+        s.text((k(0) + k(lo)) / 2, y + 22, "{normal}", 14, "middle", bold=True)
+        s.text((k(hi) + k(1)) / 2, y + 22, "{alarm}", 14, "middle", bold=True)
+        if t > 0.5:
+            s.rect((k(lo) + k(hi)) / 2 - 52, y + 6, 104, 22, "#ffffff", r=3)
+            s.text((k(lo) + k(hi)) / 2, y + 22, "both: ask", 14, "middle", bold=True)
+        else:
+            s.text((k(lo) + k(hi)) / 2, y + 50, "no answer", 13, "middle")
+    for v in (0, 0.5, 1):
+        s.text(k(v), 194, f"{v:g}", 13, "middle", SOFT)
+    s.text(8, 222, "An answer stays in the set when its own score, 1 − probability,", 13)
+    s.text(8, 240, "is at most the threshold.", 13)
+    return s
+
+
+def noise() -> Svg:
+    sigma, r, p = 0.25, 0.4, 0.98898
+    z = 0.0
+    lo, hi = 0.0, 5.0
+    for _ in range(60):
+        z = (lo + hi) / 2
+        lo, hi = (z, hi) if 0.5 * (1 + math.erf(z / math.sqrt(2))) < p else (lo, z)
+    edge = z * sigma
+    s = Svg(300, "Noise around an input, and around a shifted input")
+    s.text(8, 18, "Worst case: the other class begins at the line", 14, bold=True)
+    px = lambda x: 130 + 165 * x    # noqa: E731
+    left = 1 - 0.5 * (1 + math.erf((edge - r) / sigma / math.sqrt(2)))
+    for i, (m, t) in enumerate(((0.0, f"noise around the input: {100 * (1 - p):.1f} % beyond"),
+                                (r, f"shifted by {r:g}: {100 * left:.0f} % beyond"))):
+        base = 130 + 126 * i
+        f = lambda x: base - 78 * math.exp(-((x - m) / sigma) ** 2 / 2)    # noqa: E731,B023
+        xs = [m - 0.66 + 0.02 * j for j in range(73)]
+        s.path([(px(edge), base)] + [(px(x), f(x)) for x in xs if x > edge]
+               + [(px(xs[-1]), base)], ORANGE, 1, "url(#h)", close=True)
+        s.path([(px(x), f(x)) for x in xs], BLUE, 3)
+        s.line(20, base, 425, base, SOFT, 1)
+        s.line(px(m), base, px(m), base + 6, INK, 2)
+        s.line(px(edge), base - 84, px(edge), base + 4, INK, 2.5)
+        s.text(20, base + 21, t, 13)
+    s.text(8, 302, "Below one half beyond the line, the class still wins.", 13)
+    return s
+
+
+def chain() -> Svg:
+    from englib_cert import neural_loop_regions
+    regions = neural_loop_regions(
+        start=([-1], [1]), A=[[F(3, 2)]], B=[[1]], disturbance=[F(1, 20)],
+        measurement_error=[F(1, 50)],
+        nodes=[{"op": "tanh"}, {"op": "dense", "weights": [[-1]], "bias": [0]}])
+    s = Svg(66 + 24 * len(regions), "Each region is sent into the next one")
+    s.text(8, 18, "Where the state can be, step after step", 14, bold=True)
+    k = lambda v: 212 + 160 * float(v)    # noqa: E731
+    for i, (lo, hi) in enumerate(regions):
+        y = 34 + 24 * i
+        last = i == len(regions) - 1
+        s.rect(k(lo[0]), y, k(hi[0]) - k(lo[0]), 16, BLUE if last else PALE, BLUE, r=2)
+        s.text(8, y + 13, "start" if i == 0 else f"{i}", 13, fill=SOFT)
+        s.text(432, y + 13, f"±{float(hi[0]):.2f}", 13, "end")
+    y = 34 + 24 * len(regions)
+    s.text(8, y + 20, "The last region is sent into itself: the state never leaves it.", 13)
+    return s
+
+
+def cnn() -> Svg:
+    s = Svg(470, "The small convolutional network as a graph of operations")
+    rows = [("image", "36 pixels"), ("conv2d, scale, relu", "2 pictures of 6 × 6"),
+            ("conv2d", "2 pictures of 6 × 6"), ("add", "the two paths together"),
+            ("relu, maxpool2d", "keep the largest of each 2 × 2"),
+            ("dense", "3 scores, one for each class")]
+    y = [8 + 78 * i for i in range(len(rows))]
+    for i, (a, b) in enumerate(rows):
+        s.box(90, y[i], 260, 50, [a, b], PALE if a == "add" else "#ffffff",
+              BLUE if a == "add" else INK)
+        if i:
+            s.line(220, y[i] - 28, 220, y[i] - 2, arrow=True)
+    s.path([(350, y[1] + 25), (396, y[1] + 25), (396, y[3] + 25)], INK, 1.5)
+    s.line(396, y[3] + 25, 352, y[3] + 25, arrow=True)
+    s.text(402, y[2] + 30, "skip", 13, fill=SOFT)
+    return s
+
+
+def chord() -> Svg:
+    s = Svg(262, "The slope of a chord, for a ReLU")
+    cx, cy, k = 150, 200, 74
+    px, py = (lambda z: cx + k * z), (lambda a: cy - k * a)
+    s.line(px(-1.8), cy, px(2.3), cy, SOFT, 1)
+    s.line(cx, cy + 6, cx, py(2.2), SOFT, 1)
+    s.path([(px(-1.8), py(0)), (px(0), py(0)), (px(2.1), py(2.1))], BLUE, 4)
+    for a, b, t, tx, ty in ((-1, 1.5, "slope 0.6", 0.5, 1.02), ):
+        s.line(px(a), py(max(0, a)), px(b), py(max(0, b)), INK, 2.5, "7 4")
+        s.dot(px(a), py(max(0, a)), 5, INK)
+        s.dot(px(b), py(max(0, b)), 5, INK)
+        s.text(px(tx) - 14, py(ty), t, 14, "end", bold=True)
+    s.text(px(-1), cy + 20, "x", 14, "middle")
+    s.text(px(1.5), cy + 20, "y", 14, "middle")
+    for i, t in enumerate(("Both left of 0:", "slope 0.", "Both right of 0:", "slope 1.",
+                           "One on each side:", "between 0 and 1.")):
+        s.text(px(2.3), 60 + 20 * i + 6 * (i // 2), t, 13, bold=i % 2 == 1)
+    s.text(8, 250, "The dashed chord joins two points of the graph of ReLU.", 13, fill=SOFT)
+    return s
+
+
+def family() -> Svg:
+    groups = (("The network as a function", ("relu-bounds", "relu-proof", "vnnlib-proof",
+                                             "net-graph-bounds", "net-graph-proof",
+                                             "net-graph-slopes", "neural-loop")),
+              ("The network as it runs", ("relu-float-bounds", "relu-float-gap",
+                                          "net-graph-float-bounds", "relu-deployed",
+                                          "net-graph-deployed", "quantized-net-bounds",
+                                          "quantized-net-gap", "relu-equivalence")),
+              ("The network on data", ("error-rate-bound", "conformal-coverage",
+                                       "smoothing-radius")))
+    assert sum(len(g) for _, g in groups) == 18
+    s = Svg(360, "The eighteen checks on machine learning, in three groups")
+    y = 4
+    for t, names in groups:
+        rows = (len(names) + 1) // 2
+        s.rect(4, y, 432, 32 + 22 * rows, PALE, BLUE, r=6)
+        s.text(16, y + 21, t, 15, bold=True)
+        for i, n in enumerate(names):
+            s.text(16 + 212 * (i % 2), y + 43 + 22 * (i // 2), n, 14, mono=True)
+        y += 42 + 22 * rows
+    return s
+
+
+def coverage() -> Svg:
+    rows = (("Plain layers, ReLU", "yes", "yes", "yes"),
+            ("Convolutions, pooling", "yes", "yes", "no"),
+            ("Residual connections", "yes", "yes", "no"),
+            ("Sigmoid, tanh", "yes", "yes¹", "no"), ("Softmax", "range", "range¹", "no"),
+            ("Attention", "no", "no", "no"), ("Decision trees", "no", "no", "no"))
+    s = Svg(68 + 40 * len(rows), "Which networks can be proved, in which arithmetic")
+    for i, t in enumerate(("exact", "rounded", "integers")):
+        s.text(222 + 84 * i, 20, t, 14, "middle", bold=True)
+    for j, (name, *cells_) in enumerate(rows):
+        y = 30 + 40 * j
+        s.text(4, y + 24, name, 14)
+        for i, v in enumerate(cells_):
+            fill, st = ((PALE, BLUE) if v.startswith("yes") else ("url(#h)", ORANGE)
+                        if v.startswith("range") else ("#ffffff", GRID))
+            s.rect(182 + 84 * i, y, 80, 36, fill, st, r=4)
+            if v.startswith("range"):
+                s.rect(194 + 84 * i, y + 8, 56, 20, "#ffffff", r=3)
+            s.text(222 + 84 * i, y + 23, v, 14, "middle", INK if v != "no" else SOFT,
+                   bold=v.startswith("yes"))
+    y = 46 + 40 * len(rows)
+    s.text(4, y + 4, "range: by ranges only, no lines.  ¹ library accuracy stated", 13, fill=SOFT)
+    return s
+
+
+def effort() -> Svg:
+    rows = (("pump, 8 neurons", 0.1, 0.01), ("2 × 50 neurons", 0.1, 0.1),
+            ("4 × 50, digits", 1.3, 0.6), ("4 × 200, digits", 3, 3), ("6 × 256, digits", 8, 12),
+            ("convolutions, 1,792", 4, 9))
+    s = Svg(94 + 42 * len(rows), "Time to search and to check, by network")
+    x = lambda t: 152 + 78 * (math.log10(t) + 2)    # noqa: E731
+    bottom = 40 + 42 * len(rows)
+    s.text(8, 18, "Seconds for one property (each step: 10 times more)", 14, bold=True)
+    for t in (0.01, 0.1, 1, 10):
+        s.line(x(t), 32, x(t), bottom, GRID, 1)
+        s.text(x(t), bottom + 17, f"{t:g}", 13, "middle", SOFT)
+    for i, (n, a, b) in enumerate(rows):
+        y = 56 + 42 * i
+        s.text(142, y + 5, n, 13, "end")
+        s.line(x(min(a, b)), y, x(max(a, b)), y, SOFT, 1.5)
+        s.rect(x(a) - 6, y - 6, 12, 12, "#ffffff", ORANGE, 2.5, 0)
+        s.dot(x(b), y, 6 if a != b else 4)
+    s.rect(120, bottom + 30, 12, 12, "#ffffff", ORANGE, 2.5, 0)
+    s.text(140, bottom + 41, "search", 13)
+    s.dot(216, bottom + 36, 6)
+    s.text(228, bottom + 41, "check", 13)
+    return s
+
+
+def workflow() -> Svg:
+    s = Svg(376, "Certificates in a project")
+    rows = (("1  Train", "with your usual tools"),
+            ("2  Write certificates", "in Python, or any language"),
+            ("3  Check them", "englib-check, at every change"),
+            ("4  Keep the report", "with the model, for reviews"))
+    for i, r in enumerate(rows):
+        s.box(84, 8 + 94 * i, 272, 60, r, PALE if i == 2 else "#ffffff", BLUE if i == 2 else INK,
+              size=15)
+        if i:
+            s.line(220, 8 + 94 * i - 34, 220, 8 + 94 * i - 2, arrow=True)
+    s.path([(84, 226), (36, 226), (36, 38)], ORANGE, 2, dash="6 4")
+    s.line(36, 38, 82, 38, ORANGE, 2, "6 4", True)
+    s.text(8, 246, "refused", 14, bold=True)
+    return s
+
+
+def next_steps() -> Svg:
+    s = Svg(318, "One missing building block opens four applications")
+    s.box(90, 8, 260, 60, ["Lines for a product", "of two unknown numbers"], size=16)
+    items = (("Transformers", "attention multiplies"),
+             ("Nonlinear machines", "angles, speeds squared"),
+             ("Power networks", "voltage × voltage"), ("Models of physics", "residual of an equation"))
+    for i, it in enumerate(items):
+        x, y = 8 + 216 * (i % 2), 128 + 92 * (i // 2)
+        s.box(x, y, 208, 62, it, "#ffffff", INK)
+    s.line(160, 68, 112, 126, arrow=True)
+    s.line(280, 68, 328, 126, arrow=True)
+    s.path([(220, 68), (220, 205)], INK, 1.5)
+    s.line(220, 205, 190, 219, arrow=True)
+    s.line(220, 205, 250, 219, arrow=True)
+    s.text(220, 310, "Next in Englib. Not done yet.", 14, "middle", bold=True)
+    return s
+
+
 FIGURES = {"pipeline": pipeline, "claims": layers_of_claims, "pump-map": pump_map,
            "toy-net": toy_net, "triangle": triangle, "toy-bounds": toy_bounds, "tree": tree,
            "splits": splits, "budget": budget, "slopes": slopes, "error-rate": error_rate,
-           "conformal": conformal, "loop": loop, "chooser": chooser}
+           "conformal": conformal, "loop": loop, "chooser": chooser,
+           "test-or-proof": test_or_proof, "neuron": neuron, "toy-point": toy_point,
+           "verdicts": verdicts, "cells": cells, "relu-lines": relu_lines, "backward": backward,
+           "residual": residual, "tanh-lines": tanh_lines, "rounding": rounding,
+           "quantise": quantise, "answer-sets": answer_sets, "noise": noise, "chain": chain,
+           "cnn": cnn, "chord": chord, "family": family, "coverage": coverage,
+           "effort": effort, "workflow": workflow, "next-steps": next_steps}
 
 
 def main() -> int:

@@ -515,13 +515,40 @@ as evidence. All of these are exact finite computations plus a cited inequality.
 
 ### Order of work
 
-1. VNN-LIB queries on graphs, now that they have backward bounds with splits (`net-graph-proof`)
-   (convolutions, residual connections); lines for the softmax, known by its range only.
-2. Conformal risk control, and smoothing with other noises.
-3. Equivalence of networks of different shapes, and exporter identities on graphs.
-4. Lipschitz and semidefinite certificates; closed loops (done for linear plants: `neural-loop`)
-   with nonlinear plants, and learned Lyapunov functions.
-5. Residual bounds for models of physics; transformers; data and privacy accounting.
+Compared with the state of the art of December 2026 (the report of the verification competition,
+arXiv:2611.24114, and the works cited below), Englib is ahead in certainty (exact arithmetic, a
+proved checker, rounding in any order, claims on data) and behind in size, in kinds of networks
+and in kinds of properties. The order puts first what industry uses most and what opens most:
+
+1. **Tree ensembles** (random forests, gradient boosting), the usual models for tables of
+   measurements: outputs over a box, monotonicity, robustness (arXiv:1906.03849,
+   arXiv:2402.14988). Thresholds and leaves are exact numbers, so there is no gap to bound if the
+   comparisons are those of the library.
+2. **Integer networks as graphs**: convolutions, additions, scales per channel, and the
+   requantisation rules of the common runtimes as named and versioned laws.
+3. **No translation to trust**: the checker reads the ONNX file itself, then VNN-LIB 2.0
+   (arXiv:2605.07451) on graphs, with several networks in one property. Then the benchmarks of the
+   competition can be run, and the results published with their proofs.
+4. **Lines for products of two variables**, then for the softmax, division and the
+   trigonometric functions. This opens attention (arXiv:2002.06622), nonlinear plants
+   (arXiv:2609.16298), power networks and the residuals of physics-informed networks.
+5. **Size**: slopes and splits written by the verifiers that run on graphics cards, ranges
+   recomputed only for the neurons that matter, and a pass back through a convolution that keeps its
+   structure. Goal: ten to a hundred times more neurons.
+6. **Models in service**: conformal risk control (arXiv:2208.02814), coverage by group, an alarm for
+   unusual inputs with a proved rate of false alarms, and tests of a change of the data that stay
+   valid when repeated (arXiv:2610.17343).
+7. **Closed loops with nonlinear plants**, learned Lyapunov functions and barrier functions; error
+   bounds of models of physics.
+8. **Robustness by a Lipschitz constant** (arXiv:2505.06958, and with rounding arXiv:2603.13334):
+   a small computation for each answer, on networks trained for it; then semidefinite bounds.
+9. **Evidence for assurance**: which objective of a standard each kind of certificate supports,
+   clause by clause, once the texts have been read and the mapping reviewed.
+10. **Perception**: changes of brightness, contrast, position and angle as sets of inputs, and
+    claims on the boxes of an object detector.
+
+Also open: equivalence of networks of different shapes and exporter identities on graphs, smoothing
+with other noises, data and privacy accounting.
 
 ## Next
 - **Compliance** (`Core.Compliance`, done: foundation; first Eurocode clauses in

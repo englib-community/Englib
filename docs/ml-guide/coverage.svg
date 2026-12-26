@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 356" width="440" height="356" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>Which networks can be proved, in which arithmetic</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="356" fill="#ffffff"/><text x="222.0" y="20.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">exact</text>
+<text x="306.0" y="20.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">rounded</text>
+<text x="390.0" y="20.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">integers</text>
+<text x="4.0" y="54.0" font-size="14" text-anchor="start" fill="#191919">Plain layers, ReLU</text>
+<rect x="182.0" y="30.0" width="80.0" height="36.0" rx="4" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="222.0" y="53.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">yes</text>
+<rect x="266.0" y="30.0" width="80.0" height="36.0" rx="4" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="306.0" y="53.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">yes</text>
+<rect x="350.0" y="30.0" width="80.0" height="36.0" rx="4" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="390.0" y="53.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">yes</text>
+<text x="4.0" y="94.0" font-size="14" text-anchor="start" fill="#191919">Convolutions, pooling</text>
+<rect x="182.0" y="70.0" width="80.0" height="36.0" rx="4" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="222.0" y="93.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">yes</text>
+<rect x="266.0" y="70.0" width="80.0" height="36.0" rx="4" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="306.0" y="93.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">yes</text>
+<rect x="350.0" y="70.0" width="80.0" height="36.0" rx="4" fill="#ffffff" stroke="#d9d9d9" stroke-width="1.5"/>
+<text x="390.0" y="93.0" font-size="14" text-anchor="middle" fill="#555555">no</text>
+<text x="4.0" y="134.0" font-size="14" text-anchor="start" fill="#191919">Residual connections</text>
+<rect x="182.0" y="110.0" width="80.0" height="36.0" rx="4" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="222.0" y="133.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">yes</text>
+<rect x="266.0" y="110.0" width="80.0" height="36.0" rx="4" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="306.0" y="133.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">yes</text>
+<rect x="350.0" y="110.0" width="80.0" height="36.0" rx="4" fill="#ffffff" stroke="#d9d9d9" stroke-width="1.5"/>
+<text x="390.0" y="133.0" font-size="14" text-anchor="middle" fill="#555555">no</text>
+<text x="4.0" y="174.0" font-size="14" text-anchor="start" fill="#191919">Sigmoid, tanh</text>
+<rect x="182.0" y="150.0" width="80.0" height="36.0" rx="4" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="222.0" y="173.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">yes</text>
+<rect x="266.0" y="150.0" width="80.0" height="36.0" rx="4" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="306.0" y="173.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">yes¹</text>
+<rect x="350.0" y="150.0" width="80.0" height="36.0" rx="4" fill="#ffffff" stroke="#d9d9d9" stroke-width="1.5"/>
+<text x="390.0" y="173.0" font-size="14" text-anchor="middle" fill="#555555">no</text>
+<text x="4.0" y="214.0" font-size="14" text-anchor="start" fill="#191919">Softmax</text>
+<rect x="182.0" y="190.0" width="80.0" height="36.0" rx="4" fill="url(#h)" stroke="#d9702b" stroke-width="1.5"/>
+<rect x="194.0" y="198.0" width="56.0" height="20.0" rx="3" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="222.0" y="213.0" font-size="14" text-anchor="middle" fill="#191919">range</text>
+<rect x="266.0" y="190.0" width="80.0" height="36.0" rx="4" fill="url(#h)" stroke="#d9702b" stroke-width="1.5"/>
+<rect x="278.0" y="198.0" width="56.0" height="20.0" rx="3" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="306.0" y="213.0" font-size="14" text-anchor="middle" fill="#191919">range¹</text>
+<rect x="350.0" y="190.0" width="80.0" height="36.0" rx="4" fill="#ffffff" stroke="#d9d9d9" stroke-width="1.5"/>
+<text x="390.0" y="213.0" font-size="14" text-anchor="middle" fill="#555555">no</text>
+<text x="4.0" y="254.0" font-size="14" text-anchor="start" fill="#191919">Attention</text>
+<rect x="182.0" y="230.0" width="80.0" height="36.0" rx="4" fill="#ffffff" stroke="#d9d9d9" stroke-width="1.5"/>
+<text x="222.0" y="253.0" font-size="14" text-anchor="middle" fill="#555555">no</text>
+<rect x="266.0" y="230.0" width="80.0" height="36.0" rx="4" fill="#ffffff" stroke="#d9d9d9" stroke-width="1.5"/>
+<text x="306.0" y="253.0" font-size="14" text-anchor="middle" fill="#555555">no</text>
+<rect x="350.0" y="230.0" width="80.0" height="36.0" rx="4" fill="#ffffff" stroke="#d9d9d9" stroke-width="1.5"/>
+<text x="390.0" y="253.0" font-size="14" text-anchor="middle" fill="#555555">no</text>
+<text x="4.0" y="294.0" font-size="14" text-anchor="start" fill="#191919">Decision trees</text>
+<rect x="182.0" y="270.0" width="80.0" height="36.0" rx="4" fill="#ffffff" stroke="#d9d9d9" stroke-width="1.5"/>
+<text x="222.0" y="293.0" font-size="14" text-anchor="middle" fill="#555555">no</text>
+<rect x="266.0" y="270.0" width="80.0" height="36.0" rx="4" fill="#ffffff" stroke="#d9d9d9" stroke-width="1.5"/>
+<text x="306.0" y="293.0" font-size="14" text-anchor="middle" fill="#555555">no</text>
+<rect x="350.0" y="270.0" width="80.0" height="36.0" rx="4" fill="#ffffff" stroke="#d9d9d9" stroke-width="1.5"/>
+<text x="390.0" y="293.0" font-size="14" text-anchor="middle" fill="#555555">no</text>
+<text x="4.0" y="330.0" font-size="13" text-anchor="start" fill="#555555">range: by ranges only, no lines.  ¹ library accuracy stated</text></svg>

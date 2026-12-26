@@ -49,7 +49,7 @@ th, td { border: .5pt solid #000; padding: 3pt 5pt; text-align: left; vertical-a
 tr { break-inside: avoid; }
 td code { font-size: 7.8pt; }
 blockquote { margin: 8pt 0; padding: 0 10pt; border-left: 2.5pt solid #000; }
-img { display: block; width: 104mm; max-width: 100%; max-height: 160mm; margin: 6pt auto;
+img { display: block; width: 94mm; max-width: 100%; max-height: 160mm; margin: 6pt auto;
       break-inside: avoid; }
 """
 

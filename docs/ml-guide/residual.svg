@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 226" width="440" height="226" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>A residual connection: the same value along two paths</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="226" fill="#ffffff"/><rect x="8.0" y="66.0" width="74.0" height="46.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="45.0" y="85.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">x</text>
+<text x="45.0" y="103.0" font-size="13" text-anchor="middle" fill="#555555">[−1, 1]</text>
+<rect x="170.0" y="14.0" width="100.0" height="46.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="220.0" y="33.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">copy: x</text>
+<text x="220.0" y="51.0" font-size="13" text-anchor="middle" fill="#555555">[−1, 1]</text>
+<rect x="170.0" y="118.0" width="100.0" height="46.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="220.0" y="137.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">× (−1): −x</text>
+<text x="220.0" y="155.0" font-size="13" text-anchor="middle" fill="#555555">[−1, 1]</text>
+<rect x="346.0" y="66.0" width="86.0" height="46.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="389.0" y="85.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">sum y</text>
+<text x="389.0" y="103.0" font-size="13" text-anchor="middle" fill="#555555">x − x = 0</text>
+<line x1="82.0" y1="84.0" x2="168.0" y2="40.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="82.0" y1="94.0" x2="168.0" y2="138.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="270.0" y1="40.0" x2="344.0" y2="82.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="270.0" y1="138.0" x2="344.0" y2="96.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="8.0" y="192.0" font-size="13" text-anchor="start" fill="#191919">Forward, with ranges: [−1, 1] + [−1, 1] = [−2, 2].</text>
+<text x="8.0" y="212.0" font-size="13" text-anchor="start" fill="#191919" font-weight="700">Backward, with coefficients: 1 · x − 1 · x = 0. Exact.</text></svg>

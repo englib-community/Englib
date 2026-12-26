@@ -49,8 +49,8 @@ def powUp (one x : Int) : Nat → Nat → Int
       let s := ExpInt.cdiv (h * h) one
       if n % 2 = 1 then ExpInt.cdiv (s * x) one else s
 
-/-- The sum of `k` more terms after the term `i`, with `T` an upper bound of that term and `S` of the
-sum so far; `a / d` is `p / (1 − p)`, and each term comes from the one before, rounded up. -/
+/-- The sum of `k` more terms after the term `i`, with `T` an upper bound of that term and `S` of
+the sum so far; `a / d` is `p / (1 − p)`, and each term comes from the one before, rounded up. -/
 def tailUp (n : Nat) (a d : Int) : Nat → Nat → Int → Int → Int
   | 0, _, _, S => S
   | k + 1, i, T, S =>
