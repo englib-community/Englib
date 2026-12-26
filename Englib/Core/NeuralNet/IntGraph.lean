@@ -57,7 +57,7 @@ bound of `d − c · y` above `−1` proves it.
 
 ## Implementation notes
 
-The checker works in integers only, with coefficients in units of `2^(−48)`: the weights are
+The checker works in integers only, with coefficients in units of `2^(−64)`: the weights are
 integers, so an affine map back is exact. The laws that state a real factor (ONNX) use fractions
 for the two ends of each interval.
 
@@ -1337,7 +1337,7 @@ lemma parts_sound {ops : Array IOp} {vs : Array (Array ℤ)} (hG : Good ops vs)
   clear hB hG
   induction t generalizing bs with
   | leaf ls => exact h (bs, .leaf ls) (by simp [parts])
-  | ranges t => exact h (bs, .ranges t) (by simp [parts])
+  | ranges t ih => exact ih _ (by simpa only [parts] using h)
   | split i j v t0 t1 h0 h1 =>
     simp only [treeOk, Bool.and_eq_true]
     simp only [parts, List.mem_append] at h

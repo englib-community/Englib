@@ -51,7 +51,8 @@ The proofs are in `Englib/Core/NeuralNet/Quantized.lean` and
 
 **What it does not prove**: that the runtime computes this formula. Some runtimes requantise in
 two roundings: the product by `M₀` to the high 32 bits, then the shift. Their rule must be
-written as this one, or the bound does not apply. Compare it with the runtime's documentation.
+written as this one, or the bound does not apply.
+[`quantized-graph-proof`](quantized-graph-proof.md) has those rules by name, and convolutions. Compare it with the runtime's documentation.
 How the float network was quantised (scales, zero points, multipliers) is the producer's choice.
 The certificate is about the integer network that results; its accuracy against the float
 network is a validation question.

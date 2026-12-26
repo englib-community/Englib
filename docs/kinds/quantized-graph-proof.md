@@ -97,7 +97,7 @@ it carries `bound − objective · y` back from the output to the input, as a li
 | `clamp` | `A f(x) ≥ d x + k` on the box, for any slope `d`, with the best `k` |
 | `maxpool2d` | `A ≥ 0`: any one entry; `A < 0`: the entry that dominates, a line above the maximum, or its greatest value |
 
-Everything is in integers, with coefficients in units of `2^(−48)`. As the outputs are integers, a lower bound above
+Everything is in integers, with coefficients in units of `2^(−64)`. As the outputs are integers, a lower bound above
 −1 proves a claim.
 
 **What it proves** (`Englib/Cert/Core/NeuralNetIntGraph/Meaning.lean`):

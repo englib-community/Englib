@@ -450,6 +450,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - How much error can a loop, a recursion or a time-stepping scheme accumulate? [`error_accumulation.py`](../examples/python/error_accumulation.py)
 - Is my explicit time step small enough for this mesh? [`explicit_step.py`](../examples/python/explicit_step.py)
 - How far can a sum, dot product, polynomial, linear solve, loop or formula computed in [`float_error_bound.py`](../examples/python/float_error_bound.py)
+- Does an 8-bit network on a microcontroller keep its answer when every pixel may change a [`integer_cnn.py`](../examples/python/integer_cnn.py)
 - How far can a measurement error move the score of a network with pooling? [`leaky_maxpool_graph.py`](../examples/python/leaky_maxpool_graph.py)
 - Is a floating-point answer close enough to the exact one? [`linear_system.py`](../examples/python/linear_system.py)
 - Is the source term of a manufactured solution right, and does the code reach its order? [`manufactured_solution.py`](../examples/python/manufactured_solution.py)

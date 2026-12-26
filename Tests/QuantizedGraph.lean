@@ -8,9 +8,9 @@ import Englib.Cert.Core.NeuralNetIntGraph.Meaning
 /-!
 # Tests: `quantized-graph-proof`, integer networks with convolutions
 
-The requantisation laws on numbers worked out by hand, ties above all; the operations and their lines
-on graphs small enough to run on every input; splits, ranges, clauses; and what is refused. Checked
-when `Tests` is built: `#guard` fails the build if its Boolean is `false`.
+The requantisation laws on numbers worked out by hand, ties above all; the operations and their
+lines on graphs small enough to run on every input; splits, ranges, clauses; and what is refused.
+Checked when `Tests` is built: `#guard` fails the build if its Boolean is `false`.
 -/
 
 open Englib NeuralNet NeuralNet.IntGraph NeuralNet.Requant
@@ -128,7 +128,8 @@ def all256 : Tree := points 4 0 (-8) 7 fun _ => points 4 1 (-8) 7 fun _ => here
 #guard [[1, 0], [0, 1], [-1, 0], [1, -1], [1, 1]].all fun c =>
   check (onBox 2 net c (top c)) all256 && !check (onBox 2 net c (top c - 1)) all256
 /- A few cases on the clamps are enough for a looser bound, and never prove a false one. -/
-def cases : Tree := .ranges (.split 2 0 (-1) (.split 2 1 (-1) here here) (.split 2 1 (-1) here here))
+def cases : Tree :=
+  .ranges (.split 2 0 (-1) (.split 2 1 (-1) here here) (.split 2 1 (-1) here here))
 #guard check (onBox 2 net [1, 1] (top [1, 1] + 8)) cases
 #guard !check (onBox 2 net [1, 1] (top [1, 1] - 1)) cases
 /- Given slopes and parts never prove something false. -/
@@ -139,7 +140,8 @@ def cases : Tree := .ranges (.split 2 0 (-1) (.split 2 1 (-1) here here) (.split
 
 /- A part of a coefficient uses a split: where `x₀ ≥ 5` (node 1), `x₀ ≥ 5` helps the claim on the
 output, which reads the input again. -/
-def twice : List IOp := [.lin 0 0 #[#[(0, 1)]] #[0] 32, .clamp 1 (-8) 5, .lin 0 0 #[#[(0, -1)]] #[0] 32]
+def twice : List IOp := [.lin 0 0 #[#[(0, 1)]] #[0] 32, .clamp 1 (-8) 5,
+  .lin 0 0 #[#[(0, -1)]] #[0] 32]
 def used : Tree := .split 1 0 4 here (.leaf [{ parts := #[[], [(0, unit)]] }])
 #guard check (onBox 1 twice [1] 8) used
 

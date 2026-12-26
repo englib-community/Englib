@@ -114,8 +114,8 @@ def Law.run : Law → Int → Int
     (if 0 < x then x + (n / 2 : Nat) else x - (n / 2 : Nat)).tdiv n
 
 /-- The conditions on the parameters: factors at least 0 (for the ONNX Runtime law, a `binary32`
-number below `2^31`, far from its overflow); `0 ≤ M < 2^31` and `−31 ≤ s ≤ 30`, as the sources assert;
-at least one entry in an average. -/
+number below `2^31`, far from its overflow); `0 ≤ M < 2^31` and `−31 ≤ s ≤ 30`, as the sources
+assert; at least one entry in an average. -/
 def Law.valid : Law → Bool
   | .onnxQLinear10 m => decide (0 ≤ m)
   | .ortFloat32v1_20 m => decide (0 ≤ m) && decide (m < 2 ^ 31) &&

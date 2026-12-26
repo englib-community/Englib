@@ -152,8 +152,8 @@ def IOp.step (bs : Boxes) : IOp → Option Box
 The coefficients are integers, in units of `2^(−fracBits)`. -/
 
 /-- The bits after the point of the coefficients: a rounding of a slope must stay small after the
-factor `2^20` of the additions of LiteRT. -/
-def fracBits : Nat := 48
+large factors of an addition (`2^20` in LiteRT, and about `2^30` for an exact formula). -/
+def fracBits : Nat := 64
 
 /-- The unit of the coefficients, `2^fracBits`. -/
 def unit : Int := 2 ^ fracBits
@@ -315,7 +315,8 @@ def opBack (bs : Boxes) (hs : List (Nat × Int)) (op : IOp) (A : Array Int) (c :
   | .add a b _ => (c, addTo (addTo T a A) b A)
   | .pool s groups =>
     let lu := boxOf bs s
-    let r := poolBack lu.1 lu.2 groups (hintArr groups.size hs) 0 A.toList (0, Array.replicate lu.1.size 0)
+    let r := poolBack lu.1 lu.2 groups (hintArr groups.size hs) 0 A.toList
+      (0, Array.replicate lu.1.size 0)
     (c + r.1, addTo T s r.2)
   | .requant s laws z =>
     let lu := boxOf bs s
@@ -508,6 +509,7 @@ def parts (ops : Array IOp) : Boxes → Tree → List (Boxes × Tree)
     let lu := boxOf bs i
     parts ops (cutAt ops bs i j (at0 lu.1 j, v)) t0 ++
       parts ops (cutAt ops bs i j (v + 1, at0 lu.2 j)) t1
+  | bs, .ranges t => parts ops (ranges ops bs) t
   | bs, t => [(bs, t)]
 
 /-- Whether a tree proves the clauses, on given boxes. A case with an empty box needs no proof. -/

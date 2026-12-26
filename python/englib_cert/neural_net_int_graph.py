@@ -8,6 +8,7 @@ Also here: the rules themselves (``requantize``), the exact run of an integer ne
 
 from __future__ import annotations
 
+import math
 import struct
 from fractions import Fraction
 from typing import Sequence
@@ -337,7 +338,7 @@ def quantize_graph(nodes: Sequence[dict], *, inputs: Sequence[Sequence[float]], 
             elif law == "onnx-qlinear-10":
                 # one rounding of the exact sum, over a common denominator
                 fa, fb = sa / so, sb / so
-                den = fa.denominator * fb.denominator
+                den = math.lcm(fa.denominator, fb.denominator)
                 ids = [push({"op": "scale", "input": at[i], "inputZero": zi,
                              "factor": int(f * den), "accumulatorBits": 0})
                        for i, f, zi in ((a, fa, za), (b, fb, zb))]

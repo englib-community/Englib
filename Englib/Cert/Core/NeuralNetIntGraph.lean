@@ -619,7 +619,7 @@ def checkIntGraph : KindCheck := .json fun j => do
 /-- The certificate kinds of this module, with their handlers and help lines. -/
 def kinds : List KindEntry := [
   { kind := "quantized-graph-proof", check := checkIntGraph,
-    help := "  kind = quantized-graph-proof: linear claims on the outputs of an integer network\n" ++
+    help := "  kind = quantized-graph-proof: linear claims on an integer network\n" ++
       "    (int8 convolutions, residual additions, pooling; the rule of a named runtime)\n" }]
 
 end Englib.Cert.Kinds.CoreNeuralNetIntGraph
