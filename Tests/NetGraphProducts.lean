@@ -165,6 +165,6 @@ def leaf : String := "{\"backward\":[{}]}"
 real numbers. -/
 example (V : Cert.VerifiedGraphProof) (ha : V.Q.any = []) {x : Array ℝ}
     (hx : BoxA V.Q.lo V.Q.hi x) :
-    ∀ cd ∈ V.Q.claims, dotR cd.1 (gEval V.Q.ops.toList x) ≤ cd.2 := sound_all V.ok ha hx
+    ∀ cd ∈ V.Q.claims, dotR cd.1 (gEval V.Q.ops.toList x) ≤ cd.2 := GraphFast.sound_all V.ok ha hx
 
 end Englib.Tests.NetGraphProducts

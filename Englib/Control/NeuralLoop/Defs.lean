@@ -5,7 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
-public import Englib.Core.NeuralNet.GraphProof.Defs
+public import Englib.Core.NeuralNet.GraphFast.Defs
 
 /-!
 # A plant steered by a neural network: definitions
@@ -143,7 +143,7 @@ every proof passes, and every region meets every limit. -/
 def check (L : Loop) (Ss : List Region) (limits : List (Array Rat × Rat))
     (ts : List GraphProof.Tree) : Bool :=
   inverseOk L && !Ss.isEmpty && (steps Ss).length == ts.length &&
-    ((steps Ss).zip ts).all (fun p => GraphProof.check (query L p.1.1 p.1.2) p.2) &&
+    ((steps Ss).zip ts).all (fun p => GraphFast.check (query L p.1.1 p.1.2) p.2) &&
     Ss.all fun S => limits.all (limitOk L S)
 
 end NeuralLoop

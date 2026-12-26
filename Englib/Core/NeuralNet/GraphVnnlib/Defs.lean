@@ -5,7 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
-public import Englib.Core.NeuralNet.GraphProof.Defs
+public import Englib.Core.NeuralNet.GraphFast.Defs
 public import Englib.Core.NeuralNet.Onnx.Defs
 public import Englib.Core.NeuralNet.Vnnlib.Defs
 
@@ -187,7 +187,7 @@ def caseOk (ops : Array GOp) (n m : Nat) (c : List Atom) (t : Option Tree) : Boo
   | none => false
   | some Q => emptyBox Q || match t with
     | none => false
-    | some t => GraphProof.check Q t
+    | some t => GraphFast.check Q t
 
 /-- What the checks of several queries on the same network and box share. -/
 structure Shared where
@@ -197,31 +197,37 @@ structure Shared where
   hi : Array Rat
   /-- The integer rows of the operations. -/
   tab : Array IRows
+  /-- The rounded rows of the operations. -/
+  frows : Array (Array GraphFast.FRow)
   /-- What going forward gives. -/
   root : Thunk (Option State)
-  /-- The same narrowed by `GraphProof.ranges`, with no slopes given. -/
-  ranged : Thunk (Option State)
+  /-- The same narrowed by the quick ranges, with no slopes given. -/
+  ranged : Thunk (Option GraphFast.Known)
+  /-- The same narrowed by `GraphProof.ranges`, for what the quick ones do not prove. -/
+  exact : Thunk (Option State)
 
 /-- What to share for the network `ops` and a box. -/
-def share (ops : Array GOp) (tab : Array IRows) (lo hi : Array Rat) : Shared :=
+def share (ops : Array GOp) (tab : Array IRows) (frows : Array (Array GraphFast.FRow))
+    (lo hi : Array Rat) : Shared :=
   let root := Thunk.mk fun _ => GraphProof.forward exactA ops tab lo hi ops.size
-  { lo, hi, tab, root,
-    ranged := root.map fun st => st.map (GraphProof.ranges exactA ops tab #[]) }
+  { lo, hi, tab, frows, root,
+    ranged := root.map fun st => st.map (GraphFast.rangesFast exactA ops tab frows #[]),
+    exact := root.map fun st => st.map (GraphProof.ranges exactA ops tab #[]) }
 
-/-- Every leaf of a tree passes, from what is known at its root (on several cores). -/
-def leavesOk (Q : GraphProof.Query) (tab : Array IRows) (st : State) (t : Tree) : Bool :=
-  (Par.map 1 (fun p => (GraphProof.obls exactA Q tab p.1 p.2).all (GraphProof.oblOk Q tab))
-    (GraphProof.parts exactA Q st t)).all id
-
-/-- `GraphProof.check` with what is shared (`checkShared_check`). -/
+/-- `GraphFast.check` with what is shared (`checkShared_sound`). -/
 def checkShared (S : Shared) (Q : GraphProof.Query) (t : Tree) : Bool :=
   match S.root.get with
   | none => false
   | some st => Q.ops.all (·.fits st.bs) && match t with
     | .ranges t sl =>
-      if sl.isEmpty then (S.ranged.get).any fun st => leavesOk Q S.tab st t
-      else leavesOk Q S.tab st (.ranges t sl)
-    | t => leavesOk Q S.tab st t
+      if sl.isEmpty then
+        ((S.ranged.get).any fun k =>
+          GraphFast.todoOk Q S.tab k (GraphFast.todo exactA Q t k.st [] []) &&
+            GraphFast.partsOk exactA Q S.tab S.frows false t k.st) ||
+        ((S.exact.get).any fun st =>
+          Par.all (GraphProof.oblOk Q S.tab) (GraphProof.obls exactA Q S.tab st t))
+      else GraphFast.treeOk exactA Q S.tab S.frows st (.ranges t sl)
+    | t => GraphFast.treeOk exactA Q S.tab S.frows st t
 
 /-- `caseOk` with what is shared. -/
 def caseOkWith (S : Shared) (ops : Array GOp) (n m : Nat) (c : List Atom) (t : Option Tree) :
@@ -231,7 +237,7 @@ def caseOkWith (S : Shared) (ops : Array GOp) (n m : Nat) (c : List Atom) (t : O
   | some Q => emptyBox Q || match t with
     | none => false
     | some t =>
-      let S := if Q.lo = S.lo ∧ Q.hi = S.hi then S else share ops S.tab Q.lo Q.hi
+      let S := if Q.lo = S.lo ∧ Q.hi = S.hi then S else share ops S.tab S.frows Q.lo Q.hi
       checkShared S Q t
 
 /-- The box of a disjunct, or an empty one. -/
@@ -252,7 +258,7 @@ def unsatCore (P : Problem) (ts : List (Option Tree)) : Bool :=
   | some D =>
     let ops := P.graph
     let b := boxOf ops P.n P.m (D.headD [])
-    let S := share ops (GraphProof.tabOf ops) b.1 b.2
+    let S := share ops (GraphProof.tabOf ops) (GraphFast.frowsOf ops) b.1 b.2
     P.ok && GraphProof.wellFormed ops && D.length == ts.length &&
       (D.zip ts).all fun p => caseOkWith S ops P.n P.m p.1 p.2
 

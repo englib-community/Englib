@@ -36,7 +36,7 @@ def loop (w v e : Rat) : NeuralLoop.Loop where
 def goes (w v e r s : Rat) : Bool :=
   let two : Tree := .ranges (.leaf [{}, {}])
   let t : Tree := if r ≤ 1 then two else .split 0 0 (-1) two (.split 0 0 1 two two)
-  GraphProof.check (NeuralLoop.query (loop w v e) (#[-r], #[r]) (#[-s], #[s])) t
+  GraphFast.check (NeuralLoop.query (loop w v e) (#[-r], #[r]) (#[-s], #[s])) t
 
 /- For |x| ≤ 1 the loop is x⁺ = x / 2: the region halves. A disturbance of 1/2 keeps it. -/
 #guard goes 0 0 0 1 (1 / 2)

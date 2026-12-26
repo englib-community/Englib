@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.NeuralNet.GraphFast
 public import Englib.Core.NeuralNet.GraphVnnlib.Defs
 public import Englib.Core.NeuralNet.Onnx
 public import Englib.Core.NeuralNet.Vnnlib
@@ -858,79 +859,46 @@ theorem caseOk_soundR {ops : Array GOp} {n m : ℕ} {c : List Atom} {t : Option 
     · exact absurd h (by simp)
     · split at h
       · exact absurd h (by simp)
-      · obtain ⟨v, hv, h'⟩ := GraphProof.sound_any h hne hbox
+      · obtain ⟨v, hv, h'⟩ := GraphFast.sound_any h hne hbox
         rw [hops] at h'
         exact hcl v hv h'
 
 /-! ### Sharing changes nothing -/
 
-lemma leavesOk_obls {Q : GraphProof.Query} {st : GraphProof.State} {t : Tree}
-    (h : leavesOk Q (GraphProof.tabOf Q.ops) st t = true) :
-    ∀ o ∈ GraphProof.obls exactA Q (GraphProof.tabOf Q.ops) st t,
-      GraphProof.oblOk Q (GraphProof.tabOf Q.ops) o = true := by
-  intro o ho
-  obtain ⟨p, hp, ho⟩ := GraphProof.mem_obls_parts t st o ho
-  simp only [leavesOk, Par.map_eq, List.all_map, List.all_eq_true, Function.comp_apply, id_eq] at h
-  exact h p hp o ho
-
-/-- A tree that passes with what is shared passes `GraphProof.check`. -/
+/-- A tree that passes with what is shared passes `GraphFast.check`. -/
 theorem checkShared_check {Q : GraphProof.Query} {t : Tree}
     (hw : GraphProof.wellFormed Q.ops = true)
-    (h : checkShared (share Q.ops (GraphProof.tabOf Q.ops) Q.lo Q.hi) Q t = true) :
-    GraphProof.check Q t = true := by
-  have key : ∀ s, GraphProof.forward exactA Q.ops (GraphProof.tabOf Q.ops) Q.lo Q.hi Q.ops.size =
-      some s → Q.ops.all (·.fits s.bs) = true →
-      (∀ o ∈ GraphProof.obls exactA Q (GraphProof.tabOf Q.ops) s t,
-        GraphProof.oblOk Q (GraphProof.tabOf Q.ops) o = true) → GraphProof.check Q t = true := by
-    intro s hs h1 h2
-    unfold GraphProof.check GraphProof.checkWith
-    simp only [hs, hw, h1, Bool.true_and, Par.map_eq, List.all_map, List.all_eq_true,
-      Function.comp_apply, Par.all_eq, id_eq]
-    intro p hp o ho
-    refine h2 o ?_
-    have : ∀ (t : Tree) (st : GraphProof.State), ∀ p ∈ GraphProof.parts exactA Q st t,
-        ∀ o ∈ GraphProof.obls exactA Q (GraphProof.tabOf Q.ops) p.1 p.2,
-          o ∈ GraphProof.obls exactA Q (GraphProof.tabOf Q.ops) st t := by
-      intro t
-      induction t with
-      | leaf ls => intro st p hp o ho; simp only [GraphProof.parts, List.mem_singleton] at hp
-                   subst hp; exact ho
-      | ranges t sl _ =>
-        intro st p hp o ho
-        simp only [GraphProof.parts, List.mem_singleton] at hp
-        subst hp; exact ho
-      | split i j v t0 t1 i0 i1 =>
-        intro st p hp o ho
-        rw [GraphProof.parts] at hp
-        rw [GraphProof.obls]
-        rcases List.mem_append.1 hp with hp | hp
-        · exact List.mem_append_left _ (i0 _ p hp o ho)
-        · exact List.mem_append_right _ (i1 _ p hp o ho)
-    exact this t s p hp o ho
+    (h : checkShared (share Q.ops (GraphProof.tabOf Q.ops) (GraphFast.frowsOf Q.ops) Q.lo Q.hi)
+      Q t = true) : GraphFast.check Q t = true := by
   unfold checkShared at h
+  unfold GraphFast.check GraphFast.checkWith
   simp only [share] at h
   change (match GraphProof.forward exactA Q.ops (GraphProof.tabOf Q.ops) Q.lo Q.hi Q.ops.size with
     | none => false
     | some st => _) = true at h
+  dsimp only
   split at h
   · exact absurd h (by simp)
   · next s hs =>
     rw [Bool.and_eq_true] at h
     obtain ⟨h1, h2⟩ := h
-    refine key s hs h1 ?_
+    rw [hs, hw]
+    dsimp only
+    rw [h1, Bool.true_and, Bool.true_and]
     split at h2
     · next t sl =>
       split_ifs at h2 with he
       swap
-      · exact leavesOk_obls h2
+      · exact h2
       obtain rfl : sl = #[] := Array.isEmpty_iff.1 he
-      change ((GraphProof.forward exactA Q.ops (GraphProof.tabOf Q.ops) Q.lo Q.hi
-        Q.ops.size).map _).any _ = true at h2
+      change ((((GraphProof.forward exactA Q.ops (GraphProof.tabOf Q.ops) Q.lo Q.hi
+        Q.ops.size).map _).any _) || (((GraphProof.forward exactA Q.ops (GraphProof.tabOf Q.ops)
+          Q.lo Q.hi Q.ops.size).map _).any _)) = true at h2
       rw [hs] at h2
       simp only [Option.map_some, Option.any_some] at h2
-      rw [GraphProof.obls]
-      exact leavesOk_obls h2
-    · exact leavesOk_obls h2
+      simp only [GraphFast.treeOk, GraphFast.todo, GraphFast.partsOk, Bool.true_and]
+      exact h2
+    · exact h2
 
 lemma mkCase_ops {ops : Array GOp} {n m : ℕ} {c : List Atom} {Q : GraphProof.Query}
     (h : mkCase ops n m c = some Q) : Q.ops = ops := by
@@ -941,7 +909,8 @@ lemma mkCase_ops {ops : Array GOp} {n m : ℕ} {c : List Atom} {Q : GraphProof.Q
 
 lemma caseOk_of_with {ops : Array GOp} (hw : GraphProof.wellFormed ops = true) {n m : ℕ}
     {lo hi : Array ℚ} {c : List Atom} {t : Option Tree}
-    (h : caseOkWith (share ops (GraphProof.tabOf ops) lo hi) ops n m c t = true) :
+    (h : caseOkWith (share ops (GraphProof.tabOf ops) (GraphFast.frowsOf ops) lo hi) ops n m c t =
+      true) :
     caseOk ops n m c t = true := by
   unfold caseOkWith at h
   unfold caseOk

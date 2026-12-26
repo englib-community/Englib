@@ -7,7 +7,7 @@ module
 
 public import Englib.Core.NeuralNet.GraphDeployed.Defs
 public import Englib.Core.NeuralNet.GraphFloat
-public import Englib.Core.NeuralNet.GraphProof
+public import Englib.Core.NeuralNet.GraphFast
 public import Englib.Core.NeuralNet.SoftmaxError
 
 /-!
@@ -804,7 +804,7 @@ lemma checkF_sound {P : Prec} {L : Lib} {t : Tree} (h : checkF P L Q t = true) {
     (hV : ∀ v ∈ Q.any, ¬ Holds v (castA x) (castA y)) :
     Q.any = [] ∧ ∀ k < Q.claims.length,
       dotR (Q.claims.getD k ([], 0)).1 (castA y) ≤ (Q.claims.getD k ([], 0)).2 := by
-  have hw := wellFormed_of_check h
+  have hw := GraphFast.wellFormed_of_check h
   obtain ⟨vals, hrun, rfl⟩ := hy
   have hR := run_float hw hrun
   obtain ⟨hs1, hs2, -⟩ := gRunF_step _ _ _ hrun
@@ -813,7 +813,7 @@ lemma checkF_sound {P : Prec} {L : Lib} {t : Tree} (h : checkF P L Q t = true) {
   have hn : castA (nodeQ vals Q.ops.toList.length) = node (vals.map castA) Q.ops.size := by
     rw [node_cast]; simp
   rw [hn] at hV ⊢
-  refine checkWith_sound h hR (by simp [hs1, Nat.add_comm]) ?_ ?_
+  refine GraphFast.checkWith_sound h hR (by simp [hs1, Nat.add_comm]) ?_ ?_
   · rw [node_cast, hin]; exact boxA_cast.2 hx
   · rw [node_cast, hin]; exact hV
 

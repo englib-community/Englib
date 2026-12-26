@@ -7,7 +7,7 @@ module
 
 public import Englib.Cert.Core.NeuralNetGraph
 public import Englib.Cert.Core.NeuralNetProof
-public import Englib.Core.NeuralNet.GraphProof.Defs
+public import Englib.Core.NeuralNet.GraphFast.Defs
 
 /-!
 # Properties of network graphs proved by case splits (JSON)
@@ -126,7 +126,7 @@ structure VerifiedGraphProof where
   /-- The proof tree. -/
   t : GraphProof.Tree
   /-- **Proof**: the check passes. -/
-  ok : GraphProof.check Q t = true
+  ok : GraphFast.check Q t = true
 
 /-- Slopes for the entries of `nOps` operations. -/
 def graphSlopes (what : String) (nOps : Nat) (ss : Array GraphSlopesLit) :
@@ -272,7 +272,7 @@ def verifyGraphProof (c : GraphProofLit) : Except String VerifiedGraphProof := d
   unless c.kind = "net-graph-proof" do
     throw s!"kind: expected \"net-graph-proof\", got \"{c.kind}\""
   let (Q, t) ← readGraphQuery c fun _ _ => pure ()
-  if h : GraphProof.check Q t = true then
+  if h : GraphFast.check Q t = true then
     return ⟨Q, t, h⟩
   else
     graphProofWhy GraphProof.exactA Q t

@@ -1,0 +1,166 @@
+/-
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
+module
+
+public import Englib.Core.Lanes.Defs
+
+/-!
+# Backward bounds of many linear forms in one sweep: definitions
+
+The definitions of `Englib.Core.NeuralNet.Sweep` (see there for what they mean), without its
+theorems, so that the checker runs them without Mathlib.
+-/
+
+@[expose] public section
+
+namespace Englib
+
+namespace NeuralNet
+
+namespace Sweep
+
+open Lanes (Masks masks split small lanes join)
+
+/-! ### Sizes
+
+Choices of the program: any values give true bounds. A lane holds a coefficient times a weight, so
+`laneBits` leaves about 40 bits for the size of the numbers and of the sums. -/
+
+/-- The bits of a lane: two machine words. -/
+def laneBits : Nat := 128
+
+/-- The bits after the point of the weights, and of the coefficients when a sweep uses them. -/
+def fracBits : Nat := 44
+
+/-- The size below which a coefficient is taken to be ordinary (`2^10`), in bits. -/
+def smallBits : Nat := fracBits + 10
+
+/-- How many forms a sweep bounds together: with more, the processor's caches no longer hold the
+numbers. -/
+def together : Nat := 128
+
+/-! ### Values between linear forms -/
+
+/-- **A value between two linear forms of earlier values**, in integers over `2^fracBits`: value
+`k` satisfies `c + Σ lo · z ≤ 2^fracBits z_k` and `d + Σ ng · z ≤ −2^fracBits z_k`. -/
+structure Cell where
+  /-- Added to the indices of the terms. -/
+  s : Nat := 0
+  /-- The terms of the form below the value. -/
+  lo : Array (Nat × Int) := #[]
+  /-- The terms of the form below its opposite. -/
+  ng : Array (Nat × Int) := #[]
+  /-- Whether the second form has the terms of the first with the other sign (`ng` is then not
+  used). -/
+  same : Bool := false
+  /-- The constant of the form below the value. -/
+  c : Int
+  /-- The constant of the form below its opposite. -/
+  d : Int
+  /-- At least `−2^fracBits z_k`: what rounding a coefficient down may cost. -/
+  e : Nat
+  /-- At least the sum of the sizes of the terms of either form. -/
+  abs : Nat := 0
+  deriving Inhabited
+
+/-- The sum of the sizes of the terms of a row. -/
+def absRow (row : Array (Nat × Int)) : Nat := row.foldl (fun s p => s + p.2.natAbs) 0
+
+/-- What a sweep has gathered. -/
+structure Sw where
+  /-- For each value, its coefficients in all the forms, one per lane. -/
+  T : Array Int
+  /-- The constants of the forms. -/
+  C : Int
+  /-- What rounding may have cost, for any of them. -/
+  loss : Nat
+  /-- At least the size of every coefficient. -/
+  M : Nat
+  /-- At least the size of every constant. -/
+  Mc : Nat
+
+/-- `A · row` added to the coefficients, `A` with a number per lane. -/
+def addTerms (s : Nat) (row : Array (Nat × Int)) (A : Int) (T : Array Int) : Array Int :=
+  row.foldl (fun T p => T.modify (s + p.1) (· + p.2 * A)) T
+
+/-- **One value back**: its coefficients, rounded down, go to the terms of its two forms, the
+positive ones to the form below it and the negative ones to the form below its opposite. -/
+def stepBack (m : Masks) (q : Cell) (k : Nat) : Sw → Sw
+  | ⟨T, C, loss, M, Mc⟩ =>
+    let X := T.getD k 0
+    if X = 0 then ⟨T, C, loss, M, Mc⟩
+    else
+      let (P, N) := split m X
+      let b := M >>> m.w + 1
+      let b := if small m P && small m N then min b (2 ^ m.t) else b
+      let T := if q.same then addTerms q.s q.lo ((P : Int) - (N : Int)) T
+        else addTerms q.s q.ng N (addTerms q.s q.lo P T)
+      ⟨T, C + q.c * P + q.d * N, loss + q.e, M + 2 * q.abs * b,
+        Mc + (q.c.natAbs + q.d.natAbs) * b⟩
+
+/-- What takes one value back in every lane. -/
+inductive Step where
+  /-- The same two forms for all lanes. -/
+  | cell (q : Cell)
+  /-- Forms of its own for each lane: for lane `r` and the coefficient `x`, coefficients of the
+  values `idx` and a constant, with `Σ w z + c ≤ x z_k`. -/
+  | own (idx : Array Nat) (f : Nat → Int → Array Int × Int)
+  deriving Inhabited
+
+/-- The greatest of the numbers `f a`, and 0. -/
+def maxOf {α : Type} (f : α → Nat) (l : List α) : Nat := l.foldl (fun m a => max m (f a)) 0
+
+/-- **One value back with forms of its own for each of the `R` lanes.** -/
+def stepOwn (m : Masks) (R : Nat) (idx : Array Nat) (f : Nat → Int → Array Int × Int) (k : Nat) :
+    Sw → Sw
+  | ⟨T, C, loss, M, Mc⟩ =>
+    let X := T.getD k 0
+    if X = 0 then ⟨T, C, loss, M, Mc⟩
+    else
+      let rs := (lanes m R X).mapIdx f
+      ⟨(List.range idx.size).foldl (fun T p =>
+          T.modify (idx.getD p 0) (· + join m.K (rs.map fun r => r.1.getD p 0))) T,
+        C + join m.K (rs.map (·.2)), loss,
+        M + ((List.range idx.size).map fun p => maxOf (fun r => (r.1.getD p 0).natAbs) rs).sum,
+        Mc + maxOf (fun r => r.2.natAbs) rs⟩
+
+/-- Back through the values `n − 1, …, 0`; `none` when a lane might be too small. -/
+def sweep (m : Masks) (R : Nat) (step : Nat → Step) : Nat → Sw → Option Sw
+  | 0, st => some st
+  | k + 1, st =>
+    if st.M < 2 ^ (m.K - 1) then
+      sweep m R step k (match step k with
+        | .cell q => stepBack m q k st
+        | .own idx f => stepOwn m R idx f k st)
+    else none
+
+/-- A linear form in the values, with integer coefficients, and a constant. -/
+abbrev Lin := Array (Nat × Int) × Int
+
+/-- The coefficients of the forms, one lane each: `B` is 1 in the lane of the first. -/
+def start (K : Nat) : List Lin → Int → Array Int → Array Int
+  | [], _, T => T
+  | f :: fs, B, T => start K fs (B * 2 ^ K) (addTerms 0 f.1 B T)
+
+/-- **Lower bounds of the forms `fs`** in the values `0, …, n − 1`, in one sweep, form `r` in lane
+`r`; `none` when a lane might be too small. -/
+def run (step : Nat → Step) (n : Nat) (fs : List Lin) : Option (List Int) :=
+  let R := fs.length
+  let m := masks laneBits fracBits smallBits R
+  if fs.all fun f => f.1.all fun p => decide (p.1 < n) then
+    match sweep m R step n ⟨start laneBits fs 1 (Array.replicate n 0), join laneBits (fs.map (·.2)),
+        0, (fs.map fun f => absRow f.1).sum, (fs.map fun f => f.2.natAbs).sum⟩ with
+    | none => none
+    | some st =>
+      if st.Mc < 2 ^ (laneBits - 1) then some ((lanes m R st.C).map (· - (st.loss : Int)))
+      else none
+  else none
+
+end Sweep
+
+end NeuralNet
+
+end Englib

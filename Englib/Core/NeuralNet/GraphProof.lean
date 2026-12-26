@@ -1669,6 +1669,19 @@ lemma okAll_of_size {ops : Array GOp} {bs bs' : Boxes} (h : OkAll ops bs)
   revert this
   cases ops.getD i default <;> simp only [GOp.fits, hs] <;> exact id
 
+/-- Cutting entries of a node by true ranges, one after the other. -/
+lemma foldl_narrow_inv {vals : Array (Array ℝ)} (i : ℕ) : ∀ (qs : List (ℕ × ℚ × ℚ)),
+    (∀ q ∈ qs, (q.2.1 : ℝ) ≤ at0 (node vals i) q.1 ∧ at0 (node vals i) q.1 ≤ q.2.2) →
+      ∀ {bs : Boxes}, Inv bs vals →
+        Inv (qs.foldl (fun bs q => narrow bs i q.1 q.2) bs) vals ∧
+          ∀ k, (nodeB (qs.foldl (fun bs q => narrow bs i q.1 q.2) bs) k).1.size =
+            (nodeB bs k).1.size
+  | [], _, _, hB => ⟨hB, fun _ => rfl⟩
+  | q :: qs, hq, _, hB => by
+    obtain ⟨h1, h2⟩ := foldl_narrow_inv i qs (fun q' h => hq q' (by simp [h]))
+      (narrow_inv hB (hq q (by simp)))
+    exact ⟨h1, fun k => (h2 k).trans (narrow_size _ _ _ _ _)⟩
+
 lemma narrowNode_inv {ar : Arith} {ops : Array GOp} {vals : Array (Array ℝ)} (hR : Run ar ops vals)
     {st : State} (hS : Good ops st vals) (sl : Array (List (ℕ × ℚ)))
     {i : ℕ} (hi : i ≤ ops.size) (js : List ℕ) :
@@ -1676,21 +1689,9 @@ lemma narrowNode_inv {ar : Arith} {ops : Array GOp} {vals : Array (Array ℝ)} (
       ∀ k, (nodeB (narrowNode ops (tabOf ops) st sl i js) k).1.size = (nodeB st.bs k).1.size := by
   unfold narrowNode
   rw [Par.map_eq]
-  have hq : ∀ q ∈ js.map fun j => (j, entryRange ops (tabOf ops) st sl i j),
-      (q.2.1 : ℝ) ≤ at0 (node vals i) q.1 ∧ at0 (node vals i) q.1 ≤ q.2.2 := by
-    intro q hq
-    obtain ⟨j, _, rfl⟩ := List.mem_map.1 hq
-    exact entryRange_mem hR hS sl hi j
-  generalize (js.map fun j => (j, entryRange ops (tabOf ops) st sl i j)) = qs at hq
-  have hB := hS.box
-  clear hS
-  generalize st.bs = bs at hB
-  induction qs generalizing bs with
-  | nil => exact ⟨hB, fun _ => rfl⟩
-  | cons q qs ih =>
-    obtain ⟨h1, h2⟩ := ih (fun q' h => hq q' (by simp [h])) _
-      (narrow_inv hB (hq q (by simp)))
-    exact ⟨h1, fun k => (h2 k).trans (narrow_size _ _ _ _ _)⟩
+  refine foldl_narrow_inv i _ (fun q hq => ?_) hS.box
+  obtain ⟨j, _, rfl⟩ := List.mem_map.1 hq
+  exact entryRange_mem hR hS sl hi j
 
 /-- Cutting the box of a node by one that holds its values keeps the values in their boxes. -/
 lemma cut_inv {bs : Boxes} {vals : Array (Array ℝ)} (hB : Inv bs vals) {i : ℕ}
@@ -2033,31 +2034,28 @@ lemma oblOk_claim {ar : Arith} {vals : Array (Array ℝ)} (hR : Run ar Q.ops val
   unfold dotR
   linarith
 
-lemma oblOk_any {ar : Arith} {vals : Array (Array ℝ)} (hR : Run ar Q.ops vals) {st : State}
-    (hS : Good Q.ops st vals)
-    {L : Leaf} (h : oblOk Q (tabOf Q.ops) ⟨st, none, L⟩ = true)
-    (hV : ∀ v ∈ Q.any, ¬ Holds v (node vals 0) (node vals Q.ops.size)) : False := by
-  simp only [oblOk, Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true, List.any_eq_true,
-    decide_eq_true_eq] at h
-  obtain ⟨hw, hr⟩ := h
-  set y := node vals Q.ops.size
-  set x := node vals 0
+/-- The weighted sum of `d − a · x − c · y` over claims, in the form that `anyLow` bounds. -/
+lemma combo_eq (qs : List (ℚ × AnyClaim)) (x y : Array ℝ) :
+    ((Farkas.combo (qs.map fun q => (q.1, q.2.c, q.2.d))).2 : ℝ) -
+        dotR (Farkas.combo (qs.map fun q => (q.1, q.2.c, q.2.d))).1 y -
+        dotR (Farkas.combo (qs.map fun q => (q.1, q.2.a, 0))).1 x =
+      (qs.map fun q => (q.1 : ℝ) * (q.2.d - dotR q.2.c y - dotR q.2.a x)).sum := by
+  rw [(combo_rowL _ _).1, (combo_rowL _ _).1, (combo_rowL y _).2]
+  induction qs with
+  | nil => simp
+  | cons q qs ih =>
+    simp only [List.map_cons, List.sum_cons] at ih ⊢
+    linarith
+
+/-- **When every claim of a list is broken**, no weights at least 0 make the sum of
+`d − a · x − c · y` above 0, nor 0 with a weight above 0 on a claim that is not strict. -/
+lemma all_broken {ws : List ℚ} {cs : List AnyClaim} {x y : Array ℝ} (hw : ∀ w ∈ ws, 0 ≤ w)
+    (hV : ∀ v ∈ cs, ¬ Holds v x y) {low : ℝ}
+    (hlow : low ≤ ((ws.zip cs).map fun q => (q.1 : ℝ) * (q.2.d - dotR q.2.c y - dotR q.2.a x)).sum)
+    (hr : 0 < low ∨ 0 ≤ low ∧ ∃ q ∈ ws.zip cs, 0 < q.1 ∧ q.2.strict = false) : False := by
   let val : ℚ × AnyClaim → ℝ := fun q => (q.1 : ℝ) * (q.2.d - dotR q.2.c y - dotR q.2.a x)
-  have hlow : (anyLow Q (tabOf Q.ops) st L : ℝ) ≤ ((L.weights.zip Q.any).map val).sum := by
-    have h1 := nodeLow_le hR hS L.slopes le_rfl
-      (Farkas.combo ((L.weights.zip Q.any).map fun q => (q.1, q.2.c, q.2.d))).2
-      ((Farkas.combo ((L.weights.zip Q.any).map fun q => (q.1, q.2.c, q.2.d))).1.map
-        (- ·)).toArray
-      ((Farkas.combo ((L.weights.zip Q.any).map fun q => (q.1, q.2.a, 0))).1.map (- ·)).toArray
-    rw [rowV_toArray, rowV_toArray, dotR, dotR, dotR_neg, dotR_neg, ← dotR, ← dotR,
-      (combo_rowL _ _).1, (combo_rowL _ _).1, (combo_rowL y _).2] at h1
-    refine h1.trans (le_of_eq ?_)
-    induction L.weights.zip Q.any with
-    | nil => simp
-    | cons q qs ih =>
-      simp only [List.map_cons, List.sum_cons, val] at ih ⊢
-      linarith
-  have hb : ∀ q ∈ L.weights.zip Q.any, val q ≤ 0 ∧ (0 < q.1 → q.2.strict = false → val q < 0) := by
+  change low ≤ ((ws.zip cs).map val).sum at hlow
+  have hb : ∀ q ∈ ws.zip cs, val q ≤ 0 ∧ (0 < q.1 → q.2.strict = false → val q < 0) := by
     intro q hq
     have hq' := List.of_mem_zip (show (q.1, q.2) ∈ _ from hq)
     have hb := hV _ hq'.2
@@ -2069,16 +2067,34 @@ lemma oblOk_any {ar : Arith} {vals : Array (Array ℝ)} (hR : Run ar Q.ops vals)
         fun h1 _ => mul_neg_of_pos_of_neg (by exact_mod_cast h1) (by linarith)⟩
     · simp only [hs, ite_true, not_lt] at hb
       exact ⟨mul_nonpos_of_nonneg_of_nonpos h0 (by linarith), fun _ h' => absurd h' (by simp)⟩
-  have hall : ∀ y ∈ (L.weights.zip Q.any).map val, y ≤ 0 := by
+  have hall : ∀ y ∈ (ws.zip cs).map val, y ≤ 0 := by
     intro y hy
     obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hy
     exact (hb q hq).1
   rcases hr with hr | ⟨hr, q, hq, hq1, hq2⟩
-  · have : (0 : ℝ) < (anyLow Q (tabOf Q.ops) st L : ℚ) := by exact_mod_cast hr
-    linarith [sumR_nonpos hall]
-  · have : (0 : ℝ) ≤ (anyLow Q (tabOf Q.ops) st L : ℚ) := by exact_mod_cast hr
-    linarith [sumR_neg hall ⟨val q, List.mem_map.2 ⟨q, hq, rfl⟩,
-      (hb q hq).2 hq1 (by simpa using hq2)⟩]
+  · linarith [sumR_nonpos hall]
+  · linarith [sumR_neg hall ⟨val q, List.mem_map.2 ⟨q, hq, rfl⟩, (hb q hq).2 hq1 hq2⟩]
+
+lemma oblOk_any {ar : Arith} {vals : Array (Array ℝ)} (hR : Run ar Q.ops vals) {st : State}
+    (hS : Good Q.ops st vals)
+    {L : Leaf} (h : oblOk Q (tabOf Q.ops) ⟨st, none, L⟩ = true)
+    (hV : ∀ v ∈ Q.any, ¬ Holds v (node vals 0) (node vals Q.ops.size)) : False := by
+  simp only [oblOk, Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true, List.any_eq_true,
+    decide_eq_true_eq] at h
+  obtain ⟨hw, hr⟩ := h
+  refine all_broken hw hV (low := (anyLow Q (tabOf Q.ops) st L : ℚ)) ?_ ?_
+  · rw [← combo_eq]
+    have h1 := nodeLow_le hR hS L.slopes le_rfl
+      (Farkas.combo ((L.weights.zip Q.any).map fun q => (q.1, q.2.c, q.2.d))).2
+      ((Farkas.combo ((L.weights.zip Q.any).map fun q => (q.1, q.2.c, q.2.d))).1.map
+        (- ·)).toArray
+      ((Farkas.combo ((L.weights.zip Q.any).map fun q => (q.1, q.2.a, 0))).1.map (- ·)).toArray
+    rw [rowV_toArray, rowV_toArray, dotR, dotR, dotR_neg, dotR_neg] at h1
+    refine h1.trans (le_of_eq ?_)
+    simp only [dotR]; ring
+  · refine hr.imp (fun h => by exact_mod_cast h) fun h => ⟨by exact_mod_cast h.1, ?_⟩
+    obtain ⟨q, hq, hq1, hq2⟩ := h.2
+    exact ⟨q, hq, hq1, by simpa using hq2⟩
 
 lemma obls_sound {ar : Arith} {vals : Array (Array ℝ)} (hR : Run ar Q.ops vals)
     (hV : ∀ v ∈ Q.any, ¬ Holds v (node vals 0) (node vals Q.ops.size)) :
@@ -2118,6 +2134,27 @@ lemma mem_obls_parts {ar : Arith} {tab : Array IRows} : ∀ (t : Tree) (st : Sta
   | .leaf ls, st, o, h => ⟨(st, .leaf ls), by simp [parts], h⟩
   | .ranges t sl, st, o, h => ⟨(st, .ranges t sl), by simp [parts], h⟩
 
+/-- **What going forward gives is true of a run** from an input of the box, when every operation
+meets its conditions. -/
+theorem forward_good {ar : Arith} {ops : Array GOp} {l u : Array ℚ} {vals : Array (Array ℝ)}
+    (hR : Run ar ops vals) (hs : vals.size ≤ ops.size + 1) (hx : BoxA l u (node vals 0)) {s : State}
+    (hf : forward ar ops (tabOf ops) l u ops.size = some s)
+    (hok : ops.all (·.fits s.bs) = true) : Good ops s vals := by
+  obtain ⟨⟨h1, h2, -, hsft⟩, h3, h4⟩ := forward_inv hR hx _ le_rfl s hf
+  rw [Array.all_eq_true] at hok
+  refine ⟨fun k => ?_, fun i hi => (h4 i hi).1, fun i hi => (h4 i hi).2, fun i hi => ?_,
+    fun h => hR.soft (hsft ▸ h)⟩
+  · rcases Nat.lt_or_ge ops.size k with hk | hk
+    · have e1 : nodeB s.bs k = (#[], #[]) := by
+        have : s.bs[k]? = none := Array.getElem?_eq_none (by omega)
+        simp [nodeB, Array.getD_eq_getD_getElem?, this]
+      have e2 : node vals k = #[] := by
+        have : vals[k]? = none := Array.getElem?_eq_none (by omega)
+        simp [node, Array.getD_eq_getD_getElem?, this]
+      rw [e1, e2]; exact boxA_empty
+    · exact h3 k hk
+  · simpa [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hi] using hok i hi
+
 /-- **What a passing check says of a run**, exact or not, from an input of the box, if its input and
 its output break every claim of `any`. -/
 theorem checkWith_sound {ar : Arith} {t : Tree} (h : checkWith ar Q t = true)
@@ -2132,23 +2169,10 @@ theorem checkWith_sound {ar : Arith} {t : Tree} (h : checkWith ar Q t = true)
   | none => simp [hf] at h
   | some s =>
     simp only [hf, Bool.and_eq_true, Par.all_eq, Par.map_eq, List.all_map, List.all_eq_true,
-      Array.all_eq_true, Function.comp_apply, id_eq] at h
-    obtain ⟨⟨-, hok⟩, hall⟩ := h
-    obtain ⟨⟨h1, h2, -, hsft⟩, h3, h4⟩ := forward_inv hR hx _ le_rfl s hf
-    refine obls_sound hR hV t s ⟨fun k => ?_, fun i hi => (h4 i hi).1,
-      fun i hi => (h4 i hi).2, fun i hi => ?_, fun h => hR.soft (hsft ▸ h)⟩ fun o ho => ?_
-    · rcases Nat.lt_or_ge Q.ops.size k with hk | hk
-      · have e1 : nodeB s.bs k = (#[], #[]) := by
-          have : s.bs[k]? = none := Array.getElem?_eq_none (by omega)
-          simp [nodeB, Array.getD_eq_getD_getElem?, this]
-        have e2 : node vals k = #[] := by
-          have : vals[k]? = none := Array.getElem?_eq_none (by omega)
-          simp [node, Array.getD_eq_getD_getElem?, this]
-        rw [e1, e2]; exact boxA_empty
-      · exact h3 k hk
-    · simpa [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hi] using hok i hi
-    · obtain ⟨p, hp, ho'⟩ := mem_obls_parts t s o ho
-      exact hall p hp o ho'
+      Function.comp_apply, id_eq] at h
+    refine obls_sound hR hV t s (forward_good hR hs hx hf h.1.2) fun o ho => ?_
+    obtain ⟨p, hp, ho'⟩ := mem_obls_parts t s o ho
+    exact h.2 p hp o ho'
 
 /-- A passing check says that the graph is well formed. -/
 lemma wellFormed_of_check {ar : Arith} {t : Tree} (h : checkWith ar Q t = true) :

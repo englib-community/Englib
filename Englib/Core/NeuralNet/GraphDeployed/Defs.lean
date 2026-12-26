@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.NeuralNet.GraphFloat.Defs
-public import Englib.Core.NeuralNet.GraphProof.Defs
+public import Englib.Core.NeuralNet.GraphFast.Defs
 public import Englib.Core.NeuralNet.SoftmaxError.Defs
 
 /-!
@@ -133,7 +133,8 @@ def arithF (P : Prec) (L : Lib) : Arith where
     | _, _, _ => none
 
 /-- **The check** for the network as run in floating point. -/
-def checkF (P : Prec) (L : Lib) (Q : Query) (t : Tree) : Bool := checkWith (arithF P L) Q t
+def checkF (P : Prec) (L : Lib) (Q : Query) (t : Tree) : Bool :=
+  GraphFast.checkWith (arithF P L) Q t
 
 end GraphProof
 

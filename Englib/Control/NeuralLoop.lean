@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Control.NeuralLoop.Defs
-public import Englib.Core.NeuralNet.GraphProof
+public import Englib.Core.NeuralNet.GraphFast
 
 /-!
 # A plant steered by a neural network, at every time
@@ -341,7 +341,7 @@ lemma dotR_unit (n i : ℕ) (hi : i < n) (s : ℚ) (y : Array ℝ) :
 /-- **A passing proof takes the states of a region into the next one**, whatever the disturbance and
 the errors within their bounds. -/
 theorem step_mem {L : Loop} (hT : inverseOk L = true) {S S' : Region} {t : GraphProof.Tree}
-    (h : GraphProof.check (query L S S') t = true) {x x' : Array ℝ} (hx : In L S x)
+    (h : GraphFast.check (query L S S') t = true) {x x' : Array ℝ} (hx : In L S x)
     (hn : Next L x x') : In L S' x' := by
   obtain ⟨hxs, z, hz, hxz⟩ := hx
   obtain ⟨hxs', w, v, e, hw, hv, he, hstep⟩ := hn
@@ -350,7 +350,7 @@ theorem step_mem {L : Loop} (hT : inverseOk L = true) {S S' : Region} {t : Graph
     · exact boxA_vec fun j hj => by have := abs_le.1 (hw j hj); push_cast; exact this
     · exact boxA_vec fun j hj => by have := abs_le.1 (hv j hj); push_cast; exact this
     · exact boxA_vec fun j hj => by have := abs_le.1 (he j hj); push_cast; exact this
-  have hc := GraphProof.sound_all h rfl hbox
+  have hc := GraphFast.sound_all h rfl hbox
   -- the next state, in the coordinates of the regions
   have hmeas : (vec L.n fun i => at0 x i + e i) = vec L.n fun i => ofZ L z i + e i := by
     unfold vec

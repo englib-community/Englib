@@ -199,7 +199,7 @@ def verifyNeuralLoop (c : NeuralLoopLit) : Except String VerifiedNeuralLoop := d
         unless NeuralLoop.limitOk L S l do throw s!"limits[{i}]: it does not hold in region {k}"
     for q in NeuralLoop.steps Ss.toList, t in ts, k in [0:Ss.size] do
       let Q := NeuralLoop.query L q.1 q.2
-      unless GraphProof.check Q t do
+      unless GraphFast.check Q t do
         let to := if k + 1 = Ss.size then "itself" else s!"region {k + 1}"
         match graphProofWhy GraphProof.exactA Q t with
         | .error e =>
