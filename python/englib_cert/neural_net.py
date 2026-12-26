@@ -23,6 +23,7 @@ from functools import cached_property
 from typing import Mapping, Sequence
 
 from ._common import _rat, fraction_text
+from ._graph_functions import FUNCTIONS, bounds, value
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
 __all__ = [
@@ -484,7 +485,9 @@ def _pair(v, d):
 
 def _expand(nodes: Sequence[dict], n: int) -> list[tuple]:
     """The operations of ``Cert.readOp``: ``("affine", src, rows, bias)``, ``("relu", src)``,
-    ``("leaky", src, a)``, ``("add", a, b)`` or ``("max", src, groups)``."""
+    ``("leaky", src, a)``, ``("add", a, b)``, ``("mul", a, b)``, ``("max", src, groups)``,
+    ``("softmax", src)`` (``("softmax", src, n)`` by rows of ``n`` entries) or ``(kind, src)`` for a
+    function of ``FUNCTIONS``."""
     sizes, ops = [n], []
     for k, o in enumerate(nodes):
         src = o.get("input", k)
@@ -528,15 +531,25 @@ def _expand(nodes: Sequence[dict], n: int) -> list[tuple]:
             ops.append(("affine", src, [[(k2, Fraction(o["scale"][k2 // per]))] for k2 in range(m)],
                         [Fraction(o["shift"][k2 // per]) for k2 in range(m)]))
             size = m
+        elif op == "softmax" and "row" in o:
+            if o["row"] < 1 or m % o["row"]:
+                raise ValueError(f"nodes[{k}].row: must divide the {m} entries of its input")
+            ops.append(("softmax", src, o["row"]))
+            size = m
         elif op in ("relu", "sigmoid", "tanh", "softmax"):
             ops.append((op, src))
+            size = m
+        elif op in FUNCTIONS:
+            ops.append((FUNCTIONS[op], src))
             size = m
         elif op == "leakyRelu":
             ops.append(("leaky", src, Fraction(o["slope"])))
             size = m
-        elif op == "add":
+        elif op in ("add", "mul"):
             a, b = o["inputs"]
-            ops.append(("add", a, b))
+            if sizes[a] != sizes[b]:
+                raise ValueError(f"nodes[{k}].inputs: {sizes[a]} and {sizes[b]} entries")
+            ops.append((op, a, b))
             size = sizes[a]
         elif op == "maxpool2d":
             C, H, W = o["channels"], o["height"], o["width"]
@@ -566,6 +579,18 @@ def _expand(nodes: Sequence[dict], n: int) -> list[tuple]:
     return ops
 
 
+def _rows(op, v):
+    """The rows of a softmax."""
+    n = op[2] if len(op) > 2 else len(v)
+    return [v[i:i + n] for i in range(0, len(v), n)]
+
+
+def _softmax(v):
+    top = max(float(a) for a in v)
+    e = [math.exp(float(a) - top) for a in v]
+    return [Fraction(t / sum(e)) for t in e]
+
+
 def _leaky(a, x):
     return x if x >= 0 else a * x
 
@@ -593,8 +618,9 @@ def _graph_run(ops, first, step, every=False):
 
 def graph_eval(nodes: Sequence[dict], x: Sequence) -> list[Fraction]:
     """The output of a network graph (nodes as in a ``net-graph-bounds`` certificate) for the
-    input ``x``, as ``NeuralNet.gEval``: in exact arithmetic, except the sigmoid, tanh and
-    softmax, computed in floating point (a test of the producer, not a bound)."""
+    input ``x``, as ``NeuralNet.gEval``: in exact arithmetic, except the sigmoid, tanh, softmax,
+    exponential, sine and cosine, computed in floating point (a test of the producer, not a
+    bound)."""
     def step(vals, op):
         kind, src = op[0], op[1]
         v = vals[src]
@@ -608,9 +634,11 @@ def graph_eval(nodes: Sequence[dict], x: Sequence) -> list[Fraction]:
         if kind == "tanh":
             return [Fraction(math.tanh(float(a))) for a in v]
         if kind == "softmax":
-            top = max(float(a) for a in v)
-            e = [math.exp(float(a) - top) for a in v]
-            return [Fraction(t / sum(e)) for t in e]
+            return [y for r in _rows(op, v) for y in _softmax(r)]
+        if kind == "mul":
+            return [p * q for p, q in zip(vals[op[1]], vals[op[2]])]
+        if kind in FUNCTIONS.values():
+            return [value(kind, a) for a in v]
         if kind == "leaky":
             return [_leaky(op[2], a) for a in v]
         if kind == "add":
@@ -635,7 +663,16 @@ def _graph_box(ops, lo, hi, every=False):
         if kind == "tanh":
             return [2 * _sig_lo(2 * a) - 1 for a in l], [2 * _sig_hi(2 * b) - 1 for b in u]
         if kind == "softmax":
-            return _soft_lo(l, u), _soft_hi(l, u)
+            rows = list(zip(_rows(op, l), _rows(op, u)))
+            return [y for a, b in rows for y in _soft_lo(a, b)], \
+                [y for a, b in rows for y in _soft_hi(a, b)]
+        if kind == "mul":
+            (la, ua), (lb, ub) = vals[op[1]], vals[op[2]]
+            rs = [_imul(*t) for t in zip(la, ua, lb, ub)]
+            return [r[0] for r in rs], [r[1] for r in rs]
+        if kind in FUNCTIONS.values():
+            rs = [bounds(kind, a, b, _exp_dn, _exp_up) for a, b in zip(l, u)]
+            return [r[0] for r in rs], [r[1] for r in rs]
         if kind == "leaky":
             return ([_leaky_lo(op[2], a, b) for a, b in zip(l, u)],
                     [_leaky_hi(op[2], a, b) for a, b in zip(l, u)])
@@ -758,8 +795,17 @@ def graph_slopes(nodes: Sequence[dict], input_low: Sequence, input_high: Sequenc
                          for i, w in row), Fraction(0)) for j in range(n)] for row in rows],
                    [[sum(((w * _at(_rowof(SH, i), j) if w >= 0 else w * _at(_rowof(SL, i), j))
                          for i, w in row), Fraction(0)) for j in range(n)] for row in rows])
-        elif kind in ("relu", "leaky", "sigmoid", "tanh"):
+        elif kind in ("relu", "leaky", "sigmoid", "tanh", *FUNCTIONS.values()):
             def T(k):
+                if kind == "square":
+                    return 2 * l[k], 2 * u[k]
+                if kind == "exp":
+                    return _exp_dn(l[k]), _exp_up(u[k])
+                if kind == "recip":
+                    a, b = -1 / (l[k] * l[k]), -1 / (u[k] * u[k])
+                    return (a, b) if l[k] > 0 else (b, a)
+                if kind in ("sin", "cos"):
+                    return Fraction(-1), Fraction(1)
                 if kind == "relu":
                     return _relu_t(l[k], u[k])
                 if kind == "leaky":
@@ -768,9 +814,15 @@ def graph_slopes(nodes: Sequence[dict], input_low: Sequence, input_high: Sequenc
             pairs = [[_imul(*T(k), _at(_rowof(SL, k), j), _at(_rowof(SH, k), j))
                       for j in range(n)] for k in range(len(l))]
             new = ([[p[0] for p in r] for r in pairs], [[p[1] for p in r] for r in pairs])
-        elif kind == "add":
+        elif kind in ("add", "mul"):
             (AL, AH), (BL, BH) = slopes[op[1]], slopes[op[2]]
             m = len(boxes[op[1]][0])
+            if kind == "mul":
+                def scale(box, L, H):
+                    ps = [[_imul(box[0][k], box[1][k], _at(_rowof(L, k), j), _at(_rowof(H, k), j))
+                           for j in range(n)] for k in range(m)]
+                    return [[p[0] for p in r] for r in ps], [[p[1] for p in r] for r in ps]
+                (AL, AH), (BL, BH) = (scale(boxes[op[2]], AL, AH), scale(boxes[op[1]], BL, BH))
             new = ([[_at(_rowof(AL, k), j) + _at(_rowof(BL, k), j) for j in range(n)]
                     for k in range(m)],
                    [[_at(_rowof(AH, k), j) + _at(_rowof(BH, k), j) for j in range(n)]

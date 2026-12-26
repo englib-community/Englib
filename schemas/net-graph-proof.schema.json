@@ -415,7 +415,7 @@
                       "op": {
                         "type": "integer",
                         "minimum": 0,
-                        "description": "The operation, relu, leakyRelu, a pooling, sigmoid or tanh: its index in nodes."
+                        "description": "The operation that is not affine nor a sum: its index in nodes."
                       },
                       "entries": {
                         "type": "array",
@@ -423,14 +423,14 @@
                           "type": "integer",
                           "minimum": 0
                         },
-                        "description": "Entries of its input (of its output for a pooling, sigmoid or tanh), in increasing order."
+                        "description": "Entries of its input (of its output for a pooling or a smooth function), in increasing order. For mul, 2 j and 2 j + 1 are output j with the first and the second factor."
                       },
                       "values": {
                         "type": "array",
                         "items": {
                           "$ref": "common.schema.json#/$defs/rat"
                         },
-                        "description": "Their slopes; for a pooling, sigmoid or tanh, factors: the part that uses the checker's line (default 1)."
+                        "description": "Their slopes; for a pooling or a smooth function, factors: the part that uses the checker's line (default 1; for a softmax 0)."
                       }
                     }
                   }
@@ -460,7 +460,7 @@
                 "op": {
                   "type": "integer",
                   "minimum": 0,
-                  "description": "The operation, relu, leakyRelu, a pooling, sigmoid or tanh: its index in nodes."
+                  "description": "The operation that is not affine nor a sum: its index in nodes."
                 },
                 "entries": {
                   "type": "array",
@@ -468,14 +468,14 @@
                     "type": "integer",
                     "minimum": 0
                   },
-                  "description": "Entries of its input (of its output for a pooling, sigmoid or tanh), in increasing order."
+                  "description": "Entries of its input (of its output for a pooling or a smooth function), in increasing order. For mul, 2 j and 2 j + 1 are output j with the first and the second factor."
                 },
                 "values": {
                   "type": "array",
                   "items": {
                     "$ref": "common.schema.json#/$defs/rat"
                   },
-                  "description": "Their slopes; for a pooling, sigmoid or tanh, factors: the part that uses the checker's line (default 1)."
+                  "description": "Their slopes; for a pooling or a smooth function, factors: the part that uses the checker's line (default 1; for a softmax 0)."
                 }
               }
             }

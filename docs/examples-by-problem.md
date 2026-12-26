@@ -219,6 +219,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does a state machine give the same outputs as another for every sequence of inputs? [`mealy_crossing.py`](../examples/python/mealy_crossing.py)
 - Does a neural network keep an unstable machine in its safe region for ever? [`neural_pendulum.py`](../examples/python/neural_pendulum.py)
 - Can a system give back more energy than it received (passivity)? [`passivity.py`](../examples/python/passivity.py)
+- Does a neural controller keep a pendulum upright far from the vertical, where its model is [`pendulum_sine.py`](../examples/python/pendulum_sine.py)
 - Does a controller hold a mass on a spring and a damper? [`pid.py`](../examples/python/pid.py)
 - Is a control loop stable for every response time of its task up to a bound? [`response_time.py`](../examples/python/response_time.py)
 - Does a control loop overshoot less than 10 % for every damping? [`robust_overshoot.py`](../examples/python/robust_overshoot.py)
@@ -434,6 +435,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 ## How wrong can a computer model be?
 
+- Does a small attention network keep its answer when every number of its input may change a [`attention_proof.py`](../examples/python/attention_proof.py)
 - How far can a finite element answer for a heated rod be from the true one? [`bar_error_heated_rod.py`](../examples/python/bar_error_heated_rod.py)
 - Do the outputs of a neural network run in bfloat16 stay within bounds for every input [`bfloat16_net.py`](../examples/python/bfloat16_net.py)
 - Does a convolutional network keep its answer once it runs in half precision? [`cnn_deployed.py`](../examples/python/cnn_deployed.py)

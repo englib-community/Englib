@@ -7,6 +7,7 @@ module
 
 public import Englib.Core.NeuralNet.GraphFloat.Defs
 public import Englib.Core.NeuralNet.GraphProof.Defs
+public import Englib.Core.NeuralNet.SoftmaxError.Defs
 
 /-!
 # Properties of network graphs as run in floating point: definitions
@@ -75,11 +76,40 @@ def recipLinesF (P : Prec) (l u : Rat) : Option SmoothLine.Lines :=
   let M := amax (1 / u) (1 / l)
   if addOk P M then (SmoothLine.recipLines l u).map (·.widen (addErr P M)) else none
 
+/-- Bounds on the errors of the entries of a softmax of `m` inputs in the box `[l, u]`, in rows of
+`n` entries, against the exact softmax of the same inputs, on the grid: `SoftmaxError.total` for
+each row. Nothing where its conditions fail, or for a softmax that does not subtract the largest
+input. -/
+def softErrs (P : Prec) (L : Lib) (n : Nat) (l u : Array Rat) : Array Int :=
+  match L.exp with
+  | none => #[]
+  | some c =>
+    let W := (Array.range (l.size / n)).map fun k =>
+      SoftmaxError.width (rowAt n l k).toList (rowAt n u k).toList
+    if L.shift && W.all (SoftmaxError.ok P c · n) then
+      let e := W.map fun w => up gridBits (SoftmaxError.total P c w n)
+      (Array.range l.size).map fun j => e.getD (j / n) 0
+    else #[]
+
+/-- The box of a softmax as run and its errors: the box of `GOp.boxF`, cut by the exact one widened
+by the errors where they are bounded. -/
+def softStep (P : Prec) (L : Lib) (bs : Boxes) (s : Nat) (op : GOp) :
+    (Array Rat × Array Rat) × Array Int :=
+  let lu := nodeB bs s
+  let b := op.boxF P L bs
+  let E := softErrs P L (softLen lu.1.size op) lu.1 lu.2
+  if E.isEmpty then (b, E)
+  else
+    let x := op.box bs
+    ((Array.zipWith max b.1 (Array.zipWith (fun q e => q - ofGrid e) x.1 E),
+      Array.zipWith min b.2 (Array.zipWith (fun q e => q + ofGrid e) x.2 E)), E)
+
 /-- **The arithmetic of a network run in floating point** with the precisions `P` and the library
 `L`: for an affine map, the bounds of `affineBounds` widened by the rounding error of each row
 (`rowErrA`, for its bound of `|b| + Σ |w_j x_j|`); for the others, `GOp.boxF` and `errF`. The lines
 are those of a reciprocal, and of a sigmoid, a tanh, an exponential, a sine or a cosine of declared
-accuracy; a sigmoid computed from the exponential and a softmax have their box only. -/
+accuracy; a sigmoid computed from the exponential has its box only. A softmax has the errors of
+`softErrs`. -/
 def arithF (P : Prec) (L : Lib) : Arith where
   step T bs op :=
     match op with
@@ -91,6 +121,7 @@ def arithF (P : Prec) (L : Lib) : Arith where
         some ((Array.zipWith (fun q e => ofGrid (q.1 - e)) r e,
           Array.zipWith (fun q e => ofGrid (q.2.1 + e)) r e), e)
       else none
+    | .softmax s | .softrows s _ => if op.okF P L bs then some (softStep P L bs s op) else none
     | op => if op.okF P L bs then some (op.boxF P L bs, errF P bs op) else none
   line
     | .sigmoid _, l, u => libLines P (SmoothLine.sigLines l u) L.sigmoid

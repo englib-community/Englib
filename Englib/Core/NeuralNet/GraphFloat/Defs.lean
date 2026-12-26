@@ -417,8 +417,8 @@ def optOk (P : Prec) (c : Option Rat) (a b : Rat) : Bool :=
 have the same length), every entry of a leaky ReLU `leakyOkF`, every group of a max pooling is
 nonempty, every product, square and reciprocal `roundOk`. **The sigmoid, tanh, softmax,
 exponential, sine and cosine are refused** (`false`) unless the accuracy of the
-library they need is declared in `L` (`sigOkL`, `tanhOkL`, `softOkF`, `expOkO`, `optOk`): their value in
-floating point depends on the library, whose accuracy is then assumed, not proved. -/
+library they need is declared in `L` (`sigOkL`, `tanhOkL`, `softOkF`, `expOkO`, `optOk`): their
+value in floating point depends on the library, whose accuracy is then assumed, not proved. -/
 def GOp.okF (P : Prec) (L : Lib) (bs : Array (Array Rat × Array Rat)) : GOp → Bool
   | .affine s rows b =>
     (rows.toList.zip b.toList).all fun r =>

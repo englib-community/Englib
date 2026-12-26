@@ -11,8 +11,8 @@ from __future__ import annotations
 from typing import Sequence
 
 from .neural_net import FORMATS, graph_eval
-from .neural_net_graph_float import (_graph_box_float, _library, _precisions, _run_fields,
-                                     graph_float_eval)
+from .neural_net_graph_float import (_accuracies, _graph_box_float, _library, _precisions,
+                                     _run_fields, graph_float_eval)
 from .neural_net_graph_proof import _prove
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
@@ -45,7 +45,7 @@ def net_graph_deployed_certificate(*, nodes: Sequence[dict], input_low: Sequence
         r = _graph_box_float(ops, lo, hi, prec, lib, whole=True)
         if isinstance(r, str):
             raise ValueError(f"on the input box, {r}")
-        return prec, r, lib[1:3]
+        return prec, r, _accuracies(lib)
 
     runs = [(lambda x: graph_eval(nodes, x), "")]
     if all(f in FORMATS for f in (fmt, products or fmt, output or fmt) if f != "exact"):

@@ -1356,6 +1356,8 @@ public import Englib.Core.NeuralNet.Slope
 public import Englib.Core.NeuralNet.Slope.Defs
 public import Englib.Core.NeuralNet.SmoothLine
 public import Englib.Core.NeuralNet.SmoothLine.Defs
+public import Englib.Core.NeuralNet.SoftmaxError
+public import Englib.Core.NeuralNet.SoftmaxError.Defs
 public import Englib.Core.NeuralNet.SoftmaxLine
 public import Englib.Core.NeuralNet.SoftmaxLine.Defs
 public import Englib.Core.NeuralNet.TrigLine

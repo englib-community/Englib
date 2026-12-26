@@ -42,7 +42,9 @@ default the node just before it). The output of the network is its last node. Th
   nonempty, any indices of the input): max pooling of any shape, or the maximum of several
   entries;
 * `globalMaxPool`: the maximum of each of `channels` equal blocks (global max pooling);
-* `sigmoid`, `tanh`, `softmax` (over the whole vector).
+* `sigmoid`, `tanh`, `softmax` (over the whole vector, or over each row of `row` entries);
+* `mul` (`inputs`: two nodes of the same size), entry by entry; `square`, `exp`, `sin`, `cos`, and
+  `reciprocal`, refused where the interval of an input holds 0.
 
 The checker expands `dense`, `sparse`, `conv2d` and `scale` into sparse affine maps and
 `maxpool2d`, `globalMaxPool` into groups (`Englib.Core.NeuralNet.Graph`), then propagates boxes

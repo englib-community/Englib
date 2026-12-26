@@ -25,6 +25,12 @@ has the claims and the proofs of the first, and the arithmetic of the second.
 reach it. So each error counts for what it does to the claim, and an error that comes through two branches of a
 residual connection may cancel. `{"ranges": true}` narrows the boxes, and bounds the errors again there.
 
+**Products and softmax.** A `mul`, a `square` and a `reciprocal` have the error of one rounding, as an `add`.
+`exp`, `sin` and `cos` have lines, moved apart by the declared accuracy of the library. A softmax as run is
+within a computed bound of the exact softmax of the same inputs
+(`Englib/Core/NeuralNet/SoftmaxError.lean`, `softF_err`), so it has the planes of `net-graph-proof`; this
+needs the default `"subtractMax": true`, otherwise it is known by its box only.
+
 The boxes and the errors of the affine maps are computed in integers, on a grid of `2^(−80)`, rounded
 outward.
 
@@ -39,7 +45,7 @@ are in `Englib/Core/NeuralNet/GraphDeployed.lean` (`run_float`, `affineF_mem`, `
   [`net-graph-float-bounds`](net-graph-float-bounds.md) for what the model leaves out);
 - that a sigmoid computed from the exponential follows its input: it is known by its box only (declare
   `"sigmoid"` to have lines);
-- the accuracy of the library of a sigmoid, tanh or softmax: it is declared, and the report says so;
+- the accuracy of the library of a sigmoid, tanh, softmax, `exp`, `sin` or `cos`: it is declared, and the report says so;
 - the rounding of an input before the network reads it: the box is that of the numbers it reads;
 - that the operations and weights are those of the device;
 - whether the network is an accurate model.

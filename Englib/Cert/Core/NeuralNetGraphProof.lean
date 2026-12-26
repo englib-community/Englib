@@ -31,12 +31,12 @@ of a box, with a proof by case splits and backward linear bounds
 `nodes` are the operations of `net-graph-bounds`; node 0 is the input and node `k + 1` the output
 of `nodes[k]`. The claims, `objective` and `bound`, `claims` or `anyOf`, are those of `relu-proof`.
 `proof` lists a tree in preorder: `{"ranges": true}`, followed by its subtree, narrows the boxes
-of the nodes (it may have `slopes`, as below); `{"split": [i, j]}` cuts entry `j` of node `i` at `value` (default 0) and is
-followed by the case `≤ value`, then the case `≥ value`; `{"backward": [...]}` is a leaf, with an
-entry per claim (one with `anyOf`): some `slopes`, for entries of the input of the ReLU
-`nodes[op]` (or, for a pooling, a softmax or a function such as the sigmoid, the factors of the lines
-of some outputs; for a product, entries `2 j` and `2 j + 1` are the slopes of output `j` for the
-first and the second factor), and
+of the nodes (it may have `slopes`, as below); `{"split": [i, j]}` cuts entry `j` of node `i` at
+`value` (default 0) and is followed by the case `≤ value`, then the case `≥ value`;
+`{"backward": [...]}` is a leaf, with an entry per claim (one with `anyOf`): some `slopes`, for
+entries of the input of the ReLU `nodes[op]` (or, for a pooling, a softmax or a function such as the
+sigmoid, the factors of the lines of some outputs; for a product, entries `2 j` and `2 j + 1` are
+the slopes of output `j` for the first and the second factor), and
 the `weights` of the claims of `anyOf` (1 each by default). The checker computes every bound.
 
 ## Main definitions

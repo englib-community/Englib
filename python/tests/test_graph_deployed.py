@@ -13,8 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from englib_cert import (GraphCounterexample, graph_eval, graph_float_eval,  # noqa: E402
                          net_graph_deployed_certificate, net_graph_proof_certificate)
 from englib_cert.neural_net import _expand  # noqa: E402
-from englib_cert.neural_net_graph_float import (_graph_box_float, _library,  # noqa: E402
-                                                _precisions)
+from englib_cert.neural_net_graph_float import (_accuracies, _graph_box_float,  # noqa: E402
+                                                _library, _precisions)
 from test_graph_proof import random_graph  # noqa: E402
 
 try:
@@ -73,7 +73,7 @@ class GraphDeployed(unittest.TestCase):
             ops, lo, hi = _expand(nodes, 16), [F(0)] * 16, [F(1)] * 16
             prec = _precisions("binary16", None, None, "keep")
             boxes = _graph_box_float(ops, lo, hi, prec, _library(lib), whole=True)
-            S = _graph_backward.Graph(ops, lo, hi, (prec, boxes, _library(lib)[1:3]))
+            S = _graph_backward.Graph(ops, lo, hi, (prec, boxes, _accuracies(_library(lib))))
             low, up = S.ranges()
             C = gen.normal(size=(6, 2))
             bound = S.back(S.top, C, 0.0, 0.0, low, up,

@@ -32,6 +32,9 @@ their **slopes** (difference quotients) with respect to each input
   `[0, 1]`; leaky ReLU likewise with its slope `a`, any fraction (`a` instead of 0, and the
   interval between `a` and 1 where the box contains 0);
 - the sigmoid multiplies them by `[0, 1/4]` and tanh by `[0, 1]` (mean value theorem);
+- a product `x y` adds the slopes of `x` times the interval of `y` and the slopes of `y` times that of `x`;
+  `square`, `exp` and `reciprocal` multiply them by the slopes of the function over its interval, `sin` and
+  `cos` by `[−1, 1]`;
 - max pooling takes the least and greatest over each group.
 
 For any two inputs `x`, `y` of the box, each output then changes by `Σ_j s_j (y_j − x_j)` with

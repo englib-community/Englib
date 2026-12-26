@@ -220,9 +220,9 @@ def floatWhat : GOp → String
       above 1/u"
   | .sin .. | .cos .. => "a declared accuracy is below 0, or the result may exceed the largest \
       number of the output format"
-  | .softmax .. | .softrows .. => "an exponential or the sum of the exponentials may overflow, the sum may \
-      come near 0 with the declared accuracy and the rounding of its terms, the vector is too \
-      long for the precision of the sums, or a declared accuracy is below 0 or above 1/u"
+  | .softmax .. | .softrows .. => "an exponential or the sum of the exponentials may overflow, the \
+      sum may come near 0 with the declared accuracy and the rounding of its terms, the vector \
+      is too long for the precision of the sums, or a declared accuracy is below 0 or above 1/u"
 
 /-- Say why a cell fails: the first operation whose conditions fail, or the first output
 bound. -/

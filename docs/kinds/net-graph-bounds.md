@@ -6,7 +6,8 @@
 
 `relu-bounds` takes a chain of dense layers with ReLU between them. Networks in use have more
 in them: convolutions, batch normalisations, residual connections, max pooling, leaky ReLUs,
-sigmoids, tanh and softmax.
+sigmoids, tanh and softmax; attention multiplies two of its own values, and models of physics have
+products, squares, sines and cosines.
 This kind takes a network as a list of operations, each reading earlier nodes.
 
 ```json
@@ -41,7 +42,17 @@ This kind takes a network as a list of operations, each reading earlier nodes.
 | `globalMaxPool` | `channels` (dividing the size of the input) | the maximum of each of `channels` equal blocks |
 | `sigmoid` | | `1 / (1 + e^(−x))` |
 | `tanh` | | `tanh x` |
-| `softmax` | | `e^(x_i) / Σ_j e^(x_j)` over the whole vector: probabilities |
+| `softmax` | `row` (optional): the length of the rows | `e^(x_i) / Σ_j e^(x_j)` over the whole vector (probabilities), or over each row of `row` entries (the scores of an attention) |
+| `mul` | `inputs`: two nodes of the same size | the products of their entries, one by one |
+| `square` | | `x²`, with tighter bounds than `mul` of a node with itself |
+| `exp` | | `e^x` |
+| `reciprocal` | | `1 / x`; refused where the interval of an input holds 0 |
+| `sin`, `cos` | | the sine and cosine, in radians |
+
+**A matrix product** `C = A B` of two nodes is a `sparse` node that copies the entries of `A`, one that
+copies those of `B`, a `mul`, and a `sparse` node that sums the products. `matmul_nodes` in the Python
+package writes these four nodes. A quotient is a `reciprocal` and a `mul`, and a power is a product of
+squares.
 
 Images are stored channel first, then rows, then columns (entry `(c · height + y) · width + x`).
 A property of the outputs is one more `dense` node, such as a margin `y₀ − y₁` between two
@@ -59,7 +70,10 @@ of a negative slope is not monotone: its least value over `[l, u]` is `l` if `l 
 `slope · u` if `u ≤ 0`, else 0 (at its kink); its greatest is at one of the ends
 (`NeuralNet.leaky_mem`). Softmax entry `i` is `1 / (1 + e^(−x_i) Σ_{j ≠ i}
 e^(x_j))`: it grows with `x_i` and falls with the others, so each bound takes `x_i` at one end
-and the others at the other.
+and the others at the other. A product is bounded by its values at the four corners, a square at the
+ends and at 0, the exponential and the reciprocal at the ends. The sine and cosine are bounded on 8
+equal cells, each from the value and the derivative at its middle (`Englib/Core/NeuralNet/TrigLine.lean`):
+the range is off by about the square of the length of the interval over 512, so split a long one.
 
 `e^x` is enclosed by `Englib.Core.Elementary.Exp`: 20 Taylor terms with a bound on the rest,
 on a grid of `10⁻¹⁵`, its argument first rounded outward to that grid. `tanh x` is bounded as

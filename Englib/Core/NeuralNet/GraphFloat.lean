@@ -351,6 +351,16 @@ lemma boxA_cast {l u x : Array ℚ} : BoxA l u (castA x) ↔ BoxQ l u x := by
   refine and_congr_right fun _ => and_congr_right fun _ => forall_congr' fun j => ?_
   exact and_congr (by exact_mod_cast Iff.rfl) (by exact_mod_cast Iff.rfl)
 
+lemma forall₂_getD {α : Type} {R : α → ℚ → Prop} : ∀ {l : List α} {y : List ℚ},
+    List.Forall₂ R l y → l.length = y.length ∧ ∀ j (h : j < l.length), R l[j] (y.getD j 0)
+  | _, _, .nil => ⟨rfl, fun j h => absurd h (by simp)⟩
+  | _, _, .cons h hs => by
+    obtain ⟨h1, h2⟩ := forall₂_getD hs
+    refine ⟨by simp [h1], fun j hj => ?_⟩
+    rcases j with _ | j
+    · simpa using h
+    · simpa using h2 j (by simpa using hj)
+
 end GraphProof
 
 open GraphProof

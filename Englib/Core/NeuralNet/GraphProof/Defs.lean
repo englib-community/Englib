@@ -140,14 +140,15 @@ abbrev Errs := Array (Array Int)
 /-- **How the operations are computed**, exactly or with errors. -/
 structure Arith where
   /-- From the integer rows of an operation (`intRows`) and the boxes of the nodes: the box of its
-  output and bounds on its errors (for a smooth operation the box alone matters); `none` where its
-  conditions fail. -/
+  output and bounds on its errors (for a smooth operation the box alone matters, except a softmax,
+  whose errors may be given); `none` where its conditions fail. -/
   step : IRows → Boxes → GOp → Option ((Array Rat × Array Rat) × Array Int)
   /-- Lines around an entry of the output of a smooth operation, for an entry of its input in
   `[l, u]`; `none` if there are none. -/
   line : GOp → Rat → Rat → Option Lines
-  /-- Whether a softmax gives its exact value, so that it may be replaced by planes
-  (`SoftmaxLine.plane`); otherwise it is known by its box. -/
+  /-- Whether every softmax gives its exact value, so that it may be replaced by planes
+  (`SoftmaxLine.plane`); otherwise it may where `step` bounds its errors, and is known by its box
+  where it does not. -/
   soft : Bool := false
 
 /-- The exact operations, over the real numbers. -/
@@ -356,18 +357,21 @@ def squareBack (l u : Array Rat) :
 
 /-- A softmax of rows of `n` entries back, from entry `j` of its output, in the box `[l, u]`: a part
 of the coefficient `A` uses a plane (`SoftmaxLine.plane`), the rest the box. The part is `A` times
-the factor given for the entry, 0 if there is none. `rows` describes the inputs. -/
-def softBack (rows : Array (Array SoftmaxLine.Entry)) (n : Nat) (l u : Array Rat) :
+the factor given for the entry, 0 if there is none. `rows` describes the inputs, and `E` bounds the
+errors of the entries on the grid: the plane is for the exact value. -/
+def softBack (rows : Array (Array SoftmaxLine.Entry)) (n : Nat) (E : Array Int) (l u : Array Rat) :
     Nat → List Rat → List (Nat × Rat) → Rat → Array Rat → Rat × Array Rat
   | _, [], _, c, acc => (c, acc)
   | j, A :: As, ps, c, acc =>
     let fp := pickOr 0 j ps
     let B := roundSlope (A * fp.1)
-    if A = 0 then softBack rows n l u (j + 1) As fp.2 c acc
-    else if B = 0 ∨ ¬ j < l.size then softBack rows n l u (j + 1) As fp.2 (c + lowAt l u j A) acc
+    if A = 0 then softBack rows n E l u (j + 1) As fp.2 c acc
+    else if B = 0 ∨ ¬ j < l.size then softBack rows n E l u (j + 1) As fp.2 (c + lowAt l u j A) acc
     else
-      let r := SoftmaxLine.plane (rows.getD (j / n) #[]) (j / n * n) (j % n) B (at0 l j) (at0 u j)
-      softBack rows n l u (j + 1) As fp.2 (c + lowAt l u j (A - B) + r.1)
+      let e := ofGrid (at0 E j)
+      let r := SoftmaxLine.plane (rows.getD (j / n) #[]) (j / n * n) (j % n) B
+        (at0 l j - e) (at0 u j + e)
+      softBack rows n E l u (j + 1) As fp.2 (c + lowAt l u j (A - B) + r.1 - Float.qabs B * e)
         (r.2.foldl (fun acc p => bump acc p.1 p.2) acc)
 
 /-- The inputs of a softmax of rows of `n` entries, in the box `[l, u]`. -/
@@ -380,9 +384,9 @@ def softLen (m : Nat) : GOp → Nat
   | .softrows _ n => n
   | _ => m
 
-/-- A smooth function of one variable back, from entry `j` of its output, in the box `[l, u]`: a part
-of the coefficient `A` uses the lines, the rest the box. The part is `A` times a factor: 1, or the one
-given for the entry. -/
+/-- A smooth function of one variable back, from entry `j` of its output, in the box `[l, u]`: a
+part of the coefficient `A` uses the lines, the rest the box. The part is `A` times a factor: 1, or
+the one given for the entry. -/
 def smoothBack (ls : Array (Option Lines)) (l u : Array Rat) :
     Nat → List Rat → List (Nat × Rat) → Rat → Array Rat → Rat × Array Rat
   | _, [], _, c, acc => (c, acc)
@@ -450,9 +454,10 @@ def opBack (tab : Array IRows) (st : State) (sl : Array (List (Nat × Rat))) (i 
     let ps := sl.getD i []
     let xy := nodeB bs s
     let n := softLen xy.1.size op
-    if ps.isEmpty || !st.soft || n == 0 then (c + boxLow lu.1 lu.2 0 A.toList, T)
+    let E := st.er.getD i #[]
+    if ps.isEmpty || (!st.soft && E.isEmpty) || n == 0 then (c + boxLow lu.1 lu.2 0 A.toList, T)
     else
-      let r := softBack (softRows n xy.1 xy.2) n lu.1 lu.2 0 A.toList ps c (zerosOf bs s)
+      let r := softBack (softRows n xy.1 xy.2) n E lu.1 lu.2 0 A.toList ps c (zerosOf bs s)
       (r.1, addTo T s r.2)
 
 /-- Every operation reads nodes before its own: operation `i` gives node `i + 1`. -/

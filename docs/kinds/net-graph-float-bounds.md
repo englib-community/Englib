@@ -45,7 +45,9 @@ results may be flushed to zero. Every rounding is to nearest, ties to even.
 - `relu`, `maxpool2d`, `maxpool`, `globalMaxPool`: exact;
 - `leakyRelu`: `x` if `x ≥ 0`, otherwise the product `slope · x` rounded as an entry of an `add`
   (exact for the slopes 0 and 1);
-- `sigmoid`, `tanh` and `softmax`: their value in floating point depends on the library that
+- `mul`, `square`, `reciprocal`: each exact result rounded as an entry of an `add`. A device that rounds the
+  products of a matrix product of two nodes to a lower precision than `format` is not this model;
+- `sigmoid`, `tanh`, `softmax`, `exp`, `sin` and `cos`: their value in floating point depends on the library that
   computes them, whose accuracy is not proved. **They are refused unless the certificate
   declares that accuracy** in `"library"` (below); otherwise bound them in exact arithmetic with
   `net-graph-bounds`, or end the certificate's graph before them.
@@ -71,7 +73,7 @@ returns the exact value of `e^x`, `σ(x)` or `tanh x`, and the claim would then 
   `output`. A library that computes the sigmoid by another formula (`e^x / (1 + e^x)` for
   `x < 0`, say) is not this model: declare `"sigmoid"` for it;
 - `tanh` needs `"tanh"`, a library tanh of that accuracy (its result rounded to `output` if
-  given);
+  given); `sin` needs `"sin"`, `cos` needs `"cos"` and `exp` needs `"exp"`, in the same way;
 - `softmax` needs `"exp"`: the largest input `m` is subtracted from each input, each difference
   rounded in `format` (`"subtractMax": false` if the program does not subtract it; an
   exponential may then overflow), the exponential of each is taken, they are summed in any order

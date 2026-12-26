@@ -3,12 +3,13 @@
 ``relu-float-bounds`` (``fmt`` for the sums, ``products``, ``output``, ``subnormals``).
 
 ``graph_float_bounds`` computes what the checker computes (``Englib.NeuralNet.gBoundsF``): the
-boxes of ``net-graph-bounds`` widened by the rounding error of each operation. The sigmoid, tanh
-and softmax depend on a library whose accuracy is not proved: they are refused, as by the
-checker, unless ``library`` declares that accuracy (``{"exp": c, "sigmoid": c, "tanh": c,
-"subtractMax": True}``, each ``c`` a number of unit roundoffs of ``fmt``: 1 for a correctly
-rounded function, ``2 k`` for one documented within ``k`` ulps). The bounds then hold **if the
-library meets the declared accuracy**, an assumption the checker cannot verify.
+boxes of ``net-graph-bounds`` widened by the rounding error of each operation. The sigmoid, tanh,
+softmax, exponential, sine and cosine depend on a library whose accuracy is not proved: they are
+refused, as by the checker, unless ``library`` declares that accuracy (``{"exp": c, "sigmoid": c,
+"tanh": c, "sin": c, "cos": c, "subtractMax": True}``, each ``c`` a number of unit roundoffs of
+``fmt``: 1 for a correctly rounded function, ``2 k`` for one documented within ``k`` ulps). The
+bounds then hold **if the library meets the declared accuracy**, an assumption the checker cannot
+verify.
 
 ``graph_float_eval`` runs the graph in a binary format with rounding to nearest, ties to even,
 the sums from left to right, the elementary functions from Python's ``math`` (binary64) rounded
@@ -21,8 +22,9 @@ import math
 from fractions import Fraction
 from typing import Sequence
 
-from .neural_net import (FORMATS, _cells, _down, _exact, _exp_dn, _exp_up, _expand, _fmt,
-                         _leaky_hi, _leaky_lo, _lit, _sig_hi, _sig_lo, _up,
+from ._graph_functions import FUNCTIONS, bounds, value
+from .neural_net import (FORMATS, _cells, _down, _exact, _exp_dn, _exp_up, _expand, _fmt, _imul,
+                         _leaky_hi, _leaky_lo, _lit, _rows, _sig_hi, _sig_lo, _up,
                          net_graph_bounds_certificate)
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
@@ -33,17 +35,17 @@ __all__ = [
 ]
 
 #: The operations refused in floating point unless the library's accuracy is declared.
-_NO_FLOAT_MODEL = ("sigmoid", "tanh", "softmax")
+_NO_FLOAT_MODEL = ("sigmoid", "tanh", "softmax", "exp", "sin", "cos")
 
 
 def _library(library):
-    """``(exp, sigmoid, tanh, shift)`` of a ``library`` dictionary (``NeuralNet.Lib``)."""
+    """``(exp, sigmoid, tanh, shift, sin, cos)`` of a ``library`` dictionary (``NeuralNet.Lib``)."""
     lib = dict(library or {})
-    unknown = set(lib) - {"exp", "sigmoid", "tanh", "subtractMax"}
+    unknown = set(lib) - {"exp", "sigmoid", "tanh", "subtractMax", "sin", "cos"}
     if unknown:
         raise ValueError(f"library: unknown keys {sorted(unknown)}")
     acc = []
-    for k in ("exp", "sigmoid", "tanh"):
+    for k in ("exp", "sigmoid", "tanh", "sin", "cos"):
         v = lib.get(k)
         if v is not None:
             v = _exact(v)
@@ -53,14 +55,20 @@ def _library(library):
     shift = lib.get("subtractMax", True)
     if not isinstance(shift, bool):
         raise ValueError(f"library.subtractMax: {shift!r} is not a bool")
-    return acc[0], acc[1], acc[2], shift
+    return acc[0], acc[1], acc[2], shift, acc[3], acc[4]
+
+
+def _accuracies(lib):
+    """The library by name, as ``_graph_backward`` reads it (``None``: ``subtractMax``)."""
+    return dict(zip(("exp", "sigmoid", "tanh", None, "sin", "cos"), lib))
 
 
 def _has(lib, kind):
     """Whether the library declares what ``kind`` needs (``Cert.libHas``)."""
-    e, sg, th, _ = lib
+    e, sg, th, _, sn, cs = lib
     return {"sigmoid": sg is not None or e is not None, "tanh": th is not None,
-            "softmax": e is not None}.get(kind, True)
+            "softmax": e is not None, "exp": e is not None, "sin": sn is not None,
+            "cos": cs is not None}.get(kind, True)
 
 
 def _amax(p, q):
@@ -112,9 +120,21 @@ def _exp_ok(acc, c, hi):
     return c * u <= 1 and _exp_up(hi) <= big
 
 
+def _exp_f(acc, out, c, lo, hi):
+    """``expOkO``, ``expLoO``, ``expHiO``."""
+    if not _exp_ok(acc, c, hi):
+        return None
+    e = c * (acc[0] * _exp_up(hi) + acc[1])
+    top = _exp_up(hi) + e
+    oe = _out_err(out, top)
+    if oe is None:
+        return None
+    return _down(max(Fraction(0), _exp_dn(lo) - e) - oe), _up(top + oe)
+
+
 def _sigmoid_f(acc, out, lib, lo, hi):
     """``sigOkL``, ``sigLoL``, ``sigHiL``."""
-    e, sg, _, _ = lib
+    e, sg = lib[:2]
     if sg is not None:
         return _lib(acc, out, sg, _sig_lo(lo), _sig_hi(hi))
     if not _exp_ok(acc, e, -lo):
@@ -132,7 +152,7 @@ def _div0(a, b):
 
 def _softmax_f(acc, out, lib, lo, hi):
     """``softOkF`` and ``softBoxF``: the box, or ``None``."""
-    c, _, _, shift = lib
+    c, shift = lib[0], lib[3]
     uu, eta, big = acc
     if shift:
         Mu, Ml = max(hi), max(lo)
@@ -241,7 +261,7 @@ def _leaky_f(acc, out, a, lo, hi):
     return _down(p - err), _up(q + err)
 
 
-def _graph_box_float(ops, lo, hi, prec, lib=(None, None, None, True), whole=False):
+def _graph_box_float(ops, lo, hi, prec, lib=(None, None, None, True, None, None), whole=False):
     """``gBoundsF`` on one cell: the box of the output (of every node if ``whole``), or a message
     saying which node fails."""
     prod, acc, out = prec
@@ -251,7 +271,7 @@ def _graph_box_float(ops, lo, hi, prec, lib=(None, None, None, True), whole=Fals
         if kind in _NO_FLOAT_MODEL and not _has(lib, kind):
             raise ValueError(f"nodes[{k}].op: {kind!r} has no floating-point model (refused) "
                              "unless library declares the accuracy it needs")
-        bl, bu = vals[src] if kind != "add" else ([], [])
+        bl, bu = vals[src] if kind not in ("add", "mul") else ([], [])
         if kind == "affine":
             rs = [_row(prod, acc, out, row, b, bl, bu) for row, b in zip(op[2], op[3])]
             if any(r is None for r in rs):
@@ -280,10 +300,32 @@ def _graph_box_float(ops, lo, hi, prec, lib=(None, None, None, True), whole=Fals
                 return f"nodes[{k}]: a {kind} may overflow or is not bounded"
             box = ([r[0] for r in rs], [r[1] for r in rs])
         elif kind == "softmax":
-            box = _softmax_f(acc, out, lib, bl, bu)
-            if box is None:
+            rs = [_softmax_f(acc, out, lib, a, b) for a, b in zip(_rows(op, bl), _rows(op, bu))]
+            if any(r is None for r in rs):
                 return (f"nodes[{k}]: an exponential or the sum may overflow, or the sum may "
                         "come near 0")
+            box = ([y for r in rs for y in r[0]], [y for r in rs for y in r[1]])
+        elif kind == "exp":
+            rs = [_exp_f(acc, out, lib[0], a, b) for a, b in zip(bl, bu)]
+            if any(r is None for r in rs):
+                return f"nodes[{k}]: an exponential may overflow"
+            box = ([r[0] for r in rs], [r[1] for r in rs])
+        elif kind in ("sin", "cos"):
+            rs = [_lib(acc, out, lib[4 if kind == "sin" else 5],
+                       *bounds(kind, a, b, _exp_dn, _exp_up)) for a, b in zip(bl, bu)]
+            if any(r is None for r in rs):
+                return f"nodes[{k}]: a {kind} is not bounded"
+            box = ([r[0] for r in rs], [r[1] for r in rs])
+        elif kind in ("mul", "square", "recip"):
+            if kind == "mul":
+                (la, ua), (lb, ub) = vals[op[1]], vals[op[2]]
+                ex = [_imul(*t) for t in zip(la, ua, lb, ub)]
+            else:
+                ex = [bounds(kind, a, b, _exp_dn, _exp_up) for a, b in zip(bl, bu)]
+            rs = [_add(acc, out, p, q) for p, q in ex]
+            if any(r is None for r in rs):
+                return f"nodes[{k}]: a product may overflow"
+            box = ([r[0] for r in rs], [r[1] for r in rs])
         else:
             box = ([max(bl[j] for j in g) for g in op[2]],
                    [max(bu[j] for j in g) for g in op[2]])
@@ -396,12 +438,18 @@ def graph_float_eval(nodes: Sequence[dict], x: Sequence, fmt: str = "binary32",
         elif kind == "tanh":
             ys = [ro(rf(Fraction(math.tanh(float(a))))) for a in v]
         elif kind == "softmax":
-            m = max(v)
-            es = [mexp(rf(a - m) if lib[3] else a) for a in v]
-            S = es[0]
-            for t in es[1:]:
-                S = rf(S + t)
-            ys = [ro(rf(t / S)) for t in es]
+            ys = []
+            for r in _rows(op, v):
+                m = max(r)
+                es = [mexp(rf(a - m) if lib[3] else a) for a in r]
+                S = es[0]
+                for t in es[1:]:
+                    S = rf(S + t)
+                ys += [ro(rf(t / S)) for t in es]
+        elif kind == "mul":
+            ys = [ro(rf(p * q)) for p, q in zip(vals[op[1]], vals[op[2]])]
+        elif kind in FUNCTIONS.values():
+            ys = [ro(rf(value(kind, a))) for a in v]
         else:
             ys = [max(v[j] for j in g) for g in op[2]]
         vals.append(ys)

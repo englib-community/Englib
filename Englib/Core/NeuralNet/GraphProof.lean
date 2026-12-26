@@ -1063,20 +1063,21 @@ lemma softHolds_one (x : Array ℝ) : SoftHolds x.size x (softR x) := by
   exact h
 
 /-- **A softmax back**, whatever the factors. -/
-lemma softBack_le {n : ℕ} {l u lx ux : Array ℚ} {x v : Array ℝ} (hx : BoxA lx ux x)
-    (hv : BoxA l u v) (hsz : v.size = x.size) (hs : SoftHolds n x v) (hn : 0 < n) :
+lemma softBack_le {n : ℕ} {E : Array ℤ} {l u lx ux : Array ℚ} {x v s : Array ℝ}
+    (hx : BoxA lx ux x) (hv : BoxA l u v) (hsz : v.size = x.size) (hs : SoftHolds n x s)
+    (hE : ∀ j, |at0 v j - at0 s j| ≤ (ofGrid (at0 E j) : ℚ)) (hn : 0 < n) :
     ∀ (As : List ℚ) (j : ℕ) (ps : List (ℕ × ℚ)) (c : ℚ) (acc : Array ℚ), x.size ≤ acc.size →
-      ((softBack (softRows n lx ux) n l u j As ps c acc).1 : ℝ) +
-        rowV (softBack (softRows n lx ux) n l u j As ps c acc).2 x ≤
+      ((softBack (softRows n lx ux) n E l u j As ps c acc).1 : ℝ) +
+        rowV (softBack (softRows n lx ux) n E l u j As ps c acc).2 x ≤
           c + rowV acc x + rowL j As v
   | [], j, ps, c, acc, _ => by simp [softBack, rowL]
   | A :: As, j, ps, c, acc, h => by
     rw [softBack, rowL]
     dsimp only
     split_ifs with hA hB
-    · refine (softBack_le hx hv hsz hs hn As _ _ _ _ h).trans ?_
+    · refine (softBack_le hx hv hsz hs hE hn As _ _ _ _ h).trans ?_
       rw [hA]; simp
-    · refine (softBack_le hx hv hsz hs hn As _ _ _ _ h).trans ?_
+    · refine (softBack_le hx hv hsz hs hE hn As _ _ _ _ h).trans ?_
       have := lowAt_le hv j A
       push_cast; linarith
     · push Not at hB
@@ -1101,13 +1102,23 @@ lemma softBack_le {n : ℕ} {l u lx ux : Array ℚ} {x v : Array ℝ} (hx : BoxA
           simp only [Array.getD_eq_getD_getElem?, Array.getElem?_map, Array.getElem?_range, ht',
             ite_true, Option.map_some, Option.getD_some]
           exact SoftmaxLine.entry_holds (hx.2.2 _).1 (hx.2.2 _).2)
-        (s := at0 v j) (by
-          rw [hjn]; simpa using hs j hjx hn) (B := B) (hv.2.2 j).1 (hv.2.2 j).2
+        (s := at0 s j) (by
+          rw [hjn]; simpa using hs j hjx hn) (B := B) (L := at0 l j - ofGrid (at0 E j))
+        (H := at0 u j + ofGrid (at0 E j))
+        (by push_cast; linarith [(abs_le.1 (hE j)).2, (hv.2.2 j).1])
+        (by push_cast; linarith [(abs_le.1 (hE j)).1, (hv.2.2 j).2])
       generalize SoftmaxLine.plane _ _ _ B _ _ = r at hP ⊢
       obtain ⟨b1, b2⟩ := foldl_bump (x := x) r.2 acc h
-      refine (softBack_le hx hv hsz hs hn As _ _ _ _ (by rwa [b1])).trans ?_
+      refine (softBack_le hx hv hsz hs hE hn As _ _ _ _ (by rwa [b1])).trans ?_
       rw [b2]
+      -- what the error takes from the part of the plane
+      have h4 : (B : ℝ) * at0 s j - |(B : ℝ)| * (ofGrid (at0 E j) : ℚ) ≤ B * at0 v j := by
+        have h5 := mul_le_mul_of_nonneg_left (hE j) (abs_nonneg (B : ℝ))
+        rw [← abs_mul] at h5
+        have h6 := neg_abs_le ((B : ℝ) * (at0 v j - at0 s j))
+        nlinarith
       have h3 := lowAt_le hv j (A - B)
+      rw [_root_.Englib.Float.qabs_eq]
       push_cast at h3 ⊢
       linarith
 
@@ -1156,6 +1167,9 @@ lemma smoothBack_le {ls : Array (Option Lines)} {l u : Array ℚ} {x v : Array �
 lemma lineSrc_reads {op : GOp} {s : ℕ} (h : lineSrc op = some s) : s ∈ reads op := by
   cases op <;> simp only [lineSrc, reduceCtorEq, Option.some.injEq] at h <;> simp [reads, h]
 
+lemma soft_or {a b : Bool} (h : ¬ (!a && b) = true) : a = true ∨ b = false := by
+  cases a <;> cases b <;> simp_all
+
 /-- **One operation back gives a lower bound.** -/
 theorem opBack_le {st : State} {vals : Array (Array ℝ)} (hB : Inv st.bs vals)
     (sl : Array (List (ℕ × ℚ))) (i : ℕ) (op : GOp) {v : Array ℝ}
@@ -1163,7 +1177,10 @@ theorem opBack_le {st : State} {vals : Array (Array ℝ)} (hB : Inv st.bs vals)
     (hv' : isSmooth op = true → v = node vals (i + 1))
     (hl : ∀ s, lineSrc op = some s →
       LinesHold (st.ls.getD i #[]) (node vals s) (node vals (i + 1)))
-    (hsoft : st.soft = true → isSoft op = true → node vals (i + 1) = op.evalR vals)
+    (hsoft : isSoft op = true → (st.soft = true ∨ (st.er.getD i #[]).isEmpty = false) →
+      (node vals (i + 1)).size = (op.evalR vals).size ∧ ∀ j,
+        |at0 (node vals (i + 1)) j - at0 (op.evalR vals) j| ≤
+          (ofGrid (at0 (st.er.getD i #[]) j) : ℚ))
     (hok : op.fits st.bs = true) (A : Array ℚ) (c : ℚ) {T : Table}
     {tab : Array IRows} (ht : tab.getD i default = intRows op)
     (hr : ∀ s ∈ reads op, s < T.size) :
@@ -1193,13 +1210,16 @@ theorem opBack_le {st : State} {vals : Array (Array ℝ)} (hB : Inv st.bs vals)
     rw [tabV_addTo (hr s (lineSrc_reads h1)), hv' h2]
     linarith
   have soft : ∀ s n, 0 < n → s < T.size → (node vals (i + 1)).size = (node vals s).size →
-      SoftHolds n (node vals s) (node vals (i + 1)) →
-      let r := softBack (softRows n (nodeB st.bs s).1 (nodeB st.bs s).2) n (nodeB st.bs (i + 1)).1
-        (nodeB st.bs (i + 1)).2 0 A.toList (sl.getD i []) c (zerosOf st.bs s)
+      SoftHolds n (node vals s) (op.evalR vals) →
+      (∀ j, |at0 (node vals (i + 1)) j - at0 (op.evalR vals) j| ≤
+        (ofGrid (at0 (st.er.getD i #[]) j) : ℚ)) →
+      let r := softBack (softRows n (nodeB st.bs s).1 (nodeB st.bs s).2) n (st.er.getD i #[])
+        (nodeB st.bs (i + 1)).1 (nodeB st.bs (i + 1)).2 0 A.toList (sl.getD i []) c
+        (zerosOf st.bs s)
       (r.1 : ℝ) + tabV (addTo T s r.2) vals ≤ c + tabV T vals + rowV A (node vals (i + 1)) := by
-    intro s n hn hsT hsz hs
+    intro s n hn hsT hsz hs hE
     dsimp only
-    have h := softBack_le (hB s) (hB (i + 1)) hsz hs hn A.toList 0 (sl.getD i []) c
+    have h := softBack_le (hB s) (hB (i + 1)) hsz hs hE hn A.toList 0 (sl.getD i []) c
       (zerosOf st.bs s) (hz s)
     rw [rowL_toList, hz0] at h
     rw [tabV_addTo hsT]
@@ -1279,23 +1299,22 @@ theorem opBack_le {st : State} {vals : Array (Array ℝ)} (hB : Inv st.bs vals)
     simp only [opBack]
     split_ifs with hc
     · exact smooth
-    · simp only [Bool.or_eq_true, not_or, Bool.not_eq_true', Bool.not_eq_false, beq_iff_eq] at hc
-      have he := hsoft hc.1.2 rfl
-      refine soft s _ (Nat.pos_of_ne_zero hc.2) (hr s (by simp [reads])) ?_ ?_
-      · rw [he]; simp [GOp.evalR, softR]
-      · rw [he]
-        simp only [softLen, (hB s).1]
+    · simp only [Bool.or_eq_true, not_or, beq_iff_eq] at hc
+      obtain ⟨he1, he2⟩ := hsoft rfl (soft_or hc.1.2)
+      refine soft s _ (Nat.pos_of_ne_zero hc.2) (hr s (by simp [reads])) ?_ ?_ he2
+      · rw [he1]; simp [GOp.evalR, softR]
+      · simp only [softLen, (hB s).1]
         exact softHolds_one _
   | softrows s n =>
     rw [hv' rfl]
     simp only [opBack]
     split_ifs with hc
     · exact smooth
-    · simp only [Bool.or_eq_true, not_or, Bool.not_eq_true', Bool.not_eq_false, beq_iff_eq] at hc
-      have he := hsoft hc.1.2 rfl
-      refine soft s n (Nat.pos_of_ne_zero hc.2) (hr s (by simp [reads])) ?_ ?_
-      · rw [he]; simp [GOp.evalR, ofRows_size]
-      · rw [he]; exact softHolds_rows n _
+    · simp only [Bool.or_eq_true, not_or, beq_iff_eq] at hc
+      obtain ⟨he1, he2⟩ := hsoft rfl (soft_or hc.1.2)
+      refine soft s n (Nat.pos_of_ne_zero hc.2) (hr s (by simp [reads])) ?_ ?_ he2
+      · rw [he1]; simp [GOp.evalR, ofRows_size]
+      · exact softHolds_rows n _
 
 /-- Going back one operation keeps the size of the table, and touches only the nodes it reads. -/
 lemma opBack_table (tab : Array IRows) (st : State) (sl : Array (List (ℕ × ℚ))) (i : ℕ)
@@ -1338,9 +1357,14 @@ lemma opBack_table (tab : Array IRows) (st : State) (sl : Array (List (ℕ × �
 
 /-! ### A run of the network -/
 
+/-- Whether `E` bounds the errors of an operation: one that is not smooth, or a softmax for which
+bounds are given. -/
+def HasErr (op : GOp) (E : Array ℤ) : Prop :=
+  isSmooth op = false ∨ (isSoft op = true ∧ E.isEmpty = false)
+
 /-- **What the values of the nodes must be**, for the arithmetic `ar`: each operation reads nodes
 before its own and gives the next one; where the values that it reads are in the boxes, its output
-is in the box that `ar` gives and, for one that is not smooth, within its errors of the exact
+is in the box that `ar` gives and, where the errors are bounded (`HasErr`), within them of the exact
 output. -/
 structure Run (ar : Arith) (ops : Array GOp) (vals : Array (Array ℝ)) : Prop where
   /-- Each operation reads nodes before its own. -/
@@ -1349,7 +1373,7 @@ structure Run (ar : Arith) (ops : Array GOp) (vals : Array (Array ℝ)) : Prop w
   step : ∀ i < ops.size, ∀ bs : Boxes,
     (∀ s ∈ reads (ops.getD i default), BoxA (nodeB bs s).1 (nodeB bs s).2 (node vals s)) →
     ∀ r, ar.step (intRows (ops.getD i default)) bs (ops.getD i default) = some r →
-      BoxA r.1.1 r.1.2 (node vals (i + 1)) ∧ (isSmooth (ops.getD i default) = false → ∀ j,
+      BoxA r.1.1 r.1.2 (node vals (i + 1)) ∧ (HasErr (ops.getD i default) r.2 → ∀ j,
         |at0 (node vals (i + 1)) j - at0 ((ops.getD i default).evalR vals) j| ≤
           (ofGrid (at0 r.2 j) : ℚ))
   /-- An entry of the output of a function of one variable is between its lines. -/
@@ -1360,10 +1384,13 @@ structure Run (ar : Arith) (ops : Array GOp) (vals : Array (Array ℝ)) : Prop w
   /-- A softmax is exact, if `ar` says so. -/
   soft : ar.soft = true → ∀ i < ops.size, isSoft (ops.getD i default) = true →
     node vals (i + 1) = (ops.getD i default).evalR vals
+  /-- A softmax has as many outputs as the exact one. -/
+  size : ∀ i < ops.size, isSoft (ops.getD i default) = true →
+    (node vals (i + 1)).size = ((ops.getD i default).evalR vals).size
 
-/-- The errors of the operations that are not smooth are bounded by `er`. -/
+/-- The errors of the operations are bounded by `er`, where it bounds them. -/
 def ErrInv (ops : Array GOp) (er : Errs) (vals : Array (Array ℝ)) : Prop :=
-  ∀ i < ops.size, isSmooth (ops.getD i default) = false → ∀ j,
+  ∀ i < ops.size, HasErr (ops.getD i default) (er.getD i #[]) → ∀ j,
     |at0 (node vals (i + 1)) j - at0 ((ops.getD i default).evalR vals) j| ≤
       (ofGrid (at0 (er.getD i #[]) j) : ℚ)
 
@@ -1486,7 +1513,20 @@ theorem goBack_le {ar : Arith} {ops : Array GOp} {vals : Array (Array ℝ)} (hR 
       have hnear := hS.err n (by omega)
       have hok := hS.ok n (by omega)
       have hlin := hS.line n (by omega)
-      have hsft := fun h => hS.soft h n (by omega)
+      have hsft : isSoft (ops.getD n default) = true →
+          (st.soft = true ∨ (st.er.getD n #[]).isEmpty = false) →
+          (node vals (n + 1)).size = ((ops.getD n default).evalR vals).size ∧ ∀ j,
+            |at0 (node vals (n + 1)) j - at0 ((ops.getD n default).evalR vals) j| ≤
+              (ofGrid (at0 (st.er.getD n #[]) j) : ℚ) := by
+        intro h1 h2
+        refine ⟨hR.size n (by omega) h1, ?_⟩
+        cases hE : (st.er.getD n #[]).isEmpty with
+        | false => exact hS.err n (by omega) (Or.inr ⟨h1, hE⟩)
+        | true =>
+          intro j
+          rw [hS.soft (h2.resolve_right (by rw [hE]; decide)) n (by omega) h1,
+            Array.isEmpty_iff.1 hE]
+          simp [ofGrid, at0]
       have htab : (tabOf ops).getD n default = intRows (ops.getD n default) := by
         simp [tabOf, Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem
           (show n < ops.size by omega)]
@@ -1509,7 +1549,7 @@ theorem goBack_le {ar : Arith} {ops : Array GOp} {vals : Array (Array ℝ)} (hR 
         | false =>
           have h := opBack_le hS.box sl n op (v := op.evalR vals) (fun _ => rfl) (by simp [hsm])
             hlin hsft hok A (c - errCost (st.er.getD n #[]) A) (T := T') htab hr
-          have h2 := errCost_le (hnear hsm) A
+          have h2 := errCost_le (hnear (Or.inl hsm)) A
           simp only [Bool.false_eq_true, ite_false]
           push_cast at h
           linarith
@@ -1710,14 +1750,18 @@ lemma again_inv {ar : Arith} {ops : Array GOp} {vals : Array (Array ℝ)} (hR : 
     refine ⟨c1, fun k hk hs j => ?_, fun k hk s hs => ?_, okAll_of_size hS.ok c2,
       hS.soft⟩
     · simp only [Array.getD_eq_getD_getElem?, Array.getElem?_setIfInBounds]
+      simp only [Array.getD_eq_getD_getElem?, Array.getElem?_setIfInBounds] at hs
       by_cases h : i = k
       · subst h
         by_cases hlt : i < st.er.size
-        · simpa [hlt] using h2 hs j
-        · have := hS.err i hk hs j
+        · simp only [hlt, ite_true, Option.getD_some] at hs ⊢
+          simpa [Array.getD_eq_getD_getElem?] using
+            h2 (by simpa [Array.getD_eq_getD_getElem?] using hs) j
+        · have := hS.err i hk (by
+            simpa [hlt, Array.getD_eq_getD_getElem?] using hs) j
           simp only [Array.getD_eq_getD_getElem?] at this
           simpa [hlt] using this
-      · have := hS.err k hk hs j
+      · have := hS.err k hk (by simpa [h, Array.getD_eq_getD_getElem?] using hs) j
         simp only [Array.getD_eq_getD_getElem?] at this
         simpa [h] using this
     · have old := hS.line k hk s hs
@@ -1737,7 +1781,7 @@ theorem forward_inv {ar : Arith} {ops : Array GOp} {vals : Array (Array ℝ)}
     ∀ n ≤ ops.size, ∀ st, forward ar ops (tabOf ops) l u n = some st →
       (st.bs.size = n + 1 ∧ st.er.size = n ∧ st.ls.size = n ∧ st.soft = ar.soft) ∧
         (∀ k ≤ n, BoxA (nodeB st.bs k).1 (nodeB st.bs k).2 (node vals k)) ∧
-        ∀ i < n, (isSmooth (ops.getD i default) = false → ∀ j,
+        ∀ i < n, (HasErr (ops.getD i default) (st.er.getD i #[]) → ∀ j,
           |at0 (node vals (i + 1)) j - at0 ((ops.getD i default).evalR vals) j| ≤
             (ofGrid (at0 (st.er.getD i #[]) j) : ℚ)) ∧
           ∀ s, lineSrc (ops.getD i default) = some s →
@@ -1768,10 +1812,13 @@ theorem forward_inv {ar : Arith} {ops : Array GOp} {vals : Array (Array ℝ)}
           split_ifs with hk'
           · subst hk'; exact g1
           · exact h3 k (by omega)
-        · simp only [Array.getD_eq_getD_getElem?, Array.getElem?_push, h2]
+        · simp only [Array.getD_eq_getD_getElem?, Array.getElem?_push, h2] at hsm ⊢
           by_cases hin : i = n
-          · subst hin; simpa using g2 hsm j
-          · have := (h4 i (by omega)).1 hsm j
+          · subst hin
+            simpa [Array.getD_eq_getD_getElem?] using
+              g2 (by simpa [Array.getD_eq_getD_getElem?] using hsm) j
+          · have := (h4 i (by omega)).1 (by
+              simpa [hin, Array.getD_eq_getD_getElem?] using hsm) j
             simp only [Array.getD_eq_getD_getElem?] at this
             simpa [hin] using this
         · simp only [Array.getD_eq_getD_getElem?, Array.getElem?_push, h2']
@@ -1897,7 +1944,7 @@ theorem run_gRun {ops : Array GOp} (h : wellFormed ops = true) (x : Array ℝ) :
   have hstep := step_gRun h x
   simp only [wellFormed, List.all_eq_true, List.mem_range, decide_eq_true_eq] at h
   refine ⟨h, fun i hi bs hB r hr => ?_, fun i hi s hs j hj l u h1 h2 r hr => ?_,
-    fun _ i hi _ => hstep i hi⟩
+    fun _ i hi _ => hstep i hi, fun i hi _ => by rw [hstep i hi]⟩
   · obtain ⟨h1, h2⟩ := exactA_mem _ hB hr
     rw [hstep i hi]
     refine ⟨h1, fun _ j => ?_⟩

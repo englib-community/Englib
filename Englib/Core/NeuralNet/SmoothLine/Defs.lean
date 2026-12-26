@@ -161,7 +161,8 @@ def recipLines (l u : Rat) : Option Lines :=
   else none
 
 /-- A line below the function of some samples, within `h` of one of them: the slope is that of the
-chord, or that at a sample, whichever gives the highest line at `m`. Any slope is true. -/
+chord, or that at a sample if this line is higher at `m`, by more than what the cells lose. Any
+slope is true. -/
 def trigBelow (h m : Rat) (ps : List TrigLine.Sample) : Rat × Rat :=
   let chord := match ps.head?, ps.getLast? with
     | some p, some q => if p.t < q.t then (q.v - p.v) / (q.t - p.t) else 0
@@ -169,7 +170,7 @@ def trigBelow (h m : Rat) (ps : List TrigLine.Sample) : Rat × Rat :=
   let line (s : Rat) : Rat × Rat := let s := floorL s; (s, floorL (TrigLine.lowConst s h ps))
   ps.foldl (fun r p =>
     let q := line p.a
-    if r.1 * m + r.2 < q.1 * m + q.2 then q else r) (line chord)
+    if r.1 * m + r.2 + h * h / 2 < q.1 * m + q.2 then q else r) (line chord)
 
 /-- Lines around a function, from its samples `f` and those `g` of the function with its sign
 changed. -/

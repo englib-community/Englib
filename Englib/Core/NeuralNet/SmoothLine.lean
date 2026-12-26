@@ -410,10 +410,12 @@ lemma trigBelow_le {ps : List TrigLine.Sample} {h m : ℚ} {z y : ℝ}
   dsimp only
   have key : ∀ (qs : List TrigLine.Sample) (r : ℚ × ℚ), (r.1 : ℝ) * z + r.2 ≤ y →
       ((qs.foldl (fun r p =>
-        if r.1 * m + r.2 < floorL p.a * m + floorL (TrigLine.lowConst (floorL p.a) h ps) then
+        if r.1 * m + r.2 + h * h / 2 <
+            floorL p.a * m + floorL (TrigLine.lowConst (floorL p.a) h ps) then
           (floorL p.a, floorL (TrigLine.lowConst (floorL p.a) h ps)) else r) r).1 : ℝ) * z +
       (qs.foldl (fun r p =>
-        if r.1 * m + r.2 < floorL p.a * m + floorL (TrigLine.lowConst (floorL p.a) h ps) then
+        if r.1 * m + r.2 + h * h / 2 <
+            floorL p.a * m + floorL (TrigLine.lowConst (floorL p.a) h ps) then
           (floorL p.a, floorL (TrigLine.lowConst (floorL p.a) h ps)) else r) r).2 ≤ y := by
     intro qs
     induction qs with

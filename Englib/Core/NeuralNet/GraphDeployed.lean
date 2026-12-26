@@ -8,6 +8,7 @@ module
 public import Englib.Core.NeuralNet.GraphDeployed.Defs
 public import Englib.Core.NeuralNet.GraphFloat
 public import Englib.Core.NeuralNet.GraphProof
+public import Englib.Core.NeuralNet.SoftmaxError
 
 /-!
 # Properties of network graphs as run in floating point
@@ -22,7 +23,9 @@ computed, plus an error at most `errF`
 (`rowErrA` for a row). When a linear form is carried back, an operation then costs
 `Σ |A_j| E_j` (`GraphProof.errCost`), with the coefficients `A_j` that reach it. So the errors are
 weighed by what they really do to the claim, and errors that go through a residual connection
-partly cancel. They are bounded again each time the proof narrows the boxes.
+partly cancel. They are bounded again each time the proof narrows the boxes. A softmax as run is
+within `softErrs` of the exact softmax of its inputs (`Englib.Core.NeuralNet.SoftmaxError`), so it
+has the planes of the exact one, moved by these errors.
 
 ## Main statements
 
@@ -113,16 +116,6 @@ lemma sdotR_cast (row : Array (ℕ × ℚ)) (x : Array ℚ) :
     simp only [rowW, rowX, List.map_cons, dot, List.zipWith_cons_cons, List.sum_cons,
       Rat.cast_add, Rat.cast_mul]
     ring
-
-lemma forall₂_getD {α : Type} {R : α → ℚ → Prop} : ∀ {l : List α} {y : List ℚ},
-    List.Forall₂ R l y → l.length = y.length ∧ ∀ j (h : j < l.length), R l[j] (y.getD j 0)
-  | _, _, .nil => ⟨rfl, fun j h => absurd h (by simp)⟩
-  | _, _, .cons h hs => by
-    obtain ⟨h1, h2⟩ := forall₂_getD hs
-    refine ⟨by simp [h1], fun j hj => ?_⟩
-    rcases j with _ | j
-    · simpa using h
-    · simpa using h2 j (by simpa using hj)
 
 lemma le_ofGrid_up {a : ℚ} {z : ℝ} (h : z ≤ (a : ℝ)) :
     z ≤ ((ofGrid (up gridBits a) : ℚ) : ℝ) := by
@@ -539,6 +532,191 @@ lemma recipLinesF_hold {P : Prec} {l u x y : ℚ} {r : SmoothLine.Lines} (h1 : l
 lemma abs_sigR_le (x : ℝ) : |sigR x| ≤ 1 := by
   rw [SmoothLine.sigR_eq, abs_of_nonneg (Real.sigmoid_nonneg x)]; exact Real.sigmoid_le_one x
 
+lemma rowAt_castA (n : ℕ) (x : Array ℚ) (k : ℕ) : rowAt n (castA x) k = castA (rowAt n x k) := by
+  refine Array.ext (by simp [rowAt, castA]) fun j h1 h2 => ?_
+  have a : (rowAt n (castA x) k)[j] = at0 (castA x) (k * n + j) := by simp [rowAt]
+  have b : (castA (rowAt n x k))[j] = ((at0 x (k * n + j) : ℚ) : ℝ) := by simp [castA, rowAt]
+  rw [a, b, at0_castA]
+
+lemma boxQ_rowAt (n k : ℕ) {l u x : Array ℚ} (h : BoxQ l u x) :
+    BoxQ (rowAt n l k) (rowAt n u k) (rowAt n x k) := by
+  obtain ⟨-, -, h3⟩ := boxQ_iff.1 h
+  refine boxQ_iff.2 ⟨by simp [rowAt], by simp [rowAt], fun t => ?_⟩
+  simp only [rowAt, at0_rangeMap]
+  split_ifs
+  · exact h3 _
+  · exact ⟨le_rfl, le_rfl⟩
+
+lemma softF_size {P : Prec} {shift : Bool} {c : ℚ} {x y : List ℚ} (h : SoftF P shift c x y) :
+    y.length = x.length := by
+  obtain ⟨m, z, e, S, -, hz, he, -, hq⟩ := h
+  rw [← hq.length_eq, ← he.length_eq, ← hz.length_eq]
+
+/-- A softmax as run has as many outputs as inputs, and so has the exact one. -/
+lemma soft_size {P : Prec} {L : Lib} {vals : Array (Array ℚ)} {s : ℕ} {op : GOp}
+    (hop : op = .softmax s ∨ ∃ n, op = .softrows s n) {y : Array ℚ} (hy : op.RunF P L vals y) :
+    (castA y).size = (nodeQ vals s).size ∧
+      (op.evalR (vals.map castA)).size = (nodeQ vals s).size := by
+  rcases hop with rfl | ⟨n, rfl⟩ <;> simp only [GOp.RunF] at hy <;>
+    rcases hc : L.exp with _ | c <;> simp only [hc] at hy
+  · exact ⟨by rw [castA_size]; simpa using softF_size hy,
+      by simp [GOp.evalR, softR, node_cast, castA_size]⟩
+  · exact ⟨by rw [castA_size, hy.1], by simp [GOp.evalR, ofRows_size, node_cast, castA_size]⟩
+
+/-- **The errors of a softmax as run**, where `softErrs` bounds them. -/
+lemma softErrs_le {P : Prec} {L : Lib} {bs : Boxes} {vals : Array (Array ℚ)} {s : ℕ} {op : GOp}
+    (hop : op = .softmax s ∨ ∃ n, op = .softrows s n)
+    (hB : BoxQ (nodeB bs s).1 (nodeB bs s).2 (nodeQ vals s)) (hok : op.okF P L bs = true)
+    {y : Array ℚ} (hy : op.RunF P L vals y)
+    (hE : (softErrs P L (softLen (nodeB bs s).1.size op) (nodeB bs s).1
+      (nodeB bs s).2).isEmpty = false) (j : ℕ) :
+    |at0 (castA y) j - at0 (op.evalR (vals.map castA)) j| ≤
+      ((ofGrid (at0 (softErrs P L (softLen (nodeB bs s).1.size op) (nodeB bs s).1
+        (nodeB bs s).2) j) : ℚ) : ℝ) := by
+  obtain ⟨b1, b2, b3⟩ := boxQ_iff.1 hB
+  unfold softErrs at hE ⊢
+  rcases hc : L.exp with _ | c <;> simp only [hc] at hE ⊢
+  · simp at hE
+  split_ifs at hE ⊢ with hW
+  · simp only [Bool.and_eq_true] at hW
+    obtain ⟨hsh, hW⟩ := hW
+    rw [Array.all_eq_true] at hW
+    -- one row at a time
+    have row : ∀ {n k t : ℕ} {z : Array ℚ}, n = softLen (nodeB bs s).1.size op →
+        k < (nodeB bs s).1.size / n → t < n →
+        SoftF P true c (rowAt n (nodeQ vals s) k).toList z.toList →
+        |at0 (castA z) t - at0 (softR (rowAt n (castA (nodeQ vals s)) k)) t| ≤
+          (SoftmaxError.total P c (SoftmaxError.width (rowAt n (nodeB bs s).1 k).toList
+            (rowAt n (nodeB bs s).2 k).toList) n : ℚ) := by
+      intro n k t z hn hk ht hz
+      subst hn
+      have hbox : BoxQ (rowAt (softLen (nodeB bs s).1.size op) (nodeB bs s).1 k)
+          (rowAt (softLen (nodeB bs s).1.size op) (nodeB bs s).2 k)
+          (rowAt (softLen (nodeB bs s).1.size op) (nodeQ vals s) k) := boxQ_rowAt _ _ hB
+      have hsz : (rowAt (softLen (nodeB bs s).1.size op) (nodeQ vals s) k).size =
+          softLen (nodeB bs s).1.size op := by simp [rowAt]
+      have h := SoftmaxError.soft_err hbox (by
+        have := hW k (by simpa using hk)
+        rw [hsz]; simpa using this) hz (j := t) (by rw [hsz]; exact ht)
+      rwa [hsz, ← rowAt_castA] at h
+    have grid : ∀ {n : ℕ} {z : ℝ}, 0 < n → n = softLen (nodeB bs s).1.size op →
+        j < (nodeB bs s).1.size → j / n < (nodeB bs s).1.size / n →
+        z ≤ (SoftmaxError.total P c (SoftmaxError.width (rowAt n (nodeB bs s).1 (j / n)).toList
+            (rowAt n (nodeB bs s).2 (j / n)).toList) n : ℚ) →
+        z ≤ ((ofGrid (at0 ((Array.range (nodeB bs s).1.size).map fun j =>
+          (((Array.range ((nodeB bs s).1.size / n)).map fun k =>
+            SoftmaxError.width (rowAt n (nodeB bs s).1 k).toList
+              (rowAt n (nodeB bs s).2 k).toList).map fun w =>
+                up gridBits (SoftmaxError.total P c w n)).getD (j / n) 0) j) : ℚ) : ℝ) := by
+      intro n z _ _ hj hk h
+      rw [at0_rangeMap, ite_eq_left hj]
+      simp only [Array.getD_eq_getD_getElem?, Array.getElem?_map, Array.getElem?_range, hk,
+        ite_true, Option.map_some, Option.getD_some]
+      exact le_ofGrid_up h
+    by_cases hj : j < (nodeB bs s).1.size
+    · rcases hop with rfl | ⟨n, rfl⟩
+      · simp only [softLen] at row grid ⊢
+        simp only [GOp.RunF, hc, hsh] at hy
+        have hn0 : 0 < (nodeB bs s).1.size := by omega
+        refine grid hn0 rfl hj (by
+          rw [Nat.div_eq_of_lt hj]; exact Nat.div_pos le_rfl hn0) ?_
+        have e : rowAt (nodeB bs s).1.size (nodeQ vals s) 0 = nodeQ vals s := by
+          refine Array.ext (by simp [rowAt, b1]) fun k h1 h2 => ?_
+          simp [rowAt, at0_eq, h2]
+        have := row (n := (nodeB bs s).1.size) (k := 0) (t := j) (z := y) rfl
+          (Nat.div_pos le_rfl hn0) hj (by rw [e]; exact hy)
+        rw [rowAt_castA, e] at this
+        rw [Nat.div_eq_of_lt hj]
+        simpa [GOp.evalR, node_cast] using this
+      · simp only [softLen] at row grid ⊢
+        simp only [GOp.RunF, hc, hsh] at hy
+        simp only [GOp.okF, hc, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hok
+        obtain ⟨⟨hn0, -⟩, hmod⟩ := hok
+        have hk : j / n < (nodeB bs s).1.size / n := by
+          rw [Nat.div_lt_iff_lt_mul hn0, Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero hmod)]
+          exact hj
+        refine grid hn0 rfl hj hk ?_
+        have := row (n := n) (k := j / n) (t := j % n) rfl hk (Nat.mod_lt j hn0)
+          (hy.2 (j / n) (b1 ▸ hk))
+        have e1 : at0 (castA (rowAt n y (j / n))) (j % n) = at0 (castA y) j := by
+          rw [at0_castA, at0_castA]
+          simp only [rowAt, at0_rangeMap, ite_eq_left (Nat.mod_lt j hn0)]
+          rw [mul_comm, Nat.div_add_mod]
+        rw [e1] at this
+        simp only [GOp.evalR, node_cast, at0_ofRows, castA_size, ← b1, ite_eq_left hj]
+        exact this
+    · have hys := soft_size hop hy
+      rw [← b1] at hys
+      rw [at0_out (by rw [hys.1]; omega), at0_out (by rw [hys.2]; omega), at0_rangeMap,
+        ite_eq_right hj]
+      simp [ofGrid_zero]
+  · simp at hE
+
+/-- **A softmax as run**: its output lies in the box of `softStep`, and within its errors of the
+exact one, where they are bounded. -/
+lemma softStep_mem {P : Prec} {L : Lib} {bs : Boxes} {vals : Array (Array ℚ)} {op : GOp}
+    (hB : ∀ s ∈ reads op, BoxQ (nodeB bs s).1 (nodeB bs s).2 (nodeQ vals s))
+    (hs : isSoft op = true) {y : Array ℚ} (hy : op.RunF P L vals y)
+    {r : (Array ℚ × Array ℚ) × Array ℤ}
+    (hr : (arithF P L).step (intRows op) bs op = some r) :
+    BoxA r.1.1 r.1.2 (castA y) ∧ (HasErr op r.2 → ∀ j,
+      |at0 (castA y) j - at0 (op.evalR (vals.map castA)) j| ≤ ((ofGrid (at0 r.2 j) : ℚ) : ℝ)) := by
+  obtain ⟨s, hop⟩ : ∃ s, op = .softmax s ∨ ∃ n, op = .softrows s n := by
+    cases op <;> simp [isSoft] at hs ⊢
+  have hr' : (if op.okF P L bs then some (softStep P L bs s op) else none) = some r := by
+    rcases hop with rfl | ⟨n, rfl⟩ <;> exact hr
+  have hBs : BoxQ (nodeB bs s).1 (nodeB bs s).2 (nodeQ vals s) := hB s (by
+    rcases hop with rfl | ⟨n, rfl⟩ <;> simp [reads])
+  split_ifs at hr' with hok
+  obtain rfl := (Option.some.inj hr').symm
+  have hbox := boxA_cast.2 (GOp.boxF_mem P L op hB hok hy)
+  have hexact : BoxA (op.box bs).1 (op.box bs).2 (op.evalR (vals.map castA)) := by
+    refine GOp.box_mem op (fun i hi => by rw [node_cast]; exact boxA_cast.2 (hB i hi)) ?_
+    rcases hop with rfl | ⟨n, rfl⟩ <;> rfl
+  have err := softErrs_le hop hBs hok hy
+  have hsize : (softErrs P L (softLen (nodeB bs s).1.size op) (nodeB bs s).1
+      (nodeB bs s).2).isEmpty = false → (softErrs P L (softLen (nodeB bs s).1.size op)
+        (nodeB bs s).1 (nodeB bs s).2).size = (nodeQ vals s).size := by
+    rw [← (boxQ_iff.1 hBs).1]
+    unfold softErrs
+    rcases L.exp with _ | c <;> dsimp only
+    · simp
+    · split_ifs <;> simp
+  have hys := soft_size hop hy
+  unfold softStep
+  dsimp only
+  generalize softErrs P L (softLen (nodeB bs s).1.size op) (nodeB bs s).1 (nodeB bs s).2 = E
+    at err hsize ⊢
+  split_ifs with hE
+  · refine ⟨hbox, fun h => ?_⟩
+    rcases h with h | h
+    · rcases hop with rfl | ⟨n, rfl⟩ <;> simp [isSmooth] at h
+    · rw [hE] at h; exact absurd h.2 (by simp)
+  · have err := err (by simpa using hE)
+    have hsize := hsize (by simpa using hE)
+    obtain ⟨x1, x2, x3⟩ := hexact
+    obtain ⟨y1, y2, y3⟩ := hbox
+    have h1 : ∀ j < (nodeQ vals s).size, at0 (Array.zipWith (fun q e => q - ofGrid e)
+        (op.box bs).1 E) j = at0 (op.box bs).1 j - ofGrid (at0 E j) := fun j hj => by
+      rw [at0_zipWith, dite_eq_left_of_eq_true (eq_true ⟨by omega, by omega⟩), at0_eq, at0_eq,
+        dite_eq_left_of_eq_true (eq_true (by omega)), dite_eq_left_of_eq_true (eq_true (by omega))]
+    have h2 : ∀ j < (nodeQ vals s).size, at0 (Array.zipWith (fun q e => q + ofGrid e)
+        (op.box bs).2 E) j = at0 (op.box bs).2 j + ofGrid (at0 E j) := fun j hj => by
+      rw [at0_zipWith, dite_eq_left_of_eq_true (eq_true ⟨by omega, by omega⟩), at0_eq, at0_eq,
+        dite_eq_left_of_eq_true (eq_true (by omega)), dite_eq_left_of_eq_true (eq_true (by omega))]
+    refine ⟨⟨by simp; omega, by simp; omega, fun j => ?_⟩, fun _ => err⟩
+    dsimp only
+    by_cases hj : j < (nodeQ vals s).size
+    · rw [at0_zipWith', at0_zipWith', ite_eq_left ⟨by omega, by simp; omega⟩,
+        ite_eq_left ⟨by omega, by simp; omega⟩, h1 j hj, h2 j hj]
+      have e := abs_le.1 (err j)
+      push_cast
+      exact ⟨max_le (y3 j).1 (by linarith [(x3 j).1, e.1]),
+        le_min (y3 j).2 (by linarith [(x3 j).2, e.2])⟩
+    · rw [at0_out (x := Array.zipWith max _ _) (by simp; omega),
+        at0_out (x := Array.zipWith min _ _) (by simp; omega), at0_out (x := castA y) (by omega)]
+      simp
+
 /-- **A run in floating point meets the model of errors `arithF`.** -/
 theorem run_float {P : Prec} {L : Lib} {ops : Array GOp} (h : wellFormed ops = true)
     {x : Array ℚ} {vals : Array (Array ℚ)} (hr : GRunF P L ops.toList #[x] vals) :
@@ -554,7 +732,7 @@ theorem run_float {P : Prec} {L : Lib} {ops : Array GOp} (h : wellFormed ops = t
     rw [hop]
     simpa [Nat.add_comm] using this
   refine ⟨h, fun i hi bs hB r hr => ?_, fun i hi s hs j hj l u h1 h2 r hr => ?_,
-    fun h => absurd h (by simp [arithF])⟩
+    fun h => absurd h (by simp [arithF]), fun i hi h => ?_⟩
   · have hst := hstep i hi
     rw [node_cast]
     have hB' : ∀ s ∈ reads (ops.getD i default),
@@ -568,13 +746,15 @@ theorem run_float {P : Prec} {L : Lib} {ops : Array GOp} (h : wellFormed ops = t
       obtain ⟨h1, h2⟩ := affineF_mem s rows b (hB' s (by simp [reads])) hst hr
       exact ⟨h1, fun _ => h2⟩
     · push Not at ha
-      have hr' : (if op.okF P L bs then some (op.boxF P L bs, errF P bs op) else none) =
-          some r := by
-        cases op <;> first | exact absurd rfl (ha _ _ _) | exact hr
-      split_ifs at hr' with hok
-      obtain rfl := (Option.some.inj hr').symm
-      exact ⟨boxA_cast.2 (GOp.boxF_mem P L op hB' hok hst),
-        fun hs => errF_le op hB' hs ha hok hst⟩
+      by_cases hsf : isSoft op = true
+      · exact softStep_mem hB' hsf hst hr
+      · have hr' : (if op.okF P L bs then some (op.boxF P L bs, errF P bs op) else none) =
+            some r := by
+          cases op <;> first | exact absurd rfl (ha _ _ _) | exact absurd rfl hsf | exact hr
+        split_ifs at hr' with hok
+        obtain rfl := (Option.some.inj hr').symm
+        exact ⟨boxA_cast.2 (GOp.boxF_mem P L op hB' hok hst),
+          fun hs => errF_le op hB' (hs.resolve_right fun h => hsf h.1) ha hok hst⟩
   · have hst := hstep i hi
     rw [node_cast, castA_size] at hj
     rw [node_cast, at0_castA] at h1 h2 ⊢
@@ -606,6 +786,13 @@ theorem run_float {P : Prec} {L : Lib} {ops : Array GOp} (h : wellFormed ops = t
       refine libLines_hold (Real.abs_cos_le_one _) (SmoothLine.cosLines_mem h1 h2) hr
         fun a ha => ?_
       simpa only [OptF, ha] using hy
+  · have hst := hstep i hi
+    rw [node_cast]
+    generalize ops.getD i default = op at h hst ⊢
+    obtain ⟨s, hop⟩ : ∃ s, op = .softmax s ∨ ∃ n, op = .softrows s n := by
+      cases op <;> simp [isSoft] at h ⊢
+    have := soft_size hop hst
+    rw [this.1, this.2]
 
 /-! ### The claims -/
 

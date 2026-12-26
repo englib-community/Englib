@@ -11,17 +11,36 @@ from typing import Sequence
 from .neural_net import _exact, _expand, _lit, graph_eval
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
-__all__ = ["GraphCounterexample", "net_graph_proof_certificate"]
+__all__ = ["GraphCounterexample", "matmul_nodes", "net_graph_proof_certificate"]
 
 
 class GraphCounterexample(ValueError):
     """What ``net_graph_proof_certificate`` was asked to prove is false: the input ``input`` (exact
     fractions, in the box) gives an output that breaks it. The output is computed exactly, except
-    the sigmoid, tanh and softmax, which are computed in floating point."""
+    the smooth functions, which are computed in floating point."""
 
     def __init__(self, x: Sequence[Fraction], message: str):
         self.input = list(x)
         super().__init__(message)
+
+
+def matmul_nodes(first: int, a: int, b: int, rows: int, inner: int, columns: int,
+                 transpose: bool = False) -> list[dict]:
+    """The four nodes of a matrix product ``C = A B`` of two nodes, ``C_ik = Σ_j A_ij B_jk``, when
+    the next node of the graph has the index ``first``: node ``a`` holds the ``rows × inner`` matrix
+    ``A`` row by row, and node ``b`` the ``inner × columns`` matrix ``B`` (its transpose, row by
+    row, with ``transpose``). Two nodes copy the entries, then a ``mul`` and a sum; the last one, of
+    index ``first + 3``, is ``C`` row by row."""
+    ijk = [(i, k, j) for i in range(rows) for k in range(columns) for j in range(inner)]
+    zero = [0] * len(ijk)
+    return [
+        {"op": "sparse", "input": a, "rows": [[[i * inner + j, 1]] for i, k, j in ijk],
+         "bias": zero},
+        {"op": "sparse", "input": b, "bias": zero,
+         "rows": [[[k * inner + j if transpose else j * columns + k, 1]] for i, k, j in ijk]},
+        {"op": "mul", "inputs": [first, first + 1]},
+        {"op": "sparse", "input": first + 2, "bias": [0] * (rows * columns),
+         "rows": [[[r * inner + j, 1] for j in range(inner)] for r in range(rows * columns)]}]
 
 
 def _dot(c, v):
@@ -31,8 +50,8 @@ def _dot(c, v):
 def _prove(head, nodes, input_low, input_high, objective, bound, claims, any_of, max_leaves, name,
            runs, boxes=None):
     """A certificate that starts with ``head``. ``runs``: pairs of a function that evaluates the
-    network and of what to say of it, to test inputs that look like counterexamples. ``boxes`` of the
-    expanded operations and the input box: the ``run`` of ``_graph_backward.search``."""
+    network and of what to say of it, to test inputs that look like counterexamples. ``boxes`` of
+    the expanded operations and the input box: the ``run`` of ``_graph_backward.search``."""
     from ._graph_backward import search
 
     if (objective is None) != (bound is None):
@@ -76,8 +95,8 @@ def _prove(head, nodes, input_low, input_high, objective, bound, claims, any_of,
 
     proof = search(ops, lo, hi, cls, anys, max_leaves, test, boxes and boxes(ops, lo, hi))
     if proof is None:
-        raise ValueError("no proof found: the claim may hold by almost nothing, or a softmax "
-                         "may need a smaller box")
+        raise ValueError("no proof found: the claim may hold by almost nothing, or the input "
+                         "box may be too wide for the smooth functions and the products")
     cert: dict = {**head,
                   "nodes": [{k: _lit(v) for k, v in o.items()} for o in nodes],
                   "inputLow": _lit(lo), "inputHigh": _lit(hi)}
@@ -117,9 +136,11 @@ def net_graph_proof_certificate(*, nodes: Sequence[dict], input_low: Sequence,
     them: every input then meets at least one of ``a · x + c · y ≤ d``.
 
     The proof splits (leaky) ReLUs on the sign of their input and bounds each case by going back
-    through the operations. The sigmoid and tanh are bounded by lines, and split too; the softmax by its
-    range only, so a claim that needs more than that gets no proof. Needs numpy; scipy keeps large sparse layers small. Raises
-    ``GraphCounterexample`` when the claim is false and an input that shows it is found, and
-    ``ValueError`` when no proof is found within ``max_leaves`` leaves."""
+    through the operations. Smooth functions, products of two nodes and softmaxes are bounded by
+    lines and planes, and split too; with at most 8 inputs, the input box is halved instead. Needs
+    numpy; scipy keeps large sparse layers small. Raises
+    ``GraphCounterexample`` when the claim is false and an input
+    that shows it is found, and ``ValueError`` when no proof is found within ``max_leaves``
+    leaves."""
     return _prove({"kind": "net-graph-proof"}, nodes, input_low, input_high, objective, bound,
                   claims, any_of, max_leaves, name, [(lambda x: graph_eval(nodes, x), "")])

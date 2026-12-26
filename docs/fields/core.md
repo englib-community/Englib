@@ -94,6 +94,7 @@
 | `Core.NeuralNet.Rounded` | rounding to nearest in a binary format, sums in any order, ReLU networks run in floating point | **every input in a box gives, in floating point, an output within the computed bounds** |
 | `Core.NeuralNet.Slope` | interval bounds on the slopes of network graphs | **monotonicity and Lipschitz bounds of a network over a box of inputs** |
 | `Core.NeuralNet.SmoothLine` | lines below and above the sigmoid, tanh, the exponential, the reciprocal, the sine and the cosine on an interval | **the functions lie between the lines, at every real point of the interval** |
+| `Core.NeuralNet.SoftmaxError` | the rounding error of a softmax, from the declared accuracy of the exponential | **each output as run is within the bound of the exact softmax of the same inputs** |
 | `Core.NeuralNet.SoftmaxLine` | planes below and above the entries of a softmax over a box of inputs | **the planes hold at every real point of the box** |
 | `Core.NeuralNet.TrigLine` | lines below and above the sine and cosine on an interval, and their ranges there | **the functions lie in the computed ranges, at every real point of the interval** |
 | `Core.NeuralNet.Vnnlib` | properties of ReLU networks as VNN-LIB writes them, their normal form, and the query of each disjunct | **a passing check shows that no input and output of the network meet all the assertions** |

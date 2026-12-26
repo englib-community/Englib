@@ -1379,6 +1379,7 @@ from .neural_net_graph_float import (  # noqa: F401
 )
 from .neural_net_graph_proof import (  # noqa: F401
     GraphCounterexample,
+    matmul_nodes,
     net_graph_proof_certificate,
 )
 from .neural_net_quant_gap import (  # noqa: F401
