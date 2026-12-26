@@ -545,7 +545,7 @@ theorem rankAt_eq_countP {L : Type*} [LinearOrder L] (z : ℕ → L) (n : ℕ) :
   rw [List.countP_map, List.countP_eq_length_filter]
   simp [rankAt, Finset.card, Finset.filter, Finset.range, Multiset.range, Function.comp_def]
 
-theorem distinct_succ {L : Type*} [LinearOrder L] {z : ℕ → L} {n : ℕ} (h : Distinct z n)
+theorem distinct_succ {L : Type*} {z : ℕ → L} {n : ℕ} (h : Distinct z n)
     (hn : ∀ i < n, z i ≠ z n) : Distinct z (n + 1) := by
   intro i hi j hj hij
   rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | rfl
