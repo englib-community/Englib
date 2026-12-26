@@ -438,6 +438,7 @@ kind                                   producers
 ``transformer-efficiency``             ``transformer_efficiency_certificate``
 ``traverse``                           ``traverse_certificate``
 ``treatment-train``                    ``treatment_train_certificate``
+``tree-ensemble-proof``                ``tree_ensemble_proof_certificate``
 ``tri-error``                          ``tri_error_certificate``
 ``trilateration``                      ``trilateration_certificate``
 ``trim-change``                        ``trim_change_certificate``
@@ -1617,6 +1618,15 @@ from .therapy_checks import (  # noqa: F401
     bone_strain_certificate,
     dose_accumulation_certificate,
     implant_share_certificate,
+)
+from .tree_ensemble import (  # noqa: F401
+    TreeCounterexample,
+    TreeEnsemble,
+    read_lightgbm,
+    read_xgboost,
+    tree_ensemble_bound,
+    tree_ensemble_eval,
+    tree_ensemble_proof_certificate,
 )
 from .tri import (  # noqa: F401
     tri_boundary,

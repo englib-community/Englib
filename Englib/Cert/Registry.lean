@@ -201,6 +201,7 @@ public import Englib.Cert.Core.Statistics.Smoothing
 public import Englib.Cert.Core.Structure.Combinations
 public import Englib.Cert.Core.Structure.PlasticCollapse
 public import Englib.Cert.Core.Structure.PolygonSection
+public import Englib.Cert.Core.TreeEnsemble
 public import Englib.Cert.Core.Uncertainty
 public import Englib.Cert.Core.UnitCheck
 public import Englib.Cert.Core.Validation
@@ -660,6 +661,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreCombinations.kinds,
   Englib.Cert.Kinds.CorePlasticCollapse.kinds,
   Englib.Cert.Kinds.CoreStructurePolygonSection.kinds,
+  Englib.Cert.Kinds.CoreTreeEnsemble.kinds,
   Englib.Cert.Kinds.CoreUncertainty.kinds,
   Englib.Cert.Kinds.CoreUnitCheck.kinds,
   Englib.Cert.Kinds.CoreValidation.kinds,

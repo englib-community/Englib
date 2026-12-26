@@ -400,6 +400,8 @@
 | `Cert.Core.Structure.PlasticCollapse` | [`"plastic-collapse"`](../kinds/plastic-collapse.md) |
 | `Cert.Core.Structure.PolygonSection.Meaning` | Cross-section certificates: what a verified one means |
 | `Cert.Core.Structure.PolygonSection` | [`"polygon-section"`](../kinds/polygon-section.md) |
+| `Cert.Core.TreeEnsemble.Meaning` | What a verified `tree-ensemble-proof` certificate proves |
+| `Cert.Core.TreeEnsemble` | [`"tree-ensemble-proof"`](../kinds/tree-ensemble-proof.md) |
 | `Cert.Core.Uncertainty.Meaning` | Tolerance certificates: what a verified one means |
 | `Cert.Core.Uncertainty` | [`"tolerance"`](../kinds/tolerance.md) |
 | `Cert.Core.UnitCheck.Meaning` | Units of measurement in equations: what a verified certificate means |

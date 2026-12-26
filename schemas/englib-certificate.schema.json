@@ -438,6 +438,7 @@
         "transformer-efficiency",
         "traverse",
         "treatment-train",
+        "tree-ensemble-proof",
         "tri-error",
         "trilateration",
         "trim-change",
@@ -6941,6 +6942,21 @@
       },
       "then": {
         "$ref": "treatment-train.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "tree-ensemble-proof"
+          }
+        }
+      },
+      "then": {
+        "$ref": "tree-ensemble-proof.schema.json"
       }
     },
     {

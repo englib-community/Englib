@@ -511,6 +511,8 @@ public import Englib.Cert.Core.Structure.PlasticCollapse
 public import Englib.Cert.Core.Structure.PlasticCollapse.Meaning
 public import Englib.Cert.Core.Structure.PolygonSection
 public import Englib.Cert.Core.Structure.PolygonSection.Meaning
+public import Englib.Cert.Core.TreeEnsemble
+public import Englib.Cert.Core.TreeEnsemble.Meaning
 public import Englib.Cert.Core.Uncertainty
 public import Englib.Cert.Core.Uncertainty.Meaning
 public import Englib.Cert.Core.UnitCheck
@@ -1435,6 +1437,8 @@ public import Englib.Core.Table.CurveTwoInputs.Defs
 public import Englib.Core.Table.Defs
 public import Englib.Core.Table.TwoInputs
 public import Englib.Core.Table.TwoInputs.Defs
+public import Englib.Core.TreeEnsemble
+public import Englib.Core.TreeEnsemble.Defs
 public import Englib.Core.Uncertainty
 public import Englib.Core.Uncertainty.Defs
 public import Englib.Core.UnitCheck

@@ -132,6 +132,7 @@
 | `Core.Table.Curve` | tables read on smooth curves (cubic Hermite) | **on any range, the curve lies between the lowest and highest control value of the part read; its slope between those of its control polygon** |
 | `Core.Table.CurveTwoInputs` | tables of two inputs read on smooth curves (pump and heat pump charts) | **on any box, the value and its slopes along both inputs stay within bounds from the rows' curves; the table has no jumps** |
 | `Core.Table.TwoInputs` | tables of two inputs (one row per value of the second input) | **the value stays within the ranges of the rows in use; it is continuous in both inputs** |
+| `Core.TreeEnsemble` | decision trees, random forests and boosted ensembles over a box of inputs, exact or run in floating point, with missing values | **linear claims, one output above another, and trends, proved for every input of the box** by splits of the box |
 | `Core.Uncertainty` | tolerances, measurement errors | worst case of sums (**it can happen**) and products |
 | `Core.UnitCheck` | units as exact sizes and dimensions, the SI units, prefixes and accepted non-SI units, terms of equations | **dimensional consistency and exact conversion factors** of the equations of a program |
 | `Core.Units` | `Dim` (Physlib dimensions over the 7 SI base quantities), `Quantity d α`, `hooke`, units | dimension identities (`stiffness * length = force`, …) |

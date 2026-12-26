@@ -1,0 +1,358 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/tree-ensemble-proof.schema.json",
+  "title": "Englib tree-ensemble-proof certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "comparison",
+    "cuts",
+    "base",
+    "trees",
+    "inputLow",
+    "inputHigh"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "tree-ensemble-proof"
+    },
+    "comparison": {
+      "enum": [
+        "<",
+        "<="
+      ],
+      "description": "An input goes left when it is < (or <=) the threshold."
+    },
+    "cuts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      },
+      "description": "The thresholds of each input, increasing."
+    },
+    "base": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "The base value of each output.",
+      "minItems": 1
+    },
+    "baseError": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "How far each base value of the program may be from base (default 0)."
+    },
+    "divisor": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "What the sums are divided by (default 1; the number of trees for an average)."
+    },
+    "trees": {
+      "type": "array",
+      "description": "The trees.",
+      "items": {
+        "type": "object",
+        "required": [
+          "nodes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "output": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The output it adds to (default 0)."
+          },
+          "nodes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "description": "[input, cut], or [input, cut, 1] when missing values go left."
+                },
+                {
+                  "$ref": "common.schema.json#/$defs/rat"
+                }
+              ]
+            },
+            "description": "The nodes in preorder: a test [input, cut] (or [input, cut, 1]) followed by its left and right subtrees, or the value of a leaf."
+          }
+        }
+      }
+    },
+    "inputLow": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "description": "Lower ends of the input box; null for none."
+    },
+    "inputHigh": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "description": "Upper ends of the input box; null for none."
+    },
+    "mayBeMissing": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "description": "The inputs that may be missing."
+    },
+    "alwaysMissing": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "description": "The inputs that are always missing."
+    },
+    "inputFormat": {
+      "type": "string",
+      "description": "The floating-point format the program rounds the inputs to first; the ends of the box must be numbers of it."
+    },
+    "format": {
+      "type": "string",
+      "description": "The floating-point format of the sums (default: exact arithmetic)."
+    },
+    "subnormals": {
+      "enum": [
+        "keep",
+        "flush"
+      ],
+      "description": "Whether subnormal results may be flushed to zero (default keep)."
+    },
+    "claims": {
+      "type": "array",
+      "description": "Claims on the outputs, each with its proof.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "objective": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "The weights of the outputs in objective · output ≤ bound."
+          },
+          "bound": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "strict": {
+            "type": "boolean",
+            "description": "Whether the inequality is strict (default false)."
+          },
+          "above": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "In place of objective and bound: [a, b], output a is greater than output b."
+          },
+          "margin": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "With above: by more than this (default 0)."
+          },
+          "proof": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "description": "[input, cut], or [input, cut, 1] when missing values go left."
+                },
+                {
+                  "const": 0
+                }
+              ]
+            },
+            "description": "A tree of splits of the box in preorder: a split [input, cut] (or [input, cut, 1]) followed by its two sides, or 0, a leaf. Default: one leaf."
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "objective",
+              "bound"
+            ]
+          },
+          {
+            "required": [
+              "above"
+            ]
+          }
+        ]
+      }
+    },
+    "trends": {
+      "type": "array",
+      "description": "Trends of the outputs in one input.",
+      "items": {
+        "type": "object",
+        "required": [
+          "input",
+          "direction"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The input that rises."
+          },
+          "output": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The output (default 0)."
+          },
+          "objective": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "In place of output: the weights of the outputs."
+          },
+          "direction": {
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "up: never lower; down: never higher."
+          },
+          "tolerance": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "The room for rounding, with format (default 0)."
+          },
+          "eachTree": {
+            "type": "boolean",
+            "description": "Whether each tree alone must follow the trend (default false); then no proof is needed."
+          },
+          "proofs": {
+            "type": "array",
+            "description": "The steps that need splits.",
+            "items": {
+              "type": "object",
+              "required": [
+                "cut",
+                "proof"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "cut": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "The number of the cut that the input passes."
+                },
+                "proof": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "description": "[input, cut], or [input, cut, 1] when missing values go left."
+                      },
+                      {
+                        "const": 0
+                      }
+                    ]
+                  },
+                  "description": "A tree of splits of the box in preorder: a split [input, cut] (or [input, cut, 1]) followed by its two sides, or 0, a leaf."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "name": {
+      "type": "string",
+      "description": "A name for the model."
+    }
+  }
+}
