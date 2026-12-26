@@ -223,28 +223,30 @@ def graphFloatWhy (P : Prec) (L : Lib) (ops : List GOp) (c : List Rat × List Ra
       throw s!"outputHigh[{j}]: the propagated bound {showShort b} on {cell}, rounding \
         included, is above the claimed {showShort bhi}; a finer split (splits) may tighten it"
 
-/-- Validate a raw `net-graph-float-bounds` certificate. -/
-def verifyGraphFloat (c : GraphFloatLit) : Except String VerifiedGraphFloat := do
-  unless c.kind = "net-graph-float-bounds" do
-    throw s!"kind: expected \"net-graph-float-bounds\", got \"{c.kind}\""
-  let fmt := c.format
+/-- The precisions and the library of a network run in floating point, from the names of a
+certificate: the names (products, sums, outputs), whether subnormal results may be flushed to zero,
+the precisions, and the declared accuracy of the library. -/
+def readRun (format : String) (products output subnormals : Option String)
+    (library : Option LibraryLit) :
+    Except String ((String × String × Option String) × Bool × Prec × Lib) := do
+  let fmt := format
   let names := "\"binary16\", \"binary32\", \"binary64\", \"bfloat16\", \"e5m2\" or \"e4m3\""
-  let flush ← match c.subnormals with
+  let flush ← match subnormals with
     | none | some "keep" => pure false
     | some "flush" => pure true
     | some x => throw s!"subnormals: expected \"keep\" or \"flush\", got \"{x}\""
   let some F := fmtOfName flush fmt | throw s!"format: expected {names}, got \"{fmt}\""
-  let pn := c.products.getD fmt
+  let pn := products.getD fmt
   let prod ← if pn == "exact" then pure none else match fmtOfName flush pn with
     | some G => pure (some G)
     | none => throw s!"products: expected \"exact\" or {names}, got \"{pn}\""
-  let out ← match c.output with
+  let out ← match output with
     | none => pure none
     | some o => match fmtOfName flush o with
       | some G => pure (some G)
       | none => throw s!"output: expected {names}, got \"{o}\""
   let P : Prec := ⟨prod, F, out⟩
-  let lib := c.library.getD {}
+  let lib := library.getD {}
   let acc (what : String) : Option RatLit → Except String (Option Rat)
     | none => pure none
     | some r => do
@@ -257,6 +259,23 @@ def verifyGraphFloat (c : GraphFloatLit) : Except String VerifiedGraphFloat := d
   let lsig ← acc "sigmoid" lib.sigmoid
   let ltanh ← acc "tanh" lib.tanh
   let L : Lib := ⟨lexp, lsig, ltanh, lib.subtractMax.getD true⟩
+  return ((pn, fmt, output), flush, P, L)
+
+/-- Refuse the operation named `op`, number `k`, if it needs a library accuracy that `L` does not
+declare. -/
+def needsLibrary (L : Lib) (k : Nat) (op : String) : Except String Unit :=
+  if noFloatModel.contains op && !libHas L op then
+    throw s!"nodes[{k}].op: \"{op}\" is refused in floating point: its value depends on \
+      the library, whose accuracy is not proved (net-graph-bounds bounds it over the real \
+      numbers); declare the library's accuracy in library.{libNeeds op} to have it \
+      assumed"
+  else pure ()
+
+/-- Validate a raw `net-graph-float-bounds` certificate. -/
+def verifyGraphFloat (c : GraphFloatLit) : Except String VerifiedGraphFloat := do
+  unless c.kind = "net-graph-float-bounds" do
+    throw s!"kind: expected \"net-graph-float-bounds\", got \"{c.kind}\""
+  let (names, flush, P, L) ← readRun c.format c.products c.output c.subnormals c.library
   let n := c.inputLow.size
   unless 0 < n do throw "inputLow: at least one input"
   unless 0 < c.nodes.size do throw "nodes: at least one operation"
@@ -265,11 +284,7 @@ def verifyGraphFloat (c : GraphFloatLit) : Except String VerifiedGraphFloat := d
   let mut sizes : Array Nat := #[n]
   let mut ops : Array GOp := #[]
   for o in c.nodes, k in [0:c.nodes.size] do
-    if noFloatModel.contains o.op && !libHas L o.op then
-      throw s!"nodes[{k}].op: \"{o.op}\" is refused in floating point: its value depends on \
-        the library, whose accuracy is not proved (net-graph-bounds bounds it over the real \
-        numbers); declare the library's accuracy in library.{libNeeds o.op} to have it \
-        assumed"
+    needsLibrary L k o.op
     let (op, m) ← readOp k o sizes
     ops := ops.push op
     sizes := sizes.push m
@@ -294,7 +309,7 @@ def verifyGraphFloat (c : GraphFloatLit) : Except String VerifiedGraphFloat := d
   let A := ratList c.outputLow
   let B := ratList c.outputHigh
   if hok : GraphFloatCheck P L ops.toList l u ks A B then
-    pure ⟨(pn, fmt, c.output), flush, P, L, ops.toList, l, u, ks, A, B, trained, hok⟩
+    pure ⟨names, flush, P, L, ops.toList, l, u, ks, A, B, trained, hok⟩
   else
     for cell in cells l u ks do graphFloatWhy P L ops.toList cell A B
     throw "internal: bounds"
@@ -308,6 +323,56 @@ def verifyGraphFloatOfJson (j : Json) : Except String VerifiedGraphFloat := do
 def verifyGraphFloatJson (s : String) : Except String VerifiedGraphFloat := do
   let j ← Json.parse s
   verifyGraphFloatOfJson j
+
+/-- What the report of a network run in floating point says: how it runs, what it assumes of the
+library, and what the program must do. -/
+def runEvidence (names : String × String × Option String) (flush : Bool) (L : Lib)
+    (ops : List GOp) : String × List String × String :=
+  let (pn, fmt, out) := names
+  let run := if pn == fmt && out.isNone then s!"run in {fmt}"
+    else s!"products {if pn == "exact" then "exact" else "in " ++ pn}, sums in {fmt}" ++
+      (match out with | some o => s!", outputs rounded to {o}" | none => "")
+  let prods := if pn == "exact" then "computes every product of an affine map exactly"
+    else s!"rounds every product of an affine map to nearest in {pn}"
+  let (affOut, elemOut) := match out with
+    | some o => (s!", each output once more in {o}", s!", in {o}, or in {fmt} then in {o}")
+    | none => ("", "")
+  let sub := if flush then "may flush subnormal results to zero"
+    else "does not flush subnormal numbers to zero"
+  let uses (p : Englib.NeuralNet.GOp → Bool) := ops.any p
+  let usesSig := uses fun | .sigmoid _ => true | _ => false
+  let usesTanh := uses fun | .tanh _ => true | _ => false
+  let usesSoft := uses fun | .softmax _ => true | _ => false
+  let units (q : Rat) (r : String) := s!"within c (u |r| + η) of its exact value r = {r}, \
+    with c = {showShort q} and the unit roundoff u and the absolute error η of {fmt}"
+  let expUnits (q : Rat) := s!"at least 0 and {units q "e^x"} where e^x does not overflow"
+  let libOut := match out with
+    | some o => s!", its result rounded to nearest in {o}"
+    | none => ""
+  let shift := if L.shift then "subtracts the largest input from each, rounded,"
+    else "does not subtract the largest input,"
+  let caveat := " (declared in library: an assumption the checker cannot verify, on which the \
+    bounds depend)"
+  let libs : List String :=
+    (match usesSig, L.sigmoid, L.exp with
+      | true, some q, _ => [s!"the library's sigmoid is {units q "σ(x)"}{libOut}"]
+      | true, none, some q => [s!"the library's exponential is {expUnits q}, and \
+          the sigmoid is computed as 1 / (1 + e^(-x)), the sum and the quotient rounded to \
+          nearest in {fmt}{elemOut}"]
+      | _, _, _ => []) ++
+    (match usesTanh, L.tanh with
+      | true, some q => [s!"the library's tanh is {units q "tanh x"}{libOut}"]
+      | _, _ => []) ++
+    (match usesSoft, L.exp with
+      | true, some q => [s!"the library's exponential is {expUnits q}, and the \
+          softmax {shift} takes the exponentials, sums them in any order and divides each by \
+          the sum, rounded to nearest in {fmt}{elemOut}"]
+      | _, _ => [])
+  (run, libs.map (· ++ caveat),
+    s!"the program {prods}, rounds every partial sum of an affine map to nearest in \
+        {fmt}{affOut}, every entry of a sum of two vectors and every product of a leaky ReLU \
+        to nearest in {fmt}{elemOut} ({sub}, no other intermediate format, no approximate \
+        operations), and computes ReLU and max pooling exactly")
 
 end Englib.Cert
 
@@ -323,56 +388,13 @@ open Englib.Run Englib.Cert
 /-- Checks `net-graph-float-bounds` certificates. -/
 def checkGraphFloat : KindCheck := .json fun j => do
   let V ← verifyGraphFloatOfJson j
-  let (pn, fmt, out) := V.names
-  let run := if pn == fmt && out.isNone then s!"run in {fmt}"
-    else s!"products {if pn == "exact" then "exact" else "in " ++ pn}, sums in {fmt}" ++
-      (match out with | some o => s!", outputs rounded to {o}" | none => "")
-  let prods := if pn == "exact" then "computes every product of an affine map exactly"
-    else s!"rounds every product of an affine map to nearest in {pn}"
-  let (affOut, elemOut) := match out with
-    | some o => (s!", each output once more in {o}", s!", in {o}, or in {fmt} then in {o}")
-    | none => ("", "")
-  let sub := if V.flush then "may flush subnormal results to zero"
-    else "does not flush subnormal numbers to zero"
-  let uses (p : Englib.NeuralNet.GOp → Bool) := V.ops.any p
-  let usesSig := uses fun | .sigmoid _ => true | _ => false
-  let usesTanh := uses fun | .tanh _ => true | _ => false
-  let usesSoft := uses fun | .softmax _ => true | _ => false
-  let units (q : Rat) (r : String) := s!"within c (u |r| + η) of its exact value r = {r}, \
-    with c = {showShort q} and the unit roundoff u and the absolute error η of {fmt}"
-  let expUnits (q : Rat) := s!"at least 0 and {units q "e^x"} where e^x does not overflow"
-  let libOut := match out with
-    | some o => s!", its result rounded to nearest in {o}"
-    | none => ""
-  let shift := if V.L.shift then "subtracts the largest input from each, rounded,"
-    else "does not subtract the largest input,"
-  let caveat := " (declared in library: an assumption the checker cannot verify, on which the \
-    bounds depend)"
-  let libs : List String :=
-    (match usesSig, V.L.sigmoid, V.L.exp with
-      | true, some q, _ => [s!"the library's sigmoid is {units q "σ(x)"}{libOut}"]
-      | true, none, some q => [s!"the library's exponential is {expUnits q}, and \
-          the sigmoid is computed as 1 / (1 + e^(-x)), the sum and the quotient rounded to \
-          nearest in {fmt}{elemOut}"]
-      | _, _, _ => []) ++
-    (match usesTanh, V.L.tanh with
-      | true, some q => [s!"the library's tanh is {units q "tanh x"}{libOut}"]
-      | _, _ => []) ++
-    (match usesSoft, V.L.exp with
-      | true, some q => [s!"the library's exponential is {expUnits q}, and the \
-          softmax {shift} takes the exponentials, sums them in any order and divides each by \
-          the sum, rounded to nearest in {fmt}{elemOut}"]
-      | _, _ => [])
+  let (run, libs, model) := runEvidence V.names V.flush V.L V.ops
   let assumed := if libs.isEmpty then "" else "; ASSUMING the declared library accuracy"
   pure ("bounded",
     s!"  ({run}, sums in any order; {V.ops.length} operations, \
       {(Englib.NeuralNet.cells V.l V.u V.ks).length} cells\
       {if V.trained then "; within the training range" else ""}{assumed}; ",
-    libs.map (· ++ caveat) ++
-    [s!"the program {prods}, rounds every partial sum of an affine map to nearest in \
-        {fmt}{affOut}, every entry of a sum of two vectors and every product of a leaky ReLU \
-        to nearest in {fmt}{elemOut} ({sub}, no other intermediate format, no approximate \
-        operations), and computes ReLU and max pooling exactly",
+    libs ++ [model,
       "the operations are those of the deployed network (the checker trusts them)",
       "whether the network is an accurate model is a validation question"] ++
     (if V.trained then [] else ["inputs like those of the training (give `training`)"]))

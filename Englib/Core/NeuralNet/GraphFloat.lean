@@ -366,6 +366,27 @@ lemma LeakyF.cases {P : Prec} {a x y : ℚ} (h : LeakyF P a x y) :
     · simp only [hk, ↓reduceIte] at h
       exact Or.inl (h.trans e.symm)
 
+/-- **The error of a leaky ReLU, as run**, for an input at least `lo` and a slope that is not
+exact: at most `leakyErr`, if `leakyOkF`. -/
+lemma leaky_err {P : Prec} {a lo hi x y : ℚ} (h1 : lo ≤ x) (hk : leakyExact a = false)
+    (hok : leakyOkF P a lo hi = true) (hy : LeakyF P a x y) :
+    |y - leakyR a x| ≤ leakyErr P a lo := by
+  simp only [leakyOkF, hk, Bool.false_or] at hok
+  have hE0 : 0 ≤ leakyErr P a lo := by
+    unfold leakyErr
+    split_ifs
+    · exact addErr_nonneg (by rw [qabs_eq]; exact abs_nonneg _) hok
+    · exact le_rfl
+  rcases hy.cases with hy | ⟨-, hx, e, hr⟩
+  · rw [hy, sub_self, abs_zero]; exact hE0
+  · have hlo : lo < 0 := lt_of_le_of_lt h1 hx
+    have hax : |a * x| ≤ qabs (a * lo) := by
+      rw [qabs_eq, abs_mul, abs_mul]
+      exact mul_le_mul_of_nonneg_left
+        (abs_le_abs_of_nonpos hx.le h1) (abs_nonneg a)
+    simp only [leakyErr, hlo, ↓reduceIte, e]
+    exact addF_err hax hok hr
+
 /-- **One entry of a leaky ReLU, as run**: between `leakyLoF` and `leakyHiF`, if
 `leakyOkF`. -/
 lemma leaky_bound {P : Prec} {a lo hi x y : ℚ} (h1 : lo ≤ x) (h2 : x ≤ hi)
@@ -374,24 +395,8 @@ lemma leaky_bound {P : Prec} {a lo hi x y : ℚ} (h1 : lo ≤ x) (h2 : x ≤ hi)
   obtain ⟨m1, m2⟩ := leakyR_mem (a := a) h1 h2
   unfold leakyLoF leakyHiF
   cases hk : leakyExact a
-  · simp only [leakyOkF, hk, Bool.false_or] at hok
-    simp only [Bool.false_eq_true, ↓reduceIte]
-    have hE0 : 0 ≤ leakyErr P a lo := by
-      unfold leakyErr
-      split_ifs
-      · exact addErr_nonneg (by rw [qabs_eq]; exact abs_nonneg _) hok
-      · exact le_rfl
-    have err : |y - leakyR a x| ≤ leakyErr P a lo := by
-      rcases hy.cases with hy | ⟨-, hx, e, hr⟩
-      · rw [hy, sub_self, abs_zero]; exact hE0
-      · have hlo : lo < 0 := lt_of_le_of_lt h1 hx
-        have hax : |a * x| ≤ qabs (a * lo) := by
-          rw [qabs_eq, abs_mul, abs_mul]
-          exact mul_le_mul_of_nonneg_left
-            (abs_le_abs_of_nonpos hx.le h1) (abs_nonneg a)
-        simp only [leakyErr, hlo, ↓reduceIte, e]
-        exact addF_err hax hok hr
-    have := abs_le.1 err
+  · simp only [Bool.false_eq_true, ↓reduceIte]
+    have := abs_le.1 (leaky_err h1 hk hok hy)
     exact ⟨(downQ_le _).trans (by linarith), le_trans (by linarith) (le_upQ _)⟩
   · simp only [↓reduceIte]
     rcases hy.cases with hy | ⟨hk', -⟩
@@ -793,43 +798,46 @@ lemma soft_mem {P : Prec} {shift : Bool} {c : ℚ} {l u x y : List ℚ} (hx : In
 its conditions hold, every output it may give lies in the propagated box. -/
 theorem GOp.boxF_mem (P : Prec) (L : Lib) (op : GOp) {vals : Array (Array ℚ)}
     {bs : Array (Array ℚ × Array ℚ)}
-    (h : ∀ i, BoxQ (nodeB bs i).1 (nodeB bs i).2 (nodeQ vals i)) (hok : op.okF P L bs = true)
-    {y : Array ℚ} (hy : op.RunF P L vals y) :
+    (h : ∀ i ∈ reads op, BoxQ (nodeB bs i).1 (nodeB bs i).2 (nodeQ vals i))
+    (hok : op.okF P L bs = true) {y : Array ℚ} (hy : op.RunF P L vals y) :
     BoxQ (op.boxF P L bs).1 (op.boxF P L bs).2 y := by
   cases op with
   | affine s rows b =>
-    exact rows_memS (h s).at0 rows.toList b.toList y.toList hok hy
+    exact rows_memS (h s (by simp [reads])).at0 rows.toList b.toList y.toList hok hy
   | relu s =>
     simp only [GOp.RunF] at hy
     subst hy
     simp only [GOp.boxF, BoxQ, Array.toList_map]
-    exact inBox_map_mono (fun _ _ hab => max_le_max le_rfl hab) (h s)
+    exact inBox_map_mono (fun _ _ hab => max_le_max le_rfl hab) (h s (by simp [reads]))
   | leaky s a =>
-    exact inBox_elem (fun _ _ _ _ h1 h2 hok hr => leaky_bound h1 h2 hok hr) (h s) hok hy
+    exact inBox_elem (fun _ _ _ _ h1 h2 hok hr => leaky_bound h1 h2 hok hr)
+      (h s (by simp [reads])) hok hy
   | add a b =>
     simp only [GOp.okF, Bool.and_eq_true] at hok
     exact inBox_elem (fun _ _ _ _ h1 h2 hok hr => add_bound h1 h2 hok hr)
-      (inBox_add (h a) (h b)) hok.2 hy
+      (inBox_add (h a (by simp [reads])) (h b (by simp [reads]))) hok.2 hy
   | maxpool s groups =>
     simp only [GOp.RunF] at hy
     subst hy
     simp only [GOp.boxF, BoxQ, Array.toList_map]
-    exact inBox_maxpool (h s).at0 groups.toList
+    exact inBox_maxpool (h s (by simp [reads])).at0 groups.toList
   | sigmoid s =>
     simp only [GOp.okF, Bool.and_eq_true] at hok
     simp only [GOp.boxF, BoxQ, List.toList_toArray]
-    exact inBox_elem (fun _ _ _ _ h1 h2 hok hr => sig_bound h1 h2 hok hr) (h s) hok.2 hy
+    exact inBox_elem (fun _ _ _ _ h1 h2 hok hr => sig_bound h1 h2 hok hr)
+      (h s (by simp [reads])) hok.2 hy
   | tanh s =>
     simp only [GOp.okF, Bool.and_eq_true] at hok
     simp only [GOp.boxF, BoxQ, List.toList_toArray]
-    exact inBox_elem (fun _ _ _ _ h1 h2 hok hr => tanh_bound h1 h2 hok hr) (h s) hok.2 hy
+    exact inBox_elem (fun _ _ _ _ h1 h2 hok hr => tanh_bound h1 h2 hok hr)
+      (h s (by simp [reads])) hok.2 hy
   | softmax s =>
     simp only [GOp.okF] at hok
     simp only [GOp.RunF] at hy
     simp only [GOp.boxF]
     rcases hc : L.exp with _ | c <;> simp only [hc, Bool.false_eq_true] at hok hy ⊢
     simp only [BoxQ]
-    exact soft_mem (h s) hok hy
+    exact soft_mem (h s (by simp [reads])) hok hy
 
 /-- One step of the runs: pushing an operation's output and its box keeps every node in its
 box. -/
@@ -845,7 +853,7 @@ lemma push_memF (P : Prec) (L : Lib) (op : GOp) {vals : Array (Array ℚ)}
   by_cases hi : i = bs.size
   · subst hi
     simp only [↓reduceIte, hs, Option.getD_some]
-    exact op.boxF_mem P L h hok hy
+    exact op.boxF_mem P L (fun i _ => h i) hok hy
   · have hi' : ¬ i = vals.size := by omega
     simp only [hi, hi', ↓reduceIte]
     have := h i

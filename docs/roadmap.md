@@ -357,7 +357,7 @@ subnormals, smooth activations with a declared library accuracy), integer quanti
 (`quantized-net-bounds`), and the distances between a network as run and its reference
 (`relu-float-gap`, `quantized-net-gap`), the distance between two networks of the same shape
 (`relu-equivalence`), claims on a network as it runs, in floating point or in integers
-(`relu-deployed`), at least one of several claims at each input (`relu-proof`,
+(`relu-deployed`, and `net-graph-deployed` for graphs in floating point), at least one of several claims at each input (`relu-proof`,
 `anyOf`), VNN-LIB queries read by the checker and proved ([vnnlib.md](vnnlib.md),
 `vnnlib-proof`), case trees of other
 verifiers used as a guide (APTP files), exact
@@ -371,8 +371,8 @@ confidence bounds of an error rate (`error-rate-bound`) and split conformal pred
   optimised variants, the multipliers of the split constraints (arXiv:2103.06624); the checker
   propagates the linear bounds backwards in exact arithmetic. Done for dense ReLU networks
   (`relu-proof`, nodes `ranges` and `backward`) and for network graphs with convolutions, residual
-  connections and pooling (`net-graph-proof`); next: slopes for every activation of the graphs (sigmoid, tanh, products and
-  divisions, by chords and tangents the checker proves on the interval), multipliers of
+  connections and pooling (`net-graph-proof`, `net-graph-deployed`); next: slopes for every
+  activation of the graphs (sigmoid, tanh, products and divisions, by chords and tangents the checker proves on the interval), multipliers of
   splits, and bounds proved once and shared between the cells of a split.
 - **Branch and bound with these bounds as leaves**: `relu-proof` closes a leaf by Farkas
   multipliers of the triangle relaxation; next, leaves closed by a slope certificate (cheaper

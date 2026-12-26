@@ -435,6 +435,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 - How far can a finite element answer for a heated rod be from the true one? [`bar_error_heated_rod.py`](../examples/python/bar_error_heated_rod.py)
 - Do the outputs of a neural network run in bfloat16 stay within bounds for every input [`bfloat16_net.py`](../examples/python/bfloat16_net.py)
+- Does a convolutional network keep its answer once it runs in half precision? [`cnn_deployed.py`](../examples/python/cnn_deployed.py)
 - Does a convolutional network keep its answer when every pixel of an image may change a [`cnn_proof.py`](../examples/python/cnn_proof.py)
 - What does a test set prove about a classifier's error rate and prediction sets? [`conformal_coverage.py`](../examples/python/conformal_coverage.py)
 - Does a property of a neural network still hold once it runs in half precision or in 8-bit [`deployed_network.py`](../examples/python/deployed_network.py)

@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 460 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 461 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -72,6 +72,7 @@ The 460 kinds, by the field of the module that checks them. Each page gives the 
 | `"mode-residuals"` | each claimed range holds a natural frequency of a model with lumped masses, proved from a computed mode shape and its residual | [Mode-residuals certificates](kinds/mode-residuals.md) |
 | `"nasa-credibility"` | every factor of a NASA-STD-7009B capability or results assessment reaches the threshold set by the project | [Credibility of models and simulations: NASA-STD-7009B assessment levels](kinds/nasa-credibility.md) |
 | `"net-graph-bounds"` | every input in a box gives outputs of a network graph within the claimed bounds | [Network graphs (convolutions, residual connections, pooling): output bounds over a box](kinds/net-graph-bounds.md) |
+| `"net-graph-deployed"` | every input in a box gives outputs `y` of a network graph, **as run** in floating point, with `objective · y ≤ bound` (and each further claim; or at least one of several claims) | [Network graphs (convolutions, residual connections, pooling): a property of the network as deployed](kinds/net-graph-deployed.md) |
 | `"net-graph-float-bounds"` | every input in a box gives outputs of a network graph, run in a floating-point format, within the claimed bounds | [Network graphs run in floating point: output bounds over a box](kinds/net-graph-float-bounds.md) |
 | `"net-graph-proof"` | every input in a box gives an output `y` of a network graph with `objective · y ≤ bound` (and each further claim; or at least one of several claims), proved by case splits and backward linear bounds | [Network graphs (convolutions, residual connections, pooling): a property proved by case splits](kinds/net-graph-proof.md) |
 | `"net-graph-slopes"` | over a box of inputs, outputs of a network graph grow or fall with given inputs, and change by at most claimed Lipschitz bounds | [Network graphs: monotonicity and Lipschitz bounds over a box](kinds/net-graph-slopes.md) |

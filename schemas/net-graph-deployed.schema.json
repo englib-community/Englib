@@ -1,0 +1,544 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/net-graph-deployed.schema.json",
+  "title": "Englib net-graph-deployed certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "format",
+    "nodes",
+    "inputLow",
+    "inputHigh",
+    "proof"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "net-graph-deployed"
+    },
+    "format": {
+      "enum": [
+        "binary16",
+        "binary32",
+        "binary64",
+        "bfloat16",
+        "e5m2",
+        "e4m3"
+      ],
+      "description": "The format of the sums, of add, and of the products unless products says otherwise. bfloat16: the upper 16 bits of binary32 (precision 8); every rounding to nearest, ties to even; e5m2 and e4m3: OCP 8-bit Floating Point Specification (OFP8), Revision 1.0."
+    },
+    "products": {
+      "description": "The format of the products, or exact (as tensor cores compute the products of binary16 or bfloat16 numbers). Default: format.",
+      "enum": [
+        "exact",
+        "binary16",
+        "binary32",
+        "binary64",
+        "bfloat16",
+        "e5m2",
+        "e4m3"
+      ]
+    },
+    "output": {
+      "description": "The format each output of an affine map (dense, sparse, conv2d, scale), of an add or of the product of a leakyRelu is rounded to, after format. Default: none, kept as summed.",
+      "enum": [
+        "binary16",
+        "binary32",
+        "binary64",
+        "bfloat16",
+        "e5m2",
+        "e4m3"
+      ]
+    },
+    "subnormals": {
+      "enum": [
+        "keep",
+        "flush"
+      ],
+      "description": "flush if subnormal results may be flushed to zero (as Cloud TPUs do in bfloat16): the least positive normal number of each format joins its absolute error; default keep"
+    },
+    "library": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The declared accuracy of the library that computes sigmoid, tanh and softmax: an ASSUMPTION the checker cannot verify, on which the bounds then depend. Each accuracy c (above 0; 0 is refused) is in unit roundoffs of format: the library returns, for an exact value r, a number within c (u |r| + eta) of r (1 for a correctly rounded function, 2 k for one documented to be within k ulps). Without it, sigmoid, tanh and softmax are refused.",
+      "properties": {
+        "exp": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "The accuracy of the exponential: sigmoid as 1 / (1 + exp(-x)) (sum and quotient rounded in format) and softmax."
+        },
+        "sigmoid": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "The accuracy of a library sigmoid, used instead of the exponential for sigmoid."
+        },
+        "tanh": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "The accuracy of the hyperbolic tangent (needed for tanh)."
+        },
+        "subtractMax": {
+          "type": "boolean",
+          "description": "Whether the softmax subtracts the largest input from each input (rounded) before the exponentials, as most libraries do; default true."
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "enum": [
+              "dense",
+              "sparse",
+              "conv2d",
+              "scale",
+              "relu",
+              "leakyRelu",
+              "add",
+              "maxpool2d",
+              "maxpool",
+              "globalMaxPool",
+              "sigmoid",
+              "tanh",
+              "softmax"
+            ]
+          },
+          "input": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The node it reads: 0 is the input, k + 1 the output of nodes[k] (default: the node just before it)."
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "add: the two nodes summed."
+          },
+          "weights": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            },
+            "description": "dense: one row per output."
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "description": "sparse: rows of [index, weight]."
+          },
+          "kernel": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  }
+                }
+              }
+            },
+            "description": "conv2d: [out][in][row][column]."
+          },
+          "bias": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "dense, sparse: one per output; conv2d: one per output channel."
+          },
+          "slope": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "leakyRelu: the slope below 0, any fraction (usually between 0 and 1; a negative slope is bounded soundly though not monotone)."
+          },
+          "groups": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "description": "maxpool: output k is the maximum of the entries groups[k] of the input."
+          },
+          "channels": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "conv2d, maxpool2d, scale, globalMaxPool: channels of the input (channel first, then rows, then columns)."
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "conv2d, maxpool2d: rows of the input image."
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "conv2d, maxpool2d: columns of the input image."
+          },
+          "size": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "maxpool2d: the window [rows, columns]."
+          },
+          "stride": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "conv2d (default [1, 1]), maxpool2d (default size): steps [rows, columns]."
+          },
+          "padding": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "conv2d: zero padding on each side [rows, columns] (default [0, 0])."
+          },
+          "scale": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "scale: the factor of each channel (a folded batch normalisation)."
+          },
+          "shift": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "scale: the term added in each channel."
+          }
+        }
+      },
+      "description": "Operations in order; the output of the network is the last node."
+    },
+    "inputLow": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Lower ends of the input box."
+    },
+    "inputHigh": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Upper ends of the input box."
+    },
+    "objective": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Weights c of the outputs in the claim c · y ≤ bound (give objective and bound, or claims, or both)."
+    },
+    "bound": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The bound d of the claim c · y ≤ d."
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Further claims objective · y ≤ bound, all to be proved (after objective and bound if given).",
+      "items": {
+        "type": "object",
+        "required": [
+          "objective",
+          "bound"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "objective": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          },
+          "bound": {
+            "$ref": "common.schema.json#/$defs/rat"
+          }
+        }
+      }
+    },
+    "anyOf": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Claims inputs · x + objective · y ≤ bound of which every input must meet at least one, in place of objective, bound and claims.",
+      "items": {
+        "type": "object",
+        "required": [
+          "bound"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "objective"
+            ]
+          },
+          {
+            "required": [
+              "inputs"
+            ]
+          }
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "objective": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "Weights of the outputs (default: none)."
+          },
+          "inputs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "Weights of the inputs (default: none)."
+          },
+          "bound": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "strict": {
+            "type": "boolean",
+            "description": "Whether the inequality is strict, < (default false)."
+          }
+        }
+      }
+    },
+    "proof": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The proof tree in preorder: a split is followed by its case ≤ value, then its case ≥ value; the ranges by the subtree that uses them.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "split"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "ranges"
+                  ]
+                },
+                {
+                  "required": [
+                    "backward"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "ranges"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "split"
+                  ]
+                },
+                {
+                  "required": [
+                    "backward"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "backward"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "split"
+                  ]
+                },
+                {
+                  "required": [
+                    "ranges"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "properties": {
+          "split": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "A case split on [node, entry]: node 0 is the input, node k + 1 the output of nodes[k]."
+          },
+          "value": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Where the split cuts (default 0)."
+          },
+          "ranges": {
+            "const": true,
+            "description": "The boxes of the nodes are narrowed by backward linear bounds; the subtree follows."
+          },
+          "backward": {
+            "type": "array",
+            "minItems": 1,
+            "description": "A leaf: one entry per claim, in order (one entry with anyOf). An entry may be empty.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "slopes": {
+                  "type": "array",
+                  "description": "Slopes that differ from the checker's own; any numbers give true bounds.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "op",
+                      "entries",
+                      "values"
+                    ],
+                    "properties": {
+                      "op": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "The operation, relu, leakyRelu or a pooling: its index in nodes."
+                      },
+                      "entries": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "description": "Entries of its input (of its output for a pooling), in increasing order."
+                      },
+                      "values": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/rat"
+                        },
+                        "description": "Their slopes; for a pooling, factors of the checker's line above the maximum (default 1)."
+                      }
+                    }
+                  }
+                },
+                "weights": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  },
+                  "description": "The weights of the claims of anyOf, at least 0 (default: 1 each)."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "name": {
+      "type": "string"
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "objective",
+        "bound"
+      ]
+    },
+    {
+      "required": [
+        "claims"
+      ]
+    },
+    {
+      "required": [
+        "anyOf"
+      ]
+    }
+  ],
+  "dependentRequired": {
+    "objective": [
+      "bound"
+    ],
+    "bound": [
+      "objective"
+    ]
+  },
+  "dependentSchemas": {
+    "anyOf": {
+      "properties": {
+        "objective": false,
+        "bound": false,
+        "claims": false
+      }
+    }
+  }
+}

@@ -460,6 +460,8 @@ public import Englib.Cert.Core.NeuralNetFloatGap
 public import Englib.Cert.Core.NeuralNetFloatGap.Meaning
 public import Englib.Cert.Core.NeuralNetGraph
 public import Englib.Cert.Core.NeuralNetGraph.Meaning
+public import Englib.Cert.Core.NeuralNetGraphDeployed
+public import Englib.Cert.Core.NeuralNetGraphDeployed.Meaning
 public import Englib.Cert.Core.NeuralNetGraphFloat
 public import Englib.Cert.Core.NeuralNetGraphFloat.Meaning
 public import Englib.Cert.Core.NeuralNetGraphProof
@@ -1322,6 +1324,8 @@ public import Englib.Core.NeuralNet.FloatGap
 public import Englib.Core.NeuralNet.FloatGap.Defs
 public import Englib.Core.NeuralNet.Graph
 public import Englib.Core.NeuralNet.Graph.Defs
+public import Englib.Core.NeuralNet.GraphDeployed
+public import Englib.Core.NeuralNet.GraphDeployed.Defs
 public import Englib.Core.NeuralNet.GraphFloat
 public import Englib.Core.NeuralNet.GraphFloat.Defs
 public import Englib.Core.NeuralNet.GraphProof

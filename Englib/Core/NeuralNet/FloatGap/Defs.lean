@@ -115,7 +115,7 @@ def rowM' (P : Prec) (n : Nat) (A M : Rat) : Rat :=
   M + (fmtOr P.prod A).u * A + n * (fmtOr P.prod A).eta
 
 /-- The bound on the error of a row's sum, before the rounding of its output, with `M` in place of
-`A` in the rounding of the sums: `(P − 1) M' + n P η + u' A + n η'`. At most `rowErr1`. -/
+`A` in the rounding of the sums: `(P − 1) M' + n P η + u' A + n η'`. At most `rowErr1A`. -/
 def rowErrT1 (P : Prec) (w : List Rat) (b : Rat) (l u : List Rat) : Rat :=
   let n := nProd w l
   let A := rowA w b l u

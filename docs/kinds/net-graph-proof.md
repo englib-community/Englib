@@ -62,7 +62,7 @@ one of its claims. The proofs are in `Englib/Core/NeuralNet/GraphProof.lean` (`g
 **What it does not prove**:
 
 - rounding: the network's value is the exact real one
-  ([`net-graph-float-bounds`](net-graph-float-bounds.md) covers rounding, with intervals);
+  ([`net-graph-deployed`](net-graph-deployed.md) proves the same claims with rounding included);
 - that the operations are those of a given framework. Compare a few outputs with yours;
 - whether the network is an accurate model.
 

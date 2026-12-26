@@ -289,6 +289,7 @@ kind                                   producers
 ``muscle-force``                       ``muscle_force_certificate``
 ``nasa-credibility``                   ``nasa_credibility_certificate``
 ``net-graph-bounds``                   ``net_graph_bounds_certificate``
+``net-graph-deployed``                 ``net_graph_deployed_certificate``
 ``net-graph-float-bounds``             ``net_graph_float_bounds_certificate``
 ``net-graph-proof``                    ``net_graph_proof_certificate``
 ``net-graph-slopes``                   ``net_graph_slopes_certificate``
@@ -1349,6 +1350,9 @@ from .neural_net_equiv import (  # noqa: F401
 from .neural_net_float_gap import (  # noqa: F401
     relu_float_gap,
     relu_float_gap_certificate,
+)
+from .neural_net_graph_deployed import (  # noqa: F401
+    net_graph_deployed_certificate,
 )
 from .neural_net_graph_float import (  # noqa: F401
     graph_float_bounds,

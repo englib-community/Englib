@@ -349,6 +349,8 @@
 | `Cert.Core.NeuralNetFloatGap` | [`"relu-float-gap"`](../kinds/relu-float-gap.md) |
 | `Cert.Core.NeuralNetGraph.Meaning` | What a verified `net-graph-bounds` certificate proves |
 | `Cert.Core.NeuralNetGraph` | [`"net-graph-bounds"`](../kinds/net-graph-bounds.md) |
+| `Cert.Core.NeuralNetGraphDeployed.Meaning` | NeuralNetGraphDeployed: what a verified one means |
+| `Cert.Core.NeuralNetGraphDeployed` | [`"net-graph-deployed"`](../kinds/net-graph-deployed.md) |
 | `Cert.Core.NeuralNetGraphFloat.Meaning` | What a verified `net-graph-float-bounds` certificate proves |
 | `Cert.Core.NeuralNetGraphFloat` | [`"net-graph-float-bounds"`](../kinds/net-graph-float-bounds.md) |
 | `Cert.Core.NeuralNetGraphProof.Meaning` | NeuralNetGraphProof: what a verified one means |

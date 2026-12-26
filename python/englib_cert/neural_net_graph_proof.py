@@ -28,23 +28,11 @@ def _dot(c, v):
     return sum((a * b for a, b in zip(c, v)), Fraction(0))
 
 
-def net_graph_proof_certificate(*, nodes: Sequence[dict], input_low: Sequence,
-                                input_high: Sequence, objective: Sequence | None = None,
-                                bound=None, claims: Sequence | None = None,
-                                any_of: Sequence | None = None, max_leaves: int = 4096,
-                                name: str | None = None) -> dict:
-    """A ``net-graph-proof`` certificate: every input in the box gives an output ``y`` of the
-    network graph ``nodes`` (as in ``net_graph_bounds_certificate``) with ``objective · y ≤ bound``.
-
-    ``claims``, a list of pairs ``(objective, bound)``, adds claims that must all hold. ``any_of``,
-    a list of dictionaries ``{"objective": c, "inputs": a, "bound": d, "strict": False}``, replaces
-    them: every input then meets at least one of ``a · x + c · y ≤ d``.
-
-    The proof splits (leaky) ReLUs on the sign of their input and bounds each case by going back
-    through the operations. Smooth activations are bounded by their range only, so a claim that
-    needs more than that gets no proof. Needs numpy; scipy keeps large sparse layers small. Raises
-    ``GraphCounterexample`` when the claim is false and an input that shows it is found, and
-    ``ValueError`` when no proof is found within ``max_leaves`` leaves."""
+def _prove(head, nodes, input_low, input_high, objective, bound, claims, any_of, max_leaves, name,
+           runs, boxes=None):
+    """A certificate that starts with ``head``. ``runs``: pairs of a function that evaluates the
+    network and of what to say of it, to test inputs that look like counterexamples. ``boxes`` of the
+    expanded operations and the input box: the ``run`` of ``_graph_backward.search``."""
     from ._graph_backward import search
 
     if (objective is None) != (bound is None):
@@ -69,25 +57,28 @@ def net_graph_proof_certificate(*, nodes: Sequence[dict], input_low: Sequence,
     def test(point):
         x = [min(max(Fraction(float(a)).limit_denominator(10 ** 9), l), u)
              for a, l, u in zip(point, lo, hi)]
-        y = graph_eval(nodes, x)
+        for run_, how in runs:
+            _broken(x, run_(x), how)
+
+    def _broken(x, y, how):
         if anys:
             vals = [(_dot(a, x) + _dot(c, y), d, strict) for a, c, d, strict in anys]
             if not any(v < d or (v == d and not strict) for v, d, strict in vals):
-                raise GraphCounterexample(x, "no claim of any_of holds for the input "
-                                             f"{[float(a) for a in x]}")
+                raise GraphCounterexample(x, f"no claim of any_of holds{how} for the "
+                                             f"input {[float(a) for a in x]}")
         for i, (c, d) in enumerate(cls):
             v = _dot(c, y)
             if v > d:
                 raise GraphCounterexample(
-                    x, f"the claim is false: the input {[float(a) for a in x]} gives "
+                    x, f"the claim is false{how}: the input {[float(a) for a in x]} gives "
                        f"objective · output = {float(v)} > {float(d)}"
                        + (f" (claim {i})" if len(cls) > 1 else ""))
 
-    proof = search(ops, lo, hi, cls, anys, max_leaves, test)
+    proof = search(ops, lo, hi, cls, anys, max_leaves, test, boxes and boxes(ops, lo, hi))
     if proof is None:
         raise ValueError("no proof found: the claim may hold by almost nothing, or a smooth "
                          "activation may need a smaller box")
-    cert: dict = {"kind": "net-graph-proof",
+    cert: dict = {**head,
                   "nodes": [{k: _lit(v) for k, v in o.items()} for o in nodes],
                   "inputLow": _lit(lo), "inputHigh": _lit(hi)}
     if objective is not None:
@@ -111,3 +102,24 @@ def net_graph_proof_certificate(*, nodes: Sequence[dict], input_low: Sequence,
     if name is not None:
         cert["name"] = name
     return cert
+
+
+def net_graph_proof_certificate(*, nodes: Sequence[dict], input_low: Sequence,
+                                input_high: Sequence, objective: Sequence | None = None,
+                                bound=None, claims: Sequence | None = None,
+                                any_of: Sequence | None = None, max_leaves: int = 4096,
+                                name: str | None = None) -> dict:
+    """A ``net-graph-proof`` certificate: every input in the box gives an output ``y`` of the
+    network graph ``nodes`` (as in ``net_graph_bounds_certificate``) with ``objective · y ≤ bound``.
+
+    ``claims``, a list of pairs ``(objective, bound)``, adds claims that must all hold. ``any_of``,
+    a list of dictionaries ``{"objective": c, "inputs": a, "bound": d, "strict": False}``, replaces
+    them: every input then meets at least one of ``a · x + c · y ≤ d``.
+
+    The proof splits (leaky) ReLUs on the sign of their input and bounds each case by going back
+    through the operations. Smooth activations are bounded by their range only, so a claim that
+    needs more than that gets no proof. Needs numpy; scipy keeps large sparse layers small. Raises
+    ``GraphCounterexample`` when the claim is false and an input that shows it is found, and
+    ``ValueError`` when no proof is found within ``max_leaves`` leaves."""
+    return _prove({"kind": "net-graph-proof"}, nodes, input_low, input_high, objective, bound,
+                  claims, any_of, max_leaves, name, [(lambda x: graph_eval(nodes, x), "")])

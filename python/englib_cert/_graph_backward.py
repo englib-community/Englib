@@ -18,6 +18,9 @@ from ._backward import (BATCH, DECAY, LONG_DECAY, LONG_STEPS, MARGIN, MOVES, RAT
 #: The names this module exports: none, it serves net_graph_proof_certificate.
 __all__ = []
 
+#: The operations known by the box of their output.
+_SMOOTH = ("sigmoid", "tanh", "softmax")
+
 #: What a cut on a maximum is worth when its coefficient is above 0 (it is then replaced by one
 #: of its entries), relative to one below 0: a choice that gave few leaves on the networks tried.
 WON = 0.1
@@ -54,7 +57,17 @@ def _smooth(kind, x):
 class Graph:
     """A network graph and its input box in floating point. ``ops`` are those of ``_expand``."""
 
-    def __init__(self, ops, lo, hi):
+    def __init__(self, ops, lo, hi, run=None):
+        """``run``, for a network run in floating point: its precisions (``_precisions``) and the
+        boxes of its nodes, rounding included (or None: computed here)."""
+        self.prec = self.boxes = None
+        if run is not None:
+            self.prec = [None if f is None else [float(v) for v in f] for f in run[0]]
+            if run[1] is not None:
+                self.boxes = [[np.array([float(v) for v in side]) for side in box]
+                              for box in run[1]]
+        #: Bounds on the rounding errors of each operation (None: exact, or known by its box).
+        self.err = [None] * len(ops)
         self.lo = np.array([float(v) for v in lo])
         self.hi = np.array([float(v) for v in hi])
         self.size, self.ops = [len(self.lo)], []
@@ -82,6 +95,33 @@ class Graph:
         #: The operations with a slope per entry.
         self.bent = [i for i, op in enumerate(self.ops) if op[0] == "leaky"]
         self.pools = [i for i, op in enumerate(self.ops) if op[0] == "max"]
+
+    def _more(self, e, M):
+        """An error ``e`` of a value at most ``M``, with the rounding of an output."""
+        out = self.prec[2]
+        return e if out is None else e + out[0] * (M + e) + out[1]
+
+    def error(self, op, low, up):
+        """Bounds on the rounding errors of an operation (``errF`` of the checker)."""
+        kind, s = op[0], op[1]
+        if self.prec is None or kind in ("max",) + _SMOOTH or (kind == "leaky" and op[2] in (0, 1)):
+            return None
+        prod, (u, eta, _), _ = self.prec
+        l, h = low[s], up[s]
+        if kind == "affine":
+            M = abs(op[2]) @ np.maximum(np.abs(l), np.abs(h)) + np.abs(op[3])
+            n = np.asarray((op[2] != 0).sum(1)).ravel()
+            pu, pe = (0.0, 0.0) if prod is None else prod[:2]
+            P = 1 / (1 - n * u)
+            e = n * u * P * ((1 + pu) * M + n * pe) + n * P * eta + pu * M + n * pe
+            return self._more(e, M)
+        if kind == "add":
+            l, h = l + low[op[2]], h + up[op[2]]
+            M = np.maximum(np.abs(l), np.abs(h))
+        else:
+            M = np.abs(op[2] * np.minimum(l, 0))
+        e = self._more(u * M + eta, M)
+        return np.where(l < 0, e, 0.0) if kind == "leaky" else e
 
     def box(self, op, low, up):
         """The box of an operation's output, from those of the nodes before it (``GOp.box``)."""
@@ -169,6 +209,10 @@ class Graph:
             op = self.ops[i]
             kind, s = op[0], op[1]
             l, u = low[s], up[s]
+            if self.err[i] is not None:
+                c = c - np.abs(A) @ self.err[i]
+                if keep is not None:
+                    keep["sign", i] = np.sign(A)
             if kind == "affine":
                 c, B = c + A @ op[3], _times(A, op[2])
             elif kind == "leaky":
@@ -215,13 +259,25 @@ class Graph:
     def ranges(self):
         """The boxes of the nodes as the checker finds them: interval propagation, then
         ``ranges``."""
-        low, up = [self.lo], [self.hi]
-        for op in self.ops:
-            l, u = self.box(op, low, up)
-            low.append(l)
-            up.append(u)
+        if self.boxes is not None:
+            low, up = ([box[side] for box in self.boxes] for side in (0, 1))
+        else:
+            low, up = [self.lo], [self.hi]
+            for op in self.ops:
+                l, u = self.box(op, low, up)
+                e = self.error(op, low, up)
+                if e is not None:
+                    l, u = l - e, u + e
+                low.append(l)
+                up.append(u)
+        self.err = [self.error(op, low, up) for op in self.ops]
         for i, op in enumerate(self.ops):
+            if self.boxes is not None and op[0] in _SMOOTH:
+                continue                    # its first box, a little wider than the checker's
             l, u = self.box(op, low, up)
+            self.err[i] = e = self.error(op, low, up)
+            if e is not None:
+                l, u = l - e, u + e
             low[i + 1], up[i + 1] = np.maximum(low[i + 1], l), np.minimum(up[i + 1], u)
             if op[0] not in ("affine", "add"):
                 continue
@@ -317,6 +373,8 @@ class Graph:
                                         (w * gd).sum(-1) + top_z))
                 else:
                     der.append(keep[i])
+                if ("sign", i) in keep:
+                    der[-1] = der[-1] - keep["sign", i] * self.err[i]
             if mix:
                 grad["w", 0] = c0 + der[-1] @ C0.T + x @ E0.T
             for key, g in grad.items():
@@ -423,6 +481,17 @@ class Graph:
         return x[:0]
 
 
+def _only_rounding(ops, x, prec, goals, mix):
+    """Whether the rounding errors alone leave no room for a claim at the input ``x``: no proof
+    exists then, whatever the splits."""
+    S = Graph(ops, x, x, (prec, None))
+    low, up = S.ranges()
+    n = 1 if mix else len(goals[2])
+    low[0] = np.broadcast_to(low[0], (n, len(x)))
+    sign = {i: np.zeros((n, S.size[S.ops[i][1]])) for i in S.bent}
+    return bool((S.ascend(goals, low, up, sign, 0.0, mix)[0] <= 0).any())
+
+
 def _pool_cut(S, low, up, As, p):
     """The maximum whose bound costs the most in problem ``p``, as a cut ``(node, entry, value)``
     that settles one rival of its greatest lower end: below the value it cannot win, above it
@@ -449,11 +518,12 @@ def _pool_cut(S, low, up, As, p):
     return cut, gain
 
 
-def search(ops, lo, hi, claims, any_of, max_leaves, test):
+def search(ops, lo, hi, claims, any_of, max_leaves, test, run=None):
     """The steps of a proof, or None when these bounds do not give one (a claim that holds by almost
     nothing, or a smooth activation whose box is too wide). The arguments are those of
-    ``_backward.search``, with the operations of ``_expand`` for the network."""
-    S, mix = Graph(ops, lo, hi), bool(any_of)
+    ``_backward.search``, with the operations of ``_expand`` for the network; ``run``, that of
+    ``Graph``, for claims on the network as run in floating point."""
+    S, mix = Graph(ops, lo, hi, run), bool(any_of)
     rows = [(a, c, d) for a, c, d, _ in any_of] if mix else [([], c, d) for c, d in claims]
     n_out = S.size[-1]
     C = np.array([[-float(v) for v in c] or [0.0] * n_out for _, c, _ in rows])
@@ -462,6 +532,13 @@ def search(ops, lo, hi, claims, any_of, max_leaves, test):
     for x in S.attack(C, E, c0, mix):
         test(x)
     low0, up0 = S.ranges()
+    if run is not None:                     # the centre, and the worst corner of the hardest claim
+        val, xs = S.back(S.top, C, E, c0, low0, up0, S.auto)
+        for x in ((S.lo + S.hi) / 2, xs[val.argmin()]):
+            if _only_rounding(ops, x, run[0], (C, E, c0), mix):
+                raise ValueError("the bounds on the rounding errors alone are larger than the margin "
+                                 f"of a claim, at the input {x.tolist()}: use a more precise format "
+                                 "for the sums, or a weaker claim")
     top = np.maximum(np.abs(low0[-1]), np.abs(up0[-1]))
     goal = MARGIN * float((1 + np.abs(c0) + np.abs(C) @ top).max())
     m = 1 if mix else len(rows)

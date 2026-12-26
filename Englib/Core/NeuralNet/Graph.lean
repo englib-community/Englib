@@ -504,24 +504,26 @@ lemma box_softmax {l u : Array ℚ} {x : Array ℝ} (h : BoxA l u x) :
 /-- **One operation**: if every node before it lies in its box, its output lies in the
 propagated box. -/
 theorem GOp.box_mem (op : GOp) {vals : Array (Array ℝ)} {bs : Array (Array ℚ × Array ℚ)}
-    (h : ∀ i, BoxA (nodeB bs i).1 (nodeB bs i).2 (node vals i)) (hok : op.ok bs = true) :
+    (h : ∀ i ∈ reads op, BoxA (nodeB bs i).1 (nodeB bs i).2 (node vals i)) (hok : op.ok bs = true) :
     BoxA (op.box bs).1 (op.box bs).2 (op.evalR vals) := by
   cases op with
-  | affine s rows b => exact box_affine rows b (h s)
+  | affine s rows b => exact box_affine rows b (h s (by simp [reads]))
   | relu s =>
     exact box_map (fun a x hax => by push_cast; exact max_le_max le_rfl hax)
-      (fun b x hbx => by push_cast; exact max_le_max le_rfl hbx) (h s)
-  | leaky s a => exact box_map2 (fun lo hi x h1 h2 => leaky_mem h1 h2) (h s)
-  | add a b => exact box_add (h a) (h b)
-  | maxpool s groups => exact box_maxpool groups (h s)
-  | sigmoid s => exact box_map (fun _ _ hax => sigLo_le hax) (fun _ _ hbx => le_sigHi hbx) (h s)
+      (fun b x hbx => by push_cast; exact max_le_max le_rfl hbx) (h s (by simp [reads]))
+  | leaky s a => exact box_map2 (fun lo hi x h1 h2 => leaky_mem h1 h2) (h s (by simp [reads]))
+  | add a b => exact box_add (h a (by simp [reads])) (h b (by simp [reads]))
+  | maxpool s groups => exact box_maxpool groups (h s (by simp [reads]))
+  | sigmoid s =>
+    exact box_map (fun _ _ hax => sigLo_le hax) (fun _ _ hbx => le_sigHi hbx)
+      (h s (by simp [reads]))
   | tanh s =>
-    refine box_map (fun a x hax => ?_) (fun b x hbx => ?_) (h s)
+    refine box_map (fun a x hax => ?_) (fun b x hbx => ?_) (h s (by simp [reads]))
     · have := sigLo_le (a := 2 * a) (x := 2 * x) (by push_cast; linarith)
       rw [tanh_eq]; push_cast; linarith
     · have := le_sigHi (b := 2 * b) (x := 2 * x) (by push_cast; linarith)
       rw [tanh_eq]; push_cast; linarith
-  | softmax s => exact box_softmax (h s)
+  | softmax s => exact box_softmax (h s (by simp [reads]))
 
 /-- The empty vector lies in the empty box. -/
 lemma boxA_empty : BoxA #[] #[] #[] := ⟨rfl, rfl, fun _ => by simp [at0]⟩
@@ -539,7 +541,7 @@ lemma push_mem (op : GOp) {vals : Array (Array ℝ)} {bs : Array (Array ℚ × A
   by_cases hi : i = bs.size
   · subst hi
     simp only [↓reduceIte, hs, Option.getD_some]
-    exact op.box_mem h hok
+    exact op.box_mem (fun i _ => h i) hok
   · have hi' : ¬ i = vals.size := by omega
     simp only [hi, hi', ↓reduceIte]
     have := h i

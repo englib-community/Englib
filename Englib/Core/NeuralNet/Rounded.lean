@@ -161,25 +161,25 @@ lemma prods : ∀ (w l u x : List ℚ), InBox l u x →
     · have hx : xs.length = ls.length := inBox_length h
       simp [nProd, hx] at i3 ⊢
 
-/-- **One row, as run: its error.** Every input in the box gives an output within `rowErr` of
-the exact value `b + w · x` at the same input, if `rowOk`. -/
-theorem neuron_err {P : Prec} {w l u x : List ℚ} {b y : ℚ} (hx : InBox l u x)
-    (hok : rowOk P w b l u = true) (hy : Neuron P w x b y) :
-    |y - (b + dot w x)| ≤ rowErr P w b l u := by
-  simp only [rowOk, Bool.and_eq_true, decide_eq_true_eq] at hok
+/-- **One row, as run: its error.** Every input in the box gives an output within `rowErrA` of
+the exact value `b + w · x` at the same input, for any bound `A` of `|b| + Σ |w_i x_i|` over the box
+that meets `rowOkA`. -/
+theorem neuron_errA {P : Prec} {w l u x : List ℚ} {b y A : ℚ} (hx : InBox l u x)
+    (hAle : rowA w b l u ≤ A) (hok : rowOkA P (nProd w l) A = true) (hy : Neuron P w x b y) :
+    |y - (b + dot w x)| ≤ rowErrA P (nProd w l) A := by
+  simp only [rowOkA, Bool.and_eq_true, decide_eq_true_eq] at hok
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hu, he⟩, hnu⟩, hpu⟩, hpe⟩, hA⟩, hP⟩, hou⟩, hoe⟩, hO⟩ := hok
   obtain ⟨ps, s, hR, hT, hY⟩ := hy
   set ts := List.zipWith (· * ·) w x
   set n := nProd w l
-  set A := rowA w b l u
   set Pa := rowP P n
   set F := P.acc
   set Fp := fmtOr P.prod A
-  set E1 := rowErr1 P w b l u
+  set E1 := rowErr1A P n A
   set Fo := fmtOr P.out (A + E1)
   have hR' : List.Forall₂ (Rounds Fp) ts ps := hR.imp fun {_ _} h => h.fmtOr A
   obtain ⟨s1, s2, s3⟩ := prods w l u x hx
-  have hAb : sumAbs w l u + |b| = A := by simp [A, rowA, qabs_eq]
+  have hAb : sumAbs w l u + |b| ≤ A := by simpa [rowA, qabs_eq] using hAle
   have hb0 : 0 ≤ |b| := abs_nonneg b
   have hts : (ts.map abs).sum ≤ A - |b| := by linarith
   have hts0 : 0 ≤ (ts.map abs).sum := List.sum_nonneg (by simp)
@@ -209,7 +209,7 @@ theorem neuron_err {P : Prec} {w l u x : List ℚ} {b y : ℚ} (hx : InBox l u x
   have total1 : |s - (b + dot w x)| ≤ E1 := by
     have tri := abs_add_le (s - (b + ps.sum)) (ps.sum - ts.sum)
     have q : s - (b + dot w x) = s - (b + ps.sum) + (ps.sum - ts.sum) := by rw [← s1]; ring
-    simp only [E1, rowErr1]
+    simp only [E1, rowErr1A]
     rw [q]
     linarith
   have hdot : |b + dot w x| ≤ A := by
@@ -222,9 +222,16 @@ theorem neuron_err {P : Prec} {w l u x : List ℚ} {b y : ℚ} (hx : InBox l u x
   have e4 : Fo.u * |s| ≤ Fo.u * (A + E1) := mul_le_mul_of_nonneg_left hs hou
   have tri := abs_add_le (y - s) (s - (b + dot w x))
   have q : y - (b + dot w x) = y - s + (s - (b + dot w x)) := by ring
-  simp only [rowErr]
+  simp only [rowErrA]
   rw [q]
   linarith
+
+/-- **One row, as run: its error**, with the magnitude of the box: within `rowErr` of the exact
+value, if `rowOk`. -/
+theorem neuron_err {P : Prec} {w l u x : List ℚ} {b y : ℚ} (hx : InBox l u x)
+    (hok : rowOk P w b l u = true) (hy : Neuron P w x b y) :
+    |y - (b + dot w x)| ≤ rowErr P w b l u :=
+  neuron_errA hx le_rfl hok hy
 
 /-- **One row, as run**: every input in the box gives an output between `rowLo` and `rowHi`,
 if `rowOk`. -/

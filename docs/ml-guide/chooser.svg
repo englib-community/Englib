@@ -23,7 +23,7 @@
 <text x="20.0" y="432.0" font-size="13" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">→ quantized-net-gap, …-net-bounds</text>
 <rect x="8.0" y="449.0" width="424.0" height="50.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
 <text x="20.0" y="469.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Does the claim hold on the device?</text>
-<text x="20.0" y="489.0" font-size="13" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">→ relu-deployed</text>
+<text x="20.0" y="489.0" font-size="13" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">→ relu-deployed, net-graph-deployed</text>
 <rect x="8.0" y="506.0" width="424.0" height="50.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
 <text x="20.0" y="526.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Pruned, rounded, fused: the same?</text>
 <text x="20.0" y="546.0" font-size="13" text-anchor="start" fill="#191919" font-family="ui-monospace, DejaVu Sans Mono, monospace">→ relu-equivalence</text>

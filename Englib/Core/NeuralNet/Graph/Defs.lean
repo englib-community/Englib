@@ -53,6 +53,11 @@ inductive GOp where
   | softmax (src : Nat)
   deriving Repr, Inhabited
 
+/-- The nodes that an operation reads. -/
+def reads : GOp → List Nat
+  | .affine s _ _ | .relu s | .leaky s _ | .maxpool s _ | .sigmoid s | .tanh s | .softmax s => [s]
+  | .add a b => [a, b]
+
 /-- The entry `j` of a vector, 0 outside it. -/
 def at0 {α : Type} [Zero α] (x : Array α) (j : Nat) : α := x.getD j 0
 

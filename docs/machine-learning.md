@@ -14,7 +14,7 @@ All the data are invented. The Python here is run by the project's tests, and th
 are its real output.
 
 *State of the project: 25 December 2026, development version after 0.9.4. Release 0.9.4 has three
-of the fifteen checks: `relu-bounds`, `relu-proof` (one claim on a box) and `relu-float-bounds`. The others need the development version until the next release.*
+of the sixteen checks: `relu-bounds`, `relu-proof` (one claim on a box) and `relu-float-bounds`. The others need the development version until the next release.*
 
 ## Contents
 
@@ -684,6 +684,23 @@ ACCEPTED proved
 change of 0.5: an image becomes class 0
 ```
 
+These scores are exact numbers. A [`net-graph-deployed`](kinds/net-graph-deployed.md) makes the same claim about
+the scores **as computed** in half precision, whatever the order of the sums:
+
+```python
+from englib_cert import net_graph_deployed_certificate
+
+half = net_graph_deployed_certificate(nodes=net, claims=claims, fmt="binary16",
+                                      **images(F("0.12")))
+ask(half)
+ask(dict(half, format="bfloat16"))              # a coarser format: the proof does not hold
+```
+
+```text
+ACCEPTED proved
+REFUSED  not proved: claim 0 at the leaf at the root: the backward bound leaves room for -0.390928, which must be at least 0; split more or give better slopes
+```
+
 The ONNX reader is a small Python module, with no `onnx` package. It is **not** proved: the certificate
 is about the operations it returns. Compare a few outputs with your runtime.
 
@@ -695,6 +712,7 @@ What each family covers:
 | `relu-proof`, `vnnlib-proof` | yes | | | yes |
 | `net-graph-bounds` | yes | yes | yes | |
 | `net-graph-proof` | yes | yes | by their range | yes |
+| `net-graph-deployed` | yes | yes | by their range | yes |
 | `net-graph-slopes` | yes | yes | not softmax | |
 | `net-graph-float-bounds` | yes | yes | with a declared library accuracy | |
 
@@ -709,6 +727,7 @@ What each family covers:
 | [`vnnlib-proof`](kinds/vnnlib-proof.md) | a VNN-LIB file has no counterexample |
 | [`net-graph-bounds`](kinds/net-graph-bounds.md) | bounds, for graphs of operations |
 | [`net-graph-proof`](kinds/net-graph-proof.md) | linear claims, for graphs of operations, by case splits |
+| [`net-graph-deployed`](kinds/net-graph-deployed.md) | the same, for the graph as run in floating point |
 | [`net-graph-slopes`](kinds/net-graph-slopes.md) | trends and Lipschitz bounds |
 | [`relu-float-bounds`](kinds/relu-float-bounds.md) | bounds, as run in floating point |
 | [`net-graph-float-bounds`](kinds/net-graph-float-bounds.md) | the same for graphs |
@@ -941,6 +960,18 @@ What to read in it:
 - **Convolutions are cheaper.** Each neuron reads few others, so a pass back is short. On that residual network
   intervals prove none of eight images at any radius tried. Backward bounds prove seven at 0.05, all nine
   claims in one leaf, and the eighth is false: the search returns the changed image.
+- **Rounding costs little, unless sums are in half precision.** The same 120 properties of five convolutional
+  networks (8 images, three radii each; 10 are false), for the outputs as run, at the same cost of check:
+
+  | Arithmetic | Proved | False | No proof |
+  |---|---|---|---|
+  | exact, or `binary32` | 110 | 10 | 0 |
+  | sums in `binary32`, outputs in `binary16` | 109 | 10 | 1 |
+  | sums in `binary32`, outputs in `bfloat16` | 102 | 10 | 8 |
+  | everything in `binary16` | 30 | 10 | 80 |
+
+  In the last row, a neuron adds up to hundreds of terms. In the worst order, the error may exceed the margin. The
+  producer then says so at once.
 - **Training for verifiability pays.** The 6 × 256 network was trained again with interval bounds in its loss. Its
   check at the same radius took 3 s instead of 12, as few neurons keep an unknown sign. Every property we tried
   on it was proved, one of them with 15,377 leaves, 244 s of search and 88 s of check; two of the six tried on the first network at radii 0.03 and 0.05 are false, and one got no
@@ -1015,6 +1046,16 @@ disappears. The factor `Σ |wᵢ|` explains the growth with depth.
 So to claim `c · y_run ≤ d`, prove the stricter `c · y ≤ d − Σ |c_k| G_k` on the exact network. That is
 theorem `NeuralNet.Deployed.claims_of_near`, and all that `relu-deployed` adds to the checks it joins. The
 same step serves integers.
+
+**Errors carried back.** For graphs, `net-graph-deployed` does better than one gap at the end. Each output of an
+operation, as run, is its exact result plus an error `e_j` with `|e_j| ≤ E_j`. In the backward pass of section 17,
+a coefficient `A_j` arrives there, so the error costs at most
+
+> `Σ |A_j| E_j`.
+
+Each error counts for what it does to the *claim*, and those that come back through both branches of a residual
+connection may cancel. Narrower ranges also give smaller errors. One theorem, `GraphProof.checkWith_sound`, covers
+exact and rounded networks: exact arithmetic is the case `E = 0`.
 
 ## 21 Integers and equivalence
 
@@ -1236,6 +1277,7 @@ theorems are the mathematics below.
 | `vnnlib-proof` | `Cert.VerifiedVnnlib.unsat` | `NeuralNet.Vnnlib.unsat_sound` |
 | `net-graph-bounds` | `Cert.VerifiedGraphNet.mem` | `NeuralNet.gEval_mem_gBounds` |
 | `net-graph-proof` | `Cert.VerifiedGraphProof.holds`, `holds_any` | `NeuralNet.GraphProof.sound_all`, `goBack_le` |
+| `net-graph-deployed` | `Cert.VerifiedGraphDeployed.holds`, `holds_any` | `NeuralNet.GraphProof.soundF_all`, `run_float` |
 | `net-graph-slopes` | `Cert.VerifiedSlopes.lipschitz`, `monotone` | `NeuralNet.gEval_slope` |
 | `relu-float-bounds` | `Cert.VerifiedReluFloat.mem` | `NeuralNet.evalF_mem_boundsF` |
 | `net-graph-float-bounds` | `Cert.VerifiedGraphFloat.mem` | `NeuralNet.gEvalF_mem_gBoundsF` |
@@ -1266,11 +1308,11 @@ checked by the computer:
 
 ## 26 Limits
 
-**Size.** One to two thousand ReLU neurons for proof trees, in fully connected networks. Interval checks go
+**Size.** One to two thousand ReLU neurons for proof trees (three thousand in networks trained for it). Interval checks go
 further: their cost grows with the number of weights. Vision models of industrial size and language models are out of reach.
 
 **Tightness.** Interval bounds widen with depth. Backward bounds do much better, but in `net-graph-proof` the
-sigmoid, tanh and softmax are known by their range only. For rounding, graphs have intervals only.
+sigmoid, tanh and softmax are known by their range only. In integers, only dense networks are covered.
 
 **Architectures.** No attention, no recurrent cells, no trees or boosted ensembles, no Gaussian
 processes.

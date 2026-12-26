@@ -183,10 +183,9 @@ def graphLeaves : GraphProof.Tree → Nat
   | .split _ _ _ t0 t1 => graphLeaves t0 + graphLeaves t1
   | .ranges t => graphLeaves t
 
-/-- Validate a raw `net-graph-proof` certificate. -/
-def verifyGraphProof (c : GraphProofLit) : Except String VerifiedGraphProof := do
-  unless c.kind = "net-graph-proof" do
-    throw s!"kind: expected \"net-graph-proof\", got \"{c.kind}\""
+/-- The query and the tree of a certificate, checked for sense (`pre` may refuse an operation). -/
+def readGraphQuery (c : GraphProofLit) (pre : Nat → String → Except String Unit) :
+    Except String (GraphProof.Query × GraphProof.Tree) := do
   let n := c.inputLow.size
   unless 0 < n do throw "inputLow: at least one input"
   unless 0 < c.nodes.size do throw "nodes: at least one operation"
@@ -195,6 +194,7 @@ def verifyGraphProof (c : GraphProofLit) : Except String VerifiedGraphProof := d
   let mut sizes : Array Nat := #[n]
   let mut ops : Array GOp := #[]
   for o in c.nodes, k in [0:c.nodes.size] do
+    pre k o.op
     let (op, m) ← readOp k o sizes
     ops := ops.push op
     sizes := sizes.push m
@@ -228,26 +228,39 @@ def verifyGraphProof (c : GraphProofLit) : Except String VerifiedGraphProof := d
   let nc := if any.isEmpty then claims.length else 1
   let (t, k) ← graphTree c.proof sizes nc any.length (c.proof.size + 1) 0
   unless k = c.proof.size do throw s!"proof: {c.proof.size - k} steps after the end of the tree"
+  return (Q, t)
+
+/-- Say why a proof fails: the first leaf that leaves room. -/
+def graphProofWhy (ar : GraphProof.Arith) (Q : GraphProof.Query) (t : GraphProof.Tree) :
+    Except String Unit := do
+  unless GraphProof.wellFormed Q.ops do
+    throw "nodes: an operation reads a node that is not before it"
+  let tab := GraphProof.tabOf Q.ops
+  let some s := GraphProof.forward ar Q.ops tab Q.lo Q.hi Q.ops.size
+    | throw "nodes: an operation failed its conditions"
+  let nc := if Q.any.isEmpty then Q.claims.length else 1
+  for o in GraphProof.obls ar Q tab s t, w in graphWhere nc [] t do
+    unless GraphProof.oblOk Q tab o do
+      if o.leaf.weights.any (fun x => decide (x < 0)) then
+        throw s!"{w}: weights must be at least 0"
+      let low := match o.claim with
+        | some k =>
+          let cd := Q.claims.getD k ([], 0)
+          GraphProof.claimLow Q tab o.bs o.er o.leaf cd.1 cd.2
+        | none => GraphProof.anyLow Q tab o.bs o.er o.leaf
+      throw (notProved s!"{w}: the backward bound leaves room for {showShort low}, which must be \
+        at least 0{if Q.any.isEmpty then "" else " (above 0 unless a claim is not strict)"}; split \
+        more or give better slopes")
+
+/-- Validate a raw `net-graph-proof` certificate. -/
+def verifyGraphProof (c : GraphProofLit) : Except String VerifiedGraphProof := do
+  unless c.kind = "net-graph-proof" do
+    throw s!"kind: expected \"net-graph-proof\", got \"{c.kind}\""
+  let (Q, t) ← readGraphQuery c fun _ _ => pure ()
   if h : GraphProof.check Q t = true then
     return ⟨Q, t, h⟩
   else
-    let r := gBoxes Q.ops.toList Q.lo Q.hi
-    unless GraphProof.wellFormed Q.ops do
-      throw "nodes: an operation reads a node that is not before it"
-    unless r.1 do throw "nodes: an operation failed its conditions"
-    let tab := GraphProof.tabOf Q.ops
-    for o in GraphProof.obls Q tab r.2 t, w in graphWhere nc [] t do
-      unless GraphProof.oblOk Q tab o do
-        if o.2.2.weights.any (fun x => decide (x < 0)) then
-          throw s!"{w}: weights must be at least 0"
-        let low := match o.2.1 with
-          | some k =>
-            let cd := Q.claims.getD k ([], 0)
-            GraphProof.claimLow Q tab o.1 o.2.2 cd.1 cd.2
-          | none => GraphProof.anyLow Q tab o.1 o.2.2
-        throw (notProved s!"{w}: the backward bound leaves room for {showShort low}, which must be \
-          at least 0{if any.isEmpty then "" else " (above 0 unless a claim is not strict)"}; split \
-          more or give better slopes")
+    graphProofWhy GraphProof.exactA Q t
     throw "the check failed"
 
 /-- `verifyGraphProof` of a certificate's JSON value. -/

@@ -64,34 +64,39 @@ def rowA' (P : Prec) (n : Nat) (A : Rat) : Rat :=
 /-- `P`: a bound on `(1 + u)^n` for the sums, from `(1 + u)^n ≤ 1 / (1 − n u)`. -/
 def rowP (P : Prec) (n : Nat) : Rat := upQ (1 / (1 - n * P.acc.u))
 
-/-- The bound on the error of a row's sum, before the rounding of its output: with `u, η` of the
-sums and `u', η'` of the products, `(P − 1) A' + n P η + u' A + n η'`. -/
-def rowErr1 (P : Prec) (w : List Rat) (b : Rat) (l u : List Rat) : Rat :=
-  let n := nProd w l
-  let A := rowA w b l u
+/-- The bound on the error of the sum of a row of `n` products, before the rounding of its output,
+`A` bounding `|b| + Σ |w_i x_i|`: with `u, η` of the sums and `u', η'` of the products,
+`(P − 1) A' + n P η + u' A + n η'`. -/
+def rowErr1A (P : Prec) (n : Nat) (A : Rat) : Rat :=
   let Pa := rowP P n
   (Pa - 1) * rowA' P n A + n * Pa * P.acc.eta + (fmtOr P.prod A).u * A +
     n * (fmtOr P.prod A).eta
 
-/-- The bound on the error of a row: `E₁` (`rowErr1`), and the rounding of the output, at most
-`A + E₁` in magnitude: `E₁ + u'' (A + E₁) + η''`. -/
-def rowErr (P : Prec) (w : List Rat) (b : Rat) (l u : List Rat) : Rat :=
-  let A := rowA w b l u
-  let E1 := rowErr1 P w b l u
+/-- The bound on the error of a row of `n` products, `A` bounding `|b| + Σ |w_i x_i|`: `E₁`
+(`rowErr1A`), and the rounding of the output, at most `A + E₁` in magnitude:
+`E₁ + u'' (A + E₁) + η''`. -/
+def rowErrA (P : Prec) (n : Nat) (A : Rat) : Rat :=
+  let E1 := rowErr1A P n A
   E1 + (fmtOr P.out (A + E1)).u * (A + E1) + (fmtOr P.out (A + E1)).eta
 
-/-- The conditions of the error bound of a row: `u` and `eta` of each format at least 0,
-`n u < 1` for the sums, and no product, partial sum or output can overflow. -/
-def rowOk (P : Prec) (w : List Rat) (b : Rat) (l u : List Rat) : Bool :=
-  let n := nProd w l
-  let A := rowA w b l u
+/-- The bound on the error of a row over the box. -/
+def rowErr (P : Prec) (w : List Rat) (b : Rat) (l u : List Rat) : Rat :=
+  rowErrA P (nProd w l) (rowA w b l u)
+
+/-- The conditions of the error bound of a row of `n` products: `u` and `eta` of each format at
+least 0, `n u < 1` for the sums, and no product, partial sum or output can overflow. -/
+def rowOkA (P : Prec) (n : Nat) (A : Rat) : Bool :=
   let Fp := fmtOr P.prod A
-  let E1 := rowErr1 P w b l u
+  let E1 := rowErr1A P n A
   let Fo := fmtOr P.out (A + E1)
   decide (0 ≤ P.acc.u) && decide (0 ≤ P.acc.eta) && decide (n * P.acc.u < 1) &&
     decide (0 ≤ Fp.u) && decide (0 ≤ Fp.eta) && decide (A ≤ Fp.max) &&
     decide (rowP P n * (rowA' P n A + n * P.acc.eta) ≤ P.acc.max) &&
     decide (0 ≤ Fo.u) && decide (0 ≤ Fo.eta) && decide (A + E1 ≤ Fo.max)
+
+/-- The conditions of the error bound of a row over the box. -/
+def rowOk (P : Prec) (w : List Rat) (b : Rat) (l u : List Rat) : Bool :=
+  rowOkA P (nProd w l) (rowA w b l u)
 
 /-- The lower bound of a row's rounded output over the box. -/
 def rowLo (P : Prec) (w : List Rat) (b : Rat) (l u : List Rat) : Rat :=

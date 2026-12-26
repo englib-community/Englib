@@ -458,7 +458,7 @@ def chooser() -> Svg:
             ("Does it respect a trend? How sensitive?", "net-graph-slopes"),
             ("Does the float version agree?", "relu-float-gap, …-float-bounds"),
             ("Does the int8 version agree?", "quantized-net-gap, …-net-bounds"),
-            ("Does the claim hold on the device?", "relu-deployed"),
+            ("Does the claim hold on the device?", "relu-deployed, net-graph-deployed"),
             ("Pruned, rounded, fused: the same?", "relu-equivalence"),
             ("How often is it wrong?", "error-rate-bound"),
             ("When should it say “I don’t know”?", "conformal-coverage")]

@@ -31,6 +31,11 @@ abbrev Boxes := Array (Array Rat × Array Rat)
 /-- A linear form in the values of the nodes: the coefficients of each node's entries. -/
 abbrev Table := Array (Array Rat)
 
+/-- Whether an operation is known by the box of its output only. -/
+def isSmooth : GOp → Bool
+  | .sigmoid _ | .tanh _ | .softmax _ => true
+  | _ => false
+
 /-! ### One operation back -/
 
 /-- A slope rounded to a multiple of `2^(−slopeBits)`, so that numbers stay short from operation to
@@ -79,6 +84,63 @@ def intRows : GOp → IRows
 
 /-- The integer rows of every operation. -/
 def tabOf (ops : Array GOp) : Array IRows := ops.map intRows
+
+/-! ### Boxes on a grid
+
+The boxes of the affine maps are computed with integers: the numbers are rounded outward to
+multiples of `2^(−gridBits)`. -/
+
+/-- The bits after the point of the grid of the boxes: far below the rounding of any format, for
+numbers of ordinary size. -/
+def gridBits : Nat := 80
+
+/-- `⌊x 2^k⌋`, without a normal form on the way. -/
+def dn (k : Nat) (x : Rat) : Int := (x.num * 2 ^ k) / (x.den : Int)
+
+/-- `⌈x 2^k⌉`. -/
+def up (k : Nat) (x : Rat) : Int := -dn k (-x)
+
+/-- A number of the grid. -/
+def ofGrid (n : Int) : Rat := (n : Rat) / 2 ^ gridBits
+
+/-- For a sparse row of integers and a box `[L, U]` of integers, `M` bounding the entries: the least
+and the greatest value of the row, and a bound on the sum of the sizes of its terms. -/
+def rowSums (L U M : Array Int) (row : Array (Nat × Int)) : Int × Int × Int :=
+  row.foldl (fun s p =>
+    if 0 ≤ p.2 then (s.1 + p.2 * at0 L p.1, s.2.1 + p.2 * at0 U p.1, s.2.2 + p.2 * at0 M p.1)
+    else (s.1 + p.2 * at0 U p.1, s.2.1 + p.2 * at0 L p.1, s.2.2 - p.2 * at0 M p.1)) (0, 0, 0)
+
+/-- The sums of a row (`rowSums`) divided by the common denominator `D`, plus the bias. -/
+def rowBounds (D : Nat) (bi : Rat) (s : Int × Int × Int) : Int × Int × Int :=
+  (s.1 / (D : Int) + dn gridBits bi, -((-s.2.1) / (D : Int)) + up gridBits bi,
+    -((-s.2.2) / (D : Int)) + up gridBits (Float.qabs bi))
+
+/-- For each row of an affine map over the box `[l, u]`, on the grid: a lower and an upper bound of
+the output, and a bound of `|b| + Σ |w_j x_j|`. -/
+def affineBounds (T : IRows) (b l u : Array Rat) : Array (Int × Int × Int) :=
+  let L := l.map (dn gridBits)
+  let U := u.map (up gridBits)
+  let M := Array.zipWith (fun p q : Int => max (-p) q) L U
+  Array.zipWith (fun row bi => rowBounds T.den bi (rowSums L U M row)) T.rows b
+
+/-- Bounds on the errors of the operations, on the grid: entry `j` of the output of operation `i` is
+within entry `j` of `er[i]` of its exact value (nothing given: it is exact). -/
+abbrev Errs := Array (Array Int)
+
+/-- **How the operations are computed**, exactly or with errors: from the integer rows of an
+operation (`intRows`) and the boxes of the nodes, the box of its output and bounds on its errors
+(for a smooth operation the box alone matters); `none` where its conditions fail. -/
+abbrev Arith := IRows → Boxes → GOp → Option ((Array Rat × Array Rat) × Array Int)
+
+/-- The exact operations, over the real numbers. -/
+def exactA : Arith := fun T bs op =>
+  if op.ok bs then
+    match op with
+    | .affine s _ b =>
+      let r := affineBounds T b (nodeB bs s).1 (nodeB bs s).2
+      some ((r.map fun q => ofGrid q.1, r.map fun q => ofGrid q.2.1), #[])
+    | op => some (op.box bs, #[])
+  else none
 
 /-- `acc + d · row` for a sparse row of integers. -/
 def rowAdd (d : Int) (row : Array (Nat × Int)) (acc : Array Int) : Array Int :=
@@ -240,31 +302,40 @@ def opBack (tab : Array IRows) (bs : Boxes) (sl : Array (List (Nat × Rat))) (i 
     let lu := nodeB bs (i + 1)
     (c + boxLow lu.1 lu.2 0 A.toList, T)
 
-/-- The nodes that an operation reads. -/
-def reads : GOp → List Nat
-  | .affine s _ _ | .relu s | .leaky s _ | .maxpool s _ | .sigmoid s | .tanh s | .softmax s => [s]
-  | .add a b => [a, b]
-
 /-- Every operation reads nodes before its own: operation `i` gives node `i + 1`. -/
 def wellFormed (ops : Array GOp) : Bool :=
   (List.range ops.size).all fun i => (reads (ops.getD i default)).all fun s => decide (s ≤ i)
 
+/-- `Σ |A_j| E_j` from entry `j`, over the grids of the two (`slopeBits`, `gridBits`), each `|A_j|`
+rounded up. -/
+def errSum (E : Array Int) : Nat → List Rat → Int
+  | _, [] => 0
+  | j, A :: As => (if A.num = 0 then 0 else up slopeBits (Float.qabs A) * at0 E j) +
+      errSum E (j + 1) As
+
+/-- What errors bounded by `E` may take from `Σ A_j y_j`. -/
+def errCost (E : Array Int) (A : Array Rat) : Rat :=
+  if E.isEmpty then 0 else (errSum E 0 A.toList : Rat) / 2 ^ (slopeBits + gridBits)
+
 /-- Back through the operations `n − 1, …, 0`, then over the box of the input: a lower bound of `c`
-plus the form `T`. -/
-def goBack (ops : Array GOp) (tab : Array IRows) (bs : Boxes) (sl : Array (List (Nat × Rat))) :
+plus the form `T`. Each operation costs what its errors may take. -/
+def goBack (ops : Array GOp) (tab : Array IRows) (bs : Boxes) (er : Errs)
+    (sl : Array (List (Nat × Rat))) :
     Nat → Rat → Table → Rat
   | 0, c, T => c + boxLow (nodeB bs 0).1 (nodeB bs 0).2 0 (T.getD 0 #[]).toList
   | i + 1, c, T =>
     let A := T.getD (i + 1) #[]
-    if A.isEmpty then goBack ops tab bs sl i c T
+    if A.isEmpty then goBack ops tab bs er sl i c T
     else
-      let r := opBack tab bs sl i (ops.getD i default) A c (T.setIfInBounds (i + 1) #[])
-      goBack ops tab bs sl i r.1 r.2
+      let op := ops.getD i default
+      let c := if isSmooth op then c else c - errCost (er.getD i #[]) A
+      let r := opBack tab bs sl i op A c (T.setIfInBounds (i + 1) #[])
+      goBack ops tab bs er sl i r.1 r.2
 
 /-- A lower bound of `c + C · (node i) + e · (input)`. -/
-def nodeLow (ops : Array GOp) (tab : Array IRows) (bs : Boxes) (sl : Array (List (Nat × Rat)))
-    (i : Nat) (c : Rat) (C e : Array Rat) : Rat :=
-  goBack ops tab bs sl i c (addTo (addTo (Array.replicate (i + 1) #[]) i C) 0 e)
+def nodeLow (ops : Array GOp) (tab : Array IRows) (bs : Boxes) (er : Errs)
+    (sl : Array (List (Nat × Rat))) (i : Nat) (c : Rat) (C e : Array Rat) : Rat :=
+  goBack ops tab bs er sl i c (addTo (addTo (Array.replicate (i + 1) #[]) i C) 0 e)
 
 /-! ### Narrower boxes -/
 
@@ -276,14 +347,15 @@ def narrow (bs : Boxes) (i j : Nat) (p : Rat × Rat) : Boxes :=
 def unitArr (j : Nat) (s : Rat) : Array Rat := (Array.replicate (j + 1) 0).setIfInBounds j s
 
 /-- Bounds of entry `j` of node `i` by going back, rounded outward. -/
-def entryRange (ops : Array GOp) (tab : Array IRows) (bs : Boxes) (i j : Nat) : Rat × Rat :=
-  (Float.downQ (nodeLow ops tab bs #[] i 0 (unitArr j 1) #[]),
-    Float.upQ (-nodeLow ops tab bs #[] i 0 (unitArr j (-1)) #[]))
+def entryRange (ops : Array GOp) (tab : Array IRows) (bs : Boxes) (er : Errs) (i j : Nat) :
+    Rat × Rat :=
+  (Float.downQ (nodeLow ops tab bs er #[] i 0 (unitArr j 1) #[]),
+    Float.upQ (-nodeLow ops tab bs er #[] i 0 (unitArr j (-1)) #[]))
 
 /-- The box of node `i` with the intervals of its entries `js` narrowed by going back. -/
-def narrowNode (ops : Array GOp) (tab : Array IRows) (bs : Boxes) (i : Nat) (js : List Nat) :
-    Boxes :=
-  (Par.map Farkas.rangeChunk (fun j => (j, entryRange ops tab bs i j)) js).foldl
+def narrowNode (ops : Array GOp) (tab : Array IRows) (bs : Boxes) (er : Errs) (i : Nat)
+    (js : List Nat) : Boxes :=
+  (Par.map Farkas.rangeChunk (fun j => (j, entryRange ops tab bs er i j)) js).foldl
     (fun bs q => narrow bs i q.1 q.2) bs
 
 /-- The entries of node `i` whose range matters: those of unknown sign that a ReLU reads, and all
@@ -298,19 +370,36 @@ def wanted (ops : Array GOp) (bs : Boxes) (i : Nat) : List Nat :=
   else []
 
 /-- The boxes with that of node `i + 1` cut by the one that operation `i` gives from the boxes
-before it. -/
-def again (ops : Array GOp) (bs : Boxes) (i : Nat) : Boxes :=
-  let b := (ops.getD i default).box bs
-  bs.modify (i + 1) fun lu => (Array.zipWith max lu.1 b.1, Array.zipWith min lu.2 b.2)
+before it, and its errors bounded again from these boxes. -/
+def again (ar : Arith) (ops : Array GOp) (tab : Array IRows) (s : Boxes × Errs) (i : Nat) :
+    Boxes × Errs :=
+  match ar (tab.getD i default) s.1 (ops.getD i default) with
+  | some r => (s.1.modify (i + 1) fun lu =>
+      (Array.zipWith max lu.1 r.1.1, Array.zipWith min lu.2 r.1.2), s.2.setIfInBounds i r.2)
+  | none => s
+
+/-- The boxes of the nodes and the errors of the operations, by going forward through the first `n`
+operations; `none` if one fails its conditions. -/
+def forward (ar : Arith) (ops : Array GOp) (tab : Array IRows) (l u : Array Rat) :
+    Nat → Option (Boxes × Errs)
+  | 0 => some (#[(l, u)], #[])
+  | i + 1 =>
+    match forward ar ops tab l u i with
+    | none => none
+    | some s =>
+      match ar (tab.getD i default) s.1 (ops.getD i default) with
+      | none => none
+      | some r => some (s.1.push r.1, s.2.push r.2)
 
 /-- **The boxes narrowed node by node**: by the operation again, from the narrower boxes before it,
-then by going back. -/
-def ranges (ops : Array GOp) (tab : Array IRows) (bs : Boxes) : Boxes :=
-  (List.range ops.size).foldl (fun bs i =>
-    let bs := again ops bs i
+then by going back. The errors, bounded again from the narrower boxes, get smaller too. -/
+def ranges (ar : Arith) (ops : Array GOp) (tab : Array IRows) (s : Boxes × Errs) : Boxes × Errs :=
+  (List.range ops.size).foldl (fun s i =>
+    let s := again ar ops tab s i
     match ops.getD i default with
-    | .affine _ _ _ | .add _ _ => narrowNode ops tab bs (i + 1) (wanted ops bs (i + 1))
-    | _ => bs) bs
+    | .affine _ _ _ | .add _ _ =>
+      (narrowNode ops tab s.1 s.2 (i + 1) (wanted ops s.1 (i + 1)), s.2)
+    | _ => s) s
 
 /-! ### The proof -/
 
@@ -344,48 +433,65 @@ inductive Tree where
   /-- The boxes narrowed by `ranges`, for the subtree. -/
   | ranges (next : Tree)
 
-/-- Something to check: the boxes, the claim (`none`: at least one of `any`), and the leaf. -/
-abbrev Obl := Boxes × Option Nat × Leaf
+/-- Something to check. -/
+structure Obl where
+  /-- The boxes. -/
+  bs : Boxes
+  /-- The bounds on the errors. -/
+  er : Errs
+  /-- The claim (`none`: at least one of `any`). -/
+  claim : Option Nat
+  /-- The leaf. -/
+  leaf : Leaf
 
 /-- A lower bound of `d − c · y`. -/
-def claimLow (Q : Query) (tab : Array IRows) (bs : Boxes) (L : Leaf) (c : List Rat)
+def claimLow (Q : Query) (tab : Array IRows) (bs : Boxes) (er : Errs) (L : Leaf) (c : List Rat)
     (d : Rat) : Rat :=
-  nodeLow Q.ops tab bs L.slopes Q.ops.size d (c.map (- ·)).toArray #[]
+  nodeLow Q.ops tab bs er L.slopes Q.ops.size d (c.map (- ·)).toArray #[]
 
 /-- A lower bound of `Σ w (d − a · x − c · y)` over the claims of `any`. -/
-def anyLow (Q : Query) (tab : Array IRows) (bs : Boxes) (L : Leaf) : Rat :=
+def anyLow (Q : Query) (tab : Array IRows) (bs : Boxes) (er : Errs) (L : Leaf) : Rat :=
   let qs := L.weights.zip Q.any
   let o := Farkas.combo (qs.map fun q => (q.1, q.2.c, q.2.d))
   let e := Farkas.combo (qs.map fun q => (q.1, q.2.a, 0))
-  nodeLow Q.ops tab bs L.slopes Q.ops.size o.2 (o.1.map (- ·)).toArray (e.1.map (- ·)).toArray
+  nodeLow Q.ops tab bs er L.slopes Q.ops.size o.2 (o.1.map (- ·)).toArray (e.1.map (- ·)).toArray
 
 /-- The check of an `Obl`. For `any`, an input that breaks every claim makes the weighted sum at
 most 0, and below 0 if a claim that is not strict has a weight above 0. -/
 def oblOk (Q : Query) (tab : Array IRows) (o : Obl) : Bool :=
-  match o.2.1 with
-  | some k => let cd := Q.claims.getD k ([], 0); decide (0 ≤ claimLow Q tab o.1 o.2.2 cd.1 cd.2)
+  match o.claim with
+  | some k =>
+    let cd := Q.claims.getD k ([], 0)
+    decide (0 ≤ claimLow Q tab o.bs o.er o.leaf cd.1 cd.2)
   | none =>
-    let r := anyLow Q tab o.1 o.2.2
-    o.2.2.weights.all (fun w => decide (0 ≤ w)) &&
+    let r := anyLow Q tab o.bs o.er o.leaf
+    o.leaf.weights.all (fun w => decide (0 ≤ w)) &&
       (decide (0 < r) || (decide (0 ≤ r) &&
-        (o.2.2.weights.zip Q.any).any fun q => decide (0 < q.1) && !q.2.strict))
+        (o.leaf.weights.zip Q.any).any fun q => decide (0 < q.1) && !q.2.strict))
 
 /-- What a tree asks to check. -/
-def obls (Q : Query) (tab : Array IRows) : Boxes → Tree → List Obl
-  | bs, .leaf ls =>
-    if Q.any.isEmpty then (List.range Q.claims.length).map fun k => (bs, some k, ls.getD k {})
-    else [(bs, none, ls.getD 0 {})]
-  | bs, .split i j v t0 t1 =>
-    let lu := nodeB bs i
-    obls Q tab (narrow bs i j (at0 lu.1 j, v)) t0 ++ obls Q tab (narrow bs i j (v, at0 lu.2 j)) t1
-  | bs, .ranges t => obls Q tab (ranges Q.ops tab bs) t
+def obls (ar : Arith) (Q : Query) (tab : Array IRows) : Boxes × Errs → Tree → List Obl
+  | s, .leaf ls =>
+    if Q.any.isEmpty then
+      (List.range Q.claims.length).map fun k => ⟨s.1, s.2, some k, ls.getD k {}⟩
+    else [⟨s.1, s.2, none, ls.getD 0 {}⟩]
+  | s, .split i j v t0 t1 =>
+    let lu := nodeB s.1 i
+    obls ar Q tab (narrow s.1 i j (at0 lu.1 j, v), s.2) t0 ++
+      obls ar Q tab (narrow s.1 i j (v, at0 lu.2 j), s.2) t1
+  | s, .ranges t => obls ar Q tab (ranges ar Q.ops tab s) t
 
-/-- **The check**: the graph is well formed, every operation meets its conditions on the boxes of
-interval propagation, and every leaf passes (on several cores). -/
-def check (Q : Query) (t : Tree) : Bool :=
-  let r := gBoxes Q.ops.toList Q.lo Q.hi
+/-- **The check** of a network computed as `ar` says: the graph is well formed, every operation
+meets its conditions on the boxes, and every leaf passes (on several cores). -/
+def checkWith (ar : Arith) (Q : Query) (t : Tree) : Bool :=
   let tab := tabOf Q.ops
-  wellFormed Q.ops && r.1 && Par.all (oblOk Q tab) (obls Q tab r.2 t)
+  match forward ar Q.ops tab Q.lo Q.hi Q.ops.size with
+  | none => false
+  | some s =>
+    wellFormed Q.ops && Q.ops.all (·.ok s.1) && Par.all (oblOk Q tab) (obls ar Q tab s t)
+
+/-- **The check** for the network over the real numbers. -/
+def check (Q : Query) (t : Tree) : Bool := checkWith exactA Q t
 
 end GraphProof
 

@@ -241,8 +241,9 @@ def _leaky_f(acc, out, a, lo, hi):
     return _down(p - err), _up(q + err)
 
 
-def _graph_box_float(ops, lo, hi, prec, lib=(None, None, None, True)):
-    """``gBoundsF`` on one cell: the box of the output, or a message saying which node fails."""
+def _graph_box_float(ops, lo, hi, prec, lib=(None, None, None, True), whole=False):
+    """``gBoundsF`` on one cell: the box of the output (of every node if ``whole``), or a message
+    saying which node fails."""
     prod, acc, out = prec
     vals = [(lo, hi)]
     for k, op in enumerate(ops):
@@ -287,7 +288,7 @@ def _graph_box_float(ops, lo, hi, prec, lib=(None, None, None, True)):
             box = ([max(bl[j] for j in g) for g in op[2]],
                    [max(bu[j] for j in g) for g in op[2]])
         vals.append(box)
-    return vals[-1]
+    return vals if whole else vals[-1]
 
 
 def graph_float_bounds(nodes: Sequence[dict], input_low: Sequence, input_high: Sequence,
@@ -407,6 +408,20 @@ def graph_float_eval(nodes: Sequence[dict], x: Sequence, fmt: str = "binary32",
     return vals[-1]
 
 
+def _run_fields(fmt, products, output, subnormals, library):
+    """The fields of a certificate that say how a network runs in floating point."""
+    lib = None
+    if library is not None:
+        _library(library)
+        lib = {k: (v if isinstance(v, bool) else _lit(_exact(v)))
+               for k, v in library.items() if v is not None}
+    extra = {k: v for k, v in (("products", products), ("output", output),
+                               ("subnormals", "flush" if subnormals == "flush" else None),
+                               ("library", lib))
+             if v is not None}
+    return {"format": fmt, **extra}
+
+
 def net_graph_float_bounds_certificate(*, nodes: Sequence[dict], input_low: Sequence,
                                        input_high: Sequence, fmt: str = "binary32",
                                        splits: Sequence[int] | None = None,
@@ -431,14 +446,6 @@ def net_graph_float_bounds_certificate(*, nodes: Sequence[dict], input_low: Sequ
                                         input_high=input_high, splits=splits,
                                         output_low=output_low, output_high=output_high,
                                         training=training, name=name)
-    lib = None
-    if library is not None:
-        _library(library)
-        lib = {k: (v if isinstance(v, bool) else _lit(_exact(v)))
-               for k, v in library.items() if v is not None}
-    extra = {k: v for k, v in (("products", products), ("output", output),
-                               ("subnormals", "flush" if subnormals == "flush" else None),
-                               ("library", lib))
-             if v is not None}
-    return {"kind": "net-graph-float-bounds", "format": fmt, **extra,
+    return {"kind": "net-graph-float-bounds",
+            **_run_fields(fmt, products, output, subnormals, library),
             **{k: v for k, v in cert.items() if k != "kind"}}
