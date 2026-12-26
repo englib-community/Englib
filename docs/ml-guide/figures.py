@@ -827,11 +827,11 @@ def noise() -> Svg:
 
 
 def chain() -> Svg:
-    from englib_cert import neural_loop_regions
-    regions = neural_loop_regions(
-        start=([-1], [1]), A=[[F(3, 2)]], B=[[1]], disturbance=[F(1, 20)],
-        measurement_error=[F(1, 50)],
-        nodes=[{"op": "tanh"}, {"op": "dense", "weights": [[-1]], "bias": [0]}])
+    # The regions printed in the guide, which scripts/check_ml_guide.py --run computes again
+    # (their search needs numpy, and this script does not).
+    guide = (HERE.parent / "machine-learning.md").read_text(encoding="utf-8")
+    line = next(t for t in guide.splitlines() if t.startswith("1.00 → "))
+    regions = [([-float(v)], [float(v)]) for v in line.split(" → ")]
     s = Svg(66 + 24 * len(regions), "Each region is sent into the next one")
     s.text(8, 18, "Where the state can be, step after step", 14, bold=True)
     k = lambda v: 212 + 160 * float(v)    # noqa: E731
