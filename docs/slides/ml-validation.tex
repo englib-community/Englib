@@ -388,7 +388,7 @@ proof = relu_proof_certificate(
 \end{frame}
 
 % ---------------------------------------------------------------------------------------------
-\begin{frame}{Convolutional networks, from an ONNX file}
+\begin{frame}{Convolutional networks}
   \begin{columns}[c]
     \begin{column}{0.57\textwidth}\small
       \begin{itemize}
@@ -398,10 +398,31 @@ proof = relu_proof_certificate(
         \item By ranges: not shown. By lines: \textbf{proved}.
         \item For a change of 0.5, the search returns an image that changes class.
       \end{itemize}
-      The ONNX reader is not proved: compare a few outputs with your own program.\par\vspace{3pt}
+      Checks: \mbox{\texttt{net-graph-proof}}, and \mbox{\texttt{net-graph-deployed}} with
+      rounding.\par\vspace{3pt}
     \end{column}
     \begin{column}{0.40\textwidth}\centering
       \fig{cnn}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Your files, read by the checker itself}
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}\small
+      \begin{itemize}
+        \item The certificate names an \textbf{ONNX} file and a \textbf{VNN-LIB} file, with
+        their fingerprints.
+        \item The checker reads both. No converter has to be trusted.
+        \item One property may speak of two networks: “their answers differ by at most 0.1”.
+        \item 418 problems of the 2026 competition tried: 149 proved, 149 false with a
+        counterexample, 120 without an answer.
+      \end{itemize}
+      Check: \mbox{\texttt{onnx-vnnlib-proof}}. Rounding on the device is not included.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.43\textwidth}\centering
+      \fig{pipeline}{1}
     \end{column}
   \end{columns}
 \end{frame}
@@ -439,10 +460,48 @@ proof = relu_proof_certificate(
         \item The checker verifies the lines itself, with proved bounds of the exponential
         function.
       \end{itemize}
-      Softmax has no lines yet: it is known by its range only.\par\vspace{3pt}
+      Softmax has planes of its own. So a small attention block can be proved.\par\vspace{3pt}
     \end{column}
     \begin{column}{0.50\textwidth}\centering
       \fig{tanh-lines}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Products open new applications}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      A product of two results is harder than a weighted sum. Its lines are found at the four
+      corners of a box.\par\vspace{3pt}
+      \begin{itemize}
+        \item \textbf{Attention}: a small block is proved, also in binary32.
+        \item \textbf{Nonlinear machines}: one step of a pendulum with its real sine.
+        \item Still to do: power networks, and models of physics.
+      \end{itemize}
+      A whole transformer is still out of reach.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{next-steps}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Integers: every library rounds differently}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}\small
+      \begin{itemize}
+        \item Small devices calculate with integers from $-$128 to 127.
+        \item After each sum they rescale and round. LiteRT, CMSIS-NN and ONNX have different
+        rules.
+        \item The certificate \textbf{names the rule}, and the checker follows it exactly.
+        \item On a small network, two of the rules gave different outputs for 15 of 60 images.
+      \end{itemize}
+      Check: \mbox{\texttt{quantized-graph-proof}}, with convolutions and no 32-bit overflow.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.50\textwidth}\centering
+      \fig{quantise}{1}
     \end{column}
   \end{columns}
 \end{frame}
@@ -462,6 +521,25 @@ proof = relu_proof_certificate(
     \end{column}
     \begin{column}{0.46\textwidth}\centering
       \fig{loop}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Decision trees and boosted models}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}\small
+      For tables of measurements: \textbf{XGBoost}, \textbf{LightGBM}.\par\vspace{3pt}
+      \begin{itemize}
+        \item A box of inputs reaches only some leaves of each tree.
+        \item Add up the largest: a bound for the whole box.
+        \item Also \textbf{trends}: more vibration never lowers the alarm score.
+        \item 300 trees, inputs within a quarter of their range: checked in 0.2 s.
+      \end{itemize}
+      Check: \mbox{\texttt{tree-ensemble-proof}}. Large boxes: loose bounds.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.50\textwidth}\centering
+      \fig{trees}{1}
     \end{column}
   \end{columns}
 \end{frame}
@@ -502,6 +580,49 @@ proof = relu_proof_certificate(
     \end{column}
     \begin{column}{0.48\textwidth}\centering
       \fig{answer-sets}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{A promise for each group, and for the average loss}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}\small
+      An average can hide a bad region.\par\vspace{3pt}
+      \begin{itemize}
+        \item A region with a tenth of the data was covered 61 \% of the time with a common
+        threshold, and 91 \% with its own. The target was 90 \%.
+        \item \mbox{\texttt{conformal-groups}}: the promise holds in \textbf{each} class or
+        region.
+        \item \mbox{\texttt{conformal-alarm}}: an alarm on a single unusual input.
+        \item \mbox{\texttt{conformal-risk-control}}: an average loss below a limit, such as
+        missed defects.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}\centering
+      \fig{conformal}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Have the data changed?}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      A player bets on the rank of each new score. If nothing has changed, the bets are fair,
+      and nobody gets rich.\par\vspace{3pt}
+      \begin{itemize}
+        \item Alarm at 100 times the starting money.
+        \item The risk of a false alarm is 1 \% over the \textbf{whole life} of the monitor.
+        \item Here: the scores change after item 30, and the alarm comes at item 58.
+      \end{itemize}
+      \begin{idea}
+      Only false alarms are limited. A small change may be missed.
+      \end{idea}
+      Check: \mbox{\texttt{conformal-shift-monitor}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{wealth}{1}
     \end{column}
   \end{columns}
 \end{frame}
@@ -550,11 +671,11 @@ proof = relu_proof_certificate(
   \begin{columns}[c]
     \begin{column}{0.47\textwidth}\small
       \begin{itemize}
-        \item \textbf{Exact} arithmetic and \textbf{rounding}: plain layers, convolutions,
-        pooling, residual connections, sigmoid, tanh.
-        \item \textbf{Integers}: plain layers only.
-        \item \textbf{Softmax}: by ranges only.
-        \item \textbf{Not yet}: attention, decision trees, nonlinear machines, images of
+        \item \textbf{Exact} arithmetic and \textbf{rounding}: layers, convolutions, pooling,
+        residual connections, smooth curves, decision trees.
+        \item \textbf{Integers}: layers and convolutions.
+        \item \textbf{Attention}: small blocks.
+        \item \textbf{Not yet}: whole transformers, recurrent networks, image networks of
         industrial size.
       \end{itemize}
     \end{column}
@@ -565,13 +686,12 @@ proof = relu_proof_certificate(
 \end{frame}
 
 % ---------------------------------------------------------------------------------------------
-\begin{frame}{Eighteen checks}
+\begin{frame}{Twenty-five checks}
   \begin{columns}[c]
     \begin{column}{0.47\textwidth}\small
       \begin{itemize}
         \item Each has a page with its claim, its limits and its JSON file.
         \item Each has a theorem in Lean: \emph{if it is accepted, the claim is true}.
-        \item VNN-LIB files are read by the checker itself.
       \end{itemize}
       Models are also compared with measurements: \mbox{\texttt{area-metric}},
       \mbox{\texttt{validation-comparison}}.\par\vspace{3pt}
@@ -585,20 +705,21 @@ proof = relu_proof_certificate(
 % ---------------------------------------------------------------------------------------------
 \begin{frame}{Where Englib stands, and what comes next}
   \begin{columns}[c]
-    \begin{column}{0.49\textwidth}\small
+    \begin{column}{0.52\textwidth}\small
       In the 2026 verification competition, eight programs gave a wrong answer, or one without
       its counterexample. They reach millions of weights. Englib is smaller, but
       \textbf{certain}.\par\vspace{3pt}
       Next, in this order:\par\vspace{3pt}
       \begin{itemize}
-        \item decision trees and boosted ensembles;
-        \item integer networks with convolutions;
-        \item ONNX read by the checker, VNN-LIB 2.0;
-        \item products of two unknowns: see the drawing.
+        \item larger networks;
+        \item the gap between an integer network and its original;
+        \item nonlinear machines, for all time;
+        \item longer attention networks;
+        \item evidence for standards and safety cases.
       \end{itemize}
     \end{column}
-    \begin{column}{0.48\textwidth}\centering
-      \fig{next-steps}{1}
+    \begin{column}{0.45\textwidth}\centering
+      \fig{claims}{1}
     \end{column}
   \end{columns}
 \end{frame}

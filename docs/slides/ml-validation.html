@@ -535,7 +535,7 @@ phone they follow one another as cards. The typeset deck, for offline use, is
 </section>
 
 <section class="slide" id="17" aria-label="Slide 17">
-  <header><h2>Convolutional networks, from an ONNX file</h2></header>
+  <header><h2>Convolutional networks</h2></header>
   <div class="body">
   <div class="cols">
   <div class="small">
@@ -545,7 +545,7 @@ phone they follow one another as cards. The typeset deck, for offline use, is
 <li>By ranges: not shown. By lines: <strong>proved</strong>.</li>
 <li>For a change of 0.5, the search returns an image that changes class.</li>
 </ul>
-<p>The ONNX reader is not proved: compare a few outputs with your own program.</p>
+<p>Checks: <code>net-graph-proof</code>, and <code>net-graph-deployed</code> with rounding.</p>
   </div>
   <div class="figs">
 <img class="fig" src="../ml-guide/cnn.svg" alt="The small convolutional network as a graph of operations">
@@ -555,6 +555,26 @@ phone they follow one another as cards. The typeset deck, for offline use, is
 </section>
 
 <section class="slide" id="18" aria-label="Slide 18">
+  <header><h2>Your files, read by the checker itself</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li>The certificate names an <strong>ONNX</strong> file and a <strong>VNN-LIB</strong> file, with their fingerprints.</li>
+<li>The checker reads both. No converter has to be trusted.</li>
+<li>One property may speak of two networks: “their answers differ by at most 0.1”.</li>
+<li>418 problems of the 2026 competition tried: 149 proved, 149 false with a counterexample, 120 without an answer.</li>
+</ul>
+<p>Check: <code>onnx-vnnlib-proof</code>. Rounding on the device is not included.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/pipeline.svg" alt="From a trained network to a proved claim">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="19" aria-label="Slide 19">
   <header><h2>Why going back helps</h2></header>
   <div class="body">
   <div class="cols">
@@ -573,7 +593,7 @@ phone they follow one another as cards. The typeset deck, for offline use, is
   </div>
 </section>
 
-<section class="slide" id="19" aria-label="Slide 19">
+<section class="slide" id="20" aria-label="Slide 20">
   <header><h2>Smooth curves have lines too</h2></header>
   <div class="body">
   <div class="cols">
@@ -583,7 +603,7 @@ phone they follow one another as cards. The typeset deck, for offline use, is
 <li>They are much closer than the range alone, the dashed box.</li>
 <li>The checker verifies the lines itself, with proved bounds of the exponential function.</li>
 </ul>
-<p>Softmax has no lines yet: it is known by its range only.</p>
+<p>Softmax has planes of its own. So a small attention block can be proved.</p>
   </div>
   <div class="figs">
 <img class="fig" src="../ml-guide/tanh-lines.svg" alt="The two lines that hold tanh between −1 and 1">
@@ -592,7 +612,47 @@ phone they follow one another as cards. The typeset deck, for offline use, is
   </div>
 </section>
 
-<section class="slide" id="20" aria-label="Slide 20">
+<section class="slide" id="21" aria-label="Slide 21">
+  <header><h2>Products open new applications</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>A product of two results is harder than a weighted sum. Its lines are found at the four corners of a box.</p>
+<ul>
+<li><strong>Attention</strong>: a small block is proved, also in binary32.</li>
+<li><strong>Nonlinear machines</strong>: one step of a pendulum with its real sine.</li>
+<li>Still to do: power networks, and models of physics.</li>
+</ul>
+<p>A whole transformer is still out of reach.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/next-steps.svg" alt="One building block opens four applications">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="22" aria-label="Slide 22">
+  <header><h2>Integers: every library rounds differently</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li>Small devices calculate with integers from −128 to 127.</li>
+<li>After each sum they rescale and round. LiteRT, CMSIS-NN and ONNX have different rules.</li>
+<li>The certificate <strong>names the rule</strong>, and the checker follows it exactly.</li>
+<li>On a small network, two of the rules gave different outputs for 15 of 60 images.</li>
+</ul>
+<p>Check: <code>quantized-graph-proof</code>, with convolutions and no 32-bit overflow.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/quantise.svg" alt="Real numbers replaced by steps">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="23" aria-label="Slide 23">
   <header><h2>A network that steers a machine</h2></header>
   <div class="body">
   <div class="cols">
@@ -612,7 +672,28 @@ phone they follow one another as cards. The typeset deck, for offline use, is
   </div>
 </section>
 
-<section class="slide" id="21" aria-label="Slide 21">
+<section class="slide" id="24" aria-label="Slide 24">
+  <header><h2>Decision trees and boosted models</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>For tables of measurements: <strong>XGBoost</strong>, <strong>LightGBM</strong>.</p>
+<ul>
+<li>A box of inputs reaches only some leaves of each tree.</li>
+<li>Add up the largest: a bound for the whole box.</li>
+<li>Also <strong>trends</strong>: more vibration never lowers the alarm score.</li>
+<li>300 trees, inputs within a quarter of their range: checked in 0.2 s.</li>
+</ul>
+<p>Check: <code>tree-ensemble-proof</code>. Large boxes: loose bounds.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/trees.svg" alt="Three decision trees, and the leaves that a box of inputs can reach">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="25" aria-label="Slide 25">
   <header><h2>How often is it wrong?</h2></header>
   <div class="body">
   <div class="cols">
@@ -633,7 +714,7 @@ phone they follow one another as cards. The typeset deck, for offline use, is
   </div>
 </section>
 
-<section class="slide" id="22" aria-label="Slide 22">
+<section class="slide" id="26" aria-label="Slide 26">
   <header><h2>Knowing when not to answer</h2></header>
   <div class="body">
   <div class="cols">
@@ -654,7 +735,48 @@ phone they follow one another as cards. The typeset deck, for offline use, is
   </div>
 </section>
 
-<section class="slide" id="23" aria-label="Slide 23">
+<section class="slide" id="27" aria-label="Slide 27">
+  <header><h2>A promise for each group, and for the average loss</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>An average can hide a bad region.</p>
+<ul>
+<li>A region with a tenth of the data was covered 61 % of the time with a common threshold, and 91 % with its own. The target was 90 %.</li>
+<li><code>conformal-groups</code>: the promise holds in <strong>each</strong> class or region.</li>
+<li><code>conformal-alarm</code>: an alarm on a single unusual input.</li>
+<li><code>conformal-risk-control</code>: an average loss below a limit, such as missed defects.</li>
+</ul>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/conformal.svg" alt="Sorted calibration scores and the threshold of rank 191">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="28" aria-label="Slide 28">
+  <header><h2>Have the data changed?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>A player bets on the rank of each new score. If nothing has changed, the bets are fair, and nobody gets rich.</p>
+<ul>
+<li>Alarm at 100 times the starting money.</li>
+<li>The risk of a false alarm is 1 % over the <strong>whole life</strong> of the monitor.</li>
+<li>Here: the scores change after item 30, and the alarm comes at item 58.</li>
+</ul>
+<div class="box ok"><p>Only false alarms are limited. A small change may be missed.</p></div>
+<p>Check: <code>conformal-shift-monitor</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/wealth.svg" alt="The wealth of the player on the ranks of the scores">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="29" aria-label="Slide 29">
   <header><h2>Networks too large to prove</h2></header>
   <div class="body">
   <div class="cols">
@@ -675,7 +797,7 @@ phone they follow one another as cards. The typeset deck, for offline use, is
   </div>
 </section>
 
-<section class="slide" id="24" aria-label="Slide 24">
+<section class="slide" id="30" aria-label="Slide 30">
   <header><h2>How large, and how long</h2></header>
   <div class="body">
   <div class="cols">
@@ -695,16 +817,16 @@ phone they follow one another as cards. The typeset deck, for offline use, is
   </div>
 </section>
 
-<section class="slide" id="25" aria-label="Slide 25">
+<section class="slide" id="31" aria-label="Slide 31">
   <header><h2>What is covered today</h2></header>
   <div class="body">
   <div class="cols">
   <div class="small">
 <ul>
-<li><strong>Exact</strong> arithmetic and <strong>rounding</strong>: plain layers, convolutions, pooling, residual connections, sigmoid, tanh.</li>
-<li><strong>Integers</strong>: plain layers only.</li>
-<li><strong>Softmax</strong>: by ranges only.</li>
-<li><strong>Not yet</strong>: attention, decision trees, nonlinear machines, images of industrial size.</li>
+<li><strong>Exact</strong> arithmetic and <strong>rounding</strong>: layers, convolutions, pooling, residual connections, smooth curves, decision trees.</li>
+<li><strong>Integers</strong>: layers and convolutions.</li>
+<li><strong>Attention</strong>: small blocks.</li>
+<li><strong>Not yet</strong>: whole transformers, recurrent networks, image networks of industrial size.</li>
 </ul>
   </div>
   <div class="figs">
@@ -714,26 +836,25 @@ phone they follow one another as cards. The typeset deck, for offline use, is
   </div>
 </section>
 
-<section class="slide" id="26" aria-label="Slide 26">
-  <header><h2>Eighteen checks</h2></header>
+<section class="slide" id="32" aria-label="Slide 32">
+  <header><h2>Twenty-five checks</h2></header>
   <div class="body">
   <div class="cols">
   <div class="small">
 <ul>
 <li>Each has a page with its claim, its limits and its JSON file.</li>
 <li>Each has a theorem in Lean: <em>if it is accepted, the claim is true</em>.</li>
-<li>VNN-LIB files are read by the checker itself.</li>
 </ul>
 <p>Models are also compared with measurements: <code>area-metric</code>, <code>validation-comparison</code>.</p>
   </div>
   <div class="figs">
-<img class="fig" src="../ml-guide/family.svg" alt="The eighteen checks on machine learning, in three groups">
+<img class="fig" src="../ml-guide/family.svg" alt="The twenty-five checks on machine learning, in three groups">
   </div>
   </div>
   </div>
 </section>
 
-<section class="slide" id="27" aria-label="Slide 27">
+<section class="slide" id="33" aria-label="Slide 33">
   <header><h2>Where Englib stands, and what comes next</h2></header>
   <div class="body">
   <div class="cols">
@@ -741,20 +862,21 @@ phone they follow one another as cards. The typeset deck, for offline use, is
 <p>In the 2026 verification competition, eight programs gave a wrong answer, or one without its counterexample. They reach millions of weights. Englib is smaller, but <strong>certain</strong>.</p>
 <p>Next, in this order:</p>
 <ul>
-<li>decision trees and boosted ensembles;</li>
-<li>integer networks with convolutions;</li>
-<li>ONNX read by the checker, VNN-LIB 2.0;</li>
-<li>products of two unknowns: see the drawing.</li>
+<li>larger networks;</li>
+<li>the gap between an integer network and its original;</li>
+<li>nonlinear machines, for all time;</li>
+<li>longer attention networks;</li>
+<li>evidence for standards and safety cases.</li>
 </ul>
   </div>
   <div class="figs">
-<img class="fig" src="../ml-guide/next-steps.svg" alt="One missing building block opens four applications">
+<img class="fig" src="../ml-guide/claims.svg" alt="What is proved, what is measured, what stays your judgement">
   </div>
   </div>
   </div>
 </section>
 
-<section class="slide" id="28" aria-label="Slide 28">
+<section class="slide" id="34" aria-label="Slide 34">
   <header><h2>Get started</h2></header>
   <div class="body">
   <div class="cols">
@@ -778,7 +900,7 @@ phone they follow one another as cards. The typeset deck, for offline use, is
 
 <div class="controls" role="navigation" aria-label="Slide navigation">
   <button type="button" id="prev" aria-label="Previous slide">‹ Prev</button>
-  <span id="counter" aria-live="polite">1 / 28</span>
+  <span id="counter" aria-live="polite">1 / 34</span>
   <button type="button" id="next" aria-label="Next slide">Next ›</button>
   <a href="ml-validation.pdf">PDF</a>
   <a href="./">General slides</a>

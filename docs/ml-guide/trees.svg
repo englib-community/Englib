@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 360" width="440" height="360" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>Three decision trees, and the leaves that a box of inputs can reach</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="360" fill="#ffffff"/><text x="8.0" y="18.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Box: any flow, vibration at most 0.3</text>
+<rect x="4.0" y="30.0" width="140.0" height="226.0" rx="6" fill="#ffffff" stroke="#d9d9d9" stroke-width="1.5"/>
+<text x="74.0" y="50.0" font-size="13" text-anchor="middle" fill="#191919">vibration</text>
+<text x="74.0" y="68.0" font-size="13" text-anchor="middle" fill="#191919" font-weight="700">below 0.35?</text>
+<line x1="52.0" y1="74.0" x2="32.0" y2="100.0" stroke="#555555" stroke-width="1.5"/>
+<line x1="92.0" y1="74.0" x2="102.0" y2="100.0" stroke="#555555" stroke-width="1.5"/>
+<text x="12.0" y="90.0" font-size="13" text-anchor="start" fill="#555555">yes</text>
+<text x="108.0" y="92.0" font-size="13" text-anchor="start" fill="#555555">no</text>
+<text x="100.0" y="118.0" font-size="13" text-anchor="middle" fill="#191919">vibration</text>
+<text x="94.0" y="136.0" font-size="13" text-anchor="middle" fill="#191919" font-weight="700">below 0.6?</text>
+<line x1="80.0" y1="142.0" x2="62.0" y2="174.0" stroke="#555555" stroke-width="1.5"/>
+<line x1="110.0" y1="142.0" x2="118.0" y2="174.0" stroke="#555555" stroke-width="1.5"/>
+<rect x="7.0" y="101.0" width="46.0" height="30.0" rx="5" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="30.0" y="122.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">−2</text>
+<rect x="35.0" y="175.0" width="46.0" height="30.0" rx="5" fill="url(#h)" stroke="#d9702b" stroke-width="1.5"/>
+<rect x="45.0" y="181.0" width="26.0" height="18.0" rx="2" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="58.0" y="196.0" font-size="14" text-anchor="middle" fill="#191919">1</text>
+<rect x="93.0" y="175.0" width="46.0" height="30.0" rx="5" fill="url(#h)" stroke="#d9702b" stroke-width="1.5"/>
+<rect x="103.0" y="181.0" width="26.0" height="18.0" rx="2" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="116.0" y="196.0" font-size="14" text-anchor="middle" fill="#191919">2</text>
+<text x="74.0" y="244.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">largest: −2</text>
+<rect x="150.0" y="30.0" width="140.0" height="226.0" rx="6" fill="#ffffff" stroke="#d9d9d9" stroke-width="1.5"/>
+<text x="220.0" y="50.0" font-size="13" text-anchor="middle" fill="#191919">flow</text>
+<text x="220.0" y="68.0" font-size="13" text-anchor="middle" fill="#191919" font-weight="700">below 0.2?</text>
+<line x1="198.0" y1="74.0" x2="178.0" y2="100.0" stroke="#555555" stroke-width="1.5"/>
+<line x1="238.0" y1="74.0" x2="248.0" y2="100.0" stroke="#555555" stroke-width="1.5"/>
+<text x="158.0" y="90.0" font-size="13" text-anchor="start" fill="#555555">yes</text>
+<text x="254.0" y="92.0" font-size="13" text-anchor="start" fill="#555555">no</text>
+<text x="246.0" y="118.0" font-size="13" text-anchor="middle" fill="#191919">flow</text>
+<text x="240.0" y="136.0" font-size="13" text-anchor="middle" fill="#191919" font-weight="700">below 0.8?</text>
+<line x1="226.0" y1="142.0" x2="208.0" y2="174.0" stroke="#555555" stroke-width="1.5"/>
+<line x1="256.0" y1="142.0" x2="264.0" y2="174.0" stroke="#555555" stroke-width="1.5"/>
+<rect x="153.0" y="101.0" width="46.0" height="30.0" rx="5" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="176.0" y="122.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">−0.5</text>
+<rect x="181.0" y="175.0" width="46.0" height="30.0" rx="5" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="204.0" y="196.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">0.5</text>
+<rect x="239.0" y="175.0" width="46.0" height="30.0" rx="5" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="262.0" y="196.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">−0.5</text>
+<text x="220.0" y="244.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">largest: 0.5</text>
+<rect x="296.0" y="30.0" width="140.0" height="226.0" rx="6" fill="#ffffff" stroke="#d9d9d9" stroke-width="1.5"/>
+<text x="366.0" y="50.0" font-size="13" text-anchor="middle" fill="#191919">vibration</text>
+<text x="366.0" y="68.0" font-size="13" text-anchor="middle" fill="#191919" font-weight="700">below 0.25?</text>
+<line x1="344.0" y1="74.0" x2="324.0" y2="100.0" stroke="#555555" stroke-width="1.5"/>
+<line x1="384.0" y1="74.0" x2="394.0" y2="100.0" stroke="#555555" stroke-width="1.5"/>
+<text x="304.0" y="90.0" font-size="13" text-anchor="start" fill="#555555">yes</text>
+<text x="400.0" y="92.0" font-size="13" text-anchor="start" fill="#555555">no</text>
+<text x="392.0" y="118.0" font-size="13" text-anchor="middle" fill="#191919">flow</text>
+<text x="386.0" y="136.0" font-size="13" text-anchor="middle" fill="#191919" font-weight="700">below 0.5?</text>
+<line x1="372.0" y1="142.0" x2="354.0" y2="174.0" stroke="#555555" stroke-width="1.5"/>
+<line x1="402.0" y1="142.0" x2="410.0" y2="174.0" stroke="#555555" stroke-width="1.5"/>
+<rect x="299.0" y="101.0" width="46.0" height="30.0" rx="5" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="322.0" y="122.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">−0.5</text>
+<rect x="327.0" y="175.0" width="46.0" height="30.0" rx="5" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="350.0" y="196.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">0.25</text>
+<rect x="385.0" y="175.0" width="46.0" height="30.0" rx="5" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="408.0" y="196.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">0.5</text>
+<text x="366.0" y="244.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">largest: 0.5</text>
+<text x="8.0" y="284.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Sum of the largest: −2 + 0.5 + 0.5 = −1. Below 0: no alarm.</text>
+<rect x="8.0" y="300.0" width="22.0" height="15.0" rx="3" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="36.0" y="312.0" font-size="13" text-anchor="start" fill="#191919">a leaf that the box can reach</text>
+<rect x="232.0" y="300.0" width="22.0" height="15.0" rx="3" fill="url(#h)" stroke="#d9702b" stroke-width="1.5"/>
+<text x="260.0" y="312.0" font-size="13" text-anchor="start" fill="#191919">a leaf out of reach</text>
+<text x="8.0" y="342.0" font-size="13" text-anchor="start" fill="#555555">In the first tree, the vibration is always below 0.35.</text></svg>

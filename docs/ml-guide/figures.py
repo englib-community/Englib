@@ -482,24 +482,31 @@ def loop() -> Svg:
     return s
 
 
-def chooser() -> Svg:
-    s = Svg(818, "Which check answers which question")
+def chooser(first: int, last: int) -> Svg:
     rows = [("Do the outputs stay in a range?", "relu-bounds, net-graph-bounds"),
             ("Intervals too loose? A linear claim?", "relu-proof"),
             ("The same for a convolutional network?", "net-graph-proof"),
-            ("Is the property a VNN-LIB file?", "vnnlib-proof"),
+            ("Only an ONNX and a VNN-LIB file?", "onnx-vnnlib-proof"),
             ("Does it respect a trend? How sensitive?", "net-graph-slopes"),
-            ("Does the float version agree?", "relu-float-gap, …-float-bounds"),
-            ("Does the int8 version agree?", "quantized-net-gap, …-net-bounds"),
-            ("Does the claim hold on the device?", "relu-deployed, net-graph-deployed"),
-            ("Pruned, rounded, fused: the same?", "relu-equivalence"),
             ("Is the machine that it steers safe?", "neural-loop"),
+            ("Is it a forest or a boosted model?", "tree-ensemble-proof"),
+            ("Does the float version agree?", "relu-float-gap, …-float-bounds"),
+            ("Does the claim hold on the device?", "relu-deployed, net-graph-deployed"),
+            ("An int8 network?", "quantized-graph-proof, …-net-gap"),
+            ("Pruned, rounded, fused: the same?", "relu-equivalence"),
             ("How often is it wrong?", "error-rate-bound"),
             ("Too large to prove. A safe radius?", "smoothing-radius"),
-            ("When should it say “I don’t know”?", "conformal-coverage")]
-    heads = {0: "The function", 5: "The deployed version", 10: "The data"}
+            ("When should it say “I don’t know”?", "conformal-coverage, …-groups"),
+            ("How much loss on average?", "conformal-risk-control"),
+            ("Is this input unusual?", "conformal-alarm"),
+            ("Have the data changed?", "conformal-shift-monitor")]
+    heads = {0: "The function", 7: "The deployed version", 11: "The data"}
+    s = Svg(6 + 57 * (last - first) + 22 * sum(first <= h < last for h in heads) + 4,
+            "Which check answers which question")
     y = 6
     for i, (q, k) in enumerate(rows):
+        if not first <= i < last:
+            continue
         if i in heads:
             s.text(8, y + 15, heads[i], 14, fill=SOFT, bold=True)
             y += 22
@@ -888,15 +895,19 @@ def chord() -> Svg:
 def family() -> Svg:
     groups = (("The network as a function", ("relu-bounds", "relu-proof", "vnnlib-proof",
                                              "net-graph-bounds", "net-graph-proof",
-                                             "net-graph-slopes", "neural-loop")),
+                                             "net-graph-slopes", "onnx-vnnlib-proof",
+                                             "neural-loop", "tree-ensemble-proof")),
               ("The network as it runs", ("relu-float-bounds", "relu-float-gap",
                                           "net-graph-float-bounds", "relu-deployed",
                                           "net-graph-deployed", "quantized-net-bounds",
-                                          "quantized-net-gap", "relu-equivalence")),
+                                          "quantized-net-gap", "quantized-graph-proof",
+                                          "relu-equivalence")),
               ("The network on data", ("error-rate-bound", "conformal-coverage",
+                                       "conformal-groups", "conformal-risk-control",
+                                       "conformal-alarm", "conformal-shift-monitor",
                                        "smoothing-radius")))
-    assert sum(len(g) for _, g in groups) == 18
-    s = Svg(360, "The eighteen checks on machine learning, in three groups")
+    assert sum(len(g) for _, g in groups) == 25
+    s = Svg(454, "The twenty-five checks on machine learning, in three groups")
     y = 4
     for t, names in groups:
         rows = (len(names) + 1) // 2
@@ -910,10 +921,11 @@ def family() -> Svg:
 
 def coverage() -> Svg:
     rows = (("Plain layers, ReLU", "yes", "yes", "yes"),
-            ("Convolutions, pooling", "yes", "yes", "no"),
-            ("Residual connections", "yes", "yes", "no"),
-            ("Sigmoid, tanh", "yes", "yes¹", "no"), ("Softmax", "range", "range¹", "no"),
-            ("Attention", "no", "no", "no"), ("Decision trees", "no", "no", "no"))
+            ("Convolutions, pooling", "yes", "yes", "yes"),
+            ("Residual connections", "yes", "yes", "yes"),
+            ("Sigmoid, tanh, softmax", "yes", "yes¹", "no"),
+            ("Attention", "small", "small¹", "no"), ("Decision trees", "yes", "yes", "no"),
+            ("Recurrent networks", "no", "no", "no"))
     s = Svg(68 + 40 * len(rows), "Which networks can be proved, in which arithmetic")
     for i, t in enumerate(("exact", "rounded", "integers")):
         s.text(222 + 84 * i, 20, t, 14, "middle", bold=True)
@@ -922,14 +934,14 @@ def coverage() -> Svg:
         s.text(4, y + 24, name, 14)
         for i, v in enumerate(cells_):
             fill, st = ((PALE, BLUE) if v.startswith("yes") else ("url(#h)", ORANGE)
-                        if v.startswith("range") else ("#ffffff", GRID))
+                        if v.startswith("small") else ("#ffffff", GRID))
             s.rect(182 + 84 * i, y, 80, 36, fill, st, r=4)
-            if v.startswith("range"):
+            if v.startswith("small"):
                 s.rect(194 + 84 * i, y + 8, 56, 20, "#ffffff", r=3)
             s.text(222 + 84 * i, y + 23, v, 14, "middle", INK if v != "no" else SOFT,
                    bold=v.startswith("yes"))
     y = 46 + 40 * len(rows)
-    s.text(4, y + 4, "range: by ranges only, no lines.  ¹ library accuracy stated", 13, fill=SOFT)
+    s.text(4, y + 4, "small: small blocks only.  ¹ accuracy of the library stated", 13, fill=SOFT)
     return s
 
 
@@ -975,33 +987,113 @@ def workflow() -> Svg:
 
 
 def next_steps() -> Svg:
-    s = Svg(318, "One missing building block opens four applications")
-    s.box(90, 8, 260, 60, ["Lines for a product", "of two unknown numbers"], size=16)
-    items = (("Transformers", "attention multiplies"),
-             ("Nonlinear machines", "angles, speeds squared"),
-             ("Power networks", "voltage × voltage"), ("Models of physics", "residual of an equation"))
-    for i, it in enumerate(items):
+    s = Svg(336, "One building block opens four applications")
+    s.box(90, 8, 260, 60, ["Lines for a product", "of two unknown numbers: done"], size=16)
+    items = (("Attention", "a small block: done", True),
+             ("Nonlinear machines", "one step: done", True),
+             ("Power networks", "next", False), ("Models of physics", "next", False))
+    for i, (a, b, done) in enumerate(items):
         x, y = 8 + 216 * (i % 2), 128 + 92 * (i // 2)
-        s.box(x, y, 208, 62, it, "#ffffff", INK)
+        s.box(x, y, 208, 62, [a, b], PALE if done else "#ffffff", BLUE if done else INK,
+              "" if done else "6 4")
     s.line(160, 68, 112, 126, arrow=True)
     s.line(280, 68, 328, 126, arrow=True)
     s.path([(220, 68), (220, 205)], INK, 1.5)
     s.line(220, 205, 190, 219, arrow=True)
     s.line(220, 205, 250, 219, arrow=True)
-    s.text(220, 310, "Next in Englib. Not done yet.", 14, "middle", bold=True)
+    s.text(220, 312, "Solid: proved on small examples. Dashed: still to do.", 13, "middle")
+    return s
+
+
+def trees() -> Svg:
+    """The three trees of the guide's example, and the leaves that the box reaches."""
+    s = Svg(352, "Three decision trees, and the leaves that a box of inputs can reach")
+    s.text(8, 18, "Box: any flow, vibration at most 0.3", 14, bold=True)
+    models = (("vibration", "0.35", "−2", "vibration", "0.6", "1", "2", (1, 0, 0)),
+              ("flow", "0.2", "−0.5", "flow", "0.8", "0.5", "−0.5", (1, 1, 1)),
+              ("vibration", "0.25", "−0.5", "flow", "0.5", "0.25", "0.5", (1, 1, 1)))
+    best = ("−2", "0.5", "0.5")
+    for i, (q1, t1, l1, q2, t2, l2, l3, reach) in enumerate(models):
+        x = 4 + 146 * i
+        s.rect(x, 30, 140, 226, "#ffffff", GRID, r=6)
+        s.text(x + 70, 50, q1, 13, "middle")
+        s.text(x + 70, 68, f"below {t1}?", 13, "middle", bold=True)
+        s.line(x + 48, 74, x + 28, 100, SOFT, 1.5)
+        s.line(x + 88, 74, x + 98, 100, SOFT, 1.5)
+        s.text(x + 8, 90, "yes", 13, fill=SOFT)
+        s.text(x + 104, 92, "no", 13, fill=SOFT)
+        s.text(x + 96, 118, q2, 13, "middle")
+        s.text(x + 90, 136, f"below {t2}?", 13, "middle", bold=True)
+        s.line(x + 76, 142, x + 58, 174, SOFT, 1.5)
+        s.line(x + 106, 142, x + 114, 174, SOFT, 1.5)
+        for cx, cy, v, ok in ((x + 26, 118, l1, reach[0]), (x + 54, 192, l2, reach[1]),
+                              (x + 112, 192, l3, reach[2])):
+            s.rect(cx - 23, cy - 17, 46, 30, PALE if ok else "url(#h)", BLUE if ok else ORANGE, r=5)
+            if not ok:
+                s.rect(cx - 13, cy - 11, 26, 18, "#ffffff", r=2)
+            s.text(cx, cy + 4, v, 14, "middle", bold=bool(ok))
+        s.text(x + 70, 244, f"largest: {best[i]}", 14, "middle", bold=True)
+    s.text(8, 284, "Sum of the largest: −2 + 0.5 + 0.5 = −1. Below 0: no alarm.", 14, bold=True)
+    s.rect(8, 300, 22, 15, PALE, BLUE, r=3)
+    s.text(36, 312, "a leaf that the box can reach", 13)
+    s.rect(232, 300, 22, 15, "url(#h)", ORANGE, r=3)
+    s.text(260, 312, "a leaf out of reach", 13)
+    s.text(8, 342, "In the first tree, the vibration is always below 0.35.", 13, fill=SOFT)
+    return s
+
+
+def wealth() -> Svg:
+    from englib_cert import ShiftMonitor
+    rng = random.Random(20)
+
+    def score(shift=0.0):
+        return F(round(1000 * rng.gauss(0.3 + shift, 0.1)), 1000)
+
+    before = [score() for _ in range(80)]
+    log = [score() for _ in range(30)] + [score(0.15) for _ in range(60)]
+    m = ShiftMonitor(risk=F(1, 100), reference=before, reference_ties=range(80))
+    money = [1.0]
+    for i, v in enumerate(log):
+        done = m.update(v, 80 + i)
+        money.append(float(m.wealth))
+        if done:
+            break
+    s = Svg(330, "The wealth of the player on the ranks of the scores")
+    s.text(8, 18, "Money of the player (each step: 10 times more)", 14, bold=True)
+    x0, x1, y0, y1, n = 50, 424, 34, 262, 60
+    px = lambda i: x0 + (x1 - x0) * i / n                            # noqa: E731
+    py = lambda v: y1 - (y1 - y0) * (math.log10(v) + 1) / 3.5        # noqa: E731
+    s.rect(px(30), y0, x1 - px(30), y1 - y0, PALE, r=0)
+    for v in (0.1, 1, 10, 100):
+        s.line(x0, py(v), x1, py(v), GRID, 1)
+        s.text(x0 - 6, py(v) + 5, f"{v:g}", 13, "end", SOFT)
+    s.line(x0, py(100), x1, py(100), ORANGE, 2.5, "7 4")
+    s.text(x0 + 6, py(100) - 7, "alarm at 100: risk 1 %", 13)
+    s.path([(px(i), py(v)) for i, v in enumerate(money)], BLUE, 3)
+    s.dot(px(len(money) - 1), py(money[-1]), 6, INK)
+    s.text(px(len(money) - 1) - 12, py(money[-1]) + 24, f"item {len(money) - 1}", 14, "end",
+           bold=True)
+    s.text(px(15), y1 - 8, "nothing has changed", 13, "middle")
+    s.text(px(45), y1 - 8, "scores are higher", 13, "middle")
+    for i in (0, 10, 20, 30, 40, 50, 60):
+        s.text(px(i), y1 + 18, str(i), 13, "middle", SOFT)
+    s.text((x0 + x1) / 2, y1 + 37, "new scores", 13, "middle", SOFT)
+    s.text(8, 326, "The change comes after item 30.", 13, fill=SOFT)
     return s
 
 
 FIGURES = {"pipeline": pipeline, "claims": layers_of_claims, "pump-map": pump_map,
            "toy-net": toy_net, "triangle": triangle, "toy-bounds": toy_bounds, "tree": tree,
            "splits": splits, "budget": budget, "slopes": slopes, "error-rate": error_rate,
-           "conformal": conformal, "loop": loop, "chooser": chooser,
+           "conformal": conformal, "loop": loop, "chooser": lambda: chooser(0, 7),
+           "chooser-2": lambda: chooser(7, 17),
            "test-or-proof": test_or_proof, "neuron": neuron, "toy-point": toy_point,
            "verdicts": verdicts, "cells": cells, "relu-lines": relu_lines, "backward": backward,
            "residual": residual, "tanh-lines": tanh_lines, "rounding": rounding,
            "quantise": quantise, "answer-sets": answer_sets, "noise": noise, "chain": chain,
            "cnn": cnn, "chord": chord, "family": family, "coverage": coverage,
-           "effort": effort, "workflow": workflow, "next-steps": next_steps}
+           "effort": effort, "workflow": workflow, "next-steps": next_steps, "trees": trees,
+           "wealth": wealth}
 
 
 def main() -> int:

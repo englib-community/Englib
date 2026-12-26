@@ -1,21 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 326" width="440" height="326" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>One missing building block opens four applications</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="326" fill="#ffffff"/><rect x="90.0" y="8.0" width="260.0" height="60.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 344" width="440" height="344" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>One building block opens four applications</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="344" fill="#ffffff"/><rect x="90.0" y="8.0" width="260.0" height="60.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
 <text x="220.0" y="34.0" font-size="16" text-anchor="middle" fill="#191919" font-weight="700">Lines for a product</text>
-<text x="220.0" y="52.0" font-size="13" text-anchor="middle" fill="#555555">of two unknown numbers</text>
-<rect x="8.0" y="128.0" width="208.0" height="62.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
-<text x="112.0" y="155.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Transformers</text>
-<text x="112.0" y="173.0" font-size="13" text-anchor="middle" fill="#555555">attention multiplies</text>
-<rect x="224.0" y="128.0" width="208.0" height="62.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="220.0" y="52.0" font-size="13" text-anchor="middle" fill="#555555">of two unknown numbers: done</text>
+<rect x="8.0" y="128.0" width="208.0" height="62.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="112.0" y="155.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Attention</text>
+<text x="112.0" y="173.0" font-size="13" text-anchor="middle" fill="#555555">a small block: done</text>
+<rect x="224.0" y="128.0" width="208.0" height="62.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
 <text x="328.0" y="155.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Nonlinear machines</text>
-<text x="328.0" y="173.0" font-size="13" text-anchor="middle" fill="#555555">angles, speeds squared</text>
-<rect x="8.0" y="220.0" width="208.0" height="62.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="328.0" y="173.0" font-size="13" text-anchor="middle" fill="#555555">one step: done</text>
+<rect x="8.0" y="220.0" width="208.0" height="62.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5" stroke-dasharray="6 4"/>
 <text x="112.0" y="247.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Power networks</text>
-<text x="112.0" y="265.0" font-size="13" text-anchor="middle" fill="#555555">voltage × voltage</text>
-<rect x="224.0" y="220.0" width="208.0" height="62.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="112.0" y="265.0" font-size="13" text-anchor="middle" fill="#555555">next</text>
+<rect x="224.0" y="220.0" width="208.0" height="62.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5" stroke-dasharray="6 4"/>
 <text x="328.0" y="247.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Models of physics</text>
-<text x="328.0" y="265.0" font-size="13" text-anchor="middle" fill="#555555">residual of an equation</text>
+<text x="328.0" y="265.0" font-size="13" text-anchor="middle" fill="#555555">next</text>
 <line x1="160.0" y1="68.0" x2="112.0" y2="126.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
 <line x1="280.0" y1="68.0" x2="328.0" y2="126.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
 <path d="M220.0 68.0 L220.0 205.0" fill="none" stroke="#191919" stroke-width="1.5"/>
 <line x1="220.0" y1="205.0" x2="190.0" y2="219.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
 <line x1="220.0" y1="205.0" x2="250.0" y2="219.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
-<text x="220.0" y="310.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Next in Englib. Not done yet.</text></svg>
+<text x="220.0" y="312.0" font-size="13" text-anchor="middle" fill="#191919">Solid: proved on small examples. Dashed: still to do.</text></svg>

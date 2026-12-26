@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 338" width="440" height="338" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>The wealth of the player on the ranks of the scores</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="338" fill="#ffffff"/><text x="8.0" y="18.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Money of the player (each step: 10 times more)</text>
+<rect x="237.0" y="34.0" width="187.0" height="228.0" rx="0" fill="#e8f0f9" stroke="none" stroke-width="1.5"/>
+<line x1="50.0" y1="262.0" x2="424.0" y2="262.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="44.0" y="267.0" font-size="13" text-anchor="end" fill="#555555">0.1</text>
+<line x1="50.0" y1="196.9" x2="424.0" y2="196.9" stroke="#d9d9d9" stroke-width="1"/>
+<text x="44.0" y="201.9" font-size="13" text-anchor="end" fill="#555555">1</text>
+<line x1="50.0" y1="131.7" x2="424.0" y2="131.7" stroke="#d9d9d9" stroke-width="1"/>
+<text x="44.0" y="136.7" font-size="13" text-anchor="end" fill="#555555">10</text>
+<line x1="50.0" y1="66.6" x2="424.0" y2="66.6" stroke="#d9d9d9" stroke-width="1"/>
+<text x="44.0" y="71.6" font-size="13" text-anchor="end" fill="#555555">100</text>
+<line x1="50.0" y1="66.6" x2="424.0" y2="66.6" stroke="#d9702b" stroke-width="2.5" stroke-dasharray="7 4"/>
+<text x="56.0" y="59.6" font-size="13" text-anchor="start" fill="#191919">alarm at 100: risk 1 %</text>
+<path d="M50.0 196.9 L56.2 196.9 L62.5 197.0 L68.7 197.3 L74.9 195.5 L81.2 196.3 L87.4 196.0 L93.6 196.9 L99.9 202.0 L106.1 202.0 L112.3 202.1 L118.6 202.2 L124.8 199.3 L131.0 203.0 L137.3 205.8 L143.5 206.9 L149.7 207.3 L156.0 207.9 L162.2 208.4 L168.4 208.4 L174.7 208.2 L180.9 209.3 L187.1 208.8 L193.4 206.3 L199.6 211.7 L205.8 212.3 L212.1 212.5 L218.3 212.0 L224.5 209.9 L230.8 214.9 L237.0 213.8 L243.2 210.5 L249.5 207.2 L255.7 203.5 L261.9 196.7 L268.2 190.0 L274.4 183.8 L280.6 176.8 L286.9 166.3 L293.1 173.4 L299.3 162.8 L305.6 166.1 L311.8 155.2 L318.0 148.0 L324.3 136.6 L330.5 129.9 L336.7 119.7 L343.0 105.5 L349.2 99.5 L355.4 121.2 L361.7 112.4 L367.9 134.3 L374.1 129.6 L380.4 119.7 L386.6 113.7 L392.8 107.1 L399.1 93.8 L405.3 79.6 L411.5 65.3" fill="none" stroke="#1f5fa8" stroke-width="3"/>
+<circle cx="411.5" cy="65.3" r="6" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<text x="399.5" y="89.3" font-size="14" text-anchor="end" fill="#191919" font-weight="700">item 58</text>
+<text x="143.5" y="254.0" font-size="13" text-anchor="middle" fill="#191919">nothing has changed</text>
+<text x="330.5" y="254.0" font-size="13" text-anchor="middle" fill="#191919">scores are higher</text>
+<text x="50.0" y="280.0" font-size="13" text-anchor="middle" fill="#555555">0</text>
+<text x="112.3" y="280.0" font-size="13" text-anchor="middle" fill="#555555">10</text>
+<text x="174.7" y="280.0" font-size="13" text-anchor="middle" fill="#555555">20</text>
+<text x="237.0" y="280.0" font-size="13" text-anchor="middle" fill="#555555">30</text>
+<text x="299.3" y="280.0" font-size="13" text-anchor="middle" fill="#555555">40</text>
+<text x="361.7" y="280.0" font-size="13" text-anchor="middle" fill="#555555">50</text>
+<text x="424.0" y="280.0" font-size="13" text-anchor="middle" fill="#555555">60</text>
+<text x="237.0" y="299.0" font-size="13" text-anchor="middle" fill="#555555">new scores</text>
+<text x="8.0" y="326.0" font-size="13" text-anchor="start" fill="#555555">The change comes after item 30.</text></svg>
