@@ -196,15 +196,19 @@ built on one cites its edition and clause from the official text, never from mem
   (`manufactured-solution`, done 2026-12-25). Next: nonlinear operators, systems of equations
   and rational solutions; convergence in time and in space together; the
   observed order when the three grids are not in a constant ratio, with the bracket of the
-  root proved; conservation checks of a discrete scheme (mass, momentum, energy summed over
+  root proved; a second rule of `grid-convergence` for noisy series on more than three grids, by
+  least squares (Eça and Hoekstra, DOI 10.1016/j.jcp.2014.01.006): like the first rule it is an
+  estimate recomputed exactly, not a bound of the error; conservation checks of a discrete scheme (mass, momentum, energy summed over
   the cells of the result, exactly).
 - **Solution verification** (how large is the numerical error of this run?). Done: proved
   bounds for several finite elements, residual bounds of linear systems, Krawczyk's test for
   nonlinear systems. Next: equilibrated-flux bounds for elasticity, plates and shells (see the
   finite element entry below); residual and dual-weighted bounds for time stepping; a
   posteriori bounds of eigenvalues from both sides (done for natural frequencies: `mode-residuals`,
-  `mode-frequencies`; next, buckling loads and generalized problems with a singular mass
-  matrix); iterative solvers stopped early (the algebraic error separated from the
+  `mode-frequencies`; next, **buckling loads**, by the
+  same exact count: `K − λ G` positive definite at a load factor `λ` shows that no buckling occurs
+  up to it, and one displacement that makes it negative shows buckling below it; then problems
+  with a singular mass matrix); iterative solvers stopped early (the algebraic error separated from the
   discretisation error).
 - **Reachability and invariants** (does the model stay in its safe set, for every input?).
   Done: invariant ellipsoids, sums of squares, linear loops in floating point. Next: zonotope
@@ -537,7 +541,8 @@ and in kinds of properties. The order puts first what industry uses most and wha
    structure. Goal: ten to a hundred times more neurons.
 6. **Models in service**: conformal risk control (arXiv:2208.02814), coverage by group, an alarm for
    unusual inputs with a proved rate of false alarms, and tests of a change of the data that stay
-   valid when repeated (arXiv:2610.17343).
+   valid when repeated (arXiv:2610.17343). The proof needs each bet to be fixed before its score is
+   seen, so the checker must compute the betting rule itself, not read the bets.
 7. **Closed loops with nonlinear plants**, learned Lyapunov functions and barrier functions; error
    bounds of models of physics.
 8. **Robustness by a Lipschitz constant** (arXiv:2505.06958, and with rounding arXiv:2603.13334):
@@ -647,7 +652,9 @@ with other noises, data and privacy accounting.
      model; the tighter model `u / (1 + u)` of rounding to nearest; reproducible sums (the same
      result whatever the order or the number of processors); decimal formats (clause 3.5), for
      money and metrology; elementary functions with a stated accuracy (`exp`, `sin`, ... are not
-     correctly rounded in most libraries: a claim needs the library's documented error bound).
+     correctly rounded in most libraries: a claim needs the library's documented error bound; for a
+     library that states correct rounding, such as CORE-MATH, a named mode with the rounding error
+     alone: its use on the device stays an assumption).
 - **Known engineering pitfalls.** Checks for failures that are well known and still frequent,
   each a proved claim about the design as given, with the conditions of the claim stated:
   - integral windup: an integral controller whose actuator saturates keeps integrating, then
