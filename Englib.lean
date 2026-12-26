@@ -1344,6 +1344,8 @@ public import Englib.Core.NeuralNet.GraphFloat
 public import Englib.Core.NeuralNet.GraphFloat.Defs
 public import Englib.Core.NeuralNet.GraphProof
 public import Englib.Core.NeuralNet.GraphProof.Defs
+public import Englib.Core.NeuralNet.ProductLine
+public import Englib.Core.NeuralNet.ProductLine.Defs
 public import Englib.Core.NeuralNet.QuantGap
 public import Englib.Core.NeuralNet.QuantGap.Defs
 public import Englib.Core.NeuralNet.Quantized
@@ -1354,6 +1356,10 @@ public import Englib.Core.NeuralNet.Slope
 public import Englib.Core.NeuralNet.Slope.Defs
 public import Englib.Core.NeuralNet.SmoothLine
 public import Englib.Core.NeuralNet.SmoothLine.Defs
+public import Englib.Core.NeuralNet.SoftmaxLine
+public import Englib.Core.NeuralNet.SoftmaxLine.Defs
+public import Englib.Core.NeuralNet.TrigLine
+public import Englib.Core.NeuralNet.TrigLine.Defs
 public import Englib.Core.NeuralNet.Vnnlib
 public import Englib.Core.NeuralNet.Vnnlib.Defs
 public import Englib.Core.ODE

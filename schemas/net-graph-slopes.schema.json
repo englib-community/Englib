@@ -38,7 +38,13 @@
               "maxpool",
               "globalMaxPool",
               "sigmoid",
-              "tanh"
+              "tanh",
+              "mul",
+              "square",
+              "exp",
+              "reciprocal",
+              "sin",
+              "cos"
             ]
           },
           "input": {
@@ -54,7 +60,7 @@
             },
             "minItems": 2,
             "maxItems": 2,
-            "description": "add: the two nodes summed."
+            "description": "add, mul: the two nodes."
           },
           "weights": {
             "type": "array",

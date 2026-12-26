@@ -72,6 +72,13 @@ def shift : GOp → GOp
   | .sigmoid s => .sigmoid (s + 1)
   | .tanh s => .tanh (s + 1)
   | .softmax s => .softmax (s + 1)
+  | .softrows s n => .softrows (s + 1) n
+  | .mul a b => .mul (a + 1) (b + 1)
+  | .square s => .square (s + 1)
+  | .exp s => .exp (s + 1)
+  | .recip s => .recip (s + 1)
+  | .sin s => .sin (s + 1)
+  | .cos s => .cos (s + 1)
 
 /-- A row of `k` entries, from entry `o` of the vector that it reads. -/
 def rowOf (o k : Nat) (f : Nat → Rat) : List (Nat × Rat) := (List.range k).map fun j => (o + j, f j)

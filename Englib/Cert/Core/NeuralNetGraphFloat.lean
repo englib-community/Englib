@@ -45,6 +45,8 @@ the library they need, in the optional field `"library"`:
 each a number `c` (a fraction above 0) of unit roundoffs of `format`: the library is
 **assumed** to return, for an exact value `r`, a number within `c (u |r| + η)` of `r` (1 for a
 correctly rounded function, `2 k` for one documented to be within `k` units in the last place).
+`mul`, `square` and `reciprocal` round each exact result as an entry of an `add`; `exp` needs `exp`,
+`sin` needs `sin` and `cos` needs `cos`.
 `sigmoid` needs `sigmoid` or `exp` (then `1 / (1 + e^(−x))`, the sum and the quotient rounded in
 `format`), `tanh` needs `tanh`, `softmax` needs `exp` (each input less the largest, rounded,
 unless `subtractMax` is false; the exponentials summed in any order; each quotient rounded). The
@@ -87,6 +89,10 @@ structure LibraryLit where
   tanh : Option RatLit := none
   /-- Whether the softmax subtracts the largest input first (default `true`). -/
   subtractMax : Option Bool := none
+  /-- The error of the sine. -/
+  sin : Option RatLit := none
+  /-- The error of the cosine. -/
+  cos : Option RatLit := none
   deriving FromJson, ToJson, Repr
 
 /-- Raw (untrusted) `net-graph-float-bounds` certificate: a `net-graph-bounds` certificate with
@@ -171,20 +177,25 @@ structure VerifiedGraphFloat where
 
 /-- The operations without a floating-point model here unless the accuracy of the library is
 declared: their value depends on a library whose accuracy is not proved. -/
-def noFloatModel : List String := ["sigmoid", "tanh", "softmax"]
+def noFloatModel : List String := ["sigmoid", "tanh", "softmax", "exp", "sin", "cos"]
 
 /-- Whether the library `L` declares what the operation named `op` needs: `exp` or `sigmoid`
-for `sigmoid`, `tanh` for `tanh`, `exp` for `softmax` (any other operation needs nothing). -/
+for `sigmoid`, `tanh` for `tanh`, `sin` for `sin`, `cos` for `cos`, `exp` for `softmax` and `exp`
+(any other operation needs nothing). -/
 def libHas (L : Lib) : String → Bool
   | "sigmoid" => L.sigmoid.isSome || L.exp.isSome
   | "tanh" => L.tanh.isSome
-  | "softmax" => L.exp.isSome
+  | "softmax" | "exp" => L.exp.isSome
+  | "sin" => L.sin.isSome
+  | "cos" => L.cos.isSome
   | _ => true
 
 /-- What the operation named `op` needs from `library`, for the report. -/
 def libNeeds : String → String
   | "sigmoid" => "\"exp\" or \"sigmoid\""
   | "tanh" => "\"tanh\""
+  | "sin" => "\"sin\""
+  | "cos" => "\"cos\""
   | _ => "\"exp\""
 
 /-- What an operation's conditions are about, for the report. -/
@@ -201,7 +212,15 @@ def floatWhat : GOp → String
       or above 1/u"
   | .tanh .. => "a declared accuracy is below 0, or the result may exceed the largest number \
       of the output format"
-  | .softmax .. => "an exponential or the sum of the exponentials may overflow, the sum may \
+  | .mul .. | .square .. => "a product may exceed the largest number of its format (or the two \
+      vectors differ in length)"
+  | .recip .. => "the interval of an input holds 0, or a reciprocal may exceed the largest number \
+      of its format"
+  | .exp .. => "the library's exponential may overflow, or a declared accuracy is below 0 or \
+      above 1/u"
+  | .sin .. | .cos .. => "a declared accuracy is below 0, or the result may exceed the largest \
+      number of the output format"
+  | .softmax .. | .softrows .. => "an exponential or the sum of the exponentials may overflow, the sum may \
       come near 0 with the declared accuracy and the rounding of its terms, the vector is too \
       long for the precision of the sums, or a declared accuracy is below 0 or above 1/u"
 
@@ -258,7 +277,9 @@ def readRun (format : String) (products output subnormals : Option String)
   let lexp ← acc "exp" lib.exp
   let lsig ← acc "sigmoid" lib.sigmoid
   let ltanh ← acc "tanh" lib.tanh
-  let L : Lib := ⟨lexp, lsig, ltanh, lib.subtractMax.getD true⟩
+  let lsin ← acc "sin" lib.sin
+  let lcos ← acc "cos" lib.cos
+  let L : Lib := ⟨lexp, lsig, ltanh, lib.subtractMax.getD true, lsin, lcos⟩
   return ((pn, fmt, output), flush, P, L)
 
 /-- Refuse the operation named `op`, number `k`, if it needs a library accuracy that `L` does not
@@ -342,7 +363,11 @@ def runEvidence (names : String × String × Option String) (flush : Bool) (L : 
   let uses (p : Englib.NeuralNet.GOp → Bool) := ops.any p
   let usesSig := uses fun | .sigmoid _ => true | _ => false
   let usesTanh := uses fun | .tanh _ => true | _ => false
-  let usesSoft := uses fun | .softmax _ => true | _ => false
+  let usesSoft := uses fun | .softmax _ | .softrows _ _ => true | _ => false
+  let usesExp := uses fun | .exp _ => true | _ => false
+  let usesSin := uses fun | .sin _ => true | _ => false
+  let usesCos := uses fun | .cos _ => true | _ => false
+  let usesProduct := uses fun | .mul _ _ | .square _ | .recip _ => true | _ => false
   let units (q : Rat) (r : String) := s!"within c (u |r| + η) of its exact value r = {r}, \
     with c = {showShort q} and the unit roundoff u and the absolute error η of {fmt}"
   let expUnits (q : Rat) := s!"at least 0 and {units q "e^x"} where e^x does not overflow"
@@ -367,10 +392,20 @@ def runEvidence (names : String × String × Option String) (flush : Bool) (L : 
       | true, some q => [s!"the library's exponential is {expUnits q}, and the \
           softmax {shift} takes the exponentials, sums them in any order and divides each by \
           the sum, rounded to nearest in {fmt}{elemOut}"]
+      | _, _ => []) ++
+    (match usesExp, L.exp with
+      | true, some q => [s!"the library's exponential is {expUnits q}{libOut}"]
+      | _, _ => []) ++
+    (match usesSin, L.sin with
+      | true, some q => [s!"the library's sine is {units q "sin x"}{libOut}"]
+      | _, _ => []) ++
+    (match usesCos, L.cos with
+      | true, some q => [s!"the library's cosine is {units q "cos x"}{libOut}"]
       | _, _ => [])
   (run, libs.map (· ++ caveat),
     s!"the program {prods}, rounds every partial sum of an affine map to nearest in \
-        {fmt}{affOut}, every entry of a sum of two vectors and every product of a leaky ReLU \
+        {fmt}{affOut}, every entry of a sum of two vectors and every product of a leaky ReLU\
+        {if usesProduct then ", every product of two nodes, square and reciprocal" else ""} \
         to nearest in {fmt}{elemOut} ({sub}, no other intermediate format, no approximate \
         operations), and computes ReLU and max pooling exactly")
 

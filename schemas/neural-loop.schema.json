@@ -80,7 +80,13 @@
               "globalMaxPool",
               "sigmoid",
               "tanh",
-              "softmax"
+              "softmax",
+              "mul",
+              "square",
+              "exp",
+              "reciprocal",
+              "sin",
+              "cos"
             ]
           },
           "input": {
@@ -96,7 +102,7 @@
             },
             "minItems": 2,
             "maxItems": 2,
-            "description": "add: the two nodes summed."
+            "description": "add, mul: the two nodes."
           },
           "weights": {
             "type": "array",
@@ -229,6 +235,11 @@
               "$ref": "common.schema.json#/$defs/rat"
             },
             "description": "scale: the term added in each channel."
+          },
+          "row": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "softmax: the length of the rows, each with its own softmax (default: one row)."
           }
         }
       },
@@ -471,6 +482,41 @@
                       "$ref": "common.schema.json#/$defs/rat"
                     },
                     "description": "The weights of the claims of anyOf, at least 0 (default: 1 each)."
+                  }
+                }
+              }
+            },
+            "slopes": {
+              "type": "array",
+              "description": "With ranges: slopes for its backward bounds, the same for all of them (of use: the factors of a softmax).",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "op",
+                  "entries",
+                  "values"
+                ],
+                "properties": {
+                  "op": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "The operation, relu, leakyRelu, a pooling, sigmoid or tanh: its index in nodes."
+                  },
+                  "entries": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "description": "Entries of its input (of its output for a pooling, sigmoid or tanh), in increasing order."
+                  },
+                  "values": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/rat"
+                    },
+                    "description": "Their slopes; for a pooling, sigmoid or tanh, factors: the part that uses the checker's line (default 1)."
                   }
                 }
               }

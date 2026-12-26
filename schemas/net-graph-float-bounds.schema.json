@@ -79,6 +79,14 @@
         "subtractMax": {
           "type": "boolean",
           "description": "Whether the softmax subtracts the largest input from each input (rounded) before the exponentials, as most libraries do; default true."
+        },
+        "sin": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "The accuracy of the sine (needed for sin)."
+        },
+        "cos": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "The accuracy of the cosine (needed for cos)."
         }
       }
     },
@@ -106,7 +114,13 @@
               "globalMaxPool",
               "sigmoid",
               "tanh",
-              "softmax"
+              "softmax",
+              "mul",
+              "square",
+              "exp",
+              "reciprocal",
+              "sin",
+              "cos"
             ],
             "description": "The operations of net-graph-bounds. sigmoid, tanh and softmax only with library (their declared accuracy is assumed)."
           },
@@ -123,7 +137,7 @@
             },
             "minItems": 2,
             "maxItems": 2,
-            "description": "add: the two nodes summed."
+            "description": "add, mul: the two nodes."
           },
           "weights": {
             "type": "array",
@@ -256,6 +270,11 @@
               "$ref": "common.schema.json#/$defs/rat"
             },
             "description": "scale: the term added in each channel."
+          },
+          "row": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "softmax: the length of the rows, each with its own softmax (default: one row)."
           }
         }
       },

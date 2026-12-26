@@ -31,10 +31,12 @@ of a box, with a proof by case splits and backward linear bounds
 `nodes` are the operations of `net-graph-bounds`; node 0 is the input and node `k + 1` the output
 of `nodes[k]`. The claims, `objective` and `bound`, `claims` or `anyOf`, are those of `relu-proof`.
 `proof` lists a tree in preorder: `{"ranges": true}`, followed by its subtree, narrows the boxes
-of the nodes; `{"split": [i, j]}` cuts entry `j` of node `i` at `value` (default 0) and is
+of the nodes (it may have `slopes`, as below); `{"split": [i, j]}` cuts entry `j` of node `i` at `value` (default 0) and is
 followed by the case `≤ value`, then the case `≥ value`; `{"backward": [...]}` is a leaf, with an
 entry per claim (one with `anyOf`): some `slopes`, for entries of the input of the ReLU
-`nodes[op]` (or, for a pooling, a sigmoid or a tanh, the factors of the lines of some outputs), and
+`nodes[op]` (or, for a pooling, a softmax or a function such as the sigmoid, the factors of the lines
+of some outputs; for a product, entries `2 j` and `2 j + 1` are the slopes of output `j` for the
+first and the second factor), and
 the `weights` of the claims of `anyOf` (1 each by default). The checker computes every bound.
 
 ## Main definitions
@@ -86,6 +88,9 @@ structure GraphStepLit where
   value : Option RatLit := none
   /-- `true`: the boxes of the nodes are narrowed by backward bounds; the subtree follows. -/
   ranges : Option Bool := none
+  /-- With `ranges`: slopes for its backward bounds, the same for all of them. Those of use are the
+  factors of a softmax. -/
+  slopes : Option (Array GraphSlopesLit) := none
   /-- A leaf: a backward bound per claim. -/
   backward : Option (Array GraphBackLit) := none
   deriving FromJson, ToJson
@@ -123,11 +128,11 @@ structure VerifiedGraphProof where
   /-- **Proof**: the check passes. -/
   ok : GraphProof.check Q t = true
 
-/-- A backward bound, for `nOps` operations and `na` claims of `anyOf`. -/
-def graphLeaf (what : String) (nOps na : Nat) (b : GraphBackLit) :
-    Except String GraphProof.Leaf := do
+/-- Slopes for the entries of `nOps` operations. -/
+def graphSlopes (what : String) (nOps : Nat) (ss : Array GraphSlopesLit) :
+    Except String (Array (List (Nat × Rat))) := do
   let mut sl : Array (List (Nat × Rat)) := Array.replicate nOps []
-  for s in b.slopes.getD #[], i in [0:(b.slopes.getD #[]).size] do
+  for s in ss, i in [0:ss.size] do
     let at_ := s!"{what}.slopes[{i}]"
     unless s.op < nOps do throw s!"{at_}.op: no operation {s.op}"
     checkVector s!"{at_}.values" s.values s.entries.size
@@ -135,6 +140,12 @@ def graphLeaf (what : String) (nOps na : Nat) (b : GraphBackLit) :
       throw s!"{at_}.entries: give them in increasing order"
     unless (sl.getD s.op []).isEmpty do throw s!"{at_}.op: operation {s.op} is given twice"
     sl := sl.setIfInBounds s.op (s.entries.toList.zip (ratList s.values))
+  return sl
+
+/-- A backward bound, for `nOps` operations and `na` claims of `anyOf`. -/
+def graphLeaf (what : String) (nOps na : Nat) (b : GraphBackLit) :
+    Except String GraphProof.Leaf := do
+  let sl ← graphSlopes what nOps (b.slopes.getD #[])
   if let some w := b.weights then checkVector s!"{what}.weights" w na
   return { slopes := sl, weights := (b.weights.map ratList).getD (List.replicate na 1) }
 
@@ -155,8 +166,11 @@ def graphTree (steps : Array GraphStepLit) (sizes : Array Nat) (nc na : Nat) :
       let (t1, k1) ← graphTree steps sizes nc na fuel k0
       return (.split s[0]! s[1]! ((st.value.map RatLit.toRat).getD 0) t0 t1, k1)
     | none, some true, none =>
+      let sl ← match st.slopes with
+        | none => pure #[]
+        | some s => graphSlopes s!"proof[{i}]" (sizes.size - 1) s
       let (t, k) ← graphTree steps sizes nc na fuel (i + 1)
-      return (.ranges t, k)
+      return (.ranges t sl, k)
     | none, none, some bs =>
       unless bs.size = nc do
         throw s!"proof[{i}].backward: one entry per claim ({nc}), got {bs.size}"
@@ -175,13 +189,13 @@ def graphWhere (n : Nat) (path : List String) : GraphProof.Tree → List String
   | .split i j v t0 t1 =>
     graphWhere n (s!"node {i} entry {j} ≤ {showShort v}" :: path) t0 ++
       graphWhere n (s!"node {i} entry {j} ≥ {showShort v}" :: path) t1
-  | .ranges t => graphWhere n path t
+  | .ranges t _ => graphWhere n path t
 
 /-- The number of leaves of a tree. -/
 def graphLeaves : GraphProof.Tree → Nat
   | .leaf _ => 1
   | .split _ _ _ t0 t1 => graphLeaves t0 + graphLeaves t1
-  | .ranges t => graphLeaves t
+  | .ranges t _ => graphLeaves t
 
 /-- The query and the tree of a certificate, checked for sense (`pre` may refuse an operation). -/
 def readGraphQuery (c : GraphProofLit) (pre : Nat → String → Except String Unit) :
@@ -237,7 +251,8 @@ def graphProofWhy (ar : GraphProof.Arith) (Q : GraphProof.Query) (t : GraphProof
     throw "nodes: an operation reads a node that is not before it"
   let tab := GraphProof.tabOf Q.ops
   let some s := GraphProof.forward ar Q.ops tab Q.lo Q.hi Q.ops.size
-    | throw "nodes: an operation failed its conditions"
+    | throw "nodes: an operation failed its conditions (the reciprocal of an interval that \
+        holds 0?)"
   let nc := if Q.any.isEmpty then Q.claims.length else 1
   for o in GraphProof.obls ar Q tab s t, w in graphWhere nc [] t do
     unless GraphProof.oblOk Q tab o do

@@ -32,6 +32,9 @@ special. Each operation maps slope intervals to slope intervals:
   (`reluT`); for the leaky ReLU of any slope `a` (also `a > 1` or `a < 0`) the same with `a`
   for 0 and the interval between `a` and 1 (`leakyT`); for the sigmoid `[0, 1/4]` and tanh
   `[0, 1]`, by the mean value theorem;
+- a product by `x' y' − x y = y' (x' − x) + x (y' − y)`, with the boxes of `x` and `y`; a square,
+  an exponential and a reciprocal by the slopes of these functions over the box, the sine and
+  cosine by `[−1, 1]`;
 - max pooling by the least and greatest over the group, as the change of a maximum lies between
   the changes of two members.
 Softmax is not covered (`GOp.slope` gives `none`).
@@ -114,37 +117,6 @@ lemma list_sum_comm {α : Type} (l : List α) (n : ℕ) (g : α → ℕ → ℝ)
   induction l with
   | nil => simp
   | cons p l ih => simp only [List.map_cons, List.sum_cons, ih, sum_add_distrib]
-
-/-- `t s` for `t ∈ [a, b]`, `s ∈ [c, d]` lies between `imulLo` and `imulHi`. -/
-lemma imul_mem {a b c d : ℚ} {t s : ℝ} (ht1 : (a : ℝ) ≤ t) (ht2 : t ≤ b) (hs1 : (c : ℝ) ≤ s)
-    (hs2 : s ≤ d) : (imulLo a b c d : ℝ) ≤ t * s ∧ t * s ≤ (imulHi a b c d : ℝ) := by
-  unfold imulLo imulHi
-  push_cast
-  have ha1 : min ((a : ℝ) * c) (a * d) ≤ a * s := by
-    rcases le_total 0 (a : ℝ) with h | h
-    · exact (min_le_left _ _).trans (by nlinarith)
-    · exact (min_le_right _ _).trans (by nlinarith)
-  have hb1 : min ((b : ℝ) * c) (b * d) ≤ b * s := by
-    rcases le_total 0 (b : ℝ) with h | h
-    · exact (min_le_left _ _).trans (by nlinarith)
-    · exact (min_le_right _ _).trans (by nlinarith)
-  have ha2 : (a : ℝ) * s ≤ max ((a : ℝ) * c) (a * d) := by
-    rcases le_total 0 (a : ℝ) with h | h
-    · exact (by nlinarith : (a : ℝ) * s ≤ a * d).trans (le_max_right _ _)
-    · exact (by nlinarith : (a : ℝ) * s ≤ a * c).trans (le_max_left _ _)
-  have hb2 : (b : ℝ) * s ≤ max ((b : ℝ) * c) (b * d) := by
-    rcases le_total 0 (b : ℝ) with h | h
-    · exact (by nlinarith : (b : ℝ) * s ≤ b * d).trans (le_max_right _ _)
-    · exact (by nlinarith : (b : ℝ) * s ≤ b * c).trans (le_max_left _ _)
-  have h1 : min ((a : ℝ) * s) (b * s) ≤ t * s := by
-    rcases le_total 0 s with h | h
-    · exact (min_le_left _ _).trans (by nlinarith)
-    · exact (min_le_right _ _).trans (by nlinarith)
-  have h2 : t * s ≤ max ((a : ℝ) * s) (b * s) := by
-    rcases le_total 0 s with h | h
-    · exact (by nlinarith : t * s ≤ b * s).trans (le_max_right _ _)
-    · exact (by nlinarith : t * s ≤ a * s).trans (le_max_left _ _)
-  exact ⟨(min_le_min ha1 hb1).trans h1, h2.trans (max_le_max ha2 hb2)⟩
 
 /-- A slope between `c₀` and `c₁` from bounds on the change of `f` over ordered pairs. -/
 lemma exists_slope (f : ℝ → ℝ) {c0 c1 : ℝ} (hc : c0 ≤ c1)
@@ -282,6 +254,97 @@ lemma tanh_slope (a b : ℝ) :
     have := sigR_slope (2 * a) (2 * b) (by linarith)
     constructor <;> linarith [this.1, this.2]) a b
   exact ⟨t, by simpa using t1, by simpa using t2, ht⟩
+
+/-- A slope between `c₀` and `c₁` from bounds on one change `f₁ − f₀` over a step `d`. -/
+lemma exists_slope_step {f0 f1 d c0 c1 : ℝ} (hc : c0 ≤ c1) (h0 : d = 0 → f1 = f0)
+    (h1 : 0 ≤ (f1 - f0 - c0 * d) * d) (h2 : 0 ≤ (c1 * d - (f1 - f0)) * d) :
+    ∃ t, c0 ≤ t ∧ t ≤ c1 ∧ f1 - f0 = t * d := by
+  by_cases hd : d = 0
+  · exact ⟨c0, le_rfl, hc, by rw [h0 hd, hd]; ring⟩
+  · have hp : 0 < d * d := mul_self_pos.2 hd
+    refine ⟨(f1 - f0) * d / (d * d), ?_, ?_, by field_simp⟩
+    · rw [le_div_iff₀ hp]; linarith
+    · rw [div_le_iff₀ hp]; linarith
+
+/-- The slopes of the exponential over an interval. -/
+lemma exp_slope {lo hi : ℚ} {a b : ℝ} (ha : (lo : ℝ) ≤ a ∧ a ≤ hi) (hb : (lo : ℝ) ≤ b ∧ b ≤ hi) :
+    ∃ t : ℝ, (expDn lo : ℝ) ≤ t ∧ t ≤ (expUp hi : ℝ) ∧
+      Real.exp b - Real.exp a = t * (b - a) := by
+  -- `e^x (y − x) ≤ e^y − e^x` for every `x` and `y`
+  have key : ∀ x y : ℝ, Real.exp x * (y - x) ≤ Real.exp y - Real.exp x := fun x y => by
+    have := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (y - x)) (Real.exp_pos x).le
+    rw [← Real.exp_add, add_sub_cancel] at this
+    linarith
+  have hl : ∀ x : ℝ, (lo : ℝ) ≤ x → (expDn lo : ℝ) ≤ Real.exp x := fun x hx =>
+    (expDn_le _).trans (Real.exp_le_exp.2 hx)
+  have hu : ∀ x : ℝ, x ≤ hi → Real.exp x ≤ (expUp hi : ℝ) := fun x hx =>
+    (Real.exp_le_exp.2 hx).trans (le_expUp _)
+  have k1 := key a b
+  have k2 := key b a
+  refine exists_slope_step ((hl a ha.1).trans (hu a ha.2))
+    (fun h => by rw [show b = a by linarith]) ?_ ?_
+  · rcases le_total a b with h | h
+    · exact mul_nonneg (by nlinarith [mul_le_mul_of_nonneg_right (hl a ha.1) (sub_nonneg.2 h)])
+        (by linarith)
+    · exact mul_nonneg_of_nonpos_of_nonpos
+        (by nlinarith [mul_le_mul_of_nonneg_right (hl b hb.1) (sub_nonneg.2 h)]) (by linarith)
+  · rcases le_total a b with h | h
+    · exact mul_nonneg (by nlinarith [mul_le_mul_of_nonneg_right (hu b hb.2) (sub_nonneg.2 h)])
+        (by linarith)
+    · exact mul_nonneg_of_nonpos_of_nonpos
+        (by nlinarith [mul_le_mul_of_nonneg_right (hu a ha.2) (sub_nonneg.2 h)]) (by linarith)
+
+/-- The slopes of the square over an interval. -/
+lemma square_slope {lo hi : ℚ} {a b : ℝ} (ha : (lo : ℝ) ≤ a ∧ a ≤ hi) (hb : (lo : ℝ) ≤ b ∧ b ≤ hi) :
+    ∃ t : ℝ, ((2 * lo : ℚ) : ℝ) ≤ t ∧ t ≤ ((2 * hi : ℚ) : ℝ) ∧ b * b - a * a = t * (b - a) :=
+  ⟨a + b, by push_cast; linarith [ha.1, hb.1], by push_cast; linarith [ha.2, hb.2], by ring⟩
+
+/-- The slopes of the reciprocal over an interval that leaves out 0. -/
+lemma recip_slope {lo hi : ℚ} (h0 : noZero lo hi = true) {a b : ℝ} (ha : (lo : ℝ) ≤ a ∧ a ≤ hi)
+    (hb : (lo : ℝ) ≤ b ∧ b ≤ hi) :
+    ∃ t : ℝ, ((recipT lo hi).1 : ℝ) ≤ t ∧ t ≤ ((recipT lo hi).2 : ℝ) ∧
+      1 / b - 1 / a = t * (b - a) := by
+  simp only [noZero, Bool.or_eq_true, decide_eq_true_eq] at h0
+  unfold recipT
+  split_ifs with h
+  · have hl : (0 : ℝ) < lo := by exact_mod_cast h
+    have a0 : 0 < a := hl.trans_le ha.1
+    have b0 : 0 < b := hl.trans_le hb.1
+    have hu : (0 : ℝ) < hi := a0.trans_le ha.2
+    refine ⟨-1 / (a * b), ?_, ?_, by field_simp; ring⟩
+    · push_cast
+      rw [neg_div, neg_div, neg_le_neg_iff]
+      exact one_div_le_one_div_of_le (by positivity) (mul_le_mul ha.1 hb.1 hl.le a0.le)
+    · push_cast
+      rw [neg_div, neg_div, neg_le_neg_iff]
+      exact one_div_le_one_div_of_le (by positivity) (mul_le_mul ha.2 hb.2 b0.le hu.le)
+  · have hh : (hi : ℝ) < 0 := by exact_mod_cast h0.resolve_left h
+    have a0 : a < 0 := ha.2.trans_lt hh
+    have b0 : b < 0 := hb.2.trans_lt hh
+    have hl : (lo : ℝ) < 0 := ha.1.trans_lt a0
+    refine ⟨-1 / (a * b), ?_, ?_, by field_simp [a0.ne, b0.ne]; ring⟩
+    · push_cast
+      rw [neg_div, neg_div, neg_le_neg_iff]
+      exact one_div_le_one_div_of_le (mul_pos_of_neg_of_neg hh hh) (by nlinarith [ha.2, hb.2])
+    · push_cast
+      rw [neg_div, neg_div, neg_le_neg_iff]
+      exact one_div_le_one_div_of_le (mul_pos_of_neg_of_neg a0 b0) (by nlinarith [ha.1, hb.1])
+
+/-- The slopes of a function that changes at most as fast as its argument. -/
+lemma lipschitz_slope {f : ℝ → ℝ} (hf : ∀ x y, |f x - f y| ≤ |x - y|) (a b : ℝ) :
+    ∃ t : ℝ, ((-1 : ℚ) : ℝ) ≤ t ∧ t ≤ ((1 : ℚ) : ℝ) ∧ f b - f a = t * (b - a) := by
+  obtain ⟨h1, h2⟩ := abs_le.1 (hf b a)
+  push_cast
+  refine exists_slope_step (by norm_num) (fun h => by rw [show b = a by linarith]) ?_ ?_ <;>
+    rcases le_total a b with h | h
+  · rw [abs_of_nonneg (sub_nonneg.2 h)] at h1 h2
+    exact mul_nonneg (by linarith) (by linarith)
+  · rw [abs_of_nonpos (sub_nonpos.2 h)] at h1 h2
+    exact mul_nonneg_of_nonpos_of_nonpos (by linarith) (by linarith)
+  · rw [abs_of_nonneg (sub_nonneg.2 h)] at h1 h2
+    exact mul_nonneg (by linarith) (by linarith)
+  · rw [abs_of_nonpos (sub_nonpos.2 h)] at h1 h2
+    exact mul_nonneg_of_nonpos_of_nonpos (by linarith) (by linarith)
 
 /-! ### Each operation keeps the changes within its slopes -/
 
@@ -551,6 +614,48 @@ lemma slope_maxpool {n : ℕ} (groups : Array (Array ℕ))
   · simp only [hk, dite_false, sub_self]
     exact slopeRow_zero n dx
 
+/-- The slopes of a node depend only on how its entries change. -/
+lemma SlopeOK.congr {S : Slopes} {n : ℕ} {dx : ℕ → ℝ} {vx vy wx wy : Array ℝ}
+    (h : SlopeOK S n dx vx vy) (he : ∀ k, at0 wy k - at0 wx k = at0 vy k - at0 vx k) :
+    SlopeOK S n dx wx wy := fun k => by rw [he k]; exact h k
+
+/-- A product of two nodes: `x' y' − x y = y' (x' − x) + x (y' − y)`. -/
+lemma slope_mul {n : ℕ} {A B : Slopes} {dx : ℕ → ℝ} {la ua lb ub : Array ℚ}
+    {ax ay bx bY : Array ℝ} (hax : BoxA la ua ax) (hay : BoxA la ua ay) (hbx : BoxA lb ub bx)
+    (hby : BoxA lb ub bY) (hA : SlopeOK A n dx ax ay) (hB : SlopeOK B n dx bx bY)
+    (hs : la.size = lb.size) :
+    SlopeOK ((Array.range (min la.size lb.size)).map fun k => (Array.range n).map fun j =>
+        at0 (rowOf (scaleS n (min la.size lb.size) (fun k => (at0 lb k, at0 ub k)) A).1 k) j +
+          at0 (rowOf (scaleS n (min la.size lb.size) (fun k => (at0 la k, at0 ua k)) B).1 k) j,
+      (Array.range (min la.size lb.size)).map fun k => (Array.range n).map fun j =>
+        at0 (rowOf (scaleS n (min la.size lb.size) (fun k => (at0 lb k, at0 ub k)) A).2 k) j +
+          at0 (rowOf (scaleS n (min la.size lb.size) (fun k => (at0 la k, at0 ua k)) B).2 k) j)
+      n dx (Array.zipWith (· * ·) ax bx) (Array.zipWith (· * ·) ay bY) := by
+  have s1 := hax.1
+  have s2 := hay.1
+  have s3 := hbx.1
+  have s4 := hby.1
+  have h1 : SlopeOK (scaleS n (min la.size lb.size) (fun k => (at0 lb k, at0 ub k)) A) n dx
+      (Array.zipWith (· * ·) ax bY) (Array.zipWith (· * ·) ay bY) := by
+    refine slope_scale hA (fun k hk => ⟨at0 bY k, (hby.2.2 k).1, (hby.2.2 k).2, ?_⟩)
+      (fun k hk => ?_) <;> rw [at0_zipWith', at0_zipWith']
+    · rw [ite_eq_left (by omega), ite_eq_left (by omega)]; ring
+    · rw [ite_eq_right (by omega), ite_eq_right (by omega)]; ring
+  have h2 : SlopeOK (scaleS n (min la.size lb.size) (fun k => (at0 la k, at0 ua k)) B) n dx
+      (Array.zipWith (· * ·) ax bx) (Array.zipWith (· * ·) ax bY) := by
+    refine slope_scale hB (fun k hk => ⟨at0 ax k, (hax.2.2 k).1, (hax.2.2 k).2, ?_⟩)
+      (fun k hk => ?_) <;> rw [at0_zipWith', at0_zipWith']
+    · rw [ite_eq_left (by omega), ite_eq_left (by omega)]; ring
+    · rw [ite_eq_right (by omega), ite_eq_right (by omega)]; ring
+  refine (slope_add h1 h2 (by simp; omega) (by simp; omega) (by simp; omega)
+    (by simp; omega)).congr fun k => ?_
+  simp only [at0_zipWith', Array.size_zipWith]
+  by_cases hk : k < la.size
+  · simp only [show k < ax.size by omega, show k < ay.size by omega, show k < bx.size by omega,
+      show k < bY.size by omega, lt_min_iff, and_self, ite_true]
+    ring
+  · simp [show ¬ k < ax.size by omega, show ¬ k < ay.size by omega]
+
 /-- **One operation**: if every node before it changes within its slopes, so does its
 output. -/
 theorem GOp.slope_mem (op : GOp) {n : ℕ} {dx : ℕ → ℝ} {vx vy : Array (Array ℝ)}
@@ -600,6 +705,42 @@ theorem GOp.slope_mem (op : GOp) {n : ℕ} {dx : ℕ → ℝ} {vx vy : Array (Ar
     subst hsl
     exact slope_mapOp (hbx s) (hby s) (hS s) (fun _ a b _ _ => tanh_slope a b)
   | softmax s => simp [GOp.slope] at hsl
+  | softrows s _ => simp [GOp.slope] at hsl
+  | mul a b =>
+    simp only [GOp.ok, beq_iff_eq] at hok
+    simp only [GOp.slope, Option.some.injEq] at hsl
+    subst hsl
+    exact slope_mul (hbx a) (hby a) (hbx b) (hby b) (hS a) (hS b) hok
+  | square s =>
+    simp only [GOp.slope, Option.some.injEq] at hsl
+    subst hsl
+    exact slope_mapOp (hbx s) (hby s) (hS s) (fun _ a b ha hb => square_slope ha hb)
+  | exp s =>
+    simp only [GOp.slope, Option.some.injEq] at hsl
+    subst hsl
+    exact slope_mapOp (hbx s) (hby s) (hS s) (fun _ a b ha hb => exp_slope ha hb)
+  | recip s =>
+    simp only [GOp.slope, Option.some.injEq] at hsl
+    subst hsl
+    refine slope_scale (hS s) (fun k hk => ?_) (fun k hk => ?_)
+    · have h1 : k < (node vx s).size := (hbx s).1 ▸ hk
+      have h2 : k < (node vy s).size := (hby s).1 ▸ hk
+      simp only [GOp.evalR, at0_map, h1, h2, ite_true]
+      exact recip_slope (noZero_of_ok hok k hk (by rw [(hbx s).2.1]; exact h1)) ((hbx s).2.2 k)
+        ((hby s).2.2 k)
+    · have h1 : ¬ k < (node vx s).size := by rw [← (hbx s).1]; omega
+      have h2 : ¬ k < (node vy s).size := by rw [← (hby s).1]; omega
+      simp [GOp.evalR, at0_map, h1, h2]
+  | sin s =>
+    simp only [GOp.slope, Option.some.injEq] at hsl
+    subst hsl
+    exact slope_mapOp (hbx s) (hby s) (hS s)
+      (fun _ a b _ _ => lipschitz_slope Real.abs_sin_sub_sin_le a b)
+  | cos s =>
+    simp only [GOp.slope, Option.some.injEq] at hsl
+    subst hsl
+    exact slope_mapOp (hbx s) (hby s) (hS s)
+      (fun _ a b _ _ => lipschitz_slope Real.abs_cos_sub_cos_le a b)
 
 /-- What holds along the runs of `gSlopes`: the sizes agree, both runs lie in the boxes, and they
 change within the slopes. -/

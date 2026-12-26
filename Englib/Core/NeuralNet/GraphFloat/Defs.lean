@@ -97,6 +97,7 @@ program the checker does not see: nothing here proves them.
 * `exp`: the exponential (for the sigmoid computed as `1 / (1 + e^(−x))` and for the softmax);
 * `sigmoid`: a library sigmoid, used instead of the exponential when declared;
 * `tanh`: a library hyperbolic tangent;
+* `sin`, `cos`: a library sine and cosine;
 * `shift`: whether the softmax subtracts the largest input from every input before the
   exponentials (as most libraries do, to avoid an overflow), `true` by default. -/
 structure Lib where
@@ -108,6 +109,10 @@ structure Lib where
   tanh : Option Rat := none
   /-- Whether the softmax subtracts the largest input first. -/
   shift : Bool := true
+  /-- The error of the library's sine, in unit roundoffs. -/
+  sin : Option Rat := none
+  /-- The error of the library's cosine, in unit roundoffs. -/
+  cos : Option Rat := none
   deriving Repr, Inhabited
 
 /-- No library accuracy declared: the sigmoid, tanh and softmax are refused. -/
@@ -180,6 +185,39 @@ def expHiF (F : Fmt) (c hi : Rat) : Rat := upQ (expUp hi * (1 + c * F.u) + c * F
 def expOkF (F : Fmt) (c hi : Rat) : Bool :=
   decide (0 ≤ c) && decide (0 ≤ F.u) && decide (0 ≤ F.eta) && decide (c * F.u ≤ 1) &&
     decide (expUp hi ≤ F.max)
+
+/-- The largest value of the exponential as run before the rounding of the output, for `x ≤ hi`:
+`e^hi` and the declared error there. -/
+def expTop (F : Fmt) (c hi : Rat) : Rat := expUp hi + libErr F c (expUp hi)
+
+/-- The lower bound of an output of the operation `exp` as run, its input at least `lo` and at most
+`hi`: that of the library's exponential, less the error of the rounding to `P.out`. -/
+def expLoO (P : Prec) (c lo hi : Rat) : Rat :=
+  downQ (max 0 (expDn lo - libErr P.acc c (expUp hi)) - outErr P (expTop P.acc c hi))
+
+/-- The upper bound of an output of the operation `exp` as run, as `expLoO`. -/
+def expHiO (P : Prec) (c _lo hi : Rat) : Rat :=
+  upQ (expTop P.acc c hi + outErr P (expTop P.acc c hi))
+
+/-- The conditions of `expLoO`, `expHiO`: those of the exponential (`expOkF`) and of the rounding to
+`P.out`. -/
+def expOkO (P : Prec) (c _lo hi : Rat) : Bool :=
+  expOkF P.acc c hi && outOk P (expTop P.acc c hi)
+
+/-! ### Results rounded once: products, squares and reciprocals -/
+
+/-- The conditions of an operation whose exact results are rounded one by one as an entry of a sum
+(`addOk`), besides its own. -/
+def roundOk (P : Prec) (bs : Array (Array Rat × Array Rat)) (op : GOp) : Bool :=
+  op.ok bs && (List.zipWith (fun lo hi => addOk P (amax lo hi)) (op.box bs).1.toList
+    (op.box bs).2.toList).all id
+
+/-- The box of an operation whose exact results are rounded one by one: the exact box widened. -/
+def roundBox (P : Prec) (bs : Array (Array Rat × Array Rat)) (op : GOp) :
+    Array Rat × Array Rat :=
+  let b := op.box bs
+  ((List.zipWith (addLo P) b.1.toList b.2.toList).toArray,
+    (List.zipWith (addHi P) b.1.toList b.2.toList).toArray)
 
 /-! ### The sigmoid -/
 
@@ -351,14 +389,36 @@ def softOkF (P : Prec) (shift : Bool) (c : Rat) (l u : List Rat) : Bool :=
     (List.zipWith (fun a b => decide (0 ≤ a) && decide (0 ≤ B - b + ES) &&
       addOk P (amax (softQLo B ES a b) (softQHi A A' ES a b))) e.1 e.2).all id
 
+/-! ### The sine and cosine -/
+
+/-- The lower bound of a library function of declared accuracy, its exact value in `[a, b]`
+(`libLo`), 0 if none is declared (`optOk` refuses it). -/
+def optLo (P : Prec) (c : Option Rat) (a b : Rat) : Rat :=
+  match c with
+  | some c => libLo P c a b
+  | none => 0
+
+/-- The upper bound of a library function of declared accuracy, as `optLo`. -/
+def optHi (P : Prec) (c : Option Rat) (a b : Rat) : Rat :=
+  match c with
+  | some c => libHi P c a b
+  | none => 0
+
+/-- The conditions of `optLo`, `optHi`: `false` if no accuracy is declared. -/
+def optOk (P : Prec) (c : Option Rat) (a b : Rat) : Bool :=
+  match c with
+  | some c => libOk P c a b
+  | none => false
+
 /-! ### The graph -/
 
 /-- The conditions of an operation run in floating point with the precisions `P` and the library
 `L`: every row of an affine map meets `rowOk`, every entry of a sum `addOk` (and the two vectors
 have the same length), every entry of a leaky ReLU `leakyOkF`, every group of a max pooling is
-nonempty. **The sigmoid, tanh and softmax are refused** (`false`) unless the accuracy of the
-library they need is declared in `L` (`sigOkL`, `tanhOkL`, `softOkF`): their value in floating
-point depends on the library, whose accuracy is then assumed, not proved. -/
+nonempty, every product, square and reciprocal `roundOk`. **The sigmoid, tanh, softmax,
+exponential, sine and cosine are refused** (`false`) unless the accuracy of the
+library they need is declared in `L` (`sigOkL`, `tanhOkL`, `softOkF`, `expOkO`, `optOk`): their value in
+floating point depends on the library, whose accuracy is then assumed, not proved. -/
 def GOp.okF (P : Prec) (L : Lib) (bs : Array (Array Rat × Array Rat)) : GOp → Bool
   | .affine s rows b =>
     (rows.toList.zip b.toList).all fun r =>
@@ -383,12 +443,31 @@ def GOp.okF (P : Prec) (L : Lib) (bs : Array (Array Rat × Array Rat)) : GOp →
     match L.exp with
     | some c => softOkF P L.shift c (nodeB bs s).1.toList (nodeB bs s).2.toList
     | none => false
+  | .softrows s n =>
+    match L.exp with
+    | some c => decide (0 < n) &&
+        (List.range ((nodeB bs s).1.size / n)).all (fun k => softOkF P L.shift c
+          (rowAt n (nodeB bs s).1 k).toList (rowAt n (nodeB bs s).2 k).toList) &&
+        (nodeB bs s).1.size % n == 0
+    | none => false
+  | .mul a b => roundOk P bs (.mul a b)
+  | .square s => roundOk P bs (.square s)
+  | .recip s => roundOk P bs (.recip s)
+  | .exp s =>
+    match L.exp with
+    | some c => (List.zipWith (expOkO P c) (nodeB bs s).1.toList (nodeB bs s).2.toList).all id
+    | none => false
+  | .sin s => (List.zipWith (fun lo hi => optOk P L.sin (TrigLine.sinLow lo hi)
+      (TrigLine.sinHigh lo hi)) (nodeB bs s).1.toList (nodeB bs s).2.toList).all id
+  | .cos s => (List.zipWith (fun lo hi => optOk P L.cos (TrigLine.cosLow lo hi)
+      (TrigLine.cosHigh lo hi)) (nodeB bs s).1.toList (nodeB bs s).2.toList).all id
 
 /-- The box of an operation's output as run in floating point, from the boxes of the nodes
 before it: the exact box of `GOp.box`, widened by the rounding errors (affine rows: `rowLo`,
 `rowHi`; sums: `addLo`, `addHi`; leaky ReLU: `leakyLoF`, `leakyHiF`); ReLU and max pooling are
 exact. The sigmoid, tanh and softmax: the bounds as run with the library `L` (`sigLoL`,
-`tanhLoL`, `softBoxF`), meaningless where `GOp.okF` refuses them (no accuracy declared). -/
+`tanhLoL`, `softBoxF`, `expLoO`, `optLo`), meaningless where `GOp.okF` refuses them (no accuracy
+declared). -/
 def GOp.boxF (P : Prec) (L : Lib) (bs : Array (Array Rat × Array Rat)) :
     GOp → Array Rat × Array Rat
   | .affine s rows b =>
@@ -420,6 +499,33 @@ def GOp.boxF (P : Prec) (L : Lib) (bs : Array (Array Rat × Array Rat)) :
       ((softBoxF P L.shift c (nodeB bs s).1.toList (nodeB bs s).2.toList).1.toArray,
         (softBoxF P L.shift c (nodeB bs s).1.toList (nodeB bs s).2.toList).2.toArray)
     | none => (#[], #[])
+  | .softrows s n =>
+    match L.exp with
+    | some c =>
+      let m := (nodeB bs s).1.size
+      let row (k : Nat) := softBoxF P L.shift c (rowAt n (nodeB bs s).1 k).toList
+        (rowAt n (nodeB bs s).2 k).toList
+      (ofRows n m fun k => (row k).1.toArray, ofRows n m fun k => (row k).2.toArray)
+    | none => (#[], #[])
+  | .mul a b => roundBox P bs (.mul a b)
+  | .square s => roundBox P bs (.square s)
+  | .recip s => roundBox P bs (.recip s)
+  | .exp s =>
+    match L.exp with
+    | some c =>
+      ((List.zipWith (expLoO P c) (nodeB bs s).1.toList (nodeB bs s).2.toList).toArray,
+        (List.zipWith (expHiO P c) (nodeB bs s).1.toList (nodeB bs s).2.toList).toArray)
+    | none => (#[], #[])
+  | .sin s =>
+    ((List.zipWith (fun lo hi => optLo P L.sin (TrigLine.sinLow lo hi) (TrigLine.sinHigh lo hi))
+        (nodeB bs s).1.toList (nodeB bs s).2.toList).toArray,
+      (List.zipWith (fun lo hi => optHi P L.sin (TrigLine.sinLow lo hi) (TrigLine.sinHigh lo hi))
+        (nodeB bs s).1.toList (nodeB bs s).2.toList).toArray)
+  | .cos s =>
+    ((List.zipWith (fun lo hi => optLo P L.cos (TrigLine.cosLow lo hi) (TrigLine.cosHigh lo hi))
+        (nodeB bs s).1.toList (nodeB bs s).2.toList).toArray,
+      (List.zipWith (fun lo hi => optHi P L.cos (TrigLine.cosLow lo hi) (TrigLine.cosHigh lo hi))
+        (nodeB bs s).1.toList (nodeB bs s).2.toList).toArray)
 
 /-- One step of the propagation: the flag and the boxes so far, with the conditions and the
 box of one more operation. -/

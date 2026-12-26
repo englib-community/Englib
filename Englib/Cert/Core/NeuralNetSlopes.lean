@@ -22,7 +22,7 @@ inputs:
   "monotone": [ { "output": 0, "input": 2, "direction": "increasing" } ] }
 ```
 
-The nodes are those of `net-graph-bounds` (`Cert.readOp`), softmax excepted. The checker
+The nodes are those of `net-graph-bounds` (`Cert.readOp`), `softmax` excepted. The checker
 propagates boxes and slope intervals (`NeuralNet.outSlopes`) and checks:
 * `lipschitz[k][j]`: at least the greatest absolute slope of output `k` with respect to input
   `j`, so `|f_k(y) − f_k(x)| ≤ Σ_j lipschitz[k][j] |y_j − x_j|` for any `x`, `y` in the box;

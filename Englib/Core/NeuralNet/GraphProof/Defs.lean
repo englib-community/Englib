@@ -7,7 +7,9 @@ module
 
 public import Englib.Core.NeuralNet.Farkas.Defs
 public import Englib.Core.NeuralNet.Graph.Defs
+public import Englib.Core.NeuralNet.ProductLine.Defs
 public import Englib.Core.NeuralNet.SmoothLine.Defs
+public import Englib.Core.NeuralNet.SoftmaxLine.Defs
 
 /-!
 # Properties of network graphs proved by case splits and backward bounds: definitions
@@ -25,7 +27,7 @@ namespace NeuralNet
 namespace GraphProof
 
 open Farkas (AnyClaim slopeBits)
-open SmoothLine (Lines sigLines tanhLines)
+open SmoothLine (Lines sigLines tanhLines expLines recipLines sinLines cosLines)
 
 /-- The boxes of the nodes: node 0 is the input. -/
 abbrev Boxes := Array (Array Rat × Array Rat)
@@ -36,7 +38,12 @@ abbrev Table := Array (Array Rat)
 /-- Whether an operation is known by the box of its output, and by lines, rather than as an exact
 value plus an error. -/
 def isSmooth : GOp → Bool
-  | .sigmoid _ | .tanh _ | .softmax _ => true
+  | .sigmoid _ | .tanh _ | .softmax _ | .softrows _ _ | .exp _ | .recip _ | .sin _ | .cos _ => true
+  | _ => false
+
+/-- Whether an operation is a softmax. -/
+def isSoft : GOp → Bool
+  | .softmax _ | .softrows _ _ => true
   | _ => false
 
 /-! ### One operation back -/
@@ -139,6 +146,9 @@ structure Arith where
   /-- Lines around an entry of the output of a smooth operation, for an entry of its input in
   `[l, u]`; `none` if there are none. -/
   line : GOp → Rat → Rat → Option Lines
+  /-- Whether a softmax gives its exact value, so that it may be replaced by planes
+  (`SoftmaxLine.plane`); otherwise it is known by its box. -/
+  soft : Bool := false
 
 /-- The exact operations, over the real numbers. -/
 def exactA : Arith where
@@ -153,7 +163,12 @@ def exactA : Arith where
   line
     | .sigmoid _, l, u => some (sigLines l u)
     | .tanh _, l, u => some (tanhLines l u)
+    | .exp _, l, u => some (expLines l u)
+    | .recip _, l, u => recipLines l u
+    | .sin _, l, u => some (sinLines l u)
+    | .cos _, l, u => some (cosLines l u)
     | _, _, _ => none
+  soft := true
 
 /-- What the checker knows of a run at a point of the proof. -/
 structure State where
@@ -161,13 +176,15 @@ structure State where
   bs : Boxes := #[]
   /-- The bounds on the errors of the operations. -/
   er : Errs := #[]
-  /-- For each operation, lines around the entries of its output (sigmoid and tanh). -/
+  /-- For each operation, lines around the entries of its output (those of `lineSrc`). -/
   ls : Array (Array (Option Lines)) := #[]
+  /-- Whether each softmax gives its exact value (`Arith.soft`). -/
+  soft : Bool := false
   deriving Inhabited
 
-/-- The node whose entries a sigmoid or a tanh reads one by one. -/
+/-- The node whose entries a smooth function of one variable reads one by one. -/
 def lineSrc : GOp → Option Nat
-  | .sigmoid s | .tanh s => some s
+  | .sigmoid s | .tanh s | .exp s | .recip s | .sin s | .cos s => some s
   | _ => none
 
 /-- The lines of an operation, from the boxes of the nodes. -/
@@ -301,8 +318,70 @@ def boxLow (l u : Array Rat) : Nat → List Rat → Rat
   | _, [] => 0
   | j, A :: As => (if 0 ≤ A then A * at0 l j else A * at0 u j) + boxLow l u (j + 1) As
 
-/-- A sigmoid or a tanh back, from entry `j` of its output, in the box `[l, u]`: a part of the
-coefficient `A` uses the lines, the rest the box. The part is `A` times a factor: 1, or the one
+/-- The number given for key `k`, from the head of the list, or `d`, and the rest of the list. -/
+def pickOr (d : Rat) (k : Nat) : List (Nat × Rat) → Rat × List (Nat × Rat)
+  | [] => (d, [])
+  | p :: ps => if p.1 = k then (p.2, ps) else (d, p :: ps)
+
+/-- A product of two nodes in the boxes `[l, u]` and `[m, v]` back, from entry `j`: the constant,
+then the coefficients of the first and of the second. The slopes of entry `j` for the two are those
+given for the keys `2 j` and `2 j + 1`; if there are none, `A` times the middles of the
+intervals. -/
+def mulBack (l u m v : Array Rat) :
+    Nat → List Rat → List (Nat × Rat) → Rat → Array Rat → Array Rat → Rat × Array Rat × Array Rat
+  | _, [], _, c, acc, acc' => (c, acc, acc')
+  | j, A :: As, ps, c, acc, acc' =>
+    let dp := pickOr (A * ProductLine.middle (at0 m j) (at0 v j)) (2 * j) ps
+    let ep := pickOr (A * ProductLine.middle (at0 l j) (at0 u j)) (2 * j + 1) dp.2
+    if A = 0 then mulBack l u m v (j + 1) As ep.2 c acc acc'
+    else
+      let d := roundSlope dp.1
+      let e := roundSlope ep.1
+      mulBack l u m v (j + 1) As ep.2
+        (c + ProductLine.mulConst A d e (at0 l j) (at0 u j) (at0 m j) (at0 v j))
+        (bump acc j d) (bump acc' j e)
+
+/-- A square back, from entry `j`, over an input in the box `[l, u]`: the slope of an entry is the
+one given, or `2 A` times the middle of its interval. -/
+def squareBack (l u : Array Rat) :
+    Nat → List Rat → List (Nat × Rat) → Rat → Array Rat → Rat × Array Rat
+  | _, [], _, c, acc => (c, acc)
+  | j, A :: As, ps, c, acc =>
+    let dp := pickOr (2 * A * ProductLine.middle (at0 l j) (at0 u j)) j ps
+    if A = 0 then squareBack l u (j + 1) As dp.2 c acc
+    else
+      let d := roundSlope dp.1
+      squareBack l u (j + 1) As dp.2
+        (c + ProductLine.squareConst A d (at0 l j) (at0 u j)) (bump acc j d)
+
+/-- A softmax of rows of `n` entries back, from entry `j` of its output, in the box `[l, u]`: a part
+of the coefficient `A` uses a plane (`SoftmaxLine.plane`), the rest the box. The part is `A` times
+the factor given for the entry, 0 if there is none. `rows` describes the inputs. -/
+def softBack (rows : Array (Array SoftmaxLine.Entry)) (n : Nat) (l u : Array Rat) :
+    Nat → List Rat → List (Nat × Rat) → Rat → Array Rat → Rat × Array Rat
+  | _, [], _, c, acc => (c, acc)
+  | j, A :: As, ps, c, acc =>
+    let fp := pickOr 0 j ps
+    let B := roundSlope (A * fp.1)
+    if A = 0 then softBack rows n l u (j + 1) As fp.2 c acc
+    else if B = 0 ∨ ¬ j < l.size then softBack rows n l u (j + 1) As fp.2 (c + lowAt l u j A) acc
+    else
+      let r := SoftmaxLine.plane (rows.getD (j / n) #[]) (j / n * n) (j % n) B (at0 l j) (at0 u j)
+      softBack rows n l u (j + 1) As fp.2 (c + lowAt l u j (A - B) + r.1)
+        (r.2.foldl (fun acc p => bump acc p.1 p.2) acc)
+
+/-- The inputs of a softmax of rows of `n` entries, in the box `[l, u]`. -/
+def softRows (n : Nat) (l u : Array Rat) : Array (Array SoftmaxLine.Entry) :=
+  (Array.range ((l.size + n - 1) / n)).map fun k =>
+    (Array.range n).map fun j => SoftmaxLine.entry (at0 l (k * n + j)) (at0 u (k * n + j))
+
+/-- The length of the rows of a softmax, for an input of `m` entries. -/
+def softLen (m : Nat) : GOp → Nat
+  | .softrows _ n => n
+  | _ => m
+
+/-- A smooth function of one variable back, from entry `j` of its output, in the box `[l, u]`: a part
+of the coefficient `A` uses the lines, the rest the box. The part is `A` times a factor: 1, or the one
 given for the entry. -/
 def smoothBack (ls : Array (Option Lines)) (l u : Array Rat) :
     Nat → List Rat → List (Nat × Rat) → Rat → Array Rat → Rat × Array Rat
@@ -331,7 +410,8 @@ def addTo (T : Table) (s : Nat) (v : Array Rat) : Table := T.modify s (addArr ·
 def zerosOf (bs : Boxes) (s : Nat) : Array Rat := Array.replicate (nodeB bs s).1.size 0
 
 /-- **One operation back**: the coefficients `A` of its output `i` become a constant and
-coefficients of the nodes that it reads. A softmax uses the box of its output. -/
+coefficients of the nodes that it reads. A softmax uses the box of its output, and planes for the
+entries that have a factor. -/
 def opBack (tab : Array IRows) (st : State) (sl : Array (List (Nat × Rat))) (i : Nat)
     (op : GOp) (A : Array Rat) (c : Rat) (T : Table) : Rat × Table :=
   let bs := st.bs
@@ -352,13 +432,28 @@ def opBack (tab : Array IRows) (st : State) (sl : Array (List (Nat × Rat))) (i 
     let lu := nodeB bs s
     let r := maxBack lu.1 lu.2 groups 0 A.toList (sl.getD i []) c (zerosOf bs s)
     (r.1, addTo T s r.2)
-  | .sigmoid s | .tanh s =>
+  | .mul a b =>
+    let p := nodeB bs a
+    let q := nodeB bs b
+    let r := mulBack p.1 p.2 q.1 q.2 0 A.toList (sl.getD i []) c (zerosOf bs a) (zerosOf bs b)
+    (r.1, addTo (addTo T a r.2.1) b r.2.2)
+  | .square s =>
+    let lu := nodeB bs s
+    let r := squareBack lu.1 lu.2 0 A.toList (sl.getD i []) c (zerosOf bs s)
+    (r.1, addTo T s r.2)
+  | .sigmoid s | .tanh s | .exp s | .recip s | .sin s | .cos s =>
     let lu := nodeB bs (i + 1)
     let r := smoothBack (st.ls.getD i #[]) lu.1 lu.2 0 A.toList (sl.getD i []) c (zerosOf bs s)
     (r.1, addTo T s r.2)
-  | .softmax _ =>
+  | .softmax s | .softrows s _ =>
     let lu := nodeB bs (i + 1)
-    (c + boxLow lu.1 lu.2 0 A.toList, T)
+    let ps := sl.getD i []
+    let xy := nodeB bs s
+    let n := softLen xy.1.size op
+    if ps.isEmpty || !st.soft || n == 0 then (c + boxLow lu.1 lu.2 0 A.toList, T)
+    else
+      let r := softBack (softRows n xy.1 xy.2) n lu.1 lu.2 0 A.toList ps c (zerosOf bs s)
+      (r.1, addTo T s r.2)
 
 /-- Every operation reads nodes before its own: operation `i` gives node `i + 1`. -/
 def wellFormed (ops : Array GOp) : Bool :=
@@ -403,16 +498,16 @@ def narrow (bs : Boxes) (i j : Nat) (p : Rat × Rat) : Boxes :=
 /-- The coefficients of one entry `j`, times `s`. -/
 def unitArr (j : Nat) (s : Rat) : Array Rat := (Array.replicate (j + 1) 0).setIfInBounds j s
 
-/-- Bounds of entry `j` of node `i` by going back, rounded outward. -/
-def entryRange (ops : Array GOp) (tab : Array IRows) (st : State) (i j : Nat) :
-    Rat × Rat :=
-  (Float.downQ (nodeLow ops tab st #[] i 0 (unitArr j 1) #[]),
-    Float.upQ (-nodeLow ops tab st #[] i 0 (unitArr j (-1)) #[]))
+/-- Bounds of entry `j` of node `i` by going back with the slopes `sl`, rounded outward. -/
+def entryRange (ops : Array GOp) (tab : Array IRows) (st : State) (sl : Array (List (Nat × Rat)))
+    (i j : Nat) : Rat × Rat :=
+  (Float.downQ (nodeLow ops tab st sl i 0 (unitArr j 1) #[]),
+    Float.upQ (-nodeLow ops tab st sl i 0 (unitArr j (-1)) #[]))
 
 /-- The box of node `i` with the intervals of its entries `js` narrowed by going back. -/
-def narrowNode (ops : Array GOp) (tab : Array IRows) (st : State) (i : Nat)
-    (js : List Nat) : Boxes :=
-  (Par.map Farkas.rangeChunk (fun j => (j, entryRange ops tab st i j)) js).foldl
+def narrowNode (ops : Array GOp) (tab : Array IRows) (st : State)
+    (sl : Array (List (Nat × Rat))) (i : Nat) (js : List Nat) : Boxes :=
+  (Par.map Farkas.rangeChunk (fun j => (j, entryRange ops tab st sl i j)) js).foldl
     (fun bs q => narrow bs i q.1 q.2) st.bs
 
 /-- Whether an operation is an affine map of the input. -/
@@ -426,7 +521,11 @@ def wanted (ops : Array GOp) (bs : Boxes) (i : Nat) : List Nat :=
   let lu := nodeB bs i
   let uses (p : GOp → Bool) := ops.any p
   if ofInput (ops.getD (i - 1) default) then []
-  else if uses fun | .maxpool s _ | .sigmoid s | .tanh s | .softmax s => s == i | _ => false then
+  else if uses fun
+      | .maxpool s _ | .sigmoid s | .tanh s | .softmax s | .softrows s _ | .square s | .exp s
+      | .recip s | .sin s | .cos s => s == i
+      | .mul a b => a == i || b == i
+      | _ => false then
     List.range lu.1.size
   else if uses fun | .relu s | .leaky s _ => s == i | _ => false then
     (List.range lu.1.size).filter fun j => decide (at0 lu.1 j < 0) && decide (0 < at0 lu.2 j)
@@ -441,14 +540,15 @@ def again (ar : Arith) (ops : Array GOp) (tab : Array IRows) (st : State) (i : N
     { bs := st.bs.modify (i + 1) fun lu =>
         (Array.zipWith max lu.1 r.1.1, Array.zipWith min lu.2 r.1.2),
       er := st.er.setIfInBounds i r.2,
-      ls := st.ls.setIfInBounds i (linesOf ar st.bs op) }
+      ls := st.ls.setIfInBounds i (linesOf ar st.bs op),
+      soft := st.soft }
   | none => st
 
 /-- What going forward through the first `n` operations gives; `none` if one fails its
 conditions. -/
 def forward (ar : Arith) (ops : Array GOp) (tab : Array IRows) (l u : Array Rat) :
     Nat → Option State
-  | 0 => some { bs := #[(l, u)] }
+  | 0 => some { bs := #[(l, u)], soft := ar.soft }
   | i + 1 =>
     match forward ar ops tab l u i with
     | none => none
@@ -456,16 +556,18 @@ def forward (ar : Arith) (ops : Array GOp) (tab : Array IRows) (l u : Array Rat)
       match ar.step (tab.getD i default) st.bs (ops.getD i default) with
       | none => none
       | some r => some ⟨st.bs.push r.1, st.er.push r.2,
-          st.ls.push (linesOf ar st.bs (ops.getD i default))⟩
+          st.ls.push (linesOf ar st.bs (ops.getD i default)), st.soft⟩
 
 /-- **The boxes narrowed node by node**: by the operation again, from the narrower boxes before it,
-then by going back. The errors and the lines, computed again, get smaller and tighter too. -/
-def ranges (ar : Arith) (ops : Array GOp) (tab : Array IRows) (st : State) : State :=
+then by going back with the slopes `sl`. The errors and the lines, computed again, get smaller and
+tighter too. -/
+def ranges (ar : Arith) (ops : Array GOp) (tab : Array IRows) (sl : Array (List (Nat × Rat)))
+    (st : State) : State :=
   (List.range ops.size).foldl (fun st i =>
     let st := again ar ops tab st i
     match ops.getD i default with
-    | .affine _ _ _ | .add _ _ =>
-      { st with bs := narrowNode ops tab st (i + 1) (wanted ops st.bs (i + 1)) }
+    | .affine _ _ _ | .add _ _ | .mul _ _ =>
+      { st with bs := narrowNode ops tab st sl (i + 1) (wanted ops st.bs (i + 1)) }
     | _ => st) st
 
 /-- The lines of the operations that read entry `j` of node `i`, computed again for that entry. -/
@@ -510,8 +612,9 @@ inductive Tree where
   | leaf (ls : List Leaf)
   /-- A case split on entry `j` of node `i`: at most `v`, then at least `v`. -/
   | split (i j : Nat) (v : Rat) (below above : Tree)
-  /-- The boxes narrowed by `ranges`, for the subtree. -/
-  | ranges (next : Tree)
+  /-- The boxes narrowed by `ranges`, for the subtree. The same slopes serve for every bound, so
+  the useful ones are factors: those of the planes of a softmax, which has none by default. -/
+  | ranges (next : Tree) (slopes : Array (List (Nat × Rat)) := #[])
 
 /-- Something to check. -/
 structure Obl where
@@ -556,7 +659,7 @@ def obls (ar : Arith) (Q : Query) (tab : Array IRows) : State → Tree → List 
     let lu := nodeB st.bs i
     obls ar Q tab (cutAt ar Q.ops i j (at0 lu.1 j, v) st) t0 ++
       obls ar Q tab (cutAt ar Q.ops i j (v, at0 lu.2 j) st) t1
-  | st, .ranges t => obls ar Q tab (ranges ar Q.ops tab st) t
+  | st, .ranges t sl => obls ar Q tab (ranges ar Q.ops tab sl st) t
 
 /-- The parts of a tree under its first splits, with what is known there: they are independent, and
 checked on several cores. -/
@@ -574,7 +677,7 @@ def checkWith (ar : Arith) (Q : Query) (t : Tree) : Bool :=
   match forward ar Q.ops tab Q.lo Q.hi Q.ops.size with
   | none => false
   | some st =>
-    wellFormed Q.ops && Q.ops.all (·.ok st.bs) &&
+    wellFormed Q.ops && Q.ops.all (·.fits st.bs) &&
       (Par.map 1 (fun p => Par.all (oblOk Q tab) (obls ar Q tab p.1 p.2)) (parts ar Q st t)).all id
 
 /-- **The check** for the network over the real numbers. -/

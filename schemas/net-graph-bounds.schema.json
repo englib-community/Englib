@@ -41,7 +41,13 @@
               "globalMaxPool",
               "sigmoid",
               "tanh",
-              "softmax"
+              "softmax",
+              "mul",
+              "square",
+              "exp",
+              "reciprocal",
+              "sin",
+              "cos"
             ]
           },
           "input": {
@@ -57,7 +63,7 @@
             },
             "minItems": 2,
             "maxItems": 2,
-            "description": "add: the two nodes summed."
+            "description": "add, mul: the two nodes."
           },
           "weights": {
             "type": "array",
@@ -190,6 +196,11 @@
               "$ref": "common.schema.json#/$defs/rat"
             },
             "description": "scale: the term added in each channel."
+          },
+          "row": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "softmax: the length of the rows, each with its own softmax (default: one row)."
           }
         }
       },

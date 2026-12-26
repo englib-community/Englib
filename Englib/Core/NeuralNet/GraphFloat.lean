@@ -33,6 +33,9 @@ result `x` with `|x| ≤ max` becomes `y` with `|y − x| ≤ u |x| + η`):
   a library computing in a wider format then storing the activations does), exact for `a = 0`
   and `a = 1`. Its box is widened at both ends by the bound `addErr P |a lo|` on that rounding
   (`leakyErr`);
+- a product of two nodes, a square and a reciprocal: the exact result rounded as an entry of a sum
+  (`AddF`), so a product with a weight of its own format (`P.prod`) is not modelled here;
+- the exponential, the sine and the cosine (`ExpF`, `OptF`), and
 - the sigmoid, tanh and softmax depend on a library (`exp`, `tanh`) whose accuracy is not
   proved here. Without a declared accuracy (`Lib`) they have **no model** (`False`) and the
   checks refuse them (`GOp.okF`). With one, the model **assumes** it: the library returns, for
@@ -159,6 +162,20 @@ def TanhF (P : Prec) (L : Lib) (x y : ℚ) : Prop :=
   | some c => LibF P c (Real.tanh x) y
   | none => False
 
+/-- `y` may be the exponential of `x` as run with the precisions `P`: the library's, of declared
+accuracy (`LibExp`), rounded in `P.out` if there is one; no model (`False`) if none is declared. -/
+def ExpF (P : Prec) (c : Option ℚ) (x y : ℚ) : Prop :=
+  match c with
+  | some c => ∃ t, LibExp P.acc c x t ∧ RoundsO P.out t y
+  | none => False
+
+/-- `y` may be the result of a library function of declared accuracy whose exact value is `r`
+(`LibF`); no model (`False`) if none is declared. -/
+def OptF (P : Prec) (c : Option ℚ) (r : ℝ) (y : ℚ) : Prop :=
+  match c with
+  | some c => LibF P c r y
+  | none => False
+
 /-- `z` may be the argument of the exponential for the input `a` of a softmax: `a − m` rounded
 in `F` if `shift` (`m` the largest input), `a` itself otherwise. -/
 def ShiftF (F : Fmt) (shift : Bool) (m a z : ℚ) : Prop :=
@@ -175,8 +192,10 @@ def SoftF (P : Prec) (shift : Bool) (c : ℚ) (x y : List ℚ) : Prop :=
     TSum P.acc e S ∧ List.Forall₂ (fun a b => AddF P (a / S) b) e y
 
 /-- **The meaning of an operation run in floating point** with the precisions `P` and the
-library `L`: `y` may be its output, from the vectors of the nodes before it. The sigmoid, tanh
-and softmax as run with the library (`SigF`, `TanhF`, `SoftF`), **assuming its declared
+library `L`: `y` may be its output, from the vectors of the nodes before it. A product, a square and
+a reciprocal give the exact result rounded as an entry of a sum (`AddF`). The sigmoid, tanh,
+softmax, exponential, sine and cosine as run with the library (`SigF`, `TanhF`, `SoftF`, `ExpF`,
+`OptF`), **assuming its declared
 accuracy**; without a declared accuracy they have no model (`False`) and the checks refuse
 them. -/
 def GOp.RunF (P : Prec) (L : Lib) (vals : Array (Array ℚ)) : GOp → Array ℚ → Prop
@@ -196,6 +215,20 @@ def GOp.RunF (P : Prec) (L : Lib) (vals : Array (Array ℚ)) : GOp → Array ℚ
     match L.exp with
     | some c => SoftF P L.shift c (nodeQ vals s).toList y.toList
     | none => False
+  | .softrows s n, y =>
+    match L.exp with
+    | some c => y.size = (nodeQ vals s).size ∧ ∀ k < (nodeQ vals s).size / n,
+        SoftF P L.shift c (rowAt n (nodeQ vals s) k).toList (rowAt n y k).toList
+    | none => False
+  | .mul a b, y =>
+    List.Forall₂ (AddF P) (Array.zipWith (· * ·) (nodeQ vals a) (nodeQ vals b)).toList y.toList
+  | .square s, y => List.Forall₂ (AddF P) ((nodeQ vals s).map fun x => x * x).toList y.toList
+  | .recip s, y => List.Forall₂ (AddF P) ((nodeQ vals s).map (1 / ·)).toList y.toList
+  | .exp s, y => List.Forall₂ (ExpF P L.exp) (nodeQ vals s).toList y.toList
+  | .sin s, y =>
+    List.Forall₂ (fun (a : ℚ) b => OptF P L.sin (Real.sin a) b) (nodeQ vals s).toList y.toList
+  | .cos s, y =>
+    List.Forall₂ (fun (a : ℚ) b => OptF P L.cos (Real.cos a) b) (nodeQ vals s).toList y.toList
 
 /-- `out` may be the vectors of all the nodes, the operations run in floating point with the
 library `L` after the nodes `vals`. -/
@@ -266,6 +299,61 @@ lemma inBox_maxpool {l u x : Array ℚ} (h : ∀ j, at0 l j ≤ at0 x j ∧ at0 
   | [] => trivial
   | g :: gs => ⟨gmax_mono (fun j => (h j).1) g, gmax_mono (fun j => (h j).2) g,
       inBox_maxpool h gs⟩
+
+/-! ### Vectors of fractions as real vectors -/
+
+namespace GraphProof
+
+/-- A vector of fractions as a real vector. -/
+noncomputable def castA (x : Array ℚ) : Array ℝ := x.map (Rat.cast : ℚ → ℝ)
+
+lemma castA_size (x : Array ℚ) : (castA x).size = x.size := by simp [castA]
+
+lemma at0_castA (x : Array ℚ) (j : ℕ) : at0 (castA x) j = (at0 x j : ℚ) := by
+  rw [castA, at0_map]
+  split_ifs with h
+  · rfl
+  · rw [at0_eq, dite_eq_right_of_eq_false (eq_false h)]; simp
+
+lemma node_cast (vals : Array (Array ℚ)) (i : ℕ) :
+    node (vals.map castA) i = castA (nodeQ vals i) := by
+  simp only [node, nodeQ, Array.getD_eq_getD_getElem?, Array.getElem?_map]
+  cases vals[i]? <;> simp [castA]
+
+lemma inBox_iff : ∀ (l u x : List ℚ), InBox l u x ↔ l.length = x.length ∧ u.length = x.length ∧
+    ∀ j, l.getD j 0 ≤ x.getD j 0 ∧ x.getD j 0 ≤ u.getD j 0
+  | [], [], [] => by simp [InBox]
+  | [], [], _ :: _ => by simp [InBox]
+  | [], _ :: _, _ => iff_of_false (by simp [InBox]) fun h => by
+    have := h.1.trans h.2.1.symm; simp at this
+  | _ :: _, [], _ => iff_of_false (by simp [InBox]) fun h => by
+    have := h.1.trans h.2.1.symm; simp at this
+  | _ :: _, _ :: _, [] => by simp [InBox]
+  | a :: l, b :: u, c :: x => by
+    simp only [InBox, inBox_iff l u x, List.length_cons, Nat.add_right_cancel_iff]
+    constructor
+    · rintro ⟨h1, h2, h3, h4, h5⟩
+      refine ⟨h3, h4, fun j => ?_⟩
+      rcases j with _ | j
+      · exact ⟨h1, h2⟩
+      · simpa using h5 j
+    · rintro ⟨h3, h4, h5⟩
+      exact ⟨(h5 0).1, (h5 0).2, h3, h4, fun j => by simpa using h5 (j + 1)⟩
+
+lemma at0_toList (x : Array ℚ) (j : ℕ) : x.toList.getD j 0 = at0 x j := by
+  simp [at0, Array.getD_eq_getD_getElem?, List.getD_eq_getElem?_getD]
+
+/-- The boxes of `GraphFloat` and those of `Graph` say the same of a vector of fractions. -/
+lemma boxA_cast {l u x : Array ℚ} : BoxA l u (castA x) ↔ BoxQ l u x := by
+  unfold BoxA BoxQ
+  rw [inBox_iff]
+  simp only [castA_size, at0_castA, Array.length_toList, at0_toList]
+  refine and_congr_right fun _ => and_congr_right fun _ => forall_congr' fun j => ?_
+  exact and_congr (by exact_mod_cast Iff.rfl) (by exact_mod_cast Iff.rfl)
+
+end GraphProof
+
+open GraphProof
 
 /-! ### Each operation as run -/
 
@@ -794,6 +882,136 @@ lemma soft_mem {P : Prec} {shift : Bool} {c : ℚ} {l u x y : List ℚ} (hx : In
     (by linarith) (by linarith) (by linarith) hpos
   exact add_bound q1 q2 hadd hr
 
+/-- **The error of the exponential as run**: a result between 0 and `expTop`, within the declared
+error of the exact value, then rounded to `P.out`. -/
+lemma expF_err {P : Prec} {c lo hi x y : ℚ} (h2 : x ≤ hi) (hok : expOkO P c lo hi = true)
+    (hy : ExpF P (some c) x y) :
+    ∃ t : ℚ, 0 ≤ t ∧ t ≤ expTop P.acc c hi ∧
+      |(t : ℝ) - Real.exp x| ≤ (libErr P.acc c (expUp hi) : ℚ) ∧
+        |y - t| ≤ outErr P (expTop P.acc c hi) := by
+  simp only [expOkO, expOkF, Bool.and_eq_true, decide_eq_true_eq] at hok
+  obtain ⟨⟨⟨⟨⟨hc, hu⟩, he⟩, -⟩, hM⟩, hO⟩ := hok
+  obtain ⟨t, ht, hr⟩ := hy
+  have hx : Real.exp x ≤ (expUp hi : ℝ) :=
+    (Real.exp_le_exp.2 (by exact_mod_cast h2)).trans (le_expUp hi)
+  obtain ⟨t0, t1⟩ := ht (hx.trans (by exact_mod_cast hM))
+  have hc' : (0 : ℝ) ≤ c := by exact_mod_cast hc
+  have hu' : (0 : ℝ) ≤ P.acc.u := by exact_mod_cast hu
+  have t2 : |(t : ℝ) - Real.exp x| ≤ (libErr P.acc c (expUp hi) : ℚ) := by
+    refine t1.trans ?_
+    unfold libErr
+    push_cast
+    exact mul_le_mul_of_nonneg_left (by linarith [mul_le_mul_of_nonneg_left hx hu']) hc'
+  have t3 : t ≤ expTop P.acc c hi := by
+    have := (abs_le.1 t2).2
+    have : (t : ℝ) ≤ (expTop P.acc c hi : ℚ) := by unfold expTop; push_cast; linarith
+    exact_mod_cast this
+  exact ⟨t, t0, t3, t2, out_err (by rw [abs_of_nonneg t0]; exact t3) hO hr⟩
+
+/-- **The exponential as run** lies between `expLoO` and `expHiO`. -/
+lemma expF_bound {P : Prec} {c : Option ℚ} {lo hi x y : ℚ} (h1 : lo ≤ x) (h2 : x ≤ hi)
+    (hok : (match c with | some c => expOkO P c lo hi | none => false) = true)
+    (hy : ExpF P c x y) : ∃ d, c = some d ∧ expLoO P d lo hi ≤ y ∧ y ≤ expHiO P d lo hi := by
+  cases c with
+  | none => exact absurd hy id
+  | some c =>
+    obtain ⟨t, t0, t1, t2, t3⟩ := expF_err h2 hok hy
+    have a := abs_le.1 t3
+    refine ⟨c, rfl, (downQ_le _).trans ?_, le_trans ?_ (le_upQ _)⟩
+    · have hl : (expDn lo : ℝ) ≤ Real.exp x :=
+        (expDn_le lo).trans (Real.exp_le_exp.2 (by exact_mod_cast h1))
+      have : max 0 (expDn lo - libErr P.acc c (expUp hi)) ≤ t := by
+        refine max_le t0 ?_
+        have : ((expDn lo - libErr P.acc c (expUp hi) : ℚ) : ℝ) ≤ t := by
+          push_cast; linarith [(abs_le.1 t2).1]
+        exact_mod_cast this
+      linarith [a.1]
+    · linarith [a.2]
+
+/-- **A library function of declared accuracy** lies between `optLo` and `optHi`. -/
+lemma optF_bound {P : Prec} {c : Option ℚ} {a b : ℚ} {r : ℝ} {y : ℚ} (h1 : (a : ℝ) ≤ r)
+    (h2 : r ≤ b) (hok : optOk P c a b = true) (hy : OptF P c r y) :
+    optLo P c a b ≤ y ∧ y ≤ optHi P c a b := by
+  cases c with
+  | none => exact absurd hy id
+  | some c => exact lib_bound h1 h2 hok hy
+
+/-- **Exact results rounded one by one** lie in `roundBox`. -/
+lemma round_mem {P : Prec} {bs : Array (Array ℚ × Array ℚ)} {op : GOp} {v y : Array ℚ}
+    (hv : BoxQ (op.box bs).1 (op.box bs).2 v) (hok : roundOk P bs op = true)
+    (hy : List.Forall₂ (AddF P) v.toList y.toList) :
+    BoxQ (roundBox P bs op).1 (roundBox P bs op).2 y := by
+  simp only [roundOk, Bool.and_eq_true] at hok
+  exact inBox_elem (fun _ _ _ _ h1 h2 hok hr => add_bound h1 h2 hok hr) hv hok.2 hy
+
+/-- The exact results over the fractions are those over the real numbers, in the exact box. -/
+lemma exact_mem {vals : Array (Array ℚ)} {bs : Array (Array ℚ × Array ℚ)} {op : GOp} {v : Array ℚ}
+    (h : ∀ i ∈ reads op, BoxQ (nodeB bs i).1 (nodeB bs i).2 (nodeQ vals i))
+    (hok : op.ok bs = true) (he : castA v = op.evalR (vals.map castA)) :
+    BoxQ (op.box bs).1 (op.box bs).2 v := by
+  rw [← boxA_cast, he]
+  exact GOp.box_mem op (fun i hi => by rw [node_cast]; exact boxA_cast.2 (h i hi)) hok
+
+lemma mul_cast (vals : Array (Array ℚ)) (a b : ℕ) :
+    castA (Array.zipWith (· * ·) (nodeQ vals a) (nodeQ vals b)) =
+      (GOp.mul a b).evalR (vals.map castA) := by
+  simp only [GOp.evalR, node_cast]
+  refine Array.ext (by simp [castA]) fun i h1 h2 => ?_
+  simp [castA]
+
+lemma square_cast (vals : Array (Array ℚ)) (s : ℕ) :
+    castA ((nodeQ vals s).map fun x => x * x) = (GOp.square s).evalR (vals.map castA) := by
+  simp only [GOp.evalR, node_cast]
+  refine Array.ext (by simp [castA]) fun i h1 h2 => ?_
+  simp [castA]
+
+lemma recip_cast (vals : Array (Array ℚ)) (s : ℕ) :
+    castA ((nodeQ vals s).map (1 / ·)) = (GOp.recip s).evalR (vals.map castA) := by
+  simp only [GOp.evalR, node_cast]
+  refine Array.ext (by simp [castA]) fun i h1 h2 => ?_
+  simp [castA]
+
+/-- A box of vectors of fractions, by the entries. -/
+lemma boxQ_iff {l u x : Array ℚ} : BoxQ l u x ↔ l.size = x.size ∧ u.size = x.size ∧
+    ∀ j, at0 l j ≤ at0 x j ∧ at0 x j ≤ at0 u j := by
+  unfold BoxQ
+  rw [inBox_iff]
+  simp only [Array.length_toList, at0_toList]
+
+/-- **A softmax by rows, as run**, lies in the box made of those of its rows. -/
+lemma softrows_mem {P : Prec} {shift : Bool} {c : ℚ} {n : ℕ} {l u x y : Array ℚ}
+    (hx : BoxQ l u x) (hn : 0 < n) (hm : l.size % n = 0)
+    (hok : ∀ k < l.size / n, softOkF P shift c (rowAt n l k).toList (rowAt n u k).toList = true)
+    (hs : y.size = x.size)
+    (hy : ∀ k < x.size / n, SoftF P shift c (rowAt n x k).toList (rowAt n y k).toList) :
+    BoxQ (ofRows n l.size fun k =>
+        (softBoxF P shift c (rowAt n l k).toList (rowAt n u k).toList).1.toArray)
+      (ofRows n l.size fun k =>
+        (softBoxF P shift c (rowAt n l k).toList (rowAt n u k).toList).2.toArray) y := by
+  obtain ⟨h1, h2, h3⟩ := boxQ_iff.1 hx
+  refine boxQ_iff.2 ⟨by rw [ofRows_size, h1, hs], by rw [ofRows_size, h1, hs], fun j => ?_⟩
+  rw [at0_ofRows, at0_ofRows]
+  split_ifs with hj
+  · have hk : j / n < l.size / n := by
+      rw [Nat.div_lt_iff_lt_mul hn, Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero hm)]
+      exact hj
+    have hrow : BoxQ (rowAt n l (j / n)) (rowAt n u (j / n)) (rowAt n x (j / n)) :=
+      boxQ_iff.2 ⟨by simp [rowAt], by simp [rowAt], fun t => by
+        simp only [rowAt, at0_rangeMap]
+        split_ifs
+        · exact h3 _
+        · exact ⟨le_rfl, le_rfl⟩⟩
+    have := soft_mem hrow (hok _ hk) (hy _ (h1 ▸ hk))
+    have := ((inBox_iff _ _ _).1 this).2.2 (j % n)
+    have e : (rowAt n y (j / n)).toList.getD (j % n) 0 = at0 y j := by
+      rw [at0_toList]
+      simp only [rowAt, at0_rangeMap, ite_eq_left (Nat.mod_lt j hn)]
+      rw [mul_comm, Nat.div_add_mod]
+    rw [e] at this
+    simpa [at0, Array.getD_eq_getD_getElem?, List.getD_eq_getElem?_getD] using this
+  · rw [at0_eq, dite_eq_right_of_eq_false (eq_false (by omega))]
+    exact ⟨le_rfl, le_rfl⟩
+
 /-- **One operation, as run in floating point**: if every node before it lies in its box and
 its conditions hold, every output it may give lies in the propagated box. -/
 theorem GOp.boxF_mem (P : Prec) (L : Lib) (op : GOp) {vals : Array (Array ℚ)}
@@ -838,6 +1056,49 @@ theorem GOp.boxF_mem (P : Prec) (L : Lib) (op : GOp) {vals : Array (Array ℚ)}
     rcases hc : L.exp with _ | c <;> simp only [hc, Bool.false_eq_true] at hok hy ⊢
     simp only [BoxQ]
     exact soft_mem (h s (by simp [reads])) hok hy
+  | softrows s n =>
+    simp only [GOp.okF] at hok
+    simp only [GOp.RunF] at hy
+    simp only [GOp.boxF]
+    rcases hc : L.exp with _ | c <;> simp only [hc, Bool.false_eq_true] at hok hy ⊢
+    simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range,
+      beq_iff_eq] at hok
+    exact softrows_mem (h s (by simp [reads])) hok.1.1 hok.2 hok.1.2 hy.1 hy.2
+  | mul a b =>
+    have hok' := hok
+    simp only [GOp.okF, roundOk, Bool.and_eq_true] at hok'
+    exact round_mem (exact_mem h hok'.1 (mul_cast vals a b)) hok hy
+  | square s =>
+    have hok' := hok
+    simp only [GOp.okF, roundOk, Bool.and_eq_true] at hok'
+    exact round_mem (exact_mem h hok'.1 (square_cast vals s)) hok hy
+  | recip s =>
+    have hok' := hok
+    simp only [GOp.okF, roundOk, Bool.and_eq_true] at hok'
+    exact round_mem (exact_mem h hok'.1 (recip_cast vals s)) hok hy
+  | exp s =>
+    simp only [GOp.okF] at hok
+    simp only [GOp.RunF] at hy
+    simp only [GOp.boxF]
+    rcases hc : L.exp with _ | c <;> simp only [hc, Bool.false_eq_true] at hok hy ⊢
+    exact inBox_elem (fun _ _ _ _ h1 h2 hok hr => by
+      obtain ⟨d, hd, hb⟩ := expF_bound (c := some c) h1 h2 hok hr
+      obtain rfl := Option.some.inj hd
+      exact hb) (h s (by simp [reads])) hok hy
+  | sin s =>
+    simp only [GOp.RunF] at hy
+    refine inBox_elem (R := fun (a : ℚ) b => OptF P L.sin (Real.sin a) b)
+      (fun lo hi x y h1 h2 hok hr => ?_) (h s (by simp [reads])) hok hy
+    have hm := TrigLine.sin_mem (l := lo) (u := hi) (z := x) (by exact_mod_cast h1)
+      (by exact_mod_cast h2)
+    exact optF_bound hm.1 hm.2 hok hr
+  | cos s =>
+    simp only [GOp.RunF] at hy
+    refine inBox_elem (R := fun (a : ℚ) b => OptF P L.cos (Real.cos a) b)
+      (fun lo hi x y h1 h2 hok hr => ?_) (h s (by simp [reads])) hok hy
+    have hm := TrigLine.cos_mem (l := lo) (u := hi) (z := x) (by exact_mod_cast h1)
+      (by exact_mod_cast h2)
+    exact optF_bound hm.1 hm.2 hok hr
 
 /-- One step of the runs: pushing an operation's output and its box keeps every node in its
 box. -/

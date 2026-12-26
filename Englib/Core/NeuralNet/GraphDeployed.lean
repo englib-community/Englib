@@ -52,53 +52,6 @@ namespace GraphProof
 
 open Finset
 
-/-- A vector of fractions as a real vector. -/
-noncomputable def castA (x : Array ℚ) : Array ℝ := x.map (Rat.cast : ℚ → ℝ)
-
-lemma castA_size (x : Array ℚ) : (castA x).size = x.size := by simp [castA]
-
-lemma at0_castA (x : Array ℚ) (j : ℕ) : at0 (castA x) j = (at0 x j : ℚ) := by
-  rw [castA, at0_map]
-  split_ifs with h
-  · rfl
-  · rw [at0_out (x := x) (by omega)]; simp
-
-lemma node_cast (vals : Array (Array ℚ)) (i : ℕ) :
-    node (vals.map castA) i = castA (nodeQ vals i) := by
-  simp only [node, nodeQ, Array.getD_eq_getD_getElem?, Array.getElem?_map]
-  cases vals[i]? <;> simp [castA]
-
-lemma inBox_iff : ∀ (l u x : List ℚ), InBox l u x ↔ l.length = x.length ∧ u.length = x.length ∧
-    ∀ j, l.getD j 0 ≤ x.getD j 0 ∧ x.getD j 0 ≤ u.getD j 0
-  | [], [], [] => by simp [InBox]
-  | [], [], _ :: _ => by simp [InBox]
-  | [], _ :: _, _ => iff_of_false (by simp [InBox]) fun h => by
-    have := h.1.trans h.2.1.symm; simp at this
-  | _ :: _, [], _ => iff_of_false (by simp [InBox]) fun h => by
-    have := h.1.trans h.2.1.symm; simp at this
-  | _ :: _, _ :: _, [] => by simp [InBox]
-  | a :: l, b :: u, c :: x => by
-    simp only [InBox, inBox_iff l u x, List.length_cons, Nat.add_right_cancel_iff]
-    constructor
-    · rintro ⟨h1, h2, h3, h4, h5⟩
-      refine ⟨h3, h4, fun j => ?_⟩
-      rcases j with _ | j
-      · exact ⟨h1, h2⟩
-      · simpa using h5 j
-    · rintro ⟨h3, h4, h5⟩
-      exact ⟨(h5 0).1, (h5 0).2, h3, h4, fun j => by simpa using h5 (j + 1)⟩
-
-lemma at0_toList (x : Array ℚ) (j : ℕ) : x.toList.getD j 0 = at0 x j := by
-  simp [at0, Array.getD_eq_getD_getElem?, List.getD_eq_getElem?_getD]
-
-/-- The boxes of `GraphFloat` and those of `Graph` say the same of a vector of fractions. -/
-lemma boxA_cast {l u x : Array ℚ} : BoxA l u (castA x) ↔ BoxQ l u x := by
-  unfold BoxA BoxQ
-  rw [inBox_iff]
-  simp only [castA_size, at0_castA, Array.length_toList, at0_toList]
-  refine and_congr_right fun _ => and_congr_right fun _ => forall_congr' fun j => ?_
-  exact and_congr (by exact_mod_cast Iff.rfl) (by exact_mod_cast Iff.rfl)
-
 /-! ### A run in floating point -/
 
 /-- An operation as run reads its nodes only. -/
@@ -358,6 +311,39 @@ theorem affineF_mem {P : Prec} {L : Lib} {bs : Boxes} {vals : Array (Array ℚ)}
         (by rw [castA_size]; omega)]
     simp
 
+/-- **The errors of exact results rounded one by one** are within `roundErr`. -/
+lemma roundErr_le {P : Prec} {bs : Boxes} {vals : Array (Array ℚ)} {op : GOp} {v y : Array ℚ}
+    (hv : BoxQ (op.box bs).1 (op.box bs).2 v) (he : castA v = op.evalR (vals.map castA))
+    (hok : (List.zipWith (fun lo hi => addOk P (amax lo hi)) (op.box bs).1.toList
+      (op.box bs).2.toList).all id = true)
+    (hy : List.Forall₂ (AddF P) v.toList y.toList) (j : ℕ) :
+    |at0 (castA y) j - at0 (op.evalR (vals.map castA)) j| ≤
+      ((ofGrid (at0 (roundErr P bs op) j) : ℚ) : ℝ) := by
+  obtain ⟨h1, h2, h3⟩ := boxQ_iff.1 hv
+  obtain ⟨hl, h⟩ := forall₂_getD hy
+  simp only [Array.length_toList] at hl
+  rw [← he, at0_castA, at0_castA]
+  unfold roundErr
+  dsimp only
+  rw [at0_zipWith]
+  split_ifs with hj
+  · have hyj := h j (by simp; omega)
+    have hj' : j < v.size := by omega
+    simp only [Array.getElem_toList, at0_toList] at hyj
+    have e : v[j] = at0 v j := by rw [at0_eq]; simp [hj']
+    rw [e] at hyj
+    simp only [List.all_eq_true, id_eq] at hok
+    have hokj := hok (addOk P (amax (op.box bs).1[j] (op.box bs).2[j])) (by
+      rw [List.mem_iff_getElem]
+      exact ⟨j, by simp [hj], by simp⟩)
+    have h3j := h3 j
+    rw [at0_eq (op.box bs).1, at0_eq (op.box bs).2] at h3j
+    simp only [hj.1, hj.2, dite_true] at h3j
+    refine le_ofGrid_up ?_
+    exact_mod_cast addF_err (abs_le_amax h3j.1 h3j.2) hokj hyj
+  · rw [at0_out (x := y) (by omega), at0_out (x := v) (by omega)]
+    simp [ofGrid_zero]
+
 /-- **The rounding errors of one operation** that is not affine: on values in the boxes, each entry
 of its output as run is within `errF` of the exact one. -/
 theorem errF_le {P : Prec} {L : Lib} {bs : Boxes} {vals : Array (Array ℚ)} (op : GOp)
@@ -444,6 +430,12 @@ theorem errF_le {P : Prec} {L : Lib} {bs : Boxes} {vals : Array (Array ℚ)} (op
         rw [← ba.1, ← bb.1]; exact hok.1
       rw [ite_eq_right hj, at0_out (x := y) (by omega), ite_eq_right (by omega)]
       simp [ofGrid_zero]
+  | mul a b =>
+    simp only [GOp.okF, roundOk, Bool.and_eq_true] at hok
+    exact roundErr_le (exact_mem hB hok.1 (mul_cast vals a b)) (mul_cast vals a b) hok.2 hy j
+  | square s =>
+    simp only [GOp.okF, roundOk, Bool.and_eq_true] at hok
+    exact roundErr_le (exact_mem hB hok.1 (square_cast vals s)) (square_cast vals s) hok.2 hy j
   | maxpool s groups =>
     simp only [GOp.RunF] at hy
     subst hy
@@ -458,6 +450,11 @@ theorem errF_le {P : Prec} {L : Lib} {bs : Boxes} {vals : Array (Array ℚ)} (op
   | sigmoid _ => simp [isSmooth] at hs
   | tanh _ => simp [isSmooth] at hs
   | softmax _ => simp [isSmooth] at hs
+  | softrows _ _ => simp [isSmooth] at hs
+  | exp _ => simp [isSmooth] at hs
+  | recip _ => simp [isSmooth] at hs
+  | sin _ => simp [isSmooth] at hs
+  | cos _ => simp [isSmooth] at hs
 
 /-- **The value of a library function lies between the lines**, moved apart by its declared
 error. -/
@@ -495,6 +492,50 @@ lemma libLines_hold {P : Prec} {c : Option ℚ} {r r' : SmoothLine.Lines} {z f :
     push_cast at e1 e3 ⊢
     linarith
 
+/-- **The exponential as run lies between its lines**, moved apart by its declared error and its
+rounding. -/
+lemma expLinesF_hold {P : Prec} {c : Option ℚ} {l u x y : ℚ} {r : SmoothLine.Lines} (h1 : l ≤ x)
+    (h2 : x ≤ u) (hr : expLinesF P l u c = some r) (hy : ExpF P c x y) :
+    r.Holds (x : ℝ) (y : ℝ) := by
+  cases c with
+  | none => simp [expLinesF] at hr
+  | some c =>
+    simp only [expLinesF] at hr
+    split_ifs at hr with hok
+    obtain rfl := Option.some.inj hr
+    obtain ⟨t, -, -, t2, t3⟩ := expF_err h2 hok hy
+    refine (SmoothLine.expLines_mem (by exact_mod_cast h1) (by exact_mod_cast h2)).widen ?_
+    have t3' : |(y : ℝ) - t| ≤ (outErr P (expTop P.acc c u) : ℚ) := by exact_mod_cast t3
+    have := abs_add_le ((y : ℝ) - t) (t - Real.exp x)
+    rw [sub_add_sub_cancel] at this
+    push_cast at t2 t3' ⊢
+    linarith
+
+/-- The reciprocal as run, entry by entry. -/
+lemma recip_entry {P : Prec} {x y : Array ℚ}
+    (h : List.Forall₂ (AddF P) (x.map (1 / ·)).toList y.toList) {j : ℕ} (hj : j < x.size) :
+    AddF P (1 / at0 x j) (at0 y j) := by
+  have := (forall₂_getD h).2 j (by simpa using hj)
+  rw [at0_toList] at this
+  simpa [at0_eq, hj] using this
+
+/-- **The reciprocal as run lies between its lines**, moved apart by its rounding. -/
+lemma recipLinesF_hold {P : Prec} {l u x y : ℚ} {r : SmoothLine.Lines} (h1 : l ≤ x)
+    (h2 : x ≤ u) (hr : recipLinesF P l u = some r) (hy : AddF P (1 / x) y) :
+    r.Holds (x : ℝ) (y : ℝ) := by
+  simp only [recipLinesF] at hr
+  split_ifs at hr with hok
+  obtain ⟨r', hr', rfl⟩ := Option.map_eq_some_iff.1 hr
+  refine (SmoothLine.recipLines_mem hr' (by exact_mod_cast h1) (by exact_mod_cast h2)).widen ?_
+  have h0 : noZero l u = true := by
+    unfold SmoothLine.recipLines at hr'
+    unfold noZero
+    split_ifs at hr' with h h' <;> simp [*]
+  obtain ⟨m1, m2⟩ := recip_mem h0 (x := (x : ℝ)) (by exact_mod_cast h1) (by exact_mod_cast h2)
+  have e := addF_err (abs_le_amax (p := 1 / u) (q := 1 / l) (x := 1 / x)
+    (by exact_mod_cast m1) (by exact_mod_cast m2)) hok hy
+  exact_mod_cast e
+
 lemma abs_sigR_le (x : ℝ) : |sigR x| ≤ 1 := by
   rw [SmoothLine.sigR_eq, abs_of_nonneg (Real.sigmoid_nonneg x)]; exact Real.sigmoid_le_one x
 
@@ -512,7 +553,8 @@ theorem run_float {P : Prec} {L : Lib} {ops : Array GOp} (h : wellFormed ops = t
       simp; omega
     rw [hop]
     simpa [Nat.add_comm] using this
-  refine ⟨h, fun i hi bs hB r hr => ?_, fun i hi s hs j hj l u h1 h2 r hr => ?_⟩
+  refine ⟨h, fun i hi bs hB r hr => ?_, fun i hi s hs j hj l u h1 h2 r hr => ?_,
+    fun h => absurd h (by simp [arithF])⟩
   · have hst := hstep i hi
     rw [node_cast]
     have hB' : ∀ s ∈ reads (ops.getD i default),
@@ -553,6 +595,17 @@ theorem run_float {P : Prec} {L : Lib} {ops : Array GOp} (h : wellFormed ops = t
       refine libLines_hold (Real.abs_tanh_lt_one _).le (SmoothLine.tanhLines_mem h1 h2) hr
         fun a ha => ?_
       simpa only [TanhF, ha] using hy
+    · exact expLinesF_hold (by exact_mod_cast h1) (by exact_mod_cast h2) hr (entry hst)
+    · exact recipLinesF_hold (by exact_mod_cast h1) (by exact_mod_cast h2) hr
+        (recip_entry hst hj)
+    · have hy := entry hst
+      refine libLines_hold (Real.abs_sin_le_one _) (SmoothLine.sinLines_mem h1 h2) hr
+        fun a ha => ?_
+      simpa only [OptF, ha] using hy
+    · have hy := entry hst
+      refine libLines_hold (Real.abs_cos_le_one _) (SmoothLine.cosLines_mem h1 h2) hr
+        fun a ha => ?_
+      simpa only [OptF, ha] using hy
 
 /-! ### The claims -/
 

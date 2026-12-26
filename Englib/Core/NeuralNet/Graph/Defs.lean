@@ -7,6 +7,7 @@ module
 
 public import Englib.Core.NeuralNet.Defs
 public import Englib.Core.Elementary.ExpInt.Defs
+public import Englib.Core.NeuralNet.TrigLine.Defs
 
 /-!
 # Networks as graphs of operations: definitions
@@ -31,7 +32,14 @@ namespace NeuralNet
 * `add a b`: the sum of two vectors (a residual connection);
 * `maxpool src groups`: `y_k = max_{j ∈ groups_k} x_j` (max pooling; each group nonempty);
 * `sigmoid src`: `1 / (1 + e^(−x))`; `tanh src`: `tanh x`;
-* `softmax src`: `y_i = e^(x_i) / Σ_j e^(x_j)`.
+* `softmax src`: `y_i = e^(x_i) / Σ_j e^(x_j)`;
+* `softrows src n`: the softmax of each row of `n` entries, one row after the other (the last axis
+  of an attention's scores);
+* `mul a b`: the products of the entries of two vectors, one by one (a matrix product is an affine
+  map that copies the entries, a `mul`, and an affine map that sums); `square src`: `x²`, whose
+  bounds are tighter than those of `mul` with the same node twice;
+* `exp src`: `e^x`; `recip src`: `1 / x`, only where the box of `x` leaves out 0;
+* `sin src`, `cos src`: sine and cosine, in radians.
 
 The meaning of each, over the real numbers, is `GOp.evalR` in `Englib.Core.NeuralNet.Graph`. -/
 inductive GOp where
@@ -51,12 +59,27 @@ inductive GOp where
   | tanh (src : Nat)
   /-- The softmax of the whole vector. -/
   | softmax (src : Nat)
+  /-- The softmax of each row of `n` entries. -/
+  | softrows (src n : Nat)
+  /-- The product of two vectors, entry by entry. -/
+  | mul (a b : Nat)
+  /-- The square. -/
+  | square (src : Nat)
+  /-- The exponential. -/
+  | exp (src : Nat)
+  /-- The reciprocal. -/
+  | recip (src : Nat)
+  /-- The sine. -/
+  | sin (src : Nat)
+  /-- The cosine. -/
+  | cos (src : Nat)
   deriving Repr, Inhabited
 
 /-- The nodes that an operation reads. -/
 def reads : GOp → List Nat
-  | .affine s _ _ | .relu s | .leaky s _ | .maxpool s _ | .sigmoid s | .tanh s | .softmax s => [s]
-  | .add a b => [a, b]
+  | .affine s _ _ | .relu s | .leaky s _ | .maxpool s _ | .sigmoid s | .tanh s | .softmax s
+  | .softrows s _ | .square s | .exp s | .recip s | .sin s | .cos s => [s]
+  | .add a b | .mul a b => [a, b]
 
 /-- The entry `j` of a vector, 0 outside it. -/
 def at0 {α : Type} [Zero α] (x : Array α) (j : Nat) : α := x.getD j 0
@@ -121,19 +144,52 @@ def softHi (l u : Array Rat) : Array Rat :=
     let D := 1 + expDn (-at0 u i) * (SL - expDn (at0 l i))
     if 0 < D then 1 / D else 1
 
+/-- Row `k` of a vector cut into rows of `n` entries. -/
+def rowAt {α : Type} [Zero α] (n : Nat) (x : Array α) (k : Nat) : Array α :=
+  (Array.range n).map fun j => at0 x (k * n + j)
+
+/-- A vector of `m` entries made of rows of `n` entries: entry `i` is entry `i % n` of row
+`i / n`. -/
+def ofRows {α : Type} [Zero α] (n m : Nat) (row : Nat → Array α) : Array α :=
+  let rows := (Array.range (m / n + 1)).map row
+  (Array.range m).map fun i => at0 (rows.getD (i / n) #[]) (i % n)
+
+/-- The least product `t s` for `t ∈ [a, b]`, `s ∈ [c, d]`. -/
+def imulLo (a b c d : Rat) : Rat := min (min (a * c) (a * d)) (min (b * c) (b * d))
+
+/-- The greatest product `t s` for `t ∈ [a, b]`, `s ∈ [c, d]`. -/
+def imulHi (a b c d : Rat) : Rat := max (max (a * c) (a * d)) (max (b * c) (b * d))
+
+/-- The least square over `[lo, hi]`: 0 if 0 is inside. -/
+def sqLo (lo hi : Rat) : Rat := if 0 ≤ lo then lo * lo else if hi ≤ 0 then hi * hi else 0
+
+/-- The greatest square over `[lo, hi]`: at an end. -/
+def sqHi (lo hi : Rat) : Rat := max (lo * lo) (hi * hi)
+
+/-- Whether an interval leaves out 0. -/
+def noZero (lo hi : Rat) : Bool := decide (0 < lo) || decide (hi < 0)
+
 /-- The box of node `i`, empty if there is none. -/
 def nodeB (bs : Array (Array Rat × Array Rat)) (i : Nat) : Array Rat × Array Rat :=
   bs.getD i (#[], #[])
 
-/-- The conditions of an operation: nonempty groups, and the two vectors of a sum of the same
-length (a leaky slope may be any fraction). -/
+/-- The conditions of an operation on the sizes of the vectors that it reads: nonempty groups, and
+the two vectors of a sum or a product of the same length. -/
+def GOp.fits (bs : Array (Array Rat × Array Rat)) : GOp → Bool
+  | .add a b | .mul a b => (nodeB bs a).1.size == (nodeB bs b).1.size
+  | .maxpool _ groups => groups.all (·.size > 0)
+  | _ => true
+
+/-- The conditions of an operation: those on the sizes (`GOp.fits`; a leaky slope may be any
+fraction), and an interval that leaves out 0 for each reciprocal. -/
 def GOp.ok (bs : Array (Array Rat × Array Rat)) : GOp → Bool
   | .affine _ _ _ => true
   | .relu _ => true
   | .leaky _ _ => true
-  | .add a b => (nodeB bs a).1.size == (nodeB bs b).1.size
+  | .add a b | .mul a b => (nodeB bs a).1.size == (nodeB bs b).1.size
   | .maxpool _ groups => groups.all (·.size > 0)
-  | .sigmoid _ | .tanh _ | .softmax _ => true
+  | .sigmoid _ | .tanh _ | .softmax _ | .softrows _ _ | .square _ | .exp _ | .sin _ | .cos _ => true
+  | .recip s => let (l, u) := nodeB bs s; (Array.zipWith noZero l u).all id
 
 /-- The box of an operation's output, from the boxes of the nodes before it. -/
 def GOp.box (bs : Array (Array Rat × Array Rat)) : GOp → Array Rat × Array Rat
@@ -155,6 +211,27 @@ def GOp.box (bs : Array (Array Rat × Array Rat)) : GOp → Array Rat × Array R
     let (l, u) := nodeB bs s
     (l.map fun a => 2 * sigLo (2 * a) - 1, u.map fun b => 2 * sigHi (2 * b) - 1)
   | .softmax s => let (l, u) := nodeB bs s; (softLo l u, softHi l u)
+  | .softrows s n =>
+    let (l, u) := nodeB bs s
+    (ofRows n l.size fun k => softLo (rowAt n l k) (rowAt n u k),
+      ofRows n l.size fun k => softHi (rowAt n l k) (rowAt n u k))
+  | .mul a b =>
+    let (la, ua) := nodeB bs a
+    let (lb, ub) := nodeB bs b
+    let n := min la.size lb.size
+    ((Array.range n).map fun j => imulLo (at0 la j) (at0 ua j) (at0 lb j) (at0 ub j),
+      (Array.range n).map fun j => imulHi (at0 la j) (at0 ua j) (at0 lb j) (at0 ub j))
+  | .square s =>
+    let (l, u) := nodeB bs s
+    (Array.zipWith sqLo l u, Array.zipWith sqHi l u)
+  | .exp s => let (l, u) := nodeB bs s; (l.map expDn, u.map expUp)
+  | .recip s => let (l, u) := nodeB bs s; (u.map (1 / ·), l.map (1 / ·))
+  | .sin s =>
+    let (l, u) := nodeB bs s
+    (Array.zipWith TrigLine.sinLow l u, Array.zipWith TrigLine.sinHigh l u)
+  | .cos s =>
+    let (l, u) := nodeB bs s
+    (Array.zipWith TrigLine.cosLow l u, Array.zipWith TrigLine.cosHigh l u)
 
 /-- Interval propagation through the graph: whether every operation met its conditions, and the
 boxes of all the nodes. -/

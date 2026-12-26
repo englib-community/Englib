@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.NeuralNet.Graph.Defs
+public import Englib.Core.NeuralNet.TrigLine
 public import Englib.Core.NeuralNet
 public import Englib.Core.Elementary.ExpInt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
@@ -26,6 +27,9 @@ rational arithmetic:
   monotone in each input; the leaky ReLU of slope `a < 0` (not monotone: `a = −1` is `|x|`) by
   its least value, at an end or at its kink 0, and its greatest, at an end (`leaky_mem`);
 - the sigmoid and tanh at the ends too, with `e^x` enclosed by `Englib.Core.Elementary.Exp`;
+- a product by its values at the corners (`imul_mem`), a square at the ends or at 0 (`sq_mem`), the
+  reciprocal at the ends, on an interval that leaves out 0 (`recip_mem`), the exponential at the
+  ends, the sine and cosine by `Englib.Core.NeuralNet.TrigLine`;
 - softmax entry `i` as `1 / (1 + e^(−x_i) Σ_{j ≠ i} e^(x_j))`, decreasing in the other entries
   and increasing in `x_i`: each bound takes `x_i` at one end and the others at the other.
 The boxes of all the nodes are computed in order (`gBoxes`), and every node's vector lies in its
@@ -62,7 +66,7 @@ interval bound propagation
 ## Summary
 
 - Contents: networks as graphs of sparse affine maps, ReLU, leaky ReLU, sums, max pooling,
-  sigmoid, tanh and softmax
+  sigmoid, tanh, softmax, products, squares, exponentials, reciprocals, sines and cosines
 - Results: **every input in a box gives an output within the computed bounds**
 -/
 
@@ -113,6 +117,13 @@ def GOp.evalR (vals : Array (Array ℝ)) : GOp → Array ℝ
   | .sigmoid s => (node vals s).map sigR
   | .tanh s => (node vals s).map Real.tanh
   | .softmax s => softR (node vals s)
+  | .softrows s n => ofRows n (node vals s).size fun k => softR (rowAt n (node vals s) k)
+  | .mul a b => Array.zipWith (· * ·) (node vals a) (node vals b)
+  | .square s => (node vals s).map fun x => x * x
+  | .exp s => (node vals s).map Real.exp
+  | .recip s => (node vals s).map (1 / ·)
+  | .sin s => (node vals s).map Real.sin
+  | .cos s => (node vals s).map Real.cos
 
 /-- The vectors of all the nodes: the input, then each operation in turn. -/
 def gRun (ops : List GOp) (x : Array ℝ) : Array (Array ℝ) :=
@@ -488,6 +499,106 @@ lemma box_softmax {l u : Array ℚ} {x : Array ℝ} (h : BoxA l u x) :
     exact ⟨softLo_le h j hj, le_softHi h j hj⟩
   · simp [hj]
 
+/-- A row of a vector of the box lies in the same row of the box. -/
+lemma box_rowAt (n k : ℕ) {l u : Array ℚ} {x : Array ℝ} (h : BoxA l u x) :
+    BoxA (rowAt n l k) (rowAt n u k) (rowAt n x k) := by
+  refine ⟨by simp [rowAt], by simp [rowAt], fun j => ?_⟩
+  simp only [rowAt, at0_rangeMap]
+  split_ifs
+  · exact h.2.2 _
+  · simp
+
+lemma ofRows_size {α : Type} [Zero α] (n m : ℕ) (row : ℕ → Array α) :
+    (ofRows n m row).size = m := by simp [ofRows]
+
+/-- Entry `i` of a vector made of rows. -/
+lemma at0_ofRows {α : Type} [Zero α] (n m : ℕ) (row : ℕ → Array α) (i : ℕ) :
+    at0 (ofRows n m row) i = if i < m then at0 (row (i / n)) (i % n) else 0 := by
+  simp only [ofRows, at0_rangeMap]
+  by_cases hi : i < m
+  · have : i / n < m / n + 1 := Nat.lt_succ_of_le (Nat.div_le_div_right hi.le)
+    simp [hi, Array.getD_eq_getD_getElem?, this]
+  · simp [hi]
+
+/-- A vector made of rows, each in its box, lies in the box made of these. -/
+lemma box_ofRows (n m : ℕ) {l u : ℕ → Array ℚ} {x : ℕ → Array ℝ}
+    (h : ∀ k, BoxA (l k) (u k) (x k)) :
+    BoxA (ofRows n m l) (ofRows n m u) (ofRows n m x) := by
+  refine ⟨by simp only [ofRows_size], by simp only [ofRows_size], fun j => ?_⟩
+  simp only [at0_ofRows]
+  split_ifs
+  · exact (h _).2.2 _
+  · simp
+
+/-- A product of two numbers of two intervals is between the least and the greatest of the four
+products of the ends. -/
+lemma imul_mem {a b c d : ℚ} {t s : ℝ} (ht1 : (a : ℝ) ≤ t) (ht2 : t ≤ b) (hs1 : (c : ℝ) ≤ s)
+    (hs2 : s ≤ d) : (imulLo a b c d : ℝ) ≤ t * s ∧ t * s ≤ (imulHi a b c d : ℝ) := by
+  unfold imulLo imulHi
+  push_cast
+  have ha1 : min ((a : ℝ) * c) (a * d) ≤ a * s := by
+    rcases le_total 0 (a : ℝ) with h | h
+    · exact (min_le_left _ _).trans (by nlinarith)
+    · exact (min_le_right _ _).trans (by nlinarith)
+  have hb1 : min ((b : ℝ) * c) (b * d) ≤ b * s := by
+    rcases le_total 0 (b : ℝ) with h | h
+    · exact (min_le_left _ _).trans (by nlinarith)
+    · exact (min_le_right _ _).trans (by nlinarith)
+  have ha2 : (a : ℝ) * s ≤ max ((a : ℝ) * c) (a * d) := by
+    rcases le_total 0 (a : ℝ) with h | h
+    · exact (by nlinarith : (a : ℝ) * s ≤ a * d).trans (le_max_right _ _)
+    · exact (by nlinarith : (a : ℝ) * s ≤ a * c).trans (le_max_left _ _)
+  have hb2 : (b : ℝ) * s ≤ max ((b : ℝ) * c) (b * d) := by
+    rcases le_total 0 (b : ℝ) with h | h
+    · exact (by nlinarith : (b : ℝ) * s ≤ b * d).trans (le_max_right _ _)
+    · exact (by nlinarith : (b : ℝ) * s ≤ b * c).trans (le_max_left _ _)
+  have h1 : min ((a : ℝ) * s) (b * s) ≤ t * s := by
+    rcases le_total 0 s with h | h
+    · exact (min_le_left _ _).trans (by nlinarith)
+    · exact (min_le_right _ _).trans (by nlinarith)
+  have h2 : t * s ≤ max ((a : ℝ) * s) (b * s) := by
+    rcases le_total 0 s with h | h
+    · exact (by nlinarith : t * s ≤ b * s).trans (le_max_right _ _)
+    · exact (by nlinarith : t * s ≤ a * s).trans (le_max_left _ _)
+  exact ⟨(min_le_min ha1 hb1).trans h1, h2.trans (max_le_max ha2 hb2)⟩
+
+/-- The square of a number of an interval is between `sqLo` and `sqHi`. -/
+lemma sq_mem {lo hi : ℚ} {x : ℝ} (h1 : (lo : ℝ) ≤ x) (h2 : x ≤ hi) :
+    (sqLo lo hi : ℝ) ≤ x * x ∧ x * x ≤ (sqHi lo hi : ℝ) := by
+  unfold sqLo sqHi
+  constructor
+  · split_ifs with h h'
+    · have : (0 : ℝ) ≤ lo := by exact_mod_cast h
+      push_cast; nlinarith
+    · have : (hi : ℝ) ≤ 0 := by exact_mod_cast h'
+      push_cast; nlinarith
+    · push_cast; exact mul_self_nonneg x
+  · push_cast
+    rcases le_total 0 x with h | h
+    · exact le_max_of_le_right (by nlinarith)
+    · exact le_max_of_le_left (by nlinarith)
+
+/-- The reciprocal of a number of an interval that leaves out 0 is between those of its ends. -/
+lemma recip_mem {lo hi : ℚ} (h0 : noZero lo hi = true) {x : ℝ} (h1 : (lo : ℝ) ≤ x) (h2 : x ≤ hi) :
+    ((1 / hi : ℚ) : ℝ) ≤ 1 / x ∧ 1 / x ≤ ((1 / lo : ℚ) : ℝ) := by
+  simp only [noZero, Bool.or_eq_true, decide_eq_true_eq] at h0
+  push_cast
+  rcases h0 with h | h
+  · have hl : (0 : ℝ) < lo := by exact_mod_cast h
+    exact ⟨one_div_le_one_div_of_le (hl.trans_le h1) h2, one_div_le_one_div_of_le hl h1⟩
+  · have hh : (hi : ℝ) < 0 := by exact_mod_cast h
+    exact ⟨one_div_le_one_div_of_neg_of_le hh h2,
+      one_div_le_one_div_of_neg_of_le (h2.trans_lt hh) h1⟩
+
+/-- The condition of a reciprocal, entry by entry. -/
+lemma noZero_of_ok {s : ℕ} {bs : Array (Array ℚ × Array ℚ)}
+    (hok : (GOp.recip s).ok bs = true) (j : ℕ) (h1 : j < (nodeB bs s).1.size)
+    (h2 : j < (nodeB bs s).2.size) :
+    noZero (at0 (nodeB bs s).1 j) (at0 (nodeB bs s).2 j) = true := by
+  simp only [GOp.ok, Array.all_eq_true, id_eq] at hok
+  have := hok j (by simp; omega)
+  simpa [at0_eq, h1, h2] using this
+
 /-- **One operation**: if every node before it lies in its box, its output lies in the
 propagated box. -/
 theorem GOp.box_mem (op : GOp) {vals : Array (Array ℝ)} {bs : Array (Array ℚ × Array ℚ)}
@@ -511,6 +622,33 @@ theorem GOp.box_mem (op : GOp) {vals : Array (Array ℝ)} {bs : Array (Array ℚ
     · have := le_sigHi (b := 2 * b) (x := 2 * x) (by push_cast; linarith)
       rw [tanh_eq]; push_cast; linarith
   | softmax s => exact box_softmax (h s (by simp [reads]))
+  | softrows s n =>
+    have hs := h s (by simp [reads])
+    simp only [GOp.box, GOp.evalR]
+    rw [hs.1]
+    exact box_ofRows _ _ fun k => box_softmax (box_rowAt n k hs)
+  | mul a b =>
+    obtain ⟨a1, a2, a3⟩ := h a (by simp [reads])
+    obtain ⟨b1, b2, b3⟩ := h b (by simp [reads])
+    refine ⟨by simp [GOp.box, GOp.evalR, a1, b1], by simp [GOp.box, GOp.evalR, a1, b1],
+      fun j => ?_⟩
+    simp only [GOp.box, GOp.evalR, at0_rangeMap, at0_zipWith', a1, b1, lt_min_iff]
+    split_ifs
+    · exact imul_mem (a3 j).1 (a3 j).2 (b3 j).1 (b3 j).2
+    · simp
+  | square s => exact box_map2 (fun lo hi x h1 h2 => sq_mem h1 h2) (h s (by simp [reads]))
+  | exp s =>
+    exact box_map (fun _ _ hx => (expDn_le _).trans (Real.exp_le_exp.2 hx))
+      (fun _ _ hx => (Real.exp_le_exp.2 hx).trans (le_expUp _)) (h s (by simp [reads]))
+  | recip s =>
+    obtain ⟨h1, h2, h3⟩ := h s (by simp [reads])
+    refine ⟨by simp [GOp.box, GOp.evalR, h2], by simp [GOp.box, GOp.evalR, h1], fun j => ?_⟩
+    simp only [GOp.box, GOp.evalR, at0_map, h1, h2]
+    split_ifs with hj
+    · refine recip_mem (noZero_of_ok hok j (by omega) (by omega)) (h3 j).1 (h3 j).2
+    · simp
+  | sin s => exact box_map2 (fun lo hi x h1 h2 => TrigLine.sin_mem h1 h2) (h s (by simp [reads]))
+  | cos s => exact box_map2 (fun lo hi x h1 h2 => TrigLine.cos_mem h1 h2) (h s (by simp [reads]))
 
 /-- The empty vector lies in the empty box. -/
 lemma boxA_empty : BoxA #[] #[] #[] := ⟨rfl, rfl, fun _ => by simp [at0]⟩

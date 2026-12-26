@@ -24,12 +24,6 @@ namespace NeuralNet
 and a row of the greatest. -/
 abbrev Slopes := Array (Array Rat) × Array (Array Rat)
 
-/-- The least product `t s` for `t ∈ [a, b]`, `s ∈ [c, d]`. -/
-def imulLo (a b c d : Rat) : Rat := min (min (a * c) (a * d)) (min (b * c) (b * d))
-
-/-- The greatest product `t s` for `t ∈ [a, b]`, `s ∈ [c, d]`. -/
-def imulHi (a b c d : Rat) : Rat := max (max (a * c) (a * d)) (max (b * c) (b * d))
-
 /-- Row `k` of a matrix, empty if there is none. -/
 def rowOf (S : Array (Array Rat)) (k : Nat) : Array Rat := S.getD k #[]
 
@@ -76,6 +70,11 @@ def gmaxCol (S : Array (Array Rat)) (g : Array Nat) (j : Nat) : Rat :=
   | [] => 0
   | i :: is => is.foldl (fun m k => max m (at0 (rowOf S k) j)) (at0 (rowOf S i) j)
 
+/-- The slopes of the reciprocal over `[lo, hi]`, which leaves out 0: between `−1 / e²` at the end
+`e` nearest to 0 and at the other. -/
+def recipT (lo hi : Rat) : Rat × Rat :=
+  if 0 < lo then (-1 / (lo * lo), -1 / (hi * hi)) else (-1 / (hi * hi), -1 / (lo * lo))
+
 /-- The slopes of an operation's output with respect to the `n` inputs, from the boxes and slopes
 of the nodes before it; `none` where they are not computed (softmax, or an affine map whose bias
 has not one entry per row). -/
@@ -106,7 +105,29 @@ def GOp.slope (n : Nat) (bs : Array (Array Rat × Array Rat)) (ss : Array Slopes
     let S := nodeS ss s
     some (groups.map fun g => (Array.range n).map (gminCol S.1 g),
       groups.map fun g => (Array.range n).map (gmaxCol S.2 g))
-  | .softmax _ => none
+  | .mul a b =>
+    let A := nodeS ss a
+    let B := nodeS ss b
+    let (la, ua) := nodeB bs a
+    let (lb, ub) := nodeB bs b
+    let m := min la.size lb.size
+    let SA := scaleS n m (fun k => (at0 lb k, at0 ub k)) A
+    let SB := scaleS n m (fun k => (at0 la k, at0 ua k)) B
+    some ((Array.range m).map fun k => (Array.range n).map fun j =>
+        at0 (rowOf SA.1 k) j + at0 (rowOf SB.1 k) j,
+      (Array.range m).map fun k => (Array.range n).map fun j =>
+        at0 (rowOf SA.2 k) j + at0 (rowOf SB.2 k) j)
+  | .square s =>
+    let (l, u) := nodeB bs s
+    some (scaleS n l.size (fun k => (2 * at0 l k, 2 * at0 u k)) (nodeS ss s))
+  | .exp s =>
+    let (l, u) := nodeB bs s
+    some (scaleS n l.size (fun k => (expDn (at0 l k), expUp (at0 u k))) (nodeS ss s))
+  | .recip s =>
+    let (l, u) := nodeB bs s
+    some (scaleS n l.size (fun k => recipT (at0 l k) (at0 u k)) (nodeS ss s))
+  | .sin s | .cos s => some (scaleS n (nodeB bs s).1.size (fun _ => (-1, 1)) (nodeS ss s))
+  | .softmax _ | .softrows _ _ => none
 
 /-- The slopes of the input with respect to itself: the identity. -/
 def idSlopes (n : Nat) : Slopes :=

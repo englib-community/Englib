@@ -23,6 +23,12 @@ namespace NeuralNet
 
 namespace GraphProof
 
+/-- Bounds on the rounding errors of an operation whose exact results are rounded one by one, on the
+grid. -/
+def roundErr (P : Prec) (bs : Boxes) (op : GOp) : Array Int :=
+  let b := op.box bs
+  Array.zipWith (fun lo hi => up gridBits (addErr P (amax lo hi))) b.1 b.2
+
 /-- Bounds on the rounding errors of the output of an operation that is not affine, for inputs in
 the boxes: those of `GOp.boxF` (`addErr`, `leakyErr`), on the grid. Nothing for the exact
 operations, nor for the smooth ones, known by their box. -/
@@ -34,6 +40,8 @@ def errF (P : Prec) (bs : Boxes) : GOp → Array Int
     let q := nodeB bs b
     (Array.range p.1.size).map fun j =>
       up gridBits (addErr P (amax (at0 p.1 j + at0 q.1 j) (at0 p.2 j + at0 q.2 j)))
+  | .mul a b => roundErr P bs (.mul a b)
+  | .square s => roundErr P bs (.square s)
   | _ => #[]
 
 /-- A bound on the error of a library function of declared accuracy `c`, its exact value at most 1
@@ -51,11 +59,27 @@ def libLines (P : Prec) (r : SmoothLine.Lines) : Option Rat → Option SmoothLin
       some (r.widen (libErr1 P c))
     else none
 
+/-- Lines around the library's exponential of declared accuracy `c` for `z ≤ u`, from those of the
+exact one, where it cannot overflow. -/
+def expLinesF (P : Prec) (l u : Rat) : Option Rat → Option SmoothLine.Lines
+  | none => none
+  | some c =>
+    if expOkO P c l u then
+      some ((SmoothLine.expLines l u).widen
+        (libErr P.acc c (expUp u) + outErr P (expTop P.acc c u)))
+    else none
+
+/-- Lines around the reciprocal as run, rounded as an entry of a sum, for an input in `[l, u]`,
+which leaves out 0. -/
+def recipLinesF (P : Prec) (l u : Rat) : Option SmoothLine.Lines :=
+  let M := amax (1 / u) (1 / l)
+  if addOk P M then (SmoothLine.recipLines l u).map (·.widen (addErr P M)) else none
+
 /-- **The arithmetic of a network run in floating point** with the precisions `P` and the library
 `L`: for an affine map, the bounds of `affineBounds` widened by the rounding error of each row
 (`rowErrA`, for its bound of `|b| + Σ |w_j x_j|`); for the others, `GOp.boxF` and `errF`. The lines
-are those of a sigmoid or a tanh of declared accuracy; a sigmoid computed from the exponential has
-its box only. -/
+are those of a reciprocal, and of a sigmoid, a tanh, an exponential, a sine or a cosine of declared
+accuracy; a sigmoid computed from the exponential and a softmax have their box only. -/
 def arithF (P : Prec) (L : Lib) : Arith where
   step T bs op :=
     match op with
@@ -71,6 +95,10 @@ def arithF (P : Prec) (L : Lib) : Arith where
   line
     | .sigmoid _, l, u => libLines P (SmoothLine.sigLines l u) L.sigmoid
     | .tanh _, l, u => libLines P (SmoothLine.tanhLines l u) L.tanh
+    | .exp _, l, u => expLinesF P l u L.exp
+    | .recip _, l, u => recipLinesF P l u
+    | .sin _, l, u => libLines P (SmoothLine.sinLines l u) L.sin
+    | .cos _, l, u => libLines P (SmoothLine.cosLines l u) L.cos
     | _, _, _ => none
 
 /-- **The check** for the network as run in floating point. -/

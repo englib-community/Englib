@@ -8,7 +8,7 @@ module
 public import Englib.Core.NeuralNet.Graph.Defs
 
 /-!
-# Lines below and above the sigmoid and tanh: definitions
+# Lines below and above smooth functions: definitions
 
 The definitions of `Englib.Core.NeuralNet.SmoothLine` (see there for what they mean), without its
 theorems, so that the checker runs them without Mathlib.
@@ -116,6 +116,75 @@ def sigLines (l u : Rat) : Lines :=
 def tanhLines (l u : Rat) : Lines :=
   let r := sigLines (2 * l) (2 * u)
   ⟨4 * r.a, 2 * r.b - 1, 4 * r.c, 2 * r.d - 1⟩
+
+/-! ### The exponential, the reciprocal, the sine and cosine -/
+
+/-- `q` rounded up to a multiple of `2^(−lineBits)`. -/
+def ceilL (q : Rat) : Rat := -floorL (-q)
+
+/-- A line above `e^z` on `[a, b]`, from `P ≥ e^a` and `Q ≥ e^b`: about the chord. The exponential
+is convex, so any line that is above it at the ends is above it between them. -/
+def expAbove (P Q a b : Rat) : Rat × Rat :=
+  let s := if a < b then floorL ((Q - P) / (b - a)) else 0
+  (s, ceilL (max (P - s * a) (Q - s * b)))
+
+/-- A lower bound of `e^t (1 + e − t)`, the tangent at `t`, for `e^t` in `[P, Q]`. -/
+def expTangent (P Q t e : Rat) : Rat := min (P * (1 + e - t)) (Q * (1 + e - t))
+
+/-- A line below `e^z` on `[a, b]`, from `e^t` in `[P, Q]`: about the tangent at `t`. -/
+def expBelow (P Q t a b : Rat) : Rat × Rat :=
+  let s := floorL P
+  (s, floorL (min (expTangent P Q t a - s * a) (expTangent P Q t b - s * b)))
+
+/-- **Lines around the exponential** on `[l, u]`. -/
+def expLines (l u : Rat) : Lines :=
+  let t := floorL ((l + u) / 2)
+  let p := expBelow (expDn t) (expUp t) t l u
+  let q := expAbove (expUp l) (expUp u) l u
+  ⟨p.1, p.2, q.1, q.2⟩
+
+/-- Lines around `1 / z` on `[l, u]`, `l > 0`: about the tangent at the middle and the chord. -/
+def recipPos (l u : Rat) : Lines :=
+  let t := (l + u) / 2
+  let s := floorL (-1 / (t * t))
+  let v (e : Rat) := 2 / t - e / (t * t) - s * e
+  let c := floorL (-1 / (l * u))
+  ⟨s, floorL (min (v l) (v u)), c, ceilL (max (1 / l - c * l) (1 / u - c * u))⟩
+
+/-- **Lines around the reciprocal** on `[l, u]`, which leaves out 0 (`none` otherwise); below 0 from
+`1 / z = −(1 / (−z))`. -/
+def recipLines (l u : Rat) : Option Lines :=
+  if 0 < l then some (recipPos l u)
+  else if u < 0 then
+    let r := recipPos (-u) (-l)
+    some ⟨r.c, -r.d, r.a, -r.b⟩
+  else none
+
+/-- A line below the function of some samples, within `h` of one of them: the slope is that of the
+chord, or that at a sample, whichever gives the highest line at `m`. Any slope is true. -/
+def trigBelow (h m : Rat) (ps : List TrigLine.Sample) : Rat × Rat :=
+  let chord := match ps.head?, ps.getLast? with
+    | some p, some q => if p.t < q.t then (q.v - p.v) / (q.t - p.t) else 0
+    | _, _ => 0
+  let line (s : Rat) : Rat × Rat := let s := floorL s; (s, floorL (TrigLine.lowConst s h ps))
+  ps.foldl (fun r p =>
+    let q := line p.a
+    if r.1 * m + r.2 < q.1 * m + q.2 then q else r) (line chord)
+
+/-- Lines around a function, from its samples `f` and those `g` of the function with its sign
+changed. -/
+def trigLines (f g : TrigLine.Angle → TrigLine.Sample) (l u : Rat) : Lines :=
+  let ps := TrigLine.angles l u
+  let h := TrigLine.half l u
+  let p := trigBelow h ((l + u) / 2) (ps.map f)
+  let q := trigBelow h ((l + u) / 2) (ps.map g)
+  ⟨p.1, p.2, -q.1, -q.2⟩
+
+/-- **Lines around the sine** on `[l, u]`. -/
+def sinLines (l u : Rat) : Lines := trigLines TrigLine.sinS TrigLine.negSinS l u
+
+/-- **Lines around the cosine** on `[l, u]`. -/
+def cosLines (l u : Rat) : Lines := trigLines TrigLine.cosS TrigLine.negCosS l u
 
 /-- The lines moved apart by `e`. -/
 def Lines.widen (r : Lines) (e : Rat) : Lines := ⟨r.a, r.b - e, r.c, r.d + e⟩

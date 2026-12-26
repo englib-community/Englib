@@ -78,11 +78,12 @@ open Englib.NeuralNet
 /-- One operation of a network graph in JSON; which fields it needs depends on `op`. -/
 structure GraphOpLit where
   /-- `"dense"`, `"sparse"`, `"conv2d"`, `"scale"`, `"relu"`, `"leakyRelu"`, `"add"`,
-  `"maxpool2d"`, `"maxpool"`, `"globalMaxPool"`, `"sigmoid"`, `"tanh"` or `"softmax"`. -/
+  `"maxpool2d"`, `"maxpool"`, `"globalMaxPool"`, `"sigmoid"`, `"tanh"`, `"softmax"`, `"mul"`,
+  `"square"`, `"exp"`, `"reciprocal"`, `"sin"` or `"cos"`. -/
   op : String
   /-- The node it reads (default: the node just before it). -/
   input : Option Nat := none
-  /-- The two nodes of an `add`. -/
+  /-- The two nodes of an `add` or a `mul`. -/
   inputs : Option (Array Nat) := none
   /-- `dense`: weights, one row per output. -/
   weights : Option (Array (Array RatLit)) := none
@@ -112,6 +113,8 @@ structure GraphOpLit where
   scale : Option (Array RatLit) := none
   /-- `scale`: the term added in each channel. -/
   shift : Option (Array RatLit) := none
+  /-- `softmax`: the length of the rows, each with its own softmax (default: one row). -/
+  row : Option Nat := none
   deriving FromJson, ToJson, Repr
 
 /-- Raw (untrusted) `net-graph-bounds` certificate. -/
@@ -312,18 +315,28 @@ def readOp (k : Nat) (o : GraphOpLit) (sizes : Array Nat) : Except String (GOp �
   | "relu" => pure (.relu src, n)
   | "sigmoid" => pure (.sigmoid src, n)
   | "tanh" => pure (.tanh src, n)
-  | "softmax" => pure (.softmax src, n)
+  | "softmax" => match o.row with
+    | none => pure (.softmax src, n)
+    | some r =>
+      unless 0 < r ∧ n % r = 0 do
+        throw s!"{name}.row: {r} does not divide the {n} entries of its input"
+      pure (.softrows src r, n)
+  | "square" => pure (.square src, n)
+  | "exp" => pure (.exp src, n)
+  | "reciprocal" => pure (.recip src, n)
+  | "sin" => pure (.sin src, n)
+  | "cos" => pure (.cos src, n)
   | "leakyRelu" =>
     let a ← need s!"{name}.slope" o.slope
     if a.den == 0 then throw s!"{name}.slope: zero denominator"
     pure (.leaky src a.toRat, n)
-  | "add" =>
+  | "add" | "mul" =>
     let some #[a, b] := o.inputs | throw s!"{name}.inputs: two nodes expected"
     unless a < sizes.size ∧ b < sizes.size do throw s!"{name}.inputs: a node not before it"
     unless sizes.getD a 0 = sizes.getD b 0 do
       throw s!"{name}.inputs: nodes {a} and {b} have {sizes.getD a 0} and {sizes.getD b 0} \
         entries"
-    pure (.add a b, sizes.getD a 0)
+    pure (if o.op == "add" then .add a b else .mul a b, sizes.getD a 0)
   | "maxpool2d" =>
     let (C, H, W) ← imageShape name o n
     let (kh, kw) ← pairOr s!"{name}.size" o.size (0, 0)
@@ -354,7 +367,9 @@ def graphWhy (ops : List GOp) (c : List Rat × List Rat) (A B : List Rat) :
     Except String Unit := do
   let cell := s!"the cell from {c.1.map showShort} to {c.2.map showShort}"
   let r := gBounds ops c.1.toArray c.2.toArray
-  unless r.1 do throw s!"on {cell}, an operation failed its conditions"
+  unless r.1 do
+    throw s!"on {cell}, an operation failed its conditions (the reciprocal of an interval that \
+      holds 0?)"
   for a in r.2.1, b in r.2.2, alo in A, bhi in B, j in [0:A.length] do
     unless decide (alo ≤ a) do
       throw s!"outputLow[{j}]: the propagated bound {showShort a} on {cell} is below the \
