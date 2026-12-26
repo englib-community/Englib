@@ -95,7 +95,7 @@ any rule that is fair on the ranks, for any distribution, ties and rounding incl
   scores had become the normal ones.
 - Scores that spread out three times more around the same mean: no alarm in 200 logs of 5000 items.
 
-**Method.** Conformal test martingales: V. Vovk, *Testing randomness online*,
+**Method.** Conformal test martingales: V. Vovk, *Testing randomness*,
 [arXiv:1906.09256](https://arxiv.org/abs/1906.09256). Fresh money at every item, with a slowly decreasing allocation:
 T. Liu, D. Prinster and F. Orabona, *Monitoring for shifts at unknown times*,
 [arXiv:2610.17343](https://arxiv.org/abs/2610.17343). Their monitor compares with a fixed reference sample, so the

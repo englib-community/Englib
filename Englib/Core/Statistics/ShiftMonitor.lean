@@ -29,7 +29,7 @@ gain, and the probability that the wealth *ever* reaches `1 / α` is at most `α
 inequality). A wealth that high is the alarm. After a shift the new scores rank high, or low,
 again and again, and the bets that say so grow exponentially.
 
-This is a conformal test martingale (V. Vovk, *Testing randomness online*, arXiv:1906.09256).
+This is a conformal test martingale (V. Vovk, *Testing randomness*, arXiv:1906.09256).
 
 ## The rule
 
