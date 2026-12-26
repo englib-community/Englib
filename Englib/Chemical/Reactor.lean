@@ -89,7 +89,7 @@ theorem plug_le_tanks (h0 : 0 ≤ c₀) (hk : 0 ≤ k * τ) {n : ℕ} (hn : 0 < 
   have hp : 0 < (1 + k * τ / n) ^ n := by positivity
   have h1 : (1 + k * τ / n) ^ n ≤ Real.exp (k * τ) := by
     have := pow_le_pow_left₀ (by positivity) (Real.add_one_le_exp (k * τ / n)) n
-    rw [← Real.exp_nat_mul, mul_div_cancel₀ _ hn'.ne'] at this
+    rw [← Real.exp_natCast_mul, mul_div_cancel₀ _ hn'.ne'] at this
     rwa [add_comm]
   unfold tanks
   rw [Real.exp_neg, ← div_eq_mul_inv]

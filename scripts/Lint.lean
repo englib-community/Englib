@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Englib
-import Batteries.Tactic.Lint
+import Batteries.Linter
 
 /-!
 # Environment linters

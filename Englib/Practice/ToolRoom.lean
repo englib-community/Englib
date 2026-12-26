@@ -7,6 +7,7 @@ module
 
 public import Englib.Practice.ToolRoom.Defs
 public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Order.Ring.Abs
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
 

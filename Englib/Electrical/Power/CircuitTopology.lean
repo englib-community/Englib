@@ -98,10 +98,10 @@ def KCL {E : Type*} [NormedAddCommGroup E] (load I : ℕ → E) : Prop :=
 /-- The sum of the design currents of node `k` and of every node it feeds, directly or not: the
 largest current the cable that feeds `k` can carry. -/
 def flow (k : ℕ) : ℚ :=
-  N.L k + ∑ c ∈ (N.children k).attach, flow c.1
+  N.L k + ∑ c ∈ (N.children k).attach, flow c.val
 termination_by N.n - k
 decreasing_by
-  have h := c.2
+  have h := c.property
   simp only [children, Finset.mem_filter, Finset.mem_range] at h
   omega
 

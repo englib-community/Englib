@@ -74,3 +74,7 @@ def sameDecode (s : String) : Bool :=
 -- The messages a certificate's author sees.
 #guard (Englib.Run.Json.parse "{\"name\": 1, \"inner\": []}" >>=
   Englib.Run.fromJson? (α := Outer)) matches .error "Outer.name: String expected"
+-- Nesting is bounded: a hostile file cannot use up the stack.
+def nested (n : Nat) : String := String.ofList (List.replicate n '[' ++ List.replicate n ']')
+#guard (Englib.Run.Json.parse (nested Englib.Run.Json.Parser.maxDepth)) matches .ok _
+#guard (Englib.Run.Json.parse (nested (Englib.Run.Json.Parser.maxDepth + 1))) matches .error _

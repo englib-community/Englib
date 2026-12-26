@@ -89,7 +89,7 @@ theorem extend_admissible (ρ : B.RDOF → R) : B.Admissible (B.extend ρ) :=
 
 theorem restrict_extend (ρ : B.RDOF → R) : B.restrict (B.extend ρ) = ρ := by
   funext s
-  simp [restrict, extend, s.2]
+  simp [restrict, extend, s.property]
 
 /-- Admissible reactions are determined by their restrained values. -/
 theorem eq_of_restrict_eq {r₁ r₂ : Fin n → Fin d → R} (h₁ : B.Admissible r₁)
@@ -262,7 +262,7 @@ theorem vecMul_staticsMatrix_inl (u : Fin n × Fin d → R) (j : Fin M.numElemen
 
 /-- Reaction columns of `uᵀ S` read off `u` at the restrained DOF. -/
 theorem vecMul_staticsMatrix_inr (u : Fin n × Fin d → R) (s : B.RDOF) :
-    (u ᵥ* B.staticsMatrix) (Sum.inr s) = u s.1 := by
+    (u ᵥ* B.staticsMatrix) (Sum.inr s) = u s.val := by
   simp [vecMul, dotProduct, staticsMatrix, reactMatrix]
 
 /-- Mechanisms are exactly the (unflattened) vectors of the left kernel of `S`. -/
@@ -273,7 +273,7 @@ theorem isMechanism_iff_vecMul (u : Fin n × Fin d → R) :
     funext c
     cases c with
     | inl j => rw [vecMul_staticsMatrix_inl, hel j, neg_zero, Pi.zero_apply]
-    | inr s => rw [vecMul_staticsMatrix_inr, Pi.zero_apply]; exact hfix _ _ s.2
+    | inr s => rw [vecMul_staticsMatrix_inr, Pi.zero_apply]; exact hfix _ _ s.property
   · intro h
     refine ⟨fun i k hik => ?_, fun j => ?_⟩
     · have := congrFun h (Sum.inr ⟨(i, k), hik⟩)

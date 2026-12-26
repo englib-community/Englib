@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BIN = ROOT / ".lake" / "build" / "bin" / "englib-check"
 #: Largest size of the stripped program, in MB. With Mathlib and the Lean compiler it was about
 #: 110 MB; it holds neither now. Raise it only with a reason.
-MAX_STRIPPED_MB = 32
+MAX_STRIPPED_MB = 28
 #: Symbols that must not be in the program (Lean's elaborator, Mathlib).
 FORBIDDEN = re.compile(r"\bl_Lean_Elab_|\bl_Mathlib_|\binitialize_Mathlib")
 

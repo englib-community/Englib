@@ -112,7 +112,7 @@ a certificate is on the roadmap.
 
 **SciLean.** Its `master` currently targets Lean `v4.28.0-rc1` and needs a
 system BLAS (`libopenblas-dev`). Lean packages must share one toolchain, so
-it cannot be combined with Mathlib `v4.36.0` today. The control modules use
+it cannot be combined with Mathlib `v4.37.1` today. The control modules use
 Mathlib's `Matrix`; a bridge is planned ([roadmap](roadmap.md)).
 
 **Module system.** Like Mathlib, every Englib file is a module (`module`, `public import`). Each

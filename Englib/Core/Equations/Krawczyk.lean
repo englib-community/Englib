@@ -632,7 +632,7 @@ theorem existsUnique (hfa : sys.Facts S Fc) {p : ℕ → ℝ} (hp : sys.InP p) :
   have hc : ContractingWith Kq (maps.restrict H sys.boxSet sys.boxSet) := by
     refine ⟨by rw [← NNReal.coe_lt_coe]; exact hq1, LipschitzWith.of_dist_le_mul fun a b => ?_⟩
     rw [Subtype.dist_eq, Subtype.dist_eq]
-    exact dist_step_le hfa a.2 b.2 hp
+    exact dist_step_le hfa a.property b.property hp
   have hc0 : sys.unscale sys.cR ∈ sys.boxSet := by
     change sys.InX (sys.scale (sys.unscale sys.cR))
     rw [scale_unscale hfa]

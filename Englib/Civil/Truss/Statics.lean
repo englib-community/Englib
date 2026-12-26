@@ -158,10 +158,10 @@ theorem card_RDOF : Fintype.card B.RDOF = B.numRestraints := by
 
 /-- Reaction injection `E`: column `s` is the unit vector of DOF `s`. -/
 def reactMatrix : Matrix (Fin n × Fin d) B.RDOF R :=
-  fun p s => if p = s.1 then 1 else 0
+  fun p s => if p = s.val then 1 else 0
 
 /-- Reaction values at the restrained DOFs. -/
-def restrict (r : Fin n → Fin d → R) : B.RDOF → R := fun s => r s.1.1 s.1.2
+def restrict (r : Fin n → Fin d → R) : B.RDOF → R := fun s => r s.val.1 s.val.2
 
 /-- An admissible reaction field is recovered from its restrained values. -/
 theorem reactMatrix_mulVec {r : Fin n → Fin d → R} (hr : B.Admissible r)
@@ -175,7 +175,7 @@ theorem reactMatrix_mulVec {r : Fin n → Fin d → R} (hr : B.Admissible r)
     · simp
   · rw [hr _ _ h]
     refine Finset.sum_eq_zero fun s _ => ?_
-    exact ite_eq_right_iff.2 fun hp => (h (hp ▸ s.2)).elim
+    exact ite_eq_right_iff.2 fun hp => (h (hp ▸ s.property)).elim
 
 /-- The **statics matrix** `[A | E]`: unknowns are the force densities and the
 reactions at restrained DOFs. -/

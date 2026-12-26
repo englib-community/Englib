@@ -90,12 +90,12 @@ instance decidableEquilibrium (s : State n m) : Decidable (F.Equilibrium s) :=
       (∀ i, F.taken s.fx (fun j => -s.fx j) i = s.px i) ∧
       (∀ i, F.taken s.fy (fun j => -s.fy j) i = s.py i) ∧
       ∀ i, F.taken s.ms s.me i = s.pm i)
-    ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩, fun h => ⟨h.1, h.2, h.3, h.4⟩⟩
+    ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩, fun h => ⟨h.member, h.nodeX, h.nodeY, h.nodeM⟩⟩
 
 /-- The checker's `EquilibriumQ` (over `ℚ`, in `Defs`, written by hand) is `Equilibrium`. -/
 theorem EquilibriumQ_iff (s : State n m) : F.EquilibriumQ s ↔ F.Equilibrium s := by
   simp only [EquilibriumQ, takenQ_eq]
-  exact ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩, fun h => ⟨h.1, h.2, h.3, h.4⟩⟩
+  exact ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩, fun h => ⟨h.member, h.nodeX, h.nodeY, h.nodeM⟩⟩
 
 /-- Weighted total of what the members take. -/
 theorem sum_mul_taken (c : Fin n → ℚ) (a b : Fin m → ℚ) :

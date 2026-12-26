@@ -133,7 +133,7 @@ theorem expHiPQ_eq (q : ℚ) :
       Englib.ExpBounds.piecesQ_eq]
 
 lemma exp_eq_pow (q : ℚ) : Real.exp q = Real.exp ((q / pieces q : ℚ) : ℝ) ^ pieces q := by
-  rw [← Real.exp_nat_mul]
+  rw [← Real.exp_natCast_mul]
   congr 1
   have hp : (pieces q : ℝ) ≠ 0 := by exact_mod_cast (pieces_pos q).ne'
   push_cast

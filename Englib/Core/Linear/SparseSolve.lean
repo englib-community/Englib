@@ -345,7 +345,7 @@ theorem dotQ_ext {n : ℕ} (l : Row) (hl : ∀ p ∈ l, p.1 < n) (y : Fin n → 
 theorem mulVec_toMatrix {K : Array Row} (hcol : ∀ i < K.size, ∀ p ∈ K.getD i [], p.1 < K.size)
     (y : Fin K.size → ℚ) (i : Fin K.size) :
     (toMatrix K *ᵥ y) i = dotQ (ext y) (K.getD i []) := by
-  rw [dotQ_ext _ (hcol i i.2)]
+  rw [dotQ_ext _ (hcol i i.isLt)]
   simp [toMatrix, Matrix.mulVec, dotProduct]
 
 /-- **The exact solution exists**, when the form of the model is at least `μ |x|²` with
@@ -375,10 +375,10 @@ theorem exists_solution {K : Array Row} {dK : ℕ} (hdK : 0 < dK) {μ : ℚ} (h�
     have hone : ext (y - z) j * ext (y - z) j ≤ sqn n (ext (y - z)) := by
       unfold sqn
       exact le_lsum (List.range n) (f := fun k => ext (y - z) k * ext (y - z) k)
-        (fun _ _ => mul_self_nonneg _) (List.mem_range.2 j.2)
+        (fun _ _ => mul_self_nonneg _) (List.mem_range.2 j.isLt)
     rw [hsq] at hone
     have : ext (y - z) j = 0 := by nlinarith [mul_self_nonneg (ext (y - z) j)]
-    have h2 : y j - z j = 0 := by simpa [ext, j.2] using this
+    have h2 : y j - z j = 0 := by simpa [ext, j.isLt] using this
     linarith
   have hsurj := Matrix.mulVec_surjective_iff_isUnit.2 (Matrix.mulVec_injective_iff_isUnit.1 hinj)
   obtain ⟨y, hy⟩ := hsurj fun i => dK * f i.val

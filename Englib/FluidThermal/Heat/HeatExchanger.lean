@@ -165,7 +165,7 @@ theorem sq_le (e : Exchange a H C G h c) (hH : 0 < H) (hC : 0 < C) :
   set D := h 0 - c 0
   set y := G * k / 2
   have e1 : Real.exp (-(G * k * 1)) = Real.exp (-y) ^ 2 := by
-    rw [← Real.exp_nat_mul]
+    rw [← Real.exp_natCast_mul]
     congr 1
     simp only [y]
     push_cast

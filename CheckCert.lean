@@ -22,5 +22,13 @@ module starts all of Lean, so Lean's compiler would stay in the program (over 10
 does not load for an ordinary import; the program links the same modules either way.
 -/
 
+/-- **Keeps OpenSSL out of the program.** Lean's runtime can report the version of the OpenSSL library
+that it holds, through this one C function. The reference is enough for the linker to take the
+library in, and a routine that the library runs at exit then keeps all of it: 4 MB, for a program
+that uses none of it. With the name defined here, the linker does not open the library. Nothing
+calls this function. -/
+@[export OpenSSL_version_num]
+public def noOpenSSL (_ : Unit) : UInt64 := 0
+
 /-- Check the certificate files named on the command line (see `Englib.Cert.Check.usage`). -/
 public def main (args : List String) : IO UInt32 := Englib.Cert.Check.run args

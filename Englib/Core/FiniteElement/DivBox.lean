@@ -5,10 +5,11 @@ Authors: Luca Dall'Olio
 -/
 module
 
-public import Mathlib.MeasureTheory.Integral.DivergenceTheorem
-public import Mathlib.MeasureTheory.Integral.Prod
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.Calculus.FDeriv.Prod
 public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.MeasureTheory.Integral.DivergenceTheorem
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # The divergence theorem on a box in three dimensions

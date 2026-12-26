@@ -39,9 +39,9 @@ theorem basis : Nonempty (ModeBasis (stiff (n := V.mass.size) V.entries) (lumped
 
 /-- **Each claimed range holds a natural frequency**, in every full set of modes. -/
 theorem near (B : ModeBasis (stiff (n := V.mass.size) V.entries) (lumped (massR V.mass)))
-    : ∀ c ∈ V.modes, ∃ i, ((c.1.2.2.1 : ℚ) : ℝ) ≤ Real.sqrt (B.lam i) / (2 * Real.pi) ∧
-      Real.sqrt (B.lam i) / (2 * Real.pi) ≤ ((c.1.2.2.2 : ℚ) : ℝ) :=
-  fun c _ => nearOk_sound V.model c.2.2 B
+    : ∀ c ∈ V.modes, ∃ i, ((c.val.2.2.1 : ℚ) : ℝ) ≤ Real.sqrt (B.lam i) / (2 * Real.pi) ∧
+      Real.sqrt (B.lam i) / (2 * Real.pi) ≤ ((c.val.2.2.2 : ℚ) : ℝ) :=
+  fun c _ => nearOk_sound V.model c.property.2 B
 
 end VerifiedModeResiduals
 

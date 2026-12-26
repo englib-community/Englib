@@ -518,7 +518,7 @@ theorem predict {t : Fin P.k} {T : Fin P.n} (hT : P.G t T ≠ 0) {S : Finset (Fi
     rw [hlaw xp hxp, hlaw xm hxm]
     congr 1
     funext i
-    exact (hm i i.2).symm
+    exact (hm i i.property).symm
   have hu : ∀ q, 0 < Function.update xp T pred q := by
     intro q
     by_cases hq : q = T

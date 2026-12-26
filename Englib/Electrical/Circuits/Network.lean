@@ -91,7 +91,7 @@ instance decidableSolves [DecidableEq K] (s : C.State) : Decidable (C.Solves s) 
         C.res j * s.iRe j - C.reac j * s.iIm j) ∧
       ∀ j, s.vIm (C.graph.edge j).u - s.vIm (C.graph.edge j).v + C.srcIm j =
         C.res j * s.iIm j + C.reac j * s.iRe j)
-    ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩, fun h => ⟨h.1, h.2, h.3, h.4⟩⟩
+    ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩, fun h => ⟨h.nodeRe, h.nodeIm, h.ohmRe, h.ohmIm⟩⟩
 
 variable {C} {s t : C.State}
 
@@ -192,7 +192,7 @@ structure Check (C : Circuit n ℚ) (g : Fin n) (s : C.State) (l : C.Limits) : P
 /-- The checker's `SolvesQ` (over `ℚ`, in `Defs`, written by hand) is `Solves`. -/
 theorem SolvesQ_iff (C : Circuit n ℚ) (s : C.State) : C.SolvesQ s ↔ C.Solves s := by
   simp only [SolvesQ, FinGraph.conservesBQ_eq, FinGraph.conservesB_iff]
-  exact ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩, fun h => ⟨h.1, h.2, h.3, h.4⟩⟩
+  exact ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩, fun h => ⟨h.nodeRe, h.nodeIm, h.ohmRe, h.ohmIm⟩⟩
 
 /-- What the checker's `CheckQ` (in `Defs`, written by hand) proves: `Check`. -/
 theorem CheckQ.toCheck {C : Circuit n ℚ} {g : Fin n} {s : C.State} {l : C.Limits}

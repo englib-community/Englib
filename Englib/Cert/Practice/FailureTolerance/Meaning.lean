@@ -44,15 +44,15 @@ theorem survives_parts (h : V.ofLinks = false) (F : Finset (Fin V.n)) (hF : F.ca
 /-- **Every route uses a link of the cut**, so losing it separates the target from the
 source. -/
 theorem cut_links : ∀ c ∈ V.linkCut, ∀ r : Route V.n, Walks V.net V.s V.t r →
-    ∃ i ∈ r.2, i ∈ c.1 := fun c _ _ hw =>
-  let ⟨_, _, h⟩ := c.2
+    ∃ i ∈ r.2, i ∈ c.val := fun c _ _ hw =>
+  let ⟨_, _, h⟩ := c.property
   FailureTolerance.cut_links h hw
 
 /-- **Every route passes through a part of the cut**, so losing it separates the target from
 the source. -/
 theorem cut_parts : ∀ c ∈ V.partCut, ∀ r : Route V.n, Walks V.net V.s V.t r →
-    ∃ x ∈ r.1, x ∈ c.1 := fun c _ _ hw =>
-  let ⟨_, _, h⟩ := c.2
+    ∃ x ∈ r.1, x ∈ c.val := fun c _ _ hw =>
+  let ⟨_, _, h⟩ := c.property
   FailureTolerance.cut_parts h hw
 
 end Englib.Cert.VerifiedFailureTolerance

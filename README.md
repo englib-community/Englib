@@ -1,8 +1,8 @@
 # Englib
 
 [![CI](https://github.com/englib-community/Englib/actions/workflows/ci.yml/badge.svg)](https://github.com/englib-community/Englib/actions/workflows/ci.yml)
-[![Lean 4](https://img.shields.io/badge/Lean-v4.36.0-blue)](https://lean-lang.org)
-[![Mathlib](https://img.shields.io/badge/Mathlib-v4.36.0-blue)](https://github.com/leanprover-community/mathlib4)
+[![Lean 4](https://img.shields.io/badge/Lean-v4.37.1-blue)](https://lean-lang.org)
+[![Mathlib](https://img.shields.io/badge/Mathlib-v4.37.1-blue)](https://github.com/leanprover-community/mathlib4)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/docs-website-informational)](https://englib-community.github.io/Englib/)
 [![Reservoir](https://img.shields.io/badge/Reservoir-englib-blueviolet)](https://reservoir.lean-lang.org/@englib-community/englib)
@@ -201,9 +201,9 @@ Your project must use the same Lean version as Englib: copy its
 
 | Component | Version |
 |---|---|
-| Lean | `v4.36.0` (`lean-toolchain`) |
-| Mathlib | `v4.36.0` (exact commit in `lake-manifest.json`) |
-| Physlib | `v4.36.0` (units only: three small files are built) |
+| Lean | `v4.37.1` (`lean-toolchain`) |
+| Mathlib | `v4.37.1` (exact commit in `lake-manifest.json`) |
+| Physlib | `v4.37.1` (units only: three small files are built) |
 | SciLean | not yet (see below) |
 
 Why SciLean is not used yet, the module system, and how the checker is built: see

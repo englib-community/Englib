@@ -112,7 +112,7 @@ instance decidableEquilibrium (s : State n m) : Decidable (F.Equilibrium s) :=
   decidable_of_iff ((∀ j k, s.ms j k + s.me j k = cross (F.d j) (s.f j) k) ∧
       (∀ i k, F.taken (fun j => s.f j k) (fun j => -s.f j k) i = s.p i k) ∧
       ∀ i k, F.taken (fun j => s.ms j k) (fun j => s.me j k) i = s.pm i k)
-    ⟨fun h => ⟨h.1, h.2.1, h.2.2⟩, fun h => ⟨h.1, h.2, h.3⟩⟩
+    ⟨fun h => ⟨h.1, h.2.1, h.2.2⟩, fun h => ⟨h.member, h.nodeF, h.nodeM⟩⟩
 
 /-- The checker's `e3Q` (in `Defs`, written by hand) is `e3`. -/
 theorem e3Q_eq (j : Fin m) : F.e3Q j = F.e3 j := by
@@ -121,7 +121,7 @@ theorem e3Q_eq (j : Fin m) : F.e3Q j = F.e3 j := by
 /-- The checker's `EquilibriumQ` (in `Defs`, written by hand) is `Equilibrium`. -/
 theorem EquilibriumQ_iff (s : State n m) : F.EquilibriumQ s ↔ F.Equilibrium s := by
   simp only [EquilibriumQ, takenQ_eq, crossQ_eq]
-  exact ⟨fun h => ⟨h.1, h.2.1, h.2.2⟩, fun h => ⟨h.1, h.2, h.3⟩⟩
+  exact ⟨fun h => ⟨h.1, h.2.1, h.2.2⟩, fun h => ⟨h.member, h.nodeF, h.nodeM⟩⟩
 
 /-- Weighted total of what the members take. -/
 theorem sum_mul_taken (c : Fin n → ℚ) (a b : Fin m → ℚ) :

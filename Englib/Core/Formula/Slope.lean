@@ -721,6 +721,8 @@ lemma curve2_slope_mem {rows : Curve2.Rows} {A B Sa Sb S : Interval ℚ}
           (Curve2.interp rows as bt - Curve2.interp rows as bs) := by ring
     rw [this, ex, ey, ea, eb]; ring
 
+-- One induction over all the cases: splitting it would only repeat its hypotheses.
+set_option linter.longDeclaration.maxLines 240 in
 /-- **Between two points of the box, `f` changes by `σ (t − s)` with `σ` in the slope range.** -/
 theorem slope_mem {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : ℕ} {s t : ℝ}
     (hs : InBox box (Function.update x0 k s)) (ht : InBox box (Function.update x0 k t)) :

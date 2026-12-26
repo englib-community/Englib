@@ -40,7 +40,7 @@ peer-reviewed.
 
 | Project | What it is | Status / toolchain | Relevance |
 |---|---|---|---|
-| **Mathlib** | The general mathematics library | Lean `v4.36.0` (our pin) | Foundation for Englib |
+| **Mathlib** | The general mathematics library | Lean `v4.37.1` (our pin) | Foundation for Englib |
 | **SciLean** (T. Skřivan) [listing] | Scientific computing in Lean: autodiff, symbolic transformations, ODE solvers, BLAS-backed arrays | Apache-2.0, ~415 stars, self-described proof of concept; last push June 2025; needs OpenBLAS; pins Lean `v4.28.0-rc1` | Planned bridge for numerics. Toolchain mismatch blocks it today. |
 | **Physlib** (formerly PhysLean / HepLean, J. Tooby-Smith et al.) [listing] | Physics results by subject (high energy physics, classical mechanics, space and time…), merged with Lean-QuantumInfo; now under `leanprover-community/physlib` | Pins Lean `v4.28.0` (per secondary summary); HepLean paper in *Computer Physics Communications* (2025), arXiv:2405.08863 | Closest "domain science in Lean" community. Engineering is out of its scope. Natural partner for units. |
 | **EllipticPDE** (Soto Franco & Marshall-Stevens, arXiv:2609.32561) [read] | Lean 4 linear elliptic PDE theory: Poincaré, Lax–Milgram, Gårding, Fredholm alternative, Rellich–Kondrachov, interior H² regularity | Lean `v4.31.0-rc1`; no `sorry`; some lemmas in a Mathlib fork; no boundary regularity yet | Long-term foundation for **continuum mechanics / FEM** in Lean |
@@ -48,7 +48,7 @@ peer-reviewed.
 
 **Ecosystem fact to plan around:** each project pins its own Lean version:
 Physlib and `lyapunov-odes-lean` `v4.28`, EllipticPDE `v4.31-rc1`,
-`lean-units` `v4.24`, Englib `v4.36`. A Lean project can depend only on
+`lean-units` `v4.24`, Englib `v4.37`. A Lean project can depend only on
 packages built for the same toolchain, so **interoperability means agreeing on
 versions or upstreaming to Mathlib**.
 

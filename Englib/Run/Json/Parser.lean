@@ -3,7 +3,7 @@ Copyright (c) 2019 Gabriel Ebner. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Gabriel Ebner, Marc Huisinga
 -/
--- Modified for Englib (2026) from Lean 4 v4.36.0: namespace `Englib.Run`, `Init` and `Std` only.
+-- Modified for Englib (2026) from Lean 4 v4.37.1: namespace `Englib.Run`, `Init` and `Std` only.
 module
 
 public import Englib.Run.Json.Basic
@@ -249,12 +249,16 @@ enclosing array (`null` when there is none). Each key, number and string equal t
 hint is shared with it, so that a long array of objects of the same shape keeps one copy of each
 key. The value parsed is the same either way. -/
 
+/-- The deepest nesting of arrays and objects that is read. The parser calls itself once per level, so
+this bounds the stack and the memory that a hostile file can use. No certificate comes near it. -/
+def maxDepth : Nat := 10000
+
 mutual
 
   /-- The rest of an array, after its first element starts; `first` is the hint of the first
-  element. Each later element has the element before it as hint. -/
-  partial def arrayCore (acc : Array Json) (first : Json) : Parser (Array Json) := do
-    let hd ← anyCore (if h : 0 < acc.size then acc[acc.size - 1] else first)
+  element. Each later element has the element before it as hint. `depth`: the levels left. -/
+  partial def arrayCore (depth : Nat) (acc : Array Json) (first : Json) : Parser (Array Json) := do
+    let hd ← anyCore depth (if h : 0 < acc.size then acc[acc.size - 1] else first)
     let acc' := acc.push hd
     let c ← any
     if c == ']' then
@@ -262,34 +266,36 @@ mutual
       return acc'
     else if c == ',' then
       ws
-      arrayCore acc' first
+      arrayCore depth acc' first
     else
       fail "unexpected character in array"
 
   /-- The rest of an object, after its opening brace; a duplicate key is refused. `hint` holds
   the fields of the hint. -/
-  partial def objectCore (hint kvs : Std.TreeMap.Raw String Json) :
+  partial def objectCore (depth : Nat) (hint kvs : Std.TreeMap.Raw String Json) :
       Parser (Std.TreeMap.Raw String Json) := do
     lookahead (fun c => c == '"') "\""; skip;
     let k ← str; ws
     let k := hint.getKeyD k k
     if kvs.contains k then fail s!"duplicate object key {k.quote}"
     lookahead (fun c => c == ':') ":"; skip; ws
-    let v ← anyCore (hint.getD k .null)
+    let v ← anyCore depth (hint.getD k .null)
     let c ← any
     if c == '}' then
       ws
       return kvs.insert k v
     else if c == ',' then
       ws
-      objectCore hint (kvs.insert k v)
+      objectCore depth hint (kvs.insert k v)
     else
       fail "unexpected character in object"
 
-  /-- A value and the white space after it; `hint` as above. -/
-  partial def anyCore (hint : Json) : Parser Json := do
+  /-- A value and the white space after it, with `depth` more levels allowed; `hint` as above. -/
+  partial def anyCore (depth : Nat) (hint : Json) : Parser Json := do
     let c ← peek!
-    if c == '[' then
+    if (c == '[' || c == '{') && depth == 0 then
+      fail s!"nesting deeper than {maxDepth} levels"
+    else if c == '[' then
       skip; ws
       let c ← peek!
       if c == ']' then
@@ -299,7 +305,7 @@ mutual
         let first := match hint with
           | .arr h => h[0]?.getD .null
           | _ => .null
-        let a ← arrayCore (Array.mkEmpty 4) first
+        let a ← arrayCore (depth - 1) (Array.mkEmpty 4) first
         return Json.arr a
     else if c == '{' then
       skip; ws
@@ -311,7 +317,7 @@ mutual
         let h := match hint with
           | .obj h => h
           | _ => ∅
-        let kvs ← objectCore h ∅
+        let kvs ← objectCore (depth - 1) h ∅
         return Json.obj kvs
     else if c == '\"' then
       skip
@@ -339,7 +345,7 @@ end
 /-- A whole document: one value, with white space around it. -/
 def any : Parser Json := do
   ws
-  let res ← anyCore .null
+  let res ← anyCore maxDepth .null
   eof
   return res
 

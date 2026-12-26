@@ -222,6 +222,8 @@ variable (L R : Circuit) (n : ℕ)
 
 end Unroll
 
+-- One induction over all the cases: splitting it would only repeat its hypotheses.
+set_option linter.longDeclaration.maxLines 320 in
 /-- **What a passed `unrollOk` proves.** Take runs of the two netlists with the same inputs,
 started in the reset states if they are given. If the outputs agree and the invariant holds at
 each step of `assume`, the same is true at each step of `goal`. -/

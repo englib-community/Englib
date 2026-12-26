@@ -273,7 +273,7 @@ theorem eq_zero_of_assembly {A : M.Assembly} (hA : A.Valid B.Restrained)
 /-- Support matrix of a rigid base: entry `(s, a)` is mode `a` at restrained
 direction `s`. -/
 def supportMatrix {D : ℕ} (F : M.RigidBase D) : Matrix B.RDOF (Fin D) R :=
-  fun s a => F.modes a s.1.1 s.1.2
+  fun s a => F.modes a s.val.1 s.val.2
 
 /-- **Assembly with a rigid base**: if the free truss is assembled relative to
 the base and the supports stop every combination of the modes (left inverse
@@ -284,7 +284,7 @@ theorem eq_zero_of_rigidBase {D : ℕ} {F : M.RigidBase D} (hF : F.Valid) {A : M
   obtain ⟨θ, hθ⟩ := hF.eq_combination hA hu.2
   have hs : B.supportMatrix F *ᵥ θ = 0 := by
     funext s
-    have := hu.1 _ _ s.2
+    have := hu.1 _ _ s.property
     rw [hθ] at this
     simp only [supportMatrix, mulVec, dotProduct, Pi.zero_apply]
     rw [← this]
@@ -320,7 +320,7 @@ theorem loadCarrying_of_rigidBase_rows {D : ℕ} {F : M.RigidBase D} (hF : F.Val
   obtain ⟨θ, hθ⟩ := hF.eq_combination hA hu.2
   have hs : (B.supportMatrix F).submatrix f id *ᵥ θ = 0 := by
     funext t
-    have := hu.1 _ _ (f t).2
+    have := hu.1 _ _ (f t).property
     rw [hθ] at this
     simp only [supportMatrix, submatrix_apply, id, mulVec, dotProduct, Pi.zero_apply]
     rw [← this]

@@ -62,33 +62,33 @@ abbrev InRange {α : Type} [LE α] (lo hi : α) := {x : α // lo ≤ x ∧ x ≤
 namespace Pos
 
 /-- Positive values are closed under addition. -/
-instance : Add (Pos α) := ⟨fun a b => ⟨a.1 + b.1, add_pos a.2 b.2⟩⟩
+instance : Add (Pos α) := ⟨fun a b => ⟨a.val + b.val, add_pos a.property b.property⟩⟩
 
 /-- Positive values are closed under multiplication. -/
-instance : Mul (Pos α) := ⟨fun a b => ⟨a.1 * b.1, mul_pos a.2 b.2⟩⟩
+instance : Mul (Pos α) := ⟨fun a b => ⟨a.val * b.val, mul_pos a.property b.property⟩⟩
 
 /-- Positive values are closed under division. -/
-instance : Div (Pos α) := ⟨fun a b => ⟨a.1 / b.1, div_pos a.2 b.2⟩⟩
+instance : Div (Pos α) := ⟨fun a b => ⟨a.val / b.val, div_pos a.property b.property⟩⟩
 
 omit [IsStrictOrderedRing α] in
 /-- A positive value is nonzero (so it is safe to divide by). -/
-theorem ne_zero (a : Pos α) : a.1 ≠ 0 := ne_of_gt a.2
+theorem ne_zero (a : Pos α) : a.val ≠ 0 := ne_of_gt a.property
 
 /-- Every positive value is non-negative. -/
-def toNonNeg (a : Pos α) : NonNeg α := ⟨a.1, le_of_lt a.2⟩
+def toNonNeg (a : Pos α) : NonNeg α := ⟨a.val, le_of_lt a.property⟩
 
-@[simp] theorem val_add (a b : Pos α) : (a + b).1 = a.1 + b.1 := rfl
-@[simp] theorem val_mul (a b : Pos α) : (a * b).1 = a.1 * b.1 := rfl
+@[simp] theorem val_add (a b : Pos α) : (a + b).val = a.val + b.val := rfl
+@[simp] theorem val_mul (a b : Pos α) : (a * b).val = a.val * b.val := rfl
 
 end Pos
 
 namespace NonNeg
 
 /-- Non-negative values are closed under addition. -/
-instance : Add (NonNeg α) := ⟨fun a b => ⟨a.1 + b.1, add_nonneg a.2 b.2⟩⟩
+instance : Add (NonNeg α) := ⟨fun a b => ⟨a.val + b.val, add_nonneg a.property b.property⟩⟩
 
 /-- Non-negative values are closed under multiplication. -/
-instance : Mul (NonNeg α) := ⟨fun a b => ⟨a.1 * b.1, mul_nonneg a.2 b.2⟩⟩
+instance : Mul (NonNeg α) := ⟨fun a b => ⟨a.val * b.val, mul_nonneg a.property b.property⟩⟩
 
 end NonNeg
 

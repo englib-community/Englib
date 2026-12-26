@@ -187,7 +187,7 @@ Mathlib's binomial distribution. -/
 theorem binomial_Iic_antitone (n k : ℕ) {p q : I} (h : p ≤ q) :
     Bin(n, q).real (Set.Iic k) ≤ Bin(n, p).real (Set.Iic k) := by
   rw [binomial_Iic, binomial_Iic]
-  exact cdf_antitone n k p.2.1 h q.2.2
+  exact cdf_antitone n k p.property.1 h q.property.2
 
 /-- **One exact value bounds every larger failure probability**: if `P(X ≤ k) ≤ α` when the
 failure probability is `pᵤ`, then `P(X ≤ k) ≤ α` for every failure probability `p ≥ pᵤ`. -/
@@ -196,7 +196,7 @@ theorem binomial_Iic_le_of_le {n k : ℕ} {pu : ℚ} {α : ℝ} (h0 : 0 ≤ pu)
     Bin(n, p).real (Set.Iic k) ≤ α := by
   rw [binomial_Iic]
   rw [binomCdf_eq, cdf_cast] at h
-  exact (cdf_antitone n k (by exact_mod_cast h0) hp p.2.2).trans h
+  exact (cdf_antitone n k (by exact_mod_cast h0) hp p.property.2).trans h
 
 /-- **One exact value bounds every smaller failure probability**: if `P(X ≤ k) ≥ a` when the
 failure probability is `p₁`, then `P(X ≤ k) ≥ a` for every failure probability `p ≤ p₁`. -/
@@ -205,7 +205,7 @@ theorem le_binomial_Iic_of_le {n k : ℕ} {p1 : ℚ} {a : ℝ} (h1 : p1 ≤ 1)
     a ≤ Bin(n, p).real (Set.Iic k) := by
   rw [binomial_Iic]
   rw [binomCdf_eq, cdf_cast] at h
-  exact h.trans (cdf_antitone n k p.2.1 hp (by exact_mod_cast h1))
+  exact h.trans (cdf_antitone n k p.property.1 hp (by exact_mod_cast h1))
 
 end Statistics
 

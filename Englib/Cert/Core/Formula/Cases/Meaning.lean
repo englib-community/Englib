@@ -116,7 +116,7 @@ variable (V : VerifiedFormulaCases)
 theorem unique {x : ℕ → ℝ} (hx : CaseTable.InBox V.box x) :
     ∃! i : Fin V.cases.length, Applies V.cases[i].cond x := by
   obtain ⟨i, hi, hu⟩ := existsUnique_of_partitionOk (by rw [← partitionOkQ_eq]; exact V.part) hx
-  refine ⟨⟨i, by simpa using i.2⟩, by simpa using hi, fun j hj => ?_⟩
+  refine ⟨⟨i, by simpa using i.isLt⟩, by simpa using hi, fun j hj => ?_⟩
   have := hu ⟨j, by simp⟩ (by simpa using hj)
   ext; simpa using congrArg Fin.val this
 

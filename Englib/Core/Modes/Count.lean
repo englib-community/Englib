@@ -135,7 +135,7 @@ lemma ext0_out {T : Finset (Fin n)} {c : T → ℝ} {i : Fin n} (h : i ∉ T) : 
   simp [ext0, h]
 
 lemma ext0_in {T : Finset (Fin n)} (c : T → ℝ) (i : T) : ext0 T c i = c i := by
-  simp [ext0, i.2]
+  simp [ext0, i.property]
 
 /-- A combination over the subset `T` is a combination over all, with 0 outside `T`. -/
 lemma sum_subtype (v : Fin n → Fin n → ℝ) (T : Finset (Fin n)) (c : T → ℝ) :

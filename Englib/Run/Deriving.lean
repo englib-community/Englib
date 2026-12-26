@@ -3,7 +3,7 @@ Copyright (c) 2020 Sebastian Ullrich. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sebastian Ullrich, Dany Fabian
 -/
--- Modified for Englib (2026) from Lean 4 v4.36.0: derives Englib's classes, in `Englib.Run`.
+-- Modified for Englib (2026) from Lean 4 v4.37.1: derives Englib's classes, in `Englib.Run`.
 module
 
 public import Lean.Elab.Deriving.Basic
