@@ -879,7 +879,7 @@ theorem checkShared_check {Q : GraphProof.Query} {t : Tree}
     (h : checkShared (share Q.ops (GraphProof.tabOf Q.ops) Q.lo Q.hi) Q t = true) :
     GraphProof.check Q t = true := by
   have key : ∀ s, GraphProof.forward exactA Q.ops (GraphProof.tabOf Q.ops) Q.lo Q.hi Q.ops.size =
-      some s → Q.ops.all (·.ok s.bs) = true →
+      some s → Q.ops.all (·.fits s.bs) = true →
       (∀ o ∈ GraphProof.obls exactA Q (GraphProof.tabOf Q.ops) s t,
         GraphProof.oblOk Q (GraphProof.tabOf Q.ops) o = true) → GraphProof.check Q t = true := by
     intro s hs h1 h2
@@ -895,8 +895,10 @@ theorem checkShared_check {Q : GraphProof.Query} {t : Tree}
       induction t with
       | leaf ls => intro st p hp o ho; simp only [GraphProof.parts, List.mem_singleton] at hp
                    subst hp; exact ho
-      | ranges t _ => intro st p hp o ho; simp only [GraphProof.parts, List.mem_singleton] at hp
-                      subst hp; exact ho
+      | ranges t sl _ =>
+        intro st p hp o ho
+        simp only [GraphProof.parts, List.mem_singleton] at hp
+        subst hp; exact ho
       | split i j v t0 t1 i0 i1 =>
         intro st p hp o ho
         rw [GraphProof.parts] at hp
@@ -917,7 +919,11 @@ theorem checkShared_check {Q : GraphProof.Query} {t : Tree}
     obtain ⟨h1, h2⟩ := h
     refine key s hs h1 ?_
     split at h2
-    · next t =>
+    · next t sl =>
+      split_ifs at h2 with he
+      swap
+      · exact leavesOk_obls h2
+      obtain rfl : sl = #[] := Array.isEmpty_iff.1 he
       change ((GraphProof.forward exactA Q.ops (GraphProof.tabOf Q.ops) Q.lo Q.hi
         Q.ops.size).map _).any _ = true at h2
       rw [hs] at h2

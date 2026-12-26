@@ -199,13 +199,14 @@ structure Shared where
   tab : Array IRows
   /-- What going forward gives. -/
   root : Thunk (Option State)
-  /-- The same narrowed by `GraphProof.ranges`. -/
+  /-- The same narrowed by `GraphProof.ranges`, with no slopes given. -/
   ranged : Thunk (Option State)
 
 /-- What to share for the network `ops` and a box. -/
 def share (ops : Array GOp) (tab : Array IRows) (lo hi : Array Rat) : Shared :=
   let root := Thunk.mk fun _ => GraphProof.forward exactA ops tab lo hi ops.size
-  { lo, hi, tab, root, ranged := root.map fun st => st.map (GraphProof.ranges exactA ops tab) }
+  { lo, hi, tab, root,
+    ranged := root.map fun st => st.map (GraphProof.ranges exactA ops tab #[]) }
 
 /-- Every leaf of a tree passes, from what is known at its root (on several cores). -/
 def leavesOk (Q : GraphProof.Query) (tab : Array IRows) (st : State) (t : Tree) : Bool :=
@@ -216,8 +217,10 @@ def leavesOk (Q : GraphProof.Query) (tab : Array IRows) (st : State) (t : Tree) 
 def checkShared (S : Shared) (Q : GraphProof.Query) (t : Tree) : Bool :=
   match S.root.get with
   | none => false
-  | some st => Q.ops.all (·.ok st.bs) && match t with
-    | .ranges t => (S.ranged.get).any fun st => leavesOk Q S.tab st t
+  | some st => Q.ops.all (·.fits st.bs) && match t with
+    | .ranges t sl =>
+      if sl.isEmpty then (S.ranged.get).any fun st => leavesOk Q S.tab st t
+      else leavesOk Q S.tab st (.ranges t sl)
     | t => leavesOk Q S.tab st t
 
 /-- `caseOk` with what is shared. -/
