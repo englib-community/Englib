@@ -89,7 +89,10 @@ kind                                   producers
 ``compound-return``                    ``compound_return_certificate``
 ``concrete-section``                   ``concrete_section_certificate``
 ``confinement-energy``                 ``confinement_energy_certificate``
+``conformal-alarm``                    ``conformal_alarm_certificate``
 ``conformal-coverage``                 ``conformal_coverage_certificate``
+``conformal-groups``                   ``conformal_groups_certificate``
+``conformal-risk-control``             ``conformal_risk_control_certificate``
 ``conformal-shift-monitor``            ``shift_monitor_certificate``
 ``containment``                        ``containment_certificate``
 ``contour``                            ``contour_certificate``
@@ -1298,6 +1301,10 @@ from .money_checks import (  # noqa: F401
 )
 from .monitoring import (  # noqa: F401
     ShiftMonitor,
+    conformal_alarm_certificate,
+    conformal_groups_certificate,
+    conformal_risk_control_certificate,
+    group_threshold,
     shift_monitor_certificate,
 )
 from .nano_checks import (  # noqa: F401

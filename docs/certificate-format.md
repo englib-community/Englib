@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 464 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 467 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -36,7 +36,10 @@ The 464 kinds, by the field of the module that checks them. Each page gives the 
 | `"cfg-useful"` | every production of a context-free grammar is used in some derivation of a string of tokens from the start symbol | [Context-free grammar: every production is useful](kinds/cfg-useful.md) |
 | `"cohort-convergence"` | on the chosen mesh, the discretization error of every case of a cohort, against its finest mesh, is at most a bound | [Solution verification over a cohort: the mesh is fine enough for every case](kinds/cohort-convergence.md) |
 | `"combinations"` | a linear structure holds under every combination of its actions | [Load combination certificates](kinds/combinations.md) |
+| `"conformal-alarm"` | an input like the calibration ones raises an alarm with probability at most `α`, within each group, and the inputs that raise one are those listed | [An alarm for unusual inputs, with a proved rate of false alarms](kinds/conformal-alarm.md) |
 | `"conformal-coverage"` | a threshold on a model's scores, calibrated on `n` items, gives prediction sets that hold the true answer with probability at least `1 − α` for exchangeable data | [Conformal coverage certificates](kinds/conformal-coverage.md) |
+| `"conformal-groups"` | thresholds calibrated in each group of items give prediction sets that hold the true answer with probability at least `1 − α` within each class or operating region | [Prediction sets with a promise for each class or operating region](kinds/conformal-groups.md) |
+| `"conformal-risk-control"` | with the chosen value of a parameter, the expected loss of a new item is at most `α`, for losses that never grow with the parameter | [A parameter that keeps an expected loss within a bound](kinds/conformal-risk-control.md) |
 | `"conformal-shift-monitor"` | from the scores of a model in service, whether an alarm for a change is due and at which item, by a rule that ever raises a false alarm with probability at most `risk` | [An alarm for a change in the data of a model in service](kinds/conformal-shift-monitor.md) |
 | `"controllability"` | the inputs can steer every state; the sensors can see every state | [Controllability certificates](kinds/controllability.md) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous-time Lyapunov certificates](kinds/ctlti-lyapunov.md) |

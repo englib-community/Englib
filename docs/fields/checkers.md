@@ -382,8 +382,12 @@
 | `Cert.Core.Statistics.Binomial` | [`"failure-probability-bound"`](../kinds/failure-probability-bound.md) |
 | `Cert.Core.Statistics.Conformal.Meaning` | Error rate and conformal coverage certificates: what a verified one means |
 | `Cert.Core.Statistics.Conformal` | [`"error-rate-bound"`](../kinds/error-rate-bound.md), [`"conformal-coverage"`](../kinds/conformal-coverage.md) |
+| `Cert.Core.Statistics.ConformalGroups.Meaning` | Conformal certificates by group: what a verified one means |
+| `Cert.Core.Statistics.ConformalGroups` | [`"conformal-groups"`](../kinds/conformal-groups.md), [`"conformal-alarm"`](../kinds/conformal-alarm.md) |
 | `Cert.Core.Statistics.Poisson.Meaning` | Failure rate bound certificates: what a verified one means |
 | `Cert.Core.Statistics.Poisson` | [`"failure-rate-bound"`](../kinds/failure-rate-bound.md) |
+| `Cert.Core.Statistics.RiskControl.Meaning` | Conformal risk control certificates: what a verified one means |
+| `Cert.Core.Statistics.RiskControl` | [`"conformal-risk-control"`](../kinds/conformal-risk-control.md) |
 | `Cert.Core.Statistics.ShiftMonitor.Meaning` | Shift monitor certificates: what a verified one means |
 | `Cert.Core.Statistics.ShiftMonitor` | [`"conformal-shift-monitor"`](../kinds/conformal-shift-monitor.md) |
 | `Cert.Core.Statistics.Smoothing.Meaning` | Smoothing: what a verified certificate means |

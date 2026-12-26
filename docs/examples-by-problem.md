@@ -439,6 +439,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does a convolutional network keep its answer once it runs in half precision? [`cnn_deployed.py`](../examples/python/cnn_deployed.py)
 - Does a convolutional network keep its answer when every pixel of an image may change a [`cnn_proof.py`](../examples/python/cnn_proof.py)
 - What does a test set prove about a classifier's error rate and prediction sets? [`conformal_coverage.py`](../examples/python/conformal_coverage.py)
+- Does my model keep its promises for a rare class, at night, and on an unusual input? [`conformal_service.py`](../examples/python/conformal_service.py)
 - Does a property of a neural network still hold once it runs in half precision or in 8-bit [`deployed_network.py`](../examples/python/deployed_network.py)
 - Are these dimensionless groups complete, this scale model right, this equation well normalized? [`dimensional.py`](../examples/python/dimensional.py)
 - How wrong is a finite element model of a solid block? [`elastic_block_error.py`](../examples/python/elastic_block_error.py)

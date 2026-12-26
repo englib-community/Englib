@@ -28,9 +28,14 @@ RISK = F(1, 100)
 _rng = random.Random(20)
 
 
-def score(shift: float = 0.0, digits: int = 3) -> float:
-    """An invented uncertainty score, between 0 and 1."""
-    return round(min(0.999, max(0.0, _rng.gauss(0.3 + shift, 0.1))), digits)
+def score(shift: float = 0.0) -> F:
+    """An invented uncertainty score, between 0 and 1, in thousandths."""
+    return F(min(999, max(0, round(1000 * _rng.gauss(0.3 + shift, 0.1)))), 1000)
+
+
+def coarse(s: F) -> F:
+    """The score rounded to tenths: many are equal."""
+    return F(round(10 * s), 10)
 
 
 REFERENCE = [score() for _ in range(80)]
@@ -42,10 +47,10 @@ LOG = [score() for _ in range(30)] + [score(0.15) for _ in range(60)]
 SHIFT = shift_monitor_certificate(reference=REFERENCE, scores=LOG, risk=RISK, ties=range(170))
 # --- the same in service, item by item, with coarse scores: ties are ordered at random ---
 _draw = random.Random(3)  # in service: leave the numbers out, they are drawn by the system
-_live = ShiftMonitor(reference=[round(s, 1) for s in REFERENCE], risk=RISK,
+_live = ShiftMonitor(reference=[coarse(s) for s in REFERENCE], risk=RISK,
                      reference_ties=[_draw.randrange(2 ** 62) for _ in REFERENCE])
 for s in LOG:
-    if _live.update(round(s, 1), _draw.randrange(2 ** 62)):
+    if _live.update(coarse(s), _draw.randrange(2 ** 62)):
         break
 COARSE = _live.certificate()
 

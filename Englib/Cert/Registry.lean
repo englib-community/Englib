@@ -193,7 +193,9 @@ public import Englib.Cert.Core.SparseModel
 public import Englib.Cert.Core.StateMachine
 public import Englib.Cert.Core.Statistics.Binomial
 public import Englib.Cert.Core.Statistics.Conformal
+public import Englib.Cert.Core.Statistics.ConformalGroups
 public import Englib.Cert.Core.Statistics.Poisson
+public import Englib.Cert.Core.Statistics.RiskControl
 public import Englib.Cert.Core.Statistics.ShiftMonitor
 public import Englib.Cert.Core.Statistics.Smoothing
 public import Englib.Cert.Core.Structure.Combinations
@@ -650,7 +652,9 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreStateMachine.kinds,
   Englib.Cert.Kinds.CoreStatisticsBinomial.kinds,
   Englib.Cert.Kinds.CoreStatisticsConformal.kinds,
+  Englib.Cert.Kinds.CoreStatisticsConformalGroups.kinds,
   Englib.Cert.Kinds.CoreStatisticsPoisson.kinds,
+  Englib.Cert.Kinds.CoreStatisticsRiskControl.kinds,
   Englib.Cert.Kinds.CoreStatisticsShiftMonitor.kinds,
   Englib.Cert.Kinds.CoreStatisticsSmoothing.kinds,
   Englib.Cert.Kinds.CoreCombinations.kinds,

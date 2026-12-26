@@ -89,7 +89,10 @@
         "compound-return",
         "concrete-section",
         "confinement-energy",
+        "conformal-alarm",
         "conformal-coverage",
+        "conformal-groups",
+        "conformal-risk-control",
         "conformal-shift-monitor",
         "containment",
         "contour",
@@ -1712,12 +1715,57 @@
         ],
         "properties": {
           "kind": {
+            "const": "conformal-alarm"
+          }
+        }
+      },
+      "then": {
+        "$ref": "conformal-alarm.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "conformal-coverage"
           }
         }
       },
       "then": {
         "$ref": "conformal-coverage.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "conformal-groups"
+          }
+        }
+      },
+      "then": {
+        "$ref": "conformal-groups.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "conformal-risk-control"
+          }
+        }
+      },
+      "then": {
+        "$ref": "conformal-risk-control.schema.json"
       }
     },
     {

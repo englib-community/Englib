@@ -57,6 +57,7 @@ from a rule fixed before the calibration scores were seen (the theorem is about 
 leaves `k` calibration scores at or below its threshold on every calibration set, as the score
 of rank `k` does; the checker sees one calibration set). The guarantee is marginal:
 an average over calibration sets and new items, not a coverage for the calibration set at
-hand, for each input or for each class. The share of covered test items it reports is a count
+hand, for each input or for each class (for a promise to each class or region, see
+[`conformal-groups`](conformal-groups.md)). The share of covered test items it reports is a count
 on those items, not a bound. Nothing is said about the size of the sets: a poor model gets
 large ones.

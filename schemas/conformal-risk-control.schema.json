@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/conformal-risk-control.schema.json",
+  "title": "Englib conformal-risk-control certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "risk",
+    "bound",
+    "losses",
+    "chosen"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "conformal-risk-control"
+    },
+    "risk": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "the bound of the expected loss"
+    },
+    "bound": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "the largest possible loss of an item"
+    },
+    "losses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      },
+      "description": "one row per calibration item: its loss at each value of the parameter, never growing"
+    },
+    "chosen": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "the chosen value of the parameter, by its position from 0"
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "the values of the parameter, for the report"
+    }
+  }
+}

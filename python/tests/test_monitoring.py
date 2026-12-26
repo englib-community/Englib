@@ -10,7 +10,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
-from englib_cert import ShiftMonitor, shift_monitor_certificate  # noqa: E402
+from englib_cert import (ShiftMonitor, conformal_alarm_certificate,  # noqa: E402
+                         conformal_groups_certificate, conformal_risk_control_certificate,
+                         group_threshold, shift_monitor_certificate)
 
 
 def exact_wealth(scores, reference):
@@ -81,6 +83,62 @@ class Shift(unittest.TestCase):
             m = ShiftMonitor(risk=F(1, 5))
             alarms += any(m.update(rng.randrange(5)) for _ in range(300))  # many ties
         self.assertLess(alarms, 80)  # at most 60 expected; 80 is 2.9 deviations above
+
+
+class Groups(unittest.TestCase):
+    def test_threshold(self):
+        self.assertEqual(group_threshold(range(1, 10), F(1, 10)), 9)
+        self.assertIsNone(group_threshold(range(1, 9), F(1, 10)))
+        self.assertIsNone(group_threshold([], F(1, 10)))
+
+    def test_coverage_over_every_order(self):
+        """Every item of a list with ties in turn is the new one: the promise of each group."""
+        rng = random.Random(4)
+        for _ in range(200):
+            risk = F(rng.randint(1, 9), 10)
+            items = [(rng.randrange(6), rng.choice("ab")) for _ in range(rng.randint(2, 25))]
+            for g in "ab":
+                own = [s for s, h in items if h == g]
+                covered = 0
+                for i, s in enumerate(own):
+                    q = group_threshold(own[:i] + own[i + 1:], risk)
+                    covered += q is None or s <= q
+                self.assertGreaterEqual(covered, (1 - risk) * len(own))
+
+    def test_certificates(self):
+        groups = {"day": range(20), "night": range(3)}
+        c = conformal_groups_certificate(by="region", groups=groups, risk=F(1, 10), tests=[
+            ([18, 19], "day", 0), ([18, 99], "night", None)])
+        self.assertEqual([t["set"] for t in c["tests"]], [[0], [0, 1]])
+        self.assertNotIn("threshold", c["groups"][1])
+        a = conformal_alarm_certificate(groups=groups, risk=F(1, 10),
+                                        inputs=[(18, "day"), (19, "day"), (99, "night")])
+        self.assertEqual(a["alarms"], [1])
+        with self.assertRaisesRegex(ValueError, "class"):
+            conformal_groups_certificate(by="colour", groups=groups, risk=F(1, 10))
+
+
+class RiskControl(unittest.TestCase):
+    def test_over_every_order(self):
+        """Every item in turn is the new one: the mean loss at the chosen value is within the
+        risk."""
+        rng = random.Random(5)
+        for _ in range(200):
+            risk = F(rng.randint(1, 9), 10)
+            rows = [sorted((F(rng.randint(0, 4), 4) for _ in range(5)), reverse=True) + [F(0)]
+                    for _ in range(rng.randint(2, 20))]
+            total = F(0)
+            for i, new in enumerate(rows):
+                c = conformal_risk_control_certificate(losses=rows[:i] + rows[i + 1:], risk=risk,
+                                                       bound=1)
+                total += new[c["chosen"]]
+            self.assertLessEqual(total, risk * len(rows))
+
+    def test_refusals(self):
+        for rows, why in (([[0, 1, 0]], "grows"), ([[2, 0]], "between"), ([[1, 1]], "do not use"),
+                          ([[1, 0], [0]], "values")):
+            with self.assertRaisesRegex(ValueError, why):
+                conformal_risk_control_certificate(losses=rows, risk=F(1, 10), bound=1)
 
 
 if __name__ == "__main__":

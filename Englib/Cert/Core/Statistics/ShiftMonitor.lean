@@ -206,7 +206,7 @@ def checkShiftMonitor : KindCheck := .json fun j => do
 /-- The certificate kinds of this module, with their handlers and help lines. -/
 def kinds : List KindEntry := [
   { kind := "conformal-shift-monitor", check := checkShiftMonitor,
-    help := "  kind = conformal-shift-monitor: from the scores of a model in service, whether an\n" ++
-      "    alarm for a change is due, at a bounded probability of ever being false\n" }]
+    help := "  kind = conformal-shift-monitor: from the scores of a model in service, whether\n" ++
+      "    an alarm for a change is due, at a bounded probability of ever being false\n" }]
 
 end Englib.Cert.Kinds.CoreStatisticsShiftMonitor

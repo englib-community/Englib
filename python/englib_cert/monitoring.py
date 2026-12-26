@@ -1,5 +1,7 @@
 """Producers for a model in service: ``conformal-shift-monitor`` (an alarm for a change, with a
-bounded probability of ever being false)."""
+bounded probability of ever being false), ``conformal-groups`` (prediction sets with a promise
+for each class or operating region), ``conformal-alarm`` (an alarm for unusual inputs) and
+``conformal-risk-control`` (a parameter that keeps an expected loss within a bound)."""
 
 from __future__ import annotations
 
@@ -7,11 +9,14 @@ import secrets
 from bisect import bisect_left
 from fractions import Fraction
 from math import ceil
-from typing import Iterable, Sequence
+from typing import Iterable, Mapping, Sequence
 
 from ._common import fraction_text
+from .conformal import conformal_rank
 
-__all__ = ["ShiftMonitor", "shift_monitor_certificate"]
+__all__ = ["ShiftMonitor", "shift_monitor_certificate", "group_threshold",
+           "conformal_groups_certificate", "conformal_alarm_certificate",
+           "conformal_risk_control_certificate"]
 
 
 class ShiftMonitor:
@@ -114,3 +119,108 @@ def shift_monitor_certificate(*, scores: Sequence, risk, reference: Sequence = (
     for i, s in enumerate(scores):
         m.update(s, ties[n + i] if ties else None)
     return m.certificate()
+
+
+def group_threshold(scores: Sequence, risk) -> Fraction | None:
+    """The conformal threshold of one group of calibration items: the score of rank
+    ``⌈(n + 1)(1 − risk)⌉`` from the smallest, or ``None`` when the group has too few items."""
+    k = conformal_rank(len(scores), risk)
+    return Fraction(sorted(scores)[k - 1]) if 1 <= k <= len(scores) else None
+
+
+def _groups(groups: Mapping, risk, thresholds: Mapping | None) -> tuple[list[dict], list]:
+    """The groups as a certificate holds them, and their thresholds."""
+    risk = Fraction(risk)
+    if not 0 < risk < 1:
+        raise ValueError("risk: must be between 0 and 1")
+    out, found = [], []
+    for name, scores in groups.items():
+        q = group_threshold(scores, risk)
+        if thresholds is not None and name in thresholds:
+            q = None if thresholds[name] is None else Fraction(thresholds[name])
+        item: dict = {"name": str(name), "scores": [fraction_text(Fraction(s)) for s in scores]}
+        if q is not None:
+            item["threshold"] = fraction_text(q)
+        out.append(item)
+        found.append(q)
+    return out, found
+
+
+def conformal_groups_certificate(*, by: str, groups: Mapping, risk, tests: Sequence = (),
+                                 thresholds: Mapping | None = None) -> dict:
+    """A ``conformal-groups`` certificate: prediction sets that hold the true answer with
+    probability at least ``1 − risk`` within each group. ``groups`` gives, by name, the scores of
+    the true answers of the group's calibration items. With ``by="class"`` the groups are the
+    classes, in the order of the answers; with ``by="region"`` the group of an item is known from
+    its input. ``tests`` lists items as ``(answer_scores, region, label)``, where ``region`` is a
+    group's name (``None`` for classes) and ``label`` the position of the true answer or ``None``.
+    A group with too few items gets no threshold: all its answers are kept."""
+    if by not in ("class", "region"):
+        raise ValueError('by: "class" or "region"')
+    items, qs = _groups(groups, risk, thresholds)
+    names = list(groups)
+    cert: dict = {"kind": "conformal-groups", "by": by, "risk": fraction_text(Fraction(risk)),
+                  "groups": items}
+    out = []
+    for scores, region, label in tests:
+        at = (lambda y: qs[y]) if by == "class" else (lambda _, g=names.index(region): qs[g])
+        test: dict = {"scores": [fraction_text(Fraction(s)) for s in scores]}
+        if by == "region":
+            test["group"] = names.index(region)
+        if label is not None:
+            test["label"] = int(label)
+        test["set"] = [y for y, s in enumerate(scores) if at(y) is None or Fraction(s) <= at(y)]
+        out.append(test)
+    if out:
+        cert["tests"] = out
+    return cert
+
+
+def conformal_alarm_certificate(*, groups: Mapping, risk, inputs: Sequence = (),
+                                thresholds: Mapping | None = None) -> dict:
+    """A ``conformal-alarm`` certificate: an input like the calibration ones raises an alarm with
+    probability at most ``risk`` within its group. ``groups`` gives, by name, the scores of the
+    calibration inputs (large when an input is unusual); ``inputs`` lists the inputs to judge as
+    ``(score, group_name)``. An input raises an alarm when its score is above the threshold of
+    its group. A group with too few items gets no threshold, and raises no alarm."""
+    items, qs = _groups(groups, risk, thresholds)
+    at = {name: i for i, name in enumerate(groups)}
+    cert: dict = {"kind": "conformal-alarm", "risk": fraction_text(Fraction(risk)),
+                  "groups": items}
+    if len(inputs):
+        cert["inputs"] = [{"score": fraction_text(Fraction(s)), "group": at[g]}
+                          for s, g in inputs]
+        cert["alarms"] = [i for i, (s, g) in enumerate(inputs)
+                          if qs[at[g]] is not None and Fraction(s) > qs[at[g]]]
+    return cert
+
+
+def conformal_risk_control_certificate(*, losses: Sequence[Sequence], risk, bound,
+                                       parameters: Sequence | None = None,
+                                       chosen: int | None = None) -> dict:
+    """A ``conformal-risk-control`` certificate (arXiv:2208.02814): the expected loss of a new
+    item at the chosen value of the parameter is at most ``risk``. ``losses`` has a row per
+    calibration item and a column per value; no loss is above ``bound`` or grows along its row,
+    and the last one is at most ``risk``. By default, the first value is chosen where the losses
+    and ``bound`` add up to at most ``risk (n + 1)``, or the last one."""
+    rows = [[Fraction(x) for x in row] for row in losses]
+    a, b, n, m = Fraction(risk), Fraction(bound), len(rows), len(rows[0])
+    for i, row in enumerate(rows):
+        if len(row) != m:
+            raise ValueError(f"losses[{i}]: {len(row)} values, not {m}")
+        if any(x < y for x, y in zip(row, row[1:])):
+            raise ValueError(f"losses[{i}]: the loss grows with the parameter")
+        if row[0] > b or row[-1] < 0:
+            raise ValueError(f"losses[{i}]: a loss is not between 0 and the bound")
+        if row[-1] > a:
+            raise ValueError(f"losses[{i}]: the last loss is above the risk (add a value of the "
+                             'parameter that means "do not use the output", with loss 0)')
+    if chosen is None:
+        chosen = next((j for j in range(m) if sum(r[j] for r in rows) + b <= a * (n + 1)), m - 1)
+    cert: dict = {"kind": "conformal-risk-control", "risk": fraction_text(a),
+                  "bound": fraction_text(b),
+                  "losses": [[fraction_text(x) for x in row] for row in rows],
+                  "chosen": int(chosen)}
+    if parameters is not None:
+        cert["parameters"] = [fraction_text(Fraction(p)) for p in parameters]
+    return cert
