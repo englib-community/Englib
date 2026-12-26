@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/onnx-vnnlib-proof.schema.json",
+  "title": "Englib onnx-vnnlib-proof certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "networks",
+    "property",
+    "proofs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "onnx-vnnlib-proof"
+    },
+    "name": {
+      "type": "string"
+    },
+    "networks": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The networks of the property.",
+      "items": {
+        "type": "object",
+        "required": [
+          "onnx"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of its declaration in the property (version 2.0; needed with several networks)."
+          },
+          "onnx": {
+            "description": "The ONNX file: a reference to it, or the list of its bytes.",
+            "oneOf": [
+              {
+                "$ref": "common.schema.json#/$defs/arrayFile"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "property": {
+      "description": "The VNN-LIB query (version 1 or 2.0; assertions that describe a counterexample): a reference to the file, its text, or the list of its bytes.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "common.schema.json#/$defs/arrayFile"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
+        }
+      ]
+    },
+    "proofs": {
+      "type": "array",
+      "description": "One proof tree per disjunct of the disjunctive normal form of the assertions, in order.",
+      "items": {
+        "type": "array",
+        "description": "The proof tree of a disjunct, in preorder, as in net-graph-proof with anyOf; empty when the box of the disjunct is empty.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": [
+                "split"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "ranges"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "backward"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "required": [
+                "ranges"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "split"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "backward"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "required": [
+                "backward"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "split"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "ranges"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "properties": {
+            "split": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "A case split on [node, entry]: node 0 is the vector of all inputs, node k + 1 the output of operation k of the graph that the checker makes of the files."
+            },
+            "value": {
+              "$ref": "common.schema.json#/$defs/rat",
+              "description": "Where the split cuts (default 0)."
+            },
+            "ranges": {
+              "const": true,
+              "description": "The boxes of the nodes are narrowed by backward linear bounds; the subtree follows."
+            },
+            "backward": {
+              "type": "array",
+              "minItems": 1,
+              "description": "A leaf: one entry per claim, in order (one entry with anyOf). An entry may be empty.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "slopes": {
+                    "type": "array",
+                    "description": "Slopes that differ from the checker's own; any numbers give true bounds.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "op",
+                        "entries",
+                        "values"
+                      ],
+                      "properties": {
+                        "op": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "The operation, relu, leakyRelu, a pooling, sigmoid or tanh: its index in the graph."
+                        },
+                        "entries": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "description": "Entries of its input (of its output for a pooling, sigmoid or tanh), in increasing order."
+                        },
+                        "values": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "common.schema.json#/$defs/rat"
+                          },
+                          "description": "Their slopes; for a pooling, sigmoid or tanh, factors: the part that uses the checker's line (default 1)."
+                        }
+                      }
+                    }
+                  },
+                  "weights": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/rat"
+                    },
+                    "description": "The weights of the claims of anyOf, at least 0 (default: 1 each)."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

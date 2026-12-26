@@ -303,6 +303,7 @@ kind                                   producers
 ``normalized-equation``                ``normalized_equation_certificate``
 ``nuclear-steel``                      ``nuclear_steel_certificate``
 ``nyquist-rate``                       ``nyquist_rate_certificate``
+``onnx-vnnlib-proof``                  ``onnx_vnnlib_proof_certificate``
 ``operating-range``                    ``operating_range_certificate``
 ``orbit-period``                       ``orbit_period_certificate``
 ``orbit-transfer``                     ``orbit_transfer_certificate``
@@ -1400,6 +1401,11 @@ from .neural_net_quant_gap import (  # noqa: F401
 )
 from .onnx_net import (  # noqa: F401
     onnx_nodes,
+)
+from .onnx_vnnlib import (  # noqa: F401
+    OnnxNet,
+    OnnxVnnlibCounterexample,
+    onnx_vnnlib_proof_certificate,
 )
 from .optimal import (  # noqa: F401
     dare,

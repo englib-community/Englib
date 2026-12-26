@@ -92,11 +92,22 @@ def substF (R : Array Nat) : Formula → Formula
 /-- A network that reads inputs in place of others. -/
 def substP (R : Array Nat) (p : Part) : Part := { p with ins := p.ins.map fun i => R.getD i i }
 
-/-- The networks and the assertions, with one input read in place of each group of equal ones. -/
+/-- An input that is read in place of another is read in place of itself. -/
+def closed (n : Nat) (R : Array Nat) : Bool :=
+  (List.range n).all fun k => R.getD (R.getD k k) (R.getD k k) == R.getD k k
+
+/-- The inputs that nothing reads any more, set to 0. -/
+def pinned (n : Nat) (R : Array Nat) : List Formula :=
+  (List.range n).flatMap fun k =>
+    if R.getD k k = k then [] else [.le (.inp k) (.num 0), .le (.num 0) (.inp k)]
+
+/-- The networks and the assertions, with one input read in place of each group of equal ones; the
+others are 0. -/
 def Problem.reduce (P : Problem) : Problem :=
   let R := aliases P.n (eqPairs (conj P.asserts))
-  if R = Array.range P.n then P
-  else { P with parts := P.parts.map (substP R), asserts := P.asserts.map (substF R) }
+  if R = Array.range P.n ∨ closed P.n R = false then P
+  else { P with
+    parts := P.parts.map (substP R), asserts := P.asserts.map (substF R) ++ pinned P.n R }
 
 /-! ### The box of a disjunct -/
 

@@ -1,5 +1,11 @@
 # VNN-LIB properties as certificates
 
+Two kinds take such properties. [`onnx-vnnlib-proof`](kinds/onnx-vnnlib-proof.md) names the ONNX file and the
+VNN-LIB file, and the checker reads both: convolutions, residual connections, poolings and more, versions 1 and
+2.0 of the format, one or several networks. `vnnlib-proof`, on this page, holds the weights of a dense ReLU network
+in the certificate, and is proved by multipliers as well as by backward bounds. The form of version 1 that is
+read is the same for both.
+
 [VNN-LIB](https://www.vnnlib.org) is the property format of the neural-network verification
 competition (its first years are described in [arXiv:2301.05815](https://arxiv.org/abs/2301.05815)):
 the network is an ONNX file, the property a text file in a subset of SMT-LIB. A
@@ -46,7 +52,7 @@ negate the condition on the outputs first.
 | `assert` with `and`, `or`, `true`, `false` | other commands (`define-fun`, …) |
 | `<=`, `>=`, `<`, `>`, `=`, with two or more terms (chained) | products of variables |
 | terms with `+`, `-`, `*` by a constant, `/` by a constant | division by a variable, `exp`, … |
-| decimals, optional exponent, read exactly (`0.1` is 1/10) | version 2 (`declare-network`, …) |
+| decimals, optional exponent, read exactly (`0.1` is 1/10) | version 2 (`declare-network`, …; `onnx-vnnlib-proof` reads it) |
 
 `set-logic`, `set-info`, `set-option`, `check-sat`, `get-model` and `exit` are skipped. The
 reader is a small s-expression parser in the module itself; no other package is needed.
@@ -84,7 +90,8 @@ files, while the tools of the competition run it in floating point: a property t
 less than the rounding may get a different answer there (see
 [`relu-float-gap`](kinds/relu-float-gap.md) for the distance between the two). Only dense ReLU
 networks are taken. The layers are those in the certificate: that they are those of an ONNX file is
-the ONNX reader's work, in Python.
+the ONNX reader's work, in Python. With [`onnx-vnnlib-proof`](kinds/onnx-vnnlib-proof.md) the checker
+reads the ONNX file itself.
 
 ## Use
 

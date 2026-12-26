@@ -459,6 +459,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Are the natural frequencies my solver computed right? [`mode_residuals.py`](../examples/python/mode_residuals.py)
 - Does a neural surrogate respect the trends its physics demands? [`monotone_surrogate.py`](../examples/python/monotone_surrogate.py)
 - Can I check a network exported to ONNX without trusting the exporter? [`onnx_import.py`](../examples/python/onnx_import.py)
+- Can a property of the network in an ONNX file be proved without trusting any tool? [`onnx_vnnlib_property.py`](../examples/python/onnx_vnnlib_property.py)
 - How wrong can a finite element solution be? [`plate_error_heat.py`](../examples/python/plate_error_heat.py)
 - Do the outputs of an int8 neural network stay within bounds for every input? [`quantized_net.py`](../examples/python/quantized_net.py)
 - How far can an int8 quantised network be from the float network it was made from? [`quantized_net_gap.py`](../examples/python/quantized_net_gap.py)

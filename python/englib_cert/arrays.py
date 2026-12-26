@@ -168,6 +168,8 @@ def read_array(directory, ref: dict):
         dims = header.split("'shape':")[1].split("(")[1].split(")")[0]
         shape = [int(d) for d in dims.split(",") if d.strip()]
         data = blob[start + hlen:]
+    elif name.endswith((".onnx", ".vnnlib")) and "dtype" not in ref and "shape" not in ref:
+        return list(blob)                   # a file that the kind itself reads
     else:
         dtype, shape, data, fortran = ref["dtype"], list(ref["shape"]), blob, False
     size = ML_DTYPES[dtype] if dtype in ML_DTYPES else DTYPES[dtype][2]

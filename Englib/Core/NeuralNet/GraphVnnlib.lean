@@ -358,49 +358,114 @@ lemma aliases_same {n : ℕ} {ps : List (ℕ × ℕ)} {x : ℕ → ℝ} (h : ∀
     | cons k ks ih => intro R hR; exact ih _ (hR.set ((hR _).trans (hL k)))
   exact h2 _ L hL
 
-lemma substT_eval {R : Array ℕ} {x : ℕ → ℝ} (h : Same R x) (y : ℕ → ℝ) (t : Term) :
-    evalR x y (substT R t) = evalR x y t := by
+/-- The input `x` with 0 for the entries that are not read any more. -/
+noncomputable def pin (n : ℕ) (R : Array ℕ) (x : Array ℝ) : Array ℝ :=
+  (Array.range n).map fun k => if R.getD k k = k then at0 x k else 0
+
+lemma pin_at {n : ℕ} {R : Array ℕ} {x : Array ℝ} (hx : x.size = n) (h : Same R (at0 x))
+    (hc : closed n R = true) (hn : ∀ k, n ≤ k → R.getD k k = k) (i : ℕ) :
+    at0 (pin n R x) (R.getD i i) = at0 x i := by
+  have hi : R.getD (R.getD i i) (R.getD i i) = R.getD i i := by
+    rcases lt_or_ge i n with h1 | h1
+    · simp only [closed, List.all_eq_true, List.mem_range, beq_iff_eq] at hc
+      exact hc i h1
+    · rw [hn i h1, hn i h1]
+  rw [pin, at0_rangeMap, ← h i]
+  split_ifs with h1
+  · rfl
+  · rw [GraphProof.at0_out (x := x) (by omega)]
+
+lemma substT_eval {R : Array ℕ} {x x' : ℕ → ℝ} (h : ∀ i, x' (R.getD i i) = x i) (y : ℕ → ℝ)
+    (t : Term) : evalR x' y (substT R t) = evalR x y t := by
   induction t with
   | inp i => exact h i
   | num | out => rfl
   | add s t h1 h2 | mul s t h1 h2 | div s t h1 h2 => simp only [substT, evalR, h1, h2]
   | neg s h1 => simp only [substT, evalR, h1]
 
-lemma substF_holds {R : Array ℕ} {x : ℕ → ℝ} (h : Same R x) (y : ℕ → ℝ) (f : Formula) :
-    HoldsR x y (substF R f) ↔ HoldsR x y f := by
+lemma substF_holds {R : Array ℕ} {x x' : ℕ → ℝ} (h : ∀ i, x' (R.getD i i) = x i) (y : ℕ → ℝ)
+    (f : Formula) : HoldsR x' y (substF R f) ↔ HoldsR x y f := by
   induction f with
   | tru | fls => rfl
   | le s t | lt s t => simp only [substF, HoldsR, substT_eval h]
   | and f g h1 h2 | or f g h1 h2 => simp only [substF, HoldsR, h1, h2]
 
-lemma substP_input {R : Array ℕ} {x : Array ℝ} (h : Same R (at0 x)) (p : Part) :
-    (substP R p).input x = p.input x := by
+lemma substP_input {R : Array ℕ} {x x' : Array ℝ} (h : ∀ i, at0 x' (R.getD i i) = at0 x i)
+    (p : Part) : (substP R p).input x' = p.input x := by
   simp only [Part.input, substP, Array.map_map]
   apply Array.ext
   · simp
   · intro i h1 h2
     simpa using h _
 
-/-- With equal inputs read once, the same input meets the same assertions with the same values. -/
-theorem reduce_holds {P : Problem} {x : Array ℝ}
+lemma linkOne_getD {n : ℕ} {L : Array ℕ} (h : ∀ k, n ≤ k → L.getD k k = k) (p : ℕ × ℕ) :
+    ∀ k, n ≤ k → (linkOne n L p).getD k k = k := by
+  intro k hk
+  unfold linkOne
+  dsimp only
+  split_ifs with h1
+  · rw [getD_setIf, ite_eq_right (by omega)]; exact h k hk
+  · exact h k hk
+
+lemma aliases_getD (n : ℕ) (ps : List (ℕ × ℕ)) : ∀ k, n ≤ k → (aliases n ps).getD k k = k := by
+  have h1 : ∀ (qs : List (ℕ × ℕ)) (L : Array ℕ), (∀ k, n ≤ k → L.getD k k = k) →
+      ∀ k, n ≤ k → (qs.foldl (linkOne n) L).getD k k = k := by
+    intro qs
+    induction qs with
+    | nil => intro L hL; exact hL
+    | cons q qs ih => intro L hL; exact ih _ (linkOne_getD hL q)
+  have hL := h1 ps (Array.range n) fun k hk => by
+    simp [Array.getD_eq_getD_getElem?, hk]
+  unfold aliases
+  dsimp only
+  generalize ps.foldl (linkOne n) (Array.range n) = L at hL ⊢
+  have h2 : ∀ (ks : List ℕ) (R : Array ℕ), (∀ k ∈ ks, k < n) → (∀ k, n ≤ k → R.getD k k = k) →
+      ∀ k, n ≤ k → (ks.foldl (fun R k =>
+        R.setIfInBounds k (R.getD (L.getD k k) (L.getD k k))) R).getD k k = k := by
+    intro ks
+    induction ks with
+    | nil => intro R _ hR; exact hR
+    | cons j ks ih =>
+      intro R hj hR
+      refine ih _ (fun k hk => hj k (List.mem_cons_of_mem _ hk)) fun k hk => ?_
+      have := hj j (List.mem_cons_self ..)
+      rw [getD_setIf, ite_eq_right (by omega)]; exact hR k hk
+  exact h2 _ L (fun k hk => List.mem_range.1 hk) hL
+
+/-- With equal inputs read once, there is an input that meets the new assertions with the same
+values. -/
+theorem reduce_holds {P : Problem} {x : Array ℝ} (hx : x.size = P.n)
     (h : ∀ f ∈ P.asserts, HoldsR (at0 x) (fun k => (namedR P.parts x).getD k 0) f) :
-    P.reduce.n = P.n ∧ ∀ f ∈ P.reduce.asserts,
-      HoldsR (at0 x) (fun k => (namedR P.reduce.parts x).getD k 0) f := by
+    ∃ x' : Array ℝ, x'.size = P.reduce.n ∧ ∀ f ∈ P.reduce.asserts,
+      HoldsR (at0 x') (fun k => (namedR P.reduce.parts x').getD k 0) f := by
   have hS : Same (aliases P.n (eqPairs (conj P.asserts))) (at0 x) :=
     aliases_same (eqPairs_holds _ ((conj_iff _ _ _).2 h))
+  have hn := aliases_getD P.n (eqPairs (conj P.asserts))
   unfold Problem.reduce
   dsimp only
+  generalize aliases P.n (eqPairs (conj P.asserts)) = R at hS hn ⊢
   split_ifs with hR
-  · exact ⟨rfl, h⟩
-  · have hN : namedR (P.parts.map (substP (aliases P.n (eqPairs (conj P.asserts))))) x =
-        namedR P.parts x := by
-      simp only [namedR, List.flatMap_map, substP_input hS]
+  · exact ⟨x, hx, h⟩
+  · push Not at hR
+    have hc : closed P.n R = true := by simpa using hR.2
+    have hp := pin_at hx hS hc hn
+    have hN : namedR (P.parts.map (substP R)) (pin P.n R x) = namedR P.parts x := by
+      simp only [namedR, List.flatMap_map, substP_input hp]
       rfl
-    refine ⟨rfl, fun f hf => ?_⟩
-    obtain ⟨g, hg, rfl⟩ := List.mem_map.1 hf
-    dsimp only
+    refine ⟨pin P.n R x, by simp [pin], fun f hf => ?_⟩
+    dsimp only at hf ⊢
     rw [hN]
-    exact (substF_holds hS _ g).2 (h g hg)
+    rcases List.mem_append.1 hf with hf | hf
+    · obtain ⟨g, hg, rfl⟩ := List.mem_map.1 hf
+      exact (substF_holds hp _ g).2 (h g hg)
+    · obtain ⟨k, hk, hf⟩ := List.mem_flatMap.1 hf
+      have hk := List.mem_range.1 hk
+      split_ifs at hf with h1
+      · simp at hf
+      · have h0 : at0 (pin P.n R x) k = 0 := by
+          rw [pin, at0_rangeMap, ite_eq_left hk, ite_eq_right h1]
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+        rcases hf with rfl | rfl <;> simp [HoldsR, evalR, h0]
 
 /-! ### The box -/
 
@@ -919,8 +984,8 @@ theorem unsat_sound {P : Problem} {ts : List (Option Tree)} (h : unsatB P ts = t
     {x : Array ℝ} (hx : x.size = P.n) :
     ¬ ∀ f ∈ P.asserts, HoldsR (at0 x) (fun k => (namedR P.parts x).getD k 0) f := by
   intro hf
-  obtain ⟨h1, h2⟩ := reduce_holds hf
-  exact unsatCore_sound h (hx.trans h1.symm) h2
+  obtain ⟨x', h1, h2⟩ := reduce_holds hx hf
+  exact unsatCore_sound h h1 h2
 
 end GraphVnnlib
 

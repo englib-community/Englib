@@ -174,7 +174,7 @@
             "type": "integer",
             "minimum": 0
           },
-          "description": "Dimensions, row-major; required for a raw file, checked against the header of a .npy file."
+          "description": "Dimensions, row-major; required for a raw file, checked against the header of a .npy file. A model (.onnx) or a property (.vnnlib) without dtype and shape stands for the list of its bytes."
         }
       }
     }

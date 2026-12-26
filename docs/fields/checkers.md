@@ -359,6 +359,9 @@
 | `Cert.Core.NeuralNetGraphProof` | [`"net-graph-proof"`](../kinds/net-graph-proof.md) |
 | `Cert.Core.NeuralNetIntGraph.Meaning` | NeuralNetIntGraph: what a verified one means |
 | `Cert.Core.NeuralNetIntGraph` | [`"quantized-graph-proof"`](../kinds/quantized-graph-proof.md) |
+| `Cert.Core.NeuralNetOnnxVnnlib.Meaning` | NeuralNetOnnxVnnlib: what a verified one means |
+| `Cert.Core.NeuralNetOnnxVnnlib.Query` | Reading VNN-LIB queries, versions 1 and 2.0 |
+| `Cert.Core.NeuralNetOnnxVnnlib` | [`"onnx-vnnlib-proof"`](../kinds/onnx-vnnlib-proof.md) |
 | `Cert.Core.NeuralNetProof.Meaning` | NeuralNetProof: what a verified one means |
 | `Cert.Core.NeuralNetProof` | [`"relu-proof"`](../kinds/relu-proof.md) |
 | `Cert.Core.NeuralNetQuantGap.Meaning` | The gap between a quantised network and its reference: what a verified certificate means |

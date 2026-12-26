@@ -470,6 +470,9 @@ public import Englib.Cert.Core.NeuralNetGraphProof
 public import Englib.Cert.Core.NeuralNetGraphProof.Meaning
 public import Englib.Cert.Core.NeuralNetIntGraph
 public import Englib.Cert.Core.NeuralNetIntGraph.Meaning
+public import Englib.Cert.Core.NeuralNetOnnxVnnlib
+public import Englib.Cert.Core.NeuralNetOnnxVnnlib.Meaning
+public import Englib.Cert.Core.NeuralNetOnnxVnnlib.Query
 public import Englib.Cert.Core.NeuralNetProof
 public import Englib.Cert.Core.NeuralNetProof.Meaning
 public import Englib.Cert.Core.NeuralNetQuantGap
@@ -1348,8 +1351,14 @@ public import Englib.Core.NeuralNet.GraphFloat
 public import Englib.Core.NeuralNet.GraphFloat.Defs
 public import Englib.Core.NeuralNet.GraphProof
 public import Englib.Core.NeuralNet.GraphProof.Defs
+public import Englib.Core.NeuralNet.GraphVnnlib
+public import Englib.Core.NeuralNet.GraphVnnlib.Defs
 public import Englib.Core.NeuralNet.IntGraph
 public import Englib.Core.NeuralNet.IntGraph.Defs
+public import Englib.Core.NeuralNet.Onnx
+public import Englib.Core.NeuralNet.Onnx.Defs
+public import Englib.Core.NeuralNet.OnnxFile
+public import Englib.Core.NeuralNet.OnnxFile.Defs
 public import Englib.Core.NeuralNet.ProductLine
 public import Englib.Core.NeuralNet.ProductLine.Defs
 public import Englib.Core.NeuralNet.QuantGap

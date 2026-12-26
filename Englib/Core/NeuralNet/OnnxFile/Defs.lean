@@ -168,7 +168,7 @@ def ints (what : String) (b : ByteArray) (fs : Array Field) (num : Nat) :
 
 /-- The most entries of a tensor, so that a small file cannot ask for more than the memory holds. A
 limit of the program, not of the method. -/
-def maxCard : Nat := 2 ^ 27
+def maxCard : Nat := 2 ^ 24
 
 /-- A constant tensor. -/
 structure Tensor where
@@ -636,6 +636,7 @@ def axisWindow (auto : String) (ceil : Bool) (n k s d pb pe : Nat) : Except Stri
     if ceil ∧ room % s ≠ 0 then throw "ceil_mode = 1 with a last window cut short is not supported"
     return (room / s + 1, pb)
   else if auto = "SAME_UPPER" ∨ auto = "SAME_LOWER" then
+    unless d = 1 do throw s!"auto_pad = {auto} with a dilation is not supported (runtimes differ)"
     let out := (n + s - 1) / s
     let pad := (out - 1) * s + len - n
     return (out, if auto = "SAME_UPPER" then pad / 2 else pad - pad / 2)

@@ -303,6 +303,7 @@
         "normalized-equation",
         "nuclear-steel",
         "nyquist-rate",
+        "onnx-vnnlib-proof",
         "operating-range",
         "orbit-period",
         "orbit-transfer",
@@ -4918,6 +4919,21 @@
       },
       "then": {
         "$ref": "nyquist-rate.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "onnx-vnnlib-proof"
+          }
+        }
+      },
+      "then": {
+        "$ref": "onnx-vnnlib-proof.schema.json"
       }
     },
     {

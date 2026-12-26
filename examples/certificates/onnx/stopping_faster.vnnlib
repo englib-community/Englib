@@ -1,0 +1,14 @@
+; a higher speed with a shorter stopping distance, on the same road
+(vnnlib-version <2.0>)
+(declare-network slow
+  (declare-input S real [1,2])
+  (declare-output D real [1,1]))
+(declare-network fast
+  (equal-to slow)
+  (declare-input T real [1,2])
+  (declare-output E real [1,1]))
+(assert (and (>= S[0,0] 0.0) (<= T[0,0] 1.0)))
+(assert (>= T[0,0] (+ S[0,0] 0.1)))
+(assert (== S[0,1] T[0,1]))
+(assert (and (>= S[0,1] 0.0) (<= S[0,1] 1.0)))
+(assert (<= E[0,0] (- D[0,0] 0.01)))

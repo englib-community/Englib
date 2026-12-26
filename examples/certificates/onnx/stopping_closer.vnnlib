@@ -1,0 +1,13 @@
+; two networks that differ by 0.001 or more
+(vnnlib-version <2.0>)
+(declare-network exact
+  (declare-input S real [1,2])
+  (declare-output D real [1,1]))
+(declare-network coarse
+  (isomorphic-to exact)
+  (declare-input T real [1,2])
+  (declare-output E real [1,1]))
+(assert (== S[0,0] T[0,0]))
+(assert (== S[0,1] T[0,1]))
+(assert (and (>= S[0,0] 0.0) (<= S[0,0] 1.0) (>= S[0,1] 0.0) (<= S[0,1] 1.0)))
+(assert (or (>= (- E[0,0] D[0,0]) 0.001) (>= (- D[0,0] E[0,0]) 0.001)))
