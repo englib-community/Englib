@@ -293,6 +293,7 @@ kind                                   producers
 ``net-graph-float-bounds``             ``net_graph_float_bounds_certificate``
 ``net-graph-proof``                    ``net_graph_proof_certificate``
 ``net-graph-slopes``                   ``net_graph_slopes_certificate``
+``neural-loop``                        ``neural_loop_certificate``
 ``niederer-benchmark``                 ``niederer_benchmark_certificate``
 ``noise-dose``                         ``noise_dose_certificate``
 ``normalized-equation``                ``normalized_equation_certificate``
@@ -1314,6 +1315,10 @@ from .network_checks import (  # noqa: F401
     quantise_error_certificate,
     queue_delay_certificate,
     repetition_code_certificate,
+)
+from .neural_loop import (  # noqa: F401
+    neural_loop_certificate,
+    neural_loop_regions,
 )
 from .neural_net import (  # noqa: F401
     QUANT_ROUNDINGS,

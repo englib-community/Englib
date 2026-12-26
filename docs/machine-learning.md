@@ -14,7 +14,7 @@ All the data are invented. The Python here is run by the project's tests, and th
 are its real output.
 
 *State of the project: 25 December 2026, development version after 0.9.4. Release 0.9.4 has three
-of the sixteen checks: `relu-bounds`, `relu-proof` (one claim on a box) and `relu-float-bounds`. The others need the development version until the next release.*
+of the seventeen checks: `relu-bounds`, `relu-proof` (one claim on a box) and `relu-float-bounds`. The others need the development version until the next release.*
 
 ## Contents
 
@@ -704,6 +704,48 @@ REFUSED  not proved: claim 0 at the leaf at the root: the backward bound leaves 
 The ONNX reader is a small Python module, with no `onnx` package. It is **not** proved: the certificate
 is about the operations it returns. Compare a few outputs with your runtime.
 
+### A network that steers a machine
+
+A property of the network says what it answers, not what the machine does with the answers, step after step. A
+[`neural-loop`](kinds/neural-loop.md) is about the two together:
+
+> `x⁺ = A x + B (net(x + e) + v) + w`
+
+with a disturbance `w`, an error `v` of the command and an error `e` of the measured state, each bounded and otherwise
+free at every step. Here is a plant with one state that grows by half at each step without control. The network
+is one tanh, so its command is at most 1:
+
+```python
+from englib_cert import neural_loop_certificate, neural_loop_regions
+
+plant = dict(A=[[F(3, 2)]], B=[[1]], disturbance=[F(1, 20)], measurement_error=[F(1, 50)],
+             nodes=[{"op": "tanh"}, {"op": "dense", "weights": [[-1]], "bias": [0]}])
+regions = neural_loop_regions(start=([-1], [1]), **plant)
+print(" → ".join(f"{float(high[0]):.2f}" for _, high in regions))
+ask(neural_loop_certificate(regions=regions, **plant))
+try:
+    neural_loop_certificate(regions=[([-2], [2])], **plant)
+except GraphCounterexample as e:
+    print("from", round(float(e.input[0]), 2), "the state gets away")
+```
+
+```text
+1.00 → 0.83 → 0.65 → 0.48 → 0.36 → 0.27 → 0.22 → 0.19 → 0.17 → 0.16 → 0.16
+ACCEPTED stays
+from -2.0 the state gets away
+```
+
+The certificate holds a chain of regions. Each one goes into the next, and the last one into itself. So, by
+induction, **the state stays in them for ever**. The network cannot hold the plant from 2: there, the plant grows by
+1 and the command takes back less than 1.
+
+`examples/python/neural_pendulum.py` does it for an inverted pendulum, with a network of 12 hidden neurons:
+
+![Nested regions of the pendulum with motions inside](ml-guide/loop.svg)
+
+The regions are proved for *every* motion; the simulated ones only show a few. The plant must be linear: what the
+model leaves out goes into the bound of the disturbance, on the region where that bound holds.
+
 What each family covers:
 
 | Check | Dense ReLU | Graphs | Smooth activations | Proof trees |
@@ -729,6 +771,7 @@ What each family covers:
 | [`net-graph-proof`](kinds/net-graph-proof.md) | linear claims, for graphs of operations, by case splits |
 | [`net-graph-deployed`](kinds/net-graph-deployed.md) | the same, for the graph as run in floating point |
 | [`net-graph-slopes`](kinds/net-graph-slopes.md) | trends and Lipschitz bounds |
+| [`neural-loop`](kinds/neural-loop.md) | the state of a plant that a network steers stays in regions, for ever |
 | [`relu-float-bounds`](kinds/relu-float-bounds.md) | bounds, as run in floating point |
 | [`net-graph-float-bounds`](kinds/net-graph-float-bounds.md) | the same for graphs |
 | [`relu-float-gap`](kinds/relu-float-gap.md) | distance between float and exact |
@@ -1282,6 +1325,7 @@ theorems are the mathematics below.
 | `net-graph-bounds` | `Cert.VerifiedGraphNet.mem` | `NeuralNet.gEval_mem_gBounds` |
 | `net-graph-proof` | `Cert.VerifiedGraphProof.holds`, `holds_any` | `NeuralNet.GraphProof.sound_all`, `goBack_le` |
 | `net-graph-deployed` | `Cert.VerifiedGraphDeployed.holds`, `holds_any` | `NeuralNet.GraphProof.soundF_all`, `run_float` |
+| `neural-loop` | `Cert.VerifiedNeuralLoop.stays`, `limits_hold` | `Control.NeuralLoop.step_mem`, `gEval_ops` |
 | `net-graph-slopes` | `Cert.VerifiedSlopes.lipschitz`, `monotone` | `NeuralNet.gEval_slope` |
 | `relu-float-bounds` | `Cert.VerifiedReluFloat.mem` | `NeuralNet.evalF_mem_boundsF` |
 | `net-graph-float-bounds` | `Cert.VerifiedGraphFloat.mem` | `NeuralNet.gEvalF_mem_gBoundsF` |
@@ -1511,7 +1555,7 @@ by tighter bounds. That is what led to the backward bounds of section 17.
 1. VNN-LIB files for graphs, and lines for the softmax and for products;
 2. randomized smoothing and conformal risk control ([arXiv:2208.02814](https://arxiv.org/abs/2208.02814));
 3. equivalence of networks of different shapes; exact identities of exporters;
-4. semidefinite Lipschitz bounds; networks as controllers in a closed loop; learned Lyapunov functions;
+4. semidefinite Lipschitz bounds; closed loops with a nonlinear plant; learned Lyapunov functions;
 5. error bounds for physics-informed networks; transformers.
 
 **Project ideas**, from small to large:
@@ -1522,7 +1566,7 @@ by tighter bounds. That is what led to the backward bounds of section 17.
 | A new activation for graphs (GELU, SiLU) | bounds and slopes on an interval |
 | Write our leaves directly from a GPU verifier | a Python producer; no Lean change |
 | Formalise the completeness argument | linear programming duality over `ℚ` |
-| Closed loop: a network that controls a tank level | output bounds as input of an invariant check |
+| Closed loop: a network that controls a tank level | a linear model of the tank, and section 12 |
 
 The [beginner's guide](beginners-guide.md) and [methods](methods.md) say how to start.
 

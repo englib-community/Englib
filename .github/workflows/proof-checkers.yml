@@ -1,0 +1,38 @@
+# Checks every proof of Englib, and of all it imports, with programs other than Lean's kernel. The
+# job "Kernel replay" of ci.yml runs Lean's kernel on each change; a mistake in that kernel would escape
+# it. Started by hand, and every Sunday. On 2026-12-26 it took 44 minutes on a virtual machine of 32
+# processors, most of it in checkers that use one.
+name: Independent proof checkers
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 0"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: lake check --paranoid
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: true
+          build: true
+          test: false
+      # The build and the export run in a sandbox, which needs user namespaces.
+      - name: Install the sandbox
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Run Lean's kernel, leanchecker-paranoid, lean4lean, nanoda, con-leche and con-ron
+        run: lake check --paranoid --json | tee report.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: proof-checkers-report
+          path: report.json

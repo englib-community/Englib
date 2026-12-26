@@ -29,6 +29,7 @@
 | `Control.MotionProfile` | moving a robot axis from A to B | **the trapezoidal move covers exactly the distance**; it needs `d ≥ v²/a` |
 | `Control.MotionScaling` | motion scaling in surgical robots | **the tremor at the tool is within `ℓ` exactly when the scale is at least `a / ℓ`** |
 | `Control.Myoelectric` | muscle-signal control of a prosthesis | **a stronger muscle signal never gives a weaker command** |
+| `Control.NeuralLoop` | a linear plant steered by a neural network, with bounded disturbances, command errors and measurement errors | with a chain of regions proved step by step, **the state stays in them at every time**, and every limit on the state holds |
 | `Control.PID` | controllers with three actions | **stable for every plant within limits** |
 | `Control.Passivity` | passivity: a system that cannot create energy (force in, velocity out), with input and output excesses `ν`, `ρ` | `V(x⁺) ≤ V(x) + 2 w·z − ν|w|² − ρ|z|²`; from rest, **`0 ≤ Σ w · z`** for every input and horizon |
 | `Control.Passivity.Continuous` | the same in continuous time (the positive-real lemma) | `V̇ ≤ 2 w·z − ν|w|² − ρ|z|²`; from rest, `0 ≤ ∫₀ᵀ w · z` for every continuous input |

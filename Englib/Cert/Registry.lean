@@ -124,6 +124,7 @@ public import Englib.Cert.Control.InvariantEllipsoid
 public import Englib.Cert.Control.InvariantEllipsoid.DwellTime
 public import Englib.Cert.Control.LQR
 public import Englib.Cert.Control.MotionProfile
+public import Englib.Cert.Control.NeuralLoop
 public import Englib.Cert.Control.PID
 public import Englib.Cert.Control.Passivity
 public import Englib.Cert.Control.ResponseTime
@@ -578,6 +579,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.ControlInvariantEllipsoid.kinds,
   Englib.Cert.Kinds.ControlLQR.kinds,
   Englib.Cert.Kinds.ControlMotionProfile.kinds,
+  Englib.Cert.Kinds.ControlNeuralLoop.kinds,
   Englib.Cert.Kinds.ControlPID.kinds,
   Englib.Cert.Kinds.ControlPassivity.kinds,
   Englib.Cert.Kinds.ControlResponseTime.kinds,

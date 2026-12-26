@@ -1,0 +1,487 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/neural-loop.schema.json",
+  "title": "Englib neural-loop certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "A",
+    "B",
+    "nodes",
+    "regions",
+    "proofs"
+  ],
+  "additionalProperties": false,
+  "dependentRequired": {
+    "basis": [
+      "inverse"
+    ],
+    "inverse": [
+      "basis"
+    ]
+  },
+  "properties": {
+    "kind": {
+      "const": "neural-loop"
+    },
+    "A": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      },
+      "description": "The state matrix of the plant at a sampling step, by rows."
+    },
+    "B": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      },
+      "description": "The input matrix, by rows: a column per command."
+    },
+    "offset": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "The constant term of the plant (default 0)."
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "enum": [
+              "dense",
+              "sparse",
+              "conv2d",
+              "scale",
+              "relu",
+              "leakyRelu",
+              "add",
+              "maxpool2d",
+              "maxpool",
+              "globalMaxPool",
+              "sigmoid",
+              "tanh",
+              "softmax"
+            ]
+          },
+          "input": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The node it reads: 0 is the input, k + 1 the output of nodes[k] (default: the node just before it)."
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "add: the two nodes summed."
+          },
+          "weights": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            },
+            "description": "dense: one row per output."
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "description": "sparse: rows of [index, weight]."
+          },
+          "kernel": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  }
+                }
+              }
+            },
+            "description": "conv2d: [out][in][row][column]."
+          },
+          "bias": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "dense, sparse: one per output; conv2d: one per output channel."
+          },
+          "slope": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "leakyRelu: the slope below 0, any fraction (usually between 0 and 1; a negative slope is bounded soundly though not monotone)."
+          },
+          "groups": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "description": "maxpool: output k is the maximum of the entries groups[k] of the input."
+          },
+          "channels": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "conv2d, maxpool2d, scale, globalMaxPool: channels of the input (channel first, then rows, then columns)."
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "conv2d, maxpool2d: rows of the input image."
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "conv2d, maxpool2d: columns of the input image."
+          },
+          "size": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "maxpool2d: the window [rows, columns]."
+          },
+          "stride": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "conv2d (default [1, 1]), maxpool2d (default size): steps [rows, columns]."
+          },
+          "padding": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "conv2d: zero padding on each side [rows, columns] (default [0, 0])."
+          },
+          "scale": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "scale: the factor of each channel (a folded batch normalisation)."
+          },
+          "shift": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "scale: the term added in each channel."
+          }
+        }
+      },
+      "description": "Operations in order; the output of the network is the last node."
+    },
+    "disturbance": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "A bound, at least 0, of the disturbance of each state at a step (default 0)."
+    },
+    "commandError": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "A bound, at least 0, of the error of each command (default 0)."
+    },
+    "measurementError": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "A bound, at least 0, of the error of each measured state (default 0)."
+    },
+    "basis": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      },
+      "description": "The coordinates of the regions, by rows: a state is x = basis · z (default: the identity)."
+    },
+    "inverse": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      },
+      "description": "The inverse of basis."
+    },
+    "regions": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The chain of regions, boxes in the coordinates z.",
+      "items": {
+        "type": "object",
+        "required": [
+          "low",
+          "high"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "low": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "The lower ends."
+          },
+          "high": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "The upper ends."
+          }
+        }
+      }
+    },
+    "limits": {
+      "type": "array",
+      "description": "Limits on the state, to hold at every step.",
+      "items": {
+        "type": "object",
+        "required": [
+          "weights",
+          "bound"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "weights": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "The weights a of the states."
+          },
+          "bound": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "The bound b of a · x."
+          }
+        }
+      }
+    },
+    "proofs": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One proof per region.",
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "description": "The proof that the region goes into the next one (the last one: into itself): a tree of net-graph-proof, in preorder, for the graph of a step. Claims 2 i and 2 i + 1 are the upper and the lower end of coordinate i.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": [
+                "split"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "ranges"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "backward"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "required": [
+                "ranges"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "split"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "backward"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "required": [
+                "backward"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "split"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "ranges"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "properties": {
+            "split": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "A case split on [node, entry]: node 0 is the input, node k + 1 the output of nodes[k]."
+            },
+            "value": {
+              "$ref": "common.schema.json#/$defs/rat",
+              "description": "Where the split cuts (default 0)."
+            },
+            "ranges": {
+              "const": true,
+              "description": "The boxes of the nodes are narrowed by backward linear bounds; the subtree follows."
+            },
+            "backward": {
+              "type": "array",
+              "minItems": 1,
+              "description": "A leaf: one entry per claim, in order (one entry with anyOf). An entry may be empty.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "slopes": {
+                    "type": "array",
+                    "description": "Slopes that differ from the checker's own; any numbers give true bounds.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "op",
+                        "entries",
+                        "values"
+                      ],
+                      "properties": {
+                        "op": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "The operation, relu, leakyRelu, a pooling, sigmoid or tanh: its index in nodes."
+                        },
+                        "entries": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "description": "Entries of its input (of its output for a pooling, sigmoid or tanh), in increasing order."
+                        },
+                        "values": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "common.schema.json#/$defs/rat"
+                          },
+                          "description": "Their slopes; for a pooling, sigmoid or tanh, factors: the part that uses the checker's line (default 1)."
+                        }
+                      }
+                    }
+                  },
+                  "weights": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/rat"
+                    },
+                    "description": "The weights of the claims of anyOf, at least 0 (default: 1 each)."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "name": {
+      "type": "string",
+      "description": "A name for the loop."
+    }
+  }
+}

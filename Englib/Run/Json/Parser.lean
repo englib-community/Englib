@@ -249,8 +249,9 @@ enclosing array (`null` when there is none). Each key, number and string equal t
 hint is shared with it, so that a long array of objects of the same shape keeps one copy of each
 key. The value parsed is the same either way. -/
 
-/-- The deepest nesting of arrays and objects that is read. The parser calls itself once per level, so
-this bounds the stack and the memory that a hostile file can use. No certificate comes near it. -/
+/-- The deepest nesting of arrays and objects that is read. The parser calls itself once per level,
+so this bounds the stack and the memory that a hostile file can use. No certificate comes near
+it. -/
 def maxDepth : Nat := 10000
 
 mutual

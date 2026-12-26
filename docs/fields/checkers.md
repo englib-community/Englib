@@ -242,6 +242,8 @@
 | `Cert.Control.LQR` | [`"dlti-lqr"`](../kinds/dlti-lqr.md) |
 | `Cert.Control.MotionProfile.Meaning` | Motion profile certificates: what a verified one means |
 | `Cert.Control.MotionProfile` | [`"motion-profile"`](../kinds/motion-profile.md) |
+| `Cert.Control.NeuralLoop.Meaning` | NeuralLoop: what a verified one means |
+| `Cert.Control.NeuralLoop` | [`"neural-loop"`](../kinds/neural-loop.md) |
 | `Cert.Control.PID.Meaning` | Controller certificates: what a verified one means |
 | `Cert.Control.PID` | [`"pid"`](../kinds/pid.md) |
 | `Cert.Control.Passivity.Meaning` | Passivity certificates: what they mean |

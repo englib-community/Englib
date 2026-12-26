@@ -293,6 +293,7 @@
         "net-graph-float-bounds",
         "net-graph-proof",
         "net-graph-slopes",
+        "neural-loop",
         "niederer-benchmark",
         "noise-dose",
         "normalized-equation",
@@ -4760,6 +4761,21 @@
       },
       "then": {
         "$ref": "net-graph-slopes.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "neural-loop"
+          }
+        }
+      },
+      "then": {
+        "$ref": "neural-loop.schema.json"
       }
     },
     {

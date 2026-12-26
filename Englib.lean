@@ -353,6 +353,8 @@ public import Englib.Cert.Control.LQR
 public import Englib.Cert.Control.LQR.Meaning
 public import Englib.Cert.Control.MotionProfile
 public import Englib.Cert.Control.MotionProfile.Meaning
+public import Englib.Cert.Control.NeuralLoop
+public import Englib.Cert.Control.NeuralLoop.Meaning
 public import Englib.Cert.Control.PID
 public import Englib.Cert.Control.PID.Meaning
 public import Englib.Cert.Control.Passivity
@@ -1141,6 +1143,8 @@ public import Englib.Control.MotionProfile
 public import Englib.Control.MotionProfile.Defs
 public import Englib.Control.MotionScaling
 public import Englib.Control.Myoelectric
+public import Englib.Control.NeuralLoop
+public import Englib.Control.NeuralLoop.Defs
 public import Englib.Control.PID
 public import Englib.Control.PID.Defs
 public import Englib.Control.Passivity

@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 461 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 462 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -302,6 +302,7 @@ The 461 kinds, by the field of the module that checks them. Each page gives the 
 | `"feedback-linearization"` | a feedback makes a polynomial system exactly linear in new coordinates (`ż = A z + B v`); with a gain and a Lyapunov certificate, the coordinates decay | [Feedback linearization certificates](kinds/feedback-linearization.md) |
 | `"fixed-point-controller"` | a state feedback computed with integers keeps every state within its bound, and its readings and accumulators within their integer types, at every step | [Fixed-point controller certificates](kinds/fixed-point-controller.md) |
 | `"motion-profile"` | a trapezoidal move covers a distance within a time limit | [Motion profile certificates](kinds/motion-profile.md) |
+| `"neural-loop"` | the state of a linear plant steered by a neural network stays in a chain of regions, and meets its limits, at every step, whatever the disturbances and errors within their bounds | [A plant steered by a neural network, at every step](kinds/neural-loop.md) |
 | `"pid"` | a controller with three actions keeps a mass stable | [PID certificates](kinds/pid.md) |
 | `"response-time-jitter"` | a control loop is stable for every sequence of response times of its task up to a bound, the delay changing at every step | [Response-time certificates](kinds/response-time-jitter.md) |
 | `"servo-tracking"` | a servo's following error and command correction stay within their limits at every step, for every planned motion of the model, under bounded loads and feedforward errors | [Position control (servo) certificates](kinds/servo-tracking.md) |

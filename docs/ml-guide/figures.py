@@ -11,7 +11,9 @@ as well as colour, for a grey-scale reader.
 
 from __future__ import annotations
 
+import json
 import math
+import random
 import sys
 from fractions import Fraction as F
 from html import escape
@@ -449,8 +451,68 @@ def conformal() -> Svg:
     return s
 
 
+def loop() -> Svg:
+    """The regions of examples/python/neural_pendulum.py and motions simulated from their edge, with
+    errors drawn at each step within their bounds."""
+    path = HERE.parents[1] / "examples" / "certificates" / "valid_neural_loop_pendulum.json"
+    c = json.loads(path.read_text(encoding="utf-8"))
+
+    def fl(v):
+        return [fl(a) for a in v] if isinstance(v, list) else float(F(str(v)))
+
+    A, B, T = fl(c["A"]), fl(c["B"]), fl(c["basis"])
+    layers = [fl(o["weights"]) if o["op"] == "dense" else None for o in c["nodes"]]
+    W, V, E = fl(c["disturbance"]), fl(c["commandError"]), fl(c["measurementError"])
+    rng = random.Random(3)
+
+    def net(x):
+        for w in layers:
+            x = ([math.tanh(a) for a in x] if w is None
+                 else [sum(a * b for a, b in zip(row, x)) for row in w])
+        return x[0]
+
+    def state(z):
+        return [sum(a * b for a, b in zip(row, z)) for row in T]
+
+    def at(x):                          # degrees and rad/s, on the page
+        return 230 + 22 * math.degrees(x[0]), 185 - 150 * x[1]
+
+    s = Svg(398, "Proved regions of the pendulum, and simulated motions")
+    s.text(8, 18, "Speed (rad/s) against angle (degrees)", 14, bold=True)
+    for a in (-6, -3, 0, 3, 6):
+        x = at([math.radians(a), 0])[0]
+        s.line(x, 30, x, 340, GRID, 1)
+        s.text(x, 356, num(a, 0), 13, "middle", SOFT)
+    for w in (-0.8, -0.4, 0, 0.4, 0.8):
+        y = at([0, w])[1]
+        s.line(52, y, 408, y, GRID, 1)
+        s.text(46, y + 5, num(w, 1), 13, "end", SOFT)
+    regions = [(fl(r["low"]), fl(r["high"])) for r in c["regions"]]
+    for k, (lo, hi) in enumerate(regions):
+        ring = [at(state(z)) for z in ((lo[0], lo[1]), (hi[0], lo[1]), (hi[0], hi[1]),
+                                       (lo[0], hi[1]))]
+        last = k == len(regions) - 1
+        s.path(ring, BLUE if k == 0 or last else "#9dbfe3", 2.4 if k == 0 or last else 0.8,
+               PALE if last else "none", close=True)
+    lo, hi = regions[0]
+    for z in ((lo[0], hi[1]), (hi[0], hi[1]), (hi[0], 0.0), (0.0, lo[1])):
+        x, pts = state(z), []
+        for _ in range(60):
+            pts.append(at(x))
+            w, v, e = ([rng.uniform(-b, b) for b in bs] for bs in (W, V, E))
+            u = net([a + b for a, b in zip(x, e)]) + v[0]
+            x = [sum(a * b for a, b in zip(A[i], x)) + B[i][0] * u + w[i] for i in range(2)]
+        s.path(pts, ORANGE, 1.6)
+        s.dot(*pts[0], 4, ORANGE)
+    s.line(20, 382, 44, 382, BLUE, 2.4)
+    s.text(50, 387, "first and last region", 13)
+    s.line(220, 382, 244, 382, ORANGE, 1.6)
+    s.text(250, 387, "simulated motions", 13)
+    return s
+
+
 def chooser() -> Svg:
-    s = Svg(704, "Which check answers which question")
+    s = Svg(761, "Which check answers which question")
     rows = [("Do the outputs stay in a range?", "relu-bounds, net-graph-bounds"),
             ("Intervals too loose? A linear claim?", "relu-proof"),
             ("The same for a convolutional network?", "net-graph-proof"),
@@ -460,9 +522,10 @@ def chooser() -> Svg:
             ("Does the int8 version agree?", "quantized-net-gap, …-net-bounds"),
             ("Does the claim hold on the device?", "relu-deployed, net-graph-deployed"),
             ("Pruned, rounded, fused: the same?", "relu-equivalence"),
+            ("Is the machine that it steers safe?", "neural-loop"),
             ("How often is it wrong?", "error-rate-bound"),
             ("When should it say “I don’t know”?", "conformal-coverage")]
-    heads = {0: "The function", 5: "The deployed version", 9: "The data"}
+    heads = {0: "The function", 5: "The deployed version", 10: "The data"}
     y = 6
     for i, (q, k) in enumerate(rows):
         if i in heads:
@@ -478,7 +541,7 @@ def chooser() -> Svg:
 FIGURES = {"pipeline": pipeline, "claims": layers_of_claims, "pump-map": pump_map,
            "toy-net": toy_net, "triangle": triangle, "toy-bounds": toy_bounds, "tree": tree,
            "splits": splits, "budget": budget, "slopes": slopes, "error-rate": error_rate,
-           "conformal": conformal, "chooser": chooser}
+           "conformal": conformal, "loop": loop, "chooser": chooser}
 
 
 def main() -> int:
