@@ -384,6 +384,8 @@
 | `Cert.Core.Statistics.Conformal` | [`"error-rate-bound"`](../kinds/error-rate-bound.md), [`"conformal-coverage"`](../kinds/conformal-coverage.md) |
 | `Cert.Core.Statistics.Poisson.Meaning` | Failure rate bound certificates: what a verified one means |
 | `Cert.Core.Statistics.Poisson` | [`"failure-rate-bound"`](../kinds/failure-rate-bound.md) |
+| `Cert.Core.Statistics.ShiftMonitor.Meaning` | Shift monitor certificates: what a verified one means |
+| `Cert.Core.Statistics.ShiftMonitor` | [`"conformal-shift-monitor"`](../kinds/conformal-shift-monitor.md) |
 | `Cert.Core.Statistics.Smoothing.Meaning` | Smoothing: what a verified certificate means |
 | `Cert.Core.Statistics.Smoothing` | [`"smoothing-radius"`](../kinds/smoothing-radius.md) |
 | `Cert.Core.Structure.Buckling.Meaning` | Buckling certificates: what a verified one means |

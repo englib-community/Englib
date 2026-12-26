@@ -90,6 +90,7 @@
         "concrete-section",
         "confinement-energy",
         "conformal-coverage",
+        "conformal-shift-monitor",
         "containment",
         "contour",
         "controllability",
@@ -1717,6 +1718,21 @@
       },
       "then": {
         "$ref": "conformal-coverage.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "conformal-shift-monitor"
+          }
+        }
+      },
+      "then": {
+        "$ref": "conformal-shift-monitor.schema.json"
       }
     },
     {

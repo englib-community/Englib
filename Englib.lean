@@ -495,6 +495,8 @@ public import Englib.Cert.Core.Statistics.Conformal
 public import Englib.Cert.Core.Statistics.Conformal.Meaning
 public import Englib.Cert.Core.Statistics.Poisson
 public import Englib.Cert.Core.Statistics.Poisson.Meaning
+public import Englib.Cert.Core.Statistics.ShiftMonitor
+public import Englib.Cert.Core.Statistics.ShiftMonitor.Meaning
 public import Englib.Cert.Core.Statistics.Smoothing
 public import Englib.Cert.Core.Statistics.Smoothing.Meaning
 public import Englib.Cert.Core.Structure.Buckling
@@ -1375,6 +1377,8 @@ public import Englib.Core.Poly.Two.Defs
 public import Englib.Core.QuadForm
 public import Englib.Core.QuadForm.Convex
 public import Englib.Core.QuadForm.Deriv
+public import Englib.Core.RankTree
+public import Englib.Core.RankTree.Defs
 public import Englib.Core.Reliability
 public import Englib.Core.Reliability.FaultTree
 public import Englib.Core.Reliability.FaultTree.Defs
@@ -1395,6 +1399,8 @@ public import Englib.Core.Statistics.Conformal
 public import Englib.Core.Statistics.Conformal.Defs
 public import Englib.Core.Statistics.Poisson
 public import Englib.Core.Statistics.Poisson.Defs
+public import Englib.Core.Statistics.ShiftMonitor
+public import Englib.Core.Statistics.ShiftMonitor.Defs
 public import Englib.Core.Statistics.Smoothing
 public import Englib.Core.Statistics.Smoothing.Defs
 public import Englib.Core.Structure.Energy

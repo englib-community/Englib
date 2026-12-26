@@ -102,6 +102,7 @@
 | `Core.Poly.Tri` | polynomials on triangles | values along a side, and **the exact integral over a triangle** |
 | `Core.Poly.Two`, `Core.FiniteElement.Plate` | polynomials in two variables; finite element error on a rectangle | **the energy of the error of every exact solution is at most `η²`** (divergence theorem on each cell) |
 | `Core.QuadForm`, `Core.QuadForm.Deriv`, `Core.QuadForm.Convex` | quadratic forms, exact positive-semidefiniteness certificates (`LDLᵀ`), derivatives along trajectories, convexity | transfer from `ℚ` to `ℝ`; **bound on one component** `xᵢ² ≤ (P⁻¹)ᵢᵢ xᵀPx`; a bound `xᵀPx ≤ c` at a few points **holds on their convex hull** |
+| `Core.RankTree` | a search tree that counts its items, for ranking each item of a log among the earlier ones | **the rank given is the number of earlier items below, and an item already present is always reported** |
 | `Core.Reliability` | systems of parts that fail independently | weakest link; spare parts; **voting helps only if each part works more often than not** |
 | `Core.Reliability.FaultTree` | fault trees: AND and OR gates over basic events | **the top event's probability is within the computed range, for every probability model that fits the data** |
 | `Core.Reliability.Hierarchy` | capacity design, a hierarchy of strengths: fuses with an overstrength, and the parts they protect | a checked design **keeps every protected part within its strength whatever the fuses carry up to their overstrength**; the fuses can all reach their strength first |
@@ -113,6 +114,7 @@
 | `Core.Statistics.Binomial` | exact binomial tails `P(X ≤ k)`, their recurrence, Mathlib's binomial distribution | **`P(X ≤ k)` decreases as the failure probability grows**, so one exact value bounds every failure probability beyond it |
 | `Core.Statistics.Conformal` | split conformal prediction: ranks of scores, the threshold of rank `⌈(n + 1) (1 − α)⌉`, prediction sets | **the new item's score is at most the threshold with probability at least `1 − α` for exchangeable scores**, from a counting statement that holds with ties |
 | `Core.Statistics.Poisson` | Poisson tails `P(N ≤ k)`, exact partial sums and a certified bound on `e^{−m}` | **`P(N ≤ k)` decreases as the mean grows**, so one certified value bounds every rate beyond it |
+| `Core.Statistics.ShiftMonitor` | a monitor of a model in service that bets on the rank of each new score among the earlier ones, with a fixed and named betting rule | **if nothing has changed (exchangeable items), the probability of ever raising an alarm is at most `α`**, with ties and rounding accounted for; the checker's fast ranks are the ranks of the statement |
 | `Core.Statistics.Smoothing` | the probability of a set under a Gaussian and under the same Gaussian shifted, in any finite dimension | **an answer given often enough to noisy inputs stays the most frequent within a radius** |
 | `Core.Structure.Energy` | energy of linear structures | **Maxwell–Betti**, **minimum potential energy**, Clapeyron |
 | `Core.Structure.Envelope` | load combinations with factor ranges; superposition | **every combination gives at most `worst`**, and one reaches it |

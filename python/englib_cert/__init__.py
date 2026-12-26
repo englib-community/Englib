@@ -90,6 +90,7 @@ kind                                   producers
 ``concrete-section``                   ``concrete_section_certificate``
 ``confinement-energy``                 ``confinement_energy_certificate``
 ``conformal-coverage``                 ``conformal_coverage_certificate``
+``conformal-shift-monitor``            ``shift_monitor_certificate``
 ``containment``                        ``containment_certificate``
 ``contour``                            ``contour_certificate``
 ``controllability``                    ``controllability_certificate``
@@ -1294,6 +1295,10 @@ from .money_checks import (  # noqa: F401
     forward_rate_certificate,
     insurance_pool_certificate,
     savings_goal_certificate,
+)
+from .monitoring import (  # noqa: F401
+    ShiftMonitor,
+    shift_monitor_certificate,
 )
 from .nano_checks import (  # noqa: F401
     cantilever_frequency_certificate,

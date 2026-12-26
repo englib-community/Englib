@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 463 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 464 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -37,6 +37,7 @@ The 463 kinds, by the field of the module that checks them. Each page gives the 
 | `"cohort-convergence"` | on the chosen mesh, the discretization error of every case of a cohort, against its finest mesh, is at most a bound | [Solution verification over a cohort: the mesh is fine enough for every case](kinds/cohort-convergence.md) |
 | `"combinations"` | a linear structure holds under every combination of its actions | [Load combination certificates](kinds/combinations.md) |
 | `"conformal-coverage"` | a threshold on a model's scores, calibrated on `n` items, gives prediction sets that hold the true answer with probability at least `1 − α` for exchangeable data | [Conformal coverage certificates](kinds/conformal-coverage.md) |
+| `"conformal-shift-monitor"` | from the scores of a model in service, whether an alarm for a change is due and at which item, by a rule that ever raises a false alarm with probability at most `risk` | [An alarm for a change in the data of a model in service](kinds/conformal-shift-monitor.md) |
 | `"controllability"` | the inputs can steer every state; the sensors can see every state | [Controllability certificates](kinds/controllability.md) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous-time Lyapunov certificates](kinds/ctlti-lyapunov.md) |
 | `"design-code"` | demand at most capacity in every check of a cited law or standard, for every input in range (the copy of the rule needs review) | [Design-code certificates](kinds/design-code.md) |

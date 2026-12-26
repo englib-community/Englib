@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/conformal-shift-monitor.schema.json",
+  "title": "Englib conformal-shift-monitor certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "rule",
+    "scores",
+    "risk"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "conformal-shift-monitor"
+    },
+    "rule": {
+      "const": "restarting-ranks-v1",
+      "description": "the betting rule, by name: the checker computes every bet itself"
+    },
+    "reference": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "the scores of the reference items, in order: they are ranked, not bet on"
+    },
+    "scores": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "the scores of the monitored items, in the order they came"
+    },
+    "ties": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "description": "one number for each item, the reference ones first, drawn at random: it orders equal scores (needed only when two scores are equal)"
+    },
+    "risk": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "the false-alarm rate, between 0 and 1: the alarm is raised at a wealth of 1/risk"
+    },
+    "alarm": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "the position in scores, from 0, of the item at which the alarm is due; left out when none is due"
+    }
+  }
+}
