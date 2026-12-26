@@ -338,6 +338,7 @@
         "pump",
         "pv-string",
         "quantise-error",
+        "quantized-graph-proof",
         "quantized-net-bounds",
         "quantized-net-gap",
         "queue",
@@ -5442,6 +5443,21 @@
       },
       "then": {
         "$ref": "quantise-error.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "quantized-graph-proof"
+          }
+        }
+      },
+      "then": {
+        "$ref": "quantized-graph-proof.schema.json"
       }
     },
     {

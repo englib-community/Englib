@@ -57,7 +57,7 @@ bound of `d − c · y` above `−1` proves it.
 
 ## Implementation notes
 
-The checker works in integers only, with coefficients in units of `2^(−32)`: the weights are
+The checker works in integers only, with coefficients in units of `2^(−48)`: the weights are
 integers, so an affine map back is exact. The laws that state a real factor (ONNX) use fractions
 for the two ends of each interval.
 
@@ -393,16 +393,22 @@ lemma isInt32_mid {a b x : ℤ} (h1 : a ≤ x) (h2 : x ≤ b) (ha : isInt32 a = 
 lemma fits_mid {L : Law} (hv : L.valid = true) {a b x : ℤ} (h1 : a ≤ x) (h2 : x ≤ b)
     (ha : L.fits a = true) (hb : L.fits b = true) : L.fits x = true := by
   simp only [Law.fits, Bool.and_eq_true] at ha hb ⊢
-  refine ⟨⟨isInt32_mid h1 h2 ha.1.1 hb.1.1,
-    isInt32_mid (Law.run_mono hv h1) (Law.run_mono hv h2) ha.1.2 hb.1.2⟩, ?_⟩
+  refine ⟨isInt32_mid (Law.run_mono hv h1) (Law.run_mono hv h2) ha.1 hb.1, ?_⟩
   have ha := ha.2
   have hb := hb.2
   have sh : ∀ s : ℤ, a * 2 ^ Requant.left s ≤ x * 2 ^ Requant.left s ∧
       x * 2 ^ Requant.left s ≤ b * 2 ^ Requant.left s := fun s =>
     ⟨mul_le_mul_of_nonneg_right h1 (by positivity), mul_le_mul_of_nonneg_right h2 (by positivity)⟩
   cases L with
-  | litertDouble2_18 M s => exact isInt32_mid (sh s).1 (sh s).2 ha hb
-  | cmsisDouble7_0 M s => exact isInt32_mid (sh s).1 (sh s).2 ha hb
+  | onnxQLinear10 m => rfl
+  | ortFloat32v1_20 m => exact isInt32_mid h1 h2 ha hb
+  | litertSingle2_18 M s => exact isInt32_mid h1 h2 ha hb
+  | litertDouble2_18 M s =>
+    simp only [Bool.and_eq_true] at ha hb ⊢
+    exact ⟨isInt32_mid h1 h2 ha.1 hb.1, isInt32_mid (sh s).1 (sh s).2 ha.2 hb.2⟩
+  | cmsisDouble7_0 M s =>
+    simp only [Bool.and_eq_true] at ha hb ⊢
+    exact ⟨isInt32_mid h1 h2 ha.1 hb.1, isInt32_mid (sh s).1 (sh s).2 ha.2 hb.2⟩
   | cmsisSingle7_0 M s =>
     have hM := (Requant.fixed_valid hv).1
     have q1 : a * M / 2 ^ (Requant.total s - 1) ≤ x * M / 2 ^ (Requant.total s - 1) :=
@@ -410,12 +416,12 @@ lemma fits_mid {L : Law} (hv : L.valid = true) {a b x : ℤ} (h1 : a ≤ x) (h2 
     have q2 : x * M / 2 ^ (Requant.total s - 1) ≤ b * M / 2 ^ (Requant.total s - 1) :=
       Int.ediv_le_ediv (by positivity) (mul_le_mul_of_nonneg_right h2 hM)
     simp only [Bool.and_eq_true] at ha hb ⊢
-    exact ⟨isInt32_mid q1 q2 ha.1 hb.1, isInt32_mid (by omega) (by omega) ha.2 hb.2⟩
+    exact ⟨isInt32_mid h1 h2 ha.1 hb.1, isInt32_mid q1 q2 ha.2.1 hb.2.1,
+      isInt32_mid (by omega) (by omega) ha.2.2 hb.2.2⟩
   | litertAverage2_18 n =>
     simp only [Bool.and_eq_true] at ha hb ⊢
-    exact ⟨isInt32_mid (by omega) (by omega) ha.1 hb.1,
-      isInt32_mid (by omega) (by omega) ha.2 hb.2⟩
-  | _ => rfl
+    exact ⟨isInt32_mid h1 h2 ha.1 hb.1, isInt32_mid (by omega) (by omega) ha.2.1 hb.2.1,
+      isInt32_mid (by omega) (by omega) ha.2.2 hb.2.2⟩
 
 lemma getD_mem {α : Type} [Inhabited α] {a : Array α} {j : ℕ} (hj : j < a.size) :
     a.getD j default = a[j] := by
@@ -605,7 +611,8 @@ theorem clampLine_le {lo hi : ℤ} (hc : lo ≤ hi) {l u x : ℤ} (h1 : l ≤ x)
     (clampLine lo hi l u a hint).1 * x + (clampLine lo hi l u a hint).2 ≤ a * clampI lo hi x := by
   unfold clampLine
   dsimp only
-  split_ifs with c1 c2 c3
+  split_ifs with c0 c1 c2 c3
+  · rw [show x = l by omega]; simp
   · rw [show clampI lo hi x = x by unfold clampI; omega]; simp
   · rw [show clampI lo hi x = lo by unfold clampI; omega]; simp
   · rw [show clampI lo hi x = hi by unfold clampI; omega]; simp
@@ -842,16 +849,17 @@ lemma foldl_modify {x : Array ℤ} : ∀ (ds : List (ℕ × ℤ)) (acc : Array �
     rw [List.foldl_cons, h2, rowV_modify h, List.map_cons, List.sum_cons]; ring
 
 lemma poolBack_le {l u x : Array ℤ} (hx : ∀ j, at0 l j ≤ at0 x j ∧ at0 x j ≤ at0 u j)
-    (groups : Array (Array ℕ)) (hg : ∀ g ∈ groups, 0 < g.size) :
+    (groups : Array (Array ℕ)) (hg : ∀ g ∈ groups, 0 < g.size)
+    (hs : Array (Option ℤ)) :
     ∀ (As : List ℤ) (k : ℕ) (r : ℤ × Array ℤ), x.size ≤ r.2.size →
-      (poolBack l u groups k As r).1 + rowV (poolBack l u groups k As r).2 x ≤
+      (poolBack l u groups hs k As r).1 + rowV (poolBack l u groups hs k As r).2 x ≤
         r.1 + rowV r.2 x + rowL k As (groups.map (gmaxI x))
   | [], k, r, _ => by simp [poolBack, rowL]
   | a :: As, k, r, h => by
     rw [poolBack, rowL]
     dsimp only
     split_ifs with h1 h2 h3
-    · have := poolBack_le hx groups hg As (k + 1) r h
+    · have := poolBack_le hx groups hg hs As (k + 1) r h
       have e : a * at0 (groups.map (gmaxI x)) k = 0 := by
         rcases h1 with h1 | h1
         · rw [h1, zero_mul]
@@ -867,26 +875,27 @@ lemma poolBack_le {l u x : Array ℤ} (hx : ∀ j, at0 l j ≤ at0 x j ∧ at0 x
         rw [this]; exact hg _ (Array.getElem_mem h1.2)
       rw [e]
       generalize groups.getD k #[] = g at *
-    · have := poolBack_le hx groups hg As (k + 1)
-        (r.1, r.2.modify (argLow l g) (· + a)) (by simpa using h)
+      generalize poolEntry l g a (hs.getD k none) = j at *
+    · have := poolBack_le hx groups hg hs As (k + 1)
+        (r.1, r.2.modify (j) (· + a)) (by simpa using h)
       rw [rowV_modify h] at this
       dsimp only at this
-      have key : a * at0 x (argLow l g) ≤ a * gmaxI x g := by
+      have key : a * at0 x (j) ≤ a * gmaxI x g := by
         simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h2
-        have hj : argLow l g ∈ g := by simpa using h2.1
+        have hj : j ∈ g := by simpa using h2.1
         rcases h2.2 with ha | ha
         · exact mul_le_mul_of_nonneg_left (le_gmaxI x hj) ha
-        · have hm : gmaxI x g = at0 x (argLow l g) := by
+        · have hm : gmaxI x g = at0 x (j) := by
             refine le_antisymm (gmaxI_le hgk fun i hi => ?_) (le_gmaxI x hj)
             have := (Array.all_eq_true_iff_forall_mem.1 ha) i hi
             simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq] at this
             rcases this with rfl | h'
             · exact le_rfl
-            · have := hx i; have := hx (argLow l g); omega
+            · have := hx i; have := hx (j); omega
           rw [hm]
       omega
     · obtain ⟨m1, m2⟩ := foldl_modify (poolSlopes l u a g) r.2 h
-      have := poolBack_le hx groups hg As (k + 1)
+      have := poolBack_le hx groups hg hs As (k + 1)
         (r.1 + maxConst l u a (poolSlopes l u a g),
           (poolSlopes l u a g).foldl (fun acc p => acc.modify p.1 (· + p.2)) r.2)
         (by dsimp only; omega)
@@ -894,7 +903,7 @@ lemma poolBack_le {l u x : Array ℤ} (hx : ∀ j, at0 l j ≤ at0 x j ∧ at0 x
       rw [m2] at this
       have := maxConst_le hx a hgk h3.1
       omega
-    · have := poolBack_le hx groups hg As (k + 1) (r.1 + lowAt a (gmaxI l g) (gmaxI u g), r.2) h
+    · have := poolBack_le hx groups hg hs As (k + 1) (r.1 + lowAt a (gmaxI l g) (gmaxI u g), r.2) h
       dsimp only at this
       have := lowAt_le (c := a) (gmaxI_mono (fun j => (hx j).1) hgk)
         (gmaxI_mono (fun j => (hx j).2) hgk)
@@ -931,7 +940,7 @@ theorem opBack_le {bs : Boxes} {vs : Array (Array ℤ)} (hB : Inv bs vs) (hs : L
       · rw [at0_out (x := val vs p) (by omega), at0_out (x := val vs q) (by omega)]; ring
     rw [this]; omega
   | pool s groups =>
-    have h := poolBack_le (hB s).2.2 groups hok A.toList 0
+    have h := poolBack_le (hB s).2.2 groups hok (hintArr groups.size hs) A.toList 0
       (0, Array.replicate (boxOf bs s).1.size 0) (by simp [(hB s).1])
     rw [rowL_toList, rowV_zeros] at h
     simp only [opBack]

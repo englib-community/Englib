@@ -113,27 +113,30 @@ def Law.run : Law → Int → Int
   | .litertAverage2_18 n, x =>
     (if 0 < x then x + (n / 2 : Nat) else x - (n / 2 : Nat)).tdiv n
 
-/-- The conditions on the parameters: factors at least 0 (below `2^31` for the ONNX Runtime law,
-far from the overflow of `binary32`); `0 ≤ M < 2^31` and `−31 ≤ s ≤ 30`, as the sources assert;
+/-- The conditions on the parameters: factors at least 0 (for the ONNX Runtime law, a `binary32`
+number below `2^31`, far from its overflow); `0 ≤ M < 2^31` and `−31 ≤ s ≤ 30`, as the sources assert;
 at least one entry in an average. -/
 def Law.valid : Law → Bool
   | .onnxQLinear10 m => decide (0 ≤ m)
-  | .ortFloat32v1_20 m => decide (0 ≤ m) && decide (m < 2 ^ 31)
+  | .ortFloat32v1_20 m => decide (0 ≤ m) && decide (m < 2 ^ 31) &&
+    decide (Float.Binary.binary32.roundRaw m = m)
   | .litertDouble2_18 M s | .litertSingle2_18 M s | .cmsisDouble7_0 M s | .cmsisSingle7_0 M s =>
     decide (0 ≤ M) && decide (M ≤ int32Max) && decide (-31 ≤ s) && decide (s ≤ 30)
   | .litertAverage2_18 n => decide (0 < n)
 
-/-- Whether the numbers that the runtime computes from `x` fit its 32-bit integers: `x`; `x` after
-the left shift; the intermediate result of CMSIS-NN's single rounding; the numerator of an average;
-and the result. -/
+/-- Whether the numbers that the runtime computes from `x` fit its 32-bit integers: `x`, unless the
+law is a formula over exact numbers (ONNX); `x` after the left shift; the intermediate result of
+CMSIS-NN's single rounding; the numerator of an average; and the result. -/
 def Law.fits (L : Law) (x : Int) : Bool :=
-  isInt32 x && isInt32 (L.run x) &&
+  isInt32 (L.run x) &&
     match L with
-    | .litertDouble2_18 _ s | .cmsisDouble7_0 _ s => isInt32 (x * 2 ^ left s)
-    | .cmsisSingle7_0 M s =>
-      isInt32 (x * M / 2 ^ (total s - 1)) && isInt32 (x * M / 2 ^ (total s - 1) + 1)
-    | .litertAverage2_18 n => isInt32 (x + (n / 2 : Nat)) && isInt32 (x - (n / 2 : Nat))
-    | _ => true
+    | .onnxQLinear10 _ => true
+    | .ortFloat32v1_20 _ | .litertSingle2_18 _ _ => isInt32 x
+    | .litertDouble2_18 _ s | .cmsisDouble7_0 _ s => isInt32 x && isInt32 (x * 2 ^ left s)
+    | .cmsisSingle7_0 M s => isInt32 x &&
+      (isInt32 (x * M / 2 ^ (total s - 1)) && isInt32 (x * M / 2 ^ (total s - 1) + 1))
+    | .litertAverage2_18 n => isInt32 x &&
+      (isInt32 (x + (n / 2 : Nat)) && isInt32 (x - (n / 2 : Nat)))
 
 /-! ### A line through a law -/
 

@@ -272,7 +272,7 @@ theorem Law.run_mono {L : Law} (hv : L.valid = true) {x y : ℤ} (h : x ≤ y) :
     exact rne_mono (mul_le_mul_of_nonneg_left hq hm)
   | ortFloat32v1_20 m =>
     have hm : 0 ≤ m := by
-      simp only [Law.valid, Bool.and_eq_true, decide_eq_true_eq] at hv; exact hv.1
+      simp only [Law.valid, Bool.and_eq_true, decide_eq_true_eq] at hv; exact hv.1.1
     exact rne_mono (round32_mono (mul_le_mul_of_nonneg_right (round32_mono hq) hm))
   | litertDouble2_18 M s => exact double (fixed_valid hv).1
   | cmsisDouble7_0 M s => rw [cmsisDouble_eq, cmsisDouble_eq]; exact double (fixed_valid hv).1
@@ -333,7 +333,7 @@ theorem Law.near {L : Law} (hv : L.valid = true) {B x : ℤ} (hx : |x| ≤ B) :
     simp
   | ortFloat32v1_20 m =>
     have hm : 0 ≤ m := by
-      simp only [Law.valid, Bool.and_eq_true, decide_eq_true_eq] at hv; exact hv.1
+      simp only [Law.valid, Bool.and_eq_true, decide_eq_true_eq] at hv; exact hv.1.1
     have hxB : |(x : ℚ)| ≤ B := by exact_mod_cast hx
     have hu : 0 ≤ binary32.u := by simp only [Float.Binary.u]; positivity
     have he : 0 ≤ binary32.eta := by simp only [Float.Binary.eta]; positivity

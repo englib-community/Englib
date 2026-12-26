@@ -357,6 +357,8 @@
 | `Cert.Core.NeuralNetGraphFloat` | [`"net-graph-float-bounds"`](../kinds/net-graph-float-bounds.md) |
 | `Cert.Core.NeuralNetGraphProof.Meaning` | NeuralNetGraphProof: what a verified one means |
 | `Cert.Core.NeuralNetGraphProof` | [`"net-graph-proof"`](../kinds/net-graph-proof.md) |
+| `Cert.Core.NeuralNetIntGraph.Meaning` | NeuralNetIntGraph: what a verified one means |
+| `Cert.Core.NeuralNetIntGraph` | [`"quantized-graph-proof"`](../kinds/quantized-graph-proof.md) |
 | `Cert.Core.NeuralNetProof.Meaning` | NeuralNetProof: what a verified one means |
 | `Cert.Core.NeuralNetProof` | [`"relu-proof"`](../kinds/relu-proof.md) |
 | `Cert.Core.NeuralNetQuantGap.Meaning` | The gap between a quantised network and its reference: what a verified certificate means |

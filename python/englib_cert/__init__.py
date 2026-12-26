@@ -338,6 +338,7 @@ kind                                   producers
 ``pump``                               ``pump_certificate``
 ``pv-string``                          ``pv_string_certificate``
 ``quantise-error``                     ``quantise_error_certificate``
+``quantized-graph-proof``              ``quantized_graph_proof_certificate``
 ``quantized-net-bounds``               ``quantized_net_bounds_certificate``
 ``quantized-net-gap``                  ``quantized_net_gap_certificate``
 ``queue``                              ``queue_certificate``
@@ -1382,6 +1383,14 @@ from .neural_net_graph_proof import (  # noqa: F401
     GraphCounterexample,
     matmul_nodes,
     net_graph_proof_certificate,
+)
+from .neural_net_int_graph import (  # noqa: F401
+    IntGraphCounterexample,
+    fixed_point_multiplier,
+    int_graph_eval,
+    quantize_graph,
+    quantized_graph_proof_certificate,
+    requantize,
 )
 from .neural_net_quant_gap import (  # noqa: F401
     dequantized_eval,

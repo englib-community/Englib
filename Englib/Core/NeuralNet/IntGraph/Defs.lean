@@ -151,8 +151,9 @@ def IOp.step (bs : Boxes) : IOp → Option Box
 
 The coefficients are integers, in units of `2^(−fracBits)`. -/
 
-/-- The bits after the point of the coefficients. -/
-def fracBits : Nat := 32
+/-- The bits after the point of the coefficients: a rounding of a slope must stay small after the
+factor `2^20` of the additions of LiteRT. -/
+def fracBits : Nat := 48
 
 /-- The unit of the coefficients, `2^fracBits`. -/
 def unit : Int := 2 ^ fracBits
@@ -221,7 +222,8 @@ def clampSlope (lo hi l u a : Int) : Int :=
 that of `clampSlope`, and the best `k` with `a f(x) ≥ d x + k`: the difference is linear between
 `lo` and `hi` and on each side of them, so it is least at an end or at one of them. -/
 def clampLine (lo hi l u a : Int) (hint : Option Int) : Int × Int :=
-  if lo ≤ l ∧ u ≤ hi then (a, 0)
+  if l = u then (0, a * clampI lo hi l)
+  else if lo ≤ l ∧ u ≤ hi then (a, 0)
   else if u ≤ lo then (0, a * lo)
   else if hi ≤ l then (0, a * hi)
   else
@@ -269,26 +271,33 @@ def poolSlopes (l u : Array Int) (a : Int) (g : Array Nat) : List (Nat × Int) :
     | i :: is => ((maxWeights l u is (at0 l i) (at0 u i) [(i, unit)]).map
         fun p => (p.1, a * p.2 / unit)).reverse
 
+/-- The entry of a group that stands for its maximum, for a coefficient `a`: the one given, if
+`a ≥ 0`, or the one of greatest lower end. -/
+def poolEntry (l : Array Int) (g : Array Nat) (a : Int) (hint : Option Int) : Nat :=
+  match hint with
+  | some v => if 0 ≤ a then (v / unit).toNat else argLow l g
+  | none => argLow l g
+
 /-- A max pooling back, from output `k`: an output with a coefficient at least 0 is at least any
-entry of its group; the one that dominates the others is the maximum; otherwise the output lies
-below a line. -/
-def poolBack (l u : Array Int) (groups : Array (Array Nat)) :
+entry of its group (`poolEntry`); the one that dominates the others is the maximum; otherwise the
+output lies below a line, or below its greatest value if a number is given for it in `hs`. -/
+def poolBack (l u : Array Int) (groups : Array (Array Nat)) (hs : Array (Option Int)) :
     Nat → List Int → Int × Array Int → Int × Array Int
   | _, [], r => r
   | k, a :: As, r =>
     let g := groups.getD k #[]
-    if a = 0 ∨ ¬ k < groups.size then poolBack l u groups (k + 1) As r
+    if a = 0 ∨ ¬ k < groups.size then poolBack l u groups hs (k + 1) As r
     else
-      let j := argLow l g
+      let j := poolEntry l g a (hs.getD k none)
       if g.contains j &&
           (decide (0 ≤ a) || g.all fun i => i == j || decide (at0 u i ≤ at0 l j)) then
-        poolBack l u groups (k + 1) As (r.1, r.2.modify j (· + a))
+        poolBack l u groups hs (k + 1) As (r.1, r.2.modify j (· + a))
       else
         let ds := poolSlopes l u a g
-        if ds.map (·.1) = g.toList ∧ ds ≠ [] then
-          poolBack l u groups (k + 1) As
+        if ds.map (·.1) = g.toList ∧ (hs.getD k none).isNone then
+          poolBack l u groups hs (k + 1) As
             (r.1 + maxConst l u a ds, ds.foldl (fun acc p => acc.modify p.1 (· + p.2)) r.2)
-        else poolBack l u groups (k + 1) As (r.1 + lowAt a (gmaxI l g) (gmaxI u g), r.2)
+        else poolBack l u groups hs (k + 1) As (r.1 + lowAt a (gmaxI l g) (gmaxI u g), r.2)
 
 /-- Numbers given for some entries, as an array of `n` optional numbers (empty if none). -/
 def hintArr (n : Nat) (hs : List (Nat × Int)) : Array (Option Int) :=
@@ -306,7 +315,7 @@ def opBack (bs : Boxes) (hs : List (Nat × Int)) (op : IOp) (A : Array Int) (c :
   | .add a b _ => (c, addTo (addTo T a A) b A)
   | .pool s groups =>
     let lu := boxOf bs s
-    let r := poolBack lu.1 lu.2 groups 0 A.toList (0, Array.replicate lu.1.size 0)
+    let r := poolBack lu.1 lu.2 groups (hintArr groups.size hs) 0 A.toList (0, Array.replicate lu.1.size 0)
     (c + r.1, addTo T s r.2)
   | .requant s laws z =>
     let lu := boxOf bs s
@@ -334,7 +343,8 @@ def boxLow (lu : Box) : Nat → List Int → Int
 
 /-- What a leaf gives for a clause. -/
 structure Leaf where
-  /-- For each operation, slopes of some entries of its input, in units of `2^(−fracBits)`. -/
+  /-- For each operation, slopes of some entries of its input, in units of `2^(−fracBits)`; for a
+  pooling, numbers for some of its outputs (`poolBack`). -/
   slopes : Array (List (Nat × Int)) := #[]
   /-- For each node, parts of its coefficients to bound by its box (`takeBox`). -/
   parts : Array (List (Nat × Int)) := #[]

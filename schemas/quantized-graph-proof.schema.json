@@ -1,0 +1,508 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/quantized-graph-proof.schema.json",
+  "title": "Englib quantized-graph-proof certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "nodes",
+    "inputLow",
+    "inputHigh",
+    "claims",
+    "proof"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "quantized-graph-proof"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "enum": [
+              "conv2d",
+              "dense",
+              "scale",
+              "add",
+              "sumpool2d",
+              "maxpool2d",
+              "select",
+              "requantize",
+              "clamp"
+            ]
+          },
+          "input": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The node it reads: 0 is the input, k + 1 the output of nodes[k] (default: the node just before it)."
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "add: the two nodes."
+          },
+          "weights": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "minItems": 1,
+            "description": "dense: integer weights, one row per output."
+          },
+          "kernel": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              }
+            },
+            "minItems": 1,
+            "description": "conv2d: integer weights [out][in of the group][row][column]."
+          },
+          "bias": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "dense, conv2d: a bias per output or output channel, in the scale of the accumulator."
+          },
+          "inputZero": {
+            "type": "integer",
+            "description": "conv2d, dense, scale, sumpool2d: the zero point taken off the input (default 0); the padding holds it."
+          },
+          "factor": {
+            "type": "integer",
+            "description": "scale: y = factor (x - inputZero)."
+          },
+          "accumulatorBits": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The bits of the signed accumulator, checked against overflow (default 32; 0: an exact formula, not an accumulator)."
+          },
+          "channels": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "conv2d, sumpool2d, maxpool2d: the channels of the input; an image is stored channel after channel, row after row."
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The rows of the input image."
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The columns of the input image."
+          },
+          "groups": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "conv2d: the groups of channels (default 1; as many as the channels: a depthwise convolution)."
+          },
+          "size": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "sumpool2d, maxpool2d: the window, [rows, columns]."
+          },
+          "stride": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "The steps, [rows, columns] (default 1, 1)."
+          },
+          "padding": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "The padding, [top, left, bottom, right], less than the window (default 0). A pooling leaves it out."
+          },
+          "indices": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 1,
+            "description": "select: the entry of the input that each output copies (a reordering, a part)."
+          },
+          "law": {
+            "enum": [
+              "onnx-qlinear-10",
+              "onnxruntime-float32-1.20",
+              "litert-double-rounding-2.18",
+              "litert-single-rounding-2.18",
+              "cmsis-nn-double-rounding-7.0",
+              "cmsis-nn-single-rounding-7.0",
+              "litert-average-2.18"
+            ],
+            "description": "requantize: the rounding rule of a runtime or standard, with its version."
+          },
+          "multiplier": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 1,
+            "description": "requantize: one number for all entries, one per channel or one per entry: the real factor (onnx-..., onnxruntime-...), or the integer M of M / 2^31."
+          },
+          "shift": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -31,
+              "maximum": 30
+            },
+            "minItems": 1,
+            "description": "requantize, litert-*-rounding and cmsis-nn-* laws: the shifts (above 0: to the left), as many as the multipliers."
+          },
+          "divisor": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 1,
+            "description": "requantize, litert-average-2.18: the number of entries averaged."
+          },
+          "outputZero": {
+            "type": "integer",
+            "description": "requantize: the zero point added to the result (default 0)."
+          },
+          "min": {
+            "type": "integer",
+            "description": "clamp: the least output (the zero point for a fused ReLU)."
+          },
+          "max": {
+            "type": "integer",
+            "description": "clamp: the greatest output."
+          }
+        }
+      },
+      "minItems": 1,
+      "description": "The operations of the integer network, in order: node 0 is the input, node k + 1 the output of nodes[k]."
+    },
+    "inputLow": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 1,
+      "description": "Lower ends of the box of integer inputs."
+    },
+    "inputHigh": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 1,
+      "description": "Upper ends of the box of integer inputs."
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "objective",
+              "bound"
+            ]
+          },
+          {
+            "required": [
+              "anyOf"
+            ]
+          }
+        ],
+        "properties": {
+          "objective": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Integer weights of the outputs."
+          },
+          "bound": {
+            "type": "integer",
+            "description": "objective · y ≤ bound."
+          },
+          "anyOf": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "objective",
+                "bound"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "objective": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "description": "Integer weights of the outputs."
+                },
+                "bound": {
+                  "type": "integer",
+                  "description": "objective · y ≤ bound."
+                }
+              }
+            },
+            "minItems": 1,
+            "description": "At least one of these holds, for every input."
+          }
+        }
+      },
+      "minItems": 1,
+      "description": "The claims on the integer outputs y, all to be proved."
+    },
+    "samples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "input",
+          "output"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "output": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "description": "Inputs with the outputs that the runtime gave: the checker runs the network on them and compares."
+    },
+    "proof": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "split"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "ranges"
+                  ]
+                },
+                {
+                  "required": [
+                    "backward"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "ranges"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "split"
+                  ]
+                },
+                {
+                  "required": [
+                    "backward"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "backward"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "split"
+                  ]
+                },
+                {
+                  "required": [
+                    "ranges"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "dependentRequired": {
+          "split": [
+            "value"
+          ],
+          "value": [
+            "split"
+          ]
+        },
+        "properties": {
+          "split": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "A case split on [node, entry]."
+          },
+          "value": {
+            "type": "integer",
+            "description": "The first case is at most value, the second at least value + 1."
+          },
+          "ranges": {
+            "const": true,
+            "description": "The boxes of the nodes are narrowed by backward linear bounds; the subtree follows."
+          },
+          "backward": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "slopes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "op",
+                      "entries",
+                      "values"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "op": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "The operation, requantize, clamp or a maximum: its index in nodes."
+                      },
+                      "entries": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "values": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/rat"
+                        }
+                      }
+                    }
+                  },
+                  "description": "Slopes that differ from the checker's own, for entries of the input of a requantize or a clamp; for outputs of a maxpool2d or a select, the entry of the input to use in place of the maximum, or any number to use its greatest value. Any numbers give true bounds."
+                },
+                "parts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "node",
+                      "entries",
+                      "values"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "node": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "The node."
+                      },
+                      "entries": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "values": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/rat"
+                        }
+                      }
+                    }
+                  },
+                  "description": "Parts of the coefficients of a node's entries, bounded by its box: how a leaf uses a split."
+                },
+                "weights": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "The weights of the inequalities of an anyOf (default: 1 each)."
+                }
+              }
+            },
+            "minItems": 1,
+            "description": "A leaf: one entry per claim, in order. An entry may be empty."
+          }
+        }
+      },
+      "minItems": 1,
+      "description": "The proof tree in preorder: a split is followed by its first case, then its second; the ranges by the subtree that uses them."
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}
