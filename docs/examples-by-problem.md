@@ -474,6 +474,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does the temperature of a heated plate stay below its limit everywhere? [`sparse_system_plate.py`](../examples/python/sparse_system_plate.py)
 - Do the outputs of a neural network stay within bounds for every input in a range? [`surrogate_bounds.py`](../examples/python/surrogate_bounds.py)
 - Do the outputs of a neural network stay within bounds for every input in a range? [`surrogate_float.py`](../examples/python/surrogate_float.py)
+- What does a random forest or a boosted tree model do for every input of a range? [`tree_ensemble.py`](../examples/python/tree_ensemble.py)
 - Is this mesh fine enough? [`tri_angle_torsion.py`](../examples/python/tri_angle_torsion.py)
 - How good is a Zienkiewicz–Zhu error estimate? [`tri_zz_effectivity.py`](../examples/python/tri_zz_effectivity.py)
 - Is a model's error, seen through one experiment, within what the use allows? [`validation_comparison.py`](../examples/python/validation_comparison.py)

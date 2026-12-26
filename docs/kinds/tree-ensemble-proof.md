@@ -104,7 +104,22 @@ cert = tree_ensemble_proof_certificate(
 `tree_ensemble_bound` finds the largest output in a box and an input that reaches it, within a gap. When a claim
 or a trend is false, `tree_ensemble_proof_certificate` raises `TreeCounterexample` with an input that breaks it.
 
-@@MEASURE@@
+Measured on invented data (XGBoost 3.5.0, depth 6; every input varies by ± a part of its range; CPU time on a
+shared machine, rounded; the producer is pure Python):
+
+| Model | Box | Gap | Cases | Certificate | Search | Check |
+|---|---|---|---|---|---|---|
+| 300 trees, 20 inputs | ± 10 % | 0 | 38 | 0.6 MB | 0.6 s | 0.1 s |
+| 300 trees, 20 inputs | ± 25 % | 0.04 | 3464 | 0.6 MB | 3 s | 0.2 s |
+| 300 trees, 20 inputs | the whole range | 1.8 | 20001 | 0.8 MB | 38 s | 2 s |
+| 500 trees, 30 inputs | ± 15 % | 0.01 | 3081 | 1.0 MB | 1.3 s | 0.1 s |
+| 500 trees, 30 inputs | ± 25 % | 0.66 | 20000 | 1.1 MB | 23 s | 1 s |
+| 500 trees, 30 inputs | the whole range | 11.6 | 20001 | 1.1 MB | 121 s | 14 s |
+
+The gap is the distance between the proved bound and a value that the model reaches (the target has a standard
+deviation of 5.3). Nearly all of the file is the model. The check of a trend over the whole range, for a model
+trained with a monotone constraint, took 0.1 s (300 trees) and 0.2 s (500 trees). The checker needed at most
+57 MB of memory.
 
 ## Limits
 

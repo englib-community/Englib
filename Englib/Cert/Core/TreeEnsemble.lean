@@ -539,8 +539,8 @@ def checkTreeEnsemble : KindCheck := .json fun j => do
     | none => "the program compares each input exactly as given (it does not round it first)"
     | some f => s!"the program rounds each input to nearest in {f}, then compares exactly"
   pure ("proved",
-    s!"  ({what} for every input in the box; {plural V.M.trees.length "tree"}, {run}, \
-      {plural leaves "case"}; ",
+    s!"  ({what} for every input in the box; {plural V.M.trees.length "tree"}, \
+      {run}{if leaves = 0 then "" else ", " ++ plural leaves "case"}; ",
     [arith, inputs] ++
     (if each = 0 then [] else ["the trends of each tree alone hold as run, with no tolerance, for a \
       program that adds the trees in one fixed order with a monotone rounding"]) ++

@@ -43,13 +43,4 @@ Each module's docstring says what it proves and what it does not; the generated
 | How far are a model's predictions from measured data (validation metric)? | `Core.Validation.AreaMetric` | `area-metric` (`Validation`) |
 | Is a model's error, seen through one experiment, within a bound (ASME V&V 20)? | `Core.Validation.Comparison` | `validation-comparison` (`Validation`) |
 | Does a neural network keep its outputs within bounds over a box of inputs? | `Core.NeuralNet` | `relu-bounds` (`NeuralNet`) |
-| Has the data of a model in service changed? Is an input unusual? | `Core.Statistics.ShiftMonitor`, `Core.Statistics.ConformalGroups` | `conformal-shift-monitor` (`Statistics/ShiftMonitor`), `conformal-alarm` (`Statistics/ConformalGroups`) |
-| Does a model keep a promise for each class or region, or on an expected loss? | `Core.Statistics.ConformalGroups`, `Core.Statistics.RiskControl` (common step: `Core.Statistics.Exchangeable`) | `conformal-groups` (`Statistics/ConformalGroups`), `conformal-risk-control` (`Statistics/RiskControl`) |
-| What is the rank of each item of a long log among the earlier ones? | `Core.RankTree` | `conformal-shift-monitor` (`Statistics/ShiftMonitor`) |
-| Is each element of a simulation effort as mature as the project requires? | `Core.Credibility` | `pcmm`, `nasa-credibility` (`Credibility`) |
-| Water and steam properties, boilers and turbines | `Core.Water`, `Core.Water.*` | `water`, `wet-steam`, `boiler`, `turbine` (`Water*`); a whole cycle: `rankine-cycle` (`Mechanical/Thermal/Rankine`) |
-| May the model be used at this point? | `Core.Validity` | (a proof obligation of every validated model) |
-
-To start a new kind from an existing one, run `python3 scripts/new_kind.py <existing-kind>
-<new-kind> <Field.Module>`: it copies the checker section, schema, page, producer and examples
-under the new names, for you to edit.
+| What does a random forest or a boosted tree model do over a box of inputs (bounds, winners, trends)? | `Core.TreeEnsemble` | `tree-ensemble-proof` (`TreeEnsemble`) |

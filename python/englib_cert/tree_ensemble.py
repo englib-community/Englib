@@ -35,8 +35,8 @@ __all__ = [
 #: Formats of the sums: precision and greatest exponent (IEEE 754-2019, table 3.5).
 FORMATS = {"binary16": (11, 15), "binary32": (24, 127), "binary64": (53, 1023)}
 
-#: LightGBM treats a value from -z to z as zero, with z this ``float``
-#: (``kZeroThreshold`` in ``include/LightGBM/meta.h``).
+#: LightGBM reads an input from -z to z as 0, with z this ``float`` (``kZeroThreshold`` in
+#: ``include/LightGBM/meta.h``, used by the prediction functions of ``src/c_api.cpp``).
 LIGHTGBM_ZERO = Fraction(struct.unpack("<f", struct.pack("<f", 1e-35))[0])
 
 #: Accuracy assumed of ``log`` in XGBoost's base margin, in units of 2^-24 of its result.
@@ -83,9 +83,26 @@ class TreeCounterexample(ValueError):
 
 # --- readers -----------------------------------------------------------------------------------
 
+def _frac(a) -> Fraction:
+    """An exact fraction from any number (NumPy's too) or string."""
+    return Fraction(a) if isinstance(a, (int, float, str, Fraction)) else Fraction(float(a))
+
+
 def _f32(text) -> Fraction:
     """The ``float`` nearest to a decimal of a model file."""
     return Fraction(struct.unpack("<f", struct.pack("<f", float(text)))[0])
+
+
+def _threshold(t: float, strict: bool, emax: int, p: int) -> Fraction:
+    """A threshold as a fraction. An infinite one, which every number is below or above, becomes a
+    number that does the same for every finite input of the format."""
+    if not math.isinf(t):
+        return Fraction(t)
+    edge = Fraction(2) ** (emax + 1)  # beyond the numbers of the format
+    last = edge - Fraction(2) ** (emax + 1 - p)  # its largest number
+    if t > 0:
+        return edge if strict else last
+    return -last if strict else -edge
 
 
 def _load(source) -> str:
@@ -101,7 +118,8 @@ def _load(source) -> str:
 XGBOOST_LINKS = {
     **dict.fromkeys(["reg:squarederror", "reg:absoluteerror", "reg:pseudohubererror",
                      "reg:quantileerror", "multi:softmax", "multi:softprob", "rank:ndcg",
-                     "rank:pairwise", "rank:map"], "identity"),
+                     "rank:pairwise", "rank:map", "reg:squaredlogerror", "binary:hinge"],
+                    "identity"),
     **dict.fromkeys(["binary:logistic", "reg:logistic"], "logit"),
     **dict.fromkeys(["count:poisson", "reg:gamma", "reg:tweedie"], "log")}
 
@@ -143,14 +161,16 @@ def read_xgboost(source, *, rounds: int | None = None, base_margin=None) -> Tree
     ``best_iteration + 1`` rounds in some interfaces). ``base_margin`` replaces the base value of
     every output (a number or a list), needed for an objective whose link is not known here.
 
-    Refused: categorical splits, trees with vector leaves, the ``dart`` and ``gblinear``
-    boosters."""
+    Refused: categorical splits, trees with vector leaves, trees with weights (dropout, the
+    ``dart`` booster) and the ``gblinear`` booster."""
     doc = source if isinstance(source, dict) else json.loads(_load(source))
     learner = doc["learner"]
     gb = learner["gradient_booster"]
     if gb.get("name") != "gbtree":
         raise ValueError(f"only the gbtree booster is read, not {gb.get('name')!r}")
     model = gb["model"]
+    if any(float(w) != 1 for w in model.get("weight_drop") or []):
+        raise ValueError("trees with weights (dart, dropout) are not supported")
     par = learner["learner_model_param"]
     n_out = max(int(par.get("num_class", 0)), int(par.get("num_target", 1)), 1)
     raw = model["trees"]
@@ -179,13 +199,15 @@ def read_xgboost(source, *, rounds: int | None = None, base_margin=None) -> Tree
             return _f32(cond[n])
 
         def test(n, idx=idx, cond=cond, dflt=dflt, left=left, right=right):
-            return int(idx[n]), _f32(cond[n]), bool(dflt[n]), left[n], right[n]
+            thr = struct.unpack("<f", struct.pack("<f", float(cond[n])))[0]
+            return (int(idx[n]), _threshold(thr, True, 127, 24), bool(dflt[n]), left[n],
+                    right[n])
 
         trees.append((int(c), _build(0, leaf, value, test)))
     objective = learner.get("objective", {}).get("name")
     if base_margin is not None:
         vals = base_margin if isinstance(base_margin, (list, tuple)) else [base_margin] * n_out
-        base, err = [Fraction(v) for v in vals], [Fraction(0)] * n_out
+        base, err = [_frac(v) for v in vals], [Fraction(0)] * n_out
         if len(base) != n_out:
             raise ValueError(f"base_margin: {n_out} outputs")
     else:
@@ -230,14 +252,18 @@ def read_lightgbm(source, *, rounds: int | None = None) -> TreeEnsemble:
     """The ensemble of a LightGBM model saved as text (``booster.save_model("model.txt")``); a path
     or the text.
 
-    The outputs are the *raw scores* (``predict(..., raw_score=True)``). LightGBM reads each input
-    as ``double``, goes left when it is ``<=`` the threshold, and adds the leaves in binary64; a
-    random forest (``average_output``) divides by the number of rounds. ``rounds`` keeps the first
-    rounds only.
+    The outputs are the *raw scores* (``predict(..., raw_score=True)``), before the link function of
+    the objective. LightGBM reads each input as ``double``, goes left when it is ``<=`` the
+    threshold, and adds the leaves in binary64. For a random forest (``average_output``), the
+    outputs are the averages: that sum divided by the number of rounds, as ``predict`` does before
+    the link function (``raw_score=True`` gives the sum itself). ``rounds`` keeps the first rounds
+    only.
 
-    A value that LightGBM takes as missing follows ``missing_type``. With ``NaN``, a missing value
-    goes to the default side; with ``None``, it is read as 0. With ``Zero``, numbers within 1e-35
-    of 0 go to the default side too, and the model is refused if that is not the side of 0.
+    Its prediction functions read a number within 1e-35 of 0 as 0; a threshold in that range is
+    moved to its end, so that these numbers go where 0 goes. A missing value follows
+    ``missing_type``: with ``NaN``, it goes to the default side; with ``None``, it is read as 0;
+    with ``Zero``, 0 goes to the default side too, and the model is refused if that is not where
+    the threshold sends 0.
     Refused: categorical splits and linear trees."""
     head: dict = {}
     blocks: list = []
@@ -272,7 +298,11 @@ def read_lightgbm(source, *, rounds: int | None = None) -> TreeEnsemble:
             trees.append((i % per, leaf[0]))
             continue
         feat = [int(v) for v in b["split_feature"].split()]
-        thr = [Fraction(float(v)) for v in b["threshold"].split()]
+        thr = [_threshold(float(v), False, 1023, 53) for v in b["threshold"].split()]
+        # numbers that LightGBM reads as 0 go where 0 goes
+        thr = [LIGHTGBM_ZERO if 0 <= t < LIGHTGBM_ZERO else
+               Fraction(math.nextafter(float(-LIGHTGBM_ZERO), -math.inf))
+               if -LIGHTGBM_ZERO <= t < 0 else t for t in thr]
         kind = [int(v) for v in b["decision_type"].split()]
         left = [int(v) for v in b["left_child"].split()]
         right = [int(v) for v in b["right_child"].split()]
@@ -283,8 +313,7 @@ def read_lightgbm(source, *, rounds: int | None = None) -> TreeEnsemble:
             zero = 0 <= thr[n]
             if missing == 2:
                 return dflt
-            if missing == 1 and (dflt != zero
-                                 or not (thr[n] < -LIGHTGBM_ZERO or LIGHTGBM_ZERO <= thr[n])):
+            if missing == 1 and dflt != zero:
                 raise ValueError(f"tree {i}: zero is sent to the side where numbers near it do not "
                                  "go (zero_as_missing); this is not supported")
             return zero
@@ -303,7 +332,7 @@ def read_lightgbm(source, *, rounds: int | None = None) -> TreeEnsemble:
 def tree_ensemble_eval(model: TreeEnsemble, x: Sequence) -> list[Fraction]:
     """The outputs on the input ``x`` in exact arithmetic (``None`` or NaN: a missing value). The
     inputs are compared exactly as given: round them first if the program does."""
-    v = [None if a is None or a != a else Fraction(a) for a in x]
+    v = [None if a is None or a != a else _frac(a) for a in x]
     if len(v) != model.n_inputs:
         raise ValueError(f"{model.n_inputs} inputs are expected, got {len(v)}")
     strict = model.comparison == "<"
@@ -396,9 +425,9 @@ class _Box:
 
     def _end(self, a, up):
         """An end of the box; rounded outwards if the program rounds the inputs."""
-        if a is None or (isinstance(a, float) and math.isinf(a)):
+        if a is None or (not isinstance(a, (str, Fraction)) and math.isinf(a)):
             return None
-        q = Fraction(a)
+        q = _frac(a)
         if self.model.input_format is None:
             return q
         p, emax = FORMATS[self.model.input_format]
@@ -735,7 +764,7 @@ def _show(x):
 
 def _weights(box, d, sign=1):
     if d.get("objective") is not None:
-        w = [Fraction(a) for a in d["objective"]]
+        w = [_frac(a) for a in d["objective"]]
         if len(w) != box.n_out:
             raise ValueError(f"objective: {box.n_out} weights are expected")
     else:
@@ -784,7 +813,7 @@ def tree_ensemble_bound(model: TreeEnsemble, input_low: Sequence, input_high: Se
     trees = [_scaled(t, a, S) for a, t in ts]
     acc = sum(t[0] for t in trees if not t[1])
     trees = [t for t in trees if t[1]]
-    g = math.floor(Fraction(gap) * S)
+    g = math.floor(_frac(gap) * S)
     heap = [(-acc - sum(t[0] for t in trees), 0, trees, acc, box.doms)]
     best, at = None, None
     n = 0
@@ -890,12 +919,12 @@ def tree_ensemble_proof_certificate(model: TreeEnsemble, input_low: Sequence, in
             a, b = c["above"]
             if a == b or not (0 <= a < box.n_out and 0 <= b < box.n_out):
                 raise ValueError("above: two different outputs")
-            m = Fraction(c.get("margin", 0))
+            m = _frac(c.get("margin", 0))
             w = [Fraction((d == b) - (d == a)) for d in range(box.n_out)]
             p = _prove_claim(box, w, -m, True, max_leaves, f"claim {i}, output {a} above {b},")
             o: dict = {"above": [a, b], **({"margin": fraction_text(m)} if m else {})}
         else:
-            w, bound = _weights(box, c), Fraction(c["bound"])
+            w, bound = _weights(box, c), _frac(c["bound"])
             strict = bool(c.get("strict", False))
             p = _prove_claim(box, w, bound, strict, max_leaves, f"claim {i}")
             o = {"objective": [fraction_text(a) for a in w], "bound": fraction_text(bound),
@@ -914,7 +943,7 @@ def tree_ensemble_proof_certificate(model: TreeEnsemble, input_low: Sequence, in
         w = _weights(box, c, 1 if c["direction"] == "up" else -1)
         o = {"input": j, "direction": c["direction"]}
         if c.get("objective") is not None:
-            o["objective"] = [fraction_text(Fraction(a)) for a in c["objective"]]
+            o["objective"] = [fraction_text(_frac(a)) for a in c["objective"]]
         elif c.get("output"):
             o["output"] = c["output"]
         r = _trend(box, w, j, c.get("each_tree"), max_leaves)
@@ -925,10 +954,11 @@ def tree_ensemble_proof_certificate(model: TreeEnsemble, input_low: Sequence, in
             tol = c.get("tolerance")
             if tol is None:
                 tol = Fraction(math.ceil(need * 10 ** 12), 10 ** 12)
-            if Fraction(tol) < need:
+            tol = _frac(tol)
+            if tol < need:
                 raise ValueError(f"tolerance: at least {float(need):.3g} for the rounding")
             if tol:
-                o["tolerance"] = fraction_text(Fraction(tol))
+                o["tolerance"] = fraction_text(tol)
             if r:
                 o["proofs"] = r
         out.append(o)
