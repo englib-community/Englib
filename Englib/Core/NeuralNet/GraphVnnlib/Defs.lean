@@ -128,8 +128,8 @@ def raise (B : Bds) (j : Nat) (v : Rat) : Bds :=
 def lower (B : Bds) (j : Nat) (v : Rat) : Bds :=
   (B.1, B.2.modify j fun o => some (o.elim v (min v)))
 
-/-- The bound of one input `x_j` that `0 ≤ Σ w x + k` gives, from its term `w x_j` with the bound `h`
-(`termHi`), the sum `s` of all such bounds, and the number `free` of the terms without one. -/
+/-- The bound of one input `x_j` that `0 ≤ Σ w x + k` gives, from its term `w x_j` with the bound
+`h` (`termHi`), the sum `s` of all such bounds, and the number `free` of the terms without one. -/
 def tightenOne (k s : Rat) (free : Nat) (B : Bds) (u : (Key × Rat) × Option Rat) : Bds :=
   let rest : Option Rat := match u.2 with
     | some h => if free = 0 then some (s - h) else none
@@ -138,7 +138,8 @@ def tightenOne (k s : Rat) (free : Nat) (B : Bds) (u : (Key × Rat) × Option Ra
   | none => B
   | some r =>
     let v := (-k - r) / u.fst.snd
-    if 0 < u.fst.snd then raise B u.fst.fst.snd v else if u.fst.snd < 0 then lower B u.fst.fst.snd v else B
+    if 0 < u.fst.snd then raise B u.fst.fst.snd v
+    else if u.fst.snd < 0 then lower B u.fst.fst.snd v else B
 
 /-- What an atom on the inputs, `0 ≤ Σ w_j x_j + k`, says of each of them, given bounds of the
 others. -/

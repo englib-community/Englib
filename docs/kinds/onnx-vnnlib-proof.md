@@ -91,7 +91,8 @@ floating-point type it speaks of the network as a runtime computes it, with roun
 real numbers, and the verdict is then `unsat-over-reals`, not `unsat`.
 
 **Two networks that read the same input.** When an assertion says that two inputs are equal, the checker reads one
-of them in place of the other, so that the bounds of the two networks depend on the same number. An assertion that
+of them in place of the other, so that the bounds of the two networks depend on the same number. (The other is
+then read by nothing, and stands as 0 in the reduced problem; the theorem is about the original one.) An assertion that
 compares two inputs also gives bounds: `X ≤ U` and `U ≤ 1` give `X ≤ 1`. In the end each input needs a bound on each
 side, in each disjunct.
 
@@ -104,6 +105,30 @@ side, in each disjunct.
 - That the files are those of the deployed networks: compare their SHA-256.
 
 A refusal does not say that the query has a solution.
+
+## On instances of the competition
+
+The producer (one thread, at most 120 s for each instance) and the checker, on instances of the
+[2026 benchmarks](https://github.com/VNN-COMP/vnncomp2026_benchmarks) that fit in size, some of them samples:
+
+| Benchmark | Instances | Proved | A solution found | No answer |
+|---|---|---|---|---|
+| `acasxu_2023` | 186 | 87 | 45 | 54 (41 of them property 1) |
+| `monotonic_acasxu_2026` (one network twice) | 50 | 0 | 50 | 0 |
+| `isomorphic_acasxu_2026` (two networks) | 50 | 0 | 0 | 50 |
+| `collins_rul_cnn_2022` (convolutions) | 44 | 32 | 12 | 0 |
+| `sat_relu` | 25 | 0 | 21 | 4 |
+| `tllverifybench_2023` | 16 | 7 | 6 | 3 |
+| `linearizenn_2024` | 15 | 10 | 1 | 4 |
+| `cersyve` | 12 | 1 | 6 | 5 |
+| `safenlp_2024` | 10 | 4 | 6 | 0 |
+| `dist_shift_2023` | 5 | 4 | 1 | 0 |
+| `test` | 5 | 4 | 1 | 0 |
+
+No answer contradicts what most tools of the competition report. An ACAS Xu proof takes the checker 2.5 s of CPU
+time in the middle case, and 860 s in the worst (1856 leaves). The largest networks here (`dist_shift_2023`, 340 000
+weights) take it 490 s of CPU time in the middle case. Not supported: `adaptive_cruise_control_non_linear_2026`
+(products of variables in the query) and `lsnc_relu` (products of tensors).
 
 **Producer.** `onnx_vnnlib_proof_certificate(network, property)` in `python/englib_cert/onnx_vnnlib.py` (it needs
 numpy; scipy keeps large sparse layers small) searches for a proof. It raises `OnnxVnnlibCounterexample` when it

@@ -1,10 +1,11 @@
-"""Producer of ``onnx-vnnlib-proof`` certificates: a VNN-LIB query (version 1 or 2.0) on the networks
-of ONNX files has no solution.
+"""Producer of ``onnx-vnnlib-proof`` certificates: a VNN-LIB query (version 1 or 2.0) on the
+networks of ONNX files has no solution.
 
-The checker reads both files itself, so nothing here is trusted. This module reads them again, in the
-same way, to search for the proof: the same operations in the same order (``Englib.Core.NeuralNet.
-OnnxFile``), the same graph for several networks (``Onnx.graphOf``) and the same disjuncts, since a
-proof names nodes and entries by their numbers. A difference gives a certificate that is refused.
+The checker reads both files itself, so nothing here is trusted. This module reads them again, in
+the same way, to search for the proof: the same operations in the same order
+(``Englib.Core.NeuralNet.OnnxFile``), the same graph for several networks (``Onnx.graphOf``) and
+the same disjuncts, since a proof names nodes and entries by their numbers. A difference gives a
+certificate that is refused.
 
 ``OnnxNet`` is a network as read: ``run`` evaluates it, exactly but for sigmoids, tanh and softmax.
 """
@@ -20,7 +21,7 @@ from pathlib import Path
 from typing import Mapping, Sequence
 
 from .onnx_net import _F32_DEFAULT_ALPHA, _F32_DEFAULT_EPSILON, _attrs, _fields, _ints, _str, _strs
-from .vnnlib import _VARIABLE, _fail, _line, _sexprs, _show, parse_vnnlib
+from .vnnlib import _VARIABLE, _fail, _sexprs, _show, parse_vnnlib
 
 __all__ = ["OnnxNet", "OnnxVnnlibCounterexample", "onnx_vnnlib_proof_certificate"]
 
@@ -33,8 +34,8 @@ _INTS = {6: ("i", 4), 7: ("q", 8), 9: ("B", 1)}
 
 class OnnxVnnlibCounterexample(ValueError):
     """The query has a solution: ``input``, the entries of all the inputs (exact fractions, except
-    for networks with a sigmoid, a tanh or a softmax, which are computed in floating point), with the
-    values ``output``, meets every atom of the disjunct number ``disjunct``."""
+    for networks with a sigmoid, a tanh or a softmax, which are computed in floating point), with
+    the values ``output``, meets every atom of the disjunct number ``disjunct``."""
 
     def __init__(self, disjunct: int, x: Sequence, y: Sequence):
         self.disjunct, self.input, self.output = disjunct, list(x), list(y)
@@ -110,9 +111,10 @@ class OnnxNet:
     """The network of an ONNX file (its bytes), as the checker reads it.
 
     ``inputs`` are the shapes of the inputs, ``ops`` the operations, in the form of ``_expand``
-    (``("affine", node, rows, terms)``, ``("relu", node)``, …), ``outputs`` the nodes and shapes of the
-    outputs, and ``tensors`` those of every tensor by name. ``shapes``: the shapes of the inputs, when a
-    property gives them. Raises ``ValueError`` on what is not supported, with the operator's name."""
+    (``("affine", node, rows, terms)``, ``("relu", node)``, …), ``outputs`` the nodes and shapes of
+    the outputs, and ``tensors`` those of every tensor by name. ``shapes``: the shapes of the
+    inputs, when a property gives them. Raises ``ValueError`` on what is not supported, with the
+    operator's name."""
 
     def __init__(self, data: bytes, shapes: Sequence[Sequence[int]] | None = None):
         model = _fields(bytes(data))
@@ -365,7 +367,7 @@ class OnnxNet:
         shape = shape or [1, O, oH, oW]
         if op == "AveragePool" and not at.get("count_include_pad", 0) and any(
                 len(cs) < kh * kw for cs in spots):
-            raise ValueError("ONNX AveragePool: count_include_pad = 0 with windows over the padding")
+            raise ValueError("ONNX AveragePool: count_include_pad = 0 with windows over padding")
         if "Max" in op:
             groups = [[c * H * W + p for _, p in cs] for c in range(C) for cs in spots]
             self._emit(out, ("max", a, groups), shape)
@@ -504,9 +506,9 @@ def _run(ops, x) -> list:
 # ---------------------------------------------------------------------------------------------
 
 class _Query:
-    """A query of version 1 or 2.0: its networks (``name``, ``same``, the shapes of the inputs, and the
-    values named: pairs of a shape and an inner tensor's name, or ``None`` for an output), and its
-    assertions rewritten in version 1, on ``X_i`` and ``Y_j``."""
+    """A query of version 1 or 2.0: its networks (``name``, ``same``, the shapes of the inputs, and
+    the values named: pairs of a shape and an inner tensor's name, or ``None`` for an output), and
+    its assertions rewritten in version 1, on ``X_i`` and ``Y_j``."""
 
     def __init__(self, text: str):
         m = re.search(r"\(\s*vnnlib-version\s*(<[^>]*>)\s*\)", re.sub(r";[^\n]*", "", text))
@@ -740,7 +742,8 @@ def _proofs(query: _Query, files: Mapping[str, bytes], max_leaves: int, search: 
 
 def _prove(i: int, conj, ops, n: int, m: int, max_leaves: int, how: str) -> list:
     """The proof steps of a disjunct."""
-    from . import _box_search, _graph_backward
+    from ._box_search import prove
+    from ._graph_backward import search as split_neurons
 
     lo, hi = _box(n, conj)
     if None in lo or None in hi:
@@ -764,13 +767,13 @@ def _prove(i: int, conj, ops, n: int, m: int, max_leaves: int, how: str) -> list
     test([(a + b) / 2 for a, b in zip(lo, hi)])
     free = sum(a < b for a, b in zip(lo, hi))
     if how == "inputs" or (how == "auto" and free <= FEW_INPUTS):
-        steps = _box_search.prove(ops, lo, hi, any_of, max_leaves, test)
+        steps = prove(ops, lo, hi, any_of, max_leaves, test)
         if steps is not None:
             return steps
         if how == "inputs":
             raise ValueError(f"disjunct {i}: no proof within {max_leaves} parts of the input box")
     try:
-        steps = _graph_backward.search(ops, lo, hi, [], any_of, max_leaves, test)
+        steps = split_neurons(ops, lo, hi, [], any_of, max_leaves, test)
     except OnnxVnnlibCounterexample:
         raise
     except ValueError as err:

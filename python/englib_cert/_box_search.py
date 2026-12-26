@@ -1,16 +1,16 @@
-"""Proofs by halving the box of the inputs, many boxes at a time, for networks with few inputs (needs
-numpy): the search behind ``onnx-vnnlib-proof``, on the bounds of ``_graph_backward``.
+"""Proofs by halving the box of the inputs, many boxes at a time, for networks with few inputs
+(needs numpy): the search behind ``onnx-vnnlib-proof``, on the bounds of ``_graph_backward``.
 
-A box is a leaf when backward bounds from its own ranges prove it; else the signs of a few neurons are
-split; else the box is halved. Finding the ranges of a box is what costs most in the checker, so a few
-splits on neurons are worth a box. Nothing here is trusted.
+A box is a leaf when backward bounds from its own ranges prove it; else the signs of a few neurons
+are split; else the box is halved. Finding the ranges of a box is what costs most in the checker, so
+a few splits on neurons are worth a box. Nothing here is trusted.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-from . import _graph_backward as gb
+from ._graph_backward import MARGIN, Graph, search
 
 #: The names this module exports: none, it serves onnx_vnnlib_proof_certificate.
 __all__ = []
@@ -28,7 +28,7 @@ DENSE = 0.2
 ROWS = 16384
 
 
-class Boxes(gb.Graph):
+class Boxes(Graph):
     """A graph on many boxes of its input: the entry of each array of bounds starts with the box."""
 
     def __init__(self, ops, lo, hi):
@@ -102,7 +102,7 @@ def prove(ops, lo, hi, any_of, max_leaves: int, test):
         low, up = S.ranges_of(L, U)
         if goal is None:
             top = np.maximum(np.abs(low[-1]), np.abs(up[-1]))[0]
-            goal = gb.MARGIN * float((1 + np.abs(c0) + np.abs(C) @ top).max())
+            goal = MARGIN * float((1 + np.abs(c0) + np.abs(C) @ top).max())
         sign = {i: np.zeros((len(part), S.size[S.ops[i][1]])) for i in S.bent}
         best, ds, _, w = S.ascend((C, E, c0), low, up, sign, goal, True)
         last = np.broadcast_to(np.abs(S.last), L.shape)
@@ -118,7 +118,7 @@ def prove(ops, lo, hi, any_of, max_leaves: int, test):
                     continue
             if best[n] > NEAR * min(root, 0.0) and S.bent:
                 try:
-                    steps = gb.search(ops, l, u, [], any_of, NEURON_LEAVES, test)
+                    steps = search(ops, l, u, [], any_of, NEURON_LEAVES, test)
                 except ValueError as err:
                     if hasattr(err, "disjunct"):        # a solution of the query
                         raise

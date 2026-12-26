@@ -2,10 +2,10 @@
 """Write ``stopping.onnx`` and ``stopping_coarse.onnx``, two networks that estimate the stopping
 distance of a vehicle, for ``examples/python/onnx_vnnlib_property.py``. All data are invented.
 
-The inputs, both from 0 to 1, are the speed (up to 40 m/s) and the wetness of the road; the output is
-the distance in hundreds of metres: one second of reaction, then braking with a friction from 0.8 (dry)
-to 0.4 (wet). The first network, 2-8-8-1 with ReLU, is trained here; the second has its weights
-rounded to multiples of 1/64. Needs numpy and the ``onnx`` package:
+The inputs, both from 0 to 1, are the speed (up to 40 m/s) and the wetness of the road; the output
+is the distance in hundreds of metres: one second of reaction, then braking with a friction from 0.8
+(dry) to 0.4 (wet). The first network, 2-8-8-1 with ReLU, is trained here; the second has its
+weights rounded to multiples of 1/64. Needs numpy and the ``onnx`` package:
 
     python3 make_stopping_nets.py
 """

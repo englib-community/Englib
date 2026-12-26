@@ -333,7 +333,7 @@ def checkOnnxVnnlib : KindCheck := .json fun j => do
 /-- The certificate kinds of this module, with their handlers and help lines. -/
 def kinds : List KindEntry := [
   { kind := "onnx-vnnlib-proof", check := checkOnnxVnnlib,
-    help := "  kind = onnx-vnnlib-proof: no input of the networks in ONNX files meets a VNN-LIB\n" ++
-      "    query (versions 1 and 2.0); both files are read by the checker\n" }]
+    help := "  kind = onnx-vnnlib-proof: no input of the networks in ONNX files meets a\n" ++
+      "    VNN-LIB query (versions 1 and 2.0); both files are read by the checker\n" }]
 
 end Englib.Cert.Kinds.CoreNeuralNetOnnxVnnlib

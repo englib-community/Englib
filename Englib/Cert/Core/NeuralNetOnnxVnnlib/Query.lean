@@ -98,17 +98,18 @@ def readIndices (l : Nat) (w : String) : Except String (List Nat) := do
     | some n => return n
     | none => throw s!"property, line {l}: the list {w.take 40}"
 
-/-- Join each name to the indices after it, as one symbol. -/
+/-- In a list, join each name to the indices after it; `f` is applied to the other elements. -/
+def joinWith (f : Sexp → Sexp) : List Sexp → List Sexp
+  | .sym l a :: .sym k b :: r =>
+    if b.startsWith "[" && isName a then .sym l (a ++ b) :: joinWith f r
+    else .sym l a :: joinWith f (.sym k b :: r)
+  | e :: r => f e :: joinWith f r
+  | [] => []
+
+/-- Join each name to the indices after it, as one symbol, at every depth. -/
 partial def joinIndices : Sexp → Sexp
   | .sym l w => .sym l w
-  | .list l items =>
-    let rec go : List Sexp → List Sexp
-      | .sym l a :: .sym k b :: r =>
-        if b.startsWith "[" && isName a then .sym l (a ++ b) :: go r
-        else .sym l a :: go (.sym k b :: r)
-      | e :: r => joinIndices e :: go r
-      | [] => []
-    .list l (go items)
+  | .list l items => .list l (joinWith joinIndices items)
 
 /-- What a name stands for: whether it is a value (else an input), where its entries start, and its
 shape. -/

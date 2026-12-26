@@ -248,10 +248,12 @@ def weigh (a b : Int) : GraphStepLit :=
 /-- The split of input `j` at 1. -/
 def cut (j : Nat) : GraphStepLit := { split := some #[0, j], value := some ⟨1, 1⟩ }
 
+/-- The proof by the cases `x ≤ 1` and `x ≥ 1`. -/
+def halves : Array (Array GraphStepLit) := #[#[cut 0, ranges, leaf, ranges, leaf]]
 -- y ≤ 1 holds, by the cases x ≤ 1 and x ≥ 1; y ≥ 1 does not fail everywhere
-#guard verdict [(none, clip)] (query "(assert (>= Y_0 1.01))") #[#[cut 0, ranges, leaf, ranges, leaf]] ==
+#guard verdict [(none, clip)] (query "(assert (>= Y_0 1.01))") halves ==
   "unsat 1"
-#guard has (verdict [(none, clip)] (query "(assert (>= Y_0 1))") #[#[cut 0, ranges, leaf, ranges, leaf]])
+#guard has (verdict [(none, clip)] (query "(assert (>= Y_0 1))") halves)
   "not proved: disjunct 0"
 #guard has (verdict [(none, clip)] (query "(assert (>= Y_0 1.01))") #[#[]]) "box of disjunct 0"
 #guard has (verdict [(none, clip)] (query "(assert (>= Y_0 1.01))") #[]) "one per disjunct"

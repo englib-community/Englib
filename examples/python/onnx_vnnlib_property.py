@@ -6,16 +6,16 @@ The certificates name the files with their SHA-256 and hold a proof, so that no 
 the files and the verdict.
 
 - ``small_cnn.onnx``, a residual convolutional network with a batch normalisation and a max pooling:
-  every image within 1/50 of a nominal one, in each pixel, keeps its class. A property of version 1 of
-  VNN-LIB, with one disjunct for each other class.
-- ``stopping.onnx``, a network that estimates a stopping distance from the speed and the wetness of the
-  road: a speed higher by at least 0.1 never gives an estimate shorter by more than 0.01. A property of
-  version 2.0, on the same network used twice (``equal-to``).
+  every image within 1/50 of a nominal one, in each pixel, keeps its class. A property of version 1
+  of VNN-LIB, with one disjunct for each other class.
+- ``stopping.onnx``, a network that estimates a stopping distance from the speed and the wetness of
+  the road: a speed higher by at least 0.1 never gives an estimate shorter by more than 0.01. A
+  property of version 2.0, on the same network used twice (``equal-to``).
 - ``stopping_coarse.onnx``, the same network with rounded weights: its estimate is within 0.1 of the
   first one everywhere. Version 2.0, on two networks (``isomorphic-to``).
 - false: the two estimates within 0.001. The producer finds an input that shows it.
-- refused: the first proof for images within 1/5; a file that is not the one named; a network with an
-  operator that is not supported, refused by its name; and the third proof without its splits.
+- refused: the first proof for images within 1/5; a file that is not the one named; a network with
+  an operator that is not supported, refused by its name; and the third proof without its splits.
 
 Usage:
     python3 onnx_vnnlib_property.py            # build, check, print a summary

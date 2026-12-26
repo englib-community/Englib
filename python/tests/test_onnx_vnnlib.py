@@ -1,6 +1,6 @@
 """Tests of the producer of ``onnx-vnnlib-proof`` (``englib_cert.onnx_vnnlib``): the reader of ONNX
-files, the queries of version 2.0 and the graph of several networks. They need no checker; those that
-search for proofs need numpy.
+files, the queries of version 2.0 and the graph of several networks. They need no checker; those
+that search for proofs need numpy.
 """
 
 from __future__ import annotations
