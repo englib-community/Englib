@@ -32,6 +32,9 @@ little-endian data with `"dtype"` and `"shape"` given in the reference. Types:
   `Float.Binary.decodeE4M3` (`Float.Binary.decodeE4M3_spec`);
 * `int8` to `int64`, `uint8` to `uint64`.
 
+A model (`.onnx`) or a property (`.vnnlib`) without `"dtype"` stands for the list of its bytes: the
+kinds that read such files decode them.
+
 Infinities and NaNs are refused. The checker reads the file, refuses it unless its SHA-256 is
 the one given, and puts in the place of the reference the array it holds, each value exact (an
 integer, or the fraction `n/d` of a binary floating-point number), nested by its shape
@@ -205,6 +208,10 @@ def npyHeader (b : ByteArray) : Except String (DType × Bool × Bool × List Nat
     | none => throw s!"bad dimension {d} in the shape"
   pure (t, little, fortran, shape, hstart + hlen)
 
+/-- Whether a file is read by the kind itself, so that its reference stands for the list of its
+bytes: an ONNX model or a VNN-LIB property, by its name. -/
+def isWhole (f : String) : Bool := f.endsWith ".onnx" || f.endsWith ".vnnlib"
+
 /-- The array a reference stands for, as JSON text, after checking its file's SHA-256. -/
 def load (dir : System.FilePath) (r : Json) : IO (Except String Json) := do
   let some kv := r.getObj?.toOption | return .error "not an object"
@@ -242,6 +249,9 @@ def load (dir : System.FilePath) (r : Json) : IO (Except String Json) := do
         | none => throw s!"dtype: \"{dn}\" is not supported"
       | _, some _ => throw "dtype: give it only for a raw file or a NumPy file of a void type"
       | _, none => pure hd
+    else if isWhole f && (r.getObjVal? "dtype").toOption.isNone &&
+        (r.getObjVal? "shape").toOption.isNone then
+      pure (.uint 1, true, false, [bytes.size], 0)
     else do
       let some dn := (r.getObjVal? "dtype" >>= Json.getStr?).toOption
         | throw "dtype: required for a raw file (float16, float32, float64, bfloat16, \

@@ -69,7 +69,8 @@ def Sexp.line : Sexp → Nat
   | .sym l _ => l
   | .list l _ => l
 
-/-- The s-expressions of a text; `;` starts a comment. -/
+/-- The s-expressions of a text; `;` starts a comment. A list in square brackets (a shape or the
+indices of version 2.0) is one symbol, without its spaces. -/
 def sexps (text : String) : Except String (List Sexp) := do
   let mut line := 1
   let mut stack : List (Nat × Array Sexp) := []
@@ -78,8 +79,18 @@ def sexps (text : String) : Except String (List Sexp) := do
   let mut start := 1
   let mut comment := false
   let mut quoted := false
+  let mut bracket := false
   for c in text.toList do
-    if quoted then
+    if bracket then
+      if c == '\n' then line := line + 1
+      if c == ']' then
+        bracket := false
+        top := top.push (.sym start (word.push c))
+        word := ""
+      else if c.isDigit || c == ',' then word := word.push c
+      else unless c.isWhitespace do
+        throw s!"property, line {line}: '{c}' within square brackets"
+    else if quoted then
       if c == '\n' then line := line + 1
       word := word.push c
       if c == '"' then
@@ -90,7 +101,8 @@ def sexps (text : String) : Except String (List Sexp) := do
       if c == '\n' then
         comment := false
         line := line + 1
-    else if c.isWhitespace || c == '(' || c == ')' || c == ';' || c == '"' then
+    else if c.isWhitespace || c == '(' || c == ')' || c == ';' || c == '"' ||
+        c == '[' then
       unless word.isEmpty do
         top := top.push (.sym start word)
         word := ""
@@ -100,6 +112,10 @@ def sexps (text : String) : Except String (List Sexp) := do
         quoted := true
         start := line
         word := "\""
+      else if c == '[' then
+        bracket := true
+        start := line
+        word := "["
       else if c == '(' then
         stack := (line, top) :: stack
         top := #[]
@@ -113,6 +129,7 @@ def sexps (text : String) : Except String (List Sexp) := do
       if word.isEmpty then start := line
       word := word.push c
   if quoted then throw s!"property, line {start}: a string is never closed"
+  if bracket then throw s!"property, line {start}: '[' is never closed"
   unless word.isEmpty do top := top.push (.sym start word)
   if let (l, _) :: _ := stack then throw s!"property, line {l}: '(' is never closed"
   return top.toList
@@ -168,19 +185,23 @@ def readVariable (w : String) : Option (Bool × Nat) :=
 /-- The names declared. -/
 abbrev Declared := Std.HashSet (Bool × Nat)
 
-/-- A term. -/
-partial def readTerm (decl : Declared) : Sexp → Except String Term
+/-- The variable that a word names, if it is declared. -/
+def Declared.var (decl : Declared) (w : String) : Option Term := do
+  let v ← readVariable w
+  if decl.contains v then return if v.1 then .out v.2 else .inp v.2 else none
+
+/-- A term; `var` gives the declared variable that a word names. -/
+partial def readTerm (var : String → Option Term) : Sexp → Except String Term
   | .sym l w => do
     if let some r := readDecimal w then
       match r with
       | .ok q => return .num q
       | .error e => throw s!"property, line {l}: {w.take 40}: {e}"
-    if let some v := readVariable w then
-      if decl.contains v then return if v.1 then .out v.2 else .inp v.2
+    if let some t := var w then return t
     throw s!"property, line {l}: a number or a declared variable is expected, not {w.take 40}"
   | .list l (.sym _ op :: a :: args) => do
-    let s ← readTerm decl a
-    let ts ← args.mapM (readTerm decl)
+    let s ← readTerm var a
+    let ts ← args.mapM (readTerm var)
     match op, ts with
     | "+", _ => return match (s :: ts).reverse with
       | z :: r => r.foldl (fun acc t => .add t acc) z
@@ -195,25 +216,30 @@ partial def readTerm (decl : Declared) : Sexp → Except String Term
         terms only: + - * /)"
   | .list l _ => throw s!"property, line {l}: a term is an operator and its arguments"
 
-/-- A formula. -/
-partial def readFormula (decl : Declared) : Sexp → Except String Formula
+/-- A formula. `two`: the comparisons of version 2.0 (`==`, `!=`) in place of `=`. -/
+partial def readFormula (var : String → Option Term) (two : Bool) :
+    Sexp → Except String Formula
   | .sym _ "true" => return .tru
   | .sym _ "false" => return .fls
   | .sym l w => throw s!"property, line {l}: a formula is expected, not {w.take 40}"
   | .list l (.sym _ op :: args) => do
-    if op == "and" then return (← args.mapM (readFormula decl)).foldr .and .tru
-    if op == "or" then return (← args.mapM (readFormula decl)).foldr .or .fls
+    if op == "and" then return (← args.mapM (readFormula var two)).foldr .and .tru
+    if op == "or" then return (← args.mapM (readFormula var two)).foldr .or .fls
     let cmp : Option (Term → Term → Formula) := match op with
       | "<=" => some .le
       | "<" => some .lt
       | ">=" => some fun s t => .le t s
       | ">" => some fun s t => .lt t s
-      | "=" => some fun s t => .and (.le s t) (.le t s)
+      | "=" => if two then none else some fun s t => .and (.le s t) (.le t s)
+      | "==" => if two then some fun s t => .and (.le s t) (.le t s) else none
+      | "!=" => if two then some fun s t => .or (.lt s t) (.lt t s) else none
       | _ => none
     let some r := cmp
       | throw s!"property, line {l}: {op} is not taken (only and, or, true, false and \
           comparisons of linear terms)"
-    let ts ← args.mapM (readTerm decl)
+    let ts ← args.mapM (readTerm var)
+    if two && ts.length > 2 then
+      throw s!"property, line {l}: a comparison of version 2.0 takes two terms"
     match List.zipWith r ts (ts.drop 1) with
     | [] => throw s!"property, line {l}: a comparison needs two terms"
     | [f] => return f
@@ -259,13 +285,13 @@ def parseVnnlib (text : String) : Except String VnnlibText := do
           topX := max topX (v.2 + 1)
       else if cmd == "assert" then
         let [a] := args | throw s!"property, line {l}: assert takes one formula"
-        fs := fs.push (l, ← readFormula decl a)
+        fs := fs.push (l, ← readFormula decl.var false a)
       else if ["set-logic", "set-info", "set-option", "check-sat", "get-model",
           "exit"].contains cmd then pure ()
       else if ["vnnlib-version", "declare-network", "declare-input", "declare-output",
           "declare-hidden"].contains cmd then
         throw s!"property, line {l}: {cmd} is version 2 of VNN-LIB; only the version 1 form is \
-          read ((declare-const X_i Real))"
+          read here ((declare-const X_i Real)); the kind onnx-vnnlib-proof reads both"
       else throw s!"property, line {l}: the command {cmd.take 40} is not taken"
     | _ => throw s!"property, line {e.line}: a command is expected"
   unless topX = n do throw "property: the inputs X_i must be numbered from 0 without gaps"
