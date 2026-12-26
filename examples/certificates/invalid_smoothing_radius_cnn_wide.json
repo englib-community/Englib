@@ -1,0 +1,1 @@
+{"kind": "smoothing-radius", "samples": 100000, "hits": 99998, "sigma": 0.5, "radius": "10021/5000", "bound": 0.00012, "risk": 0.001, "name": "A radius 10 % larger"}

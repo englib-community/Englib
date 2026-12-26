@@ -495,6 +495,8 @@ public import Englib.Cert.Core.Statistics.Conformal
 public import Englib.Cert.Core.Statistics.Conformal.Meaning
 public import Englib.Cert.Core.Statistics.Poisson
 public import Englib.Cert.Core.Statistics.Poisson.Meaning
+public import Englib.Cert.Core.Statistics.Smoothing
+public import Englib.Cert.Core.Statistics.Smoothing.Meaning
 public import Englib.Cert.Core.Structure.Buckling
 public import Englib.Cert.Core.Structure.Buckling.Meaning
 public import Englib.Cert.Core.Structure.Combinations
@@ -1393,6 +1395,8 @@ public import Englib.Core.Statistics.Conformal
 public import Englib.Core.Statistics.Conformal.Defs
 public import Englib.Core.Statistics.Poisson
 public import Englib.Core.Statistics.Poisson.Defs
+public import Englib.Core.Statistics.Smoothing
+public import Englib.Core.Statistics.Smoothing.Defs
 public import Englib.Core.Structure.Energy
 public import Englib.Core.Structure.Envelope
 public import Englib.Core.Structure.Envelope.Defs

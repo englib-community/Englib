@@ -33,7 +33,7 @@ def error_rate_bound_certificate(*, risk, outcomes: Iterable[int] | None = None,
             raise ValueError("give outcomes, or items and errors")
         cert.update(items=items, errors=errors)
     if bound is None:
-        bound = failure_probability_bound(items, errors, risk)
+        bound = failure_probability_bound(items, errors, risk, fast=True)
     cert.update(bound=fraction_text(Fraction(bound)), risk=fraction_text(Fraction(risk)))
     return cert
 

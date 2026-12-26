@@ -8,6 +8,9 @@ from math import comb
 
 from ._common import fraction_text
 
+#: Up to this number of trials the checker computes the exact probability (``exactTrials``).
+_EXACT_TRIALS = 2000
+
 __all__ = ["binomial_cdf", "failure_probability_bound", "failure_probability_bound_certificate"]
 
 
@@ -18,17 +21,53 @@ def binomial_cdf(trials: int, failures: int, p) -> Fraction:
                 for i in range(failures + 1)), Fraction(0))
 
 
-def failure_probability_bound(trials: int, failures: int, risk, step=Fraction(1, 10000)) -> Fraction:
+def _cdf_up(n: int, k: int, p: Fraction) -> Fraction:
+    """``binomCdfUp`` of the checker: an upper bound of ``binomial_cdf`` in integers, in about ``k``
+    steps, for ``0 <= p < 1`` and ``k <= n``."""
+    if not (0 <= p < 1 and k <= n):
+        return binomial_cdf(n, k, p)
+    a, d = p.numerator, p.denominator - p.numerator
+    one = 2 ** (100 + min(16 * n, 3 * n * a // (2 * d)))
+
+    def up(x, y):
+        return -(-x // y)
+
+    def power(x, f, m):
+        if f == 0 or m == 0:
+            return one
+        h = power(x, f - 1, m // 2)
+        s = up(h * h, one)
+        return up(s * x, one) if m % 2 else s
+
+    t = total = power(up(d * one, p.denominator), max(n.bit_length(), 1), n)
+    for i in range(k):
+        t = up(t * (n - i) * a, (i + 1) * d)
+        total += t
+    return Fraction(total, one)
+
+
+def _tail(n: int, k: int, p: Fraction, fast: bool) -> Fraction:
+    return _cdf_up(n, k, p) if fast and n > _EXACT_TRIALS else binomial_cdf(n, k, p)
+
+
+def failure_probability_bound(trials: int, failures: int, risk, step=Fraction(1, 10000),
+                              fast: bool = False) -> Fraction:
     """The least multiple of ``step`` that is an upper confidence bound at level ``1 − risk``: the
     least ``p`` on that grid with ``P(X ≤ failures) ≤ risk``. Rounding the exact Clopper–Pearson
-    bound up to the grid keeps it valid (``P(X ≤ k)`` decreases as ``p`` grows)."""
+    bound up to the grid keeps it valid (``P(X ≤ k)`` decreases as ``p`` grows). With ``fast``,
+    samples above 2000 use the upper bound in integers of ``error-rate-bound`` and
+    ``smoothing-radius``."""
     risk, step = Fraction(risk), Fraction(step)
-    lo, hi = 0, int(1 / step)  # binary search over the grid; at p = 1 the tail is 0 if k < n
-    if binomial_cdf(trials, failures, hi * step) > risk:
+    top = int(1 / step)
+    if failures >= trials:          # below, at p = 1 the tail is 0
         raise ValueError("no bound below 1: every failure probability fits the data")
+    lo, width = int(Fraction(failures, trials) / step), 1       # the bound is above the rate
+    while lo + width < top and _tail(trials, failures, (lo + width) * step, fast) > risk:
+        lo, width = lo + width, 2 * width
+    hi = min(lo + width, top)       # then a binary search on the grid
     while lo < hi:
         mid = (lo + hi) // 2
-        if binomial_cdf(trials, failures, mid * step) <= risk:
+        if _tail(trials, failures, mid * step, fast) <= risk:
             hi = mid
         else:
             lo = mid + 1

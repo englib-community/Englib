@@ -1,0 +1,1 @@
+{"kind": "smoothing-radius", "samples": 100000, "hits": 99998, "sigma": 0.5, "radius": 1.822, "bound": 0.00012, "risk": 0.001, "name": "ONNX small_cnn smoothed, class 2"}

@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 462 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 463 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -97,6 +97,7 @@ The 462 kinds, by the field of the module that checks them. Each page gives the 
 | `"robust"` | a design formula stays within limits for every value of its inputs in their ranges | [Robust check certificates](kinds/robust.md) |
 | `"root"` | an equation has a solution in a given range, for every value of the other inputs | [Root certificates](kinds/root.md) |
 | `"similitude"` | the model and the prototype have the same value of every matched group, and the prediction gives the prototype the model's value of the group that holds the measured quantity | [Scale models: similitude and the prediction for the prototype](kinds/similitude.md) |
+| `"smoothing-radius"` | at a confidence `1 − risk`, the most frequent answer of a classifier to noisy copies of an input stays the same for every input within a radius | [A classifier of any size keeps its answer within a radius, at a confidence](kinds/smoothing-radius.md) |
 | `"sos-lyapunov"` | a polynomial system `ẋ = f(x)` has a polynomial Lyapunov function: every state bounded, or decaying | [Sum-of-squares certificates for polynomial systems](kinds/sos-lyapunov.md) |
 | `"sos-region"` | a polynomial system is stable inside a region `V(x) < c` (region of attraction) | [Region-of-attraction certificates](kinds/sos-region.md) |
 | `"sparse-model"` | a model with few terms fits measured data within a tolerance, and (optionally) no term can be dropped or no model with fewer terms fits | [Sparse model certificates](kinds/sparse-model.md) |

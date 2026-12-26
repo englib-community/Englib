@@ -113,6 +113,7 @@
 | `Core.Statistics.Binomial` | exact binomial tails `P(X ≤ k)`, their recurrence, Mathlib's binomial distribution | **`P(X ≤ k)` decreases as the failure probability grows**, so one exact value bounds every failure probability beyond it |
 | `Core.Statistics.Conformal` | split conformal prediction: ranks of scores, the threshold of rank `⌈(n + 1) (1 − α)⌉`, prediction sets | **the new item's score is at most the threshold with probability at least `1 − α` for exchangeable scores**, from a counting statement that holds with ties |
 | `Core.Statistics.Poisson` | Poisson tails `P(N ≤ k)`, exact partial sums and a certified bound on `e^{−m}` | **`P(N ≤ k)` decreases as the mean grows**, so one certified value bounds every rate beyond it |
+| `Core.Statistics.Smoothing` | the probability of a set under a Gaussian and under the same Gaussian shifted, in any finite dimension | **an answer given often enough to noisy inputs stays the most frequent within a radius** |
 | `Core.Structure.Energy` | energy of linear structures | **Maxwell–Betti**, **minimum potential energy**, Clapeyron |
 | `Core.Structure.Envelope` | load combinations with factor ranges; superposition | **every combination gives at most `worst`**, and one reaches it |
 | `Core.Structure.LimitAnalysis` | plastic collapse of structures | **every static load factor is at most every kinematic one** |

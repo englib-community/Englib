@@ -38,7 +38,9 @@ probability at most `α`. So `pᵤ` is an upper confidence bound of the error ra
 probability of the observed count, not that the error rate is below `pᵤ`. -/
 theorem rejects (p : I) (hp : (V.data.bound : ℝ) ≤ p) :
     Bin(V.data.items, p).real (Set.Iic V.data.errors) ≤ (V.data.risk : ℝ) :=
-  Statistics.binomial_Iic_le_of_le V.bound_mem.1 (by exact_mod_cast V.tail) p hp
+  Statistics.binomial_Iic_le_of_le V.bound_mem.1
+    (by exact_mod_cast (Statistics.binomCdf_eq _ _ _).trans_le (Statistics.cdf_le_of_tailOk V.tail))
+    p hp
 
 /-- **The counts are those of the listed outcomes**: as many items as outcomes, each `0` or
 `1`, and as many errors as outcomes equal to `1`. -/

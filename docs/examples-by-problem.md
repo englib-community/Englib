@@ -464,6 +464,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does the output of a neural network meet several linear claims for every input of a [`relu_proof_polytope.py`](../examples/python/relu_proof_polytope.py)
 - Can a small change of an image change the class a network gives it? [`residual_cnn.py`](../examples/python/residual_cnn.py)
 - Do bounds proved in exact arithmetic hold for a residual network run in binary16? [`residual_graph_float.py`](../examples/python/residual_graph_float.py)
+- How far may an input move before a large classifier changes its answer? [`smoothed_classifier.py`](../examples/python/smoothed_classifier.py)
 - Can a measurement error change the class a neural network gives? [`softmax_classifier.py`](../examples/python/softmax_classifier.py)
 - How sure is a small classifier run in binary32, softmax included? [`softmax_classifier_float.py`](../examples/python/softmax_classifier_float.py)
 - Does the temperature of a heated plate stay below its limit everywhere? [`sparse_system_plate.py`](../examples/python/sparse_system_plate.py)

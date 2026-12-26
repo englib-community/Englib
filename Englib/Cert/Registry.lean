@@ -194,6 +194,7 @@ public import Englib.Cert.Core.StateMachine
 public import Englib.Cert.Core.Statistics.Binomial
 public import Englib.Cert.Core.Statistics.Conformal
 public import Englib.Cert.Core.Statistics.Poisson
+public import Englib.Cert.Core.Statistics.Smoothing
 public import Englib.Cert.Core.Structure.Combinations
 public import Englib.Cert.Core.Structure.PlasticCollapse
 public import Englib.Cert.Core.Structure.PolygonSection
@@ -649,6 +650,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreStatisticsBinomial.kinds,
   Englib.Cert.Kinds.CoreStatisticsConformal.kinds,
   Englib.Cert.Kinds.CoreStatisticsPoisson.kinds,
+  Englib.Cert.Kinds.CoreStatisticsSmoothing.kinds,
   Englib.Cert.Kinds.CoreCombinations.kinds,
   Englib.Cert.Kinds.CorePlasticCollapse.kinds,
   Englib.Cert.Kinds.CoreStructurePolygonSection.kinds,

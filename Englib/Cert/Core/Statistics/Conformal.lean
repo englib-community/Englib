@@ -132,7 +132,7 @@ structure VerifiedErrorRateBound where
   /-- **Proof**: `0 ≤ pᵤ ≤ 1`. -/
   bound_mem : 0 ≤ data.bound ∧ data.bound ≤ 1
   /-- **Proof**: at most `k` errors has probability at most `α` at the error rate `pᵤ`. -/
-  tail : Statistics.binomCdf data.items data.errors data.bound ≤ data.risk
+  tail : Statistics.tailOk data.items data.errors data.bound data.risk = true
 
 /-- Validate a raw `error-rate-bound` certificate. -/
 def verifyErrorRateBound (c : ErrorRateBoundLit) : Except String VerifiedErrorRateBound := do
@@ -161,9 +161,9 @@ def verifyErrorRateBound (c : ErrorRateBoundLit) : Except String VerifiedErrorRa
     throw s!"risk: {showShort d.risk} must be between 0 and 1 (the confidence level is 1 − risk)"
   if hc : Counted d.outcomes d.items d.errors then
     if hb : 0 ≤ d.bound ∧ d.bound ≤ 1 then
-      let P := Statistics.binomCdf d.items d.errors d.bound
-      if ht : P ≤ d.risk then pure ⟨d, hc, hb, ht⟩
+      if ht : Statistics.tailOk d.items d.errors d.bound d.risk = true then pure ⟨d, hc, hb, ht⟩
       else
+        let P := Statistics.binomCdfUp d.items d.errors d.bound
         throw s!"with an error rate of {showShort d.bound}, at most {d.errors} errors in \
           {d.items} items has probability {showShort P}, above the risk {showShort d.risk}: \
           the test set does not show that the error rate is at most {showShort d.bound} (a \

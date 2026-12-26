@@ -447,8 +447,8 @@ as evidence. All of these are exact finite computations plus a cited inequality.
   weighted form for a known covariate shift. Exchangeability stays evidence.
 - **Randomized smoothing** (arXiv:1902.02918): from the counts of the samples, a proved lower
   confidence bound of the top class's probability and the certified radius it gives, in exact
-  arithmetic with certified bounds of the normal quantile (`Core.Elementary`); the sampler and
-  its seed are evidence.
+  arithmetic (done: `smoothing-radius`); the sampler and its seed are evidence. Next: classes
+  other than the first bounded one by one, and other noises and distances.
 - **Calibration**: expected calibration error on a binning, with its sampling bound; reliability
   of predicted intervals.
 - **Generalisation bounds that are not vacuous** (arXiv:1703.11008): a PAC-Bayes bound checked
@@ -517,10 +517,10 @@ as evidence. All of these are exact finite computations plus a cited inequality.
 
 1. VNN-LIB queries on graphs, now that they have backward bounds with splits (`net-graph-proof`)
    (convolutions, residual connections); lines for the softmax, known by its range only.
-2. Randomized smoothing, conformal risk control, and faster exact binomial tails for test sets
-   of many thousands of items.
+2. Conformal risk control, and smoothing with other noises.
 3. Equivalence of networks of different shapes, and exporter identities on graphs.
-4. Lipschitz and semidefinite certificates; closed loops and learned Lyapunov functions.
+4. Lipschitz and semidefinite certificates; closed loops (done for linear plants: `neural-loop`)
+   with nonlinear plants, and learned Lyapunov functions.
 5. Residual bounds for models of physics; transformers; data and privacy accounting.
 
 ## Next

@@ -390,6 +390,7 @@ kind                                   producers
 ``sliding-mode``                       ``sliding_mode_certificate``
 ``slope-reduction``                    ``slope_reduction_certificate``
 ``sludge-age``                         ``sludge_age_certificate``
+``smoothing-radius``                   ``smoothing_radius_certificate``
 ``solar-efficiency``                   ``solar_efficiency_certificate``
 ``solar-gain``                         ``solar_gain_certificate``
 ``sos-lyapunov``                       ``sos_lyapunov_certificate``
@@ -1560,6 +1561,11 @@ from .sliding import (  # noqa: F401
 )
 from .smallgain import (  # noqa: F401
     small_gain_certificate,
+)
+from .smoothing import (  # noqa: F401
+    normal_cdf_upper,
+    smoothing_counts,
+    smoothing_radius_certificate,
 )
 from .solid_checks import (  # noqa: F401
     lattice_match_certificate,

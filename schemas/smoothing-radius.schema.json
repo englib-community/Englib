@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/smoothing-radius.schema.json",
+  "title": "Englib smoothing-radius certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "samples",
+    "hits",
+    "sigma",
+    "radius",
+    "bound",
+    "risk"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "smoothing-radius"
+    },
+    "samples": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The number of noisy copies of the input that were classified."
+    },
+    "hits": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many of them got the class."
+    },
+    "sigma": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The standard deviation of the Gaussian noise added to each coordinate."
+    },
+    "radius": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The claimed radius, in Euclidean distance, in the units of the input."
+    },
+    "bound": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "A bound, below 1/2, of the probability of another answer to a noisy copy."
+    },
+    "risk": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The risk, between 0 and 1: the confidence is 1 - risk."
+    },
+    "cells": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The cells of the computation of the normal distribution function (default 200)."
+    },
+    "name": {
+      "type": "string",
+      "description": "A name for the classifier or the input."
+    }
+  }
+}

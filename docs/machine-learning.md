@@ -14,7 +14,7 @@ All the data are invented. The Python here is run by the project's tests, and th
 are its real output.
 
 *State of the project: 25 December 2026, development version after 0.9.4. Release 0.9.4 has three
-of the seventeen checks: `relu-bounds`, `relu-proof` (one claim on a box) and `relu-float-bounds`. The others need the development version until the next release.*
+of the eighteen checks: `relu-bounds`, `relu-proof` (one claim on a box) and `relu-float-bounds`. The others need the development version until the next release.*
 
 ## Contents
 
@@ -615,6 +615,40 @@ wrong promises.
 The promise is an average over calibration sets and new readings. It is not a promise for each reading,
 each class, or this calibration set. It needs the new readings to be like the calibration ones.
 
+### A radius for a network of any size
+
+Proofs look at the weights, and do not reach the largest networks. **Randomized smoothing**
+([arXiv:1902.02918](https://arxiv.org/abs/1902.02918)) only looks at answers. Add Gaussian noise to an input, many
+times, and count the classes. The *smoothed* classifier gives the most frequent one. If it comes often enough, no
+input close to this one can have another most frequent answer.
+
+```python
+from englib_cert import smoothing_radius_certificate
+
+# 100,000 noisy copies of one input, 99,000 of them given the same class
+smooth = smoothing_radius_certificate(samples=100_000, hits=99_000, sigma=F(1, 4),
+                                      risk=F(1, 1000))
+print("another answer: at most", smooth["bound"], " radius:", smooth["radius"])
+ask(smooth)
+ask(dict(smooth, radius=0.6))
+```
+
+```text
+another answer: at most 0.01102  radius: 0.5723
+ACCEPTED robust
+REFUSED  radius: it needs the class with probability 0.991808, and the bound shows 0.98898
+```
+
+A [`smoothing-radius`](kinds/smoothing-radius.md) says that, at confidence 0.999, **every** input within that Euclidean
+distance keeps the class. It is weaker than a proof of the network: it has a risk, it is about the classifier with
+noise, and it trusts that the samples are what they should be. But the classifier may be of any kind and any size, and
+the check takes a hundredth of a second.
+
+Why it holds: along the direction of a shift, the noise is one normal variable. Among the sets with a given
+probability, a half-line loses the most when this variable is shifted (the Neyman–Pearson lemma). So a class with a
+probability of at least `Φ(R / σ)` keeps more than a half within `R`, with `Φ` the normal distribution function. This is
+the theorem `Smoothing.stdGaussian_shift_ge`, for any measurable set and any finite dimension.
+
 ## 12 Convolutions, softmax and ONNX
 
 Real networks have more in them. The `net-graph-…` checks take a list of operations, each reading
@@ -780,6 +814,7 @@ What each family covers:
 | [`relu-deployed`](kinds/relu-deployed.md) | linear claims on the network as it runs, in float or integers |
 | [`relu-equivalence`](kinds/relu-equivalence.md) | distance between two networks of one shape |
 | [`error-rate-bound`](kinds/error-rate-bound.md) | upper confidence bound of an error rate |
+| [`smoothing-radius`](kinds/smoothing-radius.md) | a radius for a classifier of any size, at a confidence |
 | [`conformal-coverage`](kinds/conformal-coverage.md) | coverage of prediction sets |
 
 
@@ -1335,6 +1370,7 @@ theorems are the mathematics below.
 | `relu-deployed` | `Cert.VerifiedReluDeployed.holds`, `holds_any` | `NeuralNet.Deployed.claims_of_near`, `any_of_near` |
 | `relu-equivalence` | `Cert.VerifiedReluEquivalence.near` | `NeuralNet.eval_near_gapsE` |
 | `error-rate-bound` | `Cert.VerifiedErrorRateBound.rejects` | `Statistics.binomial_Iic_le_of_le` |
+| `smoothing-radius` | `Cert.VerifiedSmoothing.needs`, `rejects` | `Smoothing.stdGaussian_shift_ge`, `half_lt_prob` |
 | `conformal-coverage` | `Cert.VerifiedConformalCoverage.coverage` | `Statistics.exchangeable_coverage` |
 
 **The definitions worth reading** before you rely on a theorem. If these say what you mean, the rest is
@@ -1357,7 +1393,8 @@ checked by the computer:
 ## 26 Limits
 
 **Size.** One to two thousand ReLU neurons for proof trees (three thousand in networks trained for it). Interval checks go
-further: their cost grows with the number of weights. Vision models of industrial size and language models are out of reach.
+further: their cost grows with the number of weights. Vision models of industrial size are out of
+reach for proofs; randomized smoothing gives them a radius, at a confidence. Language models are out of reach.
 
 **Tightness.** Interval bounds widen with depth. Backward bounds do much better, but in `net-graph-proof` the
 softmax is known by its range only. In integers, only dense networks are covered.
@@ -1556,7 +1593,7 @@ by tighter bounds. That is what led to the backward bounds of section 17.
 **Next on the [roadmap](roadmap.md#machine-learning)**, in order:
 
 1. VNN-LIB files for graphs, and lines for the softmax and for products;
-2. randomized smoothing and conformal risk control ([arXiv:2208.02814](https://arxiv.org/abs/2208.02814));
+2. conformal risk control ([arXiv:2208.02814](https://arxiv.org/abs/2208.02814));
 3. equivalence of networks of different shapes; exact identities of exporters;
 4. semidefinite Lipschitz bounds; closed loops with a nonlinear plant; learned Lyapunov functions;
 5. error bounds for physics-informed networks; transformers.

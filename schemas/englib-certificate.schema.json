@@ -390,6 +390,7 @@
         "sliding-mode",
         "slope-reduction",
         "sludge-age",
+        "smoothing-radius",
         "solar-efficiency",
         "solar-gain",
         "sos-lyapunov",
@@ -6216,6 +6217,21 @@
       },
       "then": {
         "$ref": "sludge-age.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "smoothing-radius"
+          }
+        }
+      },
+      "then": {
+        "$ref": "smoothing-radius.schema.json"
       }
     },
     {
