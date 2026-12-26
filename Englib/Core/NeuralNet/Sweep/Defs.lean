@@ -40,7 +40,7 @@ def smallBits : Nat := fracBits + 10
 
 /-- How many forms a sweep bounds together: with more, the processor's caches no longer hold the
 numbers. -/
-def together : Nat := 128
+def together : Nat := 256
 
 /-! ### Values between linear forms -/
 

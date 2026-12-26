@@ -10,6 +10,7 @@ public import Englib.Core.NeuralNet.Graph.Defs
 public import Englib.Core.NeuralNet.ProductLine.Defs
 public import Englib.Core.NeuralNet.SmoothLine.Defs
 public import Englib.Core.NeuralNet.SoftmaxLine.Defs
+public import Englib.Core.NeuralNet.Sweep.Defs
 
 /-!
 # Properties of network graphs proved by case splits and backward bounds: definitions
@@ -83,13 +84,16 @@ structure IRows where
   den : Nat := 1
   /-- The rows, as integers over it. -/
   rows : Array (Array (Nat × Int)) := #[]
+  /-- At least the sum of the sizes of the integers of each row. -/
+  abs : Nat := 0
   deriving Inhabited
 
 /-- The rows of an affine map over a common denominator (nothing for the other operations). -/
 def intRows : GOp → IRows
   | .affine _ rows _ =>
     let D := rows.foldl (fun D row => row.foldl (fun D p => D.lcm p.2.den) D) 1
-    ⟨D, rows.map fun row => row.map fun p => (p.1, Farkas.overDen D p.2)⟩
+    let R := rows.map fun row => row.map fun p => (p.1, Farkas.overDen D p.2)
+    ⟨D, R, R.foldl (fun m row => max m (Sweep.absRow row)) 0⟩
   | _ => {}
 
 /-- The integer rows of every operation. -/
@@ -133,6 +137,32 @@ def affineBounds (T : IRows) (b l u : Array Rat) : Array (Int × Int × Int) :=
   let M := Array.zipWith (fun p q : Int => max (-p) q) L U
   Array.zipWith (fun row bi => rowBounds T.den bi (rowSums L U M row)) T.rows b
 
+/-- The least and the greatest value of a row over a box, as `rowSums` finds them, side by side in one
+integer, `K` bits apart: entry `j` of `P` holds the lower end of input `j` and then the upper one,
+entry `j` of `N` the same two the other way round. One product serves both. -/
+def rowPair (P N : Array Int) (row : Array (Nat × Int)) : Int :=
+  row.foldl (fun s p => s + p.2 * (if 0 ≤ p.2 then at0 P p.1 else at0 N p.1)) 0
+
+/-- The two integers that `rowPair` holds. -/
+def unpair (K : Nat) (s : Int) : Int × Int :=
+  let h := 2 ^ (K - 1)
+  let lo := (s + h) % 2 ^ K - h
+  (lo, (s - lo) / 2 ^ K)
+
+/-- **The box of an affine map** over the box `[l, u]`: the first two numbers of `affineBounds` for
+each row, quicker. -/
+def affineBox (T : IRows) (b l u : Array Rat) : Array Rat × Array Rat :=
+  let L := l.map (dn gridBits)
+  let U := u.map (up gridBits)
+  let size (m : Nat) (x : Int) : Nat := max m x.natAbs
+  let K := Nat.log2 (T.abs * U.foldl size (L.foldl size 0)) + 2
+  let P := Array.zipWith (fun x y : Int => x + 2 ^ K * y) L U
+  let N := Array.zipWith (fun x y : Int => y + 2 ^ K * x) L U
+  let r := Array.zipWith (fun row bi =>
+    let s := unpair K (rowPair P N row)
+    rowBounds T.den bi (s.1, s.2, 0)) T.rows b
+  (r.map fun q => ofGrid q.1, r.map fun q => ofGrid q.2.1)
+
 /-- Bounds on the errors of the operations, on the grid: entry `j` of the output of operation `i` is
 within entry `j` of `er[i]` of its exact value (nothing given: it is exact). -/
 abbrev Errs := Array (Array Int)
@@ -156,9 +186,7 @@ def exactA : Arith where
   step T bs op :=
     if op.ok bs then
       match op with
-      | .affine s _ b =>
-        let r := affineBounds T b (nodeB bs s).1 (nodeB bs s).2
-        some ((r.map fun q => ofGrid q.1, r.map fun q => ofGrid q.2.1), #[])
+      | .affine s _ b => some (affineBox T b (nodeB bs s).1 (nodeB bs s).2, #[])
       | op => some (op.box bs, #[])
     else none
   line
