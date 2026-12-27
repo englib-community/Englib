@@ -1,22 +1,55 @@
 # Englib examples
 
-**Looking for an example close to your problem?** [Examples by problem](../docs/examples-by-problem.md)
-lists every Python example by topic (beams, pipes, machines, circuits, ...), each with the
-question it answers. To check your own calculations in a few lines, read
-[daily usage](../docs/daily-usage.md).
+| You look for | Go to |
+|---|---|
+| an example close to your problem | [examples by problem](../docs/examples-by-problem.md): every Python example, as the question it answers |
+| a check of your own calculation in a few lines | [daily usage](../docs/daily-usage.md) |
+| a function that runs only where a claim is proved, in your language | `guarded_pump` in each folder, and [other languages](../docs/other-languages.md) |
+| how to write a certificate in your language | [below](#certificates-from-any-language) |
 
 ## Certificates from any language
 
-To write certificates from your own program, copy the one-file helper of your language:
-`cpp/englib.hpp`, `fortran/englib.f90`, `java/englib/Englib.java`, `rust/src/englib.rs` or
-`typescript/englib.ts`. Each builds a certificate as nested JSON, every number read exactly
-(integers, floats as the decimal written, `q(n, d)` for a fraction such as 1/3, written
-`"1/3"`), and checks it in one call (`check`), with a local checker or the container
-image; the `noise_dose` program next to it shows the whole use. The `guarded_pump` program shows
-a function that runs only where a claim about it is proved
-([other languages](../docs/other-languages.md)).
+A certificate is a file with a claim, and the numbers that show why it is true. To write one from your program, copy the
+helper of your language. It is one file, without dependencies:
 
-The examples below show the same truss and controller certificates written from Python, C++,
+| Language | Helper | First program to read |
+|---|---|---|
+| C++ | `cpp/englib.hpp` | `cpp/noise_dose.cpp` |
+| Fortran | `fortran/englib.f90` | `fortran/noise_dose.f90` |
+| Java | `java/englib/Englib.java` | `java/NoiseDose.java` |
+| Rust | `rust/src/englib.rs` | `rust/src/bin/noise_dose.rs` |
+| TypeScript | `typescript/englib.ts` | `typescript/noise_dose.ts` |
+| Python | the package [`englib-cert`](../python/README.md) | `python/warren_truss.py` |
+
+Each helper builds the certificate as nested JSON, and reads every number exactly: integers, floats as the decimal that is
+written, and `q(n, d)` for a fraction such as 1/3. `check` runs the checker and gives the answer. There are also
+[packages](../packages/README.md) for npm, crates.io, Maven, CMake and fpm.
+
+## Run them
+
+| Directory | Language | Arithmetic | Run |
+|---|---|---|---|
+| `python/` | Python ≥ 3.10, stdlib only | `fractions.Fraction` | `python3 warren_truss.py 4` |
+| `python/Englib_truss_certificates.ipynb` | Jupyter | numpy floats → rationals | open in Jupyter |
+| `cpp/` | C++17 (GCC/Clang) | `int64` rationals, `__int128` overflow detection | `make run` |
+| `fortran/` | Fortran 2018 (tested with gfortran) | `int64` rationals, 128-bit overflow detection | `make run` |
+| `java/` | Java ≥ 17 | `BigInteger` rationals | `java WarrenTruss.java 4` |
+| `rust/` | Rust 2021, no crates | checked `i128` rationals | `cargo run --release -- 4` |
+| `typescript/` | TypeScript on Node ≥ 22.18 (runs `.ts` directly), no packages | `BigInt` rationals | `node warren_truss.ts 4` |
+| `certificates/` | JSON | — | `../scripts/englib-check certificates/*.json` |
+
+Run everything and check the expected outcomes:
+
+```bash
+examples/run_all.sh                 # SKIP="java rust typescript" to skip languages
+```
+
+The examples locate the repository via `ENGLIB_HOME` (default: `../..`
+relative to the example directory).
+
+## The trusses and controllers, in detail
+
+The first programs show the same truss and controller certificates written from Python, C++,
 Fortran, Java, Rust and TypeScript. Every one follows the same pattern:
 
 1. an **untrusted** solver computes a result (here: exact rational
@@ -51,26 +84,6 @@ right-inverse producers handle statically determinate trusses (square
 `[A | E]`); their assembly search is the same greedy search as in Python and
 works for any truss that has an assembly sequence. The Python producer also
 covers indeterminate trusses and mechanisms.
-
-| Directory | Language | Arithmetic | Run |
-|---|---|---|---|
-| `python/` | Python ≥ 3.9, stdlib only | `fractions.Fraction` | `python3 warren_truss.py 4` |
-| `python/Englib_truss_certificates.ipynb` | Jupyter | numpy floats → rationals | open in Jupyter |
-| `cpp/` | C++17 (GCC/Clang) | `int64` rationals, `__int128` overflow detection | `make run` |
-| `fortran/` | Fortran 2018 (tested with gfortran) | `int64` rationals, 128-bit overflow detection | `make run` |
-| `java/` | Java ≥ 17 | `BigInteger` rationals | `java WarrenTruss.java 4` |
-| `rust/` | Rust 2021, no crates | checked `i128` rationals | `cargo run --release -- 4` |
-| `typescript/` | TypeScript on Node ≥ 22.18 (runs `.ts` directly), no packages | `BigInt` rationals | `node warren_truss.ts 4` |
-| `certificates/` | JSON | — | `../scripts/englib-check certificates/*.json` |
-
-Run everything and check the expected outcomes:
-
-```bash
-examples/run_all.sh                 # SKIP="java rust typescript" to skip languages
-```
-
-The examples locate the repository via `ENGLIB_HOME` (default: `../..`
-relative to the example directory).
 
 ## The certificate corpus
 

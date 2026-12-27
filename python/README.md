@@ -1,19 +1,37 @@
 # englib-cert
 
-Python producers for [Englib](https://englib-community.github.io/Englib/)
-certificates: exact rational JSON that the Lean checker verifies. Standard
-library only.
+Check engineering calculations from Python, with rules that are proved in Lean. You need no Lean. This package is part of
+[Englib](https://englib-community.github.io/Englib/).
 
-The package also holds `englib`, which checks numpy and scipy results in one
-line (it needs numpy and scipy: `pip install "./python[numpy]"`):
+```bash
+pip install "englib-cert[numpy,check]"
+```
+
+It holds two Python packages.
+
+**`englib`** checks the results of numpy and scipy, and design formulas, in one line. It needs numpy and scipy (`[numpy]`):
 
 ```python
 import numpy as np, englib
+
 u = np.linalg.solve(K, f)
 englib.solve(K, f, u, limit=0.018)     # proved, or raises englib.NotProven
 ```
 
-See [daily usage](https://github.com/englib-community/Englib/blob/main/docs/daily-usage.md).
+From release 0.9.5, a claim can stand beside a function. It is proved once, for every input in the ranges, and then
+guards each call:
+
+```python
+@englib.proved(w=(20e3, 25e3), L=(5.8, 6.2), ensures=lambda s: s <= 235e6)
+def stress(w, L):
+    return w * L**2 / 8 / 557e-6
+```
+
+[Daily usage](https://englib-community.github.io/Englib/daily-usage.html) shows the usual problems, with their answers.
+
+**`englib_cert`** writes certificates: files with a claim, and the numbers that show why it is true, for
+[every kind of problem](https://englib-community.github.io/Englib/certificate-kinds.html) that Englib knows. It needs only the
+standard library.
 
 ```bash
 pip install englib-cert            # producers only (standard library)
@@ -40,12 +58,12 @@ Certificates can also be checked in GitHub Actions without a local Lean
 installation:
 
 ```yaml
-- uses: englib-community/Englib@v0.5.0
+- uses: englib-community/Englib@v0.9.4
   with:
     certificates: certificates/*.json
 ```
 
-The producers are untrusted: only the Lean checker decides. A verified
+Nobody has to trust the functions that write certificates: only the checker decides. A verified
 certificate is a statement about the stated mathematical model, not about the
 safety of a real structure or system; read the
 [disclaimer](https://englib-community.github.io/Englib/disclaimer.html).
