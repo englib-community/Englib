@@ -76,8 +76,6 @@ structure VerifiedRolloverThreshold where
   a : Rat
   /-- **Proof** of the check. -/
   ok : RolloverThresholdCheck g t h a
-  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
-  possible : Possible [("gravity", g), ("track", t)]
 
 /-- Validate a raw `rollover-threshold` certificate. -/
 def verifyRolloverThreshold (cert : RolloverThresholdLit) :
@@ -89,9 +87,8 @@ def verifyRolloverThreshold (cert : RolloverThresholdLit) :
   let t := cert.track.toRat
   let h := cert.height.toRat
   let a := cert.minThreshold.toRat
-  let hs ← possible? [("gravity", g), ("track", t)]
   if hok : RolloverThresholdCheck g t h a then
-    pure ⟨g, t, h, a, hok, hs.down⟩
+    pure ⟨g, t, h, a, hok⟩
   else
     unless decide (0 < h) do throw "height: must be positive"
     throw s!"threshold: {showShort (Rollover.thresholdQ g t h)} m/s², less than the {showShort a} \

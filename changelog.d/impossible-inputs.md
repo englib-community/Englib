@@ -13,11 +13,10 @@
     `build-time`, `cables`, `cancer-risk`, `capital-ratio`, `combustion-air`, `compost`, `concrete-section`,
     `cost-index`, `coulomb-blockade`, `deadweight`, `detection-limit`, `dive-depth`, `drying-water`, `earned-value`,
     `egress-width`, `enzyme-activity`, `fermenter-productivity`, `fibre`, `following`, `fuel-co2`, `grade`,
-    `ground-sample`, `hazard`, `irrigation`, `lifts`, `light-depth`, `light-tie`, `lithography-resolution`,
-    `logic-levels` (the margin), `logic-schematic` (times), `loop-load`, `machining-cost`, `muscle-force`,
-    `order-cost`, `oxide-reduction`, `radiation-loss` (a temperature in °C), `radio-link` (a sensitivity in dBm),
-    `retaining-wall`, `reverse-osmosis`, `road-power`, `rocket-thrust`, `rollover-threshold`, `runoff`,
-    `settling-capture`, `sludge-age`, `solar-gain`, `sprayer`, `stall`, `stiff-tie-mass`, `stream-mix`,
+    `ground-sample`, `hazard`, `irrigation`, `lifts`, `light-depth`, `logic-levels` (the margin), `logic-schematic`
+    (times), `loop-load`, `machining-cost`, `muscle-force`, `order-cost`, `oxide-reduction`, `radiation-loss` (a
+    temperature in °C), `radio-link` (a sensitivity in dBm), `retaining-wall`, `reverse-osmosis`, `rocket-thrust`,
+    `runoff`, `settling-capture`, `sludge-age`, `solar-gain`, `sprayer`, `stall`, `stiff-tie-mass`, `stream-mix`,
     `switching-power`, `tool-room`, `ventilation-flow` and `vortex-shedding`; and a disturbance of negative size in
     `dlti-invariant-ellipsoid`, `ctlti-invariant-ellipsoid`, `dlti-switched-invariant-ellipsoid` and
     `servo-tracking`. `ramp`, `torsion-box` and `thermal-shock` now hold a negative slope, torque or temperature

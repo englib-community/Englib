@@ -11,8 +11,6 @@ the weight's moment holds the vehicle. Units: m/s², m.
 **What it does not prove**: a rigid body on a flat road; suspension roll and tyre deflection lower
 the real threshold, and tripped rollovers are not covered.
 
-**Inputs refused**: a negative `gravity` or `track`.
-
 Schema: [`schemas/rollover-threshold.schema.json`](../../schemas/rollover-threshold.schema.json);
 authoritative definitions: `Englib/Automotive/Rollover.lean`,
 `Englib/Cert/Automotive/Rollover.lean`.

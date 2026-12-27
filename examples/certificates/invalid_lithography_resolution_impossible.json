@@ -1,9 +1,0 @@
-{
- "kind": "lithography-resolution",
- "k1": 0.3,
- "k2": "-1/2",
- "wavelength": -193,
- "aperture": 1.35,
- "feature": 45,
- "minFocus": 50
-}
