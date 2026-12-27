@@ -12,6 +12,8 @@ falling with the speed and tool cost rising with it (Taylor's tool life). Units:
 **What it does not prove**: Taylor's tool life with constants fitted for this tool and material;
 surface finish and machine power are other checks.
 
+**Inputs refused**: a negative `timeCost`.
+
 Schema: [`schemas/machining-cost.schema.json`](../../schemas/machining-cost.schema.json);
 authoritative definitions: `Englib/Manufacturing/Machining.lean`,
 `Englib/Cert/Manufacturing/MachiningCost.lean`.

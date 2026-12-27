@@ -12,6 +12,8 @@ input. Units: nm for the wavelength and the size; radians for the width `β`.
 **What it does not prove**: the Scherrer relation, a mean size of coherent domains valid below about
 100 nm, with the instrument broadening removed from the width; strain broadening is not separated.
 
+**Inputs refused**: `cosTheta` outside 0 to 1 (write 90% as `0.9`).
+
 Schema: [`schemas/crystal-size.schema.json`](../../schemas/crystal-size.schema.json);
 authoritative definitions: `Englib/Nanotechnology/Scherrer.lean`,
 `Englib/Cert/Nanotechnology/CrystalSize.lean`.

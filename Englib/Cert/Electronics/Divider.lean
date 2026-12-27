@@ -90,6 +90,9 @@ structure VerifiedDivider where
   hi : Rat
   /-- **Proof** of the check. -/
   ok : 0 ≤ Vs ∧ 0 < a₁ ∧ 0 < a₂ ∧ lo ≤ Divider.outQ Vs b₁ a₂ ∧ Divider.outQ Vs a₁ b₂ ≤ hi
+  /-- **Proof** that neither range of resistance is empty: with the ends the wrong way round, a
+  claim about every value between them would say nothing. -/
+  ranges : a₁ ≤ b₁ ∧ a₂ ≤ b₂
 
 /-- How far from today's resistors a proposed part may be: a factor of 10 up or down. -/
 def seriesReach : Rat := 10
@@ -183,11 +186,14 @@ def verifyDivider (c : DividerLit) : Except String VerifiedDivider := do
   let b₂ := c.r2High.toRat
   let lo := c.low.toRat
   let hi := c.high.toRat
-  if h : 0 ≤ Vs ∧ 0 < a₁ ∧ 0 < a₂ ∧ lo ≤ Divider.outQ Vs b₁ a₂ ∧ Divider.outQ Vs a₁ b₂ ≤ hi then
-    pure ⟨Vs, a₁, b₁, a₂, b₂, lo, hi, h⟩
+  if h : (0 ≤ Vs ∧ 0 < a₁ ∧ 0 < a₂ ∧ lo ≤ Divider.outQ Vs b₁ a₂ ∧ Divider.outQ Vs a₁ b₂ ≤ hi) ∧
+      a₁ ≤ b₁ ∧ a₂ ≤ b₂ then
+    pure ⟨Vs, a₁, b₁, a₂, b₂, lo, hi, h.1, h.2⟩
   else
     unless decide (0 ≤ Vs ∧ 0 < a₁ ∧ 0 < a₂) do
       throw "supply must not be negative, resistances must be positive"
+    unless decide (a₁ ≤ b₁ ∧ a₂ ≤ b₂) do
+      throw "r1Low, r2Low: must be at most r1High, r2High"
     let fix := match ← dividerSeries c with
       | some e => dividerSeriesFix e Vs a₁ b₁ a₂ b₂ lo hi
       | none => ""

@@ -75,6 +75,8 @@ structure VerifiedEarnedValue where
   cap : Rat
   /-- **Proof** of the check. -/
   ok : EarnedValueCheck B EV AC cap
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("actual", AC)]
 
 /-- Validate a raw `earned-value` certificate. -/
 def verifyEarnedValue (cert : EarnedValueLit) : Except String VerifiedEarnedValue := do
@@ -85,8 +87,9 @@ def verifyEarnedValue (cert : EarnedValueLit) : Except String VerifiedEarnedValu
   let EV := cert.earned.toRat
   let AC := cert.actual.toRat
   let cap := cert.cap.toRat
+  let hs ← possible? [("actual", AC)]
   if hok : EarnedValueCheck B EV AC cap then
-    pure ⟨B, EV, AC, cap, hok⟩
+    pure ⟨B, EV, AC, cap, hok, hs.down⟩
   else
     unless decide (0 < B ∧ 0 < EV) do throw "budget, earned: must be positive"
     let got := EarnedValue.estimateQ B EV AC

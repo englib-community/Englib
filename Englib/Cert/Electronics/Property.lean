@@ -149,6 +149,7 @@ def verifyLogicProperty (c : LogicPropertyLit) : Except String VerifiedLogicProp
     throw s!"kind: expected \"logic-property\", got \"{c.kind}\""
   let (C, names, _) ← readNetlist c.netlist.inputs c.netlist.outputs c.netlist.gates
     (c.netlist.flipFlops.getD #[])
+  needSome "properties, covers" "claim" (c.properties.size + c.covers.size)
   let reset ← resetBits "netlist" (c.netlist.flipFlops.getD #[])
   let num : Std.HashMap String Nat := names.zipIdx.foldl (fun m e => m.insert e.1 e.2) {}
   let net (what n : String) : Except String Nat := match num[n]? with

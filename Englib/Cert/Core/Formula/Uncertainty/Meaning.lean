@@ -22,6 +22,7 @@ checker runs without it.
 * `Cert.slope_eq_const`.
 * `Cert.VerifiedUncertainty.inBox`.
 * `Cert.uncL_nonneg`.
+* `Cert.VerifiedUncertainty.defined`: **the model has a value at every point of the ranges**.
 * `Cert.VerifiedUncertainty.msq_le_rms`.
 * `Cert.VerifiedUncertainty.msq_le`.
 * `Cert.VerifiedUncertainty.variance_le_of_linear`.
@@ -91,6 +92,14 @@ lemma VerifiedUncertainty.inBox (V : VerifiedUncertainty) :
   intro j hj
   have := V.hest j hj
   exact ⟨by simp only [toR]; exact_mod_cast this.1, by simp only [toR]; exact_mod_cast this.2⟩
+
+/-- **For all inputs in their ranges, the model is defined**: the claim is never about a value such
+as `log (−1)`, which Lean sets to 0. -/
+theorem VerifiedUncertainty.defined (V : VerifiedUncertainty) {x : ℕ → ℝ}
+    (hx : InBox V.box x) : Formula.Defined x V.f := by
+  obtain ⟨I, hI⟩ := Option.isSome_iff_exists.1 V.hdef
+  rw [Formula.encloseQ_eq] at hI
+  exact Formula.defined_of_enclose hx V.f hI
 
 /-- The bound `Lⱼ` of the size of the slope of input `j` is not negative. -/
 lemma uncL_nonneg (box : Array (Interval ℚ)) (f : Formula) (j : ℕ) : 0 ≤ uncL box f j := by

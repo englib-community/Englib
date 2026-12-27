@@ -1,0 +1,43 @@
+{
+ "kind": "containment",
+ "volume": 6425.65882865664,
+ "airPressure": 101325,
+ "airTemperature": 300,
+ "steamConstant": 0,
+ "steam": 7600,
+ "temperature": 400,
+ "design": 400000,
+ "tests": [
+  [
+   {
+    "name": "volume",
+    "value": 6425.65882865664
+   },
+   {
+    "name": "steam",
+    "value": 7495.61391425
+   }
+  ],
+  [
+   {
+    "name": "volume",
+    "value": 6425.65882865664
+   },
+   {
+    "name": "steam",
+    "value": 7865.74528817
+   }
+  ],
+  [
+   {
+    "name": "volume",
+    "value": 6425.65882865664
+   },
+   {
+    "name": "steam",
+    "value": 7428.02865112
+   }
+  ]
+ ],
+ "conditions": []
+}

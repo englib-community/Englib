@@ -56,3 +56,5 @@ refused versions:
 - a line drawn backwards;
 - a feed line too small;
 - a duct diagram that does not balance.
+
+**Inputs refused**: a diagram with no part.

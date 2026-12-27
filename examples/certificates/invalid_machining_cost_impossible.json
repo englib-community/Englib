@@ -1,0 +1,8 @@
+{
+ "kind": "machining-cost",
+ "timeCost": -600,
+ "toolCost": 1e-07,
+ "exponent": 3,
+ "speed": 200,
+ "maxCost": 4
+}

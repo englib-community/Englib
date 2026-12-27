@@ -6,6 +6,8 @@
 
 A `concrete-section` certificate gives
 `width`, `depth`, `steel`, `yield`, `modulus`, `stress`, `ratio`, `strain`, `moment`.
+**Inputs refused**: a negative `moment`.
+
 Schema: [`schemas/concrete-section.schema.json`](../../schemas/concrete-section.schema.json); definitions: `Englib/Civil/Concrete/Section.lean`,
 `Englib/Cert/Civil/Concrete/Section.lean`.
 

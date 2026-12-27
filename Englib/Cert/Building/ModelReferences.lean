@@ -129,6 +129,7 @@ def verifyModelRefs (c : ModelRefsLit) : Except String VerifiedModelRefs := do
     throw s!"kind: expected \"model-references\", got \"{c.kind}\""
   let es := c.elements
   let n := es.size
+  needSome "elements" "element" n
   let ids := es.map (·.id)
   for e in es, i in [0:n] do
     if (ids.extract 0 i).contains e.id then throw s!"elements: \"{e.id}\" is listed twice"

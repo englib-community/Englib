@@ -27,3 +27,5 @@ deformations, or the load model.
 
 **Error messages**: shape errors; `force balance fails along X: |ΣF| = … > …`,
 `moment balance about the origin fails about Y: |ΣM| = … > …`.
+
+**Inputs refused**: no load and no reaction at all.

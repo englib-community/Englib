@@ -1,0 +1,60 @@
+{
+ "kind": "tool-room",
+ "unit": "mm",
+ "tools": [
+  {
+   "name": "socket 16",
+   "radius": 1000,
+   "length": 45
+  },
+  {
+   "name": "socket 16",
+   "radius": 12,
+   "length": 45
+  }
+ ],
+ "fasteners": [
+  {
+   "name": "flange bolt 1",
+   "x": 50,
+   "y": 50,
+   "tool": "socket 16",
+   "headroom": 80
+  },
+  {
+   "name": "flange bolt 2",
+   "x": -50,
+   "y": 50,
+   "tool": "socket 16",
+   "headroom": 80
+  },
+  {
+   "name": "flange bolt 3",
+   "x": -50,
+   "y": -50,
+   "tool": "socket 16",
+   "headroom": 80
+  },
+  {
+   "name": "flange bolt 4",
+   "x": 50,
+   "y": -50,
+   "tool": "socket 16",
+   "headroom": 80
+  }
+ ],
+ "obstacles": [
+  {
+   "name": "pipe",
+   "x": 0,
+   "y": 0,
+   "radius": 30
+  },
+  {
+   "name": "bracket",
+   "x": 80,
+   "y": 50,
+   "radius": 10
+  }
+ ]
+}

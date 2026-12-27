@@ -11,6 +11,9 @@ h, Wh; depth and efficiency are fractions.
 **What it does not prove**: one eclipse at constant load; ageing reduces the capacity, and the depth
 allowed comes from cycle-life data.
 
+**Inputs refused**: a negative `power`, `eclipse` or `capacity`; `depth` or `efficiency` outside 0
+to 1 (write 90% as `0.9`).
+
 Schema: [`schemas/eclipse-battery.schema.json`](../../schemas/eclipse-battery.schema.json);
 authoritative definitions: `Englib/Aerospace/EclipseBattery.lean`,
 `Englib/Cert/Aerospace/EclipseBattery.lean`.

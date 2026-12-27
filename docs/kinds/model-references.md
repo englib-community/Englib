@@ -57,3 +57,5 @@ refused versions:
 - two beams resting only on each other;
 - a column resting on nothing;
 - a column said to rest on a beam, but drawn 0.1 m above it.
+
+**Inputs refused**: a model with no element.

@@ -1,0 +1,20 @@
+{
+ "kind": "fixed-point-controller",
+ "A": [],
+ "B": [],
+ "gain": [],
+ "scale": 0.000244140625,
+ "step": [],
+ "measurementError": [],
+ "commandError": 0.0001220703125,
+ "stateBound": [],
+ "measurementBits": 16,
+ "accumulatorBits": 32,
+ "P": [],
+ "lambda": 0.99721901,
+ "kappa": 4.1026693692e-06,
+ "mu": "519841/67108864",
+ "LM": [],
+ "DM": [],
+ "stateLimits": []
+}

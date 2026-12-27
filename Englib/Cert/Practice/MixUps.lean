@@ -117,6 +117,7 @@ def verifyMixUps (c : MixUpsLit) : Except String VerifiedMixUps := do
         but nothing stops it. Fix: add a key, a pin or a shape that fits one way only"
     | w => throw s!"part \"{p.name}\": way must be \"any\", \"keyed\" or \"unkeyed\", not \"{w}\""
   let zonesLit : Array MixZoneLit := c.zones.getD #[⟨"the assembly", c.parts.map (·.name)⟩]
+  needSome "zones" "zone" zonesLit.size
   let mut zones : Array (Array Nat) := #[]
   for z in zonesLit do
     let mut row : Array Nat := #[]

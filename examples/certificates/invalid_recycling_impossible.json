@@ -1,0 +1,14 @@
+{
+ "kind": "recycling",
+ "recycled": [
+  300,
+  120,
+  50
+ ],
+ "generated": [
+  -400,
+  200,
+  250
+ ],
+ "target": 0.5
+}

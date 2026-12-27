@@ -1,0 +1,9 @@
+{
+ "kind": "reactor-temperature",
+ "feedTemperature": 300,
+ "coolantTemperature": 290,
+ "adiabaticRise": 200,
+ "cooling": 2,
+ "conversion": "-9/10",
+ "maxTemperature": 360
+}

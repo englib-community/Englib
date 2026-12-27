@@ -1,0 +1,6 @@
+{
+ "kind": "ramp",
+ "rise": -50,
+ "run": 7,
+ "maxSlope": "1/12"
+}

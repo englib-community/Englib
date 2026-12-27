@@ -70,6 +70,8 @@ structure VerifiedCompoundReturn where
   R : Rat
   /-- **Proof** of the check. -/
   ok : CompoundReturnCheck r1 r2 R
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("1 + first", 1 + r1), ("1 + second", 1 + r2)]
 
 /-- Validate a raw `compound-return` certificate. -/
 def verifyCompoundReturn (cert : CompoundReturnLit) : Except String VerifiedCompoundReturn := do
@@ -79,8 +81,9 @@ def verifyCompoundReturn (cert : CompoundReturnLit) : Except String VerifiedComp
   let r1 := cert.first.toRat
   let r2 := cert.second.toRat
   let R := cert.minReturn.toRat
+  let hs ← possible? [("1 + first", 1 + r1), ("1 + second", 1 + r2)]
   if hok : CompoundReturnCheck r1 r2 R then
-    pure ⟨r1, r2, R, hok⟩
+    pure ⟨r1, r2, R, hok, hs.down⟩
   else
     let got := Returns.compoundQ r1 r2
     throw s!"return: {showShort (got * 100)}% compounded, less than the {showShort (R * 100)}% \

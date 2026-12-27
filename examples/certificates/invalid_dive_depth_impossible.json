@@ -1,0 +1,7 @@
+{
+ "kind": "dive-depth",
+ "density": 1025,
+ "gravity": 9.81,
+ "depth": -300,
+ "allowable": 3100000
+}

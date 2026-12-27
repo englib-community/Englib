@@ -79,6 +79,8 @@ structure VerifiedRegenEnergy where
   E : Rat
   /-- **Proof** of the check. -/
   ok : RegenEnergyCheck eta m v1 v2 E
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("mass", m)] [("efficiency", eta)]
 
 /-- Validate a raw `regen-energy` certificate. -/
 def verifyRegenEnergy (cert : RegenEnergyLit) : Except String VerifiedRegenEnergy := do
@@ -90,8 +92,9 @@ def verifyRegenEnergy (cert : RegenEnergyLit) : Except String VerifiedRegenEnerg
   let v1 := cert.fromSpeed.toRat
   let v2 := cert.toSpeed.toRat
   let E := cert.minEnergy.toRat
+  let hs ← possible? [("mass", m)] [("efficiency", eta)]
   if hok : RegenEnergyCheck eta m v1 v2 E then
-    pure ⟨eta, m, v1, v2, E, hok⟩
+    pure ⟨eta, m, v1, v2, E, hok, hs.down⟩
   else
     unless decide (eta ≤ 1) do throw "efficiency: at most 1"
     unless decide (0 ≤ m * (v1 ^ 2 - v2 ^ 2) / 2) do

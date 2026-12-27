@@ -80,6 +80,8 @@ structure VerifiedTieMass where
   m : Rat
   /-- **Proof** of the check. -/
   ok : TieMassCheck rho E k L m
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("density", rho)]
 
 /-- Validate a raw `stiff-tie-mass` certificate. -/
 def verifyTieMass (c : TieMassLit) : Except String VerifiedTieMass := do
@@ -91,8 +93,9 @@ def verifyTieMass (c : TieMassLit) : Except String VerifiedTieMass := do
   let k := c.stiffness.toRat
   let L := c.length.toRat
   let m := c.maxMass.toRat
+  let hs ← possible? [("density", rho)]
   if h : TieMassCheck rho E k L m then
-    pure ⟨rho, E, k, L, m, h⟩
+    pure ⟨rho, E, k, L, m, h, hs.down⟩
   else
     unless decide (0 < E ∧ 0 < k ∧ 0 < L) do throw "modulus, stiffness, length: must be positive"
     let got := Lightweight.tieMassQ rho E k L

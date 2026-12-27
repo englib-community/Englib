@@ -85,6 +85,8 @@ structure VerifiedReactorTemperature where
   Tmax : Rat
   /-- **Proof** of the check. -/
   ok : ReactorTemperatureCheck T0 Tc J u X Tmax
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [] [("conversion", X)]
 
 /-- Validate a raw `reactor-temperature` certificate. -/
 def verifyReactorTemperature (cert : ReactorTemperatureLit) :
@@ -99,8 +101,9 @@ def verifyReactorTemperature (cert : ReactorTemperatureLit) :
   let u := cert.cooling.toRat
   let X := cert.conversion.toRat
   let Tmax := cert.maxTemperature.toRat
+  let hs ← possible? [] [("conversion", X)]
   if hok : ReactorTemperatureCheck T0 Tc J u X Tmax then
-    pure ⟨T0, Tc, J, u, X, Tmax, hok⟩
+    pure ⟨T0, Tc, J, u, X, Tmax, hok, hs.down⟩
   else
     unless decide (0 ≤ u) do throw "cooling: must not be negative"
     throw s!"temperature: {showShort ((T0 + u * Tc + J * X) / (1 + u))} K, above the \

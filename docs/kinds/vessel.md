@@ -8,3 +8,5 @@ A `vessel` certificate gives `pressure`, `radius` (mean), `thickness`, `ratio` (
 [`schemas/vessel.schema.json`](../../schemas/vessel.schema.json).
 
 **What it proves**: the hoop and axial stresses are at most the allowable one. A wall too thick for the thin-wall formulas is refused.
+
+**Inputs refused**: a `ratio` that is not positive.

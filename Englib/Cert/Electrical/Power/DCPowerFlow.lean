@@ -238,6 +238,7 @@ def checkGenN1 {n : Nat} (grid : DCGrid n Rat) (emergency : Fin grid.graph.numEd
   | none =>
     pure ⟨ng, gens, false, fun h => by simp at h⟩
   | some gcs =>
+    needSome "generators" "generator" ng
     unless gcs.size = ng do
       throw s!"generatorContingencies: expected one per generator ({ng}), got {gcs.size}"
     let mut gpost : Array (Option (Array RatLit)) := Array.replicate ng none

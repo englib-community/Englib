@@ -80,6 +80,8 @@ structure VerifiedPlanetTemperature where
   Tmax : Rat
   /-- **Proof** of the check. -/
   ok : PlanetTemperatureCheck S a eps Tmax
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [] [("albedo", a), ("emissivity", eps)]
 
 /-- Validate a raw `planet-temperature` certificate. -/
 def verifyPlanetTemperature (cert : PlanetTemperatureLit) :
@@ -91,8 +93,9 @@ def verifyPlanetTemperature (cert : PlanetTemperatureLit) :
   let a := cert.albedo.toRat
   let eps := cert.emissivity.toRat
   let Tmax := cert.maxTemperature.toRat
+  let hs ← possible? [] [("albedo", a), ("emissivity", eps)]
   if hok : PlanetTemperatureCheck S a eps Tmax then
-    pure ⟨S, a, eps, Tmax, hok⟩
+    pure ⟨S, a, eps, Tmax, hok, hs.down⟩
   else
     unless decide (0 ≤ S ∧ 0 ≤ Tmax) do throw "solar, maxTemperature: must not be negative"
     unless decide (0 < eps) do throw "emissivity: must be positive"

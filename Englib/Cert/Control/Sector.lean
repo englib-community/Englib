@@ -117,6 +117,7 @@ def verifySector (c : SectorLit) : Except String VerifiedSector := do
   unless c.kind = "dlti-sector" do
     throw s!"kind: expected \"dlti-sector\", got \"{c.kind}\""
   let n := c.A.size
+  needSome "A" "state" n
   let m := c.a.size
   if m = 0 then throw "a: at least one nonlinear channel is needed"
   checkMatrix "A" c.A n n

@@ -74,6 +74,8 @@ structure VerifiedColumnCapacity where
   m : Rat
   /-- **Proof** of the check. -/
   ok : ColumnCapacityCheck f q Vc m
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [] [("fraction", f)]
 
 /-- Validate a raw `column-capacity` certificate. -/
 def verifyColumnCapacity (cert : ColumnCapacityLit) : Except String VerifiedColumnCapacity := do
@@ -84,8 +86,9 @@ def verifyColumnCapacity (cert : ColumnCapacityLit) : Except String VerifiedColu
   let q := cert.capacity.toRat
   let Vc := cert.volume.toRat
   let m := cert.product.toRat
+  let hs ← possible? [] [("fraction", f)]
   if hok : ColumnCapacityCheck f q Vc m then
-    pure ⟨f, q, Vc, m, hok⟩
+    pure ⟨f, q, Vc, m, hok, hs.down⟩
   else
     unless decide (0 ≤ f * q) do throw "fraction, capacity: their product must not be negative"
     throw s!"capacity: {showShort (ColumnCapacity.loadQ f q Vc)} g per cycle, less than the \

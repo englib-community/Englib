@@ -72,6 +72,8 @@ structure VerifiedCoulombBlockade where
   r : Rat
   /-- **Proof** of the check. -/
   ok : CoulombBlockadeCheck C T r
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("temperature", T), ("ratio", r)]
 
 /-- Validate a raw `coulomb-blockade` certificate. -/
 def verifyCoulombBlockade (cert : CoulombBlockadeLit) : Except String VerifiedCoulombBlockade := do
@@ -81,8 +83,9 @@ def verifyCoulombBlockade (cert : CoulombBlockadeLit) : Except String VerifiedCo
   let C := cert.capacitance.toRat
   let T := cert.temperature.toRat
   let r := cert.ratio.toRat
+  let hs ← possible? [("temperature", T), ("ratio", r)]
   if hok : CoulombBlockadeCheck C T r then
-    pure ⟨C, T, r, hok⟩
+    pure ⟨C, T, r, hok, hs.down⟩
   else
     unless decide (0 < C) do throw "capacitance: must be positive"
     throw s!"charging: {showShort (CoulombBlockade.chargingQ Constants.elementaryCharge C)} J, \

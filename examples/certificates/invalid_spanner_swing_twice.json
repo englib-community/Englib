@@ -1,0 +1,60 @@
+{
+ "kind": "spanner-swing",
+ "unit": "mm",
+ "spanners": [
+  {
+   "name": "open-end spanner 13",
+   "length": 1000,
+   "width": 34
+  },
+  {
+   "name": "open-end spanner 13",
+   "length": 170,
+   "width": 34
+  }
+ ],
+ "fasteners": [
+  {
+   "name": "motor foot bolt 1",
+   "x": 0,
+   "y": 0,
+   "spanner": "open-end spanner 13",
+   "start": {
+    "x": 1,
+    "y": 0
+   },
+   "finish": {
+    "x": 1,
+    "y": 2
+   }
+  },
+  {
+   "name": "motor foot bolt 2",
+   "x": 300,
+   "y": 0,
+   "spanner": "open-end spanner 13",
+   "start": {
+    "x": -1,
+    "y": 0
+   },
+   "finish": {
+    "x": -1,
+    "y": 2
+   }
+  }
+ ],
+ "obstacles": [
+  {
+   "name": "motor body",
+   "x": 150,
+   "y": -120,
+   "radius": 60
+  },
+  {
+   "name": "cable tray post",
+   "x": -80,
+   "y": 60,
+   "radius": 15
+  }
+ ]
+}

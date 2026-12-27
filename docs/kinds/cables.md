@@ -10,3 +10,5 @@ A `cables` certificate gives, for each circuit, `resistivity` (Ω mm²/m at the 
 
 **What it proves**: every circuit is within its limit, also for any shorter length or smaller
 current; when it fails, the checker gives the smallest section that would pass.
+
+**Inputs refused**: a negative `length` or `current`.

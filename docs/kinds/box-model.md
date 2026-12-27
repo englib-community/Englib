@@ -11,6 +11,8 @@ g/(m²·s), m, m/s.
 **What it does not prove**: one well-mixed box; concentrations near sources are much higher, and the
 limit comes from the standard that applies.
 
+**Inputs refused**: a negative `background`.
+
 Schema: [`schemas/box-model.schema.json`](../../schemas/box-model.schema.json);
 authoritative definitions: `Englib/Environmental/BoxModel.lean`,
 `Englib/Cert/Environmental/BoxModel.lean`.

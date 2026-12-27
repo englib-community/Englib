@@ -68,6 +68,8 @@ structure VerifiedPcr where
   target : Rat
   /-- **Proof** of the check. -/
   ok : 0 ≤ N₀ ∧ 0 ≤ e ∧ target ≤ PCR.copiesQ N₀ e n
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [] [("efficiency", e)]
 
 /-- Validate a raw `pcr` certificate. -/
 def verifyPcr (c : PcrLit) : Except String VerifiedPcr := do
@@ -76,7 +78,8 @@ def verifyPcr (c : PcrLit) : Except String VerifiedPcr := do
   let N₀ := c.initial.toRat
   let e := c.efficiency.toRat
   let T := c.target.toRat
-  if h : 0 ≤ N₀ ∧ 0 ≤ e ∧ T ≤ PCR.copiesQ N₀ e c.cycles then pure ⟨N₀, e, c.cycles, T, h⟩
+  let hs ← possible? [] [("efficiency", e)]
+  if h : 0 ≤ N₀ ∧ 0 ≤ e ∧ T ≤ PCR.copiesQ N₀ e c.cycles then pure ⟨N₀, e, c.cycles, T, h, hs.down⟩
   else
     unless decide (0 ≤ N₀ ∧ 0 ≤ e) do throw "initial, efficiency: must not be negative"
     throw s!"after {c.cycles} cycles there are {showDec (PCR.copiesQ N₀ e c.cycles) 0} copies; {

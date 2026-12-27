@@ -112,6 +112,7 @@ def h2Parts (c : H2Lit) : Except String (Σ n m p : Nat, DLTIQ n m p ×
     (Fin n → Fin n → Rat) × (Fin n → Fin n → Rat) × (Fin n → Rat) ×
     (Fin n → Fin n → Rat) × (Fin n → Rat)) := do
   let n := c.A.size
+  needSome "A" "state" n
   let m := (c.B.getD 0 #[]).size
   let p := c.C.size
   checkMatrix "A" c.A n n

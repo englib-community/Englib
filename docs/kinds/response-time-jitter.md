@@ -18,6 +18,8 @@ times vary and commands overtake each other. The checker builds the `D` loops
 Lyapunov certificate common to all of them, as for `dlti-switched-lyapunov`. A refusal names the
 delay whose loop the certificate does not cover, or the number of delays that `R` needs.
 
+**Inputs refused**: a system with no state.
+
 Schema: [`schemas/response-time-jitter.schema.json`](../../schemas/response-time-jitter.schema.json);
 authoritative definitions: `Englib/Control/ResponseTime.lean`, `Englib/Control/Delay.lean`,
 `Englib/Cert/Control/ResponseTime.lean`.

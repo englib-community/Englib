@@ -62,6 +62,15 @@ instead, as `linear-system` and `sparse-system` do for the answer of a linear so
 package reads every form (`read_fraction`) and writes the short ones (`fraction_text`; `compact`
 turns a certificate written with objects into the short forms).
 
+## Values that nothing real can have
+
+A formula gives a number also for a negative mass, and a claim about every part of an empty list is
+true. The checker refuses such certificates where they would otherwise pass, because their theorem
+would say nothing useful: a negative amount (a length, a mass, a time), a share outside 0 to 1 (an
+efficiency of 90% is written `0.9`), a range with its high end first, a model with no part. The page
+of each kind says what it refuses. A value that is possible but wrong is not noticed: a wrong unit is
+still a wrong claim.
+
 ## Arrays in files
 
 Wherever a certificate gives an array of numbers, it may give instead a reference to a file

@@ -104,6 +104,8 @@ def verifyContainment (c : ContainmentLit) : Except String VerifiedContainment :
   let T := c.temperature.toRat
   let design := c.design.toRat
   if m < 0 then throw "steam: negative mass"
+  if k.steamConstant = 0 then
+    throw "steamConstant: must be positive (with 0, the steam would add no pressure)"
   if T < k.airTemp then throw "temperature: below the initial one"
   let tests ← parseTests c.tests
   let use ← parseConditions [("volume", k.volume), ("steam", m)] c.conditions

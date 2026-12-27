@@ -8,3 +8,5 @@ A `runoff` certificate gives one `coefficient` and one `area` per surface, and t
 [`schemas/runoff.schema.json`](../../schemas/runoff.schema.json).
 
 **What it proves**: the composite coefficient `∑ Cⱼ Aⱼ / ∑ Aⱼ` is at most the limit.
+
+**Inputs refused**: a negative `coefficient`.

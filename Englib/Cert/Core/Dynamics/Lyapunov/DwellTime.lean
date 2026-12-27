@@ -122,6 +122,7 @@ def verifyDwellTime (c : DwellTimeLit) : Except String VerifiedDwellTime := do
   let m := c.modes.size
   if m < 2 then throw "modes: a dwell time needs at least two modes"
   let n := (c.modes.getD 0 default).A.size
+  needSome "modes[0].A" "state" n
   for j in [0:m] do
     let md := c.modes[j]!
     for (nm, a) in [("A", md.A), ("P", md.P), ("L1", md.L1), ("L2", md.L2)] do

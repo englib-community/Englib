@@ -137,7 +137,9 @@ def verifyToolRoom (c : ToolRoomLit) : Except String VerifiedToolRoom := do
   let mut tools : Std.HashMap String (Rat × Rat) := {}
   for t in c.tools do
     checkVector t.name #[t.radius, t.length] 2
+    if tools.contains t.name then throw s!"tools: \"{t.name}\" is listed twice"
     unless 0 ≤ t.radius.toRat do throw s!"{t.name}: the radius cannot be negative"
+    unless 0 ≤ t.length.toRat do throw s!"{t.name}: the length cannot be negative"
     tools := tools.insert t.name (t.radius.toRat, t.length.toRat)
   let mut sitesA : Array ToolRoom.Site := #[]
   for f in c.fasteners do

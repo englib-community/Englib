@@ -70,6 +70,8 @@ structure VerifiedVessel where
   allow : Rat
   /-- **Proof** of the check. -/
   ok : v.Check ratio allow
+  /-- **Proof** that the certificate says from which ratio `r / t` a wall counts as thin. -/
+  thin : 0 < ratio
 
 /-- Validate a raw `vessel` certificate. -/
 def verifyVessel (c : VesselLit) : Except String VerifiedVessel := do
@@ -78,8 +80,10 @@ def verifyVessel (c : VesselLit) : Except String VerifiedVessel := do
   let v : Pressure.Vessel := ⟨c.pressure.toRat, c.radius.toRat, c.thickness.toRat⟩
   let ratio := c.ratio.toRat
   let allow := c.allowable.toRat
-  if h : v.Check ratio allow then pure ⟨v, ratio, allow, h⟩
+  if h : v.Check ratio allow ∧ 0 < ratio then pure ⟨v, ratio, allow, h.1, h.2⟩
   else
+    unless decide (0 < ratio) do
+      throw "ratio: must be positive (the ratio r / t from which the wall counts as thin)"
     unless decide (0 < v.t) do throw "thickness: must be positive"
     unless decide (ratio * v.t ≤ v.r) do
       throw s!"the radius is {showDec (v.r / v.t) 1} thicknesses, fewer than {showDec ratio 1}: \

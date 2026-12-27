@@ -31,5 +31,7 @@ compared only with the obstacles within reach.
 Spanner sizes come from the maker, in `spanners`. Directions in degrees can be turned into
 `start` and `finish` with the Python producer.
 
+**Inputs refused**: a spanner listed twice.
+
 Schema: [`schemas/spanner-swing.schema.json`](../../schemas/spanner-swing.schema.json);
 definitions: `Englib/Practice/SpannerSwing.lean`, `Englib/Cert/Practice/SpannerSwing.lean`.

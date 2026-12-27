@@ -1,0 +1,7 @@
+{
+ "kind": "charge-time",
+ "energy": 60,
+ "power": 50,
+ "efficiency": 90,
+ "maxTime": 1.4
+}

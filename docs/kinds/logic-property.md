@@ -43,3 +43,5 @@ the proofs and the cover inputs with a SAT solver. Example:
 
 **Limits.** One clock, and a reset state for every flip-flop. Timing and voltages are not
 checked. When k-induction does not close, an invariant is needed.
+
+**Inputs refused**: no property and no cover, so nothing to prove.

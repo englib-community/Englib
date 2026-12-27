@@ -1,0 +1,16 @@
+{
+ "kind": "hazard",
+ "conc": [
+  -100,
+  5
+ ],
+ "rfd": [
+  0.003,
+  0.0003
+ ],
+ "intake": 0.0002,
+ "frequency": 350,
+ "duration": 6,
+ "bodyWeight": 15,
+ "averaging": 2190
+}

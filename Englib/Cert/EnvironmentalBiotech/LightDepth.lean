@@ -76,6 +76,8 @@ structure VerifiedLightDepth where
   Ic : Rat
   /-- **Proof** of the check. -/
   ok : LightDepthCheck I0 k z Ic
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("depth", z)]
 
 /-- Validate a raw `light-depth` certificate. -/
 def verifyLightDepth (c : LightDepthLit) : Except String VerifiedLightDepth := do
@@ -86,8 +88,9 @@ def verifyLightDepth (c : LightDepthLit) : Except String VerifiedLightDepth := d
   let k := c.attenuation.toRat
   let z := c.depth.toRat
   let Ic := c.minLight.toRat
+  let hs ← possible? [("depth", z)]
   if h : LightDepthCheck I0 k z Ic then
-    pure ⟨I0, k, z, Ic, h⟩
+    pure ⟨I0, k, z, Ic, h, hs.down⟩
   else
     unless decide (0 ≤ I0 ∧ 0 ≤ k) do throw "surface, attenuation: must not be negative"
     let got := I0 * ExpBounds.expHiQ (-(k * z))

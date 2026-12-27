@@ -1,0 +1,7 @@
+{
+ "kind": "planet-temperature",
+ "solar": 1361,
+ "albedo": 30,
+ "emissivity": 1,
+ "maxTemperature": 255
+}

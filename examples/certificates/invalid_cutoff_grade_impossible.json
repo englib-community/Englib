@@ -1,0 +1,7 @@
+{
+ "kind": "cutoff-grade",
+ "cost": 20,
+ "price": 8000,
+ "recovery": 90,
+ "grade": 0.005
+}

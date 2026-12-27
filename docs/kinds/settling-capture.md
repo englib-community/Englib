@@ -12,6 +12,8 @@ water carries it out (length `L`, speed `u`) exactly when `u H / L ≤ v`
 **What it does not prove**: Stokes' law for small spheres (Reynolds number well below 1) in an ideal
 tank with even flow; turbulence, short-circuiting, scour and flocculation change what is caught.
 
+**Inputs refused**: a negative `depth`.
+
 Schema: [`schemas/settling-capture.schema.json`](../../schemas/settling-capture.schema.json);
 authoritative definitions: `Englib/FluidThermal/Fluid/Settling.lean`,
 `Englib/Cert/FluidThermal/SettlingCapture.lean`.

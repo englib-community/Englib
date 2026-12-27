@@ -13,6 +13,8 @@ evaluates it at both rational bounds of `σ`. Units: m², K, W.
 **What it does not prove**: a grey surface that sees only large surroundings at one temperature;
 convection and conduction are other heat losses. The emissivity is an input.
 
+**Inputs refused**: a negative `surroundings`.
+
 Schema: [`schemas/radiation-loss.schema.json`](../../schemas/radiation-loss.schema.json);
 authoritative definitions: `Englib/FluidThermal/Heat/Radiation.lean`, `Englib/Core/Constants.lean`,
 `Englib/Cert/FluidThermal/RadiationLoss.lean`.

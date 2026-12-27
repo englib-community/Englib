@@ -47,3 +47,5 @@ refused versions:
 - a symbol name the rule set does not use;
 - four datums in one frame;
 - a zero tolerance.
+
+**Inputs refused**: no frame.

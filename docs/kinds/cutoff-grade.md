@@ -12,6 +12,8 @@ currency per tonne, currency per unit of metal, a fraction, units of metal per t
 **What it does not prove**: processing cost only: mining, royalties and capital are not counted; the
 grade and recovery are those of the material delivered to the plant.
 
+**Inputs refused**: `recovery` outside 0 to 1 (write 90% as `0.9`).
+
 Schema: [`schemas/cutoff-grade.schema.json`](../../schemas/cutoff-grade.schema.json);
 authoritative definitions: `Englib/Resources/Mining/Cutoff.lean`,
 `Englib/Cert/Resources/CutoffGrade.lean`.

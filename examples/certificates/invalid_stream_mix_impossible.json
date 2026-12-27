@@ -1,0 +1,8 @@
+{
+ "kind": "stream-mix",
+ "flow1": 100,
+ "concentration1": -5,
+ "flow2": 400,
+ "concentration2": 0.5,
+ "maxConcentration": 1.5
+}

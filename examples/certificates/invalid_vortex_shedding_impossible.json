@@ -1,0 +1,8 @@
+{
+ "kind": "vortex-shedding",
+ "strouhal": 0.2,
+ "diameter": 1.2,
+ "naturalFrequency": 2.5,
+ "maxWindSpeed": -10,
+ "margin": 1.25
+}

@@ -81,6 +81,7 @@ structure VerifiedClash where
 def verifyClash (c : ClashLit) : Except String VerifiedClash := do
   unless c.kind = "clash" do throw s!"kind: expected \"clash\", got \"{c.kind}\""
   let n := c.lo.size
+  needSome "lo" "box" n
   checkMatrix "lo" c.lo n 3
   checkMatrix "hi" c.hi n 3
   let pairs ← c.clashes.toList.mapM fun p => do

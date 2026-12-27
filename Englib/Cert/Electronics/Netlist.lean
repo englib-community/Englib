@@ -212,7 +212,10 @@ structure VerifiedLogicSchematic where
 
 /-- The delay of each gate of `gs`: its own (`own`), else the one for its type in `table`. -/
 def gateDelaysOf (gs : List LogicGateLit) (own : LogicGateLit → Option RatLit)
-    (table : Array GateDelayLit) (what : String) : Except String (List Rat) :=
+    (table : Array GateDelayLit) (what : String) : Except String (List Rat) := do
+  let types := table.toList.map (·.type)
+  unless types.eraseDups.length = types.length do
+    throw s!"timing: the {what} of a type of gate is given twice"
   gs.mapM fun g => do
     let d ← match own g with
       | some d => pure d
@@ -231,6 +234,7 @@ def verifyHold (C : Netlist.Circuit) (gs : List LogicGateLit) (t : TimingLit) (h
   let some im := t.inputDelayMin | throw "timing: the hold check needs inputDelayMin"
   for (nm, r) in [("hold", hold), ("clockToQMin", cq), ("inputDelayMin", im)] do
     checkVector s!"timing: {nm}" #[r] 1
+    unless 0 ≤ r.toRat do throw s!"timing: {nm}: {showShort r.toRat} is negative"
   let delays ← gateDelaysOf gs (·.minDelay) (t.gateMinDelays.getD #[]) "shortest delay"
   let src (i : Nat) : Rat := if i < C.nIn then im.toRat else cq.toRat
   let D : Netlist.Circuit.Timing := ⟨src, fun k => delays.getD k 0⟩
@@ -278,6 +282,7 @@ def verifyTiming (C : Netlist.Circuit) (gs : List LogicGateLit) (t : TimingLit)
   for (nm, r) in [("period", t.period), ("setup", t.setup), ("clockToQ", t.clockToQ),
       ("inputDelay", t.inputDelay)] do
     checkVector s!"timing: {nm}" #[r] 1
+    unless 0 ≤ r.toRat do throw s!"timing: {nm}: {showShort r.toRat} is negative"
   let delays ← gateDelaysOf gs (·.delay) (t.gateDelays.getD #[]) "delay"
   let src (i : Nat) : Rat := if i < C.nIn then t.inputDelay.toRat else t.clockToQ.toRat
   let D : Netlist.Circuit.Timing := ⟨src, fun k => delays.getD k 0⟩
@@ -449,6 +454,7 @@ def verifyLogicSchematic (c : LogicSchematicLit) : Except String VerifiedLogicSc
     throw s!"kind: expected \"logic-schematic\", got \"{c.kind}\""
   let ffs := c.flipFlops.getD #[]
   let (C, known, order) ← readNetlist c.inputs c.outputs c.gates ffs
+  needSome "gates, flipFlops" "part" (c.gates.size + ffs.size)
   -- Fan-out, with messages.
   if let some m := c.maxFanout then
     for i in [0:C.size] do

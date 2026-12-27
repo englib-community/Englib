@@ -73,6 +73,8 @@ structure VerifiedDiveDepth where
   p : Rat
   /-- **Proof** of the check. -/
   ok : DiveDepthCheck rho g d p
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("depth", d)]
 
 /-- Validate a raw `dive-depth` certificate. -/
 def verifyDiveDepth (cert : DiveDepthLit) : Except String VerifiedDiveDepth := do
@@ -83,8 +85,9 @@ def verifyDiveDepth (cert : DiveDepthLit) : Except String VerifiedDiveDepth := d
   let g := cert.gravity.toRat
   let d := cert.depth.toRat
   let p := cert.allowable.toRat
+  let hs ← possible? [("depth", d)]
   if hok : DiveDepthCheck rho g d p then
-    pure ⟨rho, g, d, p, hok⟩
+    pure ⟨rho, g, d, p, hok, hs.down⟩
   else
     unless decide (0 ≤ rho * g) do throw "density, gravity: must not be negative"
     throw s!"pressure: {showShort (DiveDepth.pressureQ rho g d)} Pa, above the allowable \

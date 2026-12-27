@@ -20,6 +20,8 @@ limit `|x_j| ≤ stateBound_j` per state, and then that `(stateBound_j + measure
 |step_j|` in `accumulatorBits` bits (signed). A refusal names the first check that fails, for
 instance the accumulator that would overflow and its largest term.
 
+**Inputs refused**: a system with no state.
+
 Schema: [`schemas/fixed-point-controller.schema.json`](../../schemas/fixed-point-controller.schema.json);
 authoritative definitions: `Englib/Control/FixedPoint.lean`,
 `Englib/Cert/Control/FixedPoint.lean`.

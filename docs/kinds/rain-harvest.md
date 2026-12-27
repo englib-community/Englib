@@ -11,6 +11,9 @@ m of rain, m³.
 **What it does not prove**: totals over the period; whether a tank bridges the dry months is another
 check.
 
+**Inputs refused**: a negative `area` or `rainfall`; `coefficient` outside 0 to 1 (write 90% as
+`0.9`).
+
 Schema: [`schemas/rain-harvest.schema.json`](../../schemas/rain-harvest.schema.json);
 authoritative definitions: `Englib/Building/RainHarvest.lean`,
 `Englib/Cert/Building/RainHarvest.lean`.

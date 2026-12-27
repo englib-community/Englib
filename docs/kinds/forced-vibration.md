@@ -6,6 +6,8 @@
 
 A `forced-vibration` certificate claims the steady-state response of
 `M ẍ + C ẋ + K x = F cos(Ω t)` and a bound on every displacement amplitude.
+**Inputs refused**: a model with no unknown.
+
 Schema: [`schemas/forced-vibration.schema.json`](../../schemas/forced-vibration.schema.json);
 authoritative definitions: `Englib/Mechanical/Vibration/Forced.lean`,
 `Englib/Cert/Mechanical/Vibration/Forced.lean`.

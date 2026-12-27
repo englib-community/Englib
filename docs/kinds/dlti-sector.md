@@ -67,3 +67,5 @@ such `f` (`Cert.VerifiedPopov.sq_le_inv`, `Cert.VerifiedPopov.tendsto_zero`;
 with time or has memory. Schema:
 [`schemas/ctlti-popov.schema.json`](../../schemas/ctlti-popov.schema.json). Python:
 `popov_certificate(A, B, C, slopes, P=None, eta=None, tau=None)`.
+
+**Inputs refused**: a system with no state.

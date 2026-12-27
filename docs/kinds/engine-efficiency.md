@@ -12,6 +12,8 @@ Units: g/kWh, MJ/kg (that is kJ/g), a fraction.
 **What it does not prove**: the specific consumption at one operating point and the lower heating
 value of the fuel used are inputs; the efficiency at other loads differs.
 
+**Inputs refused**: data that give an efficiency above 1 (often a wrong unit).
+
 Schema: [`schemas/engine-efficiency.schema.json`](../../schemas/engine-efficiency.schema.json);
 authoritative definitions: `Englib/Automotive/FuelUse.lean`,
 `Englib/Cert/Automotive/EngineEfficiency.lean`.

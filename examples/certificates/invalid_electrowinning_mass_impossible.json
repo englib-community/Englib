@@ -1,0 +1,9 @@
+{
+ "kind": "electrowinning-mass",
+ "efficiency": 92,
+ "current": 30000,
+ "time": 86400,
+ "molarMass": 63.546,
+ "charge": 2,
+ "minMass": 780000
+}

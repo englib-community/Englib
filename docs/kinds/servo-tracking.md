@@ -40,3 +40,5 @@ of loads, so typical errors are much smaller.
 **Error messages.** Those of `dlti-invariant-ellipsoid`, after `the error system
 e⁺ = (A + BF) e + [B E] (δ, d) is not proved to stay in the ellipsoid:`; and the shapes of `A`,
 `B`, `E`, `F`.
+
+**Inputs refused**: a system with no state; a negative `mu` (no disturbance has such a size).

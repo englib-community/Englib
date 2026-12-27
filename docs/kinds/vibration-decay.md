@@ -27,3 +27,5 @@ few percent of the true decay rate of the slowest mode.
 **Error messages**: shape errors; `Minv · M ≠ I`, `epsilon must be > 0`,
 `alpha must be > 0`, `P - epsilon·I ≠ L1·diag(D1)·L1ᵀ`,
 `-(AᵀP + PA) - 2·alpha·P ≠ L2·diag(D2)·L2ᵀ for A = …`.
+
+**Inputs refused**: a model with no unknown.

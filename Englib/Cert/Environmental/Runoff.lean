@@ -64,6 +64,8 @@ structure VerifiedRunoff where
   limit : Rat
   /-- **Proof** of the check. -/
   ok : (∀ j, 0 ≤ A j) ∧ 0 < (List.ofFn fun j => A j).sum ∧ Runoff.compositeQ C A ≤ limit
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible (amountsOf "coefficient" C)
 
 /-- **The composite coefficient is at most the limit.** -/
 theorem VerifiedRunoff.within (V : VerifiedRunoff) : Runoff.compositeQ V.C V.A ≤ V.limit :=
@@ -80,8 +82,9 @@ def verifyRunoff (c : RunoffLit) : Except String VerifiedRunoff := do
   let C : Fin n → Rat := fun i => vecEntry c.coefficient i
   let A : Fin n → Rat := fun i => vecEntry c.area i
   let L := c.limit.toRat
+  let hs ← possible? (amountsOf "coefficient" C)
   if h : (∀ j, 0 ≤ A j) ∧ 0 < (List.ofFn fun j => A j).sum ∧
-    Runoff.compositeQ C A ≤ L then pure ⟨n, C, A, L, h⟩
+    Runoff.compositeQ C A ≤ L then pure ⟨n, C, A, L, h, hs.down⟩
   else
     unless decide ((∀ j, 0 ≤ A j) ∧ 0 < (List.ofFn fun j => A j).sum) do
       throw "area: must not be negative, and the total must be positive"

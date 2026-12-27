@@ -25,5 +25,8 @@ listed machines that can make the part: `"bracket" cannot be made on "press brak
 length 3500 mm is above its largest, 3000 mm. Fix: make it on "press brake PB-200", which can,
 or change the design`. If the machine has no limit for a property the part needs, it says so.
 
+**Inputs refused**: a limit with neither `min` nor `max`; two limits of one machine for the same
+property; parts with no needs at all.
+
 Schema: [`schemas/machines.schema.json`](../../schemas/machines.schema.json); definitions:
 `Englib/Manufacturing/Capability.lean`, `Englib/Cert/Manufacturing/Capability.lean`.

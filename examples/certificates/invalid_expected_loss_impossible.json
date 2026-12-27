@@ -1,0 +1,7 @@
+{
+ "kind": "expected-loss",
+ "probability": "-1/50",
+ "lossGivenDefault": 0.45,
+ "exposure": 1000000,
+ "maxLoss": 10000
+}

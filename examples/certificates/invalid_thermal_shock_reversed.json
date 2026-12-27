@@ -1,0 +1,8 @@
+{
+ "kind": "thermal-shock",
+ "modulus": 300000000000,
+ "expansion": 8e-06,
+ "poisson": 0.22,
+ "jump": -900,
+ "strength": 300000000
+}

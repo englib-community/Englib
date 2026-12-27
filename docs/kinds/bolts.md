@@ -24,5 +24,7 @@ read from their names (class `a.b`: tensile `100a` MPa, yield `10ab` MPa), the c
 the standard's minimums differ slightly for some sizes. Both are marked as secondary sources,
 still to be checked against the standards.
 
+**Inputs refused**: a negative `load`.
+
 Schema: [`schemas/bolts.schema.json`](../../schemas/bolts.schema.json); definitions:
 `Englib/Mechanical/Machine/Fasteners.lean`, `Englib/Cert/Mechanical/Machine/Bolts.lean`.

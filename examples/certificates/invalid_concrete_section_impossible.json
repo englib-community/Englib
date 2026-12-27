@@ -1,0 +1,12 @@
+{
+ "kind": "concrete-section",
+ "width": 300,
+ "depth": 500,
+ "steel": 1200,
+ "yield": 435,
+ "modulus": 200000,
+ "stress": 20,
+ "ratio": 0.8,
+ "strain": 0.0035,
+ "moment": -200000000
+}

@@ -74,6 +74,8 @@ structure VerifiedRainHarvest where
   D : Rat
   /-- **Proof** of the check. -/
   ok : RainHarvestCheck c A R D
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("area", A), ("rainfall", R)] [("coefficient", c)]
 
 /-- Validate a raw `rain-harvest` certificate. -/
 def verifyRainHarvest (cert : RainHarvestLit) : Except String VerifiedRainHarvest := do
@@ -84,8 +86,9 @@ def verifyRainHarvest (cert : RainHarvestLit) : Except String VerifiedRainHarves
   let A := cert.area.toRat
   let R := cert.rainfall.toRat
   let D := cert.demand.toRat
+  let hs ← possible? [("area", A), ("rainfall", R)] [("coefficient", c)]
   if hok : RainHarvestCheck c A R D then
-    pure ⟨c, A, R, D, hok⟩
+    pure ⟨c, A, R, D, hok, hs.down⟩
   else
     unless decide (0 ≤ c * R) do throw "coefficient, rainfall: their product must not be negative"
     throw s!"water: {showShort (RainHarvest.collectedQ c A R)} m³, less than the {showShort D} m³ \

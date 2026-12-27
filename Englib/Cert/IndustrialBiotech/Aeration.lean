@@ -68,6 +68,8 @@ structure VerifiedAeration where
   cmin : Rat
   /-- **Proof** of the check. -/
   ok : 0 < kLa ∧ cmin ≤ Aeration.steadyQ kLa Cs our
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("uptake", our)]
 
 /-- Validate a raw `aeration` certificate. -/
 def verifyAeration (c : AerationLit) : Except String VerifiedAeration := do
@@ -77,7 +79,8 @@ def verifyAeration (c : AerationLit) : Except String VerifiedAeration := do
   let Cs := c.saturation.toRat
   let our := c.uptake.toRat
   let cmin := c.minimum.toRat
-  if h : 0 < kLa ∧ cmin ≤ Aeration.steadyQ kLa Cs our then pure ⟨kLa, Cs, our, cmin, h⟩
+  let hs ← possible? [("uptake", our)]
+  if h : 0 < kLa ∧ cmin ≤ Aeration.steadyQ kLa Cs our then pure ⟨kLa, Cs, our, cmin, h, hs.down⟩
   else
     unless decide (0 < kLa) do throw "kla: must be positive"
     throw s!"the oxygen settles at {showDec (Aeration.steadyQ kLa Cs our) 2} mg/L, below \

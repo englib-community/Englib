@@ -181,6 +181,9 @@ structure VerifiedModeFrequencies where
   hMs : MatQ.Same (MatQ.transpose M) M
   /-- **Proof**: every shape claim holds. -/
   hS : ∀ s ∈ shapes, shapeOk K M s.1 s.2.1 s.2.2.1 s.2.2.2.1 s.2.2.2.2 = true
+  /-- **Proof** that no mode is unstable (`steadyOk`), when no claim is about mode 1: a claim about
+  mode 1 already shows it. -/
+  hSteady : (claims.any fun c => c.1 == 1) = false → steadyOk K M = true
 
 /-- Validate a raw `mode-frequencies` certificate. -/
 def verifyModeFrequencies (c : ModeFrequenciesLit) : Except String VerifiedModeFrequencies := do
@@ -241,7 +244,9 @@ def verifyModeFrequencies (c : ModeFrequenciesLit) : Except String VerifiedModeF
       (∀ c ∈ claims, claimOk K M c.1 c.2.1 c.2.2 = true) ∧
       MatQ.Same (MatQ.transpose M) M ∧
       ∀ s ∈ shapes, shapeOk K M s.1 s.2.1 s.2.2.1 s.2.2.2.1 s.2.2.2.2 = true then
-    return ⟨n, K, M, claims, h.1, h.2.1, h.2.2.1, shapes, h.2.2.2.1, h.2.2.2.2⟩
+    if hst : (claims.any fun c => c.1 == 1) = false → steadyOk K M = true then
+      return ⟨n, K, M, claims, h.1, h.2.1, h.2.2.1, shapes, h.2.2.2.1, h.2.2.2.2, hst⟩
+    else throw unsteady
   else
     throw "the check failed"
 

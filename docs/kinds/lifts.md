@@ -26,5 +26,7 @@ boom length), or that the ground holds the crane. Englib has no built-in cranes.
 - A radius beyond the chart is refused too.
 - A pass names the lift closest to its limit.
 
+**Inputs refused**: a negative `radius` or `load` of a lift.
+
 Schema: [`schemas/lifts.schema.json`](../../schemas/lifts.schema.json); definitions:
 `Englib/Civil/Construction/Lifts.lean`, `Englib/Cert/Civil/Construction/Lifts.lean`.

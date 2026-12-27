@@ -247,6 +247,7 @@ def verifyUnitConsistency (cert : UnitConsistencyLit) :
     Except String VerifiedUnitConsistency := do
   unless cert.kind = "unit-consistency" do
     throw s!"kind: expected \"unit-consistency\", got \"{cert.kind}\""
+  needSome "equations" "equation" cert.equations.size
   let bases := cert.bases.getD #[]
   let names := baseSymbols ++ bases
   let mut declared : Std.HashMap String UcUnit := {}

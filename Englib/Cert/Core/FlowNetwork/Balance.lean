@@ -118,6 +118,7 @@ def verifyFlowBalance (c : FlowBalanceLit) : Except String VerifiedFlowBalance :
   unless c.kind = "flow-network-balance" do
     throw s!"kind: expected \"flow-network-balance\", got \"{c.kind}\""
   let n := c.nodes.size
+  needSome "nodes" "part" n
   let ids := c.nodes.map (·.id)
   let num (what : String) (r : Option RatLit) : Except String Rat := do
     let some r := r | throw s!"{what}: missing"

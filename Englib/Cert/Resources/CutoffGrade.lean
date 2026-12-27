@@ -74,6 +74,8 @@ structure VerifiedCutoffGrade where
   g : Rat
   /-- **Proof** of the check. -/
   ok : CutoffGradeCheck C P r g
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [] [("recovery", r)]
 
 /-- Validate a raw `cutoff-grade` certificate. -/
 def verifyCutoffGrade (cert : CutoffGradeLit) : Except String VerifiedCutoffGrade := do
@@ -84,8 +86,9 @@ def verifyCutoffGrade (cert : CutoffGradeLit) : Except String VerifiedCutoffGrad
   let P := cert.price.toRat
   let r := cert.recovery.toRat
   let g := cert.grade.toRat
+  let hs ← possible? [] [("recovery", r)]
   if hok : CutoffGradeCheck C P r g then
-    pure ⟨C, P, r, g, hok⟩
+    pure ⟨C, P, r, g, hok, hs.down⟩
   else
     unless decide (0 ≤ C) do throw "cost: must not be negative"
     unless decide (0 < P ∧ 0 < r) do throw "price, recovery: must be positive"

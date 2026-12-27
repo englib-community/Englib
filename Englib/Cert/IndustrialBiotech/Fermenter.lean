@@ -77,6 +77,8 @@ structure VerifiedFermenter where
   r : Rat
   /-- **Proof** of the check. -/
   ok : FermenterCheck P t t0 r
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("batchTime", t), ("turnaround", t0)]
 
 /-- Validate a raw `fermenter-productivity` certificate. -/
 def verifyFermenter (c : FermenterLit) : Except String VerifiedFermenter := do
@@ -87,8 +89,9 @@ def verifyFermenter (c : FermenterLit) : Except String VerifiedFermenter := do
   let t := c.batchTime.toRat
   let t0 := c.turnaround.toRat
   let r := c.minProductivity.toRat
+  let hs ← possible? [("batchTime", t), ("turnaround", t0)]
   if h : FermenterCheck P t t0 r then
-    pure ⟨P, t, t0, r, h⟩
+    pure ⟨P, t, t0, r, h, hs.down⟩
   else
     unless decide (0 ≤ P) do throw "product: must not be negative"
     unless decide (0 < t + t0) do throw "batchTime, turnaround: the cycle must take some time"

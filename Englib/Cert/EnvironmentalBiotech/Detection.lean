@@ -83,6 +83,8 @@ structure VerifiedDetection where
   x : Rat
   /-- **Proof** of the check. -/
   ok : DetectionCheck b m s kf x
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("sigma", s), ("factor", kf)]
 
 /-- Validate a raw `detection-limit` certificate. -/
 def verifyDetection (c : DetectionLit) : Except String VerifiedDetection := do
@@ -94,8 +96,9 @@ def verifyDetection (c : DetectionLit) : Except String VerifiedDetection := do
   let s := c.sigma.toRat
   let kf := c.factor.toRat
   let x := c.concentration.toRat
+  let hs ← possible? [("sigma", s), ("factor", kf)]
   if h : DetectionCheck b m s kf x then
-    pure ⟨b, m, s, kf, x, h⟩
+    pure ⟨b, m, s, kf, x, h, hs.down⟩
   else
     unless decide (0 < m) do throw "slope: must be positive"
     throw s!"detection: the limit is {showShort (Detection.limitQ kf s m)}, above the \

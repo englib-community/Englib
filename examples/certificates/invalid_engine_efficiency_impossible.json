@@ -1,0 +1,6 @@
+{
+ "kind": "engine-efficiency",
+ "consumption": "21/100",
+ "heatingValue": 42.7,
+ "minEfficiency": 0.4
+}

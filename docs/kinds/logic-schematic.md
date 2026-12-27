@@ -94,3 +94,6 @@ and a 2-bit counter with its timing. The refused versions:
 - a fan-out limit that is broken;
 - a clock too fast for the longest path;
 - a hold time longer than the shortest path.
+
+**Inputs refused**: a schematic with no gate and no flip-flop; a negative time in `timing`; a type
+of gate with two delays.

@@ -89,6 +89,8 @@ structure VerifiedHazard where
   AT : Rat
   /-- **Proof** of the check. -/
   ok : 0 < BW * AT ∧ 0 ≤ IR * EF * ED ∧ (∀ i, 0 < R i) ∧ hazardIndex C R IR EF ED BW AT ≤ 1
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible (amountsOf "conc" C)
 
 /-- Validate a raw `hazard` certificate. -/
 def verifyHazard (c : HazardLit) : Except String VerifiedHazard := do
@@ -105,8 +107,9 @@ def verifyHazard (c : HazardLit) : Except String VerifiedHazard := do
   let ED := c.duration.toRat
   let BW := c.bodyWeight.toRat
   let AT := c.averaging.toRat
+  let hs ← possible? (amountsOf "conc" C)
   if h : 0 < BW * AT ∧ 0 ≤ IR * EF * ED ∧ (∀ i, 0 < R i) ∧ hazardIndex C R IR EF ED BW AT ≤ 1 then
-    pure ⟨n, C, R, IR, EF, ED, BW, AT, h⟩
+    pure ⟨n, C, R, IR, EF, ED, BW, AT, h, hs.down⟩
   else
     unless decide (0 < BW * AT ∧ 0 ≤ IR * EF * ED) do
       throw "exposure: body weight and averaging time must be positive, the others not negative"

@@ -1,0 +1,8 @@
+{
+ "kind": "grade",
+ "mass": 1500,
+ "gravity": 9.81,
+ "rolling": "-3/200",
+ "grade": 0.12,
+ "force": 2500
+}

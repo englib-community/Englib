@@ -75,6 +75,8 @@ structure VerifiedLoopLoad where
   R : Rat
   /-- **Proof** of the check. -/
   ok : LoopLoadCheck Vs Vmin I1 R
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("minVoltage", Vmin), ("loop", R)]
 
 /-- Validate a raw `loop-load` certificate. -/
 def verifyLoopLoad (cert : LoopLoadLit) : Except String VerifiedLoopLoad := do
@@ -85,8 +87,9 @@ def verifyLoopLoad (cert : LoopLoadLit) : Except String VerifiedLoopLoad := do
   let Vmin := cert.minVoltage.toRat
   let I1 := cert.fullCurrent.toRat
   let R := cert.loop.toRat
+  let hs ← possible? [("minVoltage", Vmin), ("loop", R)]
   if hok : LoopLoadCheck Vs Vmin I1 R then
-    pure ⟨Vs, Vmin, I1, R, hok⟩
+    pure ⟨Vs, Vmin, I1, R, hok, hs.down⟩
   else
     unless decide (0 < I1) do throw "fullCurrent: must be positive"
     throw s!"loop: {showShort R} kΩ, more than the \

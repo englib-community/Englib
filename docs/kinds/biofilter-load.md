@@ -11,6 +11,8 @@ loading being the concentration over the residence time. Units: m³, m³/s, g/m�
 **What it does not prove**: design values from the method used and tests on the compound; moisture,
 temperature and age change the capacity.
 
+**Inputs refused**: a negative `inlet`.
+
 Schema: [`schemas/biofilter-load.schema.json`](../../schemas/biofilter-load.schema.json);
 authoritative definitions: `Englib/EnvironmentalBiotech/Biofilter.lean`,
 `Englib/Cert/EnvironmentalBiotech/Biofilter.lean`.

@@ -126,6 +126,7 @@ def verifyServo (c : ServoLit) : Except String VerifiedServo := do
   unless c.kind = "servo-tracking" do
     throw s!"kind: expected \"servo-tracking\", got \"{c.kind}\""
   let n := c.A.size
+  needSome "A" "state" n
   let m := (c.B.getD 0 #[]).size
   let q := (c.E.getD 0 #[]).size
   checkMatrix "A" c.A n n

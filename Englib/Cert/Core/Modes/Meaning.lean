@@ -97,6 +97,32 @@ theorem VerifiedFrequencyBands.out_of_bands (V : VerifiedFrequencyBands) {fa fb 
   refine Modes.freq_out_of_band (by exact_mod_cast hfa) h0 ?_
   simpa [bandLam] using this
 
+/-- What `steadyOk` proves: every mode has `λ > −(2 piHi slowGrowth)²`. -/
+theorem lam_gt_of_steadyOk {n : ℕ} {K M : Fin n → Fin n → ℚ} (hM : ldlOk M = true)
+    (h : steadyOk K M = true) {lam : ℝ} {φ : Fin n → ℝ} (hφ : φ ≠ 0)
+    (he : (MatQ.asMat K).map (Rat.castHom ℝ) *ᵥ φ =
+      lam • ((MatQ.asMat M).map (Rat.castHom ℝ) *ᵥ φ)) :
+    -(2 * (Modes.piHi : ℝ) * slowGrowth) ^ 2 < lam := by
+  have hS := posDef_of_ldlOk h
+  rw [shiftMat_eq, map_shift] at hS
+  simpa using Modes.above (posDef_of_ldlOk hM) hS hφ he
+
+/-- **No mode is unstable**, but for a growth slower than `slowGrowth` (hertz, for `√−λ / 2π`):
+the frequencies of the claim are those of vibrations, not the made-up value `√λ = 0` that a
+negative `λ` has in Lean. -/
+theorem VerifiedFrequencyBands.steady (V : VerifiedFrequencyBands) {lam : ℝ}
+    {φ : Fin V.n → ℝ} (hφ : φ ≠ 0) (he : V.Kr *ᵥ φ = lam • (V.Mr *ᵥ φ)) :
+    -(2 * (Modes.piHi : ℝ) * slowGrowth) ^ 2 < lam := by
+  match ha : V.above with
+  | none => exact lam_gt_of_steadyOk V.hM (V.hSteady ha) hφ he
+  | some f0 =>
+    have hS := posDef_of_ldlOk (V.hA f0 ha)
+    rw [shiftMat_eq, map_shift] at hS
+    have h1 := Modes.above (posDef_of_ldlOk V.hM) hS hφ he
+    have h2 : (0 : ℝ) ≤ (((2 * Modes.piHi * f0) ^ 2 : ℚ) : ℝ) :=
+      Rat.cast_nonneg.2 (sq_nonneg _)
+    exact (neg_nonpos.2 (sq_nonneg _)).trans_lt (h2.trans_lt h1)
+
 /-- **Every real mode has its frequency above `above`.** -/
 theorem VerifiedFrequencyBands.above_ok (V : VerifiedFrequencyBands) {f0 : ℚ}
     (ha : V.above = some f0) {lam : ℝ} {φ : Fin V.n → ℝ} (hφ : φ ≠ 0)

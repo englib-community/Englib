@@ -137,6 +137,7 @@ def verifyDisturbedDwell (c : DisturbedDwellLit) : Except String VerifiedDisturb
   let r := c.modes.size
   if r < 2 then throw "modes: a dwell time needs at least two modes"
   let n := (c.modes.getD 0 default).A.size
+  needSome "modes[0].A" "state" n
   let m := ((c.modes.getD 0 default).B.getD 0 #[]).size
   for j in [0:r] do
     let md := c.modes[j]!

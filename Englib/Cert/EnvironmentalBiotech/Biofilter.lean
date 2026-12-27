@@ -81,6 +81,8 @@ structure VerifiedBiofilterLoad where
   Lmax : Rat
   /-- **Proof** of the check. -/
   ok : BiofilterLoadCheck Vb Q C0 tmin Lmax
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("inlet", C0)]
 
 /-- Validate a raw `biofilter-load` certificate. -/
 def verifyBiofilterLoad (cert : BiofilterLoadLit) : Except String VerifiedBiofilterLoad := do
@@ -92,8 +94,9 @@ def verifyBiofilterLoad (cert : BiofilterLoadLit) : Except String VerifiedBiofil
   let C0 := cert.inlet.toRat
   let tmin := cert.minResidence.toRat
   let Lmax := cert.maxLoading.toRat
+  let hs ← possible? [("inlet", C0)]
   if hok : BiofilterLoadCheck Vb Q C0 tmin Lmax then
-    pure ⟨Vb, Q, C0, tmin, Lmax, hok⟩
+    pure ⟨Vb, Q, C0, tmin, Lmax, hok, hs.down⟩
   else
     unless decide (0 < Vb ∧ 0 < Q) do throw "bed, flow: must be positive"
     unless decide (tmin ≤ Biofilter.residenceQ Vb Q) do

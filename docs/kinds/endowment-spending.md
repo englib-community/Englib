@@ -13,5 +13,7 @@ share that can be spent.
 can cut the fund); the return must be net of fees, and of inflation if the value is meant in
 real terms. Not financial advice.
 
+**Inputs refused**: `spending` outside 0 to 1 (write 90% as `0.9`).
+
 Schema: [`schemas/endowment-spending.schema.json`](../../schemas/endowment-spending.schema.json);
 authoritative definitions: `Englib/Finance/Endowment.lean`, `Englib/Cert/Finance/Endowment.lean`.

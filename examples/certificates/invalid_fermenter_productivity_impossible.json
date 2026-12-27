@@ -1,0 +1,7 @@
+{
+ "kind": "fermenter-productivity",
+ "product": 500,
+ "batchTime": 40,
+ "turnaround": -8,
+ "minProductivity": 10
+}

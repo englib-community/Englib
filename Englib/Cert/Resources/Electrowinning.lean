@@ -84,6 +84,8 @@ structure VerifiedElectrowinningMass where
   m : Rat
   /-- **Proof** of the check. -/
   ok : ElectrowinningMassCheck e I t M z m
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("current", I), ("time", t), ("molarMass", M)] [("efficiency", e)]
 
 /-- **The cell plates at least the mass claimed.** -/
 theorem VerifiedElectrowinningMass.plates (V : VerifiedElectrowinningMass) :
@@ -103,8 +105,9 @@ def verifyElectrowinningMass (cert : ElectrowinningMassLit) :
   let M := cert.molarMass.toRat
   let z := cert.charge.toRat
   let m := cert.minMass.toRat
+  let hs ← possible? [("current", I), ("time", t), ("molarMass", M)] [("efficiency", e)]
   if hok : ElectrowinningMassCheck e I t M z m then
-    pure ⟨e, I, t, M, z, m, hok⟩
+    pure ⟨e, I, t, M, z, m, hok, hs.down⟩
   else
     unless decide (0 < z) do throw "charge: must be positive"
     let got := Electrowinning.massQ e I t M z Constants.faraday

@@ -12,6 +12,8 @@ years, kg, days, (mg/(kg·day))⁻¹.
 **What it does not prove**: the linear low-dose model with the authority's slope factor and exposure
 values; the acceptable risk is set by that authority.
 
+**Inputs refused**: a negative `concentration`.
+
 Schema: [`schemas/cancer-risk.schema.json`](../../schemas/cancer-risk.schema.json);
 authoritative definitions: `Englib/Environmental/CancerRisk.lean`,
 `Englib/Cert/Environmental/CancerRisk.lean`.

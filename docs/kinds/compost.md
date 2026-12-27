@@ -8,3 +8,5 @@ A `compost` certificate gives one `mass` (kg), `carbon` and `nitrogen` fraction 
 [`schemas/compost.schema.json`](../../schemas/compost.schema.json).
 
 **What it proves**: the ratio `∑ mᵢ cᵢ / ∑ mᵢ nᵢ` lies between `low` and `high`.
+
+**Inputs refused**: a negative `mass`, `carbon` or `nitrogen`.

@@ -7,6 +7,7 @@ module
 
 public import Englib.Cert.Basic
 public import Englib.Geomatic.Shoelace.Defs
+public import Englib.Core.Structure.PolygonSection.Defs
 
 /-!
 # Parcel area certificates (JSON)
@@ -29,6 +30,8 @@ the ground differs by the scale factor of the map projection.
 
 * `Cert.VerifiedParcel.area_eq`: **the area is exactly half the shoelace sum**, wherever the
   origin of the grid is.
+* `Cert.VerifiedParcel.uncrossed`: no two sides cross each other, for a parcel with at most
+  `Cert.crossingMax` corners (in a figure of eight, the two loops would be subtracted).
 
 ## Tags
 
@@ -53,6 +56,25 @@ structure ParcelLit where
   area : RatLit
   deriving FromJson, ToJson, Repr
 
+/-- The sides of a parcel are compared two by two for crossings up to this many corners; the time
+grows with the square of their number. A choice of this library: larger parcels are accepted, and
+the verdict says that crossings were not looked for. -/
+def crossingMax : Nat := 300
+
+/-- **Side `i` and side `j` of the parcel cross**: the two ends of each lie on strictly opposite
+sides of the other. Sides that only touch do not count: a corner given twice, or a cut to a hole
+and back, leaves the shoelace sum right. Side `i` goes from corner `i` to the next one. -/
+def SidesCross {n : Nat} (x y : Fin n → Rat) (i j : Fin n) : Prop :=
+  let a := (x i, y i)
+  let b := (x (Shoelace.nextQ i), y (Shoelace.nextQ i))
+  let c := (x j, y j)
+  let d := (x (Shoelace.nextQ j), y (Shoelace.nextQ j))
+  PolygonSection.orient a b c * PolygonSection.orient a b d < 0 ∧
+    PolygonSection.orient c d a * PolygonSection.orient c d b < 0
+
+instance {n : Nat} (x y : Fin n → Rat) (i j : Fin n) : Decidable (SidesCross x y i j) := by
+  unfold SidesCross; infer_instance
+
 /-- A verified parcel certificate. -/
 structure VerifiedParcel where
   /-- Number of corners. -/
@@ -65,6 +87,8 @@ structure VerifiedParcel where
   A : Rat
   /-- **Proof** of the check. -/
   ok : 3 ≤ n ∧ (Shoelace.twiceAreaQ x y).abs / 2 = A
+  /-- **Proof** that no two sides cross, for at most `crossingMax` corners. -/
+  uncrossed : n ≤ crossingMax → ∀ i j : Fin n, i < j → ¬ SidesCross x y i j
 
 /-- Validate a raw `parcel-area` certificate. -/
 def verifyParcel (c : ParcelLit) : Except String VerifiedParcel := do
@@ -76,7 +100,16 @@ def verifyParcel (c : ParcelLit) : Except String VerifiedParcel := do
   let x : Fin n → Rat := fun i => vecEntry c.x i
   let y : Fin n → Rat := fun i => vecEntry c.y i
   let A := c.area.toRat
-  if h : 3 ≤ n ∧ (Shoelace.twiceAreaQ x y).abs / 2 = A then pure ⟨n, x, y, A, h⟩
+  if h : 3 ≤ n ∧ (Shoelace.twiceAreaQ x y).abs / 2 = A then
+    if hc : n ≤ crossingMax → ∀ i j : Fin n, i < j → ¬ SidesCross x y i j then
+      pure ⟨n, x, y, A, h, hc⟩
+    else
+      for i in List.finRange n do
+        for j in List.finRange n do
+          if i < j ∧ SidesCross x y i j then
+            throw s!"side {i.val} (from corner {i.val}) and side {j.val} cross each other: the \
+              corners are not in order around the parcel, so the formula does not give its area"
+      throw "two sides cross each other"
   else
     unless 3 ≤ n do throw "x, y: a parcel needs at least three corners"
     throw s!"the area is {(Shoelace.twiceAreaQ x y).abs / 2} m² (about \
@@ -108,7 +141,8 @@ def checkParcelArea : KindCheck := .json fun j => do
   let V ← verifyParcelOfJson j
   pure ("area-exact",
     s!"  ({V.n} corners, {V.A} m²; ",
-    ["surveyed coordinates"])
+    ["surveyed coordinates"] ++ if V.n ≤ crossingMax then [] else
+      [s!"sides that do not cross (not checked for more than {crossingMax} corners)"])
 
 /-- The certificate kinds of this module, with their handlers and help lines. -/
 def kinds : List KindEntry := [

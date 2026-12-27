@@ -75,6 +75,8 @@ structure VerifiedMuscle where
   Mmax : Rat
   /-- **Proof** of the check. -/
   ok : MuscleCheck W a b Mmax
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("weight", W), ("loadArm", b)]
 
 /-- Validate a raw `muscle-force` certificate. -/
 def verifyMuscle (c : MuscleLit) : Except String VerifiedMuscle := do
@@ -85,8 +87,9 @@ def verifyMuscle (c : MuscleLit) : Except String VerifiedMuscle := do
   let a := c.muscleArm.toRat
   let b := c.loadArm.toRat
   let Mmax := c.maxMuscle.toRat
+  let hs ← possible? [("weight", W), ("loadArm", b)]
   if h : MuscleCheck W a b Mmax then
-    pure ⟨W, a, b, Mmax, h⟩
+    pure ⟨W, a, b, Mmax, h, hs.down⟩
   else
     unless decide (0 < a) do throw "muscleArm: must be positive"
     let got := W * (b / a)

@@ -81,6 +81,8 @@ structure VerifiedFuelCo2 where
   E : Rat
   /-- **Proof** of the check. -/
   ok : FuelCo2Check m cs Mco2 Mc E
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("fuel", m)]
 
 /-- Validate a raw `fuel-co2` certificate. -/
 def verifyFuelCo2 (c : FuelCo2Lit) : Except String VerifiedFuelCo2 := do
@@ -92,8 +94,9 @@ def verifyFuelCo2 (c : FuelCo2Lit) : Except String VerifiedFuelCo2 := do
   let Mco2 := c.co2Molar.toRat
   let Mc := c.carbonMolar.toRat
   let E := c.cap.toRat
+  let hs ← possible? [("fuel", m)]
   if h : FuelCo2Check m cs Mco2 Mc E then
-    pure ⟨m, cs, Mco2, Mc, E, h⟩
+    pure ⟨m, cs, Mco2, Mc, E, h, hs.down⟩
   else
     unless decide (0 < cs ∧ 0 < Mco2 ∧ 0 < Mc) do
       throw "carbonShare, co2Molar, carbonMolar: must be positive"

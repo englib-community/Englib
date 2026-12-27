@@ -13,6 +13,8 @@ the theorem covers every lower height. A refusal gives the highest height allowe
 size only, not the sharpness (blur, motion, atmosphere) or the accuracy of the map made from
 the photographs.
 
+**Inputs refused**: a negative `height`.
+
 Schema: [`schemas/ground-sample.schema.json`](../../schemas/ground-sample.schema.json);
 authoritative definitions: `Englib/Geomatic/Photogrammetry.lean`,
 `Englib/Cert/Geomatic/GroundSample.lean`.

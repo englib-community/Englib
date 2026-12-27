@@ -73,6 +73,8 @@ structure VerifiedFollowing where
   g : Rat
   /-- **Proof** of the check. -/
   ok : 0 < aL ∧ aL ≤ aF ∧ v * t ≤ g
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("speed", v), ("reaction", t)]
 
 /-- Validate a raw `following` certificate. -/
 def verifyFollowing (c : FollowingLit) : Except String VerifiedFollowing := do
@@ -83,7 +85,8 @@ def verifyFollowing (c : FollowingLit) : Except String VerifiedFollowing := do
   let aL := c.leaderBraking.toRat
   let aF := c.followerBraking.toRat
   let g := c.gap.toRat
-  if h : 0 < aL ∧ aL ≤ aF ∧ v * t ≤ g then pure ⟨v, t, aL, aF, g, h⟩
+  let hs ← possible? [("speed", v), ("reaction", t)]
+  if h : 0 < aL ∧ aL ≤ aF ∧ v * t ≤ g then pure ⟨v, t, aL, aF, g, h, hs.down⟩
   else
     unless decide (0 < aL) do throw "leaderBraking: must be positive"
     unless decide (aL ≤ aF) do

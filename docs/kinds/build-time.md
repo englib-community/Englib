@@ -12,6 +12,8 @@ claim.
 **What it does not prove**: one time per layer; supports, cooling and post-processing are not
 counted.
 
+**Inputs refused**: a negative `height` or `timePerLayer`.
+
 Schema: [`schemas/build-time.schema.json`](../../schemas/build-time.schema.json);
 authoritative definitions: `Englib/Manufacturing/Additive.lean`,
 `Englib/Cert/Manufacturing/BuildTime.lean`.

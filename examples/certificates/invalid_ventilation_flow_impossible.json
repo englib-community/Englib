@@ -1,0 +1,8 @@
+{
+ "kind": "ventilation-flow",
+ "airChanges": -2,
+ "volume": 300,
+ "perPerson": 30,
+ "people": 25,
+ "flow": 800
+}

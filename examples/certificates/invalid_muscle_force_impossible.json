@@ -1,0 +1,7 @@
+{
+ "kind": "muscle-force",
+ "weight": -50,
+ "muscleArm": 0.04,
+ "loadArm": 0.35,
+ "maxMuscle": 450
+}

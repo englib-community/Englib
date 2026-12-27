@@ -72,6 +72,8 @@ structure VerifiedEngineEfficiency where
   eta : Rat
   /-- **Proof** of the check. -/
   ok : EngineEfficiencyCheck b H eta
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [] [("efficiency computed", FuelUse.efficiencyQ b H)]
 
 /-- Validate a raw `engine-efficiency` certificate. -/
 def verifyEngineEfficiency (c : EngineEfficiencyLit) : Except String VerifiedEngineEfficiency := do
@@ -81,8 +83,9 @@ def verifyEngineEfficiency (c : EngineEfficiencyLit) : Except String VerifiedEng
   let b := c.consumption.toRat
   let H := c.heatingValue.toRat
   let eta := c.minEfficiency.toRat
+  let hs ← possible? [] [("efficiency computed", FuelUse.efficiencyQ b H)]
   if h : EngineEfficiencyCheck b H eta then
-    pure ⟨b, H, eta, h⟩
+    pure ⟨b, H, eta, h, hs.down⟩
   else
     unless decide (0 < b ∧ 0 < H) do throw "consumption, heatingValue: must be positive"
     let got := FuelUse.efficiencyQ b H

@@ -65,3 +65,5 @@ usually not passive.
 | `the passivity matrix has M[input j, input j] = v < 0: ... a pulse on input j takes out more energy than it puts in` | `ν` or `ρ` too large, or the system is not passive |
 | `the passivity matrix has M[state i, state i] = v < 0: ... does not dissipate enough` | `P` is not a storage function with these excesses (`ρ` too large, another system) |
 | `the passivity matrix of P, nu and rho ≠ LM·diag(DM)·LMᵀ` | passivity not proved for this system (wrong `P` or factorisation, a non-collocated output) |
+
+**Inputs refused**: a system with no state.

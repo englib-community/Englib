@@ -34,7 +34,10 @@ is enough:
    with explicit error handling.
 4. **Small imports.** Import the specific Mathlib files you need, never
    `import Mathlib`. Modules that need only Lean core stay Mathlib-free.
-5. **Every Bool checker has a soundness theorem** linking it to the `Prop`.
+5. **Every Bool checker has a soundness theorem** linking it to the `Prop`. A theorem can be true and
+   say nothing: `1 / 0 = 0` and `√(−1) = 0` in Lean, a negative mass passes a limit, and "for all"
+   holds for an empty list. A checker refuses such inputs (`Cert.possible?`, `Cert.needSome`,
+   `Formula.Defined`).
 6. **Mathlib conventions**: naming (`snake_case` theorems, `UpperCamelCase`
    types and `Prop`s), a docstring on every definition, lines of at most 100
    characters, and the standard file header. Every file under `Englib/` is a module, as in

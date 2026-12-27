@@ -1,0 +1,8 @@
+{
+ "kind": "stiff-tie-mass",
+ "density": -2700,
+ "modulus": 70000000000,
+ "stiffness": 10000000,
+ "length": 0.5,
+ "maxMass": 0.1
+}

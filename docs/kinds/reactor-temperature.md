@@ -13,6 +13,8 @@ and the rise; the conversion and the cooling number have none.
 **What it does not prove**: a steady, well-mixed tank; the conversion at this temperature comes from
 the kinetics, and start-up, runaway and multiple steady states are other checks.
 
+**Inputs refused**: `conversion` outside 0 to 1 (write 90% as `0.9`).
+
 Schema: [`schemas/reactor-temperature.schema.json`](../../schemas/reactor-temperature.schema.json);
 authoritative definitions: `Englib/Chemical/HotReactor.lean`,
 `Englib/Cert/Chemical/ReactorTemperature.lean`.

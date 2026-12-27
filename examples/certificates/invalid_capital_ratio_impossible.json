@@ -1,0 +1,17 @@
+{
+ "kind": "capital-ratio",
+ "capital": 30,
+ "exposures": [
+  500,
+  300,
+  200,
+  100
+ ],
+ "weights": [
+  0,
+  "-1/5",
+  0.5,
+  1
+ ],
+ "minimum": 0.08
+}

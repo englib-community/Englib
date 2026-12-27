@@ -16,6 +16,8 @@ highest, `margin × f ≤ fₙ`.
 or a test; higher modes, galloping, buffeting and the vibration amplitude near resonance are not
 checked; the wind speed at the height of the structure comes from the applicable standard.
 
+**Inputs refused**: a negative `maxWindSpeed`.
+
 Schema: [`schemas/vortex-shedding.schema.json`](../../schemas/vortex-shedding.schema.json);
 authoritative definitions: `Englib/FluidThermal/Fluid/VortexShedding.lean`,
 `Englib/Cert/FluidThermal/Fluid/VortexShedding.lean`.

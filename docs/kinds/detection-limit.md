@@ -13,6 +13,8 @@ the theorem covers every higher concentration.
 `k` (often 3) comes from the method or guideline that applies, which the certificate carries.
 Detection is not quantification (often `10 σ / m`).
 
+**Inputs refused**: a negative `sigma` or `factor`.
+
 Schema: [`schemas/detection-limit.schema.json`](../../schemas/detection-limit.schema.json);
 authoritative definitions: `Englib/EnvironmentalBiotech/Detection.lean`,
 `Englib/Cert/EnvironmentalBiotech/Detection.lean`.

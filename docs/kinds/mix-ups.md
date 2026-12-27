@@ -34,3 +34,5 @@ give one of them a different coding, pin count or shape`.
 
 Schema: [`schemas/mix-ups.schema.json`](../../schemas/mix-ups.schema.json); definitions:
 `Englib/Practice/MixUps.lean`, `Englib/Cert/Practice/MixUps.lean`.
+
+**Inputs refused**: an empty list of zones.

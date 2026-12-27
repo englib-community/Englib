@@ -84,6 +84,8 @@ structure VerifiedCapitalRatio where
   k : Rat
   /-- **Proof** of the check. -/
   ok : CapitalRatioCheck C a w k
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible (amountsOf "weights" w)
 
 /-- Validate a raw `capital-ratio` certificate. -/
 def verifyCapitalRatio (c : CapitalRatioLit) : Except String VerifiedCapitalRatio := do
@@ -98,7 +100,8 @@ def verifyCapitalRatio (c : CapitalRatioLit) : Except String VerifiedCapitalRati
   let w : Fin n → Rat := fun i => vecEntry c.weights i
   let C := c.capital.toRat
   let k := c.minimum.toRat
-  if h : CapitalRatioCheck C a w k then pure ⟨n, C, a, w, k, h⟩
+  let hs ← possible? (amountsOf "weights" w)
+  if h : CapitalRatioCheck C a w k then pure ⟨n, C, a, w, k, h, hs.down⟩
   else
     unless decide (∀ i, 0 ≤ a i) do throw "exposures: an exposure is negative"
     let R := CapitalRatio.rwaQ w a

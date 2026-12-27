@@ -1,0 +1,8 @@
+{
+ "kind": "vessel",
+ "pressure": 1.6,
+ "radius": 500,
+ "thickness": 10,
+ "ratio": 0,
+ "allowable": 120
+}

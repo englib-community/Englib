@@ -82,6 +82,8 @@ structure VerifiedVortex where
   k : Rat
   /-- **Proof** of the check. -/
   ok : VortexCheck St D fn U k
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("maxWindSpeed", U)]
 
 /-- Validate a raw `vortex-shedding` certificate. -/
 def verifyVortex (c : VortexLit) : Except String VerifiedVortex := do
@@ -93,8 +95,9 @@ def verifyVortex (c : VortexLit) : Except String VerifiedVortex := do
   let fn := c.naturalFrequency.toRat
   let U := c.maxWindSpeed.toRat
   let k := c.margin.toRat
+  let hs ← possible? [("maxWindSpeed", U)]
   if h : VortexCheck St D fn U k then
-    pure ⟨St, D, fn, U, k, h⟩
+    pure ⟨St, D, fn, U, k, h, hs.down⟩
   else
     unless decide (0 < St ∧ 0 < D ∧ 0 < fn) do
       throw "strouhal, diameter, naturalFrequency: must be positive"

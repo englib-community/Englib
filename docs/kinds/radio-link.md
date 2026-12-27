@@ -15,6 +15,8 @@ rain, foliage or obstacles in the Fresnel zone; aligned antennas; cable and conn
 must be counted in the gains; noise and interference set the sensitivity, which comes from the
 receiver's data.
 
+**Inputs refused**: a negative `sensitivity`.
+
 Schema: [`schemas/radio-link.schema.json`](../../schemas/radio-link.schema.json);
 authoritative definitions: `Englib/Communications/Radio.lean`,
 `Englib/Cert/Communications/Radio.lean`.

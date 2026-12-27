@@ -89,6 +89,7 @@ def verifyForced (c : ForcedLit) : Except String VerifiedForced := do
   unless c.kind = "forced-vibration" do
     throw s!"kind: expected \"forced-vibration\", got \"{c.kind}\""
   let n := c.M.size
+  needSome "M" "unknown" n
   checkMatrix "M" c.M n n
   checkMatrix "C" c.C n n
   checkMatrix "K" c.K n n

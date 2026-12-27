@@ -1,0 +1,7 @@
+{
+ "kind": "loop-load",
+ "supply": 24,
+ "minVoltage": -12,
+ "fullCurrent": 20,
+ "loop": 0.5
+}

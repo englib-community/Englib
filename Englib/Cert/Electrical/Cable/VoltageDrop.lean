@@ -79,6 +79,8 @@ structure VerifiedCables where
   U : Fin n → Rat
   /-- **Proof** of the check. -/
   ok : ∀ i, CircuitOk (ρ i) (L i) (I i) (A i) (U i)
+  /-- **Proof** that the inputs are possible: no length and no current is negative. -/
+  possible : Possible (amountsOf "length" L ++ amountsOf "current" I)
 
 /-- Validate a raw `cables` certificate. -/
 def verifyCables (c : CablesLit) : Except String VerifiedCables := do
@@ -95,7 +97,9 @@ def verifyCables (c : CablesLit) : Except String VerifiedCables := do
   let I : Fin n → Rat := fun i => vecEntry c.current i
   let A : Fin n → Rat := fun i => vecEntry c.area i
   let U : Fin n → Rat := fun i => vecEntry c.maxDrop i
-  if h : ∀ i, CircuitOk (ρ i) (L i) (I i) (A i) (U i) then pure ⟨n, ρ, L, I, A, U, h⟩
+  let hs ← possible? (amountsOf "length" L ++ amountsOf "current" I)
+  if h : ∀ i, CircuitOk (ρ i) (L i) (I i) (A i) (U i) then
+    pure ⟨n, ρ, L, I, A, U, h, hs.down⟩
   else
     for i in List.finRange n do
       unless decide (0 ≤ ρ i ∧ 0 < A i) do

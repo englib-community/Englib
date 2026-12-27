@@ -1,0 +1,7 @@
+{
+ "kind": "build-time",
+ "height": -50,
+ "layer": 0.2,
+ "timePerLayer": 12,
+ "maxTime": 3000
+}

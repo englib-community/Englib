@@ -78,6 +78,8 @@ structure VerifiedChuteSlide where
   a : Rat
   /-- **Proof** of the check. -/
   ok : ChuteSlideCheck g s c mu a
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("friction", mu)] [("sine", s), ("cosine", c)]
 
 /-- Validate a raw `chute-slide` certificate. -/
 def verifyChuteSlide (cert : ChuteSlideLit) : Except String VerifiedChuteSlide := do
@@ -89,8 +91,9 @@ def verifyChuteSlide (cert : ChuteSlideLit) : Except String VerifiedChuteSlide :
   let c := cert.cosine.toRat
   let mu := cert.friction.toRat
   let a := cert.minAccel.toRat
+  let hs ← possible? [("friction", mu)] [("sine", s), ("cosine", c)]
   if hok : ChuteSlideCheck g s c mu a then
-    pure ⟨g, s, c, mu, a, hok⟩
+    pure ⟨g, s, c, mu, a, hok, hs.down⟩
   else
     unless decide (0 < g ∧ 0 < a) do throw "gravity, minAccel: must be positive"
     throw s!"acceleration: {showShort (Chute.accelQ g s c mu)} m/s², less than the {showShort a} \

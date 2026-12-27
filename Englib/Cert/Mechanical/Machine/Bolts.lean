@@ -90,6 +90,8 @@ structure VerifiedBolts where
   γpos : 0 < γ
   /-- **Proof**: the load is within the capacity. -/
   ok : load ≤ Fasteners.tensionCapacity count thread cls γ
+  /-- **Proof** that the load is possible: a load that pulls on the bolts is not negative. -/
+  possible : Possible [("load", load)]
 
 /-- The coarse threads, smallest first. -/
 @[macro_inline] def coarseThreads : List (String × Fasteners.Thread) :=
@@ -150,10 +152,11 @@ def verifyBolts (c : BoltsLit) : Except String VerifiedBolts := do
     if c.count = 0 then throw "count: give at least one bolt"
     let load := c.load.toRat
     let γ := c.safetyFactor.toRat
+    let hs ← possible? [("load", load)]
     if hγ : 0 < γ then
       if h : load ≤ Fasteners.tensionCapacity c.count t k γ then
         pure ⟨c.thread, t, Catalog.mem_of_find? ht, c.«class», k, Catalog.mem_of_find? hk,
-          c.count, load, γ, hγ, h⟩
+          c.count, load, γ, hγ, h, hs.down⟩
       else
         let cap := Fasteners.tensionCapacity c.count t k γ
         throw s!"{c.count} × {c.thread} class {c.«class»} hold {showShort (roundSig cap false)} \

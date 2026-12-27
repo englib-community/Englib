@@ -1,0 +1,7 @@
+{
+ "kind": "enzyme-activity",
+ "initial": 100,
+ "rate": 0.01,
+ "time": -24,
+ "minActivity": 75
+}

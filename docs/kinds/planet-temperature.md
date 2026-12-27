@@ -13,6 +13,8 @@ uses its lower bound. Units: W/m², fractions, K.
 **What it does not prove**: a sphere at one uniform temperature, with albedo and emissivity averaged
 over it; an atmosphere, day and night and heat from inside are not modelled.
 
+**Inputs refused**: `albedo` or `emissivity` outside 0 to 1 (write 90% as `0.9`).
+
 Schema: [`schemas/planet-temperature.schema.json`](../../schemas/planet-temperature.schema.json);
 authoritative definitions: `Englib/Environmental/PlanetBalance.lean`, `Englib/Core/Constants.lean`,
 `Englib/Cert/Environmental/PlanetTemperature.lean`.

@@ -166,6 +166,7 @@ def verifyFixedPoint (c : FixedPointLit) : Except String VerifiedFixedPoint := d
   unless c.kind = "fixed-point-controller" do
     throw s!"kind: expected \"fixed-point-controller\", got \"{c.kind}\""
   let n := c.A.size
+  needSome "A" "state" n
   let m := c.gain.size
   checkMatrix "A" c.A n n
   checkMatrix "B" c.B n m

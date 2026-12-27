@@ -1,0 +1,8 @@
+{
+ "kind": "order-cost",
+ "demand": -12000,
+ "orderCost": 50,
+ "holdingCost": 2,
+ "quantity": 800,
+ "maxCost": 1600
+}

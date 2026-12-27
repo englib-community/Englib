@@ -87,6 +87,8 @@ structure VerifiedSettlingCapture where
   u : Rat
   /-- **Proof** of the check. -/
   ok : SettlingCaptureCheck rho g mu d H L u
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("depth", H)]
 
 /-- Validate a raw `settling-capture` certificate. -/
 def verifySettlingCapture (cert : SettlingCaptureLit) : Except String VerifiedSettlingCapture := do
@@ -101,8 +103,9 @@ def verifySettlingCapture (cert : SettlingCaptureLit) : Except String VerifiedSe
   let H := cert.depth.toRat
   let L := cert.length.toRat
   let u := cert.flowSpeed.toRat
+  let hs ← possible? [("depth", H)]
   if hok : SettlingCaptureCheck rho g mu d H L u then
-    pure ⟨rho, g, mu, d, H, L, u, hok⟩
+    pure ⟨rho, g, mu, d, H, L, u, hok, hs.down⟩
   else
     unless decide (0 < mu ∧ 0 < d ∧ 0 < L ∧ 0 < u) do
       throw "viscosity, diameter, length, flowSpeed: must be positive"

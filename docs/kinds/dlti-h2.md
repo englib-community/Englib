@@ -54,3 +54,5 @@ continuous value.
 | `P − AᵀPA − CᵀC ≠ LM·diag(DM)·LMᵀ` (or `−(AᵀP + PA) − CᵀC ...`) | `P` does not bound the output energy of this system |
 | `trace(BᵀPB + DᵀD) = t > nu = ν: the claimed bound is too small` | `ν` below what `P` proves |
 | `D must be 0 in continuous time` | a direct feedthrough makes the continuous `H₂` norm infinite |
+
+**Inputs refused**: a system with no state.

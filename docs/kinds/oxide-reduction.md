@@ -11,6 +11,8 @@ hydrogen) can run at a temperature, and at any higher one (`Englib.Resources.Ell
 **What it does not prove**: ΔH and ΔS constant over the temperatures covered, pure phases at
 standard pressure; thermodynamics says that it can run, not how fast.
 
+**Inputs refused**: a negative `temperature`.
+
 Schema: [`schemas/oxide-reduction.schema.json`](../../schemas/oxide-reduction.schema.json);
 authoritative definitions: `Englib/Resources/Ellingham.lean`,
 `Englib/Cert/Resources/OxideReduction.lean`.

@@ -79,6 +79,8 @@ structure VerifiedSwitchingPower where
   P : Rat
   /-- **Proof** of the check. -/
   ok : SwitchingPowerCheck a C Vdd f P
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("activity", a), ("capacitance", C), ("frequency", f)]
 
 /-- Validate a raw `switching-power` certificate. -/
 def verifySwitchingPower (cert : SwitchingPowerLit) : Except String VerifiedSwitchingPower := do
@@ -91,8 +93,9 @@ def verifySwitchingPower (cert : SwitchingPowerLit) : Except String VerifiedSwit
   let Vdd := cert.voltage.toRat
   let f := cert.frequency.toRat
   let P := cert.maxPower.toRat
+  let hs ← possible? [("activity", a), ("capacitance", C), ("frequency", f)]
   if hok : SwitchingPowerCheck a C Vdd f P then
-    pure ⟨a, C, Vdd, f, P, hok⟩
+    pure ⟨a, C, Vdd, f, P, hok, hs.down⟩
   else
     let got := Switching.powerQ a C Vdd f
     throw s!"power: {showShort got} W, more than the {showShort P} W claimed{beyondText got P}. \

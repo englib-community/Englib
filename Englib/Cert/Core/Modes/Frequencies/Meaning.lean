@@ -180,6 +180,35 @@ theorem VerifiedModeFrequencies.counts (V : VerifiedModeFrequencies)
       omega
     · intro h2; simp at h2
 
+/-- **No mode is unstable**, but for a growth slower than `slowGrowth` (hertz, for `√−λ / 2π`):
+the frequencies counted are those of vibrations, not the made-up value `√λ = 0` that a negative `λ`
+has in Lean. -/
+theorem VerifiedModeFrequencies.steady (V : VerifiedModeFrequencies)
+    (B : ModeCount.ModeBasis V.Kr V.Mr) (i : Fin V.n) :
+    -(2 * (Modes.piHi : ℝ) * slowGrowth) ^ 2 < B.lam i := by
+  by_cases h1 : (V.claims.any fun c => c.1 == 1) = false
+  · refine lam_gt_of_steadyOk V.hM (V.hSteady h1) (φ := B.φ i) (fun h => ?_) (B.eig i)
+    simpa [h] using B.orth i i
+  · obtain ⟨⟨k, lo, hi⟩, hc, hk⟩ := List.any_eq_true.1 (Bool.not_eq_false _ ▸ h1)
+    have hk : k = 1 := by simpa using hk
+    subst hk
+    have h := V.hC _ hc
+    simp only [claimOk, Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨⟨-, h1⟩, -⟩ := h
+    revert h1
+    split
+    · next c hc1 =>
+      intro h1
+      have e := card_below_of B hc1
+      simp only [decide_eq_true_eq] at h1
+      have h0 : (Finset.univ.filter (B.lam · < ((lamLo lo : ℚ) : ℝ))).card = 0 := by omega
+      have hi := Finset.filter_eq_empty_iff.1 (Finset.card_eq_zero.1 h0) (Finset.mem_univ i)
+      have h2 : (0 : ℝ) ≤ ((lamLo lo : ℚ) : ℝ) := Rat.cast_nonneg.2 (sq_nonneg _)
+      have h3 : (0 : ℝ) < (2 * (Modes.piHi : ℝ) * slowGrowth) ^ 2 := by
+        norm_num [Modes.piHi, slowGrowth]
+      linarith [not_lt.1 hi]
+    · intro h1; simp at h1
+
 /-- Casting `A v` to the reals. -/
 theorem cast_mulVec {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (v : Fin n → ℚ) :
     (fun i => ((A *ᵥ v) i : ℝ)) = A.map (Rat.castHom ℝ) *ᵥ fun i => (v i : ℝ) := by

@@ -10,3 +10,5 @@ each, and the list `clashes` of pairs of box numbers (from 0). Schema:
 
 **What it proves**: the list is exactly right: two boxes not listed share no point, and two boxes
 listed share one. Boxes are only the bounding boxes of the real elements.
+
+**Inputs refused**: a model with no box.

@@ -47,3 +47,5 @@ this kind. Exact linear modes only; disturbances are not covered yet.
 **Error messages** are those of `dlti-lyapunov`, plus `modes: at least one mode is needed`,
 `modes[j].A: …` (shapes), `modes[j].D2[i] is negative: … (rho too small for this P)` and
 `mode j: rho·P - Aᵀ·P·A ≠ L2·diag(D2)·L2ᵀ (the factorisation does not fit this mode's A)`.
+
+**Inputs refused**: a system with no state.

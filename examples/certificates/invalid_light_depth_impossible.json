@@ -1,0 +1,7 @@
+{
+ "kind": "light-depth",
+ "surface": 1500,
+ "attenuation": 0.8,
+ "depth": -3,
+ "minLight": 100
+}

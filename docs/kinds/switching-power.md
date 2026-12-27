@@ -11,6 +11,8 @@ the supply `V` and the clock `f`. Units: F, V, Hz, W.
 **What it does not prove**: dynamic power only: leakage and short-circuit currents add to it; the
 activity factor comes from simulating the workload.
 
+**Inputs refused**: a negative `activity`, `capacitance` or `frequency`.
+
 Schema: [`schemas/switching-power.schema.json`](../../schemas/switching-power.schema.json);
 authoritative definitions: `Englib/Electronics/Switching.lean`,
 `Englib/Cert/Electronics/SwitchingPower.lean`.

@@ -1,0 +1,8 @@
+{
+ "kind": "solar-gain",
+ "shading": "-1/2",
+ "transmittance": 0.6,
+ "area": 4,
+ "irradiance": 600,
+ "maxGain": 750
+}

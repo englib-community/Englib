@@ -13,6 +13,8 @@ currency per order, currency per unit and year, units, currency per year.
 **What it does not prove**: steady demand, instant delivery, no shortages and no quantity discounts;
 the price of the goods is not part of the cost.
 
+**Inputs refused**: a negative `demand`, `orderCost` or `holdingCost`.
+
 Schema: [`schemas/order-cost.schema.json`](../../schemas/order-cost.schema.json);
 authoritative definitions: `Englib/Manufacturing/Inventory.lean`,
 `Englib/Cert/Manufacturing/OrderCost.lean`.

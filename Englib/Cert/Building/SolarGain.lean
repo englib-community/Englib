@@ -78,6 +78,8 @@ structure VerifiedSolarGain where
   Q : Rat
   /-- **Proof** of the check. -/
   ok : SolarGainCheck f gv A I Q
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("shading", f)]
 
 /-- Validate a raw `solar-gain` certificate. -/
 def verifySolarGain (cert : SolarGainLit) : Except String VerifiedSolarGain := do
@@ -89,8 +91,9 @@ def verifySolarGain (cert : SolarGainLit) : Except String VerifiedSolarGain := d
   let A := cert.area.toRat
   let I := cert.irradiance.toRat
   let Q := cert.maxGain.toRat
+  let hs ← possible? [("shading", f)]
   if hok : SolarGainCheck f gv A I Q then
-    pure ⟨f, gv, A, I, Q, hok⟩
+    pure ⟨f, gv, A, I, Q, hok, hs.down⟩
   else
     unless decide (0 ≤ gv * A * I) do
       throw "transmittance, area, irradiance: their product must not be negative"

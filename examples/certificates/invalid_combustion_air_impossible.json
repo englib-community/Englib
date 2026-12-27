@@ -1,0 +1,8 @@
+{
+ "kind": "combustion-air",
+ "carbon": 1,
+ "hydrogen": -2,
+ "oxygenAtoms": 0,
+ "supplied": 2.3,
+ "minRatio": 1.1
+}

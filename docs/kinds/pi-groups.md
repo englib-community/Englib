@@ -39,3 +39,5 @@ phenomenon depends on these quantities and no others is evidence.
 
 The Python producer `pi_groups` finds a complete set with integer exponents;
 `pi_groups_certificate` writes the certificate.
+
+**Inputs refused**: no quantity.

@@ -72,6 +72,9 @@ structure VerifiedThermalShock where
   σf : Rat
   /-- **Proof** of the check. -/
   ok : 0 < E * α ∧ ν < 1 ∧ ThermalShock.stressQ E α ν ΔT ≤ σf
+  /-- **Proof** for the opposite jump: a negative jump (heating instead of cooling) is no way
+  around the check. -/
+  reversed : ThermalShock.stressQ E α ν (-ΔT) ≤ σf
 
 /-- The thermal stress as a function of the temperature jump, modulus, expansion and Poisson's
 ratio, and those inputs by name, for advice (`adviseOk`, `adviseFail`). -/
@@ -88,12 +91,13 @@ def verifyThermalShock (c : ThermalShockLit) : Except String VerifiedThermalShoc
   let ν := c.poisson.toRat
   let ΔT := c.jump.toRat
   let σf := c.strength.toRat
-  if h : 0 < E * α ∧ ν < 1 ∧ ThermalShock.stressQ E α ν ΔT ≤ σf then
-    pure ⟨E, α, ν, ΔT, σf, h⟩
+  if h : (0 < E * α ∧ ν < 1 ∧ ThermalShock.stressQ E α ν ΔT ≤ σf) ∧
+      ThermalShock.stressQ E α ν (-ΔT) ≤ σf then
+    pure ⟨E, α, ν, ΔT, σf, h.1, h.2⟩
   else
     unless decide (0 < E * α ∧ ν < 1) do
       throw "modulus and expansion must be positive, poisson below 1"
-    let (f, xs) := thermalShockModel E α ν ΔT
+    let (f, xs) := thermalShockModel E α ν ΔT.abs
     throw s!"the jump is {showDec ΔT 1} K, but the material survives at most \
       {showDec (ThermalShock.maxJumpQ σf ν E α) 1} K.{adviseFail f xs σf true}"
 

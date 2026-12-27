@@ -1,0 +1,6 @@
+{
+ "kind": "coulomb-blockade",
+ "capacitance": 1e-18,
+ "temperature": -77,
+ "ratio": 10
+}

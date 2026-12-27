@@ -111,3 +111,5 @@ matrix, then the result of `common_lyapunov_search`; pass `P` (for instance from
 solver, rounded) when none works. When no common
 `P` exists at all, slow switching may still be stable: see
 [Dwell time](dlti-dwell-time.md).
+
+**Inputs refused**: a system with no state; a negative `mu` (no disturbance has such a size).

@@ -9,6 +9,8 @@ A `dlti-bounded-real` certificate claims that the system
 `x[k+1] = A x[k] + B w[k]`, `z[k] = C x[k] + D w[k]` amplifies the energy of a disturbance `w`
 by at most `γ²` in its output `z`: from rest, `Σ |z[k]|² ≤ γ² Σ |w[k]|²` for every disturbance
 and every horizon. The smallest such `γ` is the `H∞` norm, the peak of the frequency response.
+**Inputs refused**: a system with no state.
+
 Schema: [`schemas/dlti-bounded-real.schema.json`](../../schemas/dlti-bounded-real.schema.json);
 authoritative definitions: `Englib/Control/HInfinity.lean`,
 `Englib/Cert/Control/HInfinity.lean`.

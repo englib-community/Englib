@@ -71,6 +71,8 @@ structure VerifiedEgress where
   P : Rat
   /-- **Proof** of the check. -/
   ok : EgressCheck W w P
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("occupants", P)]
 
 /-- Validate a raw `egress-width` certificate. -/
 def verifyEgress (c : EgressLit) : Except String VerifiedEgress := do
@@ -80,8 +82,9 @@ def verifyEgress (c : EgressLit) : Except String VerifiedEgress := do
   let W := c.width.toRat
   let w := c.perPerson.toRat
   let P := c.occupants.toRat
+  let hs ← possible? [("occupants", P)]
   if h : EgressCheck W w P then
-    pure ⟨W, w, P, h⟩
+    pure ⟨W, w, P, h, hs.down⟩
   else
     unless decide (0 < w) do throw "perPerson: must be positive"
     throw s!"exits: {showShort W} wide serve {showShort (Egress.capacityQ W w)} people, fewer than \

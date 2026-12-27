@@ -74,6 +74,8 @@ structure VerifiedExpectedLoss where
   L : Rat
   /-- **Proof** of the check. -/
   ok : ExpectedLossCheck pd lgd ead L
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("exposure", ead)] [("probability", pd), ("lossGivenDefault", lgd)]
 
 /-- Validate a raw `expected-loss` certificate. -/
 def verifyExpectedLoss (cert : ExpectedLossLit) : Except String VerifiedExpectedLoss := do
@@ -84,8 +86,9 @@ def verifyExpectedLoss (cert : ExpectedLossLit) : Except String VerifiedExpected
   let lgd := cert.lossGivenDefault.toRat
   let ead := cert.exposure.toRat
   let L := cert.maxLoss.toRat
+  let hs ← possible? [("exposure", ead)] [("probability", pd), ("lossGivenDefault", lgd)]
   if hok : ExpectedLossCheck pd lgd ead L then
-    pure ⟨pd, lgd, ead, L, hok⟩
+    pure ⟨pd, lgd, ead, L, hok, hs.down⟩
   else
     unless decide (0 ≤ lgd * ead) do
       throw "lossGivenDefault, exposure: their product must not be negative"

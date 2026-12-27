@@ -91,7 +91,7 @@ def verifyCalibrationChain (c : CalibrationChainLit) :
   let n := c.steps.size
   if n = 0 then throw "steps: none given"
   let k := c.coverage.toRat
-  unless 0 ≤ k do throw "coverage: cannot be negative"
+  unless 0 < k do throw "coverage: must be positive (with 0, every expanded uncertainty is 0)"
   for st in c.steps do
     checkVector st.name #[st.u] 1
     unless 0 ≤ st.u.toRat do throw s!"{st.name}: an uncertainty cannot be negative"
