@@ -71,6 +71,7 @@ in 0.9.4 the same check is written [with `englib.robust`](docs/daily-usage.md#wi
 | calculate with **Python**, MATLAB, Octave or Mathematica | [Daily usage](docs/daily-usage.md) |
 | write programs in **C++, Rust, Java, TypeScript or Fortran** | [Other languages](docs/other-languages.md) |
 | design **structures**, or use a **finite element** program | [Englib for civil engineers and researchers](docs/civil-engineering.md) ([PDF](https://englib-community.github.io/Englib/civil-engineering.pdf)) |
+| design **machines**, or work in solid mechanics, vibration or motion | [Englib for mechanics](docs/mechanics.md) ([PDF](https://englib-community.github.io/Englib/mechanics.pdf)) |
 | train or use **neural networks** and other learned models | [Machine learning: the complete guide](docs/machine-learning.md) ([PDF](https://englib-community.github.io/Englib/machine-learning.pdf)) |
 | do **research** with simulations and experiments | [Verification and validation](docs/research-vv.md) |
 | look for a problem **like yours** | [Examples by problem](docs/examples-by-problem.md): about 400 questions, each with a program |

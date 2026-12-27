@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 298" width="440" height="298" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>Two guesses catch the exact solution between them</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="298" fill="#ffffff"/><rect x="8.0" y="14.0" width="200.0" height="66.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="108.0" y="43.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Displacements</text>
+<text x="108.0" y="61.0" font-size="13" text-anchor="middle" fill="#555555">from your program</text>
+<rect x="232.0" y="14.0" width="200.0" height="66.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="332.0" y="43.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Stresses in balance</text>
+<text x="332.0" y="61.0" font-size="13" text-anchor="middle" fill="#555555">from a second calculation</text>
+<line x1="106.0" y1="80.0" x2="106.0" y2="134.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="334.0" y1="80.0" x2="334.0" y2="134.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="60.0" y1="148.0" x2="380.0" y2="148.0" stroke="#191919" stroke-width="2"/>
+<circle cx="106.0" cy="148.0" r="8" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="334.0" cy="148.0" r="8" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="232.0" cy="148.0" r="8" fill="#d9702b" stroke="#ffffff" stroke-width="1.5"/>
+<text x="220.0" y="130.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">exact solution</text>
+<text x="232.0" y="174.0" font-size="13" text-anchor="middle" fill="#191919">unknown, but here</text>
+<line x1="220.0" y1="198.0" x2="330.0" y2="198.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="220.0" y1="198.0" x2="110.0" y2="198.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="220.0" y="218.0" font-size="13" text-anchor="middle" fill="#191919">this distance can be calculated exactly</text>
+<text x="8.0" y="254.0" font-size="13" text-anchor="start" fill="#191919">The error of the program cannot be larger than the distance</text>
+<text x="8.0" y="272.0" font-size="13" text-anchor="start" fill="#191919">between the two guesses. If both are good, the limit is small.</text></svg>

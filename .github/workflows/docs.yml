@@ -55,7 +55,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      # The figures of the machine-learning and civil slides are those of their guides, as PDF files.
+      # The figures of the slides are those of the guides, as PDF files.
       - name: Make the figures of the slides
         run: |
           sudo apt-get update
@@ -71,6 +71,7 @@ jobs:
             research-vv.tex
             ml-validation.tex
             civil-engineering.tex
+            mechanics.tex
           working_directory: docs/slides
           latexmk_use_lualatex: true
 
@@ -89,6 +90,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends fonts-dejavu
           python3 scripts/build_guide_pdf.py --out site/machine-learning.pdf
           python3 scripts/build_guide_pdf.py --guide civil-engineering --out site/civil-engineering.pdf
+          python3 scripts/build_guide_pdf.py --guide mechanics --out site/mechanics.pdf
 
       # Runs doc-gen4 (API reference into site/docs) and deploys site/.
       - uses: leanprover-community/docgen-action@main

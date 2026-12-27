@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 352" width="440" height="352" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>What is proved, and what stays the engineer&#x27;s task</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="352" fill="#ffffff"/><rect x="4.0" y="6.0" width="432.0" height="72.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="2"/>
+<text x="18.0" y="35.0" font-size="16" text-anchor="start" fill="#191919" font-weight="700">The calculation</text>
+<text x="18.0" y="59.0" font-size="14" text-anchor="start" fill="#555555">limits hold for every value in the ranges</text>
+<text x="424.0" y="35.0" font-size="14" text-anchor="end" fill="#191919" font-weight="700">PROVED</text>
+<rect x="4.0" y="90.0" width="432.0" height="72.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="2"/>
+<text x="18.0" y="119.0" font-size="16" text-anchor="start" fill="#191919" font-weight="700">The result of your program</text>
+<text x="18.0" y="143.0" font-size="14" text-anchor="start" fill="#555555">it solves the equations of the model</text>
+<text x="424.0" y="119.0" font-size="14" text-anchor="end" fill="#191919" font-weight="700">PROVED</text>
+<rect x="4.0" y="174.0" width="432.0" height="72.0" rx="6" fill="#ffffff" stroke="#d9702b" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="18.0" y="203.0" font-size="16" text-anchor="start" fill="#191919" font-weight="700">The model</text>
+<text x="18.0" y="227.0" font-size="14" text-anchor="start" fill="#555555">loads, supports, friction: do they fit?</text>
+<text x="424.0" y="203.0" font-size="14" text-anchor="end" fill="#191919" font-weight="700">YOUR TASK</text>
+<rect x="4.0" y="258.0" width="432.0" height="72.0" rx="6" fill="#ffffff" stroke="#d9702b" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="18.0" y="287.0" font-size="16" text-anchor="start" fill="#191919" font-weight="700">The real machine</text>
+<text x="18.0" y="311.0" font-size="14" text-anchor="start" fill="#555555">standards, tests, wear, use and misuse</text>
+<text x="424.0" y="287.0" font-size="14" text-anchor="end" fill="#191919" font-weight="700">YOUR TASK</text></svg>

@@ -1,0 +1,510 @@
+% Englib slides for mechanics: from a rod to a machine that turns.
+% Build, in this folder: ../../scripts/slide_figures.sh (the figures, from docs/mechanics-guide), then
+% latexmk -lualatex -outdir=build mechanics.tex
+% The text version, docs/slides/mechanics.html, keeps the same frame titles
+% (scripts/check_slides.py). The figures and the numbers are those of docs/mechanics.md,
+% whose code and output are checked by scripts/check_ml_guide.py.
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
+\usepackage{fontspec}
+\setsansfont{FiraSans}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-SemiBold,
+  ItalicFont=*-Italic, BoldItalicFont=*-SemiBoldItalic]
+\setmonofont{DejaVuSansMono}[Extension=.ttf, BoldFont=*-Bold, Scale=0.88]
+\usepackage{fancyvrb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\usepackage{qrcode}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage[document]{ragged2e}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+\definecolor{elblue}{HTML}{1F4E79}
+\definecolor{elgreen}{HTML}{2E7D32}
+\definecolor{elred}{HTML}{B23B3B}
+\definecolor{elgray}{HTML}{6B6B6B}
+\definecolor{codebg}{HTML}{F4F6F8}
+\setbeamercolor{frametitle}{bg=elblue}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{progress bar}{fg=elgreen}
+\setbeamercolor{alerted text}{fg=elred}
+
+% Code: Verbatim, with § « » as command characters (code needs \ { }).
+\newcommand{\cm}[1]{\textcolor{elgray}{#1}}
+\newcommand{\kw}[1]{\textcolor{elblue}{\textbf{#1}}}
+\newcommand{\ok}[1]{\textcolor{elgreen}{\textbf{#1}}}
+\newcommand{\no}[1]{\textcolor{elred}{\textbf{#1}}}
+\newtcolorbox{code}[1][]{halign=left, colback=codebg, colframe=codebg, boxrule=0pt, arc=2pt,
+  left=4pt, right=4pt, top=2pt, bottom=2pt, #1}
+\newtcolorbox{idea}[1][]{halign=left, colback=elblue!6, colframe=elblue, boxrule=0.6pt, arc=2pt,
+  left=5pt, right=5pt, top=3pt, bottom=3pt, fonttitle=\bfseries, #1}
+% A figure of the guide, made by scripts/slide_figures.sh: \fig{name}{share of the line}.
+\newcommand{\fig}[2]{\includegraphics[width=#2\linewidth, height=0.78\textheight,
+  keepaspectratio]{build/figures/#1.pdf}}
+\newcommand{\site}{https://englib-community.github.io/Englib/}
+
+\title{Englib for mechanics}
+\subtitle{Calculations that are proved, from a rod to a machine that turns}
+\author{An open library of checked engineering models}
+\date{Free and open source (Apache 2.0)\\\url{englib-community.github.io/Englib}}
+
+\begin{document}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[plain]
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      {\Large\textbf{\inserttitle}\par}
+      \vspace{6pt}{\color{elgreen}\rule{\linewidth}{1pt}\par}\vspace{6pt}
+      \insertsubtitle\par\vspace{14pt}
+      {\footnotesize\insertauthor\par\vspace{4pt}\insertdate\par}
+      \vspace{12pt}\qrcode[height=1.8cm]{\site slides/mechanics.html}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering\fig{mechanics/corner-or-peak}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Two calculations can both be fine, and miss the peak}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      A machine runs at 80 to 120 rad/s. Somebody calculates the vibration at both ends: fine,
+      fine.\par\vspace{3pt}
+      \begin{itemize}
+        \item The \textbf{peak} is between them.
+        \item With ten uncertain inputs, nobody can try everything.
+      \end{itemize}
+      \begin{idea}
+      Englib proves a claim for \emph{every} value in the ranges, as a theorem in mathematics.
+      Or it shows you the values that break it.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{mechanics/corner-or-peak}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{What is proved, and what stays your task}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}\small
+      \begin{itemize}
+        \item \textbf{Proved}: the calculation, and the result of your program.
+        \item \textbf{Your task}: does the model fit? Is the real machine safe?
+      \end{itemize}
+      \begin{idea}
+      Englib checks the calculation, so that you have more time for the questions that only an
+      engineer can answer.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.49\textwidth}\centering
+      \fig{mechanics/claims}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Say the claim beside the formula}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+\begin{code}
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+@englib.proved(F=(60e3, 75e3),
+               d=(19.9, 20.1),
+          ensures=lambda s: s <= 250)
+def stress(F, d):
+    return 4 * F / (np.pi * d**2)
+\end{Verbatim}
+\end{code}
+      \begin{itemize}
+        \item The function works as before.
+        \item The claim is true: \textbf{nothing happens}.
+        \item A rod of 18 mm: the call \textbf{stops}, because nothing was proved there.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{mechanics/rod}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Three answers, and you cannot miss them}
+  \begin{columns}[c]
+    \begin{column}{0.53\textwidth}\small
+      \begin{itemize}
+        \item \textbf{Nothing happens}: the claim is proved.
+        \item \mbox{\texttt{Disproved}}: it is false. You get the values that break it, and a
+        change that works.
+        \item \mbox{\texttt{NotProven}}: no proof was found. It may be true.
+      \end{itemize}
+      The last two stop your program.\par\vspace{3pt}
+      \begin{idea}
+      You keep your tools. The claims stand beside the calculation, and run again when a load
+      changes.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.44\textwidth}\centering
+      \fig{mechanics/workflow}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Why you can trust the answer}
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}\small
+      \begin{itemize}
+        \item Your program is \textbf{not trusted}. Its result is checked again, with exact
+        fractions.
+        \item The rules of the checker are \textbf{proved} in Lean, a program that verifies
+        mathematical proofs.
+        \item A mistake in your program can cause a refusal. It cannot cause a false “proved”.
+      \end{itemize}
+      \begin{idea}
+      Finding is hard, checking is easy.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.43\textwidth}\centering
+      \fig{mechanics/pipeline}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{A gearbox shaft}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      Bending and torque together, with a safety factor of 2.\par\vspace{3pt}
+      \begin{itemize}
+        \item 40 mm at the gear: \textbf{proved} for every point of the sections, also inside.
+        \item 25 mm: refused, and the answer names the diameter that would do.
+      \end{itemize}
+      \begin{idea}
+      The notch at the shoulder is not in this model.
+      \end{idea}
+      Check: \mbox{\texttt{shaft-strength}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{mechanics/shaft}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Finite element stresses: the combination that nobody tried}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      A plate with a hole can be pulled or pushed in two directions, with 100 N/mm$^2$ each.\par\vspace{3pt}
+      \begin{itemize}
+        \item Both pull: 200 at the edge of the hole.
+        \item One pulls, one pushes: \textbf{400}.
+      \end{itemize}
+      Englib checks every point of your result, for \textbf{every} combination of the load
+      cases. A refusal names the point and the loads.\par\vspace{3pt}
+      Check: \mbox{\texttt{stress-field}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{mechanics/hole}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Does every bearing slide on every shaft?}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      Each part is a little too large or too small.\par\vspace{3pt}
+      \begin{itemize}
+        \item \mbox{\texttt{H7/g6}}: always a gap.
+        \item \mbox{\texttt{H7/p6}}: always an overlap.
+      \end{itemize}
+      Proved for \textbf{any} pair of parts within the limits of the drawing.\par\vspace{3pt}
+      Checks: \mbox{\texttt{fit}}, \mbox{\texttt{tolerance}}, \mbox{\texttt{bolts}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{mechanics/fits}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Fatigue: how long does it live?}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}\small
+      A bracket sees 0, 100, 20, 80, 0 N/mm$^2$, a million times.\par\vspace{3pt}
+      \begin{itemize}
+        \item One large cycle of 100, one small of 60. Damage: 0.5 + 0.11 = 0.61. It lives.
+        \item The stress is 10 \% higher than you think: still \textbf{proved}.
+        \item 20 \% higher: \textbf{refused}. This is 73 \% more damage.
+      \end{itemize}
+      \begin{idea}
+      Adding the damages is a rule of thumb. Englib checks the sum, not the rule.
+      \end{idea}
+      Check: \mbox{\texttt{fatigue-history}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.47\textwidth}\centering
+      \fig{mechanics/rainflow}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{A crack that grows}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      The inspection can miss a crack of 0.1 mm. At 2.5 mm it is dangerous.\par\vspace{3pt}
+      \begin{itemize}
+        \item By hand, with Paris' law: 3351 loads.
+        \item 3300 loads: \textbf{proved}. 3400: refused.
+        \item It works also when stress, material and first size are known only within ranges.
+      \end{itemize}
+      Check: \mbox{\texttt{crack-growth}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{mechanics/crack}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{A ladder: does it slip?}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}\small
+      With the person at the top, the floor needs a friction of 0.675.\par\vspace{3pt}
+      \begin{itemize}
+        \item 0.68: forces that hold it exist, for the person \textbf{anywhere} on the ladder.
+        \item 0.67: no forces can hold it. It slips.
+      \end{itemize}
+      \begin{idea}
+      “Can hold” does not mean “will hold”. For rigid bodies with friction, statics answers
+      only half of the question.
+      \end{idea}
+      Check: \mbox{\texttt{friction-contact}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.47\textwidth}\centering
+      \fig{mechanics/ladder}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{How hard must the clamps press?}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}\small
+      The tool pushes with up to 400 N in every direction, along the whole cut.\par\vspace{3pt}
+      \begin{itemize}
+        \item 1375 N on each clamp: enough, for \textbf{every} force and place.
+        \item 1312 N: for some forces, nothing can hold the part.
+      \end{itemize}
+      The same check tells if a robot hand holds a jar: with three fingers yes, with two no.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.49\textwidth}\centering
+      \fig{mechanics/fixture}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{The thinnest arch that stands}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}\small
+      Stones without mortar stand if a \emph{line of thrust} fits inside them.\par\vspace{3pt}
+      \begin{itemize}
+        \item Known for a half circle: a thickness of 0.1075 times the radius.
+        \item Englib, from the laws of contact alone, with 61 stones: at 0.1081 it can stand,
+        at 0.1073 it cannot.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}\centering
+      \fig{mechanics/arch}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Loads that come and go}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      Two bars are heated every day. They carry the load easily \textbf{once}.\par\vspace{3pt}
+      \begin{itemize}
+        \item 1.2 times the loads: they yield a little, then they are elastic for ever.
+        \textbf{Proved}.
+        \item 1.5 times: they get longer every day, and never stop. \textbf{Proved} too.
+      \end{itemize}
+      No simulation of a million days: one guess is enough, the forces that stay inside.\par\vspace{3pt}
+      Check: \mbox{\texttt{shakedown}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{mechanics/ratchet}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{A narrow resonance between two calculations}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      A small box hangs on a pump that runs at 10 to 50 turns per second.\par\vspace{3pt}
+      \begin{itemize}
+        \item Calculated at 41 speeds: at most 22 m/s$^2$.
+        \item The true peak: \textbf{62 m/s$^2$}, at 30.57 Hz.
+      \end{itemize}
+      Englib covers every speed, and names the peak.\par\vspace{3pt}
+      Check: \mbox{\texttt{frequency-response}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{mechanics/narrow-peak}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Is any natural frequency missing?}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}\small
+\begin{code}
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+englib.frequencies(K, M,
+                   avoid=[(24, 26)])
+\end{Verbatim}
+\end{code}
+      \begin{itemize}
+        \item Each frequency is caught between two close numbers.
+        \item They are \textbf{counted}: the first, the second, the third, and no other.
+        \item None is near the motor, from 24 to 26 Hz.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}\centering
+      \fig{mechanics/three-masses}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{A shaft that spins}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      At rest, this disc swings at 173 rad/s. So avoid that speed? \textbf{Wrong.}\par\vspace{3pt}
+      \begin{itemize}
+        \item A spinning disc resists tilting, like a toy top.
+        \item The critical speed is 100 rad/s, and it is \textbf{proved} that there is no
+        other up to 1000.
+      \end{itemize}
+      For a real fan on two bearings: a range free of critical speeds, for every stiffness of
+      the bearings.\par\vspace{3pt}
+      Check: \mbox{\texttt{critical-speeds}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{mechanics/campbell}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{The true motion, not the computed one}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      A load swings on a rope of 1 m, from 57$^\circ$ to the side. There is no simple formula,
+      so we simulate. But each step has an error.\par\vspace{3pt}
+      \begin{itemize}
+        \item Englib proves that the \textbf{true} motion stays in a thin tube around the
+        computed one.
+        \item So it stays between $-$0.95 and 1.01 radian, at \emph{every} moment.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{mechanics/tube}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Does the mechanism turn?}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}\small
+      A crank moves a lever through a rod.\par\vspace{3pt}
+      \begin{itemize}
+        \item It goes round at \textbf{every} angle, without blocking and without jumping.
+        \item The angle between rod and lever stays between 73.7$^\circ$ and 106.3$^\circ$.
+        \item If it blocks, the answer names the angle.
+      \end{itemize}
+      Check: \mbox{\texttt{linkage}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.50\textwidth}\centering
+      \fig{mechanics/four-bar}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{How wrong is my finite element model?}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      \begin{itemize}
+        \item The program gives \textbf{displacements} that fit together.
+        \item Take a second guess: \textbf{stresses} in exact balance.
+        \item The exact solution lies between them. The distance is a \textbf{proved limit} of
+        the error.
+      \end{itemize}
+      It is safe on every mesh, also on a bad one. You do not need a finer mesh to know it.\par\vspace{3pt}
+      Check: \mbox{\texttt{elastic-tri-error}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{mechanics/two-guesses}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Which law do the measurements support?}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      A rubber spring, measured at 21 positions.\par\vspace{3pt}
+      \begin{itemize}
+        \item Found: 3.0 x + 0.5 x$^3$, within the error of the measurement.
+        \item \textbf{Proved}: no simpler law of these terms fits. A straight line does not.
+      \end{itemize}
+      \begin{idea}
+      A fit always gives a curve. It does not tell you that a simpler one is impossible.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{mechanics/spring-law}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Get started}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+\begin{code}
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+pip install "englib-cert[numpy,check]"
+\end{Verbatim}
+\end{code}
+      \begin{itemize}
+        \item The \textbf{guide} has every example of these slides, and a table: your
+        question, and the check for it.
+        \item The newest functions need the next release, or the development version.
+        \item Free and open source. It runs on your computer: no data leave it.
+        \item It does not replace a standard, tests, or the engineer who signs.
+      \end{itemize}
+      \begin{idea}
+      You know mechanics, not Lean? Tell us which model is misleading, and what is missing.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{mechanics/claims}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

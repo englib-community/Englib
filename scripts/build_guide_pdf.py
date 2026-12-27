@@ -22,7 +22,8 @@ from pathlib import Path
 from build_site import ROOT, render
 
 #: Each guide and the folder of its figures.
-GUIDES = {"machine-learning": "ml-guide", "civil-engineering": "civil-guide"}
+GUIDES = {"machine-learning": "ml-guide", "civil-engineering": "civil-guide",
+          "mechanics": "mechanics-guide"}
 SITE = "https://englib-community.github.io/Englib/"
 BROWSERS = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser")
 CSS = """

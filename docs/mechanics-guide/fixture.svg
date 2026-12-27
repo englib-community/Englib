@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 298" width="440" height="298" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>A part held by supports, stops and clamps while a tool cuts it</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="298" fill="#ffffff"/><path d="M92.0 130.0 L300.0 130.0 L300.0 220.0 L92.0 220.0 Z" fill="#e8f0f9" stroke="#191919" stroke-width="2"/>
+<path d="M92.0 130.0 L150.0 92.0 L358.0 92.0 L300.0 130.0 Z" fill="#ffffff" stroke="#191919" stroke-width="2"/>
+<path d="M300.0 130.0 L358.0 92.0 L358.0 182.0 L300.0 220.0 Z" fill="#e8f0f9" stroke="#191919" stroke-width="2"/>
+<path d="M126.0 222.0 L114.0 246.0 L138.0 246.0 Z" fill="#ffffff" stroke="#191919" stroke-width="1.8"/>
+<path d="M266.0 222.0 L254.0 246.0 L278.0 246.0 Z" fill="#ffffff" stroke="#191919" stroke-width="1.8"/>
+<text x="196.0" y="262.0" font-size="14" text-anchor="middle" fill="#191919">supports</text>
+<path d="M90.0 176.0 L66.0 164.0 L66.0 188.0 Z" fill="#ffffff" stroke="#191919" stroke-width="1.8"/>
+<text x="58.0" y="181.0" font-size="14" text-anchor="end" fill="#191919">stop</text>
+<line x1="170.0" y1="46.0" x2="170.0" y2="106.0" stroke="#1f5fa8" stroke-width="4" marker-end="url(#a)"/>
+<line x1="288.0" y1="46.0" x2="288.0" y2="106.0" stroke="#1f5fa8" stroke-width="4" marker-end="url(#a)"/>
+<text x="158.0" y="60.0" font-size="14" text-anchor="end" fill="#191919" font-weight="700">clamps: 1375 N each</text>
+<line x1="226.0" y1="111.0" x2="282.0" y2="111.0" stroke="#d9702b" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="226.0" y1="111.0" x2="196.0" y2="122.0" stroke="#d9702b" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="226.0" y1="111.0" x2="226.0" y2="76.0" stroke="#d9702b" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="222.0" y="66.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">tool</text>
+<text x="8.0" y="284.0" font-size="13" text-anchor="start" fill="#555555">The tool pushes with up to 400 N in every direction, along the cut.</text></svg>

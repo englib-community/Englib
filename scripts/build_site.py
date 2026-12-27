@@ -35,6 +35,7 @@ PAGES = {  # source -> (output, title in the menus or None)
     "docs/advanced-checks.md": ("advanced-checks.html", "Advanced checks: which one?"),
     "docs/tutorial.md": ("tutorial.html", "Install, and first steps in Lean"),
     "docs/civil-engineering.md": ("civil-engineering.html", "Civil engineering"),
+    "docs/mechanics.md": ("mechanics.html", "Mechanics"),
     "docs/machine-learning.md": ("machine-learning.html", "Machine learning"),
     "docs/research-vv.md": ("research-vv.html", "Research: verification and validation"),
     "docs/vnnlib.md": ("vnnlib.html", "VNN-LIB properties"),
@@ -58,8 +59,8 @@ PAGES = {  # source -> (output, title in the menus or None)
 MENUS = (
     ("Use it", ("docs/daily-usage.md", "docs/other-languages.md", "docs/examples-by-problem.md",
                 "docs/advanced-checks.md", "docs/tutorial.md")),
-    ("Guides", ("docs/civil-engineering.md", "docs/machine-learning.md", "docs/research-vv.md",
-                ("slides/", "Slides"))),
+    ("Guides", ("docs/mechanics.md", "docs/civil-engineering.md", "docs/machine-learning.md",
+                "docs/research-vv.md", ("slides/", "Slides"))),
     ("Reference", ("docs/certificate-kinds.md", "docs/certificate-format.md",
                    "docs/stored-proofs.md", "docs/vnnlib.md", "docs/custom-checker.md",
                    "docs/classification.md", ("docs/index.html", "API reference (Lean)"))),
@@ -69,7 +70,7 @@ MENUS = (
                  "DISCLAIMER.md")),
 )
 #: The figures of the guides and of the general documents (made by figures.py in each folder).
-FIGURES = ("docs/ml-guide/", "docs/civil-guide/", "docs/figures/")
+FIGURES = ("docs/ml-guide/", "docs/civil-guide/", "docs/mechanics-guide/", "docs/figures/")
 # One page per field (docs/fields/*.md), linked from the overview on the home page.
 PAGES.update({f"docs/fields/{p.name}": (f"field-{p.stem}.html", None)
               for p in sorted((ROOT / "docs" / "fields").glob("*.md"))})
@@ -259,7 +260,8 @@ def main() -> int:
     (out / "slides").mkdir(exist_ok=True)
     for deck, html in (("englib-slides", "index.html"), ("research-vv", "research-vv.html"),
                        ("ml-validation", "ml-validation.html"),
-                       ("civil-engineering", "civil-engineering.html")):
+                       ("civil-engineering", "civil-engineering.html"),
+                       ("mechanics", "mechanics.html")):
         shutil.copy(slides / html, out / "slides" / html)
         for pdf in (slides / f"{deck}.pdf", slides / "build" / f"{deck}.pdf"):
             if pdf.exists():

@@ -30,7 +30,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 #: Each guide: the folder of its figures, and the test file with its Lean code (if it has some).
 GUIDES = {"machine-learning": ("ml-guide", "Tests/MLGuide.lean"),
-          "civil-engineering": ("civil-guide", None)}
+          "civil-engineering": ("civil-guide", None),
+          "mechanics": ("mechanics-guide", None)}
 DOCS = ROOT / "docs"
 BLOCK = re.compile(r"^```(\w+)\n(.*?)^```$", re.M | re.S)
 

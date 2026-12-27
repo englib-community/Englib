@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 326" width="440" height="326" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>A plate with a hole, pulled in two directions: together, and one against the other</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="326" fill="#ffffff"/><text x="112.0" y="20.0" font-size="15" text-anchor="middle" fill="#191919" font-weight="700">both pull</text>
+<rect x="56.0" y="102.0" width="112.0" height="112.0" rx="2" fill="#e8f0f9" stroke="#191919" stroke-width="2"/>
+<circle cx="112.0" cy="158.0" r="20" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<line x1="50.0" y1="158.0" x2="14.0" y2="158.0" stroke="#191919" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="112.0" y1="96.0" x2="112.0" y2="60.0" stroke="#191919" stroke-width="2.5" marker-end="url(#a)"/>
+<circle cx="112.0" cy="138.0" r="6" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<line x1="174.0" y1="158.0" x2="210.0" y2="158.0" stroke="#191919" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="112.0" y1="220.0" x2="112.0" y2="256.0" stroke="#191919" stroke-width="2.5" marker-end="url(#a)"/>
+<circle cx="112.0" cy="178.0" r="6" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<text x="112.0" y="288.0" font-size="17" text-anchor="middle" fill="#191919" font-weight="700">200 N/mm²</text>
+<text x="332.0" y="20.0" font-size="15" text-anchor="middle" fill="#191919" font-weight="700">one pulls, one pushes</text>
+<rect x="276.0" y="102.0" width="112.0" height="112.0" rx="2" fill="#e8f0f9" stroke="#191919" stroke-width="2"/>
+<circle cx="332.0" cy="158.0" r="20" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<line x1="270.0" y1="158.0" x2="234.0" y2="158.0" stroke="#191919" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="332.0" y1="60.0" x2="332.0" y2="96.0" stroke="#191919" stroke-width="2.5" marker-end="url(#a)"/>
+<circle cx="332.0" cy="138.0" r="6" fill="#d9702b" stroke="#ffffff" stroke-width="1.5"/>
+<line x1="394.0" y1="158.0" x2="430.0" y2="158.0" stroke="#191919" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="332.0" y1="256.0" x2="332.0" y2="220.0" stroke="#191919" stroke-width="2.5" marker-end="url(#a)"/>
+<circle cx="332.0" cy="178.0" r="6" fill="#d9702b" stroke="#ffffff" stroke-width="1.5"/>
+<text x="332.0" y="288.0" font-size="17" text-anchor="middle" fill="#191919" font-weight="700">400 N/mm²</text>
+<text x="220.0" y="311.0" font-size="13" text-anchor="middle" fill="#555555">The largest stress at the edge of the hole, for 100 N/mm² each way.</text></svg>

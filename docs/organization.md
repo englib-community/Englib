@@ -313,7 +313,7 @@ Rules, all checked or reviewed:
 |---|---|
 | [README](../README.md) | everybody: what Englib is, one example, where to start |
 | [daily usage](daily-usage.md), [other languages](other-languages.md) | people who calculate, in Python, MATLAB, C++, … |
-| [civil engineering](civil-engineering.md), [machine learning](machine-learning.md) | the guides of two fields, for engineers and researchers |
+| [mechanics](mechanics.md), [civil engineering](civil-engineering.md), [machine learning](machine-learning.md) | the guides of three fields, for engineers and researchers |
 | [examples by problem](examples-by-problem.md) | finding a program for a question (generated) |
 | [advanced checks](advanced-checks.md) | which general check fits a problem, and its limits |
 | [verification and validation](research-vv.md), [VNN-LIB](vnnlib.md), [state of the art](state-of-the-art.md) | researchers |
@@ -326,8 +326,8 @@ Rules, all checked or reviewed:
 | [references.bib](references.bib) | bibliography of the library and of the paper |
 | module docstrings | the authoritative description of each module, in the [API reference](https://englib-community.github.io/Englib/docs/) |
 
-**Figures** are drawn by a `figures.py` in a folder of their own: `docs/figures/` for the general documents, `docs/ml-guide/`
-and `docs/civil-guide/` for the guides. Change the script, run it, and commit the SVG files. `scripts/check_docs.py` and
+**Figures** are drawn by a `figures.py` in a folder of their own: `docs/figures/` for the general documents, `docs/ml-guide/`,
+`docs/civil-guide/` and `docs/mechanics-guide/` for the guides. Change the script, run it, and commit the SVG files. `scripts/check_docs.py` and
 `scripts/check_ml_guide.py` check them, the links, and (with `--run`) the output of the Python examples.
 
 The website (<https://englib-community.github.io/Englib/>) is built from these

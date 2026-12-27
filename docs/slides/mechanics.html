@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Englib for mechanics: calculations that are proved (slides)</title>
+<meta name="description" content="Englib slides for mechanics: strength, fatigue, contact, vibration,
+spinning shafts and mechanisms, each with its proof. The text version of
+mechanics.pdf.">
+<!--
+  The HTML version of docs/slides/mechanics.tex. No outside fonts, scripts
+  or styles; the figures are those of docs/mechanics-guide (the style and script are those of index.html). Keep the <h2> titles equal to the
+  frame titles of the .tex, in order: scripts/check_slides.py checks it in CI.
+-->
+<style>
+:root {
+  --blue: #1f4e79; --green: #2e7d32; --red: #b23b3b; --grey: #5f6b76;
+  --light: #edf2f7; --page: #dfe5ea; --card: #ffffff; --fg: #1d2329;
+  --codebg: #f4f6f8; --border: #c9d3dc; --head-fg: #ffffff; --okbg: #e8f3e9; --nobg: #f8eaea;
+  --mono: ui-monospace, "DejaVu Sans Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono",
+    monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", "Noto Sans", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --blue: #9cc3ea; --green: #7cc982; --red: #ff8a7a; --grey: #a7b3bf;
+    --light: #1d2a38; --page: #0b0f14; --card: #121820; --fg: #e6ebf0;
+    --codebg: #18212b; --border: #33414f; --head-fg: #0b0f14; --okbg: #17301b; --nobg: #3a1f1f;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--sans); color: var(--fg); background: var(--page);
+  line-height: 1.45; }
+a { color: var(--blue); }
+.slide a { overflow-wrap: anywhere; }
+a:focus-visible, button:focus-visible, pre:focus-visible {
+  outline: 3px solid var(--green); outline-offset: 2px; }
+code, pre { font-family: var(--mono); }
+code { font-size: 0.92em; }
+.alert { color: var(--red); font-weight: 600; }
+.muted { color: var(--grey); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; z-index: 20; background: var(--card); padding: 6px 10px; }
+
+/* header of the page */
+.topbar { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center;
+  justify-content: space-between; padding: 10px 16px; background: var(--blue);
+  color: var(--head-fg); }
+.topbar a { color: var(--head-fg); font-weight: 600; }
+.topbar .brand { font-weight: 700; font-size: 18px; }
+.topbar nav { display: flex; gap: 14px; flex-wrap: wrap; font-size: 15px; }
+.note { font-size: 14px; color: var(--grey); margin: 10px 16px 0; }
+
+/* slides */
+.slide { background: var(--card); position: relative; }
+.slide > header { background: var(--blue); color: var(--head-fg); padding: 12px 18px;
+  border-bottom: 3px solid var(--green); }
+.slide h2 { margin: 0; font-size: 1.2em; line-height: 1.25; }
+.slide .body { padding: 14px 18px 12px; }
+.slide .slidenum { display: block; text-align: right; padding: 0 12px 6px; font-size: 13px;
+  color: var(--grey); }
+.slide ul { margin: 0.3em 0 0.6em; padding-left: 1.2em; }
+.slide li { margin: 0.18em 0; }
+.slide h3 { margin: 0.1em 0 0.3em; font-size: 1em; color: var(--blue); }
+.slide p { margin: 0.35em 0; }
+.box { background: var(--light); border-left: 4px solid var(--blue); border-radius: 4px;
+  padding: 0.5em 0.8em; margin: 0 0 0.6em; }
+.box.ok { border-left-color: var(--green); }
+.box.warn { border-left-color: var(--red); }
+.box h3 { margin-top: 0; }
+.cols, .three { display: grid; grid-template-columns: 1fr; gap: 0.6em 1.4em; }
+.cols > *, .three > * { min-width: 0; }
+.small { font-size: 0.9em; }
+.smaller { font-size: 0.82em; }
+
+pre { background: var(--codebg); border: 1px solid var(--border); border-radius: 3px;
+  padding: 8px 10px; margin: 0.3em 0 0.6em; overflow-x: auto; font-size: 13px;
+  line-height: 1.35; }
+pre.ok { background: var(--okbg); }
+pre.no { background: var(--nobg); }
+pre .k { color: var(--blue); font-weight: 700; }
+pre .c { color: var(--grey); font-style: italic; }
+pre .s { color: var(--green); }
+.okw { color: var(--green); font-weight: 700; }
+.now { color: var(--red); font-weight: 700; }
+
+table { border-collapse: collapse; width: 100%; font-size: 0.88em; }
+th, td { text-align: left; vertical-align: top; padding: 4px 6px;
+  border-bottom: 1px solid var(--border); }
+thead th { border-bottom: 2px solid var(--blue); }
+
+/* a row of boxes with arrows (the chain of libraries, the flow of a check) */
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 0.3em 0 0.7em; }
+.flow .step { flex: 1 1 150px; background: var(--light); border: 1.5px solid var(--blue);
+  border-radius: 5px; padding: 0.45em 0.6em; text-align: center; }
+.flow .step.ok { border-color: var(--green); }
+.flow .step b { display: block; }
+.flow .arrow { align-self: center; color: var(--blue); font-size: 1.4em; }
+
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; text-align: center;
+  margin: 0.4em 0 0.8em; }
+.stats .n { display: block; font-size: 2.2em; font-weight: 700; color: var(--blue);
+  line-height: 1.1; }
+.taxo { columns: 1; column-gap: 2em; margin: 0.3em 0 0.6em; padding-left: 1.2em; }
+.taxo li { break-inside: avoid; }
+
+.titleslide .band { background: var(--blue); color: var(--head-fg); padding: 28px 22px 18px;
+  border-bottom: 4px solid var(--green); }
+.titleslide h1 { margin: 0; font-size: 52px; line-height: 1; }
+.titleslide .tag { color: var(--blue); font-size: 1.25em; padding: 18px 22px 4px; margin: 0; }
+.titleslide .meta { color: var(--grey); padding: 4px 22px 22px; margin: 0; }
+
+/* narrow screens: a column of cards */
+.deck { max-width: 980px; margin: 0 auto; padding: 12px 10px 40px; }
+.deck .slide { margin: 0 0 18px; border-radius: 6px; overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.18); font-size: 17px; }
+.controls { display: none; }
+@media (min-width: 640px) {
+  .cols { grid-template-columns: 1fr 1fr; }
+  .three { grid-template-columns: 1fr 1fr 1fr; }
+  .stats { grid-template-columns: 1fr 1fr 1fr; }
+  .taxo { columns: 3; }
+}
+
+/* wide screens: one 16:9 slide at a time */
+@media (min-width: 900px) and (orientation: landscape) {
+  html.present, html.present body { height: 100%; overflow: hidden; background: #0d1218; }
+  html.present .topbar, html.present .note { display: none; }
+  html.present .deck { position: fixed; inset: 0; max-width: none; margin: 0; padding: 0; }
+  html.present .deck .slide {
+    display: none; position: absolute; left: 50%; top: calc(50% - 22px); width: 1280px;
+    height: 720px; margin: 0; transform: translate(-50%, -50%) scale(var(--scale, 1));
+    transform-origin: center center; border-radius: 0; box-shadow: none; font-size: 29px;
+    overflow: auto; }
+  html.present .deck .slide.active { display: block; }
+  html.present .slide > header { padding: 14px 34px; }
+  html.present .slide h2 { font-size: 36px; }
+  html.present .slide .body { padding: 16px 34px 40px; }
+  html.present .cols { grid-template-columns: 1fr 1fr; }
+  html.present .cols.wr { grid-template-columns: 0.75fr 1.25fr; }
+  html.present .cols.wl { grid-template-columns: 1.4fr 0.6fr; }
+  html.present .cols.wc { grid-template-columns: 1.1fr 0.9fr; }
+  html.present .taxo { font-size: 20px; }
+  html.present .three { grid-template-columns: 1fr 1fr 1fr; }
+  html.present pre { font-size: 21px; white-space: pre; }
+  html.present pre.tight { font-size: 17.5px; }
+  html.present .small { font-size: 25px; }
+  html.present .smaller { font-size: 23px; }
+  html.present table { font-size: 26px; }
+  html.present .slide .slidenum { position: absolute; padding: 0; font-size: 14px; right: 18px;
+    bottom: 10px; }
+  html.present .titleslide .band { padding: 130px 70px 34px; }
+  html.present .titleslide h1 { font-size: 110px; }
+  html.present .titleslide .tag { font-size: 34px; padding: 40px 70px 10px; }
+  html.present .titleslide .meta { font-size: 22px; padding: 10px 70px; }
+  html.present .controls { display: flex; position: fixed; left: 0; right: 0; bottom: 0;
+    height: 44px; padding: 0 14px; gap: 10px; align-items: center; justify-content: flex-end;
+    z-index: 10; font-size: 15px; color: #e9eef3; background: #0d1218; }
+  html.present .controls button, html.present .controls a { background: #24313f;
+    color: #e9eef3; border: 1px solid #3c4d5e; border-radius: 4px; padding: 5px 11px;
+    font-size: 14px; cursor: pointer; text-decoration: none; }
+  html.present .controls button:disabled { opacity: 0.4; cursor: default; }
+}
+
+/* print: one slide per page */
+@media print {
+  @page { size: 297mm 167mm; margin: 0; }
+  html, body { background: #fff !important; height: auto !important;
+    overflow: visible !important; }
+  .topbar, .note, .controls, .skip { display: none !important; }
+  .deck { max-width: none; margin: 0; padding: 0; position: static !important; }
+  .deck .slide, html.present .deck .slide { display: block !important;
+    position: relative !important; left: auto !important; top: auto !important;
+    transform: none !important; width: auto !important; height: auto !important;
+    min-height: 160mm; margin: 0 !important; box-shadow: none !important;
+    border-radius: 0 !important; overflow: visible !important; font-size: 13pt;
+    break-after: page; page-break-after: always; break-inside: avoid; }
+  .cols { grid-template-columns: 1fr 1fr !important; }
+  .three, .stats { grid-template-columns: 1fr 1fr 1fr !important; }
+  pre { white-space: pre-wrap !important; font-size: 8.5pt !important; }
+  .slide .slidenum { position: static !important; }
+  .slide > header, .titleslide .band { -webkit-print-color-adjust: exact;
+    print-color-adjust: exact; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* the figures of the guide, always on white */
+.figs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.fig { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto;
+  background: #fff; border-radius: 4px; }
+@media (min-width: 900px) and (orientation: landscape) {
+  html.present .cols { align-items: center; }
+  html.present .fig { width: auto; max-width: 100%; height: 560px; object-fit: contain; }
+  html.present .titleslide .band { padding: 40px 70px 24px; }
+  html.present .titleslide h1 { font-size: 72px; }
+  html.present .titleslide .fig { height: 500px; }
+  html.present .cols.two { grid-template-columns: 0.62fr 1.38fr; }
+  html.present .cols.two .fig { width: 49%; height: 480px; }
+  html.present .cols.two .figs { flex-wrap: nowrap; }
+}
+@media print { .fig { max-height: 125mm; width: auto; max-width: 100%; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#2">Skip to the slides</a>
+<div class="topbar" role="banner">
+  <span class="brand">Englib slides: machine learning</span>
+  <nav aria-label="Links">
+    <a href="mechanics.pdf">PDF (for offline use)</a>
+    <a href="./">General slides</a>
+    <a href="research-vv.html">Research V&amp;V slides</a>
+    <a href="../">Website</a>
+  </nav>
+</div>
+<p class="note">On a wide screen the slides show one at a time (arrow keys, space or swipe). On a
+phone they follow one another as cards. The typeset deck, for offline use, is
+<a href="mechanics.pdf">mechanics.pdf</a>.</p>
+
+<main class="deck" id="deck">
+
+<!-- 1 title -->
+<section class="slide titleslide" id="1" aria-label="Slide 1">
+  <div class="band"><h1>Englib for mechanics</h1></div>
+  <div class="cols wc">
+  <div>
+  <p class="tag">Calculations that are proved, from a rod to a machine that turns</p>
+  <p class="meta">An open library of checked engineering models. Free and open source (Apache 2.0).<br>
+  <a href="../mechanics.html">The guide</a> · <a href="mechanics.pdf">These slides as PDF</a></p>
+  </div>
+  <img class="fig" src="../mechanics-guide/corner-or-peak.svg" alt="The peak of a resonance lies between the ends of the speed range">
+  </div>
+</section>
+
+<section class="slide" id="2" aria-label="Slide 2">
+  <header><h2>Two calculations can both be fine, and miss the peak</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>A machine runs at 80 to 120 rad/s. Somebody calculates the vibration at both ends: fine, fine.</p>
+<ul>
+<li>The <strong>peak</strong> is between them.</li>
+<li>With ten uncertain inputs, nobody can try everything.</li>
+</ul>
+<div class="box ok"><p>Englib proves a claim for <em>every</em> value in the ranges, as a theorem in mathematics. Or it shows you the values that break it.</p></div>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/corner-or-peak.svg" alt="The peak of a resonance lies between the ends of the speed range">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="3" aria-label="Slide 3">
+  <header><h2>What is proved, and what stays your task</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li><strong>Proved</strong>: the calculation, and the result of your program.</li>
+<li><strong>Your task</strong>: does the model fit? Is the real machine safe?</li>
+</ul>
+<div class="box ok"><p>Englib checks the calculation, so that you have more time for the questions that only an engineer can answer.</p></div>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/claims.svg" alt="What is proved, and what stays the engineer&#x27;s task">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="4" aria-label="Slide 4">
+  <header><h2>Say the claim beside the formula</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<pre class="tight" tabindex="0">@englib.proved(F=(60e3, 75e3),
+               d=(19.9, 20.1),
+          ensures=lambda s: s &lt;= 250)
+def stress(F, d):
+    return 4 * F / (np.pi * d**2)</pre>
+<ul>
+<li>The function works as before.</li>
+<li>The claim is true: <strong>nothing happens</strong>.</li>
+<li>A rod of 18 mm: the call <strong>stops</strong>, because nothing was proved there.</li>
+</ul>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/rod.svg" alt="A round rod pulled at both ends">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="5" aria-label="Slide 5">
+  <header><h2>Three answers, and you cannot miss them</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li><strong>Nothing happens</strong>: the claim is proved.</li>
+<li><code>Disproved</code>: it is false. You get the values that break it, and a change that works.</li>
+<li><code>NotProven</code>: no proof was found. It may be true.</li>
+</ul>
+<p>The last two stop your program.</p>
+<div class="box ok"><p>You keep your tools. The claims stand beside the calculation, and run again when a load changes.</p></div>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/workflow.svg" alt="Proofs in the daily work of an office">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="6" aria-label="Slide 6">
+  <header><h2>Why you can trust the answer</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li>Your program is <strong>not trusted</strong>. Its result is checked again, with exact fractions.</li>
+<li>The rules of the checker are <strong>proved</strong> in Lean, a program that verifies mathematical proofs.</li>
+<li>A mistake in your program can cause a refusal. It cannot cause a false “proved”.</li>
+</ul>
+<div class="box ok"><p>Finding is hard, checking is easy.</p></div>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/pipeline.svg" alt="From your calculation to a proved answer">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="7" aria-label="Slide 7">
+  <header><h2>A gearbox shaft</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>Bending and torque together, with a safety factor of 2.</p>
+<ul>
+<li>40 mm at the gear: <strong>proved</strong> for every point of the sections, also inside.</li>
+<li>25 mm: refused, and the answer names the diameter that would do.</li>
+</ul>
+<div class="box ok"><p>The notch at the shoulder is not in this model.</p></div>
+<p>Check: <code>shaft-strength</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/shaft.svg" alt="A gearbox shaft with its bending moment and its torque">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="8" aria-label="Slide 8">
+  <header><h2>Finite element stresses: the combination that nobody tried</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>A plate with a hole can be pulled or pushed in two directions, with 100 N/mm² each.</p>
+<ul>
+<li>Both pull: 200 at the edge of the hole.</li>
+<li>One pulls, one pushes: <strong>400</strong>.</li>
+</ul>
+<p>Englib checks every point of your result, for <strong>every</strong> combination of the load cases. A refusal names the point and the loads.</p>
+<p>Check: <code>stress-field</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/hole.svg" alt="A plate with a hole, pulled in two directions: together, and one against the other">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="9" aria-label="Slide 9">
+  <header><h2>Does every bearing slide on every shaft?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>Each part is a little too large or too small.</p>
+<ul>
+<li><code>H7/g6</code>: always a gap.</li>
+<li><code>H7/p6</code>: always an overlap.</li>
+</ul>
+<p>Proved for <strong>any</strong> pair of parts within the limits of the drawing.</p>
+<p>Checks: <code>fit</code>, <code>tolerance</code>, <code>bolts</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/fits.svg" alt="Two fits at 40 mm: always a gap, or always an overlap">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="10" aria-label="Slide 10">
+  <header><h2>Fatigue: how long does it live?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>A bracket sees 0, 100, 20, 80, 0 N/mm², a million times.</p>
+<ul>
+<li>One large cycle of 100, one small of 60. Damage: 0.5 + 0.11 = 0.61. It lives.</li>
+<li>The stress is 10 % higher than you think: still <strong>proved</strong>.</li>
+<li>20 % higher: <strong>refused</strong>. This is 73 % more damage.</li>
+</ul>
+<div class="box ok"><p>Adding the damages is a rule of thumb. Englib checks the sum, not the rule.</p></div>
+<p>Check: <code>fatigue-history</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/rainflow.svg" alt="A history of stress, and the two cycles in it">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="11" aria-label="Slide 11">
+  <header><h2>A crack that grows</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>The inspection can miss a crack of 0.1 mm. At 2.5 mm it is dangerous.</p>
+<ul>
+<li>By hand, with Paris' law: 3351 loads.</li>
+<li>3300 loads: <strong>proved</strong>. 3400: refused.</li>
+<li>It works also when stress, material and first size are known only within ranges.</li>
+</ul>
+<p>Check: <code>crack-growth</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/crack.svg" alt="The size of the crack against the number of loads">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="12" aria-label="Slide 12">
+  <header><h2>A ladder: does it slip?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>With the person at the top, the floor needs a friction of 0.675.</p>
+<ul>
+<li>0.68: forces that hold it exist, for the person <strong>anywhere</strong> on the ladder.</li>
+<li>0.67: no forces can hold it. It slips.</li>
+</ul>
+<div class="box ok"><p>“Can hold” does not mean “will hold”. For rigid bodies with friction, statics answers only half of the question.</p></div>
+<p>Check: <code>friction-contact</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/ladder.svg" alt="A ladder with a person at the top, and the forces on it">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="13" aria-label="Slide 13">
+  <header><h2>How hard must the clamps press?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>The tool pushes with up to 400 N in every direction, along the whole cut.</p>
+<ul>
+<li>1375 N on each clamp: enough, for <strong>every</strong> force and place.</li>
+<li>1312 N: for some forces, nothing can hold the part.</li>
+</ul>
+<p>The same check tells if a robot hand holds a jar: with three fingers yes, with two no.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/fixture.svg" alt="A part held by supports, stops and clamps while a tool cuts it">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="14" aria-label="Slide 14">
+  <header><h2>The thinnest arch that stands</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>Stones without mortar stand if a <em>line of thrust</em> fits inside them.</p>
+<ul>
+<li>Known for a half circle: a thickness of 0.1075 times the radius.</li>
+<li>Englib, from the laws of contact alone, with 61 stones: at 0.1081 it can stand, at 0.1073 it cannot.</li>
+</ul>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/arch.svg" alt="The thinnest arch that can stand, with its line of thrust">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="15" aria-label="Slide 15">
+  <header><h2>Loads that come and go</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>Two bars are heated every day. They carry the load easily <strong>once</strong>.</p>
+<ul>
+<li>1.2 times the loads: they yield a little, then they are elastic for ever. <strong>Proved</strong>.</li>
+<li>1.5 times: they get longer every day, and never stop. <strong>Proved</strong> too.</li>
+</ul>
+<p>No simulation of a million days: one guess is enough, the forces that stay inside.</p>
+<p>Check: <code>shakedown</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/ratchet.svg" alt="The length of two bars, heated again and again, at two load levels">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="16" aria-label="Slide 16">
+  <header><h2>A narrow resonance between two calculations</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>A small box hangs on a pump that runs at 10 to 50 turns per second.</p>
+<ul>
+<li>Calculated at 41 speeds: at most 22 m/s².</li>
+<li>The true peak: <strong>62 m/s²</strong>, at 30.57 Hz.</li>
+</ul>
+<p>Englib covers every speed, and names the peak.</p>
+<p>Check: <code>frequency-response</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/narrow-peak.svg" alt="The shaking of the box, calculated at every whole number of turns, and in truth">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="17" aria-label="Slide 17">
+  <header><h2>Is any natural frequency missing?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<pre class="tight" tabindex="0">englib.frequencies(K, M,
+                   avoid=[(24, 26)])</pre>
+<ul>
+<li>Each frequency is caught between two close numbers.</li>
+<li>They are <strong>counted</strong>: the first, the second, the third, and no other.</li>
+<li>None is near the motor, from 24 to 26 Hz.</li>
+</ul>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/three-masses.svg" alt="Three masses on springs, and their natural frequencies">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="18" aria-label="Slide 18">
+  <header><h2>A shaft that spins</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>At rest, this disc swings at 173 rad/s. So avoid that speed? <strong>Wrong.</strong></p>
+<ul>
+<li>A spinning disc resists tilting, like a toy top.</li>
+<li>The critical speed is 100 rad/s, and it is <strong>proved</strong> that there is no other up to 1000.</li>
+</ul>
+<p>For a real fan on two bearings: a range free of critical speeds, for every stiffness of the bearings.</p>
+<p>Check: <code>critical-speeds</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/campbell.svg" alt="A disc that tilts on its spinning shaft, and its whirl frequencies">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="19" aria-label="Slide 19">
+  <header><h2>The true motion, not the computed one</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>A load swings on a rope of 1 m, from 57° to the side. There is no simple formula, so we simulate. But each step has an error.</p>
+<ul>
+<li>Englib proves that the <strong>true</strong> motion stays in a thin tube around the computed one.</li>
+<li>So it stays between −0.95 and 1.01 radian, at <em>every</em> moment.</li>
+</ul>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/tube.svg" alt="A tube around the computed path holds the true motion of the pendulum">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="20" aria-label="Slide 20">
+  <header><h2>Does the mechanism turn?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>A crank moves a lever through a rod.</p>
+<ul>
+<li>It goes round at <strong>every</strong> angle, without blocking and without jumping.</li>
+<li>The angle between rod and lever stays between 73.7° and 106.3°.</li>
+<li>If it blocks, the answer names the angle.</li>
+</ul>
+<p>Check: <code>linkage</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/four-bar.svg" alt="A four-bar linkage, and the path of the middle of its rod">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="21" aria-label="Slide 21">
+  <header><h2>How wrong is my finite element model?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li>The program gives <strong>displacements</strong> that fit together.</li>
+<li>Take a second guess: <strong>stresses</strong> in exact balance.</li>
+<li>The exact solution lies between them. The distance is a <strong>proved limit</strong> of the error.</li>
+</ul>
+<p>It is safe on every mesh, also on a bad one. You do not need a finer mesh to know it.</p>
+<p>Check: <code>elastic-tri-error</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/two-guesses.svg" alt="Two guesses catch the exact solution between them">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="22" aria-label="Slide 22">
+  <header><h2>Which law do the measurements support?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>A rubber spring, measured at 21 positions.</p>
+<ul>
+<li>Found: 3.0 x + 0.5 x³, within the error of the measurement.</li>
+<li><strong>Proved</strong>: no simpler law of these terms fits. A straight line does not.</li>
+</ul>
+<div class="box ok"><p>A fit always gives a curve. It does not tell you that a simpler one is impossible.</p></div>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/spring-law.svg" alt="What a straight line cannot explain in the measurements of a spring">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="23" aria-label="Slide 23">
+  <header><h2>Get started</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<pre class="tight" tabindex="0">pip install "englib-cert[numpy,check]"</pre>
+<ul>
+<li>The <strong>guide</strong> has every example of these slides, and a table: your question, and the check for it.</li>
+<li>The newest functions need the next release, or the development version.</li>
+<li>Free and open source. It runs on your computer: no data leave it.</li>
+<li>It does not replace a standard, tests, or the engineer who signs.</li>
+</ul>
+<div class="box ok"><p>You know mechanics, not Lean? Tell us which model is misleading, and what is missing.</p></div>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/claims.svg" alt="What is proved, and what stays the engineer&#x27;s task">
+  </div>
+  </div>
+  </div>
+</section>
+
+</main>
+
+<div class="controls" role="navigation" aria-label="Slide navigation">
+  <button type="button" id="prev" aria-label="Previous slide">‹ Prev</button>
+  <span id="counter" aria-live="polite">1 / 23</span>
+  <button type="button" id="next" aria-label="Next slide">Next ›</button>
+  <a href="mechanics.pdf">PDF</a>
+  <a href="./">General slides</a>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var slides = Array.prototype.slice.call(document.querySelectorAll("section.slide"));
+  var n = slides.length, cur = 0;
+  var wide = window.matchMedia("(min-width: 900px) and (orientation: landscape)");
+  var root = document.documentElement;
+  var counter = document.getElementById("counter");
+  var prev = document.getElementById("prev"), next = document.getElementById("next");
+
+  slides.forEach(function (s, i) {
+    s.id = String(i + 1);
+    var h = s.querySelector("h1, h2");
+    s.setAttribute("aria-label", "Slide " + (i + 1) + ": " + (h ? h.textContent.trim() : ""));
+    var num = document.createElement("span");
+    num.className = "slidenum";
+    num.textContent = (i + 1) + " / " + n;
+    num.setAttribute("aria-hidden", "true");
+    s.appendChild(num);
+  });
+
+  function fromHash() {
+    var k = parseInt((location.hash || "").replace("#", ""), 10);
+    return (k >= 1 && k <= n) ? k - 1 : 0;
+  }
+  function fit() {
+    var scale = Math.min(window.innerWidth / 1280, (window.innerHeight - 44) / 720);
+    root.style.setProperty("--scale", String(scale));
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(n - 1, i));
+    slides.forEach(function (s, j) { s.classList.toggle("active", j === cur); });
+    counter.textContent = (cur + 1) + " / " + n;
+    prev.disabled = cur === 0;
+    next.disabled = cur === n - 1;
+    if (location.hash !== "#" + (cur + 1)) {
+      history.replaceState(null, "", "#" + (cur + 1));
+    }
+  }
+  function mode() {
+    if (wide.matches) {
+      root.classList.add("present");
+      fit();
+      show(fromHash());
+    } else {
+      root.classList.remove("present");
+      slides.forEach(function (s) { s.classList.remove("active"); });
+    }
+  }
+
+  window.addEventListener("resize", function () { if (wide.matches) { fit(); } });
+  if (wide.addEventListener) { wide.addEventListener("change", mode); }
+  else { wide.addListener(mode); }
+  window.addEventListener("hashchange", function () { if (wide.matches) { show(fromHash()); } });
+  prev.addEventListener("click", function () { show(cur - 1); });
+  next.addEventListener("click", function () { show(cur + 1); });
+
+  document.addEventListener("keydown", function (e) {
+    if (!wide.matches || e.altKey || e.ctrlKey || e.metaKey) { return; }
+    var k = e.key;
+    if (k === "ArrowRight" || k === "ArrowDown" || k === "PageDown" || (k === " " && !e.shiftKey)) {
+      e.preventDefault(); show(cur + 1);
+    } else if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp" || (k === " " && e.shiftKey)) {
+      e.preventDefault(); show(cur - 1);
+    } else if (k === "Home") {
+      e.preventDefault(); show(0);
+    } else if (k === "End") {
+      e.preventDefault(); show(n - 1);
+    }
+  });
+
+  var x0 = null, y0 = null;
+  document.addEventListener("touchstart", function (e) {
+    if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }
+  }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (!wide.matches || x0 === null) { return; }
+    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) { show(cur + (dx < 0 ? 1 : -1)); }
+  }, { passive: true });
+
+  // In the column of cards, the address follows the card being read.
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      if (wide.matches) { return; }
+      entries.forEach(function (en) {
+        if (en.isIntersecting && location.hash !== "#" + en.target.id) {
+          history.replaceState(null, "", "#" + en.target.id);
+        }
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    slides.forEach(function (s) { io.observe(s); });
+  }
+
+  window.addEventListener("beforeprint", function () { root.classList.remove("present"); });
+  window.addEventListener("afterprint", mode);
+
+  mode();
+})();
+</script>
+</body>
+</html>

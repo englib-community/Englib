@@ -234,7 +234,8 @@ def governing (S : Field) (k w : Nat) : Crit Rat :=
   | c => c
 
 /-- The point of the peak in words: its row, its number in the model if given, and the factors. -/
-def worstPointText (S : Field) (names : List String) (ids : Option (Array Nat)) (k w : Nat) : String :=
+def worstPointText (S : Field) (names : List String) (ids : Option (Array Nat)) (k w : Nat) :
+    String :=
   let F := factorDen S.cases
   let x := dirs (S.cases.map (Case.toZ F S.crit.den)) w
   let ends := worstEnds S.crit.toZ (((k - 1) * F * x.1 : Nat) : Int) Stress.zero x.2

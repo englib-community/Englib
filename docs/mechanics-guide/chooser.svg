@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 686" width="440" height="686" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>Your question, the check, and the section that explains it</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="686" fill="#ffffff"/><text x="8.0" y="18.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Your question</text>
+<text x="432.0" y="18.0" font-size="14" text-anchor="end" fill="#191919" font-weight="700">section</text>
+<rect x="4.0" y="28.0" width="432.0" height="44.0" rx="5" fill="#e8f0f9" stroke="#d9d9d9" stroke-width="1"/>
+<text x="14.0" y="46.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">I have a formula and ranges</text>
+<text x="14.0" y="64.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">englib.proved</text>
+<text x="424.0" y="56.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">4</text>
+<rect x="4.0" y="78.0" width="432.0" height="44.0" rx="5" fill="#ffffff" stroke="#d9d9d9" stroke-width="1"/>
+<text x="14.0" y="96.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">A shaft, a gear seat</text>
+<text x="14.0" y="114.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">shaft-strength</text>
+<text x="424.0" y="106.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">7</text>
+<rect x="4.0" y="128.0" width="432.0" height="44.0" rx="5" fill="#e8f0f9" stroke="#d9d9d9" stroke-width="1"/>
+<text x="14.0" y="146.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Stresses from finite elements</text>
+<text x="14.0" y="164.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">stress-field</text>
+<text x="424.0" y="156.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">8</text>
+<rect x="4.0" y="178.0" width="432.0" height="44.0" rx="5" fill="#ffffff" stroke="#d9d9d9" stroke-width="1"/>
+<text x="14.0" y="196.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Do the parts fit? Do the bolts hold?</text>
+<text x="14.0" y="214.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">fit, bolts</text>
+<text x="424.0" y="206.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">9</text>
+<rect x="4.0" y="228.0" width="432.0" height="44.0" rx="5" fill="#e8f0f9" stroke="#d9d9d9" stroke-width="1"/>
+<text x="14.0" y="246.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">How long does it live?</text>
+<text x="14.0" y="264.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">fatigue-history, crack-growth</text>
+<text x="424.0" y="256.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">10</text>
+<rect x="4.0" y="278.0" width="432.0" height="44.0" rx="5" fill="#ffffff" stroke="#d9d9d9" stroke-width="1"/>
+<text x="14.0" y="296.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Will it slip? Is the part held?</text>
+<text x="14.0" y="314.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">friction-contact</text>
+<text x="424.0" y="306.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">12</text>
+<rect x="4.0" y="328.0" width="432.0" height="44.0" rx="5" fill="#e8f0f9" stroke="#d9d9d9" stroke-width="1"/>
+<text x="14.0" y="346.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Loads or heat that come and go</text>
+<text x="14.0" y="364.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">shakedown</text>
+<text x="424.0" y="356.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">14</text>
+<rect x="4.0" y="378.0" width="432.0" height="44.0" rx="5" fill="#ffffff" stroke="#d9d9d9" stroke-width="1"/>
+<text x="14.0" y="396.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Will it shake?</text>
+<text x="14.0" y="414.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">englib.frequencies</text>
+<text x="424.0" y="406.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">17</text>
+<rect x="4.0" y="428.0" width="432.0" height="44.0" rx="5" fill="#e8f0f9" stroke="#d9d9d9" stroke-width="1"/>
+<text x="14.0" y="446.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">At which speeds does a shaft shake?</text>
+<text x="14.0" y="464.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">critical-speeds</text>
+<text x="424.0" y="456.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">18</text>
+<rect x="4.0" y="478.0" width="432.0" height="44.0" rx="5" fill="#ffffff" stroke="#d9d9d9" stroke-width="1"/>
+<text x="14.0" y="496.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Where does it move, over time?</text>
+<text x="14.0" y="514.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">englib.ivp</text>
+<text x="424.0" y="506.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">19</text>
+<rect x="4.0" y="528.0" width="432.0" height="44.0" rx="5" fill="#e8f0f9" stroke="#d9d9d9" stroke-width="1"/>
+<text x="14.0" y="546.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Does the mechanism turn?</text>
+<text x="14.0" y="564.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">linkage</text>
+<text x="424.0" y="556.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">20</text>
+<rect x="4.0" y="578.0" width="432.0" height="44.0" rx="5" fill="#ffffff" stroke="#d9d9d9" stroke-width="1"/>
+<text x="14.0" y="596.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">How good is my mesh?</text>
+<text x="14.0" y="614.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">energy error of the result</text>
+<text x="424.0" y="606.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">21</text>
+<rect x="4.0" y="628.0" width="432.0" height="44.0" rx="5" fill="#e8f0f9" stroke="#d9d9d9" stroke-width="1"/>
+<text x="14.0" y="646.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">I have a few real tests</text>
+<text x="14.0" y="664.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">englib.few_tests</text>
+<text x="424.0" y="656.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">24</text></svg>
