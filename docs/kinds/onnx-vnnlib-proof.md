@@ -124,16 +124,16 @@ of the benchmark where there is one.
 |---|---|---|---|---|---|---|
 | `acasxu_2023` | all | 186 | 139 | 46 | 1 | 4 |
 | `monotonic_acasxu_2026` (one network twice) | all | 50 | 0 | 50 | 0 | 0 |
-| `isomorphic_acasxu_2026` (two networks) | all | 50 | 19 | 4 | 27 | 37 |
+| `isomorphic_acasxu_2026` (two networks) | all | 50 | 19 | 4 | 27 | 36 |
 | `collins_rul_cnn_2022` (convolutions) | every 2 of 62 | 31 | 24 | 7 | 0 | 0 |
 | `sat_relu` | every 2 of 100 | 50 | 0 | 50 | 0 | 10 |
-| `tllverifybench_2023` | every 2 of 32 | 16 | 9 | 4 | 3 | 9 |
+| `tllverifybench_2023` | every 2 of 32 | 16 | 8 | 4 | 4 | 9 |
 | `linearizenn_2024` | every 4 of 60 | 15 | 14 | 1 | 0 | 1 |
 | `cersyve` | all | 12 | 5 | 6 | 1 | 5 |
 | `safenlp_2024` | every 110 of 1080 | 10 | 2 | 6 | 2 | 2 |
 | `dist_shift_2023` | every 14 of 72 | 6 | 6 | 0 | 0 | 0 |
 | `test` | all | 5 | 4 | 1 | 0 | 0 |
-| **Total** | | **431** | **222** | **175** | **34** | **68** |
+| **Total** | | **431** | **221** | **175** | **35** | **67** |
 
 "Before" is the search of the version before this one, run on the same instances in the same job. No answer
 was lost. The CPU time of a search depends on the load of the computer, so an instance near the limit may change
@@ -144,7 +144,7 @@ none. Of the 50 others, 12 are proved, and 1 was before. They stand for formulas
 other tools prove all of them.
 
 **Compared with the competition.** The organisers publish the answers of
-[13 tools](https://github.com/VNN-COMP/vnncomp2026_results) (revision `eea564f5`). All the 409 answers above (these
+[13 tools](https://github.com/VNN-COMP/vnncomp2026_results) (revision `eea564f5`). All the 408 answers above (these
 12 included) are also those of at least three tools. One tool gives the opposite answer in 18 cases, each time
 against at least seven others:
 
@@ -156,14 +156,32 @@ against at least seven others:
 **Not answered.** The 27 pairs of `isomorphic_acasxu_2026` need too many parts of the box. In 5 of 11 pairs examined,
 the smallest parts have a ReLU that is on in one network and off in the other: the checker's bounds of their
 difference are not exact there, however small the part. Three networks of `tllverifybench_2023` have a tensor of more than 2²⁴ entries, nearly all 0. Property 8 of `acasxu_2023`
-has solutions in a very small region. The two queries of `safenlp_2024` need more than 20 000 leaves.
+has solutions in a very small region (on network 2-9). The two queries of `safenlp_2024` need more than 20 000
+leaves, and the two others more time.
 
-The checker accepted every proof, and each solution was computed exactly. An ACAS Xu proof has @AL@ leaves in the
-middle case and takes the checker @AT@ s of CPU time; the longest has @AM@ leaves and takes @AX@ s. The proofs of
-`isomorphic_acasxu_2026` use `twins`, with some thousand leaves over ten disjuncts: @IT@ s of CPU time in the middle
-case, @IX@ s in the longest. The largest networks here (`dist_shift_2023`, 340 000 weights) take @DT@ s in the middle
-case. Not supported: `adaptive_cruise_control_non_linear_2026` (products of variables in the query) and `lsnc_relu`
+The checker accepted every proof, and each solution was computed exactly. An ACAS Xu proof has 14 leaves in the
+middle case and takes the checker 0.5 s of CPU time; the longest has 13 697 leaves and takes 486 s. The proofs of
+`isomorphic_acasxu_2026` use `twins`, with some thousand leaves over ten disjuncts: 250 s of CPU time in the middle
+case, 1750 s in the longest, so the check of a proof can take longer than its search. Those of
+`dist_shift_2023` (340 000 weights) take 9.6 s in the middle case. Not supported: `adaptive_cruise_control_non_linear_2026` (products of variables in the query) and `lsnc_relu`
 (products of tensors).
+
+**Producer.** `onnx_vnnlib_proof_certificate(network, property)` in `python/englib_cert/onnx_vnnlib.py` (it needs
+numpy; scipy keeps large sparse layers small) searches for a proof. It raises `OnnxVnnlibCounterexample` when it
+finds a solution of the query, computed exactly. With at most 8 free inputs it halves the box of the inputs: it
+tries each input, and keeps the one whose two halves lack the least, or at every other step the one with the largest
+part in the bound. Near a proof it also looks for better slopes, and splits on the signs of a few neurons. Solutions
+are looked for in the whole box, then near the parts that resist. With more free inputs it splits on neurons only,
+helped by linear programming if the network is small (at most 1200 ReLUs and inputs, with scipy), and looks for
+solutions among the corners of the box. The search works in floating point: where its rounding decides a slope, it
+keeps a proof only if several choices prove it, but the checker may still refuse a certificate (2 of 3264 in a
+random test on networks with symmetrical weights). Two networks with the same operations are taken as `twins` when
+that gives a better first bound. `hints` starts from the splits and slopes of another verifier, one tree for each
+disjunct, in the form of [`net-graph-proof`](net-graph-proof.md) ([below](#from-another-verifier)). Example:
+`examples/python/onnx_vnnlib_property.py`. Schema:
+[`schemas/onnx-vnnlib-proof.schema.json`](../../schemas/onnx-vnnlib-proof.schema.json); authoritative definitions:
+`Englib/Core/NeuralNet/Onnx/Defs.lean`, `Englib/Core/NeuralNet/OnnxFile/Defs.lean`,
+`Englib/Core/NeuralNet/GraphVnnlib/Defs.lean`, `Englib/Cert/Core/NeuralNetOnnxVnnlib.lean`.
 
 ## From another verifier
 
@@ -174,8 +192,8 @@ goes on where they are not enough.
 
 It was tried with [α,β-CROWN](https://github.com/Verified-Intelligence/alpha-beta-CROWN) 0.8.1, which forgets each
 case once it is proved and has no option to write them. `examples/python/recorders/record_abcrown.py` runs it and
-notes them. On 34 of the instances above and others of the same benchmarks, with one CPU thread, 100 s and settings
-that can be recorded (not those of the competition, and no graphics card):
+notes them. On 34 of the instances above and others of the same benchmarks, with one CPU thread, at most 100 s on
+a busy computer, and settings that can be recorded (not those of the competition, and no graphics card):
 
 | | Instances |
 |---|---|
@@ -187,21 +205,5 @@ that can be recorded (not those of the competition, and no graphics card):
 The certificates have fewer leaves than the verifier's trees when these split the inputs (308 in place of 8602 in
 one case), since the producer stops at the first box that its bounds prove. The producer's own search answers all
 but 3 of the 34, mostly with fewer leaves still. So for networks of this size hints bring nothing; they are meant for
-larger ones, for which such verifiers use graphics cards, and that was not tried. What the
-verifier does not tell is the order of its splits on ReLUs: for a run that was stopped, the tree found again can be
-larger than its own. `examples/python/verifier_hints.py` makes certificates from a small recorded run.
-
-**Producer.** `onnx_vnnlib_proof_certificate(network, property)` in `python/englib_cert/onnx_vnnlib.py` (it needs
-numpy; scipy keeps large sparse layers small) searches for a proof. It raises `OnnxVnnlibCounterexample` when it
-finds a solution of the query, computed exactly. With at most 8 free inputs it halves the box of the inputs: it
-tries each input, and keeps the one whose two halves lack the least, or at every other step the one with the
-largest part in the bound. Near a proof it also looks for better slopes, and splits on the signs of a few neurons.
-Solutions are looked for in the whole box, then near the parts that resist. With more free inputs it splits on
-neurons only, helped by linear programming if the network is small (at most 1200 ReLUs and inputs, with scipy), and
-looks for solutions among the corners of the box. Two networks with the
-same operations are taken as `twins` when that gives a better first bound. `hints` starts from the splits and
-slopes of another verifier, one tree for each disjunct, in the form of
-[`net-graph-proof`](net-graph-proof.md) ([above](#from-another-verifier)). Example: `examples/python/onnx_vnnlib_property.py`. Schema:
-[`schemas/onnx-vnnlib-proof.schema.json`](../../schemas/onnx-vnnlib-proof.schema.json); authoritative definitions:
-`Englib/Core/NeuralNet/Onnx/Defs.lean`, `Englib/Core/NeuralNet/OnnxFile/Defs.lean`,
-`Englib/Core/NeuralNet/GraphVnnlib/Defs.lean`, `Englib/Cert/Core/NeuralNetOnnxVnnlib.lean`.
+larger ones, for which such verifiers use graphics cards, and that was not tried. What the verifier does not
+tell is the order of its splits on ReLUs: for a run that was stopped, the tree found again can be larger than its own. `examples/python/verifier_hints.py` makes certificates from a small recorded run.

@@ -48,10 +48,11 @@ SAMPLES, ELITE, NEARBY, LOOKS, CHUNK = 50000, 64, 32, 8, 2e6
 #: A bound must exceed 0 by this, relative to the size of the claims in the box, to be kept: more
 #: than the rounding of the search, in single precision for the ranges.
 EDGE = 2e-6
-#: The choices tried for ties, by the number of the ReLU: all low, all high, then two mixed ones.
+#: The choices tried for ties, by the number of the ReLU: all low, all high, then two mixed ones,
+#: that repeat after so many ReLUs.
 TIES = np.ones((4, 97))
 TIES[0] = -1
-TIES[2:] = np.random.default_rng(0).choice([-1, 1], (2, 97))
+TIES[2:] = np.random.default_rng(0).choice([-1, 1], TIES[2:].shape)
 #: Operations spent first in each of the two parts of this search, about a second.
 ATTACK = 2e9
 #: Numbers in the ranges kept for the halves of the boxes, of 8 bytes: some hundred MB.
@@ -248,8 +249,11 @@ class Boxes(Graph):
         the other order."""
         un = (l < 0) & (u > 0)
         chord = (u - a * l) / np.where(un, u - l, 1.0)
-        move = 0.0 if self.tie is None else TIE * TIES[self.tie][np.arange(l.shape[-1]) % 97]
-        one, top = np.where(-l < u + move * (u - l), 1.0, a), np.where(un, chord, np.where(l >= 0, 1.0, a))
+        move = 0.0
+        if self.tie is not None:
+            move = TIE * TIES[self.tie][np.arange(l.shape[-1]) % TIES.shape[1]]
+        one = np.where(-l < u + move * (u - l), 1.0, a)
+        top = np.where(un, chord, np.where(l >= 0, 1.0, a))
         return np.where(un, one, top), top, np.where(un, (a - top) * l, 0.0), 0.0
 
     def down(self, top, C, E, c, low, up, lines, b):
@@ -656,10 +660,10 @@ class _Halving:
         return more
 
     def settle(self, L, U, low, up, goal, val, weights, todo, ok):
-        """Where the rounding decides a slope (``tie``), finds the ranges again in double precision, for
-        several choices, and keeps a proof in ``ok`` only if it holds for all. Returns the entries of
-        the proofs that then name the slopes in doubt, by box and disjunct, and these slopes, by
-        box."""
+        """Where the rounding decides a slope (``tie``), finds the ranges again in double
+        precision, for several choices, and keeps a proof in ``ok`` only if it holds for all.
+        Returns the entries of the proofs that then name the slopes in doubt, by box and disjunct,
+        and these slopes, by box."""
         S, entries, doubt = self.S, {}, {}
         near = ok | (todo & (val > CLOSE * min(self.root, 0.0)))
         at = np.nonzero(near.any(1) & S.tied(low, up))[0]
@@ -862,6 +866,7 @@ class _Halving:
                     stack += [path + (1,), path + (0,)]
             proofs.append(out)
         return proofs
+
 
 def least(S, any_of, parts: int) -> float:
     """The best bound of a claim over the box of ``S``, or over the box around its middle that is
