@@ -91,8 +91,9 @@ def shiftMat {n : Nat} (K M : Fin n → Fin n → Rat) (σ : Rat) : Fin n → Fi
 def bandLam (fa fb : Rat) : Rat × Rat := ((2 * Modes.piLo * fa) ^ 2, (2 * Modes.piHi * fb) ^ 2)
 
 /-- **A mode with `λ < 0` is not a vibration**: the structure buckles or a support is missing, and
-the motion grows like `e^(√−λ t)`. Its "frequency" `√λ / 2π` would be the made-up value 0. The checks
-of frequencies refuse a model with a mode that grows faster than this rate (hertz, for `√−λ / 2π`).
+the motion grows like `e^(√−λ t)`. Its "frequency" `√λ / 2π` would be the made-up value 0. The
+checks of frequencies refuse a model with a mode that grows faster than this rate (hertz, for
+`√−λ / 2π`).
 A free structure has modes with `λ = 0`, which rounding of `K` can make slightly negative: this
 limit leaves room for that. A choice of this library. -/
 def slowGrowth : Rat := 1 / 10
