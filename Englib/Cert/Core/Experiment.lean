@@ -67,16 +67,6 @@ def experimentWorkMax : Nat := 20000000
 
 namespace Plans
 
-/-- An array, each element read by `f`: one compiled function for all the types of this kind and of
-the other kinds on plans of tests, so that the checker stays small. -/
-@[noinline, nospecialize] def readArray {α : Type} (f : Json → Except String α) (j : Json) :
-    Except String (Array α) := do
-  (← fromJson? (α := Array Json) j).mapM f
-
-/-- Arrays are read by `readArray` in the kinds on plans of tests. -/
-scoped instance (priority := high) {α : Type} [FromJson α] : FromJson (Array α) :=
-  ⟨readArray fromJson?⟩
-
 /-- Refuse a list with the same element twice. -/
 def noneTwice {α : Type} [BEq α] (what : String) (text : α → String) (a : Array α) :
     Except String Unit :=
@@ -347,7 +337,9 @@ def checkExperiment : KindCheck := .json fun j => do
       | none => [])
   let shown := mixed.take estimatesShown ++
     if estimatesShown < mixed.length then [s!"… {mixed.length - estimatesShown} more"] else []
-  pure ("proved", s!"  ({"; ".intercalate parts}; ",
+  pure ({ name := "proved", bad := if lost.isEmpty then none else
+      some s!"the plan cannot estimate {plural lost.length "effect"} of its model" },
+    s!"  ({"; ".intercalate parts}; ",
     (if mixed.isEmpty then [] else
       ["each estimate is that of a sum; it is the effect alone only if the others are \
         negligible: " ++ "; ".intercalate shown]) ++

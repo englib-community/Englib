@@ -142,6 +142,7 @@ jobs:
         uses: ./
         with:
           certificates: examples/certificates/valid_*.json
+          fail-on-bad-news: "false"  # some examples prove an alarm, a mechanism, ...
       - name: Results file
         run: wc -l "${{ steps.englib.outputs.results }}"
 

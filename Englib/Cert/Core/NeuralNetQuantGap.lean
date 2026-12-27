@@ -299,7 +299,7 @@ namespace Englib.Cert.Kinds.CoreNeuralNetQuantGap
 open Englib.Run Englib.Cert
 
 /-- What is said of a verified certificate of an integer network graph. -/
-def sayGraph (V : VerifiedQuantGapGraph) : String × String × List String :=
+def sayGraph (V : VerifiedQuantGapGraph) : Verdict × String × List String :=
   let laws := intLawNames V.Q.ops
   let sm := V.samples.length
   let agree := if sm = 0 then "" else s!"; {sm} recorded outputs reproduced"
@@ -316,7 +316,7 @@ def sayGraph (V : VerifiedQuantGapGraph) : String × String × List String :=
       "whether the reference network is an accurate model is a validation question"])
 
 /-- What is said of a verified certificate of plain layers. -/
-def sayLayers (V : VerifiedQuantGap) : String × String × List String :=
+def sayLayers (V : VerifiedQuantGap) : Verdict × String × List String :=
   ("bounded",
     s!"  (quantised network against its reference at the same input, requantisation and \
       input rounded {V.rounding}, {V.bits}-bit accumulators; {V.net.length} layers, \

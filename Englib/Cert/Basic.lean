@@ -458,9 +458,21 @@ its JSON line, and the text printed after the file name. Reporting `false` marks
 failed. -/
 abbrev Report := Bool → List (String × Json) → String → IO Unit
 
+/-- The verdict on an accepted certificate: its name, and what is wrong when the certificate is
+right and proves something that its user does not hope for (`none`: nothing). A string is a verdict
+by itself; `Driver.badNews` lists the names that are always bad news, so `bad` is for a verdict that
+is bad news in some cases only. -/
+structure Verdict where
+  /-- The name, as reported. -/
+  name : String
+  /-- The bad news, in a few words. -/
+  bad : Option String := none
+
+instance : Coe String Verdict := ⟨fun name => { name }⟩
+
 /-- The result of a kind reported by a verdict, a message (ending with `"; "`) and the evidence
 still needed, or the reason it is refused. -/
-abbrev SimpleResult := Except String (String × String × List String)
+abbrev SimpleResult := Except String (Verdict × String × List String)
 
 /-- How a kind is checked: `simple` returns a verdict, a message and the evidence still needed
 (and may serve as evidence for a requirements certificate), from the certificate's text; `json`

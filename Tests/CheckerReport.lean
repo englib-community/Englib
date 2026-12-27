@@ -41,6 +41,18 @@ run_cmd do
       unless c.type.getUsedConstants.contains g.toName do
         throwError "{kind}: {f} does not return {g}"
 
+/-! ## Bad news: a certificate that is right and proves that something is wrong -/
+
+open Englib.Run Englib.Cert Englib.Cert.Driver in
+#guard newsOf [("verdict", "mechanism")] == some "the structure cannot carry some load" &&
+  newsOf [("verdict", "stable")] == none && newsOf [("nodes", (3 : Nat))] == none &&
+  newsOf [("verdict", "npv"), ("badNews", "it loses money")] == some "it loses money"
+
+/- A kind can say it for one case of a verdict that is good news in the others. -/
+open Englib.Cert Englib.Cert.Driver in
+#guard Verdict.news { name := "proved", bad := some "why" } = some "why" &&
+  Verdict.news "proved" = none && (Verdict.news "ALARM").isSome
+
 /-! ## Custom builds of the checker -/
 
 open Englib.Cert Englib.Cert.Driver in

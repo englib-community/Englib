@@ -731,6 +731,25 @@ Kinds with room, sensitivity and fixes: `beam`, `braking`, `cable`, `deadweight`
 `weight-balance`. For `robust`, see its own margins, which are proved for whole input
 ranges.
 
+## Bad news
+
+A certificate can be right and prove that something is wrong, or that the question is not decided: a
+structure that can move (`mechanism`), a change in the data of a model in service (`ALARM`). The checker
+accepts it, since what it claims is proved, and says that it is bad news:
+
+* the text line starts with `WARN`, not `OK`, and gives the reason;
+* the JSON line has `"ok": true` and the field `badNews`, the reason in a few words. Without bad news
+  there is no such field;
+* the exit status stays 0, and a last line on standard error counts these certificates. With
+  `--strict` the exit status is 1: use it in scripts and tests.
+
+[`verdicts.json`](verdicts.json) classes every verdict of the checker. Four kinds have a verdict that is bad
+news in some cases only, and set `badNews` then: `design-of-experiments` when an effect of the model cannot
+be estimated, `covering-array` when a combination that can occur is in no test, `cash-flow` when the net
+present value is negative, and `single-points` when there is a single point of failure. A `requirements` or
+`assurance-case` certificate whose evidence passes and is bad news has `badNews` too. The GitHub Action
+fails on bad news unless its input `fail-on-bad-news` is `false`.
+
 ## The report
 
 `englib-check --report FILE...` prints one JSON line per certificate, as `--json` does, with

@@ -147,6 +147,9 @@ def checkCashFlow : KindCheck := .custom fun kind contents report => do
     report true ([("kind", toJson kind), ("verdict", toJson verdict),
       ("periods", toJson V.n), ("conventional", toJson V.conventional)] ++
       (npvS.map fun v => [("npv", toJson v)]).getD [] ++
+      (if V.rate.any fun r => Englib.npvQ r V.cf < 0 then
+        [("badNews", toJson "the net present value is negative: the project loses money")]
+        else []) ++
       (brS.map fun b => [("irrBracket", toJson b)]).getD [])
       (s!"  ({verdict}:" ++
         (match V.rate, npvS with
