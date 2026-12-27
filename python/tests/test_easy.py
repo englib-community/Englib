@@ -221,7 +221,7 @@ class Guards(Case):
         for good in [np.float64(0.3), np.float32(0.25), np.int64(0), np.array(0.25),
                      np.longdouble(0.25)]:
             g(0.5, good)
-        for bad in [np.float32(0.3), np.array([0.2]), np.array([0.1, 0.2]), np.float64("nan"),
+        for bad in [np.float32(0.3), np.array([0.2, 0.4]), np.array(["a"]), np.float64("nan"),
                     np.int64(1)]:
             with self.assertRaises(englib.OutsideProof):
                 g(0.5, bad)
@@ -252,8 +252,9 @@ class Guards(Case):
         self.assertIn("x[1]", str(e.exception))
         if np is not None:
             g(np.array([0.5, 0.25], dtype=np.float32))
+            self.assertEqual(g(np.zeros((3, 2))).high.tolist(), [1, 1, 1])
             with self.assertRaises(TypeError):
-                g(np.zeros((3, 2)))
+                g(np.zeros((3, 3)))
 
     def test_only_the_network_itself(self):
         m = net()
@@ -392,6 +393,291 @@ class Guards(Case):
         g = englib.proved(w=(0, 0.3), ensures=lambda s: s <= 4, name="f3")(lambda w: 2 * w)
         with self.assertRaises(englib.OutsideProof):
             g(np.array([0.3], dtype=np.float32))    # a little more than 0.3
+
+
+class Natural(Case):
+    """What people who know Python, numpy and pandas will try."""
+
+    def setUp(self):
+        super().setUp()
+        self.enter(answers())
+
+    def test_prove_once(self):
+        p = englib.prove(net(), lambda y: y.high >= -5, **RANGES)
+        self.assertTrue(p.ok)
+        self.assertTrue(englib.prove(lambda a: 2 * a, ensures=lambda y: y <= 3, a=(0, 1)))
+        self.assertEqual(list(self.dir.iterdir()), [])
+        with answers(False):
+            with self.assertRaises(englib.NotProven):
+                englib.prove(net(), lambda y: y.high >= -5, **RANGES)
+            self.assertFalse(englib.prove(net(), lambda y: y.high >= -5, strict=False, **RANGES).ok)
+
+    def test_comparisons(self):
+        """A comparison is answered only when the answer is the same everywhere."""
+        def f(x): return x if x < 3 else 2 * x
+        p = englib.prove(f, lambda y: y <= 9, x=(1, 2))
+        self.assertTrue(any("x < 3 is true" in e for e in p.evidence))
+        self.assertTrue(englib.prove(f, lambda y: y <= 9, x=(3, 4)))
+        for g in [f, lambda x: x if x == 3 else 0 * x, lambda x: max(x, 3), lambda x: x if x != 2
+                  else 0,
+                  lambda x: x if x in (2, 9) else 5, lambda x: x if x > 1 and x < 3 else 1 / x]:
+            with self.assertRaises(TypeError) as e:
+                englib.prove(g, lambda y: y <= 1e9, x=(1, 4))
+            self.assertIn("one answer", str(e.exception))
+        with self.assertRaises(TypeError) as e:
+            englib.prove(f, lambda y: y <= 9, x=(1, 4))
+        self.assertRegex(str(e.exception), r"test_easy.py, line \d+: `def f\(x\)")
+        self.assertTrue(englib.prove(lambda x: max(x, -x) + min(x, 9), lambda y: y <= 9, x=(1, 4)))
+        for old in (lambda: englib.within(f, x=(1, 4), high=9), lambda: englib.root(f, (1, 4))):
+            with self.assertRaises(TypeError):
+                old()
+        self.assertTrue(englib.within(f, x=(1, 2), high=9))
+
+    def test_not_a_formula(self):
+        def swallow(x):
+            try:
+                return 2 * x if x > 2 else x
+            except TypeError:
+                return x
+
+        def number(x):
+            try:
+                return float(x)
+            except TypeError:
+                return 3 * x
+        for f in [swallow, number, lambda x: x if isinstance(x, float) else 2 * x,
+                  lambda x: x * random.random(), lambda x: x // 2, lambda x: x.mean(),
+                  lambda x: (x, x), lambda x: None, lambda x: 1j * x]:
+            for call in (lambda: englib.prove(f, lambda y: y <= 1e9, x=(1, 4)),
+                         lambda: englib.within(f, x=(1, 4), high=1e9)):
+                with self.assertRaises((TypeError, ValueError)):
+                    call()
+
+    def test_intervals_hold_every_value(self):
+        from englib._reading import Symbol, interval
+        from englib_cert import Formula, formula_value, sqrt
+        rng = random.Random(11)
+        done = 0
+        for _ in range(600):
+            low = [F(rng.randint(-5, 5), 2) for _ in range(2)]
+            high = [a + F(rng.randint(0, 6), 3) for a in low]
+
+            def build(depth):
+                if not depth:
+                    k = rng.randint(0, 2)
+                    return Symbol(k, "xy"[k]) if k < 2 else rng.randint(-4, 4)
+                a, b, op = build(depth - 1), build(depth - 1), rng.choice("+-*/^nr")
+                if op in "/" and b == 0 if not isinstance(b, Formula) else False:
+                    return a
+                return {"+": lambda: a + b, "-": lambda: a - b, "*": lambda: a * b, "/": lambda: a
+                        / b,
+                        "^": lambda: a ** rng.randint(1, 3), "n": lambda: -a,
+                        "r": lambda: sqrt(a) if isinstance(a, Formula) else a}[op]()
+            tree = Formula._w(build(3)).tree
+            r = interval(tree, low, high)
+            if r is None:
+                continue
+            done += 1
+            for _ in range(8):
+                p = [a + (b - a) * F(rng.randint(0, 8), 8) for a, b in zip(low, high)]
+                v = formula_value(tree, [float(x) for x in p])
+                room = 1e-9 * (1 + abs(v))
+                self.assertTrue(float(r[0]) - room <= v <= float(r[1]) + room, (tree, p, v))
+        self.assertGreater(done, 200)
+
+    def test_objects(self):
+        from dataclasses import dataclass
+
+        @dataclass(frozen=True)
+        class Beam:
+            w: float
+            L: float
+            grade: str = "S235"
+
+        def f(beam, k): return k * beam.w * beam.L if beam.grade == "S235" else beam.w
+        g = englib.proved(beam=Beam(w=(1, 2), L=(3, 4)), k=2, ensures=lambda s: s <= 16,
+                          name="o")(f)
+        self.assertEqual(g(Beam(1, 3), 2), 6)
+        for bad in (Beam(3, 3), Beam(1, float("nan"))):
+            with self.assertRaises(englib.OutsideProof) as e:
+                g(bad, 2)
+        self.assertIn("beam.L", str(e.exception))
+        with self.assertRaises(englib.OutsideProof):
+            g(Beam(1, 3), 1)
+        with self.assertRaises(englib.StaleProof):
+            g(Beam(1, 3, "S355"), 2)            # another formula
+        d = englib.proved(c={"w": (1, 2)}, ensures=lambda s: s <= 16, name="d")(lambda c: 2 *
+                                                                                c["w"])
+        self.assertEqual(d({"w": 1.5}), 3)
+        with self.assertRaises(englib.OutsideProof):
+            d({"w": 5})
+        with self.assertRaises(TypeError):
+            d({})
+        m = net()
+        n = englib.proved(r={"a": (0, 1), "b": (0, 0.5)}, name="n", ensures=lambda y: y.high >= -5)(
+            lambda r: m(r["a"], r["b"]))
+        self.assertEqual(n({"a": 0.5, "b": 0.25}).high, 1.75)
+
+    def test_order_of_the_inputs(self):
+        m = net()
+        g = englib.proved(b=(0, 0.5), a=(0, 1), ensures=lambda y: y.high >= -5, name="s")(
+            lambda b, a: m(a, b))
+        self.assertEqual(g(0.25, 0.75).high, m(0.75, 0.25).high)
+        with self.assertRaises(englib.OutsideProof) as e:
+            g(0.75, 0.25)
+        self.assertIn("b = 0.75", str(e.exception))
+
+    def test_methods(self):
+        class Section:
+            def __init__(self, W): self.W = W
+
+            @englib.proved(M=(0, 10), ensures=lambda s: s <= 5)
+            def stress(self, M):
+                """Bending stress."""
+                return M / self.W
+
+            @staticmethod
+            @englib.proved(x=(0, 1), ensures=lambda s: s <= 5)
+            def double(x): return 2 * x
+        a, b = Section(2), Section(4)
+        self.assertEqual((a.stress(10), b.stress(M=10), a.stress(10)), (5, 2.5, 5))
+        self.assertIsNot(a.stress, b.stress)
+        self.assertIs(a.stress, a.stress)
+        self.assertEqual(len(list(self.dir.glob("*stress-*.cert.json"))), 2)
+        with self.assertRaises(englib.OutsideProof):
+            a.stress(11)
+        a.W = 3
+        with self.assertRaises(englib.StaleProof):
+            a.stress(9)
+        self.assertEqual(Section.stress(b, 10), 2.5)
+        with self.assertRaises(TypeError):
+            Section.stress.prove()
+        self.assertEqual((Section.double(1), a.double(1)), (2, 2))
+        self.assertEqual(Section.stress.__doc__, "Bending stress.")
+
+    def test_annotations(self):
+        from typing import Annotated
+
+        @englib.proved(ensures=lambda s: s <= 9, L=(1, 3), name="an")
+        def f(w: Annotated[float, englib.Range(0, 2)], L: float, k: float = 1.5): return k * w * L
+        self.assertEqual(f(1, 2), 3)
+        for bad in [(2.5, 2), (1, 4), (1, 2, 2)]:
+            with self.assertRaises(englib.OutsideProof):
+                f(*bad)
+
+    def test_like_a_function(self):
+        import inspect
+        import pickle
+        g = globals()["_doubled"]
+        self.assertEqual((g.__name__, g.__doc__, g.__wrapped__(3)), ("_doubled", "Twice.", 6))
+        self.assertEqual(list(inspect.signature(g).parameters), ["x"])
+        self.assertIs(pickle.loads(pickle.dumps(g)), g)
+        m = pickle.loads(pickle.dumps(net(format="binary16")))
+        self.assertEqual((m(0.5, 0.25).high, m.format, m.inputs), (1.75, "binary16", ("a", "b")))
+        self.assertEqual(pickle.loads(pickle.dumps(m(0.5, 0.25))).high, 1.75)
+        with answers(False):
+            try:
+                englib.prove(net(), lambda y: y.high >= -5, **RANGES)
+            except englib.NotProven as e:
+                copy = pickle.loads(pickle.dumps(e))
+                self.assertEqual((type(copy), str(copy), copy.proof.ok), (type(e), str(e), False))
+        f = pickle.loads(pickle.dumps(englib.Disproved(englib.Proof("w", [], ok=False), {"x": 1},
+                                                       2)))
+        self.assertEqual((f.counterexample, f.output), ({"x": 1}, 2))
+
+    @needs_numpy
+    def test_columns(self):
+        m, a, b = net(), np.array([0.1, 0.5, 0.9]), np.array([0.5, 0.25, 0.1])
+        g = self.guard(m)
+        y = g(a, b)
+        self.assertEqual(y.high.tolist(), [m(*x).high for x in zip(a, b)])
+        self.assertEqual((y.largest.tolist(), len(y), np.asarray(y).shape), (["high"] * 3, 2, (3,
+                                                                                               2)))
+        self.assertEqual(g([0.1, 0.5], 0.25).low.tolist(), g(np.array([0.1, 0.5]),
+                                                             0.25).low.tolist())
+        for bad, why in [((a, np.array([0.1, 0.6, 0.7])), r"b = 0.6 in row 1 .*2 of 3"),
+                         ((np.array([0.1, np.nan]), 0.1), "row "
+                                                          "1"), ((a, np.array(["x"] * 3)), "b:")]:
+            with self.assertRaisesRegex(englib.OutsideProof, why):
+                g(*bad)
+        with self.assertRaises(TypeError):
+            g(a, b[:2])
+        with self.assertRaises(ValueError):
+            y.high[0] = 1
+        self.assertEqual(len(g(np.array([]), np.array([])).high), 0)
+
+        def cheat(what):
+            return self.guard(fn=lambda a, b: what(a, b, m(a, b)) if hasattr(a, "shape") else m(a,
+                                                                                                b))
+        for what in [lambda a, b, y: m(a[::-1], b), lambda a, b, y: y.high, lambda a, b, y:
+                     m(a[:2], b[:2]),
+                     lambda a, b, y: _network.Output((a, b), ("high", "low"))]:
+            with self.assertRaises(englib.OutsideProof):
+                cheat(what)(a, b)
+        g._problem.tests = [[([(0, -1.0)], [], 1.5, False)]]            # high >= 1.5 is not true
+        with self.assertRaisesRegex(englib.OutsideProof, "row 0"):
+            g(a, b)
+
+    @needs_numpy
+    def test_columns_run_as_single_items(self):
+        rng = random.Random(2)
+        for k in range(60):
+            m = Running.random_net(self, rng)
+            x = np.array([[rng.uniform(-2, 2) for _ in range(m.n_inputs)] for _ in range(5)])
+            if m.n_inputs == 1:
+                y = np.asarray(m(x[:, 0]))
+            else:
+                y = np.asarray(m(*x.T))
+            one = np.array([list(m(*row)) for row in x.tolist()])
+            with np.errstate(all="ignore"):
+                self.assertTrue(np.allclose(y, one, rtol=0.05, atol=0.05, equal_nan=True) or
+                                not np.isfinite(one).all(), (m.nodes, y, one))
+
+    @needs_numpy
+    def test_columns_of_a_formula(self):
+        g = englib.proved(w=(1, 2), L=(3, 4), ensures=lambda s: s <= 16, name="f")(
+            lambda w, L: w * L ** 2 / 2)
+        with self.assertRaisesRegex(englib.OutsideProof, "L = 5 in row 1 "):
+            g(np.array([1, 2]), np.array([3, 5]))
+        with self.assertRaisesRegex(englib.OutsideProof, r"w = 3 in place \(1, 0\)"):
+            g(np.array([[1, 2], [3, 2]]), 3.0)
+        with self.assertRaises(englib.OutsideProof):
+            g(np.array([2 ** 60 + 1]), 3.0)
+
+    def test_older_functions(self):
+        with self.assertRaises(ValueError) as e:
+            englib.lyapunov([[1.5]])
+        self.assertIsInstance(e.exception, englib.NotProven)
+        self.assertFalse(englib.lyapunov([[1.5]], strict=False).ok)
+        with self.assertWarns(UserWarning):
+            englib.within(lambda x: x, x=(0, 1), y=(0, 1), high=1)
+
+        @englib.robust(x=(0, 1), high=1)
+        def f(x): return x
+        self.assertTrue(f.check() and f.prove())
+
+    @needs_numpy
+    def test_a_wrong_solution_is_not_proved(self):
+        K = [[2, -1], [-1, 2]]
+        self.assertTrue(englib.solve(K, [1, 1], [1, 1]))
+        for x in ([1, 2], [0, 0], [1.01, 1]):
+            with self.assertRaises(englib.NotProven):
+                englib.solve(K, [1, 1], x)
+        self.assertTrue(englib.solve(K, [1, 1], [1.01, 1], rel=None))
+
+    def test_report_of_a_function_that_cannot_be_read(self):
+        g = self.guard(fn=lambda a, b: a // b, name="unreadable")
+        with self.assertRaises(TypeError):
+            g.prove()
+        r = englib.report()
+        self.assertTrue(any("unreadable" in t for t in r.failed))
+        self.assertFalse(any("unreadable" in t for t in r.skipped))
+
+
+@englib.proved(x=(0, 1), ensures=lambda y: y <= 2, name="doubled")
+def _doubled(x):
+    """Twice."""
+    return 2 * x
 
 
 class Running(Case):
@@ -836,7 +1122,7 @@ class WithChecker(Case):
             x = e.exception.counterexample
             self.assertLessEqual(2 + x["a"] - 2 * x["b"], 1.5)
             self.assertTrue(self.guard(ensures=lambda y, b: (y.high >= y.low + 1.5) | (b >= 0.2),
-                                       name="or", arithmetic=real).prove())
+                                       name=f"or{real}", arithmetic=real).prove())
         with self.assertRaises(englib.NotProven) as e:    
             # true at the limit, but not with rounding
             self.guard(ensures=lambda y: y.high >= y.low + 1.0000000000000002, name="near").prove()

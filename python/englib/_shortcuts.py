@@ -15,7 +15,8 @@ from ._claims import Linear, Symbols
 from ._network import Network, network
 from ._numbers import exact, show, written
 from ._proved import CASES, NetworkProblem, around, ends
-from ._results import BAD_NEWS, Disproved, NotProven, Proof, StaleProof, submit
+from ._reading import Inputs, Range
+from ._results import BAD_NEWS, NotProven, Proof, StaleProof, refused, submit
 from ._stored import Domain, StoredProof, read
 
 #: Into how many parts each input is cut in turn, for `close_to`, by the number of inputs.
@@ -26,10 +27,7 @@ MAX_BOXES, TRIES = 256, 200
 
 
 def _refused(what, error, counterexample=None, output=None) -> Proof:
-    proof = Proof(what, [], ok=False, error=error, how="refused by the search")
-    proof.failure = NotProven(proof) if counterexample is None else \
-        Disproved(proof, counterexample, output)
-    return proof
+    return refused(what, error, counterexample=counterexample, output=output)
 
 
 def _net(net) -> Network:
@@ -48,7 +46,7 @@ def _domain(net: Network, ranges: dict, domain) -> Domain:
                                        for v in (a, b)))))
     if set(ranges) != set(names):
         raise ValueError(f"give a range for each input: {', '.join(names)}")
-    pairs = [ends(*(ranges[n] if isinstance(ranges[n], (tuple, list)) else (ranges[n],) * 2),
+    pairs = [ends(*(ranges[n] if isinstance(ranges[n], (tuple, list, Range)) else (ranges[n],) * 2),
                   net.rounded) for n in names]
     return Domain(names, [a for a, _ in pairs], [b for _, b in pairs])
 
@@ -117,7 +115,7 @@ def same_class(net, point, radius, *, low=None, high=None, arithmetic: str | Non
     y = net(*x) if net.n_inputs == 1 else net([float(v) for v in x])
     k = max(range(len(y)), key=lambda i: y[i])
     winner = net.outputs[k] if net.outputs else k
-    problem = NetworkProblem(net, ["x"], {"x": around(x, radius, low, high)},
+    problem = NetworkProblem(net, ["x"], Inputs(["x"], {"x": around(x, radius, low, high)}),
                              lambda out: out.wins(k), arithmetic, cases)
     what = f"the answer stays {winner!r} within {show(written(radius))} of the point, in " \
            + ("exact arithmetic" if problem.arithmetic == "real" else problem.arithmetic)
@@ -337,6 +335,9 @@ def error_rate(wrong, truth=None, *, below=None, confidence=0.95, strict: bool =
 
     The items must be a fair sample of the data in service, not used for training. Englib cannot
     check this: the report lists it."""
+    if not hasattr(wrong, "__iter__") or isinstance(wrong, (str, bytes)):
+        raise TypeError("wrong: a list or a column with True or False for each test item is "
+                        f"expected, not {wrong!r}")
     wrong = list(wrong.tolist() if hasattr(wrong, "tolist") else wrong)
     if truth is not None:
         truth = list(truth.tolist() if hasattr(truth, "tolist") else truth)

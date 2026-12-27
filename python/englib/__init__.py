@@ -36,6 +36,7 @@ from __future__ import annotations
 import ast
 import functools
 import inspect
+import warnings
 from fractions import Fraction
 
 import englib_cert as _ec
@@ -43,9 +44,11 @@ from englib_cert import PI, Formula, acos, asin, atan, cos, exp, inp, log, sin, 
 
 from ._network import Network, Output, network
 from ._numbers import written as _q
-from ._proved import around, proved
+from ._proved import around, explain, prove, proved, sample
+from ._reading import Range, Symbol, pair, trace
 from ._results import (CheckerMissing, Disproved, EnglibError, NotProven, OutsideProof, Proof,
                        StaleProof, checks, report)
+from ._results import refused as _refused
 from ._results import submit as _submit
 from ._shortcuts import (close_to, error_rate, few_tests, load, require, same_class, trend,
                          vnnlib)
@@ -54,7 +57,8 @@ __all__ = ["Proof", "NotProven", "checks", "solve", "frequencies", "buckling", "
            "linprog", "ivp", "lyapunov", "within", "robust", "formula", "PI", "sqrt", "exp", "log",
            "sin", "cos", "tan", "atan", "asin", "acos",
            # machine learning, claims beside the code, stored proofs
-           "network", "Network", "Output", "proved", "around", "same_class", "close_to", "trend",
+           "network", "Network", "Output", "proved", "prove", "Range", "around", "same_class",
+               "close_to", "trend",
            "error_rate", "few_tests", "vnnlib", "require", "load", "report",
            "EnglibError", "Disproved", "OutsideProof", "StaleProof", "CheckerMissing"]
 
@@ -108,9 +112,12 @@ def _np():
 # Linear systems
 # ---------------------------------------------------------------------------------------------
 
-def solve(K, f, x=None, *, limit=None, strict: bool = True) -> Proof:
+def solve(K, f, x=None, *, limit=None, rel: float | None = 1e-3, strict: bool = True) -> Proof:
     """Prove that `x` is close to the exact solution of `K u = f`, and with `limit` (one number
     or one per entry) that every `|u_i|` of the exact solution is at most it.
+
+    `x` must be close: an error above `rel` times its greatest entry (0.1 %) counts as not proved.
+    With `rel=None`, any `x` is taken, and the summary says how far it is.
 
     Without `x`, numpy solves the system first. The proof's `value` is `x`; its summary gives
     the proved distance between `x` and the exact solution."""
@@ -128,9 +135,18 @@ def solve(K, f, x=None, *, limit=None, strict: bool = True) -> Proof:
         lim = _vec(limit)
         if len(lim) == 1:
             lim = lim * n
-    cert = _ec.linear_system_certificate(K=_mat(K), f=_vec(f), v=_vec(x), R=R, limit=lim)
-    return _submit(Proof(f"K u = f ({n} unknowns)" + (" within limits" if limit is not None
-                                                     else ""), [cert], value=x), strict)
+    Kq, fq, v = _mat(K), _vec(f), _vec(x)
+    what = f"K u = f ({n} unknowns)" + (" within limits" if limit is not None else "")
+    if rel is not None and R is not None and len(v) == len(fq) == n:
+        rest = [b - sum((a * c for a, c in zip(row, v)), Fraction(0)) for row, b in zip(Kq, fq)]
+        off = [abs(sum((a * c for a, c in zip(row, rest)), Fraction(0))) for row in R]
+        size = max(map(abs, v), default=Fraction(0))
+        if max(off, default=0) > _q(rel) * max(size, max(off, default=Fraction(0))):
+            k = off.index(max(off))
+            return _submit(_refused(what, f"x is not the solution: entry {k} is wrong by about "
+                                          f"{_show(off[k])}", value=x), strict)
+    cert = _ec.linear_system_certificate(K=Kq, f=fq, v=v, R=R, limit=lim)
+    return _submit(Proof(what, [cert], value=x), strict)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -147,6 +163,8 @@ def frequencies(K, M, *, count: int | None = None, above=None, avoid=(), shapes:
     computed mode shapes match the true ones (MAC). `K` and `M` in consistent units (N/m and
     kg). The proof's `value` holds the computed frequencies."""
     np = _np()
+    if len(avoid) == 2 and not hasattr(avoid[0], "__len__"):    # one band, without a list
+        avoid = [avoid]
     Kq, Mq = _mat(K), _mat(M)
     Kf = _flt(K)
     Mf = _flt(M)
@@ -261,14 +279,23 @@ def formula(text: str, names) -> Formula:
     return go(ast.parse(src, mode="eval"))
 
 
-def _trace(fn, names=None):
-    """Call `fn` with formula inputs to get its formula; returns (formula, names)."""
+def _trace(fn, names, ranges):
+    """Call `fn` with formula inputs to get its formula; returns (formula, names, comparisons).
+    `ranges` gives the box on which a comparison in it must have one answer."""
     if isinstance(fn, str):
-        if names is None:
-            raise ValueError("a formula given as text needs its input names")
-        return formula(fn, names), list(names)
-    names = list(inspect.signature(fn).parameters)
-    return fn(*[inp(i) for i in range(len(names))]), names
+        return formula(fn, names), list(names), []
+    box = [tuple(map(_q, pair(nm, ranges[nm]))) for nm in names]
+    got, taken = trace(fn, _name(fn), [Symbol(i, nm) for i, nm in enumerate(names)], names,
+                       [a for a, _ in box], [b for _, b in box])
+    return Formula._w(got), names, [
+        f"the function was read with one answer to a comparison: {t} (worked out by the Python "
+        "package, not by the checker)" for t in taken]
+
+
+def _name(fn) -> str:
+    """The name of a function in a sentence."""
+    name = fn if isinstance(fn, str) else getattr(fn, "__name__", "the formula")
+    return "the formula" if name == "<lambda>" else name
 
 
 def within(fn, *, low=None, high=None, split=None, strict: bool = True, **ranges) -> Proof:
@@ -280,21 +307,29 @@ def within(fn, *, low=None, high=None, split=None, strict: bool = True, **ranges
     `(lowest, highest)`, or a single value."""
     if low is None and high is None:
         raise ValueError("give low, high or both")
-    f, names = _trace(fn, list(ranges) if isinstance(fn, str) else None)
-    inputs = []
+    names = list(ranges) if isinstance(fn, str) else list(inspect.signature(fn).parameters)
     for nm in names:
         if nm not in ranges:
             raise ValueError(f"input {nm!r} needs a range: {nm}=(lowest, highest)")
-        r = ranges[nm]
-        lo, hi = (r, r) if not isinstance(r, (tuple, list)) else r
-        inputs.append((nm, _q(lo), _q(hi)))
-    cert = _ec.robust_certificate(formula=f, inputs=inputs,
+    for nm in set(ranges) - set(names):
+        warnings.warn(f"englib.within: {_name(fn)} has no input {nm!r}; its range is not used",
+                      stacklevel=2)
+    f, names, taken = _trace(fn, names, ranges)
+    lo, hi = zip(*[tuple(map(_q, pair(nm, ranges[nm]))) for nm in names]) if names else ((), ())
+    if not isinstance(fn, str):
+        sample(fn, list, f.tree, [(float(a), float(b)) for a, b in zip(lo, hi)])
+    limits = [(_q(v), up) for v, up in ((low, False), (high, True)) if v is not None]
+    cert = _ec.robust_certificate(formula=f, inputs=list(zip(names, lo, hi)),
                                   low=None if low is None else _q(low),
                                   high=None if high is None else _q(high), split=split)
-    name = getattr(fn, "__name__", "formula") if not isinstance(fn, str) else fn
     lim = " and ".join(x for x in [f"≥ {_show(low)}" if low is not None else "",
                                    f"≤ {_show(high)}" if high is not None else ""] if x)
-    return _submit(Proof(f"{name} {lim} for all inputs in range", [cert]), strict)
+
+    def then(proof, _):
+        if not proof.ok:
+            explain(proof, f.tree, names, list(lo), list(hi), limits)
+    return _submit(Proof(f"{_name(fn)} {lim} for all inputs in range", [cert], evidence=taken,
+                         then=then), strict)
 
 
 def robust(*, low=None, high=None, split=None, **ranges):
@@ -314,7 +349,7 @@ def robust(*, low=None, high=None, split=None, **ranges):
 
         def check(strict: bool = True) -> Proof:
             return within(fn, low=low, high=high, split=split, strict=strict, **ranges)
-        wrapper.check = check
+        wrapper.check = wrapper.prove = check
         wrapper.ranges = dict(ranges)
         return wrapper
     return deco
@@ -328,24 +363,23 @@ def root(f, x, *, rel: float = 1e-6, unique: bool = False, unknown: str = "x",
     widened by `rel` on both sides. Other inputs of `f` need a range (or one value). With
     `unique=True`, also that it is the only solution in the range. A text formula names its
     unknown with `unknown` (default "x")."""
-    fm, names = _trace(f, None if not isinstance(f, str) else [unknown, *ranges])
-    if isinstance(x, (tuple, list)):
-        lo, hi = _q(x[0]), _q(x[1])
+    if isinstance(x, (tuple, list, Range)):
+        lo, hi = map(_q, pair("x", x))
     else:
         c = _q(x)
         d = abs(c) * _q(rel) or _q(rel)
         lo, hi = c - d, c + d
-    inputs = [(names[0], lo, hi)]
+    names = [unknown, *ranges] if isinstance(f, str) else list(inspect.signature(f).parameters)
     for nm in names[1:]:
         if nm not in ranges:
             raise ValueError(f"input {nm!r} needs a range: {nm}=(lowest, highest) or a value")
-        r = ranges[nm]
-        a, b = (r, r) if not isinstance(r, (tuple, list)) else r
-        inputs.append((nm, _q(a), _q(b)))
+    box = {**{nm: ranges[nm] for nm in names[1:]}, names[0]: (lo, hi)}
+    fm, names, taken = _trace(f, names, box)
+    inputs = [(nm, *map(_q, pair(nm, box[nm]))) for nm in names]
     cert = _ec.root_certificate(formula=fm, inputs=inputs, unknown=0, unique=unique)
     return _submit(Proof(f"{'one and only one' if unique else 'a'} solution of "
-                         f"{getattr(f, '__name__', f)} = 0 in [{float(lo):.9g}, {float(hi):.9g}]",
-                         [cert], value=float((lo + hi) / 2)), strict)
+                         f"{_name(f)} = 0 in [{float(lo):.9g}, {float(hi):.9g}]",
+                         [cert], value=float((lo + hi) / 2), evidence=taken), strict)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -382,7 +416,8 @@ def linprog(c, A_ub=None, b_ub=None, A_eq=None, b_eq=None, *, result=None, gap=0
                      b_eq=None if b_eq is None else _flt(b_eq),
                      method="highs")
         if result.status != 0:
-            raise ValueError(f"scipy could not solve the program: {result.message}")
+            return _submit(_refused("a plan that is the lowest", "scipy found no plan: "
+                                    f"{result.message}", value=result), strict)
     xs = result.x if hasattr(result, "x") else result
     x = [_q(v).limit_denominator(den) for v in _list(xs)]
     # Prices: from scipy's marginals when the plan is scipy's; otherwise solve the dual.
@@ -432,7 +467,10 @@ def lyapunov(A, P=None, *, rho=None, strict: bool = True) -> Proof:
     what = (f"x[k+1] = A x[k] stable ({n} states)" if len(As) == 1 else
             f"x[k+1] = A_s(k) x[k] stable for every switching ({len(As)} modes, {n} states)")
     if P is None:
-        cert = _ec.switched_lyapunov_certificate(As)
+        try:
+            cert = _ec.switched_lyapunov_certificate(As)
+        except ValueError as e:
+            return _submit(_refused(what, e), strict)
     elif rho is not None:
         Pq = _mat(P)
         Pq = [[(Pq[i][j] + Pq[j][i]) / 2 for j in range(n)] for i in range(n)]
@@ -448,8 +486,9 @@ def lyapunov(A, P=None, *, rho=None, strict: bool = True) -> Proof:
             except ValueError:
                 continue
         if cert is None:
-            raise ValueError("no rounding of P to fractions is a Lyapunov matrix for every "
-                             "mode (is the solver's P accurate? try a solution with a margin)")
+            return _submit(_refused(
+                what, "no rounding of P to fractions is a Lyapunov matrix for every mode (is the "
+                      "solver's P accurate? try a solution with a margin)"), strict)
     r = cert["rho"]
     return _submit(Proof(what, [cert], value=float(_ec.read_fraction(r))), strict)
 
@@ -479,23 +518,26 @@ def ivp(rhs, sol, *, low=None, high=None, start_error=0, radius=None, names=None
             Y = Y.reshape(-1, 1)
     n = Y.shape[1]
     names = list(names or [f"y{i}" for i in range(n)])
-    if isinstance(rhs, (list, tuple)):         # text equations, one per state
-        pnames = list(parameters)
-        eqs = [formula(e, names + ["t"] + pnames) for e in rhs]
-    else:
-        pnames = list(inspect.signature(rhs).parameters)[2:]
-        ys = [inp(i) for i in range(n)]
-        pars = [inp(n + 1 + k) for k in range(len(pnames))]
-        eqs = list(_list(np.asarray(rhs(inp(n), ys, *pars), dtype=object)))
+    pnames = list(parameters) if isinstance(rhs, (list, tuple)) else \
+        list(inspect.signature(rhs).parameters)[2:]
     params = []
     for nm in pnames:
         if nm not in parameters:
             raise ValueError(f"parameter {nm!r} needs a range: {nm}=(lowest, highest)")
-        r = parameters[nm]
-        a, b = (r, r) if not isinstance(r, (tuple, list)) else r
-        params.append((nm, _q(a), _q(b)))
+        params.append((nm, *map(_q, pair(nm, parameters[nm]))))
     if radius is None:
         radius = max(float(np.max(np.abs(Y))), 1e-9) * 0.01
+    taken: list = []
+    every = names + ["t"] + pnames
+    if isinstance(rhs, (list, tuple)):         # text equations, one per state
+        eqs = [formula(e, every) for e in rhs]
+    else:                                       # a comparison needs one answer in the whole tube
+        r = _q(radius)
+        low_ = [_q(v) - r for v in Y.min(axis=0)] + [_q(t.min())] + [p[1] for p in params]
+        high_ = [_q(v) + r for v in Y.max(axis=0)] + [_q(t.max())] + [p[2] for p in params]
+        x = [Symbol(i, nm) for i, nm in enumerate(every)]
+        got, taken = trace(rhs, _name(rhs), [x[n], x[:n], *x[n + 1:]], every, low_, high_)
+        eqs = [Formula._w(e) for e in _list(np.asarray(got, dtype=object).reshape(-1))]
 
     def lim(v):
         if v is None:
@@ -507,4 +549,8 @@ def ivp(rhs, sol, *, low=None, high=None, start_error=0, radius=None, names=None
                                       radius=_q(radius), parameters=params, low=lim(low),
                                       high=lim(high))
     return _submit(Proof(f"path of {n} state(s) over t ∈ [{t[0]:.6g}, {t[-1]:.6g}] within "
-                         "limits", [cert], value=sol), strict)
+                         "limits", [cert], value=sol, evidence=[
+                             f"the equations were read with one answer to a comparison: {c} "
+                             "(worked out by the Python package, not by the "
+                             "checker)" for c in taken]),
+                   strict)

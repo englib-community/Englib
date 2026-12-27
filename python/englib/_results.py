@@ -35,6 +35,9 @@ class NotProven(EnglibError):
         self.proof = proof
         super().__init__(f"{proof.what}: {proof.error or proof.summary}")
 
+    def __reduce__(self):               # for processes that send exceptions to each other
+        return _again, (type(self), self.args, dict(self.__dict__))
+
 
 class Disproved(NotProven):
     """The claim is false. `.counterexample` gives the inputs that break it, by name, and `.output`
@@ -44,6 +47,18 @@ class Disproved(NotProven):
     def __init__(self, proof: "Proof", counterexample: dict, output=None) -> None:
         super().__init__(proof)
         self.counterexample, self.output = counterexample, output
+
+
+class NoProof(NotProven, ValueError):
+    """The search found no certificate at all. (It is also a ``ValueError``, which is what the older
+    functions raised here.)"""
+
+
+def _again(cls, args, attributes):
+    e = cls.__new__(cls, *args)
+    e.args = args
+    e.__dict__.update(attributes)
+    return e
 
 
 class OutsideProof(EnglibError):
@@ -60,7 +75,7 @@ class CheckerMissing(EnglibError, RuntimeError):
     """The checker is not installed, or it did not give an answer. Nothing was decided."""
 
 
-@dataclass
+@dataclass(repr=False)
 class Proof:
     """The outcome of one check.
 
@@ -87,6 +102,9 @@ class Proof:
     #: the exception to raise when the claim failed, if it is not a plain ``NotProven``
     failure: Exception | None = field(default=None, repr=False)
 
+    def __getstate__(self) -> dict:
+        return {**self.__dict__, "then": None, "failure": None}
+
     def __bool__(self) -> bool:
         if self.ok is None:
             raise RuntimeError("not checked yet: the result comes at the end of the "
@@ -112,6 +130,8 @@ class Proof:
             else "NOT PROVED"
         return f"{word}  {self.what}: " + (self.summary if self.ok
                                            else (self.error or self.summary))
+
+    __repr__ = __str__
 
     def _repr_markdown_(self) -> str:
         if self.ok is None:
@@ -168,6 +188,14 @@ def _clean(s: str) -> str:
 
 
 _pending: list[list[Proof]] = []
+
+
+def refused(what: str, error, *, value=None, counterexample=None, output=None) -> Proof:
+    """The outcome of a claim for which the search has no certificate for the checker."""
+    proof = Proof(what, [], value=value, ok=False, error=str(error), how="refused by the search")
+    proof.failure = NoProof(proof) if counterexample is None else \
+        Disproved(proof, counterexample, output)
+    return proof
 
 
 def submit(proof: Proof, strict: bool, now: bool = False) -> Proof:
@@ -255,12 +283,12 @@ class Report:
     of texts. Print it for a summary. It keeps the last 1000 lines of each sort."""
 
     def __init__(self) -> None:
-        self.proved = [f"{what} ({how})" for what, _, how, _ in _proved]
-        self.failed = list(_failed)
+        self.proved = list(dict.fromkeys(f"{what} ({how})" for what, _, how, _ in _proved))
+        self.failed = list(dict.fromkeys(_failed))
         self.assumed = list(dict.fromkeys(e for *_, ev in _proved for e in ev))
         alive = [(g, name) for ref, name in guards if (g := ref()) is not None]
         self.skipped = [f"{name}: decorated, but neither called nor proved in this process"
-                        for g, name in alive if g.proof is None]
+                        for g, name in alive if not g._tried]
         self.notes = list(_notes)
 
     def __str__(self) -> str:

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 
 import math
+import threading
 import re
 from dataclasses import dataclass, field
 from fractions import Fraction
@@ -1932,8 +1933,14 @@ class Formula:
     def _w(x) -> "Formula":
         if isinstance(x, Formula):
             return x
+        if hasattr(x, "item"):          # numpy scalars, also np.float64, which is a float too
+            x = x.item()
+            if isinstance(x, Formula):
+                return x
         if isinstance(x, float):
             x = Fraction(repr(x))
+        if not isinstance(x, (int, Fraction, str)):
+            raise TypeError(f"{x!r} cannot stand in a formula: a number is expected")
         return Formula({"const": _rat(Fraction(x))})
 
     def _op(self, op: str, *args) -> "Formula":
@@ -1954,9 +1961,8 @@ class Formula:
             return exp(n * log(self))
         if n == 0.5:
             return sqrt(self)
-        if n != int(n):
-            raise ValueError(f"power {n}: only whole powers and 0.5 (square root) are allowed; "
-                             "write exp(p * log(x)) for x ** p with x > 0")
+        if n != int(n):                 # x ** p with x > 0, which the checker makes sure of
+            return exp(Formula._w(n) * log(self))
         if n < 0:
             return 1 / Formula({"op": "pow", "args": [self.tree], "n": -int(n)})
         return Formula({"op": "pow", "args": [self.tree], "n": int(n)})
@@ -1967,13 +1973,28 @@ class Formula:
     def __pos__(self):
         return self
 
-    def __bool__(self):
-        raise TypeError("a formula has no true/false value: write it without `if`, `min` or `max` "
-                        "(Englib checks one formula over whole ranges of its inputs)")
+    def __abs__(self) -> "Formula":
+        return sqrt(self ** 2)
 
-    def __float__(self):
-        raise TypeError("a formula is not a number here: use numpy (np.sqrt, np.exp, ...) or "
-                        "englib_cert.sqrt, not the math module")
+    # A comparison has an answer only where the program that reads the formula can give it
+    # (``Condition.decide``); there is no default answer, also not for ``==``.
+    def __lt__(self, o): return Condition(self, "<", o)
+    def __le__(self, o): return Condition(self, "<=", o)
+    def __gt__(self, o): return Condition(self, ">", o)
+    def __ge__(self, o): return Condition(self, ">=", o)
+    def __eq__(self, o): return Condition(self, "==", o)
+    def __ne__(self, o): return Condition(self, "!=", o)
+    __hash__ = object.__hash__
+
+    def __bool__(self):
+        raise TypeError("a formula has no true/false value: compare it with a number")
+
+    def _no_number(self, *_):
+        Condition.decide.refused = "a step in it needs one number"
+        raise TypeError("this step needs one number, but a formula is read for whole ranges of its "
+                        "inputs. Use np.sqrt, np.exp, ... in place of the functions of `math`; "
+                        "float(), int(), round() and np.interp cannot be used")
+    __float__ = __int__ = __index__ = __round__ = __trunc__ = __floor__ = __ceil__ = _no_number
 
     # numpy: np.sqrt(f), np.exp(f), f * array scalar ... build formulas too.
     __array_priority__ = 1000
@@ -1984,10 +2005,18 @@ class Formula:
         one = {"sqrt": sqrt, "exp": exp, "log": log, "sin": sin, "cos": cos, "tan": tan,
                "arctan": atan, "arcsin": asin, "arccos": acos, "negative": lambda a: -a,
                "positive": lambda a: a, "square": lambda a: a ** 2,
-               "reciprocal": lambda a: 1 / a, "log10": lambda a: log(a) / log(Formula._w(10))}
+               "reciprocal": lambda a: 1 / a, "log10": lambda a: log(a) / log(Formula._w(10)),
+               "absolute": abs, "fabs": abs}
         two = {"add": lambda a, b: a + b, "subtract": lambda a, b: a - b,
                "multiply": lambda a, b: a * b, "true_divide": lambda a, b: a / b,
-               "divide": lambda a, b: a / b, "power": lambda a, b: a ** b}
+               "divide": lambda a, b: a / b, "power": lambda a, b: a ** b,
+               # exact: the greater of two numbers is their mean and half of their distance
+               "maximum": lambda a, b: (a + b + abs(a - b)) / 2,
+               "minimum": lambda a, b: (a + b - abs(a - b)) / 2,
+               "hypot": lambda a, b: sqrt(a ** 2 + b ** 2),
+               "less": lambda a, b: a < b, "less_equal": lambda a, b: a <= b,
+               "greater": lambda a, b: a > b, "greater_equal": lambda a, b: a >= b,
+               "equal": lambda a, b: a == b, "not_equal": lambda a, b: a != b}
         args = [a.item() if hasattr(a, "item") and getattr(a, "ndim", 1) == 0 else a
                 for a in args]
         args = [Formula._w(float(a)) if type(a).__module__ == "numpy" else a for a in args]
@@ -1999,6 +2028,32 @@ class Formula:
                 return Formula._w(a) ** b
             return two[ufunc.__name__](Formula._w(a), Formula._w(b))
         raise TypeError(f"numpy.{ufunc.__name__} is not available in an Englib formula")
+
+
+class Condition:
+    """A comparison of formulas, such as ``w > 3``. Used as true or false (``if``, ``and``, ``min``), it
+    asks ``Condition.decide.by``, a function that gives True or False only if this is the answer for
+    every input, and raises otherwise. Without such a function, it raises ``TypeError``."""
+
+    #: ``by``: the function that decides, separately in each thread; ``refused``: why a formula could
+    #: not be read, also when the function that is read goes on after the error
+    decide = threading.local()
+
+    __slots__ = ("left", "sign", "right")
+    __array_ufunc__ = None
+
+    def __init__(self, left, sign: str, right) -> None:
+        try:
+            self.left, self.sign, self.right = Formula._w(left), sign, Formula._w(right)
+        except (TypeError, ValueError):
+            raise TypeError(f"a formula cannot be compared with {right!r}") from None
+
+    def __bool__(self) -> bool:
+        by = getattr(Condition.decide, "by", None)
+        if by is None:
+            raise TypeError("a formula has no true/false value: write it without `if`, `min` or "
+                            "`max` (np.minimum and np.maximum are allowed)")
+        return by(self)
 
 
 def sqrt(f) -> Formula:
