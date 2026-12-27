@@ -28,6 +28,7 @@ REPO = "https://github.com/englib-community/Englib"
 PAGES = {  # source -> (output, navigation title or None)
     "README.md": ("index.html", "Home"),
     "docs/daily-usage.md": ("daily-usage.html", "Daily usage"),
+    "docs/other-languages.md": ("other-languages.html", "Other languages"),
     "docs/stored-proofs.md": ("stored-proofs.html", None),
     "docs/tutorial.md": ("tutorial.html", "Tutorial"),
     "docs/beginners-guide.md": ("beginners-guide.html", "Beginner's guide"),

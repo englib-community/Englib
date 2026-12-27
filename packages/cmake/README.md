@@ -28,6 +28,9 @@ const auto answer = pump.guard({"flow", "vibration"}, network);   // your functi
 answer(0.5f, 0.2f);                                               // else englib::OutsideProof
 ```
 
+The proof assumes one rounding for each product and one for each sum, so compile the function with
+`-ffp-contract=off`.
+
 [Other languages](https://englib-community.github.io/Englib/other-languages.html) tells the whole
 story, for Fortran too.
 

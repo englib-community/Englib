@@ -10,7 +10,7 @@ the SHA-256 published with it; nothing here builds the checker.
   `examples/rust/src/englib.rs`). The platform crates are written by `stage.py`.
 - `maven/`: `io.github.englib-community:englib-check` (`check/`, with one classifier jar per
   platform) and `englib-cert` (from `examples/java/englib/Englib.java`), built with their POMs,
-  sources, javadoc, checksums and signatures by `maven/build.py`.
+  sources, javadoc, checksums and signatures by `maven/build.py`; `maven/README.md` is its guide.
 - `cmake/`: the CMake package `englib-cmake-X.Y.Z.tar.gz`, attached to each GitHub release:
   `englib::check` (the checker of the build machine, downloaded when the project is configured
   and checked against the SHA-256 written in the package), `englib::cert` (from

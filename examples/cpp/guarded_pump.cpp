@@ -5,8 +5,10 @@
 //
 //   make guarded_pump && ./guarded_pump
 //
-// Inside the ranges the answer is proved for this network as it runs in float; that the network is
-// an accurate model of the pump is another question. See DISCLAIMER.md.
+// The proof is about this network with each product and each sum rounded to float. A compiler that
+// joins a product and a sum in one operation, as GCC does by default with -march=native, computes
+// something else than what was proved: the Makefile says -ffp-contract=off. That the network is an
+// accurate model of the pump is another question. See DISCLAIMER.md.
 
 #include <algorithm>
 #include <cstdlib>

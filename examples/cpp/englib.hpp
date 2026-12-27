@@ -15,6 +15,9 @@
 //   englib::Proof pump = englib::load_proof("englib_proofs/pump.json");
 //   auto answer = pump.guard({"flow", "vibration"}, network);  // your function of two numbers
 //   answer(0.5, 0.2);                                          // or throws OutsideProof
+// The proof of a network assumes one rounding for each product and one for each sum (its
+// evidence() says so). A compiler that joins the two in one operation computes something else, as
+// GCC does by default with -march=native: compile your function with -ffp-contract=off.
 //
 // Every failure is an englib::Error (a std::runtime_error), of one of these types:
 //   NotProven       the checker refused the certificate; the claim may still be true
