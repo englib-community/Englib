@@ -68,7 +68,8 @@ structure VerifiedTorsionBox where
   τa : Rat
   /-- **Proof** of the check. -/
   ok : 0 < A ∧ 0 < t ∧ ThinWall.shearStressQ T A t ≤ τa
-  /-- **Proof** for the torque turned the other way: a negative torque is no way around the check. -/
+  /-- **Proof** for the torque turned the other way: a negative torque is no way around the
+  check. -/
   reversed : ThinWall.shearStressQ (-T) A t ≤ τa
 
 /-- **The shear stress is at most the allowed one.** -/

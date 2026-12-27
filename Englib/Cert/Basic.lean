@@ -196,7 +196,8 @@ def possible? (amounts : List (String × Rat)) (shares : List (String × Rat) :=
   else .error <| match amounts.find? (fun x => decide (x.2 < 0)) with
     | some x => s!"{x.1}: {showShort x.2} is not possible, it must not be negative"
     | none => match shares.find? fun x => decide (x.2 < 0 ∨ 1 < x.2) with
-      | some x => s!"{x.1}: {showShort x.2} is not possible, it must be between 0 and 1 (90% is 0.9)"
+      | some x => s!"{x.1}: {showShort x.2} is not possible, it must be between 0 and 1 \
+        (90% is 0.9)"
       | none => "an input is not possible"
 
 /-- How far `v` is from `limit`, as a share of the limit: ` (9.2% too high)` or

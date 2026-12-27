@@ -11,6 +11,8 @@ age is `V X / (Qw Xw)` and the ratio `Q S₀ / (V X)`. Units: m³, kg/m³, m³/d
 **What it does not prove**: steady operation, sludge lost with the clarified water neglected; the
 ages and ratios asked come from the design method used.
 
+**Inputs refused**: a negative `flow` or `pollution`.
+
 Schema: [`schemas/sludge-age.schema.json`](../../schemas/sludge-age.schema.json);
 authoritative definitions: `Englib/Chemical/Sludge.lean`,
 `Englib/Cert/Chemical/SludgeAge.lean`.

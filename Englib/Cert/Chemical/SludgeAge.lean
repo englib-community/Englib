@@ -90,6 +90,8 @@ structure VerifiedSludgeAge where
   fm : Rat
   /-- **Proof** of the check. -/
   ok : SludgeAgeCheck Vt X Qw Xw Q S0 age fm
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("flow", Q), ("pollution", S0)]
 
 /-- **The sludge age and the ratio are within the claims.** -/
 theorem VerifiedSludgeAge.within (V : VerifiedSludgeAge) :
@@ -110,8 +112,9 @@ def verifySludgeAge (cert : SludgeAgeLit) : Except String VerifiedSludgeAge := d
   let S0 := cert.pollution.toRat
   let age := cert.minAge.toRat
   let fm := cert.maxRatio.toRat
+  let hs ← possible? [("flow", Q), ("pollution", S0)]
   if hok : SludgeAgeCheck Vt X Qw Xw Q S0 age fm then
-    pure ⟨Vt, X, Qw, Xw, Q, S0, age, fm, hok⟩
+    pure ⟨Vt, X, Qw, Xw, Q, S0, age, fm, hok, hs.down⟩
   else
     unless decide (0 < Vt * X ∧ 0 < Qw * Xw) do
       throw "volume, solids, wasteFlow, wasteSolids: must be positive"
