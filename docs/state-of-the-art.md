@@ -3,7 +3,19 @@
 *Survey date: 30 November 2026. Scope: formal verification relevant to
 Englib. That means Lean and other proof assistants applied to physical units,
 control systems, structural mechanics and numerics, plus checking external
-solver results with certificates.*
+solver results with certificates. The column and the paragraphs on Englib itself were updated on 27 December 2026; the
+entries on other projects were not looked at again.*
+
+This page is for researchers. It answers three questions: who else works on this, what Englib adds, and what it should not
+do again. For the field of neural networks, see [section 39 of the machine-learning
+guide](machine-learning.md#39-the-state-of-the-art-and-what-comes-next).
+
+[Summary](#1-executive-summary) · [Lean](#2-lean-scientific-ecosystem) · [Units](#3-physical-units-and-dimensions) ·
+[Control](#4-control-systems) · [Structures](#5-structural-and-civil-engineering) ·
+[Certificates](#6-certificate-checking-the-englib-pattern) ·
+[Floating point](#7-floating-point-and-verified-numerics) ·
+[Certification](#8-certification-and-regulatory-context) ·
+[Recommendations](#9-recommendations-and-what-became-of-them) · [Sources](#10-sources)
 
 **How to read this document.** Each entry is marked by how well it was checked:
 **[read]** means the abstract or paper text was read; **[listing]** means only
@@ -21,18 +33,19 @@ peer-reviewed.
 | **Structural / civil engineering** | Practically nothing in modern proof assistants. One 1990 paper applies theorem proving to truss analysis (§5). FEM foundations are being formalized in Coq (Lax–Milgram, Lebesgue integration) and elliptic PDE theory in Lean 4. No formalization of truss equilibrium, supports or rigidity (Laman/Maxwell) was found. | **Clear gap: Englib is a first mover.** |
 | **Control theory in Lean** | Two 2026 libraries: Doll & Shames (Lyapunov stability via filters, input–output stability, small-gain) and `lyapunov-odes-lean` (Lyapunov theorems for ODEs). The Rocq/Coq, HOL Light, Isabelle and KeYmaera X communities are more mature. | **Overlap on Lyapunov basics.** The niche is finite-dimensional **LTI state space**, block-diagram **interconnections** and **exact certificates**, which none of these cover. Collaborate rather than duplicate. |
 | **Units / dimensions in Lean** | Bobbin et al. 2025 (dimension group, Buckingham Π), `lean-units` (SI/Imperial, `Float`), Physlib Zulip discussions; Isabelle's `Physical_Quantities` (Foster & Wolff). | **Crowded.** Our `Core.Units` is minimal by design. Align with, or bridge to, a community library instead of growing our own. |
-| **Certificate checking in Lean** | LeanVIPR (verified MILP certificate checker), vorc (float → exact-rational certificates), `leanprover/sos` (SOS with `decide +kernel`), lean-smt (SMT proof reconstruction), LP duality theory. | **The approach is validated.** Englib' distinct contribution is *engineering-domain* certificates with a language-neutral CLI. |
-| **Verified floating point / numerics** | Mature in Rocq (Flocq, VCFloat2, LAProof) and Isabelle (Immler's verified ODE solver). Early in Lean (Flean, FloatSpec). | Keep floats **outside** the trusted base for now, as Englib does. Revisit when FloatSpec matures. |
+| **Certificate checking in Lean** | LeanVIPR (verified MILP certificate checker), vorc (float → exact-rational certificates), `leanprover/sos` (SOS with `decide +kernel`), lean-smt (SMT proof reconstruction), LP duality theory. | **The approach is validated.** Englib's distinct contribution is *engineering-domain* certificates with a language-neutral CLI. |
+| **Verified floating point / numerics** | Mature in Rocq (Flocq, VCFloat2, LAProof) and Isabelle (Immler's verified ODE solver). Early in Lean (Flean, FloatSpec). | Englib keeps floats **outside** the trusted base: certificates hold exact numbers. It has its own exact model of rounding for the kinds that speak about it ([`float-error-bound`](kinds/float-error-bound.md)). Compare with FloatSpec when it matures. |
 
-**Three things no existing project offers, and Englib can:**
+**Three things that the survey found in no other project, and that Englib has:**
 1. Machine-checked **structural statics**: equilibrium, supports, global
-   balance, and in future rigidity and determinacy.
-2. Exact **Lyapunov/LMI certificate checking for LTI systems** in Lean 4. A
-   rational `P ≻ 0` with `P − AᵀPA ≻ 0` checked exactly was not found anywhere
+   balance, determinacy and mechanisms ([`truss-stability`](kinds/truss-stability.md)), and collapse loads
+   ([`plastic-collapse`](kinds/plastic-collapse.md)). Laman's theorem on rigidity is still open.
+2. Exact **Lyapunov/LMI certificate checking for LTI systems** in Lean 4
+   ([`dlti-lyapunov`](kinds/dlti-lyapunov.md) and related kinds). A
+   rational `P ≻ 0` with `P − AᵀPA ≻ 0` checked exactly was not found anywhere else
    (`leanprover/sos` and the "exact LDLᵀ" work, §6, are the closest building
    blocks).
-3. A **cross-language certificate interface** aimed at engineering
-   practitioners, with an explicit responsible-use framing.
+3. A **certificate interface for any language**, made for engineers, which says what each answer does not cover.
 
 ---
 
@@ -64,7 +77,7 @@ versions or upstreaming to Mathlib**.
 | Foster & Wolff, *Automated Reasoning for Physical Quantities, Units, and Measurements in Isabelle/HOL*, ICECCS 2023, pp. 136–141; AFP `Physical_Quantities` [read abstract] | Isabelle/HOL | Quantity types indexed by dimension *types* inside HOL; ISQ and SI with 22 derived units; conversions to British Imperial units | Mature reference design |
 | Kennedy, *Types for Units-of-Measure*, CEFP 2009 | F# (programming language) | Type inference for units | Classic PL reference |
 
-**Implication.** Englib' `Dim` (integer exponents of L, M, T) is a small
+**Implication.** Englib's `Dim` (integer exponents of L, M, T) is a small
 special case of the Bobbin / `lean-units` designs, which use rational exponents
 over arbitrary base dimensions. Since v0.4, `Core.Units` uses the dimensions of Physlib.
 
@@ -76,7 +89,7 @@ over arbitrary base dimensions. Since v0.4, `Core.Units` uses the dimensions of 
 
 | Work | Content | Relation to Englib |
 |---|---|---|
-| Doll & Shames (University of Melbourne), *Foundations of Machine-Checked Control Theory in Lean*, arXiv:2607.19727 (Jul 2026) [read] | Stability via **filters** (`IsStableOn`); Lyapunov theorem for sets covering continuous, discrete and hybrid systems; finite-gain L^p stability; **small-gain theorem** without well-posedness assumptions; LaSalle; Lie-derivative decay. Library on GitHub. Notes that Mathlib lacks global ODE existence and Carathéodory existence; next goal is passivity. | **Most important neighbour.** It is general and topological; Englib is finite-dimensional, algebraic and certificate-oriented. Englib' `Core.Dynamics.Stability` overlaps on discrete Lyapunov basics and should eventually reuse or instantiate their definitions. |
+| Doll & Shames (University of Melbourne), *Foundations of Machine-Checked Control Theory in Lean*, arXiv:2607.19727 (Jul 2026) [read] | Stability via **filters** (`IsStableOn`); Lyapunov theorem for sets covering continuous, discrete and hybrid systems; finite-gain L^p stability; **small-gain theorem** without well-posedness assumptions; LaSalle; Lie-derivative decay. Library on GitHub. Notes that Mathlib lacks global ODE existence and Carathéodory existence; next goal is passivity. | **Most important neighbour.** It is general and topological; Englib is finite-dimensional, algebraic and certificate-oriented. Englib's `Core.Dynamics.Stability` overlaps on discrete Lyapunov basics and should eventually reuse or instantiate their definitions. |
 | Cassie, *lyapunov-odes-lean*, Zenodo 10.5281/zenodo.20475912 (May 2026) [read] | Lyapunov stability, asymptotic stability (LaSalle step as a hypothesis) and exponential decay via Grönwall for `x' = f(x)`, using `HasDerivAt` like our `ContLTI.IsSolution`. No `sorry`. Lean/Mathlib `v4.28`; MIT. | Complementary continuous-time results; same solution convention. |
 | Gillberg & Löfberg, *A kernel proof of the De Cock–De Moor Lyapunov identity*, arXiv:2608.24405 (Aug 2026) [read] | A matrix-theory result (discrete Lyapunov and Sylvester equations, Gramians) with an accompanying Lean 4 formalization; repository to be archived later | Shows interest from control theorists (Löfberg is the YALMIP author) in Lean-checked control mathematics |
 | `leanprover/sos` [listing] | Sum-of-squares tactic; rational certificates from CSDP floating-point output, nonnegativity checked by `decide +kernel` | **Direct building block** for exact Lyapunov certificates |
@@ -94,10 +107,8 @@ over arbitrary base dimensions. Since v0.4, `Core.Units` uses the dimensions of 
 **Implication.** Lyapunov theory in Lean now exists in two general forms. Nobody
 covers **LTI state-space realisations with proved interconnection semantics**
 (our `series_step`, `parallel_step`, `outputFeedback_step`) or **exact LMI
-certificate checking**. Recommended next Control milestone: an exact `P ≻ 0`
-(LDLᵀ / Sylvester) checker plus `quadratic_nonincreasing`, giving an
-end-to-end "Lyapunov certificate from Python/MATLAB → Lean" pipeline.
-**Contact Doll & Shames** early to share definitions.
+certificate checking**. Englib has both since version 0.2: a matrix `P` from Python or MATLAB is factorised exactly
+(LDLᵀ) and checked in Lean. **Contact Doll & Shames** to share definitions.
 
 ---
 
@@ -125,11 +136,9 @@ end-to-end "Lyapunov certificate from Python/MATLAB → Lean" pipeline.
   Chapter 10 [listing]. Future link: code clauses as Lean predicates over
   verified analysis results.
 
-**Implication.** Structural statics is unoccupied in modern proof assistants. A
-publishable research line follows naturally: the equilibrium matrix and its rank,
-Maxwell's rule as a proved necessary condition, Laman's theorem, and kinematic
-determinacy. These are classical, exactly decidable for rational data, and
-useful in practice.
+**Implication.** The survey found no other work on structural statics in modern proof assistants. Englib has the
+equilibrium matrix, Maxwell's rule as a proved necessary condition, and certificates of determinacy. Laman's theorem is
+the next step. All of this is classical, exactly decidable for rational data, and useful in practice.
 
 ---
 
@@ -160,10 +169,10 @@ useful in practice.
 | Immler, *A Verified ODE Solver and the Lorenz Attractor*, JAR 2018 [listing] | Isabelle/HOL | Runge–Kutta + affine arithmetic; certified Tucker's computations |
 | FloatSpec (Lean 4 port of Flocq, Lean `v4.29`, active) [listing]; Flean (personal project) [listing]; G. Irving's interval arithmetic (Zulip, 2024; public status unknown) [listing] | Lean 4 | Early-stage Lean floating point |
 
-**Implication.** Englib' choice to keep floating point **out of the trusted
+**Implication.** Englib's choice to keep floating point **out of the trusted
 base** (exact rationals plus untrusted rationalisation) is right for Lean today.
-A future "certificate with error budget" format could use FloatSpec once it
-stabilises, or follow the LAProof style of rounding-error bounds.
+Certificates about rounding itself exist now ([`float-error-bound`](kinds/float-error-bound.md)): sums, dot products, solves
+and formulas in the IEEE 754 formats, with an exact model of rounding in `Core.Float`.
 
 ---
 
@@ -181,33 +190,26 @@ stabilises, or follow the LAProof style of rounding-error bounds.
 
 ---
 
-## 9. Recommendations (feed into `docs/roadmap.md`)
+## 9. Recommendations, and what became of them
 
-1. **Positioning sentence** for README and paper: *"Englib is the first
-   Lean library for machine-checked structural statics, and provides exact,
-   proof-carrying certificate checking for engineering models (trusses, LTI
-   systems) usable from any language."*
-2. **Civil (highest novelty):** equilibrium matrix and rank; prove Maxwell's
-   counting rule necessary; Laman's theorem via Henneberg moves; static
-   determinacy certificates; LP-based limit analysis using Lean LP duality.
-3. **Control:** exact Lyapunov/LMI certificate checker (LDLᵀ over ℚ), reusing
-   `leanprover/sos` ideas; align definitions with Doll & Shames; output feedback
-   with `D ≠ 0` is done (`outputFeedbackWith`).
-4. **Units:** `Core.Units` uses Physlib (done); contribute missing pieces there.
-5. **Certificates:** adopt the VIPR recipe (versioned format, corpus,
-   reference and verified checkers); implement vorc-style cascaded
-   rationalisation in the Python helper.
-6. **Toolchain:** track the toolchains used by Physlib and the control
-   libraries; upstream generic lemmas (graph reachability, block-matrix
-   `mulVec` identities) to Mathlib to reduce coupling.
-7. **Community and venues:** Lean Zulip (PhysLean stream; the "Lean for
-   Scientists and Engineers 2024" stream exists in the archive); formal
-   methods venues (CPP, ITP, CICM, NFM, FMICS, CP); engineering venues
-   (*J. Computing in Civil Engineering*, *Automatica* / IEEE CDC for control).
-8. **Contacts worth making:** Doll & Shames (control in Lean), Löfberg (control
-   and optimization users), Josephson's group (units), the Physlib maintainers,
-   the LeanVIPR authors (shared certificate infrastructure), and Boldo's team
-   (formal FEM).
+| Recommendation of the survey | State, December 2026 |
+|---|---|
+| Civil: equilibrium matrix and rank, Maxwell's rule, certificates of determinacy | done |
+| Civil: limit analysis with linear programs | done as certificates ([`plastic-collapse`](kinds/plastic-collapse.md)) |
+| Civil: Laman's theorem by Henneberg moves | open; the first type of move is there ([roadmap](roadmap.md)) |
+| Control: an exact Lyapunov checker (LDLᵀ over ℚ); feedback with `D ≠ 0` (`outputFeedbackWith`) | done |
+| Control: the same definitions as Doll & Shames | open |
+| Units: use the dimensions of Physlib, and give missing pieces back | the first part is done |
+| Certificates: a public format, valid and invalid examples, a verified checker, as VIPR did | done; the format has no version field yet |
+| Certificates: rounding with more and more digits until the exact check passes, as in vorc | open for a general tool |
+| Toolchain: follow Physlib and the control libraries; move general lemmas to Mathlib | continuing |
+
+**Where to publish and discuss**: the Lean Zulip; conferences on formal methods (CPP, ITP, CICM, NFM, FMICS, CP); journals of
+engineering (*J. Computing in Civil Engineering*, *Automatica*, IEEE CDC for control).
+
+**Groups whose work is closest**: Doll & Shames (control in Lean), Löfberg (users of control and optimization), Josephson's
+group (units), the maintainers of Physlib, the authors of LeanVIPR (shared tools for certificates), and Boldo's team (formal
+finite elements).
 
 ---
 
