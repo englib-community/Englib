@@ -783,6 +783,20 @@ def _goal(i: int, conj, ops, n: int, m: int):
     return lo, hi, any_of, test
 
 
+def _try_middle(S, any_of, test):
+    """Gives the middle of the box of ``S`` to ``test`` if no claim seems to hold there, in floating
+    point: a network is slow to evaluate exactly."""
+    x = (S.lo + S.hi) / 2
+    y = S.run(x[None])[-1][0]
+    for a, c, d, _ in any_of:
+        d = float(d)
+        gap = sum(float(v) * x[j] for j, v in enumerate(a) if v) + sum(
+            float(v) * y[j] for j, v in enumerate(c) if v) - d
+        if gap < -1e-6 * (1 + abs(d)):
+            return
+    test(x)
+
+
 def _as_twins(ops, goals, size: int, max_leaves: int, how: str, shared: dict):
     """The proofs of the disjuncts that bound the differences of two networks of ``size`` operations
     with the same shapes, or None: when these bounds are not better, or do not give a proof."""
@@ -829,6 +843,7 @@ def _prove(i: int, goal, ops, max_leaves: int, how: str, shared: dict,
     S = shared["graph"].on(lo, hi)
     if free == 0:
         test(lo)
+    _try_middle(S, any_of, test)
     if hints:
         def rest(T, tree):
             try:

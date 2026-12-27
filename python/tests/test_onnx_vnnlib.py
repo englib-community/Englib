@@ -7,9 +7,11 @@ from __future__ import annotations
 
 import struct
 import sys
+import tempfile
 import unittest
 from fractions import Fraction as F
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -54,6 +56,10 @@ def info(field, name, dims):
 
 def node(op, ins, out, attrs=b""):
     return msg(1, b"".join(msg(1, i) for i in ins) + msg(2, out) + msg(4, op) + attrs)
+
+
+#: The attribute ``transB = 1`` of ``Gemm``.
+TRANS_B = msg(5, msg(1, "transB") + num(3, 1) + num(20, 2))
 
 
 def model(dims, graph, opset=13):
@@ -183,6 +189,27 @@ class Proofs(unittest.TestCase):
         nets = {"exact": FILES / "stopping.onnx", "coarse": FILES / "stopping_coarse.onnx"}
         cert = onnx_vnnlib_proof_certificate(nets, FILES / "stopping_near.vnnlib")
         self.assertEqual(cert["twins"], [[1, 1 + cert["twins"][0][2], cert["twins"][0][2]]])
+
+    def test_middle(self):
+        """A solution in the middle of the box is found before any search, with many inputs: here the
+        sum of the sizes of 10 inputs in [-1, 1] is below 1 / 100 only near 0."""
+        n = 10
+        both = [float((i == j) - (i == j + n)) for i in range(2 * n) for j in range(n)]
+        nodes = tensor("W", [2 * n, n], 1, struct.pack(f"<{len(both)}f", *both)) + tensor(
+            "V", [1, 2 * n], 1, struct.pack(f"<{2 * n}f", *[1.0] * 2 * n)) + node(
+                "Gemm", ["x", "W"], "h", TRANS_B) + node("Relu", ["h"], "r") + node(
+                    "Gemm", ["r", "V"], "y", TRANS_B)
+        lines = [f"(declare-const X_{j} Real)" for j in range(n)] + ["(declare-const Y_0 Real)"]
+        lines += [f"(assert (>= X_{j} -1))(assert (<= X_{j} 1))" for j in range(n)]
+        lines.append("(assert (<= Y_0 0.01))")
+        with tempfile.TemporaryDirectory() as tmp:
+            net, prop = Path(tmp) / "net.onnx", Path(tmp) / "prop.vnnlib"
+            net.write_bytes(model([1, n], nodes))
+            prop.write_text("\n".join(lines))
+            with mock.patch("englib_cert._graph_backward.search", side_effect=AssertionError):
+                with self.assertRaises(OnnxVnnlibCounterexample) as e:
+                    onnx_vnnlib_proof_certificate(net, prop)
+        self.assertEqual(e.exception.input, [0] * n)
 
     def test_hints(self):
         nets = {"slow": FILES / "stopping.onnx", "fast": FILES / "stopping.onnx"}
