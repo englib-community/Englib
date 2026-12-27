@@ -28,8 +28,9 @@ const auto answer = pump.guard({"flow", "vibration"}, network);   // your functi
 answer(0.5f, 0.2f);                                               // else englib::OutsideProof
 ```
 
-`englib::check` as a test passes for every right certificate, also for one that proves bad news, such as
-the verdict `mechanism`. `englib::require` in a program fails for it, unless you say that you expect it.
+A certificate can be right and prove bad news, such as the verdict `mechanism`. As a test,
+`englib::check` passes for it, with a line `WARN`; write `COMMAND englib::check --strict results/cert.json`
+to make the test fail. `englib::require` in a program fails for it, unless you say that you expect it.
 
 The proof assumes one rounding for each product and one for each sum, so compile the function with
 `-ffp-contract=off`.

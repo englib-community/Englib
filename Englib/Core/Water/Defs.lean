@@ -40,7 +40,7 @@ def Term.n (t : Term) : Rat := sci t.m t.e
 def gasConstant : Rat := 461526 / 1000000
 
 /-- Table 2: the 34 terms of region 1. -/
-def region1 : List Term := [
+@[macro_inline] def region1 : List Term := [
   ⟨0, -2, 14632971213167, 0⟩,
   ⟨0, -1, -84548187169114, 0⟩,
   ⟨0, 0, -37563603672040, 1⟩,
@@ -77,7 +77,7 @@ def region1 : List Term := [
   ⟨32, -41, -93537087292458, -25⟩]
 
 /-- Table 10: the 9 terms of the ideal-gas part of region 2 (`I` is not used). -/
-def region2Ideal : List Term := [
+@[macro_inline] def region2Ideal : List Term := [
   ⟨0, 0, -96927686500217, 1⟩,
   ⟨0, 1, 10086655968018, 2⟩,
   ⟨0, -5, -56087911283020, -2⟩,
@@ -89,7 +89,7 @@ def region2Ideal : List Term := [
   ⟨0, 3, 21268463753307, -1⟩]
 
 /-- Table 11: the 43 terms of the residual part of region 2. -/
-def region2 : List Term := [
+@[macro_inline] def region2 : List Term := [
   ⟨1, 0, -17731742473213, -2⟩,
   ⟨1, 1, -17834862292358, -1⟩,
   ⟨1, 2, -45996013696365, -1⟩,

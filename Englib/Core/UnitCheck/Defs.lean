@@ -102,10 +102,10 @@ def ratAbs (x : Rat) : Rat := if x < 0 then -x else x
 
 /-- A lower bound of `π`, `3.141 592 653 589 793 238 46` (20 decimals; proved in
 `Englib.Core.UnitCheck`). -/
-def piLo : Rat := 314159265358979323846 / 10 ^ 20
+@[macro_inline] def piLo : Rat := 314159265358979323846 / 10 ^ 20
 
 /-- An upper bound of `π`, `3.141 592 653 589 793 238 47`. -/
-def piHi : Rat := 314159265358979323847 / 10 ^ 20
+@[macro_inline] def piHi : Rat := 314159265358979323847 / 10 ^ 20
 
 /-- Bounds of `πᵉ`. -/
 def piPow (e : Int) : Rat × Rat :=
@@ -156,7 +156,7 @@ def dims (s m kg a k mol cd : Int) : Dims := #[s, m, kg, a, k, mol, cd]
 degree Celsius (a Celsius temperature is not a multiple of the kelvin: `t/°C = T/K − 273.15`,
 §2.3.1, p. 131). The radian and the steradian are the unit one (Table 4, notes b and c); the
 lumen is `cd sr` and the lux `cd sr m⁻²`. The gram is `10⁻³ kg`, so that prefixes apply to it. -/
-def siUnits : List (String × Dims) := [
+@[macro_inline] def siUnits : List (String × Dims) := [
   ("s", dims 1 0 0 0 0 0 0), ("m", dims 0 1 0 0 0 0 0), ("kg", dims 0 0 1 0 0 0 0),
   ("A", dims 0 0 0 1 0 0 0), ("K", dims 0 0 0 0 1 0 0), ("mol", dims 0 0 0 0 0 1 0),
   ("cd", dims 0 0 0 0 0 0 1),
@@ -171,7 +171,7 @@ def siUnits : List (String × Dims) := [
 
 /-- The SI prefixes of Table 7: symbol and power of ten (both `µ`, the micro sign, and `μ`, the
 Greek letter, for micro). -/
-def prefixes : List (String × Int) := [
+@[macro_inline] def prefixes : List (String × Int) := [
   ("Q", 30), ("R", 27), ("Y", 24), ("Z", 21), ("E", 18), ("P", 15), ("T", 12), ("G", 9),
   ("M", 6), ("k", 3), ("h", 2), ("da", 1), ("d", -1), ("c", -2), ("m", -3), ("µ", -6),
   ("μ", -6), ("n", -9), ("p", -12), ("f", -15), ("a", -18), ("z", -21), ("y", -24),
@@ -182,7 +182,7 @@ degree, minute and second of arc, are, hectare, barn, litre (`l` and `L`), tonne
 gal, bar, astronomical unit, electronvolt, var. Not included: the dalton (its value has an
 uncertainty), the nautical mile and the knot (no symbol), and the neper, bel and decibel
 (logarithmic). -/
-def otherUnits : List (String × Scale × Dims) := [
+@[macro_inline] def otherUnits : List (String × Scale × Dims) := [
   ("min", ⟨60, 0⟩, dims 1 0 0 0 0 0 0), ("h", ⟨3600, 0⟩, dims 1 0 0 0 0 0 0),
   ("d", ⟨86400, 0⟩, dims 1 0 0 0 0 0 0),
   ("°", ⟨1 / 180, 1⟩, #[]), ("′", ⟨1 / 10800, 1⟩, #[]), ("″", ⟨1 / 648000, 1⟩, #[]),

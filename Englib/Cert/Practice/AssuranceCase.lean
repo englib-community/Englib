@@ -298,3 +298,36 @@ def verifyAssuranceCase (c : AssuranceCaseLit) (certs : String → Option String
   else throw "assurance-case: the check does not close (a problem in the checker: please report)"
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.PracticeAssuranceCase
+
+open Englib.Run Englib.Cert
+
+/-- Checks `assurance-case` certificates: the certificates they point to first, then the
+argument. -/
+def checkAssuranceCase : KindCheck := .referring fun contents =>
+  let lit := Json.parse contents >>= fromJson? (α := AssuranceCaseLit)
+  ((lit.toOption.map assuranceCaseCertificates).getD [], fun certs report => do
+    match lit >>= fun c => verifyAssuranceCase c certs with
+    | .ok V =>
+      let ev := V.unchecked
+      let tops := if V.tops.length ≤ assuranceShown then s!"{V.tops}" else
+        s!"{V.tops.take assuranceShown} and {V.tops.length - assuranceShown} more"
+      report true [("kind", "assurance-case"), ("verdict", "supported"),
+        ("evidenceNeeded", toJson ev)]
+        s!"  ({V.c.n} elements, top goals {tops}; links as GSN permits, no circular support, \
+          every line of the argument ends at passing evidence; Englib certificates checked: \
+          {V.certificates}; evidence still needed: {ev})"
+    | .error e =>
+      report false [("kind", "assurance-case"), ("error", e)] s!": {e}")
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "assurance-case", check := checkAssuranceCase }]
+
+end Englib.Cert.Kinds.PracticeAssuranceCase

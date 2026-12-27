@@ -1577,7 +1577,8 @@ class CheckResult:
     def outcome(self) -> str | None:
         """For a refused certificate: ``"not-proved"`` when its evidence (multipliers, a split of
         a box, ...) does not prove its claim but better evidence may, ``"refused"`` otherwise (a
-        malformed certificate, or a claim found false); ``None`` when it passes."""
+        malformed certificate, or a claim found false), ``"kind-not-in-build"`` when a custom
+        build of the checker does not have its kind; ``None`` when it passes."""
         return None if self.ok else (self.raw or {}).get("outcome", "refused")
 
 

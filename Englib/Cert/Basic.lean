@@ -97,6 +97,13 @@ def RatLit.fromJson? (j : Json) : Except String RatLit :=
 
 instance : FromJson RatLit := ⟨RatLit.fromJson?⟩
 
+/-- An array of rationals. Large certificates are mostly these, so they have their own compiled
+loop, where the other arrays share one (`Array.fromJson?`). -/
+def RatLit.arrayFromJson? (j : Json) : Except String (Array RatLit) :=
+  readArray RatLit.fromJson? j
+
+instance : FromJson (Array RatLit) := ⟨RatLit.arrayFromJson?⟩
+
 /-- Interpret a literal as a rational (`den = 0` is rejected by `verify`). -/
 def RatLit.toRat (r : RatLit) : Rat := mkRat r.num r.den
 
@@ -451,9 +458,22 @@ its JSON line, and the text printed after the file name. Reporting `false` marks
 failed. -/
 abbrev Report := Bool → List (String × Json) → String → IO Unit
 
+/-- The verdict on an accepted certificate: its name, and what is wrong when the certificate is
+right and proves something that its user does not hope for (`none`: nothing). A string is a verdict
+by itself; `Driver.badNews` lists the names that are always bad news, so `bad` is for a verdict that
+is bad news in some cases only. -/
+structure Verdict where
+  /-- The name, as reported. -/
+  name : String
+  /-- The bad news, in a few words. -/
+  bad : Option String := none
+  deriving BEq
+
+instance : Coe String Verdict := ⟨fun name => { name }⟩
+
 /-- The result of a kind reported by a verdict, a message (ending with `"; "`) and the evidence
 still needed, or the reason it is refused. -/
-abbrev SimpleResult := Except String (String × String × List String)
+abbrev SimpleResult := Except String (Verdict × String × List String)
 
 /-- How a kind is checked: `simple` returns a verdict, a message and the evidence still needed
 (and may serve as evidence for a requirements certificate), from the certificate's text; `json`
@@ -467,6 +487,10 @@ inductive KindCheck where
   | json (f : Json → SimpleResult)
   /-- Its own report. -/
   | custom (f : String → String → Report → IO Unit)
+  /-- A certificate that points to other certificates. From its text: their files (relative to its
+  own folder), and its own report given the result of checking each file (`none` if it passes, the
+  reason otherwise). -/
+  | referring (f : String → List String × ((String → Option String) → Report → IO Unit))
 
 /-- One certificate kind of the command-line checker: its name, its handler and its lines in the
 help text (empty for none). Each field lists its kinds in `Englib.Cert.<Field>.kinds`. -/

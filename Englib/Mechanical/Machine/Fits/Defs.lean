@@ -42,7 +42,7 @@ def Tolerance.at? (t : Tolerance) (d : Rat) : Option (Int × Int) :=
   (band? d).bind fun i => t.devs[i]?
 
 /-- The rows of the table, in µm: for each tolerance, `(upper, lower)` in each band. -/
-def rows : List (String × List (Int × Int)) := [
+@[macro_inline] def rows : List (String × List (Int × Int)) := [
   ("c11", [(-60, -120), (-70, -145), (-80, -170), (-95, -205), (-110, -240), (-110, -240),
     (-120, -280), (-130, -290), (-140, -330), (-150, -340), (-170, -390), (-180, -400)]),
   ("d9", [(-20, -45), (-30, -60), (-40, -76), (-50, -93), (-65, -117), (-65, -117),
@@ -97,7 +97,7 @@ def rows : List (String × List (Int × Int)) := [
     (-51, -76), (-61, -86), (-76, -106), (-91, -121), (-111, -146), (-131, -166)])]
 
 /-- **The catalog of common tolerances**, shafts first, then holes. -/
-def tolerances : Catalog Tolerance where
+@[macro_inline] def tolerances : Catalog Tolerance where
   ref :=
     { rule := { issuer := "ISO", identifier := "ISO 286-2", edition := "2010",
                 clause := "tables of limit deviations", jurisdiction := .none,

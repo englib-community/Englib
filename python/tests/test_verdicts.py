@@ -28,6 +28,7 @@ LISTS = {
 
 #: Verdicts put together from pieces, which the reading below cannot follow: handler, verdicts.
 JOINED = {
+    "checkTrussEquilibrium": set(),  # it reports no verdict, only that the forces balance
     "checkDtSosLyapunov": {"exponentially-stable", "bounded", "exponentially-stable-in-region",
                            "bounded-in-region"},
     "checkStateMachine": {
@@ -86,6 +87,8 @@ def verdicts(name, body, definitions):
         if site[0].startswith(".ok") and re.match(r"[^\n]*\) =>", body[site.end():]):
             continue                                    # a pattern of a match, not an answer
         expression = first(body[site.end():])
+        # `{ name := "proved", bad := .. }`: bad news in some cases only; the name is the verdict
+        expression = re.split(r",\s*bad\s*:=", expression)[0]
         name_ = re.match(r"\s*(?:toJson )?([A-Za-z_]\w*)", expression)
         if name_ and name_[1] in definitions:           # a function that gives the answer
             found = heads(definitions[name_[1]])
@@ -111,9 +114,6 @@ def all_verdicts():
         for name, body in definitions.items():
             if re.match(r"\s*:\s*KindCheck\b", body):
                 out[f"{path.stem}.{name}"] = verdicts(name, body, definitions)
-    # The kinds that Check.lean handles itself.
-    out["Check"] = {json.loads(s) for s in
-                    re.findall(rf'\("verdict", ({_STRING})\)', lean(CERT / "Check.lean"))}
     return out
 
 
@@ -144,6 +144,12 @@ class Verdicts(unittest.TestCase):
                 piece = text.split(before)[1].split(after)[0]
                 listed = re.findall(r"""["']([^"']+)["']""", piece)
                 self.assertEqual(sorted(listed), sorted(CLASSES["bad"]))
+
+    def test_the_list_of_the_checker_is_the_same(self):
+        text = (CERT / "Driver.lean").read_text(encoding="utf-8")
+        piece = text.split("def badNews : List (String × String) := [")[1].split("]\n")[0]
+        listed = dict(re.findall(rf"\(({_STRING}),\s*({_STRING})\)", piece))
+        self.assertEqual({json.loads(k): json.loads(v) for k, v in listed.items()}, CLASSES["bad"])
 
     def test_every_bad_verdict_says_why(self):
         for verdict, why in CLASSES["bad"].items():

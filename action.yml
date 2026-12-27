@@ -10,7 +10,8 @@
 # its checker to a native program (`lake build englib-check`: only the code the
 # checker runs, which imports no Mathlib, so no Mathlib is built or downloaded
 # beyond its sources), and runs `englib-check --json` on the given files. It fails if any
-# certificate is rejected, and writes one JSON result per certificate to the
+# certificate is rejected, or is right and proves bad news (`fail-on-bad-news: false` allows
+# that), and writes one JSON result per certificate to the
 # file named by the `results` output.
 name: "Englib certificate check"
 description: "Check Englib JSON certificates with the Lean checker (proof-carrying verification)"
@@ -25,6 +26,12 @@ inputs:
     required: true
   fail-on-rejection:
     description: "Fail the step if a certificate is rejected"
+    required: false
+    default: "true"
+  fail-on-bad-news:
+    description: >-
+      Fail the step if a certificate is right and proves bad news, such as an alarm or a structure
+      that can move ("badNews" in the results). Has no effect when fail-on-rejection is false.
     required: false
     default: "true"
 
@@ -65,6 +72,7 @@ runs:
       env:
         CERTIFICATES: ${{ inputs.certificates }}
         FAIL_ON_REJECTION: ${{ inputs.fail-on-rejection }}
+        FAIL_ON_BAD_NEWS: ${{ inputs.fail-on-bad-news }}
       run: |
         results="$RUNNER_TEMP/englib-results.jsonl"
         echo "results=$results" >> "$GITHUB_OUTPUT"
@@ -76,15 +84,34 @@ runs:
         {
           echo "### Englib certificate check"
           echo
-          echo "| file | ok | kind | verdict |"
-          echo "|---|---|---|---|"
+          echo "| file | ok | kind | verdict | bad news |"
+          echo "|---|---|---|---|---|"
           python3 - "$results" <<'PY'
         import json, sys
         for line in open(sys.argv[1]):
             o = json.loads(line)
-            print("| {} | {} | {} | {} |".format(o.get("file"), o.get("ok"), o.get("kind", ""),
-                                                 o.get("verdict", o.get("error", ""))))
+            print("| {} | {} | {} | {} | {} |".format(
+                o.get("file"), o.get("ok"), o.get("kind", ""),
+                o.get("verdict", o.get("error", "")), o.get("badNews", "")))
         PY
         } >> "$GITHUB_STEP_SUMMARY"
+        # A line for each certificate that is right and proves bad news, and how many there are.
+        bad=$(FAIL="$FAIL_ON_REJECTION$FAIL_ON_BAD_NEWS" python3 - "$results" <<'PY'
+        import json, os, sys
+        fail = os.environ["FAIL"] == "truetrue"
+        rows = [json.loads(line) for line in open(sys.argv[1])]
+        bad = [o for o in rows if "badNews" in o]
+        for o in bad:
+            hint = (" If you expect this, set the input fail-on-bad-news of the action to false."
+                    if fail else "")
+            print("::{} title=Bad news in a verified certificate::{} is right, and proves bad news: "
+                  "{}.{}".format("error" if fail else "warning", o["file"], o["badNews"], hint),
+                  file=sys.stderr)
+        print(len(bad))
+        PY
+        )
         if [ "$status" -eq 2 ]; then exit 2; fi
-        if [ "$status" -ne 0 ] && [ "$FAIL_ON_REJECTION" = "true" ]; then exit 1; fi
+        if [ "$FAIL_ON_REJECTION" = "true" ]; then
+          if [ "$status" -ne 0 ]; then exit 1; fi
+          if [ "$bad" -ne 0 ] && [ "$FAIL_ON_BAD_NEWS" = "true" ]; then exit 1; fi
+        fi

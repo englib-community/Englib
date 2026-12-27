@@ -39,7 +39,7 @@ structure Fuel where
   z : Rat
 
 /-- The fuels of the catalog: methane CH₄, hydrogen H₂, carbon monoxide CO. -/
-def fuels : List Fuel :=
+@[macro_inline] def fuels : List Fuel :=
   [⟨methane, 1, 4, 0⟩, ⟨hydrogen, 0, 2, 0⟩, ⟨carbonMonoxide, 1, 0, 1⟩]
 
 end Flame

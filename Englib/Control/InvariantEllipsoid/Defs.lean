@@ -56,6 +56,7 @@ namespace InvariantEllipsoidCertQ
 variable {n m k : Nat}
 
 /-- The invariance matrix `StateSpace.invMatrix`, with `AᵀP` and `BᵀP` stored. -/
+@[macro_inline]
 def invMatrix (G : DLTIQ n m m) (P : Fin n → Fin n → Rat) (lam kappa : Rat) :
     Fin n ⊕ Fin m → Fin n ⊕ Fin m → Rat :=
   let AtP := memo (mul (transpose G.A) P)

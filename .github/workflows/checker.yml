@@ -86,7 +86,12 @@ jobs:
           if [ "$RUNNER_OS" = macOS ]; then
             sed -i '' 's/"-Wl,--gc-sections"/"-Wl,-dead_strip"/' lakefile.toml
           fi
-          lake build englib-check
+          if [ "$RUNNER_OS" = Linux ]; then
+            # the same program, with the code that runs at start side by side (scripts/startup.ld)
+            python3 scripts/build_checker.py
+          else
+            lake build englib-check
+          fi
           mkdir -p out
           cp ".lake/build/bin/$EXE" "out/$EXE"
           # On Windows, relink without Englib.Run.Deriving (the `deriving` handlers, a meta import

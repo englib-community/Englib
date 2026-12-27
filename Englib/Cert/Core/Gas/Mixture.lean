@@ -144,7 +144,7 @@ structure VerifiedGasHeating where
   entropy : Option (VerifiedGasEntropy m n T1 T2)
 
 /-- The names of the gases of the catalog, for messages. -/
-def gasNames : String := ", ".intercalate (Gas.catalog.map (·.name))
+@[macro_inline] def gasNames : String := ", ".intercalate (Gas.catalog.map (·.name))
 
 /-- The temperature ranges of a gas, for messages. -/
 def gasRangeText (g : Gas.Species) : String :=

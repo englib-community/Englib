@@ -438,7 +438,7 @@ open Englib.Run Englib.Cert
 plant and between the samples. -/
 def loopVerdict (L : Control.NeuralLoop.Frame) (Ss limits : Nat)
     (ts : List NeuralNet.GraphProof.Tree)
-    (when_ plant : String) (more : List String) : String × String × List String :=
+    (when_ plant : String) (more : List String) : Verdict × String × List String :=
   let leaves := (ts.map graphLeaves).sum
   let lim := if limits = 0 then "" else s!" and meets each of the {limits} limits"
   ("stays",

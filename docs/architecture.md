@@ -127,4 +127,6 @@ it. Each checker module lists its own kinds and their handlers; the generated
 `Init`, `Std` and Englib modules that do the same (`docs/organization.md`, "Light checkers"); the
 theorems about verified certificates that need Mathlib are in `Meaning` modules. So
 `lake build englib-check` compiles only these modules to C (a few minutes) and links a program of
-a few megabytes; `scripts/check_light.py` measures it.
+a few megabytes; `scripts/check_light.py` measures it. `scripts/build_checker.py` builds it with a
+few kinds only ([custom builds](custom-checker.md)); `scripts/check_custom.py` checks that such a
+build gives the full checker's answers.

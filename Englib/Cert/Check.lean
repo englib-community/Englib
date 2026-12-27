@@ -6,9 +6,6 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Registry
-public import Englib.Cert.Practice.Requirements
-public import Englib.Cert.Practice.AssuranceCase
-public import Englib.Cert.Civil.Truss.Equilibrium
 public import Englib.Cert.Driver
 
 /-!
@@ -20,7 +17,11 @@ interpreter from a built checkout:
 ```
 englib-check [--json | --report] CERT.json [CERT.json ...]
 scripts/englib-check [--json | --report] CERT.json [CERT.json ...]
+englib-check --version
 ```
+
+`Englib.Cert.Driver` does the work. `scripts/build_checker.py` builds the same program with a few
+kinds only (`docs/custom-checker.md`): the generated list of all kinds is then not used.
 
 Like every checker module, this one imports no Mathlib and no `Lean` (`scripts/light.py`), so the
 native program is small; the theorems behind each verdict are in the `Meaning` modules.
@@ -103,7 +104,8 @@ report `"verdict"` (`"subcritical"`, `"supercritical"` or `"k-bounded"`), `"unkn
 `"irrBracket"` and `"conventional"`), or
 `{"file": ..., "ok": false, "error": "...", "outcome": ...}`, the outcome `"not-proved"` when the
 certificate's evidence does not prove its claim but better evidence may (`notProvedPrefix`), and
-`"refused"` otherwise (a malformed certificate, or a claim found false).
+`"refused"` otherwise (a malformed certificate, or a claim found false); in a custom build,
+`"kind-not-in-build"` for a kind it leaves out.
 
 With `--report`, each line also has `"sha256"` (the SHA-256 of the file's bytes), `"englib"`
 (the version), `"commit"` (the value of the environment variable `ENGLIB_COMMIT`, which
@@ -122,95 +124,8 @@ see `DISCLAIMER.md` for what it does not mean.
 
 namespace Englib.Cert.Check
 
-open Englib.Run Englib.Cert
-
-/-- The kind's result, when it is reported by a verdict, a message and the evidence
-still needed (the kinds a requirements certificate may point to). -/
-def simpleKind (kind contents : String) : Option SimpleResult :=
-  match (allKinds.find? (·.kind == kind)).map (·.check) with
-  | some (KindCheck.simple f) => some (f contents)
-  | some (KindCheck.json f) => some (Json.parse contents >>= f)
-  | _ => none
-
-/-- The help text. -/
-def usage : String :=
-  "usage: englib-check [--json | --report] CERT.json [CERT.json ...]\n\n" ++
-  "  --json:   one JSON line per certificate\n" ++
-  "  --report: the same, plus the SHA-256 of the file, the Englib version and commit, and the\n" ++
-  "            Lean function and type (its proofs) the verdict rests on\n\n" ++
-  "Checks Englib truss certificates (exact rationals):\n" ++
-  "  kind = truss-equilibrium (default): nodal equilibrium of a claimed solution\n" ++
-  String.join (allKinds.map (·.help)) ++
-  "Exit status: 0 = all verified, 1 = some rejected, 2 = usage/IO error.\n\n" ++
-  "A verified certificate means the stated model is mathematically consistent\n" ++
-  "(first-order, pin-jointed, exact coordinates; exact linear model). " ++
-  "It is NOT a statement that a real structure is safe. See DISCLAIMER.md."
-
-/-- Check the certificate files `refs`, relative to the folder `dir`: for each, `none` if it
-passes, the reason otherwise (the evidence of `requirements` and `assurance-case`). -/
-def checkReferenced (dir : System.FilePath) (refs : List String) :
-    IO (String → Option String) := do
-  let mut results : List (String × Option String) := []
-  for ref in refs do
-    let why ← try
-        let raw ← IO.FS.readFile (dir / ref)
-        let k := (certKind raw).toOption.getD "truss-equilibrium"
-        let refDir := ((dir / ref).parent.getD dir)
-        match ← Arrays.resolve refDir raw with
-        | .error e => pure (some e)
-        | .ok txt =>
-          pure <| match simpleKind k txt with
-            | some (.ok _) => none
-            | some (.error e) => some e
-            | none => some s!"the kind {k} cannot be used as evidence yet: check it on its own"
-      catch _ => pure (some "cannot read the file")
-    results := (ref, why) :: results
-  return fun ref => ((results.find? (·.1 == ref)).map (·.2)).getD (some "not checked")
-
-/-- The handlers of `requirements` and `assurance-case` (which check the certificates they
-point to, relative to their own file, then the tracing) and of `truss-equilibrium` (the kind of
-a certificate without `kind`). -/
-def special : String → Option Driver.Special
-  | "requirements" => some fun path contents report => do
-    let dir := (System.FilePath.mk path).parent.getD "."
-    let lit := Json.parse contents >>= fromJson? (α := RequirementsLit)
-    let certs ← checkReferenced dir ((lit.toOption.map requirementCertificates).getD [])
-    match lit >>= fun c => verifyRequirements c certs with
-    | .ok V =>
-      let ev := V.unchecked
-      report true [("kind", "requirements"), ("verdict", "traced"), ("evidenceNeeded", toJson ev)]
-        s!"  ({V.n} requirements, each shown or split; Englib certificates checked: \
-          {V.certificates}; evidence still needed: {ev})"
-    | .error e =>
-      report false [("kind", "requirements"), ("error", e)] s!": {e}"
-  | "assurance-case" => some fun path contents report => do
-    let dir := (System.FilePath.mk path).parent.getD "."
-    let lit := Json.parse contents >>= fromJson? (α := AssuranceCaseLit)
-    let certs ← checkReferenced dir ((lit.toOption.map assuranceCaseCertificates).getD [])
-    match lit >>= fun c => verifyAssuranceCase c certs with
-    | .ok V =>
-      let ev := V.unchecked
-      let tops := if V.tops.length ≤ assuranceShown then s!"{V.tops}" else
-        s!"{V.tops.take assuranceShown} and {V.tops.length - assuranceShown} more"
-      report true [("kind", "assurance-case"), ("verdict", "supported"),
-        ("evidenceNeeded", toJson ev)]
-        s!"  ({V.c.n} elements, top goals {tops}; links as GSN permits, no circular support, \
-          every line of the argument ends at passing evidence; Englib certificates checked: \
-          {V.certificates}; evidence still needed: {ev})"
-    | .error e =>
-      report false [("kind", "assurance-case"), ("error", e)] s!": {e}"
-  | "truss-equilibrium" => some fun _ contents report =>
-    match verifyJson contents with
-    | .ok V =>
-      report true [("kind", "truss-equilibrium"), ("nodes", V.n), ("dim", V.d),
-        ("elements", V.mesh.numElements)]
-        s!"  (nodes = {V.n}, dim = {V.d}, elements = {V.mesh.numElements})"
-    | .error e =>
-      report false [("kind", "truss-equilibrium"), ("error", e)] s!": {e}"
-  | _ => none
-
 /-- Check the certificate files named in `args` and print one verdict per file. Returns the exit
 status: `0` all verified, `1` at least one rejected, `2` usage or I/O error. -/
-def run (args : List String) : IO UInt32 := Driver.run allKinds special usage args
+def run (args : List String) : IO UInt32 := Driver.run allKinds args
 
 end Englib.Cert.Check

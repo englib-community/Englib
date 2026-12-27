@@ -62,28 +62,28 @@ namespace CardiacBath
 open Englib Englib.TrigBounds CardiacEp
 
 /-- The stimulus current at the bath edges, `α = 0.01` (FDA 2023, Section 3.3). -/
-def alpha : Rat := 1 / 100
+@[macro_inline] def alpha : Rat := 1 / 100
 
 /-- `s` in `σ_i = s / π²` along `x₁`, `1.1` (FDA 2023, Section 3.3). -/
-def sFibre : Rat := 11 / 10
+@[macro_inline] def sFibre : Rat := 11 / 10
 
 /-- Bounds of `√2`. -/
-def sqrt2Iv : Interval Rat := ⟨SqrtBounds.lo 2, SqrtBounds.hi 2⟩
+@[macro_inline] def sqrt2Iv : Interval Rat := ⟨SqrtBounds.lo 2, SqrtBounds.hi 2⟩
 
 /-- Bounds of `π`. -/
-def piIv : Interval Rat := ⟨piLo, piHi⟩
+@[macro_inline] def piIv : Interval Rat := ⟨piLo, piHi⟩
 
 /-- Bounds of `κ = 1/√2 = √2 / 2` (FDA 2023, Section 3.3: `k = 1/√2`). -/
-def kappaIv : Interval Rat := Interval.mulQ (Interval.constQ (1 / 2)) sqrt2Iv
+@[macro_inline] def kappaIv : Interval Rat := Interval.mulQ (Interval.constQ (1 / 2)) sqrt2Iv
 
 /-- Bounds of `a = α / σ_e`: with `σ_e = (1 − κ) σ_i / κ` and `κ = 1/√2`,
 `a = α π² (1 + √2) / s`. -/
-def aIv : Interval Rat :=
+@[macro_inline] def aIv : Interval Rat :=
   Interval.mulQ (Interval.constQ (alpha / sFibre))
     (Interval.mulQ (Interval.mulQ piIv piIv) (Interval.addQ (Interval.constQ 1) sqrt2Iv))
 
 /-- Bounds of `b = α / σ_b = 2 a` (`σ_b = σ_e / 2`, FDA 2023, Section 3.3). -/
-def bIv : Interval Rat := Interval.mulQ (Interval.constQ 2) aIv
+@[macro_inline] def bIv : Interval Rat := Interval.mulQ (Interval.constQ 2) aIv
 
 /-- Bounds of the exact `V = √(1 + T) cos(π x) − a x` at a node `(x, cos lo, cos hi)`. -/
 def vIv (T : Rat) (e : Entry) : Interval Rat :=

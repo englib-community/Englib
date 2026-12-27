@@ -180,8 +180,8 @@ theorem memo_eq [Enum ι] [Enum κ] [LawfulEnum ι] [LawfulEnum κ] (A : ι → 
   funext i j
   have hi := LawfulEnum.pos_spec i
   have hj := LawfulEnum.pos_spec j
-  simp only [memo, Array.getD_eq_getD_getElem?, List.getElem?_toArray, Array.getElem?_map, hi,
-    hj, Option.map_some, Option.getD_some, List.toArray]
+  simp only [memo, ofEntries, entries, Array.getD_eq_getD_getElem?, List.getElem?_toArray,
+    Array.getElem?_map, hi, hj, Option.map_some, Option.getD_some, List.toArray]
 
 /-- **`Same` is equality.** -/
 theorem same_iff [Enum ι] [Enum κ] [LawfulEnum ι] [LawfulEnum κ]

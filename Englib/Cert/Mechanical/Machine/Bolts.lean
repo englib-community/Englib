@@ -92,7 +92,7 @@ structure VerifiedBolts where
   ok : load ≤ Fasteners.tensionCapacity count thread cls γ
 
 /-- The coarse threads, smallest first. -/
-def coarseThreads : List (String × Fasteners.Thread) :=
+@[macro_inline] def coarseThreads : List (String × Fasteners.Thread) :=
   Fasteners.threads.items.filter (·.2.coarse)
 
 /-- The diameter in a thread name such as `M13` or `M13x1` (mm), if it reads as a number. -/

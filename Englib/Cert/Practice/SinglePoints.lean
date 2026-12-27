@@ -357,7 +357,9 @@ open Englib.Run Englib.Cert
 /-- Checks `single-points` certificates. -/
 def checkSinglePoints : KindCheck := .json fun j => do
   let V ← verifySinglePointsOfJson j
-  pure ("single-points-exact", s!"  ({V.text}; ",
+  pure ({ name := "single-points-exact", bad := if V.W.cut.isEmpty then none else
+      some s!"there {if V.W.cut.size = 1 then "is a single point" else "are single points"} of \
+        failure" }, s!"  ({V.text}; ",
     ["the list of parts and links is complete", "a failed part stops carrying; it does not \
       make new links"])
 

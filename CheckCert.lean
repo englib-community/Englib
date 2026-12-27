@@ -30,5 +30,5 @@ Nothing calls this function. -/
 @[export OpenSSL_version_num]
 public def noOpenSSL (_ : Unit) : UInt64 := 0
 
-/-- Check the certificate files named on the command line (see `Englib.Cert.Check.usage`). -/
+/-- Check the certificate files named on the command line (see `Englib.Cert.Driver.usage`). -/
 public def main (args : List String) : IO UInt32 := Englib.Cert.Check.run args

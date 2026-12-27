@@ -259,7 +259,9 @@ def checkCovering : KindCheck := .json fun j => do
     s!", {V.tally.listed} are NOT COVERED: those that hold " ++
       "; or ".intercalate ((P.notCovered.take missingShown).map (comboText V.factors)) ++
       if missingShown < P.notCovered.length then "; …" else ""
-  pure ("proved", s!"  ({n} tests have {all} of the {combos} combinations of levels of any \
+  pure ({ name := "proved", bad := if P.notCovered.isEmpty then none else
+      some "some combinations that can occur are in no test" },
+    s!"  ({n} tests have {all} of the {combos} combinations of levels of any \
       {P.strength} of {P.levels.size} factors{gone}{given}{bound}; ",
     [s!"a failure that needs {P.strength + 1} or more particular levels together may be missed",
       "the factors, their levels and the forbidden combinations are those of the real product",
