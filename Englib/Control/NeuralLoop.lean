@@ -132,7 +132,7 @@ def Next (L : Loop) (x x' : Array ℝ) : Prop :=
         w i + (at0 L.c i : ℚ)
 
 /-- **The state `x` is in the region `S`**: `x = T z` with `z` in the box `S`. -/
-def In (L : Loop) (S : Region) (x : Array ℝ) : Prop :=
+def In (L : Frame) (S : Region) (x : Array ℝ) : Prop :=
   x.size = L.n ∧ ∃ z : ℕ → ℝ, (∀ j < L.n, ((at0 S.1 j : ℚ) : ℝ) ≤ z j ∧ z j ≤ (at0 S.2 j : ℚ)) ∧
     ∀ i < L.n, at0 x i = ∑ j ∈ range L.n, (ent L.T i j : ℝ) * z j
 
@@ -199,7 +199,8 @@ lemma at0_affine {n : ℕ} (rows : ℕ → List (ℕ × ℚ)) (b : Array ℚ) (h
   simp
 
 /-- The state in its own coordinates. -/
-noncomputable def ofZ (L : Loop) (z : ℕ → ℝ) (i : ℕ) : ℝ := ∑ j ∈ range L.n, (ent L.T i j : ℝ) * z j
+noncomputable def ofZ (L : Frame) (z : ℕ → ℝ) (i : ℕ) : ℝ :=
+  ∑ j ∈ range L.n, (ent L.T i j : ℝ) * z j
 
 /-- **The graph computes a step of the loop**: entry `i` of its output is entry `i` of `T⁻¹ x⁺`. -/
 theorem gEval_ops (L : Loop) (z w v e : ℕ → ℝ) {i : ℕ} (hi : i < L.n) :
@@ -322,7 +323,7 @@ theorem gEval_ops (L : Loop) (z w v e : ℕ → ℝ) {i : ℕ} (hi : i < L.n) :
 
 /-! ### A step -/
 
-lemma inverse_eq {L : Loop} (h : inverseOk L = true) {i j : ℕ} (hi : i < L.n) (hj : j < L.n) :
+lemma inverse_eq {L : Frame} (h : inverseOk L = true) {i j : ℕ} (hi : i < L.n) (hj : j < L.n) :
     ∑ k ∈ range L.n, (ent L.T i k : ℝ) * ent L.Ti k j = if i = j then 1 else 0 := by
   simp only [inverseOk, List.all_eq_true, List.mem_range, decide_eq_true_eq] at h
   have := h i hi j hj
@@ -337,6 +338,32 @@ lemma dotR_unit (n i : ℕ) (hi : i < n) (s : ℚ) (y : Array ℝ) :
   · intro j hj hji
     simp [List.getD_eq_getElem?_getD, mem_range.1 hj, hji]
   · intro h; exact absurd (mem_range.2 hi) h
+
+/-- What the claims of `within` say. -/
+lemma within_spec {n : ℕ} {lo hi : ℕ → ℚ} {y : Array ℝ}
+    (h : ∀ cd ∈ within n lo hi, dotR cd.1 y ≤ cd.2) {i : ℕ} (hi' : i < n) :
+    (lo i : ℝ) ≤ at0 y i ∧ at0 y i ≤ hi i := by
+  have hmem : ∀ cd ∈ [(((List.range n).map fun j => if j = i then (1 : ℚ) else 0), hi i),
+      (((List.range n).map fun j => if j = i then (-1 : ℚ) else 0), -lo i)],
+      cd ∈ within n lo hi := fun cd hcd =>
+    List.mem_flatMap.2 ⟨i, List.mem_range.2 hi', hcd⟩
+  have h1 := h _ (hmem _ (List.mem_cons_self ..))
+  have h2 := h _ (hmem _ (List.mem_cons_of_mem _ (List.mem_cons_self ..)))
+  simp only [dotR_unit _ _ hi'] at h1 h2
+  push_cast at h1 h2
+  exact ⟨by linarith, by linarith⟩
+
+/-- The state from its coordinates, from the coordinates of the state. -/
+lemma ofZ_inverse {L : Frame} (hT : inverseOk L = true) (x : ℕ → ℝ) {i : ℕ} (hi : i < L.n) :
+    ofZ L (fun j => ∑ k ∈ range L.n, (ent L.Ti j k : ℝ) * x k) i = x i := by
+  simp only [ofZ, mul_sum]
+  rw [sum_comm]
+  have : ∀ k ∈ range L.n, ∑ j ∈ range L.n, (ent L.T i j : ℝ) * ((ent L.Ti j k : ℝ) * x k) =
+      if i = k then x k else 0 := fun k hk => by
+    simp only [← mul_assoc]
+    rw [← sum_mul, inverse_eq hT hi (mem_range.1 hk)]
+    split_ifs <;> simp
+  rw [sum_congr rfl this, sum_ite_eq (range L.n) i, ite_eq_left (mem_range.2 hi)]
 
 /-- **A passing proof takes the states of a region into the next one**, whatever the disturbance and
 the errors within their bounds. -/
@@ -365,28 +392,13 @@ theorem step_mem {L : Loop} (hT : inverseOk L = true) {S S' : Region} {t : Graph
     exact sum_congr rfl fun j hj => by rw [hxz j (mem_range.1 hj)]; rfl
   refine ⟨hxs', fun i => ∑ k ∈ range L.n, (ent L.Ti i k : ℝ) * at0 x' k, fun i hi => ?_,
     fun i hi => ?_⟩
-  · have hmem : ∀ cd ∈ [(((List.range L.n).map fun j => if j = i then (1 : ℚ) else 0), at0 S'.2 i),
-        (((List.range L.n).map fun j => if j = i then (-1 : ℚ) else 0), -at0 S'.1 i)],
-        cd ∈ (query L S S').claims := fun cd hcd =>
-      List.mem_flatMap.2 ⟨i, List.mem_range.2 hi, hcd⟩
-    have h1 := hc _ (hmem _ (List.mem_cons_self ..))
-    have h2 := hc _ (hmem _ (List.mem_cons_of_mem _ (List.mem_cons_self ..)))
-    simp only [dotR_unit _ _ hi] at h1 h2
+  · have := within_spec hc hi
     have e1 : (query L S S').ops = ops L := rfl
-    rw [e1, hout i hi] at h1 h2
-    push_cast at h1 h2
-    exact ⟨by linarith, by linarith⟩
-  · simp only [mul_sum]
-    rw [sum_comm]
-    have : ∀ k ∈ range L.n, ∑ j ∈ range L.n, (ent L.T i j : ℝ) * ((ent L.Ti j k : ℝ) * at0 x' k) =
-        if i = k then at0 x' k else 0 := fun k hk => by
-      simp only [← mul_assoc]
-      rw [← sum_mul, inverse_eq hT hi (mem_range.1 hk)]
-      split_ifs <;> simp
-    rw [sum_congr rfl this, sum_ite_eq (range L.n) i, ite_eq_left (mem_range.2 hi)]
+    rwa [e1, hout i hi] at this
+  · exact (ofZ_inverse hT _ hi).symm
 
 /-- A limit that holds in a region holds for its states. -/
-theorem limit_mem {L : Loop} {S : Region} {l : Array ℚ × ℚ} (h : limitOk L S l = true)
+theorem limit_mem {L : Frame} {S : Region} {l : Array ℚ × ℚ} (h : limitOk L S l = true)
     {x : Array ℝ} (hx : In L S x) : ∑ i ∈ range L.n, ((at0 l.1 i : ℚ) : ℝ) * at0 x i ≤ l.2 := by
   obtain ⟨-, z, hz, hxz⟩ := hx
   simp only [limitOk, decide_eq_true_eq] at h
@@ -411,9 +423,10 @@ theorem limit_mem {L : Loop} {S : Region} {l : Array ℚ × ℚ} (h : limitOk L 
 /-! ### Every time -/
 
 /-- The region at time `t`: the regions in turn, then the last one. -/
-def region (Ss : List Region) (t : ℕ) : Region := Ss.getD (min t (Ss.length - 1)) default
+def region {α : Type} [Inhabited α] (Ss : List α) (t : ℕ) : α :=
+  Ss.getD (min t (Ss.length - 1)) default
 
-lemma steps_region : ∀ (Ss : List Region), Ss ≠ [] → ∀ t,
+lemma steps_region {α : Type} [Inhabited α] : ∀ (Ss : List α), Ss ≠ [] → ∀ t,
     (region Ss t, region Ss (t + 1)) ∈ steps Ss
   | [], h, _ => absurd rfl h
   | [S], _, t => by simp [region, steps]
@@ -428,22 +441,39 @@ lemma steps_region : ∀ (Ss : List Region), Ss ≠ [] → ∀ t,
       rw [e, e]
       exact List.mem_cons_of_mem _ this
 
+/-- A chain whose steps all pass a test passes it at each time. -/
+lemma chain {α : Type} [Inhabited α] {Ss : List α} {ts : List GraphProof.Tree}
+    {ok : α × α → GraphProof.Tree → Bool} (hne : Ss ≠ []) (hlen : (steps Ss).length = ts.length)
+    (h : ((steps Ss).zip ts).all (fun p => ok p.1 p.2) = true) (t : ℕ) :
+    ∃ tr, ok (region Ss t, region Ss (t + 1)) tr = true := by
+  obtain ⟨k, hk, hkeq⟩ := List.getElem_of_mem (steps_region Ss hne t)
+  have hk' : k < ((steps Ss).zip ts).length := by rw [List.length_zip, ← hlen]; simpa using hk
+  have := List.all_eq_true.1 h _ (List.getElem_mem hk')
+  rw [List.getElem_zip, hkeq] at this
+  exact ⟨_, this⟩
+
+/-- The region of a time is one of the chain. -/
+lemma region_mem {α : Type} [Inhabited α] {Ss : List α} (hne : Ss ≠ []) (t : ℕ) :
+    region Ss t ∈ Ss := by
+  have hpos := List.length_pos_iff.2 hne
+  unfold region
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]
+  exact List.getElem_mem _
+
 variable {L : Loop} {Ss : List Region} {ls : List (Array ℚ × ℚ)} {ts : List GraphProof.Tree}
 
 /-- **From the first region, the state is in the region of each time, for ever**: `x t` is any
 motion of the loop, whatever the disturbance and the errors at each step, within their bounds. -/
 theorem stays (h : check L Ss ls ts = true) {x : ℕ → Array ℝ} (h0 : In L (region Ss 0) (x 0))
     (hx : ∀ t, Next L (x t) (x (t + 1))) (t : ℕ) : In L (region Ss t) (x t) := by
-  simp only [check, Bool.and_eq_true, Bool.not_eq_true', List.isEmpty_eq_false_iff, beq_iff_eq,
-    List.all_eq_true] at h
+  simp only [check, Bool.and_eq_true, Bool.not_eq_true', List.isEmpty_eq_false_iff,
+    beq_iff_eq] at h
   obtain ⟨⟨⟨⟨hT, hne⟩, hlen⟩, hall⟩, -⟩ := h
   induction t with
   | zero => exact h0
   | succ t ih =>
-    obtain ⟨k, hk, hkeq⟩ := List.getElem_of_mem (steps_region Ss hne t)
-    have hk' : k < ((steps Ss).zip ts).length := by rw [List.length_zip, ← hlen]; simpa using hk
-    have := hall _ (List.getElem_mem hk')
-    rw [List.getElem_zip, hkeq] at this
+    obtain ⟨tr, this⟩ :=
+      chain (ok := fun p t => GraphFast.check (query L p.1 p.2) t) hne hlen hall t
     exact step_mem hT this ih (hx t)
 
 /-- **Every limit holds at every time.** -/
@@ -455,12 +485,7 @@ theorem limits (h : check L Ss ls ts = true) {x : ℕ → Array ℝ} (h0 : In L 
   simp only [check, Bool.and_eq_true, Bool.not_eq_true', List.isEmpty_eq_false_iff, beq_iff_eq,
     List.all_eq_true] at h
   obtain ⟨⟨-, hne⟩, -⟩ := h.1.1
-  have hmem : region Ss t ∈ Ss := by
-    have hpos := List.length_pos_iff.2 hne
-    unfold region
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]
-    exact List.getElem_mem _
-  exact limit_mem (h.2 _ hmem l hl) hin
+  exact limit_mem (h.2 _ (region_mem hne t) l hl) hin
 
 end NeuralLoop
 

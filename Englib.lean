@@ -1160,6 +1160,10 @@ public import Englib.Control.MotionScaling
 public import Englib.Control.Myoelectric
 public import Englib.Control.NeuralLoop
 public import Englib.Control.NeuralLoop.Defs
+public import Englib.Control.NeuralLoop.Flow
+public import Englib.Control.NeuralLoop.Flow.Defs
+public import Englib.Control.NeuralLoop.Plant
+public import Englib.Control.NeuralLoop.Plant.Defs
 public import Englib.Control.PID
 public import Englib.Control.PID.Defs
 public import Englib.Control.Passivity
@@ -1383,6 +1387,8 @@ public import Englib.Core.NeuralNet.SoftmaxLine
 public import Englib.Core.NeuralNet.SoftmaxLine.Defs
 public import Englib.Core.NeuralNet.Sweep
 public import Englib.Core.NeuralNet.Sweep.Defs
+public import Englib.Core.NeuralNet.Tangent
+public import Englib.Core.NeuralNet.Tangent.Defs
 public import Englib.Core.NeuralNet.TrigLine
 public import Englib.Core.NeuralNet.TrigLine.Defs
 public import Englib.Core.NeuralNet.Vnnlib

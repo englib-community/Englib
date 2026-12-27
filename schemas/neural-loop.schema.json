@@ -6,8 +6,6 @@
   "type": "object",
   "required": [
     "kind",
-    "A",
-    "B",
     "nodes",
     "regions",
     "proofs"
@@ -19,6 +17,13 @@
     ],
     "inverse": [
       "basis"
+    ],
+    "offset": [
+      "A",
+      "B"
+    ],
+    "period": [
+      "plant"
     ]
   },
   "properties": {
@@ -55,6 +60,18 @@
         "$ref": "common.schema.json#/$defs/rat"
       },
       "description": "The constant term of the plant (default 0)."
+    },
+    "plant": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/properties/nodes/items"
+      },
+      "description": "In place of A, B and offset: the operations of a plant that is not linear. Node 0 is the state followed by the applied command; the last node has one entry per state, the next state (or, with period, the speed of the state)."
+    },
+    "period": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "With plant: the time between two samples, above 0. The plant is then the differential equation x' = plant(x, u) + w(t), with the command u held between two samples."
     },
     "nodes": {
       "type": "array",
@@ -315,13 +332,71 @@
               "$ref": "common.schema.json#/$defs/rat"
             },
             "description": "The upper ends."
+          },
+          "drift": {
+            "type": "object",
+            "required": [
+              "low",
+              "high"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "low": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                },
+                "description": "The lower ends."
+              },
+              "high": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                },
+                "description": "The upper ends."
+              }
+            },
+            "description": "With period: a box around 0 that holds the change of the coordinates since the start of a period."
+          },
+          "during": {
+            "type": "object",
+            "required": [
+              "low",
+              "high"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "low": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                },
+                "description": "The lower ends."
+              },
+              "high": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                },
+                "description": "The upper ends."
+              }
+            },
+            "description": "With period: a region that holds the state during a whole period."
           }
+        },
+        "dependentRequired": {
+          "drift": [
+            "during"
+          ],
+          "during": [
+            "drift"
+          ]
         }
       }
     },
     "limits": {
       "type": "array",
-      "description": "Limits on the state, to hold at every step.",
+      "description": "Limits on the state, to hold at every step (with period: at every instant).",
       "items": {
         "type": "object",
         "required": [
@@ -351,7 +426,7 @@
       "items": {
         "type": "array",
         "minItems": 1,
-        "description": "The proof that the region goes into the next one (the last one: into itself): a tree of net-graph-proof, in preorder, for the graph of a step. Claims 2 i and 2 i + 1 are the upper and the lower end of coordinate i.",
+        "description": "The proof that the region goes into the next one (the last one: into itself): a tree of net-graph-proof, in preorder, for the graph of a step. Claims 2 i and 2 i + 1 are the upper and the lower end of coordinate i; with period, coordinates 0 to n - 1 are the drift, the n next ones the state during the period, the n last ones the state at the next sample.",
         "items": {
           "type": "object",
           "additionalProperties": false,
@@ -529,5 +604,18 @@
       "type": "string",
       "description": "A name for the loop."
     }
-  }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "required": [
+        "plant"
+      ]
+    }
+  ]
 }

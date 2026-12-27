@@ -35,20 +35,14 @@ def ent (M : Array (Array Rat)) (i j : Nat) : Rat := at0 (M.getD i #[]) j
 def mulE (n : Nat) (M : Nat → Nat → Rat) (N : Nat → Nat → Rat) (i j : Nat) : Rat :=
   rsum n fun k => M i k * N k j
 
-/-- **The loop**: `x⁺ = A x + B (u + v) + w + c`, with the command `u = net(x + e)`, where the
-disturbance `w`, the error `v` of the command and the error `e` of the measured state are bounded.
-The regions of the state are boxes in the coordinates `z`, with `x = T z`. -/
-structure Loop where
+/-- **What a neural network steers**, all but the plant: the command is `u = net(x + e)`, applied as
+`u + v`, and a disturbance `w` acts on the state; `w`, `v` and the error `e` of the measured state
+are bounded. The regions of the state are boxes in the coordinates `z`, with `x = T z`. -/
+structure Frame where
   /-- The number of states. -/
   n : Nat
   /-- The number of commands. -/
   m : Nat
-  /-- The state matrix, `n × n`. -/
-  A : Array (Array Rat)
-  /-- The input matrix, `n × m`. -/
-  B : Array (Array Rat)
-  /-- The constant term. -/
-  c : Array Rat
   /-- The coordinates of the regions, `n × n`. -/
   T : Array (Array Rat)
   /-- Their inverse. -/
@@ -61,6 +55,19 @@ structure Loop where
   V : Array Rat
   /-- `|e_i| ≤ E_i`. -/
   E : Array Rat
+
+/-- **The loop with a linear plant**: `x⁺ = A x + B (u + v) + w + c`. For the plants given by a
+formula, see `Englib.Control.NeuralLoop.Plant` and `Englib.Control.NeuralLoop.Flow`. -/
+structure Loop extends Frame where
+  /-- The state matrix, `n × n`. -/
+  A : Array (Array Rat)
+  /-- The input matrix, `n × m`. -/
+  B : Array (Array Rat)
+  /-- The constant term. -/
+  c : Array Rat
+
+/-- A loop is a frame with a linear plant. -/
+instance : Coe Loop Frame := ⟨Loop.toFrame⟩
 
 /-- An operation that reads the nodes one further. -/
 def shift : GOp → GOp
@@ -108,12 +115,19 @@ def ops (L : Loop) : Array GOp :=
   (#[measured L] ++ L.net.map shift) ++ #[plant L, command L (k + 1), .add (k + 2) (k + 3)]
 
 /-- `T T⁻¹` is the identity. -/
-def inverseOk (L : Loop) : Bool :=
+def inverseOk (L : Frame) : Bool :=
   (List.range L.n).all fun i => (List.range L.n).all fun j =>
     decide (mulE L.n (ent L.T) (ent L.Ti) i j = if i = j then 1 else 0)
 
 /-- A region: the lower and the upper ends of a box in the coordinates `z`. -/
 abbrev Region := Array Rat × Array Rat
+
+/-- The claims `lo i ≤ y_i ≤ hi i` on an output `y` of `n` entries: claim `2 i` for the upper end,
+claim `2 i + 1` for the lower one. -/
+def within (n : Nat) (lo hi : Nat → Rat) : List (List Rat × Rat) :=
+  (List.range n).flatMap fun i =>
+    let unit (s : Rat) := (List.range n).map fun j => if j = i then s else 0
+    [(unit 1, hi i), (unit (-1), -lo i)]
 
 /-- What a step must show: from the region `S`, the next state is in the region `S'`. -/
 def query (L : Loop) (S S' : Region) : GraphProof.Query where
@@ -122,18 +136,16 @@ def query (L : Loop) (S S' : Region) : GraphProof.Query where
     (Array.range L.m).map (fun j => -at0 L.V j) ++ (Array.range L.n).map fun i => -at0 L.E i
   hi := ((Array.range L.n).map (at0 S.2)) ++ (Array.range L.n).map (at0 L.W) ++
     (Array.range L.m).map (at0 L.V) ++ (Array.range L.n).map (at0 L.E)
-  claims := (List.range L.n).flatMap fun i =>
-    let unit (s : Rat) := (List.range L.n).map fun j => if j = i then s else 0
-    [(unit 1, at0 S'.2 i), (unit (-1), -at0 S'.1 i)]
+  claims := within L.n (at0 S'.1) (at0 S'.2)
 
 /-- A limit `a · x ≤ b` holds in a region. -/
-def limitOk (L : Loop) (S : Region) (l : Array Rat × Rat) : Bool :=
+def limitOk (L : Frame) (S : Region) (l : Array Rat × Rat) : Bool :=
   decide (rsum L.n (fun j =>
     let g := rsum L.n fun i => at0 l.1 i * ent L.T i j
     if 0 ≤ g then g * at0 S.2 j else g * at0 S.1 j) ≤ l.2)
 
 /-- The steps of a chain of regions: each to the next one, and the last one to itself. -/
-def steps : List Region → List (Region × Region)
+def steps {α : Type} : List α → List (α × α)
   | [] => []
   | [S] => [(S, S)]
   | S :: S' :: Ss => (S, S') :: steps (S' :: Ss)
