@@ -6,9 +6,8 @@ what variance, and which neglected terms are confused with them, or raises ``Exp
 with the pair that breaks a claim; ``estimate_effects`` gives the estimates from measured values.
 
 A term is a list of factor names: ``[]`` the mean, ``["A"]`` a main effect, ``["A", "B"]`` an
-interaction, ``["A", "A"]`` a quadratic effect. Exact fractions; nothing here is trusted: the checker
-computes everything again.
-"""
+interaction, ``["A", "A"]`` a quadratic effect. Exact fractions; nothing here is trusted: the
+checker computes everything again. """
 
 from __future__ import annotations
 
@@ -30,10 +29,10 @@ __all__ = [
 
 
 class ExperimentConfused(ValueError):
-    """A claim on the plan is false. ``effect`` and ``term`` are confused: ``term`` adds ``times`` its
-    size to the estimate of ``effect`` (``times`` is ``None`` when ``effect`` cannot be estimated at
-    all, or when the claim is about the resolution: ``term`` is then a product of too few factors that
-    does not sum to 0)."""
+    """A claim on the plan is false. ``effect`` and ``term`` are confused: ``term`` adds ``times``
+    its size to the estimate of ``effect`` (``times`` is ``None`` when ``effect`` cannot be
+    estimated at all, or when the claim is about the resolution: ``term`` is then a product of too
+    few factors that does not sum to 0)."""
 
     def __init__(self, message: str, effect=None, term=None, times=None):
         super().__init__(message)
@@ -54,17 +53,19 @@ def factorial_plan(k: int) -> list[list[int]]:
     return [list(x) for x in itertools.product((-1, 1), repeat=k)]
 
 
-def fractional_plan(factors: Sequence[str], generators: Mapping[str, Sequence[str]]) -> list[list[int]]:
-    """A fraction of the full plan: the factors that are not in ``generators`` take all their levels,
-    and each other factor is the product of the factors named for it. A name ``"-"`` in front changes
-    the sign: ``{"D": ["A", "B"], "E": ["-", "A", "C"]}``."""
+def fractional_plan(factors: Sequence[str], generators: Mapping[str, Sequence[str]]
+                    ) -> list[list[int]]:
+    """A fraction of the full plan: the factors that are not in ``generators`` take all their
+    levels, and each other factor is the product of the factors named for it. A name ``"-"`` in
+    front changes the sign: ``{"D": ["A", "B"], "E": ["-", "A", "C"]}``."""
     base = [f for f in factors if f not in generators]
     out = []
     for x in factorial_plan(len(base)):
         v = dict(zip(base, x), **{"-": -1})
         for f, g in generators.items():
             if any(e not in v for e in g):
-                raise ValueError(f"generator of {f}: {list(g)} must name factors with all their levels")
+                raise ValueError(
+                    f"generator of {f}: {list(g)} must name factors with all their levels")
         v.update({f: math.prod(v[e] for e in g) for f, g in generators.items()})
         out.append([v[f] for f in factors])
     return out
@@ -127,18 +128,18 @@ def _dot(u, v):
     return sum((a * b for a, b in zip(u, v) if a), Fraction(0))
 
 
-def experiment_certificate(factors: Sequence[str], tests: Sequence[Sequence], model=1, neglected=None,
-                           clear: Sequence[tuple[int, int]] = (), resolution=None,
-                           require: bool = True) -> dict:
+def experiment_certificate(factors: Sequence[str], tests: Sequence[Sequence], model=1,
+                           neglected=None, clear: Sequence[tuple[int, int]] = (),
+                           resolution=None, require: bool = True) -> dict:
     """What the plan ``tests`` (levels in the order of ``factors``) estimates.
 
-    ``model`` and ``neglected`` are lists of terms, or a number: all the products of at most that many
-    different factors (for ``neglected``, those that are not in the model). ``clear`` holds pairs
-    ``(m, r)``: the claim that the effects with ``m`` factors are clear of all products of ``r``
-    factors. ``resolution`` is a claimed number, or ``True`` to find it (levels -1 and 1).
+    ``model`` and ``neglected`` are lists of terms, or a number: all the products of at most that
+    many different factors (for ``neglected``, those that are not in the model). ``clear`` holds
+    pairs ``(m, r)``: the claim that the effects with ``m`` factors are clear of all products of
+    ``r`` factors. ``resolution`` is a claimed number, or ``True`` to find it (levels -1 and 1).
 
-    Raises ``ExperimentConfused`` when a claim is false, or, unless ``require`` is false, when an effect
-    of the model cannot be estimated."""
+    Raises ``ExperimentConfused`` when a claim is false, or, unless ``require`` is false, when an
+    effect of the model cannot be estimated."""
     factors = list(factors)
     plan = [[read_fraction(v) for v in x] for x in tests]
     if any(len(x) != len(factors) for x in plan):
@@ -179,7 +180,8 @@ def experiment_certificate(factors: Sequence[str], tests: Sequence[Sequence], mo
                     raise ExperimentConfused(
                         f"{term_name(t)} is not clear of {term_name(S)}: " + (
                             f"{term_name(t)} cannot be estimated" if v is None else
-                            f"{term_name(S)} adds {fraction_text(v)} times its size to the estimate"),
+                            f"{term_name(S)} adds {fraction_text(v)} times its size to the "
+                            "estimate"),
                         t, list(S), v)
     cert = {"kind": "design-of-experiments", "factors": factors,
             "tests": [[fraction_text(v) for v in x] for x in plan], "model": entries}
@@ -196,20 +198,22 @@ def experiment_certificate(factors: Sequence[str], tests: Sequence[Sequence], mo
                       if sum(_column(factors, plan, S)) != 0), None)
         if found is None:
             raise ExperimentConfused(
-                "no resolution: every product of factors sums to 0 (a full plan)" if resolution is True
+                "no resolution: every product of factors sums to 0 (a full plan)"
+                if resolution is True
                 else f"the resolution is higher than {resolution}")
         if resolution is not True and found[0] != resolution:
             raise ExperimentConfused(
-                f"the resolution is {found[0]}, not {resolution}: {term_name(found[1])} does not sum "
-                "to 0", None, list(found[1]))
+                f"the resolution is {found[0]}, not {resolution}: {term_name(found[1])} does not "
+                "sum to 0", None, list(found[1]))
         cert["resolution"] = found[0]
     return cert
 
 
 def estimate_effects(cert: dict, measured: Sequence) -> list[tuple[list[str], Fraction | None]]:
-    """The least-squares estimate of each effect of the model from the measured value of each test, as
-    ``(effect, estimate)``; ``None`` for an effect that the plan cannot estimate. Each is the size of the
-    effect plus those of its ``aliases`` times their numbers, plus the scatter of the tests."""
+    """The least-squares estimate of each effect of the model from the measured value of each test,
+    as ``(effect, estimate)``; ``None`` for an effect that the plan cannot estimate. Each is the
+    size of the effect plus those of its ``aliases`` times their numbers, plus the scatter of the
+    tests."""
     y = [read_fraction(v) for v in measured]
     if len(y) != len(cert["tests"]):
         raise ValueError(f"{len(cert['tests'])} tests need as many values, got {len(y)}")

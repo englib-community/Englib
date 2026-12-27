@@ -289,6 +289,8 @@
 | `Cert.Core.Experiment.Covering.Meaning` | What a verified `covering-array` certificate proves |
 | `Cert.Core.Experiment.Covering` | [`"covering-array"`](../kinds/covering-array.md) |
 | `Cert.Core.Experiment.Meaning` | What a verified `design-of-experiments` certificate proves |
+| `Cert.Core.Experiment.Optimal.Meaning` | What a verified `optimal-design` certificate proves |
+| `Cert.Core.Experiment.Optimal` | [`"optimal-design"`](../kinds/optimal-design.md) |
 | `Cert.Core.Experiment` | [`"design-of-experiments"`](../kinds/design-of-experiments.md) |
 | `Cert.Core.FiniteElement.BarError.Meaning` | Certificates: the error of a finite element solution on a bar: what a verified one means |
 | `Cert.Core.FiniteElement.BarError` | [`"bar-error"`](../kinds/bar-error.md) |

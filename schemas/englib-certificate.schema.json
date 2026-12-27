@@ -308,6 +308,7 @@
         "nyquist-rate",
         "onnx-vnnlib-proof",
         "operating-range",
+        "optimal-design",
         "orbit-period",
         "orbit-transfer",
         "order-cost",
@@ -4997,6 +4998,21 @@
       },
       "then": {
         "$ref": "operating-range.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "optimal-design"
+          }
+        }
+      },
+      "then": {
+        "$ref": "optimal-design.schema.json"
       }
     },
     {

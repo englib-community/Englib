@@ -401,6 +401,8 @@ public import Englib.Cert.Core.Experiment
 public import Englib.Cert.Core.Experiment.Covering
 public import Englib.Cert.Core.Experiment.Covering.Meaning
 public import Englib.Cert.Core.Experiment.Meaning
+public import Englib.Cert.Core.Experiment.Optimal
+public import Englib.Cert.Core.Experiment.Optimal.Meaning
 public import Englib.Cert.Core.FiniteElement.BarError
 public import Englib.Cert.Core.FiniteElement.BarError.Meaning
 public import Englib.Cert.Core.FiniteElement.BrickError
@@ -1254,6 +1256,8 @@ public import Englib.Core.Experiment
 public import Englib.Core.Experiment.Covering
 public import Englib.Core.Experiment.Covering.Defs
 public import Englib.Core.Experiment.Defs
+public import Englib.Core.Experiment.Optimal
+public import Englib.Core.Experiment.Optimal.Defs
 public import Englib.Core.FiniteElement.Bar
 public import Englib.Core.FiniteElement.Bar.Defs
 public import Englib.Core.FiniteElement.Brick

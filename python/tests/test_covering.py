@@ -87,7 +87,8 @@ class Covering(unittest.TestCase):
                 continue
             cert = covering_certificate(factors, plan, t, forbidden, allow_gaps=True)
             missing = replay(cert)
-            self.assertEqual(sorted(map(str, missing)), sorted(map(str, cert.get("notCovered", []))))
+            self.assertEqual(sorted(map(str, missing)),
+                             sorted(map(str, cert.get("notCovered", []))))
             if missing:
                 with self.assertRaises(CoveringGap) as e:
                     covering_certificate(factors, plan, t, forbidden)

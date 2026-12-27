@@ -15,8 +15,8 @@ from englib_cert import (ExperimentConfused, estimate_effects, experiment_certif
                          factorial_plan, fractional_plan)
 from englib_cert._common import read_fraction  # noqa: E402
 
-#: Usual fractions with two levels and their resolution (NIST/SEMATECH e-Handbook, table 3.17, section
-#: 5.3.3.4.7); the generators are the usual ones.
+#: Usual fractions with two levels and their resolution (NIST/SEMATECH e-Handbook, table 3.17,
+#: section 5.3.3.4.7); the generators are the usual ones.
 TABLE = [("ABC", {"C": "AB"}, 3), ("ABCD", {"D": "ABC"}, 4), ("ABCDE", {"E": "ABCD"}, 5),
          ("ABCDE", {"D": "AB", "E": "AC"}, 3), ("ABCDEF", {"F": "ABCDE"}, 6),
          ("ABCDEF", {"E": "ABC", "F": "BCD"}, 4), ("ABCDEF", {"D": "AB", "E": "AC", "F": "BC"}, 3),
@@ -49,7 +49,8 @@ class Experiments(unittest.TestCase):
                 self.assertEqual(abs(e.exception.times), 1)
 
     def test_estimates_are_what_the_certificate_says(self):
-        """Values from random sizes of all the terms: the estimate is the effect plus the aliases."""
+        """Values from random sizes of all the terms: the estimate is the effect plus the
+        aliases."""
         rng = random.Random(1)
         for _ in range(60):
             k = rng.randint(1, 4)
@@ -68,8 +69,9 @@ class Experiments(unittest.TestCase):
                 if e.get("estimable") is False:
                     self.assertIsNone(v)
                     continue
-                self.assertEqual(v, size[tuple(t)] + sum(
-                    read_fraction(a["times"]) * size[tuple(a["term"])] for a in e.get("aliases", [])))
+                also = sum(read_fraction(a["times"]) * size[tuple(a["term"])]
+                           for a in e.get("aliases", []))
+                self.assertEqual(v, size[tuple(t)] + also)
 
     def test_not_estimable(self):
         with self.assertRaises(ExperimentConfused) as e:

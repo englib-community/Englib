@@ -5,7 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
-public import Englib.Cert.Basic
+public import Englib.Cert.Core.Experiment
 public import Englib.Core.Experiment.Covering.Defs
 
 /-!
@@ -56,7 +56,7 @@ open Englib.Run
 
 namespace Englib.Cert
 
-open Englib.Covering
+open Englib.Covering Plans
 
 /-- The most steps of one certificate: sets of factors times tests, plus combinations. A limit of
 this library, for time only: some tens of seconds. -/
@@ -166,20 +166,15 @@ def notImpossible (levels : Array Nat) :
 
 end Plans
 
-open Plans
-
 /-- Validate a raw `covering-array` certificate. -/
 def verifyCovering (c : CoveringLit) : Except String VerifiedCovering := do
   unless c.kind = "covering-array" do
     throw s!"kind: expected \"covering-array\", got \"{c.kind}\""
   let fs := c.factors
-  for f in fs, j in [0:fs.size] do
-    if (fs.findIdx? (·.name == f.name)) ≠ some j then
-      throw s!"factors[{j}]: \"{f.name}\" is there twice"
-    if f.levels.isEmpty then throw s!"factors[{j}].levels: at least one"
-    for l in f.levels, a in [0:f.levels.size] do
-      if f.levels.findIdx? (· == l) ≠ some a then
-        throw s!"factors[{j}].levels: \"{l}\" is there twice"
+  noneTwice "factors" id (fs.map (·.name))
+  for f in fs do
+    if f.levels.isEmpty then throw s!"{f.name}: at least one level"
+    noneTwice s!"{f.name}: levels" id f.levels
   let levels := fs.map (·.levels.size)
   unless 1 ≤ c.strength && c.strength ≤ fs.size do
     throw s!"strength: from 1 to the number of factors, {fs.size}"

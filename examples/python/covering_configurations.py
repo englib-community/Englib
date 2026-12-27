@@ -1,23 +1,22 @@
 #!/usr/bin/env python3
 """Which configurations of a product to test, when there are too many to test them all.
 
-A controller for machines is sold with seven options, 648 configurations on paper. Some are not made: the
-cheap board C has no radio, the small power supply cannot feed the large display, and an update over the
-air needs a radio. All data are INVENTED.
+A controller for machines is sold with seven options, 648 configurations on paper. Some are not
+made: the cheap board C has no radio, the small power supply cannot feed the large display, and an
+update over the air needs a radio. All data are INVENTED.
 
-1. **Every pair of options** (strength 2): a short plan has every pair of levels that can be sold. Nobody
-   wrote that board C cannot be updated over the air; it follows, and the certificate proves it instead of
-   leaving the pair out in silence.
-2. **Every three options** (strength 3): more tests, for failures that need three options together. The
-   invented controller has one of each sort: a pair of options that hangs, and a set of three.
+1. **Every pair of options** (strength 2): a short plan has every pair of levels that can be sold.
+   Nobody wrote that board C cannot be updated over the air; it follows, and the certificate proves
+   it instead of leaving the pair out in silence.
+2. **Every three options** (strength 3): more tests, for failures that need three options together.
+   The invented controller has one of each sort: a pair of options that hangs, and a set of three.
 
 Usage:
     python3 covering_configurations.py            # plan, check, print a summary
     python3 covering_configurations.py --write    # also refresh examples/certificates/
 
-Question: Which few configurations of a product or program show every failure of two or three options?
-Topic: Reliability, risk and quality
-"""
+Question: Which few configurations of a product or program show every failure of two or three
+options? Topic: Reliability, risk and quality """
 
 from __future__ import annotations
 
@@ -79,7 +78,8 @@ except CoveringGap as e:
     GAP = e
 
 
-# --- certificates ----------------------------------------------------------------------------------
+# --- certificates
+# ----------------------------------------------------------------------------------
 
 def edited(cert, change):
     c = copy.deepcopy(cert)
@@ -108,7 +108,8 @@ def main() -> int:
           f"failures found: {found(PAIRS) or 'none'}")
     for s in PAIRS_CERT.get("impossible", []):
         print(f"  impossible, shown by {s['because']}: {s['combination']}")
-    print(f"threes: {len(THREES)} tests (no plan has fewer than {THREES_CERT['atLeast']['tests']}); "
+    print(f"threes: {len(THREES)} tests (no plan has fewer than "
+          f"{THREES_CERT['atLeast']['tests']}); "
           f"failures found: {found(THREES)}")
     print(f"the first six tests alone: {GAP}\n")
     results = check(list(GOOD.values()) + list(BAD.values()))

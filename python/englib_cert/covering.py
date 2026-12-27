@@ -1,8 +1,8 @@
 """Producer of ``covering-array`` certificates: tests that hold every combination of a few levels.
 
 ``covering_plan`` searches for a short plan (one test at a time, each the best of a few tries) and
-``covering_certificate`` writes the certificate of a plan, with a proof that each combination left out
-is impossible, or raises ``CoveringGap`` with the combinations that are missing.
+``covering_certificate`` writes the certificate of a plan, with a proof that each combination left
+out is impossible, or raises ``CoveringGap`` with the combinations that are missing.
 
 Factors are a mapping from each name to its levels; a forbidden combination is a mapping from some
 factors to a level. Nothing here is trusted: the checker looks at every combination again.
@@ -64,7 +64,8 @@ class _Space:
         return [ls.index(str(v)) for ls, v in zip(self.levels, t)]
 
     def core(self, c: frozenset) -> frozenset | None:
-        """A part of ``c`` that no permitted test has, or ``None`` if some permitted test has ``c``."""
+        """A part of ``c`` that no permitted test has, or ``None`` if some permitted test has
+        ``c``."""
         if not self.known:
             return None
         c = frozenset(p for p in c if p[0] in self.used)
@@ -116,9 +117,9 @@ def _missing(space, tests, t):
 
 def covering_plan(factors: Mapping[str, Sequence[str]], strength: int = 2, forbidden=(),
                   start: Sequence[Sequence[str]] = (), seed: int = 0) -> list[list[str]]:
-    """Tests that have every possible combination of the levels of any ``strength`` factors, after those
-    of ``start`` (tests already made). A simple search, one test at a time; it is not the shortest plan
-    in general. The time grows with the number of combinations."""
+    """Tests that have every possible combination of the levels of any ``strength`` factors, after
+    those of ``start`` (tests already made). A simple search, one test at a time; it is not the
+    shortest plan in general. The time grows with the number of combinations."""
     space = _Space(factors, forbidden)
     k, rng = len(space.names), random.Random(seed)
     if not 1 <= strength <= k:
@@ -159,10 +160,11 @@ def covering_plan(factors: Mapping[str, Sequence[str]], strength: int = 2, forbi
 
 def covering_certificate(factors: Mapping[str, Sequence[str]], tests: Sequence[Sequence[str]],
                          strength: int = 2, forbidden=(), allow_gaps: bool = False) -> dict:
-    """The certificate that ``tests`` have every combination of the levels of any ``strength`` factors.
-    Each combination that no test has is proved impossible from the ``forbidden`` ones; if a permitted
-    test could have it, ``CoveringGap`` is raised, or, with ``allow_gaps``, the certificate lists it in
-    ``notCovered``. ``atLeast`` holds the best simple lower bound on the number of tests."""
+    """The certificate that ``tests`` have every combination of the levels of any ``strength``
+    factors. Each combination that no test has is proved impossible from the ``forbidden`` ones; if
+    a permitted test could have it, ``CoveringGap`` is raised, or, with ``allow_gaps``, the
+    certificate lists it in ``notCovered``. ``atLeast`` holds the best simple lower bound on the
+    number of tests."""
     space = _Space(factors, forbidden)
     if not 1 <= strength <= len(space.names):
         raise ValueError(f"strength: from 1 to {len(space.names)}")
@@ -176,8 +178,8 @@ def covering_certificate(factors: Mapping[str, Sequence[str]], tests: Sequence[S
     gaps = [c for c in _missing(space, plan, strength) if space.core(c) is None]
     if gaps and not allow_gaps:
         words = [space.words(c) for c in gaps]
-        raise CoveringGap(f"{len(gaps)} possible combinations of {strength} levels are in no test: " +
-                          "; ".join(map(str, words[:SHOWN])) + ("; …" if len(gaps) > SHOWN else ""),
+        raise CoveringGap(f"{len(gaps)} possible combinations of {strength} levels are in no "
+                          "test: " + "; ".join(map(str, words[:SHOWN])) + ("; …" if len(gaps) > SHOWN else ""),
                           words)
     cert = {"kind": "covering-array", "strength": strength,
             "factors": [{"name": n, "levels": ls} for n, ls in zip(space.names, space.levels)]}

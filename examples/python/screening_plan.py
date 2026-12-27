@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
 """What seven factors in eight tests can and cannot tell.
 
-A machine closes pouches by heat, and the seal is sometimes too weak. Seven settings may matter. All the
-combinations of two levels would take 128 tests; a fractional plan takes 8. The price is known before any
-test is made: each estimate is the sum of an effect and of three interactions.
+A machine closes pouches by heat, and the seal is sometimes too weak. Seven settings may matter. All
+the combinations of two levels would take 128 tests; a fractional plan takes 8. The price is known
+before any test is made: each estimate is the sum of an effect and of three interactions.
 
 All data are INVENTED: a formula in this file plays the part of reality.
 
-1. **Eight tests.** The plan and everything it confuses, checked. In the invented reality, heat and pressure
-   help each other (an interaction). The plan gives this effect to the cooling air, which does nothing.
-2. **Eight more tests, all levels reversed** (a fold-over), made on another day. The day is an eighth factor.
-   Every main effect is now clear of every interaction of two factors: the cooling air is cleared, and the
-   interactions are found in groups. The settings that matter are heat, pressure and time.
+1. **Eight tests.** The plan and everything it confuses, checked. In the invented reality, heat and
+   pressure help each other (an interaction). The plan gives this effect to the cooling air, which
+   does nothing.
+2. **Eight more tests, all levels reversed** (a fold-over), made on another day. The day is an
+   eighth factor. Every main effect is now clear of every interaction of two factors: the cooling
+   air is cleared, and the interactions are found in groups. The settings that matter are heat,
+   pressure and time.
 
-The seven factors were reduced to three by tests, not by proof: `few_tests.py` proves a bound for the
-three, if the others are kept at one level or their effect is counted in the uncertainty.
+The seven factors were reduced to three by tests, not by proof: `few_tests.py` proves a bound for
+the three, if the others are kept at one level or their effect is counted in the uncertainty.
 
 Usage:
     python3 screening_plan.py            # plan, estimate, check, print a summary
@@ -69,7 +71,8 @@ try:
 except ExperimentConfused as e:
     CONFUSED = e
 
-# --- the levels reversed, on another day -----------------------------------------------------------
+# --- the levels reversed, on another day
+# -----------------------------------------------------------
 
 FACTORS2 = FACTORS + ["day"]
 PLAN2 = [x + [-1] for x in PLAN] + [[-v for v in x] + [1] for x in PLAN]
@@ -85,7 +88,8 @@ CERT3 = experiment_certificate(
 THIRD = estimate_effects(CERT3, STRENGTH2)
 
 
-# --- certificates ----------------------------------------------------------------------------------
+# --- certificates
+# ----------------------------------------------------------------------------------
 
 def edited(cert, change):
     c = copy.deepcopy(cert)

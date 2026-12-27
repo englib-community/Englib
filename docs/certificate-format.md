@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 473 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 474 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -85,6 +85,7 @@ The 473 kinds, by the field of the module that checks them. Each page gives the 
 | `"net-graph-slopes"` | over a box of inputs, outputs of a network graph grow or fall with given inputs, and change by at most claimed Lipschitz bounds | [Network graphs: monotonicity and Lipschitz bounds over a box](kinds/net-graph-slopes.md) |
 | `"normalized-equation"` | the equation holds exactly when its normalized form does, and every normalized coefficient is a number times a dimensionless group of the references | [Normalized equations: the same equation in dimensionless form](kinds/normalized-equation.md) |
 | `"onnx-vnnlib-proof"` | no input of the networks in some ONNX files, with the values they give, meets all the assertions of a VNN-LIB file (the query is `unsat`) | [Networks in ONNX files: a VNN-LIB query](kinds/onnx-vnnlib-proof.md) |
+| `"optimal-design"` | no plan of tests on a domain is better than this one, for a stated linear model, by more than a given efficiency | [How far a plan of tests is from the best one](kinds/optimal-design.md) |
 | `"order-of-accuracy"` | on the two finest meshes, the observed order of accuracy is within a tolerance of the formal order | [Code verification: observed order of accuracy](kinds/order-of-accuracy.md) |
 | `"paired-comparison"` | simulated and measured values at the same sites differ by an RMS error of at most `maxRms`, and their Pearson correlation is at least `minCorrelation` | [Validation: RMS error and correlation of paired values](kinds/paired-comparison.md) |
 | `"pcmm"` | every element of a simulation effort is assessed at or above the maturity its project requires | [Simulation maturity: predictive capability maturity model](kinds/pcmm.md) |

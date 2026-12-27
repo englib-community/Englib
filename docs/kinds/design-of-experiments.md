@@ -103,8 +103,8 @@ level to the high one, which many books call the effect.
 inputs that were dropped do not vanish: keep each at one level in the tests and in use, or count its largest effect
 in the uncertainty of the tests. That it looked small in the screening is an estimate, with its aliases, not a
 proof. Which plan has the smallest variances for a given number of tests is the subject of
-`optimal-design`; interactions of software or product options, where a combination works or fails, are that of
-`covering-array`.
+[`optimal-design`](optimal-design.md); interactions of software or product options, where a combination works or fails,
+are that of [`covering-array`](covering-array.md).
 
 **Work.** For `n` tests, `p` effects and `q` neglected terms, about `p · n · (p + q)` products of numbers, and for
 each claim of `clear` or `resolution` one column of `n` values for every product of that many factors. With 31
@@ -114,10 +114,9 @@ The Python functions are `experiment_certificate`, `factorial_plan`, `fractional
 (the estimates from the measured values). Example:
 [`examples/python/screening_plan.py`](../../examples/python/screening_plan.py), with invented data.
 
-Plans and their resolution are tabulated in the NIST/SEMATECH *e-Handbook of Statistical Methods*, section 5.3.3
-(<https://doi.org/10.18434/M32189>); the plans with 12 tests are those of R. L. Plackett and J. P. Burman, *The
-design of optimum multifactorial experiments*, Biometrika 33 (1946) 305–325
-(<https://doi.org/10.1093/biomet/33.4.305>).
+Plans and their resolution are tabulated in the NIST/SEMATECH *e-Handbook of Statistical Methods*
+(<https://doi.org/10.18434/M32189>): sections 5.3.3.4 (fractions of plans with two levels) and 5.3.3.5 (plans of
+Plackett and Burman). `Tests/Experiment.lean` compares this kind with them.
 
 Schema:
 [`schemas/design-of-experiments.schema.json`](../../schemas/design-of-experiments.schema.json);

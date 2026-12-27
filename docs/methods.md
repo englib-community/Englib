@@ -42,6 +42,9 @@ Each module's docstring says what it proves and what it does not; the generated
 | How large is the discretization error of a result (grid convergence index)? | `Core.Verification.GridConvergence` | `grid-convergence` (`Verification`) |
 | How far are a model's predictions from measured data (validation metric)? | `Core.Validation.AreaMetric` | `area-metric` (`Validation`) |
 | What do a few tests show about every condition of use, given a trend or a greatest slope along each input? | `Core.Validation.FewTests`, `Core.Validation.FewTests.Groups` (dimensionless groups) | `few-tests-validation` (`Validation/FewTests`) |
+| What can a plan of tests estimate, how precisely, and which effects does it confuse? | `Core.Experiment` | `design-of-experiments` (`Experiment`) |
+| Do a few tests hold every combination of two or three options? | `Core.Experiment.Covering` | `covering-array` (`Experiment/Covering`) |
+| How far is a plan of tests from the best one for a linear model? Is a polynomial not negative on a box (no Gram matrix needed)? | `Core.Experiment.Optimal` | `optimal-design` (`Experiment/Optimal`) |
 | Is a model's error, seen through one experiment, within a bound (ASME V&V 20)? | `Core.Validation.Comparison` | `validation-comparison` (`Validation`) |
 | Does a neural network keep its outputs within bounds over a box of inputs? | `Core.NeuralNet` | `relu-bounds` (`NeuralNet`) |
 | Lower bounds of many linear forms in values that a calculation without loops gives, each between two linear forms of earlier ones? | `Core.NeuralNet.Sweep`, on packed integers (`Core.Lanes`) | `net-graph-proof` (`NeuralNet/GraphFast`) |

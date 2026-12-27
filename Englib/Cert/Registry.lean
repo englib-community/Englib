@@ -148,6 +148,7 @@ public import Englib.Cert.Core.Equations.Root
 public import Englib.Cert.Core.Equations.Systems
 public import Englib.Cert.Core.Experiment
 public import Englib.Cert.Core.Experiment.Covering
+public import Englib.Cert.Core.Experiment.Optimal
 public import Englib.Cert.Core.FiniteElement.BarError
 public import Englib.Cert.Core.FiniteElement.BrickError
 public import Englib.Cert.Core.FiniteElement.ElasticBrickError
@@ -612,6 +613,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreEquationsRoot.kinds,
   Englib.Cert.Kinds.CoreEquations.kinds,
   Englib.Cert.Kinds.CoreExperimentCovering.kinds,
+  Englib.Cert.Kinds.CoreExperimentOptimal.kinds,
   Englib.Cert.Kinds.CoreExperiment.kinds,
   Englib.Cert.Kinds.CoreBarError.kinds,
   Englib.Cert.Kinds.CoreBrickError.kinds,

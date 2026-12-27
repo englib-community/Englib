@@ -308,6 +308,7 @@ kind                                   producers
 ``nyquist-rate``                       ``nyquist_rate_certificate``
 ``onnx-vnnlib-proof``                  ``onnx_vnnlib_proof_certificate``
 ``operating-range``                    ``operating_range_certificate``
+``optimal-design``                     ``optimal_design_certificate``
 ``orbit-period``                       ``orbit_period_certificate``
 ``orbit-transfer``                     ``orbit_transfer_certificate``
 ``order-cost``                         ``order_cost_certificate``
@@ -1438,6 +1439,13 @@ from .optimal import (  # noqa: F401
     lqr_certificate,
     lqr_cost_bounds,
     lqr_gain,
+)
+from .optimal_design import (  # noqa: F401
+    OptimalDesignNotShown,
+    optimal_design_certificate,
+    optimal_plan,
+    quadratic_model,
+    relative_efficiency,
 )
 from .ore_checks import (  # noqa: F401
     cutoff_grade_certificate,

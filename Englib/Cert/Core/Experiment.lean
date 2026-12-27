@@ -65,6 +65,29 @@ open Englib.Experiment
 time only: about a minute. -/
 def experimentWorkMax : Nat := 20000000
 
+namespace Plans
+
+/-- An array, each element read by `f`: one compiled function for all the types of this kind and of
+the other kinds on plans of tests, so that the checker stays small. -/
+@[noinline, nospecialize] def readArray {α : Type} (f : Json → Except String α) (j : Json) :
+    Except String (Array α) := do
+  (← fromJson? (α := Array Json) j).mapM f
+
+/-- Arrays are read by `readArray` in the kinds on plans of tests. -/
+scoped instance (priority := high) {α : Type} [FromJson α] : FromJson (Array α) :=
+  ⟨readArray fromJson?⟩
+
+/-- Refuse a list with the same element twice. -/
+def noneTwice {α : Type} [BEq α] (what : String) (text : α → String) (a : Array α) :
+    Except String Unit :=
+  match (List.range a.size).find? fun i => a.findIdx? (some · == a[i]?) != some i with
+  | some i => throw s!"{what}[{i}]: {(a[i]?.map text).getD ""} is there twice"
+  | none => pure ()
+
+end Plans
+
+open Plans
+
 /-- One neglected term that shifts an estimate. -/
 structure ExperimentAliasLit where
   /-- The term, a list of factors. -/
@@ -217,30 +240,23 @@ def experimentWork (n k p q : Nat) (clear : List (Nat × Nat)) (R : Nat) : Nat :
 
 end Plans
 
-open Plans
-
 /-- Validate a raw `design-of-experiments` certificate. -/
 def verifyExperiment (c : ExperimentLit) : Except String VerifiedExperiment := do
   unless c.kind = "design-of-experiments" do
     throw s!"kind: expected \"design-of-experiments\", got \"{c.kind}\""
   let names := c.factors
   let k := names.size
-  for f in names, i in [0:k] do
-    if (names.findIdx? (· == f)) ≠ some i then throw s!"factors[{i}]: \"{f}\" is there twice"
+  noneTwice "factors" id names
   if c.tests.isEmpty then throw "tests: at least one"
   if c.model.isEmpty then throw "model: at least one effect"
   for t in c.tests, i in [0:c.tests.size] do checkVector s!"tests[{i}]" t k
   let tests := c.tests.map fun t => (t.map RatLit.toRat).toList
   let model ← c.model.mapIdxM fun i e => readTerm s!"model[{i}].effect" names e.effect
   let neglected ← (c.neglected.getD #[]).mapIdxM fun i t => readTerm s!"neglected[{i}]" names t
-  for t in model, i in [0:model.size] do
-    if model.findIdx? (· == t) ≠ some i then
-      throw s!"model[{i}]: {termText names t} is there twice"
-  for t in neglected, i in [0:neglected.size] do
-    if model.contains t then
-      throw s!"neglected[{i}]: {termText names t} is in the model"
-    if neglected.findIdx? (· == t) ≠ some i then
-      throw s!"neglected[{i}]: {termText names t} is there twice"
+  noneTwice "model" (termText names) model
+  noneTwice "neglected" (termText names) neglected
+  if let some t := neglected.find? model.contains then
+    throw s!"neglected: {termText names t} is in the model"
   let clear := ((c.clear.getD #[]).map fun x => (x.effects, x.of)).toList
   if let some R := c.resolution then
     unless 1 ≤ R && R ≤ k do throw s!"resolution: from 1 to the number of factors, {k}"

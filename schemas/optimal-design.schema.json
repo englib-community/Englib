@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/optimal-design.schema.json",
+  "title": "Englib optimal-design certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "factors",
+    "model",
+    "tests",
+    "efficiency"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "optimal-design"
+    },
+    "factors": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The factors; with low and high for a box, without them for a list of candidates.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "low": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "The least level."
+          },
+          "high": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "The greatest level."
+          }
+        }
+      }
+    },
+    "model": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "description": "The terms, each a list of factors: [] the mean, [\"x\"] a slope, [\"x\", \"x\"] a curvature, [\"x\", \"y\"] an interaction."
+    },
+    "tests": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The points of the plan.",
+      "items": {
+        "type": "object",
+        "required": [
+          "at",
+          "times"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "$ref": "common.schema.json#/$defs/vector",
+            "description": "The level of each factor."
+          },
+          "times": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "How many tests are made there, or a number in proportion."
+          }
+        }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/vector"
+      },
+      "description": "The points where tests may be made (left out: anywhere in the box)."
+    },
+    "cells": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The box cut into cells for the proof, in preorder (left out: one cell).",
+      "items": {
+        "anyOf": [
+          {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "description": "[factor, value]: cut the cell at this level (of the square of the factor, if only its square appears); the part below follows, then the part above."
+          },
+          {
+            "const": 0,
+            "description": "A cell."
+          }
+        ]
+      }
+    },
+    "efficiency": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The claim: above 0 and at most 1."
+    }
+  }
+}
