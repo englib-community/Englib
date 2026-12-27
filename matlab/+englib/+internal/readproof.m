@@ -127,10 +127,12 @@ end
 function nearest(ends, x, side, names)
 % Each end is in lowest terms, and x holds the nearest double at it or inside the range: the least
 % one at or above a low end (side 1), the greatest one at or below a high end (side -1).
-  [n, d, small] = smallparts(ends);
-  sure = small;                                 % those that a double holds are settled at once
-  [half, ~] = log2(d(small));                   % 0.5 for a power of two
-  sure(small) = gcd(abs(n(small)), d(small)) == 1 & half == 0.5 & n(small) ./ d(small) == x(small);
+  % The usual ends are settled at once: n/d with an odd n of up to 2^53 and a power of two d, or an
+  % integer. A double holds n, d and n/d exactly.
+  [n, d, plain, numerator, denominator] = partsof(ends);
+  [half, ~] = log2(d);                          % 0.5 for a power of two
+  sure = plain & abs(n) <= 2^53 & half == 0.5 & (d == 1 | mod(n, 2) == 1) & n ./ d == x;
+  sure(sure) = holds(n(sure), numerator(sure)) & holds(d(sure), denominator(sure));
   for k = find(~sure)
     need(englib.internal.inlowestterms(ends{k}), [ends{k} ' is not in lowest terms']);
     need(isfinite(x(k)), 'an end for doubles is not finite');
@@ -153,9 +155,9 @@ function yes = above(a, b)
   written = @(c) cellfun(@(v) wording(v), c, 'UniformOutput', false);
   a = written(a);
   b = written(b);
-  [na, da, sa] = smallparts(a);
-  [nb, db, sb] = smallparts(b);
-  u = na ./ da;
+  [na, da, sa] = partsof(a);
+  [nb, db, sb] = partsof(b);
+  u = na ./ da;                                 % rounded: so only a clear difference counts
   v = nb ./ db;
   sure = strcmp(a, b) | (sa & sb & u < v - 1e-12 * max(abs(u), abs(v)));
   yes = false;
@@ -181,16 +183,25 @@ function r = value(t)
   r = englib.internal.fraction(t);
 end
 
-function [n, d, small] = smallparts(t)
-% The parts of the texts 'n/d' without zeros in front and with at most 15 digits each: these are
-% exact as doubles. The others are not small.
-  at = regexp(t, '^(?:0|-?[1-9][0-9]{0,14})(?:/(?!1$)[1-9][0-9]{0,14})?$', 'once');
-  small = ~cellfun('isempty', at) & cellfun('isempty', strfind(t, char(10)));
+function [n, d, plain, numerator, denominator] = partsof(t)
+% The parts of the texts 'n/d' that have no zeros in front and are not too long, as the nearest
+% doubles and as texts. The others are not plain.
+  at = regexp(t, '^(?:0|-?[1-9][0-9]{0,15})(?:/(?!1$)[1-9][0-9]{0,299})?$', 'once');
+  plain = ~cellfun('isempty', at) & cellfun('isempty', strfind(t, char(10)));
+  numerator = regexprep(t, '/.*', '');
+  denominator = repmat({'1'}, size(t));
+  slash = plain & ~cellfun('isempty', strfind(t, '/'));
+  denominator(slash) = regexprep(t(slash), '.*/', '');
   n = NaN(size(t));
-  d = ones(size(t));
-  n(small) = str2double(regexprep(t(small), '/.*', ''));
-  slash = small & ~cellfun('isempty', strfind(t, '/'));
-  d(slash) = str2double(regexprep(t(slash), '.*/', ''));
+  n(plain) = str2double(numerator(plain));
+  d = str2double(denominator);
+end
+
+function yes = holds(x, t)                      % whether each double is the integer of its text
+  yes = false(size(x));
+  if isempty(x), return, end
+  written = sprintf('%.0f ', x);
+  yes = strcmp(strsplit(written(1:end-1), ' '), t);
 end
 
 % --- The JSON values of englib.internal.parsejson ----------------------------------------------
