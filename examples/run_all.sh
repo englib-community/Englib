@@ -45,7 +45,8 @@ command -v "${FC:-gfortran}" >/dev/null && helper fortran bash -c \
   "cd '$HERE/fortran' && make -s FC='${FC:-gfortran}' noise_dose && ./noise_dose"
 command -v javac >/dev/null && helper java bash -c \
   "cd '$HERE/java' && javac -Xlint:all -Werror -d '$JBUILD' englib/Englib.java NoiseDose.java \
-   && java -cp '$JBUILD' NoiseDose"
+      GuardedPump.java StoredProofsTest.java && java -cp '$JBUILD' NoiseDose \
+   && java -cp '$JBUILD' GuardedPump && java -cp '$JBUILD' StoredProofsTest"
 command -v cargo >/dev/null && helper rust bash -c \
   "cd '$HERE/rust' && cargo run -q --release --bin noise_dose \
    && cargo run -q --release --bin guarded_pump && cargo test -q --release"
