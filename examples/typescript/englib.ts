@@ -9,6 +9,9 @@
 //   console.log(result.verdict);           // complies
 //
 // check(certificate) gives the answer instead, also when it is no: result.ok, result.error.
+// Some certificates prove bad news, such as the verdict "mechanism" (some load cannot be carried).
+// assertProved throws for them too, unless this is what you expect:
+//   assertProved(certificate, { verdict: "mechanism" });
 //
 // A proof about a function, stored in a file, guards each call (docs/other-languages.md):
 //   const pump = loadProof("englib_proofs/pump.json", { inputs: ["flow", "vibration"] });
@@ -61,15 +64,21 @@ export class EnglibError extends Error {
   }
 }
 
-/** The checker refused the certificate. The claim may still be true. */
+/** The checker refused the certificate: the claim may still be true. Or it accepted it, and the
+ * verdict is not the one hoped for (see assertProved). */
 export class NotProvenError extends EnglibError {
+  /** The verdict of an accepted certificate; undefined if it was refused. */
+  readonly verdict: string | undefined;
   /** The certificate kind. */
   readonly kind: string;
   /** Why it was refused, often with a fix. */
   readonly reason: string;
   /** @internal */
-  constructor(kind: string, reason: string) {
-    super("NotProvenError", "ENGLIB_NOT_PROVEN", `not proved (${kind}): ${reason}`);
+  constructor(kind: string, reason: string, verdict?: string) {
+    super("NotProvenError", "ENGLIB_NOT_PROVEN",
+          `${verdict === undefined ? "not proved" : "not the verdict hoped for"} (${kind}): ` +
+          reason);
+    this.verdict = verdict;
     this.kind = kind;
     this.reason = reason;
   }
@@ -320,15 +329,25 @@ export function check(cert: unknown, image?: string): Result {
 
 /** Checks one certificate and throws unless it is proved: NotProvenError when the checker refuses
  * it, CheckerMissingError when there is no answer. Returns the answer, for its verdict. In a test,
- * this one call is the assertion. */
-export function assertProved(cert: unknown): Result {
-  return proved(check(cert));
+ * this one call is the assertion.
+ *
+ * Some certificates prove bad news, such as "ALARM" or "mechanism": the certificate is right, and
+ * something is wrong with what it is about. They throw NotProvenError too, unless options.verdict
+ * says that this is expected. With it, any other verdict throws. */
+export function assertProved(cert: unknown, options: Expected = {}): Result {
+  return proved(check(cert), "", options);
+}
+
+/** What the caller of assertProved expects. */
+export interface Expected {
+  /** The verdict that the certificate must have, such as "mechanism". */
+  verdict?: string;
 }
 
 /** The same for a certificate in a file, with the array files beside it. */
-export function assertProvedFile(path: string): Result {
+export function assertProvedFile(path: string, options: Expected = {}): Result {
   if (!existsSync(path)) throw new RangeError(`englib: there is no file ${path}`);
-  return proved(checkFiles(dirname(path), [basename(path)])[0], `${path}: `);
+  return proved(checkFiles(dirname(path), [basename(path)])[0], `${path}: `, options);
 }
 
 /** For a test: every stored proof of a folder can be used, and the checker proves it again.
@@ -343,9 +362,20 @@ export function assertProofs(dir: string): number {
   return files.length;
 }
 
-function proved(r: Result, before = ""): Result {
+/** Verdicts of accepted certificates that are bad news: the certificate is right, and what it shows
+ * is that something is wrong, or not decided. Those of docs/verdicts.json. */
+const BAD_NEWS: readonly string[] = ["ALARM", "ambiguous", "k-bounded", "mechanism",
+  "passive-with-shortage", "supercritical", "unsat-over-reals"];
+
+function proved(r: Result, before = "", { verdict: expected }: Expected = {}): Result {
   if (!r.ok) throw new NotProvenError(r.kind ?? "", before + (r.error ?? "refused"));
-  return r;
+  const is = r.verdict ?? "";
+  if (expected === undefined ? !BAD_NEWS.includes(is) : is === expected) return r;
+  const summary = String(r.raw.summary ?? "").split("; evidence still needed")[0];
+  throw new NotProvenError(r.kind ?? "", `${before}the certificate is right, and its verdict is ` +
+    `"${is}"` + (expected === undefined
+      ? `: ${summary} (if this is what you expect, add { verdict: "${is}" })`
+      : `; "${expected}" was expected`), is);
 }
 
 // ---------------------------------------------------------------------------------------------

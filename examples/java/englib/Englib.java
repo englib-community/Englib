@@ -7,6 +7,8 @@
 //                                 obj("level", 95.5, "hours", q(5, 3))));
 //   require(cert);                           // nothing if proved, else NotProvenException
 //   Result r = check(cert);                  // or look: r.ok(), r.verdict(), r.error()
+// Some certificates prove bad news, such as the verdict "mechanism" (some load cannot be carried).
+// require throws for them too, unless this is what you expect: require(cert, "mechanism").
 //
 // A proof about a function, stored in a file, guards each call (docs/other-languages.md):
 //   record Operating(float flow, float vibration) {}      // the inputs, found by their names
@@ -72,6 +74,7 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -459,15 +462,22 @@ public final class Englib {
     EnglibException(String message, Throwable cause) { super(message, cause); }
   }
 
-  /** The checker refused the certificate. The claim may still be true. */
+  /**
+   * The checker refused the certificate: the claim may still be true. Or it accepted it, and the
+   * verdict is not the one hoped for (see {@link #require(Object)}).
+   */
   public static final class NotProvenException extends EnglibException {
     private static final long serialVersionUID = 1;
-    private final String kind, reason;
-    NotProvenException(String kind, String reason) {
-      super("not proved (" + kind + "): " + reason, null);
+    private final String kind, reason, verdict;
+    NotProvenException(String kind, String reason, String verdict) {
+      super((verdict.isEmpty() ? "not proved (" : "not the verdict hoped for (") + kind + "): "
+            + reason, null);
       this.kind = kind;
       this.reason = reason;
+      this.verdict = verdict;
     }
+    /** The verdict of an accepted certificate; empty if it was refused. */
+    public String verdict() { return verdict; }
     /** The certificate kind. */
     public String kind() { return kind; }
     /** Why it was refused, often with a fix. */
@@ -513,20 +523,49 @@ public final class Englib {
    * Checks one certificate and throws unless it is proved: {@link NotProvenException} when the
    * checker refuses it, {@link CheckerMissingException} when there is no answer. Returns the
    * answer, for its verdict. In a test of any framework, this one call is the assertion.
+   *
+   * <p>Some certificates prove bad news, such as "ALARM" or "mechanism": the certificate is right,
+   * and something is wrong with what it is about. They throw {@link NotProvenException} too;
+   * {@link #require(Object, String)} says that this is expected.
    */
-  public static Result require(Object cert) { return proved(check(cert), ""); }
+  public static Result require(Object cert) { return proved(check(cert), "", null); }
 
-  /** The same for a certificate in a file, with the array files beside it. */
-  public static Result require(Path file) {
-    if (!Files.isRegularFile(file))
-      throw new IllegalArgumentException("englib.require: there is no file " + file);
-    return proved(checkFiles(folder(file), List.of(file.getFileName().toString()), "").get(0),
-                  file + ": ");
+  /** The same when the certificate must have the given verdict: any other one throws. */
+  public static Result require(Object cert, String verdict) {
+    return proved(check(cert), "", Objects.requireNonNull(verdict));
   }
 
-  private static Result proved(Result r, String before) {
-    if (!r.ok()) throw new NotProvenException(r.kind(), before + r.error());
-    return r;
+  /** {@link #require(Object)} for a certificate in a file, with the array files beside it. */
+  public static Result require(Path file) { return proved(checkFile(file), file + ": ", null); }
+
+  /** {@link #require(Object, String)} for a certificate in a file. */
+  public static Result require(Path file, String verdict) {
+    return proved(checkFile(file), file + ": ", Objects.requireNonNull(verdict));
+  }
+
+  private static Result checkFile(Path file) {
+    if (!Files.isRegularFile(file))
+      throw new IllegalArgumentException("englib.require: there is no file " + file);
+    return checkFiles(folder(file), List.of(file.getFileName().toString()), "").get(0);
+  }
+
+  /**
+   * Verdicts of accepted certificates that are bad news: the certificate is right, and what it
+   * shows is that something is wrong, or not decided. Those of docs/verdicts.json.
+   */
+  private static final Set<String> BAD_NEWS = Set.of("ALARM", "ambiguous", "k-bounded", "mechanism",
+      "passive-with-shortage", "supercritical", "unsat-over-reals");
+
+  /** The answer, if it is accepted with the expected verdict (null: any that is not bad news). */
+  private static Result proved(Result r, String before, String expected) {
+    if (!r.ok()) throw new NotProvenException(r.kind(), before + r.error(), "");
+    String is = r.verdict();
+    if (expected == null ? !BAD_NEWS.contains(is) : is.equals(expected)) return r;
+    String why = expected != null ? "; \"" + expected + "\" was expected"
+        : ": " + field(r.json(), "summary").split("; evidence still needed")[0]
+          + " (if this is what you expect, write require(..., \"" + is + "\"))";
+    throw new NotProvenException(r.kind(), before + "the certificate is right, and its verdict is "
+                                           + "\"" + is + "\"" + why, is);
   }
 
   private static Path folder(Path file) { return file.toAbsolutePath().getParent(); }
@@ -643,7 +682,8 @@ public final class Englib {
       }
       if (mode == Mode.CHECK) {
         List<Result> results = checkFiles(folder(file), f.files, "");
-        for (int i = 0; i < results.size(); i++) proved(results.get(i), f.files.get(i) + ": ");
+        for (int i = 0; i < results.size(); i++)
+          proved(results.get(i), f.files.get(i) + ": ", null);
       }
       return new Proof(f);
     }

@@ -9,7 +9,8 @@ function r = require(certificate, varargin)
 %
 %   r = englib.require(certificate) also gives the answer, with the fields of englib.check.
 %
-%   Some certificates prove bad news: 'ALARM', 'ambiguous', 'mechanism', 'supercritical'. They
+%   Some certificates prove bad news, such as 'ALARM' or 'mechanism': the certificate is right, and
+%   something is wrong with what it is about, or not decided (docs/verdicts.json has them all). They
 %   are an error too, unless you say which verdict you expect:
 %     englib.require(certificate, 'verdict', 'mechanism')
 %   With this option any other verdict is an error.
@@ -42,7 +43,8 @@ function r = require(certificate, varargin)
 %   See also englib.check, englib.loadProof, englib.setup.
   option = englib.internal.options({'verdict'}, varargin, 'englib.require');
   answers = englib.internal.answers(certificate);
-  badNews = {'ALARM', 'ambiguous', 'mechanism', 'supercritical'};
+  badNews = {'ALARM', 'ambiguous', 'k-bounded', 'mechanism', 'passive-with-shortage', ...
+             'supercritical', 'unsat-over-reals'};           % those of docs/verdicts.json
   for k = 1:numel(answers)
     a = answers(k);
     what = a.kind;

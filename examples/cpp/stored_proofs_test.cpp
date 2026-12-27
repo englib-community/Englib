@@ -121,6 +121,15 @@ void checker() {
   expect(englib::require(day({90, 80})).verdict == "complies", "require");
   expect(throws<englib::NotProven>([&] { englib::require(day({100, 80})); }), "NotProven");
   expect(englib::require_file(samples + "beam.ec0b4cdea0a9.cert.json").ok, "require_file");
+  const std::string bad = "../certificates/valid_stability_square_two_pins.json";
+  expect(throws<englib::NotProven>([&] { englib::require_file(bad); }), "bad news");
+  expect(englib::require_file(bad, englib::Verdict{"mechanism"}).ok, "expected bad news");
+  try {
+    englib::require(day({90}), englib::Verdict{"mechanism"});
+    expect(false, "another verdict");
+  } catch (const englib::NotProven& e) {
+    expect(e.verdict == "complies", "the verdict of NotProven");
+  }
   expect(englib::load_proof(samples + "pump.json", englib::Mode::Check).name() == "pump", "check");
   expect(Json(std::vector<double>{0.5, 2}).dump() == "[0.5,2]", "a vector as an array");
   // The other failures of the checker, in a program that cannot find it.

@@ -87,6 +87,14 @@ test("certificates", () => {
   assert.equal(dump({ x: Float64Array.of(0.5, 2) }), '{"x":[0.5,2]}');
 });
 
+test("a certificate that proves bad news", () => {
+  const bad = join(samples, "../certificates/valid_stability_square_two_pins.json");
+  assert.throws(() => assertProvedFile(bad), { code: "ENGLIB_NOT_PROVEN", verdict: "mechanism" });
+  assert.throws(() => assertProvedFile(bad), /add { verdict: "mechanism" }/);
+  assert.equal(assertProvedFile(bad, { verdict: "mechanism" }).ok, true);
+  assert.throws(() => assertProved(day(90), { verdict: "mechanism" }), /"mechanism" was expected/);
+});
+
 test("the mode check, and a folder of stored proofs", () => {
   loadProof(join(samples, "pump.json"), { mode: "check" });
   const dir = mkdtempSync(join(tmpdir(), "englib-proofs-"));

@@ -128,6 +128,16 @@ public final class StoredProofsTest {
     expect(require(day(90)).verdict().equals("complies"), "require");
     expectThrows(NotProvenException.class, () -> require(day(100)), "not proved");
     require(SAMPLES.resolve("beam.ec0b4cdea0a9.cert.json"));
+    Path bad = Path.of("../certificates/valid_stability_square_two_pins.json");
+    try {
+      require(bad);
+      throw new AssertionError("bad news");
+    } catch (NotProvenException e) {
+      expect(e.verdict().equals("mechanism") && e.reason().contains("\"mechanism\"))"),
+             e.getMessage());
+    }
+    expect(require(bad, "mechanism").ok(), "expected bad news");
+    expectThrows(NotProvenException.class, () -> require(day(90), "mechanism"), "another verdict");
     Proof.load(SAMPLES.resolve("pump.json"), Mode.CHECK);
     expect(dump(new double[] {0.5, 2}).equals("[0.5,2.0]"), "an array of doubles");
     expect(dump(new Beam(1, BigDecimal.TEN)).equals("{\"w\":1,\"L\":10}"), "a record");

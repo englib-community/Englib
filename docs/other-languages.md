@@ -68,11 +68,16 @@ Five things can go wrong, and they are never mixed up. Each language has its own
 
 | Failure | Meaning |
 |---|---|
-| `NotProven` | the checker refused a certificate; the claim may still be true |
+| `NotProven` | the checker refused a certificate, and the claim may still be true; or the certificate proves bad news (below) |
 | `OutsideProof` | nothing is proved for this call |
 | `StaleProof` | the stored proof is missing, damaged, edited, or not the one that you expected |
 | `CheckerMissing` | the checker is not installed or gave no clear answer; nothing was decided |
 | a mistake in the program | a wrong number of inputs, or wrong names |
+
+The call that checks any certificate (`require`, or `assertProved` in TypeScript) also fails with
+`NotProven` when the certificate is right but proves bad news, for example that a structure is a
+`mechanism`, unless you state this verdict as the one you expect. All verdicts, and why seven of them are
+bad news, are in [`docs/verdicts.json`](verdicts.json).
 
 ## On your machine, in tests, in service
 

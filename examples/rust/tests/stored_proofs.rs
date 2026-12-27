@@ -6,7 +6,10 @@
 #[path = "../src/englib.rs"]
 mod englib;
 
-use englib::{json, require, require_file, require_proofs, Error, Input, Inputs, Json, Mode, Proof};
+use englib::{
+    json, require, require_file, require_file_verdict, require_proofs, require_verdict, Error, Input,
+    Inputs, Json, Mode, Proof,
+};
 use std::path::{Path, PathBuf};
 
 fn samples() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../stored-proofs") }
@@ -101,6 +104,18 @@ fn certificates() -> Result<(), Error> {
     require_file(samples().join("beam.ec0b4cdea0a9.cert.json"))?;
     assert_eq!(Json::from([0.5, 2.0]).to_string(), "[0.5,2.0]");
     Ok(())
+}
+
+#[test]
+fn bad_news() {
+    let bad = samples().join("../certificates/valid_stability_square_two_pins.json");
+    let e = require_file(&bad).unwrap_err();
+    assert!(matches!(&e, Error::NotProven { verdict, .. } if verdict == "mechanism"));
+    assert!(e.to_string().contains("require_verdict(.., \"mechanism\")"), "{e}");
+    assert!(require_file_verdict(&bad, "mechanism").is_ok());
+    let e = require_verdict(&day(90.0), "mechanism").unwrap_err();
+    assert!(e.to_string().ends_with("\"mechanism\" was expected"), "{e}");
+    assert!(require_verdict(&day(90.0), "complies").is_ok());
 }
 
 #[test]
