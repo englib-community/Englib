@@ -289,6 +289,17 @@ def read_fraction(v) -> Fraction:
     raise ValueError(f"not a fraction: {v!r}")
 
 
+def exact_number(v) -> Fraction:
+    """The exact number that a user gives to a producer: as ``read_fraction``, and also a decimal
+    written as a text (``"0.68"``) and the numbers of numpy."""
+    if hasattr(v, "item"):
+        v = v.item()
+    number = r"[-+]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][-+]?[0-9]+)?"
+    if isinstance(v, str) and re.fullmatch(number, v.strip()):
+        return Fraction(v.strip())
+    return read_fraction(v)
+
+
 def fraction_text(x: Fraction | int):
     """The short form of a fraction: an integer as an integer, a fraction with a short decimal
     form as that decimal (``0.55``, ``2e-14``: a float whose ``repr`` is exactly that decimal, so

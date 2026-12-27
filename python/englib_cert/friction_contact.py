@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Callable, Sequence
 
-from ._common import _rat, read_fraction
+from ._common import _rat, exact_number
 
 __all__ = ["BodyLoad", "Contact", "force_closure_certificate", "friction_contact_certificate",
            "friction_limits"]
@@ -56,7 +56,7 @@ class BodyLoad:
 
 
 def _vec(v):
-    v = [read_fraction(x) if not hasattr(x, "item") else read_fraction(x.item()) for x in v]
+    v = [exact_number(x) for x in v]
     if len(v) not in (2, 3):
         raise ValueError(f"a point or a vector has 2 or 3 components, got {len(v)}")
     return v + [Fraction(0)] * (3 - len(v))
@@ -66,8 +66,8 @@ def _turn(m):
     if m is None:
         return [Fraction(0)] * 3
     if hasattr(m, "__len__"):
-        return _vec(m) if len(m) == 3 else [Fraction(0), Fraction(0), read_fraction(m[0])]
-    return [Fraction(0), Fraction(0), read_fraction(m)]
+        return _vec(m) if len(m) == 3 else [Fraction(0), Fraction(0), exact_number(m[0])]
+    return [Fraction(0), Fraction(0), exact_number(m)]
 
 
 def _dot(a, b):
@@ -201,7 +201,7 @@ class _Problem:
             for b in (c.body, c.other):
                 if b is not None and b not in index:
                     raise ValueError(f"contact {c.name}: there is no body {b!r}")
-            mu = read_fraction(c.friction)
+            mu = exact_number(c.friction)
             normal = _vec(c.normal)
             if mu < 0:
                 raise ValueError(f"contact {c.name}: friction must not be negative")
@@ -527,7 +527,7 @@ def friction_limits(make: Callable[[Fraction], dict], low, high, steps: int = 12
     halvings. That the claim changes only once in between is up to you: it holds for a common
     friction coefficient and for a load factor (``DryContact.CanHold.mono``,
     ``DryContact.not_canHold_beyond``)."""
-    low, high = read_fraction(low), read_fraction(high)
+    low, high = exact_number(low), exact_number(high)
     a, b = make(low), make(high)
     if a["claim"] == b["claim"]:
         raise ValueError(f"the claim is {a['claim']!r} at both ends: widen the range")

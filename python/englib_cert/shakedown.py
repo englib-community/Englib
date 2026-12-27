@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Sequence
 
-from ._common import _rat, read_fraction
+from ._common import _rat, exact_number
 from .friction_contact import _reduce, _solve_near
 
 __all__ = ["ShakedownCorner", "ShakedownPart", "frame_parts", "shakedown_certificate",
@@ -54,7 +54,7 @@ class ShakedownCorner:
 
 
 def _q(x):
-    return read_fraction(x.item() if hasattr(x, "item") else x)
+    return exact_number(x)
 
 
 def _length(l2: Fraction) -> Fraction:
