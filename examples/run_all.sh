@@ -42,7 +42,9 @@ command -v "${CXX:-g++}" >/dev/null && helper cpp bash -c \
   "cd '$HERE/cpp' && make -s noise_dose guarded_pump stored_proofs_test && ./noise_dose \
    && ./guarded_pump && ./stored_proofs_test"
 command -v "${FC:-gfortran}" >/dev/null && helper fortran bash -c \
-  "cd '$HERE/fortran' && make -s FC='${FC:-gfortran}' noise_dose && ./noise_dose"
+  "cd '$HERE/fortran' && make -s FC='${FC:-gfortran}' noise_dose guarded_pump stored_proofs_test \
+   stored_proofs_fast && ./noise_dose && ./guarded_pump && ./stored_proofs_test \
+   && ./stored_proofs_fast"
 command -v javac >/dev/null && helper java bash -c \
   "cd '$HERE/java' && javac -Xlint:all -Werror -d '$JBUILD' englib/Englib.java NoiseDose.java \
    && java -cp '$JBUILD' NoiseDose"
@@ -112,6 +114,9 @@ else record python-lyapunov SKIPPED; fi
 
 if ! skip octave && command -v octave >/dev/null; then
   (cd "$HERE/matlab" && octave --no-gui --quiet daily_usage.m) && record octave PASS || record octave FAIL
+  (cd "$HERE/matlab" && octave --no-gui --quiet --eval guarded_pump >/dev/null \
+   && octave --no-gui --quiet --eval englib_test && octave --no-gui --quiet --eval "englib_test('python')") \
+   && record octave-tests PASS || record octave-tests FAIL
 else record octave SKIPPED; fi
 
 if ! skip cpp && command -v "${CXX:-g++}" >/dev/null; then

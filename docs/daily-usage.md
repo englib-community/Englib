@@ -366,14 +366,17 @@ englib.ivp('(q - 0.01*sqrt(2*9.81*h))/2', 'h', t, h, 'high', 1.5, ...
            'parameters', struct('q', 0.05))
 ```
 
-A check that fails stops with the error `englib:NotProven`; add `'strict', false` to get the
-answer as a struct (`ok`, `what`, `summary`, `error`, `evidence`, `value`). Formulas are text:
-`+ - * / ^` (also `.* ./ .^`), `pi`, `sqrt`, `exp`, `log`, `log10`, `sin`, `cos`, `tan`, `atan`,
-`asin`, `acos`.
+A check that fails stops with the error `englib:NotProven`, or `englib:Disproved` if there are inputs
+that break the limit of a formula; add `'strict', false` to get the answer as a struct (`ok`, `what`,
+`summary`, `error`, `evidence`, `value`). Formulas are anonymous functions, `@(w, L) w*L^2/8/W`, or
+text: `+ - * / ^` (also `.* ./ .^`), `pi`, `sqrt`, `exp`, `log`, `log10`, `sin`, `cos`, `tan`, `atan`,
+`asin`, `acos`. `help englib.solve` says more, and so for each function.
 
-The functions call `python3 -m englib`, so Python with numpy and scipy must be installed (set
-`ENGLIB_PYTHON` to use another Python). They run in Octave 7 or later and in MATLAB R2016b or
-later. CI runs the Octave example; MATLAB itself is not tested.
+These functions call `python3 -m englib`, so Python with numpy and scipy must be installed (set
+`ENGLIB_PYTHON` to use another Python). `englib.require`, for any certificate, and
+`englib.loadProof`, for a [stored proof](stored-proofs.md), need only the checker. All are written for
+Octave 7 or later and MATLAB R2016b or later. CI runs their tests in Octave 8; MATLAB itself is not
+tested yet.
 
 ## Mathematica
 

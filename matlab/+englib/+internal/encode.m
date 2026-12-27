@@ -1,46 +1,67 @@
 function s = encode(x)
-%ENCODE  JSON text for an Englib request (internal).
-%   Numbers are written as the shortest decimal that reads back as the same double, as
-%   text, so that Englib reads them exactly. A cell array is a JSON list, a struct an object,
-%   a char array a string, a logical scalar true or false. A numeric scalar is one number;
-%   any other numeric array is a list (use englib.rows for a matrix).
+%ENCODE  JSON text of a value, for a certificate or a request (internal).
+%   Unlike jsonencode it keeps each number: it writes the shortest decimal that reads back as the
+%   same double. A struct is an object, a struct array or a table a list of objects, a cell array a
+%   list, a vector a list of numbers, a matrix a list of rows, a text a text ('1/3' is an exact
+%   fraction for the checker), and [] an empty list. A list of one item is written {x}.
+  if isa(x, 'string')
+    if isscalar(x), x = char(x); else, x = cellstr(x); end
+  elseif isa(x, 'table')
+    x = table2struct(x);
+    if isscalar(x), x = {x}; end
+  end
   if ischar(x)
-    s = ['"' strrep(strrep(x, '\', '\\'), '"', '\"') '"'];
-  elseif islogical(x) && isscalar(x)
-    if x, s = 'true'; else, s = 'false'; end
-  elseif isnumeric(x) && isscalar(x)
-    s = ['"' dec(double(x)) '"'];
-  elseif isnumeric(x) || islogical(x)
-    x = double(x(:)');
-    parts = arrayfun(@(v) ['"' dec(v) '"'], x, 'UniformOutput', false);
-    s = ['[' strjoin(parts, ',') ']'];
-  elseif iscell(x)
-    parts = cellfun(@englib.encode, x(:)', 'UniformOutput', false);
-    s = ['[' strjoin(parts, ',') ']'];
-  elseif isstruct(x)
+    if size(x, 1) > 1, fail('a text has several rows: use a cell array of texts'); end
+    s = ['"' escaped(x) '"'];
+  elseif isstruct(x) && isscalar(x)
     f = fieldnames(x);
     parts = cell(1, numel(f));
     for k = 1:numel(f)
-      parts{k} = ['"' f{k} '":' englib.encode(x.(f{k}))];
+      parts{k} = ['"' escaped(f{k}) '":' englib.internal.encode(x.(f{k}))];
     end
     s = ['{' strjoin(parts, ',') '}'];
+  elseif isa(x, 'containers.Map')
+    f = keys(x);
+    if ~iscellstr(f), fail('the keys of a containers.Map must be texts here'); end
+    parts = cellfun(@(k) ['"' escaped(k) '":' englib.internal.encode(x(k))], f, ...
+                    'UniformOutput', false);
+    s = ['{' strjoin(parts, ',') '}'];
+  elseif iscell(x) || isstruct(x)
+    if iscell(x), get = @(k) englib.internal.encode(x{k});
+    else, get = @(k) englib.internal.encode(x(k));
+    end
+    s = ['[' strjoin(arrayfun(get, 1:numel(x), 'UniformOutput', false), ',') ']'];
+  elseif isempty(x) && (isnumeric(x) || islogical(x))
+    s = '[]';
+  elseif isnumeric(x) || islogical(x)
+    if ~isreal(x), fail('a number is complex'); end
+    x = full(x);
+    if ndims(x) > 2, fail('an array has more than two dimensions: use cell arrays'); end
+    if ~isvector(x)                             % row by row
+      rows = arrayfun(@(k) englib.internal.encode(x(k, :)), 1:size(x, 1), ...
+                      'UniformOutput', false);
+      s = ['[' strjoin(rows, ',') ']'];
+      return
+    end
+    if islogical(x)
+      names = {'false', 'true'};
+      s = strjoin(names(x(:)' + 1), ',');
+    else
+      s = strjoin(englib.internal.shortest(x), ',');
+    end
+    if ~isscalar(x), s = ['[' s ']']; end
   else
-    error('englib:encode', 'cannot send a value of class %s', class(x));
+    fail(['a value of class ' class(x) ' cannot be written in a certificate']);
   end
 end
 
-function s = dec(v)
-  if ~isfinite(v)
-    error('englib:encode', 'a number is NaN or infinite');
+function s = escaped(s)
+  s = strrep(strrep(s, '\', '\\'), '"', '\"');
+  for code = find(ismember(0:31, double(s))) - 1
+    s = strrep(s, char(code), sprintf('\\u%04x', code));
   end
-  if v == fix(v) && abs(v) < 1e15
-    s = sprintf('%d', v);
-    return
-  end
-  for p = 1:17
-    s = sprintf(sprintf('%%.%dg', p), v);
-    if str2double(s) == v
-      return
-    end
-  end
+end
+
+function fail(why)
+  error('englib:InvalidInput', '%s', why);
 end
