@@ -69,7 +69,7 @@ def threadSource : CatalogRef where
 
 /-- **The catalog of metric threads**, smallest first: `M10` (coarse), then its fine pitches
 `M10x1.25`, `M10x1`. -/
-def threads : Catalog Thread where
+@[macro_inline] def threads : Catalog Thread where
   ref := threadSource
   items := threadRows.flatMap fun (d, p, fine, first) =>
     (s!"M{hundredthsText d}", ⟨(d : Rat) / 100, (p : Rat) / 100, true, first⟩) ::
@@ -91,7 +91,7 @@ def classNumbers : List (Nat × Nat) :=
 
 /-- **The catalog of property classes**, weakest first. The class `a.b` has the nominal
 tensile strength `100 a` MPa and yield strength `10 a b` MPa. -/
-def classes : Catalog PropertyClass where
+@[macro_inline] def classes : Catalog PropertyClass where
   ref :=
     { rule := { issuer := "ISO", identifier := "ISO 898-1", edition := "2013",
                 clause := "property classes", jurisdiction := .none, force := .standard }
@@ -102,7 +102,7 @@ def classes : Catalog PropertyClass where
     (s!"{a}.{b}", ⟨100 * (a : Rat), 10 * (a : Rat) * b⟩)
 
 /-- The factor of the pitch in the stress-area diameter, `d − 0.9382 P` (ISO 898-1). -/
-def stressPitchFactor : Rat := 9382 / 10000
+@[macro_inline] def stressPitchFactor : Rat := 9382 / 10000
 
 /-- A fraction at most the stress area `π/4 (d − 0.9382 P)²` (mm²): it uses a fraction below
 π (`TrigBounds.piLo`). -/

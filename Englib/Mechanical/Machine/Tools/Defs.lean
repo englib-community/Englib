@@ -53,7 +53,7 @@ def Head.ofName? : String → Option Head
   | "button" => some .button | "grub" => some .grub | _ => none
 
 /-- The rows of the table: the tool size (mm) for each head, `none` where the table has none. -/
-def rows : List (String × List (Option Rat)) := [
+@[macro_inline] def rows : List (String × List (Option Rat)) := [
   ("M1", [none, some (5 / 2), none, none, none]),
   ("M1.2", [none, some 3, none, none, none]),
   ("M1.4", [none, some 3, some (5 / 4), none, some (7 / 10)]),
@@ -89,7 +89,7 @@ def rows : List (String × List (Option Rat)) := [
   ("M64", [some 95, some 95, some 46, none, none])]
 
 /-- **The catalog of tool sizes**, by thread. -/
-def sizes : Catalog (List (Option Rat)) where
+@[macro_inline] def sizes : Catalog (List (Option Rat)) where
   ref :=
     { rule := { issuer := "ISO / DIN", identifier := "ISO 4014, DIN 934, ISO 4762",
                 edition := "as quoted", clause := "width across flats, hex socket size",

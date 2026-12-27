@@ -154,16 +154,17 @@ def seriesCatalog (series : String) (rows : List (String × String)) : Catalog S
   items := rows.map fun (n, v) => (n, ofRow v)
 
 /-- **The catalog of HEA profiles** (wide flange, light), smallest first. -/
-def hea : Catalog Section := seriesCatalog "HEA" heaRows
+@[macro_inline] def hea : Catalog Section := seriesCatalog "HEA" heaRows
 
 /-- **The catalog of HEB profiles** (wide flange, medium), smallest first. -/
-def heb : Catalog Section := seriesCatalog "HEB" hebRows
+@[macro_inline] def heb : Catalog Section := seriesCatalog "HEB" hebRows
 
 /-- **The catalog of IPE profiles** (narrow flange), smallest first. -/
-def ipe : Catalog Section := seriesCatalog "IPE" ipeRows
+@[macro_inline] def ipe : Catalog Section := seriesCatalog "IPE" ipeRows
 
 /-- The series, each with the prefix of its names (`"IPE "`). -/
-def allSeries : List (String × Catalog Section) := [("IPE ", ipe), ("HEA ", hea), ("HEB ", heb)]
+@[macro_inline] def allSeries : List (String × Catalog Section) :=
+  [("IPE ", ipe), ("HEA ", hea), ("HEB ", heb)]
 
 /-- The series a profile name belongs to, such as `ipe` for `"IPE 240"`. -/
 def seriesOf? (name : String) : Option (Catalog Section) :=
@@ -173,6 +174,6 @@ def seriesOf? (name : String) : Option (Catalog Section) :=
 def find? (name : String) : Option Section := (seriesOf? name).bind (·.find? name)
 
 /-- The names of all profiles. -/
-def names : List String := allSeries.flatMap fun (_, c) => c.names
+@[macro_inline] def names : List String := allSeries.flatMap fun (_, c) => c.names
 
 end Englib.Profiles

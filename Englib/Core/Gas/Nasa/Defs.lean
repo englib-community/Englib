@@ -22,7 +22,7 @@ namespace Gas
 
 /-- The molar gas constant used by the report (NASA TP-2002-211556, list of symbols):
 `8.314510 J/(mol·K)`. -/
-def R : Rat := 8.314510
+@[macro_inline] def R : Rat := 8.314510
 
 /-- A gas: its chemical formula, molar mass (g/mol), enthalpy of formation at 298.15 K (J/mol)
 and its coefficients by temperature range, lowest first. -/
@@ -46,7 +46,7 @@ def Species.find? (name : String) (l : List Species) : Option Species :=
 
 /-- Ar (argon), from NASA TP-2002-211556, Appendix D (sources named there:
 Ref-Elm. Moore,1971. Gordon,1999.) -/
-def argon : Species where
+@[macro_inline] def argon : Species where
   name := "Ar"
   molarMass := 39.9480000
   formation := 0.000
@@ -62,7 +62,7 @@ def argon : Species where
 
 /-- CH4 (methane), from NASA TP-2002-211556, Appendix D (sources named there:
 Gurvich,1991 pt1 p44 pt2 p36.) -/
-def methane : Species where
+@[macro_inline] def methane : Species where
   name := "CH4"
   molarMass := 16.0424600
   formation := -74600.000
@@ -78,7 +78,7 @@ def methane : Species where
 
 /-- CO (carbonMonoxide), from NASA TP-2002-211556, Appendix D (sources named there:
 Gurvich,1979 pt1 p25 pt2 p29.) -/
-def carbonMonoxide : Species where
+@[macro_inline] def carbonMonoxide : Species where
   name := "CO"
   molarMass := 28.0101000
   formation := -110535.196
@@ -94,7 +94,7 @@ def carbonMonoxide : Species where
 
 /-- CO2 (carbonDioxide), from NASA TP-2002-211556, Appendix D (sources named there:
 Gurvich,1991 pt1 p27 pt2 p24.) -/
-def carbonDioxide : Species where
+@[macro_inline] def carbonDioxide : Species where
   name := "CO2"
   molarMass := 44.0095000
   formation := -393510.000
@@ -110,7 +110,7 @@ def carbonDioxide : Species where
 
 /-- H2 (hydrogen), from NASA TP-2002-211556, Appendix D (sources named there:
 Ref-Elm. Gurvich,1978 pt1 p103 pt2 p31.) -/
-def hydrogen : Species where
+@[macro_inline] def hydrogen : Species where
   name := "H2"
   molarMass := 2.0158800
   formation := 0.000
@@ -126,7 +126,7 @@ def hydrogen : Species where
 
 /-- H2O (water), from NASA TP-2002-211556, Appendix D (sources named there:
 Hf:Cox,1989. Woolley,1987. TRC(10/88) tuv25.) -/
-def water : Species where
+@[macro_inline] def water : Species where
   name := "H2O"
   molarMass := 18.0152800
   formation := -241826.000
@@ -142,7 +142,7 @@ def water : Species where
 
 /-- N2 (nitrogen), from NASA TP-2002-211556, Appendix D (sources named there:
 Ref-Elm. Gurvich,1978 pt1 p280 pt2 p207.) -/
-def nitrogen : Species where
+@[macro_inline] def nitrogen : Species where
   name := "N2"
   molarMass := 28.0134000
   formation := 0.000
@@ -158,7 +158,7 @@ def nitrogen : Species where
 
 /-- O2 (oxygen), from NASA TP-2002-211556, Appendix D (sources named there:
 Ref-Elm. Gurvich,1989 pt1 p94 pt2 p9.) -/
-def oxygen : Species where
+@[macro_inline] def oxygen : Species where
   name := "O2"
   molarMass := 31.9988000
   formation := 0.000
@@ -173,7 +173,7 @@ def oxygen : Species where
       a7 := -8.193467050e-16, b1 := -1.689010929e4, b2 := 1.738716506e1 } ]
 
 /-- The gases of this file. -/
-def catalog : List Species :=
+@[macro_inline] def catalog : List Species :=
   [argon, methane, carbonMonoxide, carbonDioxide, hydrogen, water, nitrogen, oxygen]
 
 end Gas
