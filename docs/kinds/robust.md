@@ -45,7 +45,8 @@ bounds on the whole ranges may be too wide to show this: in `√(φ² − λ²)`
 apart, so the difference may look negative. The checker then cuts the input that narrows this
 difference most, until every piece is fine. It refuses the certificate if some piece is not.
 Two limits remain. If the argument reaches exactly 0 inside the ranges, as in `√(x² − 2 x y + y²)` at
-`x = y`, no cut helps: write `abs(x − y)`. And `root`, `equations`, `measurement-uncertainty` and
+`x = y`, no cut helps: write `abs(x − y)`. The same holds for an argument that reaches exactly the end
+of a table: make the table a little longer. And `root`, `equations`, `measurement-uncertainty` and
 `formula-cases` still need a value on the whole ranges, without cuts.
 
 **Corners.** `min`, `max` and `abs` have no derivative at their corner. The checker uses the slope
