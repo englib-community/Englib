@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/critical-speeds.schema.json",
+  "title": "Englib critical-speeds certificate",
+  "description": "Critical speeds of a rotor with gyroscopic discs: none in a range, or all of them located. Structural shape only; see docs/kinds/critical-speeds.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "planes",
+    "M",
+    "G",
+    "K",
+    "unit",
+    "claims"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "critical-speeds"
+    },
+    "planes": {
+      "enum": [
+        "same",
+        "different"
+      ],
+      "description": "same: the supports are the same in both planes, and the matrices are those of one plane; different: the matrices of all coordinates"
+    },
+    "M": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "mass matrix (symmetric, positive definite)"
+    },
+    "G": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "gyroscopic matrix for the speed 1 rad/s: symmetric (polar moments of inertia) when planes is same, skew when it is different"
+    },
+    "K": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "stiffness matrix (symmetric, positive definite)"
+    },
+    "uncertain": {
+      "type": "array",
+      "description": "Support stiffnesses known only within a range. A value p adds p times K.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "lo",
+          "hi",
+          "K"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lo": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "lowest value"
+          },
+          "hi": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "highest value"
+          },
+          "K": {
+            "$ref": "common.schema.json#/$defs/matrix",
+            "description": "added stiffness per unit (symmetric, positive semidefinite)"
+          }
+        }
+      }
+    },
+    "unit": {
+      "enum": [
+        "rad/s",
+        "Hz",
+        "rpm"
+      ],
+      "description": "unit of the speeds"
+    },
+    "multiple": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "a speed is critical when a whirl has this many times the frequency of the rotation (1 when left out)"
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "whirl"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "whirl": {
+            "enum": [
+              "forward",
+              "backward",
+              "any"
+            ],
+            "description": "direction of the whirl (any when the planes are different)"
+          },
+          "clear": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "a range of speeds that holds no critical speed"
+          },
+          "critical": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "one range"
+            },
+            "description": "ranges in order: they hold every critical speed up to upTo, at least one in each"
+          },
+          "upTo": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "highest speed of the claim critical"
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "clear"
+            ]
+          },
+          {
+            "required": [
+              "critical",
+              "upTo"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
