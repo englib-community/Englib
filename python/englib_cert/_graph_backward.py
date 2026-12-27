@@ -33,9 +33,9 @@ FEW_INPUTS = 8
 WON = 0.1
 
 
-#: The part of entries that are not 0 from which a matrix is kept as an array: quicker than a sparse
-#: one from there on.
-DENSE = 0.2
+#: The part of entries that are not 0 from which a matrix is kept as an array, and the number of
+#: entries up to which it always is: quicker than a sparse one.
+DENSE, SMALL = 0.2, 10000
 
 
 def _matrix(rows, n):
@@ -47,7 +47,7 @@ def _matrix(rows, n):
         from scipy.sparse import csr_matrix
     except ImportError:
         csr_matrix = None
-    if csr_matrix is None or len(v) > DENSE * len(rows) * n:
+    if csr_matrix is None or len(rows) * n <= SMALL or len(v) > DENSE * len(rows) * n:
         W = np.zeros((len(rows), n))
         np.add.at(W, (np.array(i, int), np.array(j, int)), v)
         return W

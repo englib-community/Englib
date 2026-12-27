@@ -47,7 +47,8 @@ not prove is checked again by `GraphProof`, so the check accepts every proof tha
 * `GraphFast.checkWith_sound`, `GraphFast.sound_all`, `GraphFast.sound_any`: **if the check passes,
   every real input of the box meets the claims**.
 * `GraphFast.jobsOk_sound`: the same for several queries on one box, checked together.
-* `GraphFast.check_of_check`: every proof that `GraphProof.check` accepts passes.
+* `GraphFast.check_of_check`, `GraphFast.jobsOk_of_check`: every proof that `GraphProof.check`
+  accepts passes.
 
 ## Tags
 
@@ -2552,6 +2553,24 @@ lemma sameSplit_from {i j : ℕ} {v : ℚ} : ∀ (qs : List Job),
     | leaf ls => exact ⟨h1', h2'⟩
     | ranges t sl => exact ⟨h1', h2'⟩
 
+/-- The jobs of `sameSplit` had this split. -/
+lemma sameSplit_back {i j : ℕ} {v : ℚ} : ∀ (qs : List Job), ∀ q ∈ (sameSplit i j v qs).1,
+    (q.1, Tree.split i j v q.2.1 q.2.2) ∈ qs
+  | [], q, h => by simp [sameSplit] at h
+  | (Q, t) :: qs, q, h => by
+    have ih := sameSplit_back (i := i) (j := j) (v := v) qs
+    cases t with
+    | split i' j' v' t0 t1 =>
+      simp only [sameSplit] at h
+      split_ifs at h with hc
+      · obtain ⟨rfl, rfl, rfl⟩ := hc
+        rcases List.mem_cons.1 h with rfl | h
+        · exact List.mem_cons_self ..
+        · exact List.mem_cons_of_mem _ (ih q h)
+      · exact List.mem_cons_of_mem _ (ih q h)
+    | leaf ls => exact List.mem_cons_of_mem _ (ih q h)
+    | ranges t sl => exact List.mem_cons_of_mem _ (ih q h)
+
 /-- **What the parts of the jobs show, together, is what each job needs**, for the queries of a
 property `B`. -/
 lemma jobsOf_ok {ar : Arith} {ops : Array GOp} (B : Query → Prop) : ∀ (n : ℕ) (st : State)
@@ -2733,6 +2752,129 @@ theorem jobsOk_sound {ops : Array GOp} {ps : List (ℕ × ℕ)} (hw : wellFormed
       split at h6
       · next he => rw [he] at hy; simp at hy
       · exact todoOk_ok hR hV (knownOf_ok hT (opOk_of_run hR) hS) h6 y hy
+
+/-- Every leaf of a job passes one by one, from the state `st`. -/
+def SlowOk (ar : Arith) (tab : Array IRows) (st : State) (q : Job) : Prop :=
+  ∀ o ∈ GraphProof.obls ar q.1 tab st q.2, oblOk q.1 tab o = true
+
+lemma jobsOf_slow {ar : Arith} {ops : Array GOp} {tab : Array IRows} : ∀ (n : ℕ) (st : State)
+    (qs : List Job) (acc : List (State × List Job)),
+      (∀ q ∈ qs, q.1.ops = ops ∧ SlowOk ar tab st q) →
+      (∀ p ∈ acc, ∀ q ∈ p.2, SlowOk ar tab p.1 q) →
+        ∀ p ∈ jobsOf ar ops n st qs acc, ∀ q ∈ p.2, SlowOk ar tab p.1 q
+  | 0, st, qs, acc, ho, ha => by
+    rw [jobsOf]
+    intro p hp q hq
+    rcases List.mem_append.1 hp with hp | hp
+    · obtain ⟨r, hr, rfl⟩ := List.mem_map.1 hp
+      rw [List.mem_singleton.1 hq]; exact (ho r hr).2
+    · exact ha p hp q hq
+  | n + 1, st, [], acc, _, ha => by rw [jobsOf]; exact ha
+  | n + 1, st, (Q, t) :: qs, acc, ho, ha => by
+    have ho' : ∀ q ∈ qs, q.1.ops = ops ∧ SlowOk ar tab st q :=
+      fun q hq => ho q (List.mem_cons_of_mem _ hq)
+    obtain ⟨hQ, hs⟩ := ho (Q, _) (List.mem_cons_self ..)
+    cases t with
+    | leaf ls => simp only [jobsOf]; exact jobsOf_slow n st qs acc ho' ha
+    | ranges t sl =>
+      simp only [jobsOf]
+      rw [List.partition_eq_filter_filter]
+      intro p hp q hq
+      rcases List.mem_cons.1 hp with rfl | hp
+      · rcases List.mem_cons.1 hq with rfl | hq
+        · exact hs
+        · exact (ho' q (List.mem_of_mem_filter hq)).2
+      · exact jobsOf_slow n st _ acc (fun q hq => ho' q (List.mem_of_mem_filter hq)) ha p hp q hq
+    | split i j v t0 t1 =>
+      simp only [jobsOf]
+      -- the two halves of a job with this split
+      have half : ∀ (Q : Query) (t0 t1 : Tree), Q.ops = ops →
+          SlowOk ar tab st (Q, .split i j v t0 t1) →
+          SlowOk ar tab (cutAt ar ops i j (at0 (nodeB st.bs i).1 j, v) st) (Q, t0) ∧
+            SlowOk ar tab (cutAt ar ops i j (v, at0 (nodeB st.bs i).2 j) st) (Q, t1) := by
+        intro Q t0 t1 h1 h2
+        unfold SlowOk at h2 ⊢
+        dsimp only at h2 ⊢
+        rw [GraphProof.obls, h1] at h2
+        exact ⟨fun o ho => h2 o (List.mem_append_left _ ho),
+          fun o ho => h2 o (List.mem_append_right _ ho)⟩
+      obtain ⟨-, from2⟩ := sameSplit_from (i := i) (j := j) (v := v) qs
+      have both : ∀ q ∈ (sameSplit i j v qs).1, q.1.ops = ops ∧
+          SlowOk ar tab st (q.1, .split i j v q.2.1 q.2.2) := fun q hq => by
+        have := ho' _ (sameSplit_back qs q hq); exact this
+      refine jobsOf_slow n _ _ _ (fun q hq => ?_) (jobsOf_slow n _ _ _ (fun q hq => ?_)
+        (jobsOf_slow n _ _ _ (fun q hq => ho' q (from2 q hq)) ha))
+      · rcases List.mem_cons.1 hq with rfl | hq
+        · exact ⟨hQ, (half Q t0 t1 hQ hs).1⟩
+        · obtain ⟨q', hq', rfl⟩ := List.mem_map.1 hq
+          obtain ⟨g1, g2⟩ := both q' hq'
+          exact ⟨g1, (half _ _ _ g1 g2).1⟩
+      · rcases List.mem_cons.1 hq with rfl | hq
+        · exact ⟨hQ, (half Q t0 t1 hQ hs).2⟩
+        · obtain ⟨q', hq', rfl⟩ := List.mem_map.1 hq
+          obtain ⟨g1, g2⟩ := both q' hq'
+          exact ⟨g1, (half _ _ _ g1 g2).2⟩
+
+/-- **Several queries together: every proof that the check with one bound at a time accepts
+passes.** -/
+theorem jobsOk_of_check {ops : Array GOp} {T : Twins} {qs : List Job} {lo hi : Array ℚ}
+    (ho : ∀ q ∈ qs, q.1.ops = ops ∧ q.1.lo = lo ∧ q.1.hi = hi)
+    (h : ∀ q ∈ qs, GraphProof.check q.1 q.2 = true) :
+    jobsOk exactA ops (tabOf ops) (frowsOf ops) T qs = true := by
+  cases qs with
+  | nil => rfl
+  | cons q0 qs =>
+    obtain ⟨o1, o2, o3⟩ := ho q0 (List.mem_cons_self ..)
+    -- what each check says, from the common state
+    have key : ∃ st, forward exactA ops (tabOf ops) lo hi ops.size = some st ∧
+        ops.all (·.fits st.bs) = true ∧ ∀ q ∈ q0 :: qs, SlowOk exactA (tabOf ops) st q := by
+      have one : ∀ q ∈ q0 :: qs, ∃ st, forward exactA ops (tabOf ops) lo hi ops.size = some st ∧
+          ops.all (·.fits st.bs) = true ∧ SlowOk exactA (tabOf ops) st q := fun q hq => by
+        obtain ⟨p1, p2, p3⟩ := ho q hq
+        have h1 := h q hq
+        unfold GraphProof.check GraphProof.checkWith at h1
+        dsimp only at h1
+        rw [p1, p2, p3] at h1
+        cases hf : forward exactA ops (tabOf ops) lo hi ops.size with
+        | none => simp [hf] at h1
+        | some s =>
+          simp only [hf, Bool.and_eq_true, Par.all_eq, Par.map_eq, List.all_map, List.all_eq_true,
+            Function.comp_apply, id_eq] at h1
+          refine ⟨s, rfl, h1.1.2, fun o ho => ?_⟩
+          obtain ⟨p, hp, ho'⟩ := mem_obls_parts _ s o ho
+          exact h1.2 p hp o ho'
+      obtain ⟨st, h1, h2, -⟩ := one q0 (List.mem_cons_self ..)
+      refine ⟨st, h1, h2, fun q hq => ?_⟩
+      obtain ⟨st', h1', -, h3⟩ := one q hq
+      rw [h1] at h1'
+      obtain rfl := Option.some.inj h1'
+      exact h3
+    obtain ⟨st, h1, h2, h3⟩ := key
+    rw [jobsOk, o2, o3, h1]
+    dsimp only
+    rw [h2, Bool.true_and, Bool.and_eq_true]
+    constructor
+    · refine List.all_eq_true.2 fun q hq => ?_
+      have := (tree_of_obls (T := T) (frows := frowsOf ops) q.2 st [] [] (h3 q hq) (by simp)).1
+      split
+      · rfl
+      · exact todoOk_of_obls this
+    · rw [onCores_eq, List.all_map, List.all_eq_true]
+      intro p hp
+      refine List.all_eq_true.2 fun q hq => ?_
+      have hs := jobsOf_slow _ st (q0 :: qs) [] (fun q hq => ⟨(ho q hq).1, h3 q hq⟩) (by simp) p
+        hp q hq
+      have hall := (tree_of_obls (T := T) (frows := frowsOf ops) q.2 p.1 [] [] hs (by simp)).2
+      obtain ⟨Q, t⟩ := q
+      cases t with
+      | ranges t sl =>
+        dsimp only
+        split_ifs
+        · rw [Bool.or_eq_true]
+          exact Or.inr (by rw [Par.all_eq, List.all_eq_true]; exact hs)
+        · exact hall
+      | leaf ls => exact hall
+      | split i j v t0 t1 => exact hall
 
 end GraphFast
 

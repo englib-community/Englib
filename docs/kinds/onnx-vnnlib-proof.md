@@ -120,9 +120,9 @@ The producer (one thread, at most 120 s for each instance) and the checker, on i
 
 | Benchmark | Instances | Proved | A solution found | No answer |
 |---|---|---|---|---|
-| `acasxu_2023` | 186 | 87 | 45 | 54 (41 of them property 1) |
+| `acasxu_2023` | 186 | 137 | 45 | 4 |
 | `monotonic_acasxu_2026` (one network twice) | 50 | 0 | 50 | 0 |
-| `isomorphic_acasxu_2026` (two networks) | 50 | 0 | 0 | 50 |
+| `isomorphic_acasxu_2026` (two networks) | 50 | 14 | 0 | 36 |
 | `collins_rul_cnn_2022` (convolutions) | 44 | 32 | 12 | 0 |
 | `sat_relu` | 25 | 0 | 21 | 4 |
 | `tllverifybench_2023` | 16 | 7 | 6 | 3 |
@@ -132,9 +132,11 @@ The producer (one thread, at most 120 s for each instance) and the checker, on i
 | `dist_shift_2023` | 5 | 4 | 1 | 0 |
 | `test` | 5 | 4 | 1 | 0 |
 
-No answer contradicts what most tools of the competition report. An ACAS Xu proof takes the checker 2.5 s of CPU
-time in the middle case, and 860 s in the worst (1856 leaves). The largest networks here (`dist_shift_2023`, 340 000
-weights) take it 490 s of CPU time in the middle case. Not supported: `adaptive_cruise_control_non_linear_2026`
+No answer contradicts what most tools of the competition report. An ACAS Xu proof has 11 leaves in the middle case
+and takes the checker 0.35 s of CPU time; the longest has 4018 leaves and takes 157 s. The proofs of
+`isomorphic_acasxu_2026` use `twins`, with some thousand leaves over ten disjuncts: 100 s of CPU time in the middle
+case, 640 s in the longest. The largest networks here (`dist_shift_2023`, 340 000 weights) take 4.5 s in the middle
+case. The rows other than the first and the third were measured with an earlier search. Not supported: `adaptive_cruise_control_non_linear_2026`
 (products of variables in the query) and `lsnc_relu` (products of tensors).
 
 **Producer.** `onnx_vnnlib_proof_certificate(network, property)` in `python/englib_cert/onnx_vnnlib.py` (it needs

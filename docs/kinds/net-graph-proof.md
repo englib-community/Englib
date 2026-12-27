@@ -97,14 +97,23 @@ cosine a line that holds on each of 8 cells of the interval.
 For long rows, write the softmax with
 `exp`, a sum, `reciprocal` and `mul`: the time is then in `n`, and the bounds are less tight.
 
-**Size.** The check takes about the time of one backward pass, over all the weights, for every few entries that
-matter. Measured, with nothing split:
+**Size.** The work of `ranges` is about the number of entries that matter times the number of weights before them.
+CPU time of the check, with the ranges found one bound at a time and as they are now, on a shared computer, for
+networks trained on images of 8 × 8 pixels (all nine claims in one certificate, nothing split) and for attention
+blocks with random weights:
 
-| Network | Neurons | Weights | CPU time | Memory |
-|---|---|---|---|---|
-SIZETABLE
+| Network | ReLUs or products | Weights | One by one | Now | Memory now |
+|---|---|---|---|---|---|
+| residual convolutions, 16 channels | 3,328 | 0.3 million | 27 s | 2.4 s | 120 MB |
+| residual convolutions, 64 channels | 13,312 | 4.5 million | 1421 s | 140 s | 1.7 GB |
+| dense, 6 × 256 | 1,536 | 0.35 million | 56 s | 3.0 s | 150 MB |
+| dense, 6 × 1024 | 6,144 | 5.3 million | 1428 s | 55 s | 1.7 GB |
+| attention, 16 items | 2,048 | – | 158 s | 1.5 s | 80 MB |
+| attention, 32 items | 8,192 | – | 2751 s | 13 s | 330 MB |
+| attention, 64 items | 32,768 | – | not tried | 134 s | 470 MB |
 
-The time of a dense network goes to the reading of its weights first; that of a convolutional one to the ranges.
+For the large dense network half of the time goes to the reading of its weights, written as decimals (260 MB): a
+network in an ONNX file is quicker to read ([`onnx-vnnlib-proof`](onnx-vnnlib-proof.md)).
 
 **Limits.** The bounds of a product, a softmax or a curve lose something like the square of the width of its
 inputs, so a wide box needs many splits. The best proofs split the inputs, which is only possible for a few of
