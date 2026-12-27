@@ -1382,8 +1382,16 @@ lemma mem_todo_acc {ar : Arith} : ∀ (t : Tree) (st : State) (cuts : List (ℕ 
     rw [todo]; exact mem_todo_acc t0 _ _ _ x (mem_todo_acc t1 _ _ _ x hx)
   | .ranges _ _, st, cuts, acc, x, hx => by rw [todo]; exact hx
 
-lemma both_eq (a b : Unit → Bool) : both a b = (a () && b ()) := by
-  simp [both, Par.map_eq]
+/-- On several cores, the same answer. -/
+lemma allParts_eq {ar : Arith} {tab : Array IRows} {frows : Array (Array FRow)} {retry : Bool}
+    (t : Tree) (st : State) :
+    allParts ar Q tab frows retry t st = partsOk ar Q tab frows retry t st := by
+  unfold allParts
+  rw [Par.map_eq, List.all_map]
+  induction t generalizing st with
+  | leaf ls => simp [parts]
+  | ranges t sl _ => simp [parts]
+  | split i j v t0 t1 h0 h1 => rw [parts, partsOk, List.all_append, h0, h1]
 
 /-- What the claims of a tree say together. -/
 def Proved (Q : Query) (vals : Array (Array ℝ)) : Prop :=
@@ -1405,7 +1413,7 @@ theorem tree_ok {ar : Arith} (hR : Run ar Q.ops vals)
         ⟨_, List.mem_map.2 ⟨c, List.mem_range.2 hc, rfl⟩, rfl⟩)) hS
     · exact (hx ⟨⟨st, none, ls.getD 0 {}⟩, cuts⟩ (by simp) hS).elim
   | .split i j v t0 t1, st, cuts, acc, retry, hS, hx, hp => by
-    rw [partsOk, both_eq, Bool.and_eq_true] at hp
+    rw [partsOk, Bool.and_eq_true] at hp
     rw [todo] at hx
     have hb := (hS.box i).2.2 j
     rcases le_total (at0 (node vals i) j) (v : ℝ) with hv | hv
@@ -1426,7 +1434,7 @@ lemma treeOk_ok {ar : Arith} (hR : Run ar Q.ops vals)
     {st : State} (hS : Good Q.ops st vals)
     (h : treeOk ar Q (tabOf Q.ops) (frowsOf Q.ops) st t = true) : Proved Q vals := by
   unfold treeOk at h
-  rw [Bool.and_eq_true] at h
+  rw [allParts_eq, Bool.and_eq_true] at h
   refine tree_ok hR hV t st [] [] true hS (fun x hx => ?_) h.2
   have h1 := h.1
   split at h1
@@ -1532,7 +1540,7 @@ lemma tree_of_obls {ar : Arith} {tab : Array IRows} {frows : Array (Array FRow)}
     obtain ⟨b1, b2⟩ := tree_of_obls (frows := frows) t0 _ ((i, j) :: cuts) _
       (fun o ho => h o (List.mem_append_left _ ho)) a1
     refine ⟨by rw [todo]; exact b1, ?_⟩
-    rw [partsOk, both_eq, Bool.and_eq_true]
+    rw [partsOk, Bool.and_eq_true]
     exact ⟨b2, a2⟩
   | .ranges t sl, st, cuts, acc, h, ha => by
     refine ⟨by rw [todo]; exact ha, ?_⟩
@@ -1546,7 +1554,7 @@ lemma treeOk_of_obls {ar : Arith} {tab : Array IRows} {frows : Array (Array FRow
     treeOk ar Q tab frows st t = true := by
   obtain ⟨h1, h2⟩ := tree_of_obls (frows := frows) t st [] [] h (by simp)
   unfold treeOk
-  rw [h2, Bool.and_true]
+  rw [allParts_eq, h2, Bool.and_true]
   split
   · rfl
   · exact todoOk_of_obls h1

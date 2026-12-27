@@ -896,7 +896,8 @@ theorem checkShared_check {Q : GraphProof.Query} {t : Tree}
           Q.lo Q.hi Q.ops.size).map _).any _)) = true at h2
       rw [hs] at h2
       simp only [Option.map_some, Option.any_some] at h2
-      simp only [GraphFast.treeOk, GraphFast.todo, GraphFast.partsOk, Bool.true_and]
+      simp only [GraphFast.treeOk, GraphFast.todo, GraphFast.allParts_eq, GraphFast.partsOk,
+        Bool.true_and] at h2 ⊢
       exact h2
     · exact h2
 

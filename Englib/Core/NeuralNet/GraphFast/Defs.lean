@@ -484,9 +484,6 @@ def todoOk (Q : Query) (tab : Array IRows) (k : Known) (ts : List Todo) : Bool :
 
 /-! ### The check -/
 
-/-- Both, on several cores. -/
-def both (a b : Unit → Bool) : Bool := (Par.map 1 (fun f => f ()) [a, b]).all id
-
 /-- The parts of a tree from each `ranges` on. The quick bounds are a little weaker than those of
 `GraphProof.obls`, by their rounding: with `retry`, a part that they do not prove is checked with
 those, so that nothing is refused for the speed. -/
@@ -495,19 +492,24 @@ def partsOk (ar : Arith) (Q : Query) (tab : Array IRows) (frows : Array (Array F
   | .leaf _, _ => true
   | .split i j v t0 t1, st =>
     let lu := nodeB st.bs i
-    both (fun _ => partsOk ar Q tab frows retry t0 (cutAt ar Q.ops i j (at0 lu.1 j, v) st))
-      fun _ => partsOk ar Q tab frows retry t1 (cutAt ar Q.ops i j (v, at0 lu.2 j) st)
+    partsOk ar Q tab frows retry t0 (cutAt ar Q.ops i j (at0 lu.1 j, v) st) &&
+      partsOk ar Q tab frows retry t1 (cutAt ar Q.ops i j (v, at0 lu.2 j) st)
   | .ranges t sl, st =>
     let k := rangesFast ar Q.ops tab frows sl st
     (todoOk Q tab k (todo ar Q t k.st [] []) && partsOk ar Q tab frows false t k.st) ||
     (retry && Par.all (oblOk Q tab) (GraphProof.obls ar Q tab st (.ranges t sl)))
+
+/-- `partsOk` on several cores: one task for each part under the first splits. -/
+def allParts (ar : Arith) (Q : Query) (tab : Array IRows) (frows : Array (Array FRow))
+    (retry : Bool) (t : Tree) (st : State) : Bool :=
+  (Par.map 1 (fun p => partsOk ar Q tab frows retry p.2 p.1) (parts ar Q st t)).all id
 
 /-- Every leaf of a tree passes, from what is known at its root. -/
 def treeOk (ar : Arith) (Q : Query) (tab : Array IRows) (frows : Array (Array FRow)) (st : State)
     (t : Tree) : Bool :=
   (match todo ar Q t st [] [] with
     | [] => true
-    | ts => todoOk Q tab (knownOf Q.ops frows st) ts) && partsOk ar Q tab frows true t st
+    | ts => todoOk Q tab (knownOf Q.ops frows st) ts) && allParts ar Q tab frows true t st
 
 /-- **The check** of a network computed as `ar` says: the graph is well formed, every operation
 meets its conditions on the boxes, and every leaf passes. -/

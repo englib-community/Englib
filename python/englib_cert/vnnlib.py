@@ -98,8 +98,8 @@ class VnnlibAtom:
 
     def holds(self, x: Sequence, y: Sequence) -> bool:
         """Whether the input ``x`` and the output ``y`` meet the atom, in exact arithmetic."""
-        v = (sum((a * Fraction(b) for a, b in zip(self.x_coef, x)), Fraction(0))
-             + sum((a * Fraction(b) for a, b in zip(self.y_coef, y)), Fraction(0)))
+        v = (sum((a * Fraction(b) for a, b in zip(self.x_coef, x) if a), Fraction(0))
+             + sum((a * Fraction(b) for a, b in zip(self.y_coef, y) if a), Fraction(0)))
         return v < self.bound if self.strict else v <= self.bound
 
 

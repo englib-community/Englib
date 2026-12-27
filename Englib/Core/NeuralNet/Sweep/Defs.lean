@@ -22,7 +22,7 @@ namespace NeuralNet
 
 namespace Sweep
 
-open Lanes (Masks masks split small lanes join)
+open Lanes (Masks masks split capOf lanes join)
 
 /-! ### Sizes
 
@@ -32,11 +32,15 @@ Choices of the program: any values give true bounds. A lane holds a coefficient 
 /-- The bits of a lane: two machine words. -/
 def laneBits : Nat := 128
 
+/-- The bits of a lane when the coefficients are too large for `laneBits`. -/
+def wideBits : Nat := 192
+
 /-- The bits after the point of the weights, and of the coefficients when a sweep uses them. -/
 def fracBits : Nat := 44
 
-/-- The size below which a coefficient is taken to be ordinary (`2^10`), in bits. -/
-def smallBits : Nat := fracBits + 10
+/-- The sizes of coefficients told apart, in bits: from `2^2` to `2^30`. A close bound of the
+coefficients leaves more room in the lanes. -/
+def sizeBits : List Nat := [2, 5, 9, 14, 21, 30].map (fracBits + ·)
 
 /-- How many forms a sweep bounds together: with more, the processor's caches no longer hold the
 numbers. -/
@@ -94,8 +98,7 @@ def stepBack (m : Masks) (q : Cell) (k : Nat) : Sw → Sw
     if X = 0 then ⟨T, C, loss, M, Mc⟩
     else
       let (P, N) := split m X
-      let b := M >>> m.w + 1
-      let b := if small m P && small m N then min b (2 ^ m.t) else b
+      let b := capOf (P ||| N) (M >>> m.w + 1) m.caps
       let T := if q.same then addTerms q.s q.lo ((P : Int) - (N : Int)) T
         else addTerms q.s q.ng N (addTerms q.s q.lo P T)
       ⟨T, C + q.c * P + q.d * N, loss + q.e, M + 2 * q.abs * b,
@@ -146,17 +149,22 @@ def start (K : Nat) : List Lin → Int → Array Int → Array Int
   | f :: fs, B, T => start K fs (B * 2 ^ K) (addTerms 0 f.1 B T)
 
 /-- **Lower bounds of the forms `fs`** in the values `0, …, n − 1`, in one sweep, form `r` in lane
-`r`; `none` when a lane might be too small. -/
-def run (step : Nat → Step) (n : Nat) (fs : List Lin) : Option (List Int) :=
+`r`, of `K` bits; `none` when a lane might be too small. -/
+def runWith (K : Nat) (step : Nat → Step) (n : Nat) (fs : List Lin) : Option (List Int) :=
   let R := fs.length
-  let m := masks laneBits fracBits smallBits R
+  let m := masks K fracBits sizeBits R
+  match sweep m R step n ⟨start K fs 1 (Array.replicate n 0), join K (fs.map (·.2)),
+      0, (fs.map fun f => absRow f.1).sum, (fs.map fun f => f.2.natAbs).sum⟩ with
+  | none => none
+  | some st =>
+    if st.Mc < 2 ^ (K - 1) then some ((lanes m R st.C).map (· - (st.loss : Int))) else none
+
+/-- `runWith` for lanes of `laneBits`, or else of `wideBits`. -/
+def run (step : Nat → Step) (n : Nat) (fs : List Lin) : Option (List Int) :=
   if fs.all fun f => f.1.all fun p => decide (p.1 < n) then
-    match sweep m R step n ⟨start laneBits fs 1 (Array.replicate n 0), join laneBits (fs.map (·.2)),
-        0, (fs.map fun f => absRow f.1).sum, (fs.map fun f => f.2.natAbs).sum⟩ with
-    | none => none
-    | some st =>
-      if st.Mc < 2 ^ (laneBits - 1) then some ((lanes m R st.C).map (· - (st.loss : Int)))
-      else none
+    match runWith laneBits step n fs with
+    | none => runWith wideBits step n fs
+    | some vs => some vs
   else none
 
 end Sweep

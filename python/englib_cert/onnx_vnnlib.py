@@ -733,16 +733,18 @@ def _proofs(query: _Query, files: Mapping[str, bytes], max_leaves: int, search: 
                          f"networks {n} and {m}")
     ops = _merge(n, parts)
     try:
-        return [_prove(i, conj, ops, n, m, max_leaves, search)
+        shared: dict = {}
+        return [_prove(i, conj, ops, n, m, max_leaves, search, shared)
                 for i, conj in enumerate(prop.disjuncts)]
     except OnnxVnnlibCounterexample as err:
         raise OnnxVnnlibCounterexample(err.disjunct, [err.input[k] for k in alias],
                                        err.output) from None
 
 
-def _prove(i: int, conj, ops, n: int, m: int, max_leaves: int, how: str) -> list:
-    """The proof steps of a disjunct."""
-    from ._box_search import prove
+def _prove(i: int, conj, ops, n: int, m: int, max_leaves: int, how: str, shared: dict) -> list:
+    """The proof steps of a disjunct. ``shared`` keeps the network in floating point for the next
+    one."""
+    from ._box_search import Boxes, prove
     from ._graph_backward import search as split_neurons
 
     lo, hi = _box(n, conj)
@@ -764,16 +766,20 @@ def _prove(i: int, conj, ops, n: int, m: int, max_leaves: int, how: str) -> list
         if all(a.holds(x, y) for a in conj):
             raise OnnxVnnlibCounterexample(i, x, y)
 
-    test([(a + b) / 2 for a, b in zip(lo, hi)])
+    if "graph" not in shared:
+        shared["graph"] = Boxes(ops, lo, hi)
+    S = shared["graph"].on(lo, hi)
     free = sum(a < b for a, b in zip(lo, hi))
+    if free == 0:
+        test(lo)
     if how == "inputs" or (how == "auto" and free <= FEW_INPUTS):
-        steps = prove(ops, lo, hi, any_of, max_leaves, test)
+        steps = prove(S, any_of, max_leaves, test)
         if steps is not None:
             return steps
         if how == "inputs":
             raise ValueError(f"disjunct {i}: no proof within {max_leaves} parts of the input box")
     try:
-        steps = split_neurons(ops, lo, hi, [], any_of, max_leaves, test)
+        steps = split_neurons(ops, lo, hi, [], any_of, max_leaves, test, graph=S)
     except OnnxVnnlibCounterexample:
         raise
     except ValueError as err:
@@ -782,4 +788,3 @@ def _prove(i: int, conj, ops, n: int, m: int, max_leaves: int, how: str) -> list
         raise ValueError(f"disjunct {i}: no proof found (it may be false by almost nothing, or a "
                          "softmax may need a smaller box)")
     return steps
-

@@ -214,12 +214,13 @@ lemma lane_le {w : ℕ} {x : ℤ} {y L N e : ℝ} (hL : L ≤ 2 ^ w * y) (hN : N
   linarith
 
 /-- **One value back keeps a lower bound**, in every lane. -/
-theorem stepBack_le {w t₀ : ℕ} (hw : w = fracBits) (hK : w + 1 ≤ K) (ht : t₀ ≤ K) {q : Cell}
+theorem stepBack_le {w : ℕ} {ts : List ℕ} (hw : w = fracBits) (hK : w + 1 ≤ K)
+    (ht : ∀ t ∈ ts, t ≤ K) {q : Cell}
     (hq : q.Wf n) {st : Sw} {t : ℕ → ℕ → ℤ} {c : ℕ → ℤ} (h : Rep K R (n + 1) st t c)
     (hM : st.M < 2 ^ (K - 1)) :
-    ∃ t' c', Rep K R n (stepBack (masks K w t₀ R) q n st) t' c' ∧
+    ∃ t' c', Rep K R n (stepBack (masks K w ts R) q n st) t' c' ∧
       ∀ r < R, q.Ok n z →
-        val n z (stepBack (masks K w t₀ R) q n st) t' c' r ≤ val (n + 1) z st t c r := by
+        val n z (stepBack (masks K w ts R) q n st) t' c' r ≤ val (n + 1) z st t c r := by
   obtain ⟨T, C, loss, M, Mc⟩ := st
   have hT := h.T
   have hMt := h.M
@@ -268,19 +269,22 @@ theorem stepBack_le {w t₀ : ℕ} (hw : w = fracBits) (hK : w + 1 ≤ K) (ht : 
       rw [← two_mul, ← pow_succ']; congr 1; omega
     have : 0 < 2 ^ (K - 1) := Nat.two_pow_pos _
     omega
-  rw [show (masks K w t₀ R).w = w from rfl, show (masks K w t₀ R).t = t₀ from rfl]
-  generalize hb : (if (small (masks K w t₀ R) (pkN K R p) && small (masks K w t₀ R) (pkN K R g)) =
-    true then min (M >>> w + 1) (2 ^ t₀) else M >>> w + 1) = b
+  rw [show (masks K w ts R).w = w from rfl, pkN_lor (fun r hr => (hsmall r hr).1)
+    fun r hr => (hsmall r hr).2]
+  generalize hb : capOf (pkN K R fun r => p r ||| g r) (M >>> w + 1) (masks K w ts R).caps = b
   have hbp : ∀ r < R, p r ≤ b ∧ g r ≤ b := by
     intro r hr
-    have h1 := hb0 r hr
-    rw [← hb]
-    split_ifs with hs
-    · rw [Bool.and_eq_true] at hs
-      have h2 := small_spec ht (fun r hr => (hsmall r hr).1) hs.1 r hr
-      have h3 := small_spec ht (fun r hr => (hsmall r hr).2) hs.2 r hr
-      exact ⟨le_min h1.1 h2.le, le_min h1.2 h3.le⟩
-    · exact h1
+    -- one of the two parts is 0
+    have h0 : p r = 0 ∨ g r = 0 := by simp only [hp, hg]; omega
+    have h1 := capOf_spec (K := K) ht (R := R) (b := M >>> w + 1) (p := fun r => p r ||| g r)
+      (fun r hr => Nat.or_lt_two_pow (hsmall r hr).1 (hsmall r hr).2) (fun r hr => by
+        have h2 := hb0 r hr
+        have h3 : p r = 0 ∨ g r = 0 := by simp only [hp, hg]; omega
+        rcases h3 with h3 | h3 <;> simp only [h3, Nat.zero_or, Nat.or_zero] <;> omega) r hr
+    change (p r ||| g r) ≤ capOf _ _ (masks K w ts R).caps at h1
+    rw [hb] at h1
+    rcases h0 with h0 | h0 <;> simp only [h0, Nat.zero_or, Nat.or_zero] at h1 <;>
+      exact ⟨by omega, by omega⟩
   -- the constants
   let c' : ℕ → ℤ := fun r => c r + q.c * p r + q.d * g r
   have hC' : C + q.c * (pkN K R p : ℕ) + q.d * (pkN K R g : ℕ) = pk K R c' := by
@@ -408,12 +412,12 @@ lemma sum_map_range (f : ℕ → ℝ) (m : ℕ) : ((List.range m).map f).sum = �
 
 /-- **One value back with forms of its own for each lane keeps a lower bound**, in every lane whose
 forms are right. -/
-theorem stepOwn_le {w t₀ : ℕ} (hK : 0 < K) {idx : Array ℕ} {f : ℕ → ℤ → Array ℤ × ℤ}
+theorem stepOwn_le {w : ℕ} {ts : List ℕ} (hK : 0 < K) {idx : Array ℕ} {f : ℕ → ℤ → Array ℤ × ℤ}
     (hi : ∀ p < idx.size, idx.getD p 0 < n) {st : Sw} {t : ℕ → ℕ → ℤ} {c : ℕ → ℤ}
     (h : Rep K R (n + 1) st t c) (hM : st.M < 2 ^ (K - 1)) :
-    ∃ t' c', Rep K R n (stepOwn (masks K w t₀ R) R idx f n st) t' c' ∧
+    ∃ t' c', Rep K R n (stepOwn (masks K w ts R) R idx f n st) t' c' ∧
       ∀ r < R, (Step.own idx f).Ok n z r →
-        val n z (stepOwn (masks K w t₀ R) R idx f n st) t' c' r ≤ val (n + 1) z st t c r := by
+        val n z (stepOwn (masks K w ts R) R idx f n st) t' c' r ≤ val (n + 1) z st t c r := by
   obtain ⟨T, C, loss, M, Mc⟩ := st
   have hT := h.T
   have hMt := h.M
@@ -445,7 +449,7 @@ theorem stepOwn_le {w t₀ : ℕ} (hK : 0 < K) {idx : Array ℕ} {f : ℕ → �
     rw [join_eq, List.length_map, hlen]
     refine pk_congr fun r hr => ?_
     rw [List.getD_eq_getElem?_getD, List.getElem?_map, hget r hr]; rfl
-  simp only [show (masks K w t₀ R).K = K from rfl, hjoin]
+  simp only [show (masks K w ts R).K = K from rfl, hjoin]
   obtain ⟨t', a1, a2, a3⟩ := addOwn_spec (K := K) (R := R) z idx
     (fun p r => (f r (t n r)).1.getD p 0)
     (fun p => maxOf (fun r => (r.1.getD p 0).natAbs) rs) (fun p r hr => by
@@ -474,10 +478,11 @@ theorem stepOwn_le {w t₀ : ℕ} (hK : 0 < K) {idx : Array ℕ} {f : ℕ → �
     linarith
 
 /-- **A sweep keeps a lower bound**, in every lane whose steps are right. -/
-theorem sweep_le {w t₀ : ℕ} (hw : w = fracBits) (hK : w + 1 ≤ K) (ht : t₀ ≤ K)
+theorem sweep_le {w : ℕ} {ts : List ℕ} (hw : w = fracBits) (hK : w + 1 ≤ K)
+    (ht : ∀ t ∈ ts, t ≤ K)
     {step : ℕ → Step} : ∀ (n : ℕ), (∀ k < n, (step k).Wf k) →
       ∀ {st st' : Sw} {t : ℕ → ℕ → ℤ} {c : ℕ → ℤ}, Rep K R n st t c →
-        sweep (masks K w t₀ R) R step n st = some st' →
+        sweep (masks K w ts R) R step n st = some st' →
           ∃ c', st'.C = pk K R c' ∧ ∀ r < R, |c' r| ≤ st'.Mc ∧
             ((∀ k < n, (step k).Ok k z r) → (c' r : ℝ) - st'.loss ≤ val n z st t c r)
   | 0, _, st, st', t, c, h, hs => by
@@ -489,7 +494,7 @@ theorem sweep_le {w t₀ : ℕ} (hw : w = fracBits) (hK : w + 1 ≤ K) (ht : t�
     have hn := hc n (Nat.lt_succ_self n)
     have key : ∀ st1 : Sw, (∃ t1 c1, Rep K R n st1 t1 c1 ∧
         ∀ r < R, (step n).Ok n z r → val n z st1 t1 c1 r ≤ val (n + 1) z st t c r) →
-        sweep (masks K w t₀ R) R step n st1 = some st' →
+        sweep (masks K w ts R) R step n st1 = some st' →
           ∃ c', st'.C = pk K R c' ∧ ∀ r < R, |c' r| ≤ st'.Mc ∧
             ((∀ k < n + 1, (step k).Ok k z r) →
               (c' r : ℝ) - st'.loss ≤ val (n + 1) z st t c r) := by
@@ -552,15 +557,15 @@ lemma start_spec (z : ℕ → ℝ) : ∀ (fs : List Lin) (r₀ : ℕ), r₀ + fs
           ite_true, ite_false, show r - r₀ = r - (r₀ + 1) + 1 by omega, List.getElem?_cons_succ]
         simp
 
-/-- **Every number that a sweep gives is a lower bound of its form**, if the steps are right in its
-lane. -/
-theorem run_le {step : ℕ → Step} {n : ℕ} (hc : ∀ k < n, (step k).Wf k)
-    {fs : List Lin} {vs : List ℤ} (h : run step n fs = some vs) :
+/-- `run_le` for lanes of `K` bits. -/
+lemma runWith_le (hK : fracBits + 1 ≤ K) (ht : ∀ t ∈ sizeBits, t ≤ K) {step : ℕ → Step} {n : ℕ}
+    (hc : ∀ k < n, (step k).Wf k) {fs : List Lin} {vs : List ℤ}
+    (hi : (fs.all fun f => f.1.all fun p => decide (p.1 < n)) = true)
+    (h : runWith K step n fs = some vs) :
     vs.length = fs.length ∧ ∀ (i : ℕ) (f : Lin), fs[i]? = some f →
       (∀ k < n, (step k).Ok k z i) → ((vs.getD i 0 : ℤ) : ℝ) ≤ f.2 + dotZ z 0 f.1.toList := by
-  unfold run at h
+  unfold runWith at h
   dsimp only at h
-  split_ifs at h with hi
   split at h
   · exact absurd h (by simp)
   · next st' hs =>
@@ -571,15 +576,15 @@ theorem run_le {step : ℕ → Step} {n : ℕ} (hc : ∀ k < n, (step k).Wf k)
       have := List.all_eq_true.1 hi f hf
       rw [← Array.all_toList, List.all_eq_true] at this
       simpa using this p hp
-    have h0 : Holds laneBits fs.length n (Array.replicate n (0 : ℤ)) fun _ _ => 0 :=
+    have h0 : Holds K fs.length n (Array.replicate n (0 : ℤ)) fun _ _ => 0 :=
       ⟨by simp, fun k hk => by simp [Array.getD_eq_getD_getElem?, hk, pk_zero]⟩
     obtain ⟨t, a1, a2, a3⟩ := start_spec (R := fs.length) z fs 0 (by omega) hi' _ _ h0
     have hj : ∀ r, (fs.map (·.2)).getD r 0 = match fs[r]? with
         | some f => f.2
         | none => 0 := by
       intro r; rw [List.getD_eq_getElem?_getD, List.getElem?_map]; cases fs[r]? <;> rfl
-    have hrep : Rep laneBits fs.length n
-        ⟨start laneBits fs 1 (Array.replicate n 0), join laneBits (fs.map (·.2)), 0,
+    have hrep : Rep K fs.length n
+        ⟨start K fs 1 (Array.replicate n 0), join K (fs.map (·.2)), 0,
           (fs.map fun f => absRow f.1).sum, (fs.map fun f => f.2.natAbs).sum⟩ t
         fun r => (fs.map (·.2)).getD r 0 := by
       refine ⟨by simpa using a1, fun k hk r hr => by simpa using a2 k hk r hr, ?_, fun r hr => ?_⟩
@@ -592,8 +597,8 @@ theorem run_le {step : ℕ → Step} {n : ℕ} (hc : ∀ k < n, (step k).Wf k)
         have : ∀ l : List ℕ, ∀ x ∈ l, x ≤ l.sum := fun l x hx => List.le_sum_of_mem hx
         exact_mod_cast this _ _ (List.mem_map_of_mem (f := fun f : Lin => f.2.natAbs)
           (List.getElem_mem hr))
-    obtain ⟨c', b1, b2⟩ := sweep_le (z := z) rfl (by decide) (by decide) n hc hrep hs
-    have hlanes := lanes_spec (w := fracBits) (t := smallBits) (K := laneBits) (by decide)
+    obtain ⟨c', b1, b2⟩ := sweep_le (z := z) rfl hK ht n hc hrep hs
+    have hlanes := lanes_spec (w := fracBits) (ts := sizeBits) (K := K) (by omega)
       (R := fs.length) (a := c') fun r hr => (b2 r hr).1.trans_lt (by exact_mod_cast hMc)
     rw [b1, hlanes]
     refine ⟨by simp, fun i f hf hz => ?_⟩
@@ -608,6 +613,20 @@ theorem run_le {step : ℕ → Step} {n : ℕ} (hc : ∀ k < n, (step k).Wf k)
     push_cast
     push_cast at h1
     simpa using h1
+
+/-- **Every number that a sweep gives is a lower bound of its form**, if the steps are right in its
+lane. -/
+theorem run_le {step : ℕ → Step} {n : ℕ} (hc : ∀ k < n, (step k).Wf k)
+    {fs : List Lin} {vs : List ℤ} (h : run step n fs = some vs) :
+    vs.length = fs.length ∧ ∀ (i : ℕ) (f : Lin), fs[i]? = some f →
+      (∀ k < n, (step k).Ok k z i) → ((vs.getD i 0 : ℤ) : ℝ) ≤ f.2 + dotZ z 0 f.1.toList := by
+  unfold run at h
+  split_ifs at h with hi
+  split at h
+  · exact runWith_le (by decide) (by decide) hc hi h
+  · next vs' h' =>
+    obtain rfl := Option.some.inj h
+    exact runWith_le (by decide) (by decide) hc hi h'
 
 end Sweep
 

@@ -25,12 +25,12 @@ integer.
 * `Lanes.pk`: the number that holds given lanes.
 * `Lanes.split`: `⌊x / 2^w⌋` of every lane, as positive parts and negative parts, by shifts and
   masks.
-* `Lanes.small`: whether every lane is below a power of 2. `Lanes.lanes`: the lanes read back.
+* `Lanes.capOf`: a bound of every lane. `Lanes.lanes`: the lanes read back.
 
 ## Main statements
 
 * `Lanes.split_spec`: **what `split` gives, lane by lane**.
-* `Lanes.small_spec`, `Lanes.lanes_spec`, `Lanes.pk_eq_zero`.
+* `Lanes.capOf_spec`, `Lanes.lanes_spec`, `Lanes.pk_eq_zero`.
 
 ## Tags
 
@@ -169,9 +169,9 @@ lemma pkN_land : ∀ {R : ℕ} {a b : ℕ → ℕ}, (∀ r < R, a r < 2 ^ K) →
 /-! ### Positive and negative parts -/
 
 /-- The lanes with `2^(K − 1)` added are natural numbers. -/
-lemma shifted {R : ℕ} {a : ℕ → ℤ} (h : ∀ r < R, |a r| < 2 ^ (K - 1)) (w t : ℕ) :
-    (pk K R a + (masks K w t R).half).toNat = pkN K R fun r => (a r + 2 ^ (K - 1)).toNat := by
-  have : pk K R a + (masks K w t R).half =
+lemma shifted {R : ℕ} {a : ℕ → ℤ} (h : ∀ r < R, |a r| < 2 ^ (K - 1)) (w : ℕ) (ts : List ℕ) :
+    (pk K R a + (masks K w ts R).half).toNat = pkN K R fun r => (a r + 2 ^ (K - 1)).toNat := by
+  have : pk K R a + (masks K w ts R).half =
       (pkN K R (fun r => (a r + 2 ^ (K - 1)).toNat) : ℤ) := by
     simp only [masks]
     rw [ones_mul, pk_cast, pk_cast, ← pk_add]
@@ -194,8 +194,9 @@ lemma split_lane {h v : ℕ} (hv : v < 2 ^ (h + 1)) :
 
 /-- **What `split` gives**: with every lane below `2^(K − 1)` in size, the positive and the negative
 part of `⌊a_r / 2^w⌋`, lane by lane. -/
-theorem split_spec {R w t : ℕ} (hw : w + 1 ≤ K) {a : ℕ → ℤ} (h : ∀ r < R, |a r| < 2 ^ (K - 1)) :
-    split (masks K w t R) (pk K R a) =
+theorem split_spec {R w : ℕ} {ts : List ℕ} (hw : w + 1 ≤ K) {a : ℕ → ℤ}
+    (h : ∀ r < R, |a r| < 2 ^ (K - 1)) :
+    split (masks K w ts R) (pk K R a) =
       (pkN K R fun r => (a r / 2 ^ w).toNat, pkN K R fun r => (-(a r / 2 ^ w)).toNat) := by
   set k := K - 1 - w with hk
   -- the lanes after the shift
@@ -218,7 +219,7 @@ theorem split_spec {R w t : ℕ} (hw : w + 1 ≤ K) {a : ℕ → ℤ} (h : ∀ r
     exact_mod_cast this
   have hlt : ∀ r < R, v r < 2 ^ K := fun r hr =>
     (hv r hr).2.trans_le (Nat.pow_le_pow_right (by omega) (by omega))
-  have e1 : ((pk K R a + (masks K w t R).half).toNat >>> w) &&& (masks K w t R).low =
+  have e1 : ((pk K R a + (masks K w ts R).half).toNat >>> w) &&& (masks K w ts R).low =
       pkN K R v := by
     rw [shifted h]
     simp only [masks]
@@ -235,7 +236,7 @@ theorem split_spec {R w t : ℕ} (hw : w + 1 ≤ K) {a : ℕ → ℤ} (h : ∀ r
         simp only [Nat.add_sub_cancel]
         linarith
       exact_mod_cast this
-  have e2 : (pkN K R v >>> k) &&& (masks K w t R).one = pkN K R fun r => (v r >>> k) &&& 1 := by
+  have e2 : (pkN K R v >>> k) &&& (masks K w ts R).one = pkN K R fun r => (v r >>> k) &&& 1 := by
     simp only [masks]
     rw [ones_eq, shift_land (by omega) ?_ hlt]
     exact Nat.one_lt_two_pow (by omega)
@@ -253,7 +254,8 @@ theorem split_spec {R w t : ℕ} (hw : w + 1 ≤ K) {a : ℕ → ℤ} (h : ∀ r
       omega
   unfold split
   dsimp only
-  rw [show (masks K w t R).w = w from rfl, show (masks K w t R).K - 1 - w = k from rfl, e1, e2, e3]
+  rw [show (masks K w ts R).w = w from rfl, show (masks K w ts R).K - 1 - w = k from rfl, e1, e2,
+    e3]
   refine Prod.ext ?_ ?_
   · refine pkN_congr fun r hr => ?_
     have := (hv r hr).1
@@ -266,18 +268,42 @@ theorem split_spec {R w t : ℕ} (hw : w + 1 ≤ K) {a : ℕ → ℤ} (h : ∀ r
     have h2 : ((2 ^ k : ℕ) : ℤ) = 2 ^ k := by push_cast; rfl
     omega
 
-/-- **What `small` says**: every lane is below `2^t`. -/
-theorem small_spec {R w t : ℕ} (ht : t ≤ K) {p : ℕ → ℕ} (hp : ∀ r < R, p r < 2 ^ K)
-    (h : small (masks K w t R) (pkN K R p) = true) : ∀ r < R, p r < 2 ^ t := by
-  unfold small at h
-  simp only [masks, beq_iff_eq] at h
-  rw [ones_mul, shift_land ht (by have := Nat.two_pow_pos (K - t); omega) hp] at h
-  intro r hr
-  have h1 := pkN_eq_zero h r hr
-  rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, Nat.mod_eq_of_lt] at h1
-  · exact (Nat.div_eq_zero_iff.1 h1).resolve_left (Nat.pos_iff_ne_zero.1 (Nat.two_pow_pos t))
-  · rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos t), ← pow_add, Nat.sub_add_cancel ht]
-    exact hp r hr
+/-- **What `capOf` gives is a bound of every lane.** -/
+theorem capOf_spec {R b : ℕ} {ts : List ℕ} (ht : ∀ t ∈ ts, t ≤ K) {p : ℕ → ℕ}
+    (hp : ∀ r < R, p r < 2 ^ K) (hb : ∀ r < R, p r ≤ b) :
+    ∀ r < R, p r ≤ capOf (pkN K R p) b (ts.map fun t => (t, ones K R * (2 ^ (K - t) - 1))) := by
+  induction ts with
+  | nil => exact hb
+  | cons t ts ih =>
+    intro r hr
+    have ht' := ht t (by simp)
+    rw [List.map_cons, capOf]
+    dsimp only
+    split_ifs with h
+    · refine le_min (hb r hr) ?_
+      rw [beq_iff_eq, ones_mul, shift_land ht' (by have := Nat.two_pow_pos (K - t); omega) hp] at h
+      have h1 := pkN_eq_zero h r hr
+      rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, Nat.mod_eq_of_lt] at h1
+      · exact ((Nat.div_eq_zero_iff.1 h1).resolve_left
+          (Nat.pos_iff_ne_zero.1 (Nat.two_pow_pos t))).le
+      · rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos t), ← pow_add, Nat.sub_add_cancel ht']
+        exact hp r hr
+    · exact ih (fun t h => ht t (by simp [h])) r hr
+
+/-- The bits of either number, lane by lane. -/
+lemma pkN_lor : ∀ {R : ℕ} {a b : ℕ → ℕ}, (∀ r < R, a r < 2 ^ K) → (∀ r < R, b r < 2 ^ K) →
+    pkN K R a ||| pkN K R b = pkN K R fun r => a r ||| b r
+  | 0, _, _, _, _ => by simp [pkN]
+  | R + 1, a, b, ha, hb => by
+    have ih := pkN_lor (R := R) (a := fun r => a (r + 1)) (b := fun r => b (r + 1))
+      (fun r hr => ha (r + 1) (by omega)) fun r hr => hb (r + 1) (by omega)
+    have h0 := ha 0 (by omega)
+    have h1 := hb 0 (by omega)
+    rw [pkN, pkN, pkN, ← ih]
+    refine Nat.eq_of_testBit_eq fun j => ?_
+    rw [Nat.testBit_or, testBit_cut h0, testBit_cut h1, testBit_cut (Nat.or_lt_two_pow h0 h1),
+      Nat.testBit_or, Nat.testBit_or]
+    split_ifs <;> rfl
 
 lemma lanesN_spec : ∀ {R : ℕ} {a : ℕ → ℕ}, (∀ r < R, a r < 2 ^ K) →
     lanesN K R (pkN K R a) = (List.range R).map a
@@ -291,10 +317,11 @@ lemma lanesN_spec : ∀ {R : ℕ} {a : ℕ → ℕ}, (∀ r < R, a r < 2 ^ K) �
     rfl
 
 /-- **The lanes read back.** -/
-theorem lanes_spec {R w t : ℕ} (hK : 0 < K) {a : ℕ → ℤ} (h : ∀ r < R, |a r| < 2 ^ (K - 1)) :
-    lanes (masks K w t R) R (pk K R a) = (List.range R).map a := by
+theorem lanes_spec {R w : ℕ} {ts : List ℕ} (hK : 0 < K) {a : ℕ → ℤ}
+    (h : ∀ r < R, |a r| < 2 ^ (K - 1)) :
+    lanes (masks K w ts R) R (pk K R a) = (List.range R).map a := by
   unfold lanes
-  rw [shifted h, show (masks K w t R).K = K from rfl, lanesN_spec, List.map_map]
+  rw [shifted h, show (masks K w ts R).K = K from rfl, lanesN_spec, List.map_map]
   · refine List.map_congr_left fun r hr => ?_
     have := abs_lt.1 (h r (List.mem_range.1 hr))
     simp only [Function.comp_apply]
@@ -312,8 +339,8 @@ theorem lanes_spec {R w t : ℕ} (hK : 0 < K) {a : ℕ → ℤ} (h : ∀ r < R, 
 /-- If the number is 0, so is every lane, when each is below half of `2^K`. -/
 lemma pk_eq_zero (hK : 0 < K) {R : ℕ} {a : ℕ → ℤ} (h : ∀ r < R, |a r| < 2 ^ (K - 1))
     (h0 : pk K R a = 0) : ∀ r < R, a r = 0 := by
-  have h1 := lanes_spec (w := 0) (t := 0) hK h
-  have h2 := lanes_spec (K := K) (w := 0) (t := 0) (R := R) (a := fun _ => 0) hK
+  have h1 := lanes_spec (w := 0) (ts := []) hK h
+  have h2 := lanes_spec (K := K) (w := 0) (ts := []) (R := R) (a := fun _ => 0) hK
     fun r _ => by simp
   rw [h0, ← pk_zero (K := K) R, h2] at h1
   intro r hr

@@ -223,7 +223,7 @@ def checkShared (S : Shared) (Q : GraphProof.Query) (t : Tree) : Bool :=
       if sl.isEmpty then
         ((S.ranged.get).any fun k =>
           GraphFast.todoOk Q S.tab k (GraphFast.todo exactA Q t k.st [] []) &&
-            GraphFast.partsOk exactA Q S.tab S.frows false t k.st) ||
+            GraphFast.allParts exactA Q S.tab S.frows false t k.st) ||
         ((S.exact.get).any fun st =>
           Par.all (GraphProof.oblOk Q S.tab) (GraphProof.obls exactA Q S.tab st t))
       else GraphFast.treeOk exactA Q S.tab S.frows st (.ranges t sl)

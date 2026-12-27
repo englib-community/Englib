@@ -29,8 +29,6 @@ structure Masks where
   K : Nat
   /-- The low bits that `split` drops. -/
   w : Nat
-  /-- The bits of a part that `small` allows. -/
-  t : Nat
   /-- 1 in each lane. -/
   one : Nat
   /-- `2^(K − 1)` in each lane. -/
@@ -39,14 +37,14 @@ structure Masks where
   low : Nat
   /-- `2^(K − 1 − w)` in each lane. -/
   top : Nat
-  /-- The low `K − t` bits of each lane. -/
-  high : Nat
+  /-- Numbers of bits `t`, each with the low `K − t` bits of each lane. -/
+  caps : List (Nat × Nat)
 
-/-- The constants for `R` lanes. -/
-def masks (K w t R : Nat) : Masks :=
+/-- The constants for `R` lanes; `ts` are the sizes that `capOf` tells apart, in bits. -/
+def masks (K w : Nat) (ts : List Nat) (R : Nat) : Masks :=
   let o := ones K R
-  { K, w, t, one := o, half := (o * 2 ^ (K - 1) : Nat), low := o * (2 ^ (K - w) - 1),
-    top := o * 2 ^ (K - 1 - w), high := o * (2 ^ (K - t) - 1) }
+  { K, w, one := o, half := (o * 2 ^ (K - 1) : Nat), low := o * (2 ^ (K - w) - 1),
+    top := o * 2 ^ (K - 1 - w), caps := ts.map fun t => (t, o * (2 ^ (K - t) - 1)) }
 
 /-- `⌊x / 2^w⌋` for every lane `x` of `X` at once, as two numbers with lanes that are not negative:
 the positive parts and the negative parts. -/
@@ -57,8 +55,11 @@ def split (M : Masks) (X : Int) : Nat × Nat :=
   let p := v &&& (s * 2 ^ h - s)
   (p, p + M.top - v)
 
-/-- Whether every lane is below `2^t`. -/
-def small (M : Masks) (P : Nat) : Bool := (P >>> M.t) &&& M.high == 0
+/-- A bound of every lane of `P`: the first `2^t` of `caps` that is above them all, or `b`, known to
+be a bound. -/
+def capOf (P : Nat) (b : Nat) : List (Nat × Nat) → Nat
+  | [] => b
+  | c :: cs => if (P >>> c.1) &&& c.2 == 0 then min b (2 ^ c.1) else capOf P b cs
 
 /-- The first `R` lanes, as natural numbers. -/
 def lanesN (K : Nat) : Nat → Nat → List Nat

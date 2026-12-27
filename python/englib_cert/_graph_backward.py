@@ -10,6 +10,8 @@ or by its box. Nothing here is trusted: the checker computes every bound again.
 
 from __future__ import annotations
 
+import copy
+
 import numpy as np
 
 from ._backward import (BATCH, DECAY, LONG_DECAY, LONG_STEPS, MARGIN, MOVES, RATE, STARTS, STEPS)
@@ -31,14 +33,21 @@ FEW_INPUTS = 8
 WON = 0.1
 
 
+#: The part of entries that are not 0 from which a matrix is kept as an array: quicker than a sparse
+#: one from there on.
+DENSE = 0.2
+
+
 def _matrix(rows, n):
-    """A matrix from sparse rows: sparse when scipy is installed."""
+    """A matrix from sparse rows: sparse when most entries are 0 and scipy is installed."""
     i = [k for k, row in enumerate(rows) for _ in row]
     j = [p[0] for row in rows for p in row]
     v = [float(p[1]) for row in rows for p in row]
     try:
         from scipy.sparse import csr_matrix
     except ImportError:
+        csr_matrix = None
+    if csr_matrix is None or len(v) > DENSE * len(rows) * n:
         W = np.zeros((len(rows), n))
         np.add.at(W, (np.array(i, int), np.array(j, int)), v)
         return W
@@ -158,11 +167,22 @@ class Graph:
                        if op[0] == "recip" or lib.get(op[0]) is not None]
         self.softs = [i for i, op in enumerate(self.ops) if op[0] == "softmax" and (
             self.prec is None or (lib["exp"] is not None and run[2].get(None, True)))]
+        self._softs = self.softs
         #: The operations with a factor per output.
         self.mixed = self.pools + self.curves + self.softs
         self._memo: dict = {}
         #: What rounding adds to the boxes of the smooth operations, at the root.
         self.extra: dict = {}
+        #: The ranges found, by box: the disjuncts of a property often have the same one.
+        self._found: dict = {}
+
+    def on(self, lo, hi):
+        """The same graph on another box of its input (its boxes are not those of ``run``)."""
+        S = copy.copy(self)
+        S.lo, S.hi = (np.array([float(v) for v in side]) for side in (lo, hi))
+        S.boxes, S.err, S._memo, S.softs = None, [None] * len(self.ops), {}, self._softs
+        S.mixed = S.pools + S.curves + S.softs
+        return S
 
     def _more(self, e, M):
         """An error ``e`` of a value at most ``M``, with the rounding of an output."""
@@ -445,6 +465,10 @@ class Graph:
     def ranges(self):
         """The boxes of the nodes as the checker finds them: interval propagation, then
         ``ranges``."""
+        key = None if self.prec is not None else (self.lo.tobytes(), self.hi.tobytes())
+        if key in self._found:
+            low, up, self.softs, self.mixed, self.err = self._found[key]
+            return list(low), list(up)
         if self.boxes is not None:
             low, up = ([box[side] for box in self.boxes] for side in (0, 1))
         else:
@@ -460,6 +484,9 @@ class Graph:
         self._narrow(low, up)
         if self.softs:
             self._narrow(low, up, lambda i, A: np.ones(A.shape))
+        if key is not None:
+            self._found.clear()
+            self._found[key] = (list(low), list(up), self.softs, self.mixed, self.err)
         return low, up
 
     def prefix(self):
@@ -764,7 +791,7 @@ def _by_input(ops, S, goals, goal, mix, max_leaves):
     out, todo, leaves = [], [(S.lo, S.hi)], 0
     while todo:
         lo, hi = todo.pop()
-        T = Graph(ops, lo, hi, run)
+        T = S.on(lo, hi)
         T.extra = extra
         low, up = T.ranges()
         low[0] = np.broadcast_to(low[0], (m, len(lo)))
@@ -880,12 +907,13 @@ def _curve_cut(S, low, up, As, p):
     return cut, gain
 
 
-def search(ops, lo, hi, claims, any_of, max_leaves, test, run=None):
+def search(ops, lo, hi, claims, any_of, max_leaves, test, run=None, graph=None):
     """The steps of a proof, or None when these bounds do not give one (a claim that holds by almost
     nothing, or a smooth activation whose box is too wide). The arguments are those of
     ``_backward.search``, with the operations of ``_expand`` for the network; ``run``, that of
-    ``Graph``, for claims on the network as run in floating point."""
-    S, mix = Graph(ops, lo, hi, run), bool(any_of)
+    ``Graph``, for claims on the network as run in floating point; ``graph``, the ``Graph`` of the same
+    operations on this box, if there is one already."""
+    S, mix = graph or Graph(ops, lo, hi, run), bool(any_of)
     rows = [(a, c, d) for a, c, d, _ in any_of] if mix else [([], c, d) for c, d in claims]
     n_out = S.size[-1]
     C = np.array([[-float(v) for v in c] or [0.0] * n_out for _, c, _ in rows])
