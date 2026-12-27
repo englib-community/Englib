@@ -32,7 +32,8 @@
     `capacity-design` (not in 0.9.4); a factor of 0 or below in the amplified groups of `capacity-design` (not in
     0.9.4); a coverage factor of 0 in `calibration-chain` and `uncertainty-budget`; `modulusBits` 0 in
     `logic-arithmetic`; a ratio of 0 in `vessel`; a steam constant of 0 in `containment`; a limit without a value
-    in `machines`; no claim at all in `frequency-bands`, `logic-property` and `net-graph-slopes`; no start of a
+    in `machines`; no claim at all in `frequency-bands`, `logic-property` and `net-graph-slopes` (not in
+    0.9.4); no start of a
     fault or no hazard in `fault-spread`; and nothing to check (no part, item,
     box, zone, state or equation) in `bill`, `box-stack`, `capacity-design`, `clash`, `dc-power-flow` (generators),
     `feature-control`, `float-error-bound`, `fixed-point-controller`, `flow-network-balance`, `forced-vibration`,
