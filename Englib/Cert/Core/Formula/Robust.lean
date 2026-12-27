@@ -443,7 +443,7 @@ def verifyRobust (c : RobustLit) : Except String VerifiedRobust := do
   let I := Formula.encloseQ box f
   if h : (Formula.checkPinnedQ f low high depth box || Formula.checkSplitMVQ f low high depth box) =
       true then
-    pure ⟨f, box, low, high, Bool.eq_true_of_not_eq_false given, depth, I, h⟩
+    pure ⟨f, box, low, high, by simpa only [Bool.not_eq_false] using given, depth, I, h⟩
   else
     -- without a range on the box: is there a range at each point tried?
     match if I.isSome then none else (testPoints box).find? fun b => (Formula.encloseQ b f).isNone

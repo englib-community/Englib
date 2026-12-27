@@ -7,7 +7,8 @@
 A `robust` certificate gives:
 
 - a `formula`: a tree of inputs, numbers and the operations `add`, `sub`, `mul`, `div`, `neg`,
-  `pow`, `sqrt`, `exp`, `log`, `sin`, `cos`, `atan` and `asin` (angles in radians), the number `{"op": "pi"}`, and
+  `pow`, `sqrt`, `exp`, `log`, `sin`, `cos`, `atan` and `asin` (angles in radians), `min` and `max`
+  (of two values), `abs`, the number `{"op": "pi"}`, and
   tables `{"op": "table", "args": [a], "points": [[x, y], ...]}` read by linear interpolation (the
   `x` must increase, and the range of `a` must lie within the table), and tables of two inputs
   `{"op": "table2", "args": [a, b], "rows": [{"at": y, "points": [[x, z], ...]}, ...]}`: each
@@ -26,7 +27,8 @@ A `robust` certificate gives:
 - optionally `split`: how many times the checker may cut the ranges in half (default 12).
 
 In Python, build the formula with `inp(i)`, the usual operators, `sqrt`, `exp`, `log`, `sin`,
-`cos`, `tan`, `atan`, `asin`, `acos`, `PI` and `table(f, points)`. Schema:
+`cos`, `tan`, `atan`, `asin`, `acos`, `abs`, `minimum`, `maximum`, `clip`, `PI` and
+`table(f, points)`. Schema:
 [`schemas/robust.schema.json`](../../schemas/robust.schema.json).
 
 **What it proves**: for every real value of the inputs in their ranges, the formula stays within
@@ -35,6 +37,20 @@ too wide, it tries a second range: the value at the centre of the box, plus each
 range times how far that input can move from the centre (the mean-value form). It keeps the
 overlap of the two. If that is still too wide, it cuts an input range in half (the one whose cut
 narrows the result most) and checks each piece, up to 4096 pieces.
+
+**Where the formula is defined.** A check that passes also shows that the formula has a value at every
+point of the ranges: no divisor is 0, no square root is taken of a negative number, no logarithm of a
+number that is not above 0, and no table is read outside its points (`VerifiedRobust.defined`). The
+bounds on the whole ranges may be too wide to show this: in `√(φ² − λ²)`, `φ²` and `λ²` are bounded
+apart, so the difference may look negative. The checker then cuts the input that narrows this
+difference most, until every piece is fine. It refuses the certificate if some piece is not.
+Two limits remain. If the argument reaches exactly 0 inside the ranges, as in `√(x² − 2 x y + y²)` at
+`x = y`, no cut helps: write `abs(x − y)`. And `root`, `equations`, `measurement-uncertainty` and
+`formula-cases` still need a value on the whole ranges, without cuts.
+
+**Corners.** `min`, `max` and `abs` have no derivative at their corner. The checker uses the slope
+between two points instead: on one side of the corner that of the active part, and across it a range
+that spans both parts. So everything that works with slopes also works with them.
 
 Before it cuts, the checker fixes some inputs at one end of their range. If the formula only rises
 as an input grows, its lowest value has that input at the low end, so the input is fixed there

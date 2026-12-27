@@ -418,8 +418,8 @@ class Natural(Case):
         p = englib.prove(f, lambda y: y <= 9, x=(1, 2))
         self.assertTrue(any("x < 3 is true" in e for e in p.evidence))
         self.assertTrue(englib.prove(f, lambda y: y <= 9, x=(3, 4)))
-        for g in [f, lambda x: x if x == 3 else 0 * x, lambda x: max(x, 3), lambda x: x if x != 2
-                  else 0,
+        for g in [f, lambda x: x if x == 3 else 0 * x, lambda x: sorted([x, 3])[0],
+                  lambda x: x if x != 2 else 0,
                   lambda x: x if x in (2, 9) else 5, lambda x: x if x > 1 and x < 3 else 1 / x]:
             with self.assertRaises(TypeError) as e:
                 englib.prove(g, lambda y: y <= 1e9, x=(1, 4))
@@ -432,6 +432,54 @@ class Natural(Case):
             with self.assertRaises(TypeError):
                 old()
         self.assertTrue(englib.within(f, x=(1, 2), high=9))
+
+    def test_min_max(self):
+        """``min``, ``max``, ``abs`` and those of numpy are operations of the formula, for all
+        ranges."""
+        from englib._reading import Symbol, trace
+        from englib_cert import formula_value
+
+        def tree(f):
+            got, taken = trace(f, "f", [Symbol(0, "x"), Symbol(1, "y")], ["x", "y"], [-4, -4],
+                               [4, 4])
+            self.assertEqual(taken, [])
+            return got.tree
+
+        def ops(t):
+            return {t["op"], *(o for a in t["args"] for o in ops(a))} if "op" in t else set()
+
+        def nested(x, y):
+            def inner(z):
+                return min(z, 1)
+            return inner(x) + max([x, y])
+        cases = [(lambda x, y: min(x, y, 1), {"min"}), (lambda x, y: max(x, -y), {"max", "neg"}),
+                 (lambda x, y: abs(x - y), {"abs", "sub"}), (nested, {"min", "add", "max"}),
+                 (lambda x, y: x * min(2, 3) + max([1, 2]), {"mul", "add"})]
+        if np is not None:
+            cases += [(lambda x, y: np.clip(x * y, -2, 2), {"min", "max", "mul"}),
+                      (lambda x, y: np.clip(x, None, 2), {"min"}),
+                      (lambda x, y: np.clip(1.5, x, 5), {"min", "max"}),
+                      (lambda x, y: x.clip(-1, y), {"min", "max"}),
+                      (lambda x, y: np.minimum(x, 2) - np.fmax(y, 0), {"min", "max", "sub"}),
+                      (lambda x, y: np.abs(x) + np.fabs(y), {"abs", "add"})]
+        for f, want in cases:
+            t = tree(f)
+            self.assertEqual(ops(t), want)
+            for x, y in [(-3.5, 2), (0, 0), (1, 1), (2.5, -4), (4, 3)]:
+                self.assertAlmostEqual(formula_value(t, [x, y]), float(
+                    f(np.float64(x), y) if np is not None else f(x, y)))
+        self.assertEqual(tree(lambda x, y: min(x, y)), englib.formula("min(x, y)", "xy").tree)
+        self.assertEqual(ops(englib.formula("max(x, y, 1) + abs(x)", "xy").tree),
+                         {"max", "add", "abs"})
+        with self.assertRaises(ValueError):
+            englib.formula("min(x)", "xy")
+        self.assertTrue(englib.within(englib.robust(x=(1, 4), high=3)(lambda x: min(x, 3)),
+                                      x=(1, 4), high=3))
+
+        def smaller(a):
+            return min(a, 3)
+        with self.assertRaisesRegex(TypeError, r"np.minimum\(a, b\)"):
+            englib.prove(lambda x: 1 * smaller(x), lambda y: y <= 3, x=(1, 4))
 
     def test_not_a_formula(self):
         def swallow(x):
@@ -1096,6 +1144,30 @@ class WithChecker(Case):
         self.assertEqual(e.exception.counterexample, {"w": 25000, "L": 6.6})
         self.assertGreater(e.exception.output, 235e6)
         self.assertTrue(englib.within(stress, w=(20e3, 25e3), L=(5.8, 6.2), high=235e6))
+
+    @needs_numpy
+    def test_corners(self):
+        """The three stories of ``examples/python/formulas_with_limits.py``, and formulas without a
+        value somewhere."""
+        def factor(h, w):
+            s = 0.21 * h
+            f = (1 + 0.3 * max(s - 0.2, 0) + s**2) / 2
+            return min(1, 1 / (f + np.sqrt(f**2 - s**2))) / w
+        self.assertTrue(englib.within(factor, h=(1, 10), w=(1e5, 1.2e5), low=1e-6))
+        with self.assertRaises(englib.Disproved) as e:
+            englib.within(factor, h=(1, 10), w=(1e5, 1.2e5), low=5e-6)
+        self.assertEqual(e.exception.counterexample["h"], 10)
+        ask = dict(e=(-5, 5), v=(-10, 10))
+        self.assertTrue(englib.prove(lambda e, v: np.clip(3 * e - v / 2, -2, 2),
+                                     lambda u: abs(u) <= 2, **ask))
+        with self.assertRaises(englib.Disproved):
+            englib.prove(lambda e, v: np.clip(3 * e - v / 2, -2, 2), lambda u: u <= 1.99, **ask)
+        for f, why in ((lambda x: np.sqrt(x - 1), "square root of x - 1, which is negative"),
+                       (lambda x: 1 / np.maximum(x, 0), "the divisor max\\(x, 0\\) is 0"),
+                       (lambda x: np.log(x), "logarithm of x")):
+            with self.assertRaisesRegex(englib.NotProven, "no value at x = -?[0-9.]+: .*" + why):
+                englib.within(f, x=(-1, 4), high=1e9)
+        self.assertTrue(englib.root(lambda x: min(x, 2 * x) - 1, (0.5, 2), unique=True))
 
     def test_statistics(self):
         p = englib.error_rate([1] * 17 + [0] * 483)

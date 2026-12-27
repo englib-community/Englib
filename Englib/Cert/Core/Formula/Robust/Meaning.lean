@@ -43,9 +43,9 @@ end Englib.Cert
 namespace Englib.Cert
 
 
-/-- **What `robustOk` proves about definedness**: with at least one limit, the formula is defined for
-every real input in the box (no division by 0, no square root of a negative number, no table read
-outside its points). -/
+/-- **What `robustOk` proves about definedness**: with at least one limit, the formula is defined
+for every real input in the box (no division by 0, no square root of a negative number, no table
+read outside its points). -/
 theorem robustOk_defined {f : Formula} {low high : Option ℚ} {depth : ℕ}
     {box : Array (Interval ℚ)} (h : robustOk f low high depth box = true)
     (hl : low.isSome ∨ high.isSome) {x : ℕ → ℝ} (hx : Formula.InBox box x) :

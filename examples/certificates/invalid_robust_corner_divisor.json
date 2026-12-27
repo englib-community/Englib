@@ -1,0 +1,30 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "const": 1
+   },
+   {
+    "op": "max",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "const": 0
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "x",
+   "lo": -1,
+   "hi": 2
+  }
+ ],
+ "high": 1000000
+}

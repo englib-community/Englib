@@ -1,0 +1,232 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "op": "min",
+      "args": [
+       {
+        "const": 1
+       },
+       {
+        "op": "div",
+        "args": [
+         {
+          "const": 1
+         },
+         {
+          "op": "add",
+          "args": [
+           {
+            "op": "div",
+            "args": [
+             {
+              "op": "add",
+              "args": [
+               {
+                "op": "add",
+                "args": [
+                 {
+                  "const": 1
+                 },
+                 {
+                  "op": "mul",
+                  "args": [
+                   {
+                    "const": 0.3
+                   },
+                   {
+                    "op": "max",
+                    "args": [
+                     {
+                      "op": "sub",
+                      "args": [
+                       {
+                        "op": "mul",
+                        "args": [
+                         {
+                          "const": 0.21
+                         },
+                         {
+                          "input": 0
+                         }
+                        ]
+                       },
+                       {
+                        "const": 0.2
+                       }
+                      ]
+                     },
+                     {
+                      "const": 0
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "op": "pow",
+                "args": [
+                 {
+                  "op": "mul",
+                  "args": [
+                   {
+                    "const": 0.21
+                   },
+                   {
+                    "input": 0
+                   }
+                  ]
+                 }
+                ],
+                "n": 2
+               }
+              ]
+             },
+             {
+              "const": 2
+             }
+            ]
+           },
+           {
+            "op": "sqrt",
+            "args": [
+             {
+              "op": "sub",
+              "args": [
+               {
+                "op": "pow",
+                "args": [
+                 {
+                  "op": "div",
+                  "args": [
+                   {
+                    "op": "add",
+                    "args": [
+                     {
+                      "op": "add",
+                      "args": [
+                       {
+                        "const": 1
+                       },
+                       {
+                        "op": "mul",
+                        "args": [
+                         {
+                          "const": 0.3
+                         },
+                         {
+                          "op": "max",
+                          "args": [
+                           {
+                            "op": "sub",
+                            "args": [
+                             {
+                              "op": "mul",
+                              "args": [
+                               {
+                                "const": 0.21
+                               },
+                               {
+                                "input": 0
+                               }
+                              ]
+                             },
+                             {
+                              "const": 0.2
+                             }
+                            ]
+                           },
+                           {
+                            "const": 0
+                           }
+                          ]
+                         }
+                        ]
+                       }
+                      ]
+                     },
+                     {
+                      "op": "pow",
+                      "args": [
+                       {
+                        "op": "mul",
+                        "args": [
+                         {
+                          "const": 0.21
+                         },
+                         {
+                          "input": 0
+                         }
+                        ]
+                       }
+                      ],
+                      "n": 2
+                     }
+                    ]
+                   },
+                   {
+                    "const": 2
+                   }
+                  ]
+                 }
+                ],
+                "n": 2
+               },
+               {
+                "op": "pow",
+                "args": [
+                 {
+                  "op": "mul",
+                  "args": [
+                   {
+                    "const": 0.21
+                   },
+                   {
+                    "input": 0
+                   }
+                  ]
+                 }
+                ],
+                "n": 2
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "const": 1835
+     }
+    ]
+   },
+   {
+    "input": 1
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "height in m",
+   "lo": 1,
+   "hi": 10
+  },
+  {
+   "name": "load in kN",
+   "lo": 200,
+   "hi": 250
+  }
+ ],
+ "low": 1.4
+}

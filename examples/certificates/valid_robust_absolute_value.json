@@ -1,0 +1,41 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "sub",
+  "args": [
+   {
+    "op": "abs",
+    "args": [
+     {
+      "input": 0
+     }
+    ]
+   },
+   {
+    "op": "max",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "op": "neg",
+      "args": [
+       {
+        "input": 0
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "x",
+   "lo": -1,
+   "hi": 2
+  }
+ ],
+ "low": -0.01,
+ "high": 0.01
+}

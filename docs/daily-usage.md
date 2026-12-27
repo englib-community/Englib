@@ -70,10 +70,22 @@ else would not be what was proved, and raises an exception.
 
 ### What a formula may contain
 
-`+ - * / **`, numbers, and numpy functions: `np.sqrt`, `np.exp`, `np.log`, `np.sin`, `np.abs`, `np.hypot`, … Use
-these in place of those of `math`, which take only one number at a time.
+`+ - * / **`, numbers, `min`, `max`, `abs`, and numpy functions: `np.sqrt`, `np.exp`, `np.log`, `np.sin`,
+`np.clip`, `np.hypot`, … Use these in place of those of `math`, which take only one number at a time.
 
-**`if`, `min` and `max`.** Englib reads the function once, for whole ranges. So a comparison in it must have *the same
+So a limited command can be written as usual:
+
+```python
+def command(error, speed):
+    return np.clip(3 * error - 0.5 * speed, -2, 2)
+
+englib.prove(command, lambda u: abs(u) <= 2, error=(-5, 5), speed=(-10, 10))
+```
+
+The formula needs a value everywhere in the ranges. If a divisor can be 0, or a square root can be taken of a
+negative number, you get an error that says where.
+
+**`if`.** Englib reads the function once, for whole ranges. So a comparison in it must have *the same
 answer for every input in the ranges*. With spans from 5.8 to 6.2 m, `if L > 5:` is fine, and `if L > 6:` is not. Then
 you get an error that names the line:
 
@@ -83,8 +95,8 @@ answer for all inputs in the ranges, or Englib cannot see it. State one claim fo
 the answer stays the same
 ```
 
-For the smaller or the greater of two numbers, write `np.minimum(a, b)` or `np.maximum(a, b)`. This works for all
-ranges, but a claim close to the limit may then stay without a proof.
+`min` and `max` do not need this: they work for all ranges. Only in a function that your function calls, write
+`np.minimum(a, b)` and `np.maximum(a, b)`.
 
 ### Inputs
 
@@ -445,8 +457,8 @@ with englib.checks() as block:
 print(block)        # one line per check; raises at the end if one failed
 ```
 
-**Formulas** for `robust` and `within` are those of the first section: `+ - * / **` and numpy
-functions, and `if` only where its answer is the same on the whole ranges.
+**Formulas** for `robust` and `within` are those of the first section: `+ - * / **`, `min`, `max`,
+`abs` and numpy functions, and `if` only where its answer is the same on the whole ranges.
 
 **Numbers.** A float counts as the decimal it prints as: `0.1` is exactly 1/10. A `Fraction` or
 an `int` is exact. So the check is about the numbers you see.
@@ -485,7 +497,7 @@ englib.ivp('(q - 0.01*sqrt(2*9.81*h))/2', 'h', t, h, 'high', 1.5, ...
 A check that fails stops with the error `englib:NotProven`; add `'strict', false` to get the
 answer as a struct (`ok`, `what`, `summary`, `error`, `evidence`, `value`). Formulas are text:
 `+ - * / ^` (also `.* ./ .^`), `pi`, `sqrt`, `exp`, `log`, `log10`, `sin`, `cos`, `tan`, `atan`,
-`asin`, `acos`.
+`asin`, `acos`, `abs`, `min(a, b)`, `max(a, b)`.
 
 The functions call `python3 -m englib`, so Python with numpy and scipy must be installed (set
 `ENGLIB_PYTHON` to use another Python). They run in Octave 7 or later and in MATLAB R2016b or

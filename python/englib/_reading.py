@@ -1,9 +1,10 @@
 """Reading a function: its inputs and their ranges, and what it does with symbols in place of
 numbers.
 
-A function is read by calling it once with symbols. ``min``, ``max`` and ``abs`` become operations of
-the formula. A comparison in it (``if``, ``and``) is answered only when the answer is the same for every input in the ranges, worked out with exact
-fractions. Everything else that cannot be read raises an error that names the line of the function.
+A function is read by calling it once with symbols. ``min``, ``max`` and ``abs`` become operations
+of the formula. A comparison in it (``if``, ``and``) is answered only when the answer is the same
+for every input in the ranges, worked out with exact fractions. Everything else that cannot be read
+raises an error that names the line of the function.
 """
 
 from __future__ import annotations
@@ -273,8 +274,8 @@ def words(tree: dict, names: list[str], top: bool = True) -> str:
 
 
 def undefined(tree: dict, names, low, high, surely: bool = False) -> str | None:
-    """The first operation of a formula that may have no value on the box, in words. ``surely``: only
-    one that has none at any point of the box, which is then one point."""
+    """The first operation of a formula that may have no value on the box, in words. ``surely``:
+    only one that has none at any point of the box, which is then one point."""
     for a in tree.get("args", []):
         if found := undefined(a, names, low, high, surely):
             return found
@@ -353,13 +354,13 @@ def _where(fn, error) -> tuple[str, str]:
 
 
 #: What a function may be made of, for the errors.
-ALLOWED = ("a design formula is made of + - * / **, numbers, numpy functions (np.sqrt, np.exp, "
-           "np.log, np.sin, np.minimum, np.clip, np.abs, ...), min, max, abs and other such functions")
+ALLOWED = ("a design formula is made of + - * / **, numbers, min, max, abs, numpy functions "
+           "(np.sqrt, np.exp, np.log, np.sin, np.clip, ...) and other such functions")
 
 
 def _chosen(usual, pick):
-    """``min`` or ``max`` for a function while it is read: an operation of the formula when one of the
-    values is a formula, and the usual function otherwise."""
+    """``min`` or ``max`` for a function while it is read: an operation of the formula when one of
+    the values is a formula, and the usual function otherwise."""
     def choose(*args, **options):
         values = list(args[0]) if len(args) == 1 else args
         if options or not any(isinstance(v, Formula) for v in values):
@@ -377,8 +378,11 @@ def _uses(code, name: str) -> bool:
 
 
 def readable(fn):
-    """``fn`` with ``min`` and ``max`` that read formulas: a copy, for reading only. Functions that it
-    calls are not changed."""
+    """``fn`` with ``min`` and ``max`` that read formulas: a copy, for reading only. Functions that
+    it calls are not changed."""
+    while isinstance(fn, types.FunctionType) and hasattr(fn, "__wrapped__") and \
+            Path(fn.__code__.co_filename).parent == Path(__file__).parent:
+        fn = fn.__wrapped__                     # under ``englib.robust``
     own = getattr(fn, "__func__", fn)
     if not isinstance(own, types.FunctionType):
         return fn
