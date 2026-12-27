@@ -25,6 +25,9 @@ from ._results import StaleProof
 #: From this many products on, numpy runs the network, if it is installed.
 NUMPY_FROM = 400
 
+#: How many products numpy keeps in memory at once, for a call with many rows.
+AT_ONCE = 2 ** 22
+
 #: Accuracy assumed of the elementary functions, in unit roundoffs of the format. They are computed
 #: in binary64 by the functions of `math` and then rounded: for a narrower format, 1 for the
 #: rounding and far less than 1 for the function; for binary64 itself, errors of a few units in the
@@ -41,7 +44,10 @@ calls = threading.local()
 class Output:
     """The outputs of a network: ``y.name``, ``y["name"]``, ``y[0]``, or iterate. They cannot be
     changed. ``largest`` is the name (or the number) of the greatest one, the answer of a
-    classifier. With a single output, ``float(y)`` is its value."""
+    classifier. With a single output, ``float(y)`` is its value.
+
+    After a call with columns of numbers, each output is a column (a numpy array), and so is
+    ``largest``. ``y._asdict()`` gives a dictionary, for example for ``pandas.DataFrame``."""
 
     __slots__ = ("_values", "_names")
 
@@ -53,12 +59,18 @@ class Output:
         raise AttributeError("the output of a network cannot be changed")
     __delattr__ = __setattr__
 
+    def __reduce__(self):
+        return Output, (self._values, self._names)
+
     def __getattr__(self, name):
         if name.startswith("_") or not self._names or name not in self._names:
             raise AttributeError(f"there is no output {name!r}"
                                  + (f": the outputs are {', '.join(self._names)}" if self._names
                                     else ": use y[0], or name the outputs in englib.network"))
         return self._values[self._names.index(name)]
+
+    def __dir__(self):
+        return [*super().__dir__(), *(self._names or ())]
 
     def __getitem__(self, k):
         if isinstance(k, str):
@@ -73,23 +85,41 @@ class Output:
     def __iter__(self):
         return iter(self._values)
 
+    def _columns(self) -> bool:
+        return hasattr(self._values[0], "shape")
+
     def __float__(self) -> float:
-        if len(self._values) != 1:
-            raise TypeError(f"there are {len(self._values)} outputs: choose one")
+        if len(self._values) != 1 or self._columns():
+            raise TypeError("float(y) is for one number: choose an output, such as y[0]")
         return self._values[0]
 
     @property
     def largest(self):
+        if self._columns():
+            import numpy as np
+            k = np.argmax(np.stack(self._values), axis=0)
+            return np.array(self._names)[k] if self._names else k
         k = max(range(len(self._values)), key=self._values.__getitem__)
         return self._names[k] if self._names else k
 
+    def _asdict(self) -> dict:
+        """The outputs by name, or by number."""
+        return dict(zip(self._names or range(len(self._values)), self._values))
+
     def __array__(self, dtype=None, copy=None):
         import numpy as np
-        return np.array(self._values, dtype=dtype)
+        y = np.array(self._values, dtype=dtype)
+        return y.T if self._columns() else y
 
     def __repr__(self) -> str:
-        names = self._names or [str(k) for k in range(len(self._values))]
-        return "Output(" + ", ".join(f"{n}={v:.6g}" for n, v in zip(names, self._values)) + ")"
+        if self._columns():
+            return (f"Output({', '.join(map(str, self._asdict()))}: columns of "
+                    f"{len(self._values[0])} rows)")
+        return "Output(" + ", ".join(f"{n}={v:.6g}" for n, v in self._asdict().items()) + ")"
+
+
+class WrongShape(TypeError):
+    """An array, or columns, that do not fit the network."""
 
 
 class Traced:
@@ -171,7 +201,9 @@ def as_nodes(layers) -> list[dict]:
 class Network:
     """A network with its number format and the names of its inputs and outputs. Made by
     ``englib.network``. Call it with one number for each input, by position or by name, or with one
-    vector; it gives an ``Output``."""
+    vector; it gives an ``Output``. With columns in place of numbers (numpy arrays, columns of a
+    pandas table, ``net(**table)``), it runs every row, and each output is a column. The last bits
+    of a number may differ between the two ways, as the proofs allow."""
 
     def __init__(self, nodes, n, inputs, outputs, fmt, library, source, integers=None, file=None):
         put = self.__dict__.__setitem__
@@ -191,6 +223,7 @@ class Network:
         put("_kept", None if source is None else _copy(source()))
         put("_plain", source is not None and _plain(source()))
         put("_run", None)
+        put("_run_table", None)
         put("_prints", {})
         smooth = {SMOOTH[op[0]] for op in self._ops if op[0] in SMOOTH}
         c = SMOOTH_ACCURACY_BINARY64 if fmt == "binary64" else SMOOTH_ACCURACY
@@ -201,9 +234,16 @@ class Network:
         raise AttributeError("a network cannot be changed: make a new one with englib.network")
     __delattr__ = __setattr__
 
+    def __reduce__(self):
+        return _again, (self.nodes, self.n_inputs, self.inputs, self.outputs, self.format,
+                        self.library, self.integers, self.file)
+
     def __repr__(self) -> str:
-        return (f"<englib.network: {self.n_inputs} inputs, {self.n_outputs} outputs, "
-                f"{len(self.nodes)} operations, {self.arithmetic}>")
+        def shown(names, n):
+            return f"{n} numbers" if names is None or isinstance(names, str) else ", ".join(names)
+        return (f"<englib.network: {shown(self.inputs, self.n_inputs)} -> "
+                f"{shown(self.outputs, self.n_outputs)}; {len(self.nodes)} operations, runs in "
+                f"{self.arithmetic}>")
 
     @property
     def arithmetic(self) -> str:
@@ -245,9 +285,9 @@ class Network:
             shape = getattr(x, "shape", None)
             if shape is not None:
                 if math.prod(shape) != self.n_inputs or (len(shape) > 1 and shape[0] == 0):
-                    raise TypeError(f"the network takes {self.n_inputs} numbers, not an array of "
-                                    f"shape {tuple(shape)} (one item at a time, without a batch)")
-                x = x.reshape(-1)
+                    raise WrongShape(f"the network takes {self.n_inputs} numbers, not an array of "
+                                    f"shape {tuple(shape)}")
+                x = _array(x).reshape(-1)
             args = tuple(x.tolist() if hasattr(x, "tolist") else x)
         if len(args) != self.n_inputs:
             raise TypeError(f"the network takes {self.n_inputs} numbers, not {len(args)}")
@@ -267,6 +307,12 @@ class Network:
         if getattr(calls, "tracing", False):
             return self._trace(args, kwargs)
         self.unchanged()
+        table = self.table(args, kwargs)
+        if table is not None:
+            y = Output(self.run_table(table), self.outputs)
+            for made in getattr(calls, "stack", ()):
+                made.append((self, table, y))
+            return y
         rounded = self.rounded
         try:
             x = [rounded(a) for a in self.read_inputs(args, kwargs)]
@@ -276,6 +322,62 @@ class Network:
         for made in getattr(calls, "stack", ()):
             made.append((self, x, y))
         return y
+
+    def table(self, args, kwargs):
+        """The inputs of a call with columns of numbers, a row for each item, rounded to the format;
+        or None when the call is about one item."""
+        values = [*args, *kwargs.values()]
+        if len(values) == self.n_inputs > 1 or (len(values) == self.n_inputs and
+                                                getattr(values[0], "shape", ()) not in ((), (1,))):
+            if not any(getattr(v, "shape", ()) != () or isinstance(v, (list, tuple))
+                       for v in values):
+                return None
+            name = self.inputs if isinstance(self.inputs, str) else self.inputs[0]
+            if self.n_inputs == 1 and kwargs and list(kwargs) != [name]:
+                raise TypeError(f"the network takes the input {name}")
+            columns = self.read_inputs(args, kwargs) if self.n_inputs > 1 else values
+        elif len(values) == 1 and len(getattr(values[0], "shape", ())) > 1 and \
+                math.prod(values[0].shape) != self.n_inputs:
+            x = _array(values[0])
+            if math.prod(x.shape[1:]) != self.n_inputs:
+                return None                             # `read_inputs` says what is wrong
+            columns = list(x.reshape(len(x), -1).T)
+        else:
+            return None
+        import numpy as np
+        names = self.inputs if isinstance(self.inputs, tuple) else \
+            [f"{self.inputs}[{j}]" for j in range(self.n_inputs)]
+        made = []
+        for n, c in zip(names, columns):
+            v = _array(c)
+            if v.ndim > 1 or v.dtype.kind not in "fiu":
+                raise TypeError(f"{n}: a column of numbers is expected")
+            made.append(v.astype(np.float64))
+        rows = {len(v) for v in made if v.ndim}
+        if len(rows) != 1:
+            raise WrongShape(f"the columns need the same length, not {sorted(rows)}")
+        x = np.column_stack([np.broadcast_to(v, (*rows,)) for v in made])
+        dtype, fix = array_rounder(self.format)
+        with np.errstate(all="ignore"):
+            x = (fix(x) if fix else x.astype(dtype)).astype(np.float64)
+        bad = np.argwhere(~np.isfinite(x))
+        if len(bad):
+            i, j = bad[0]
+            raise ValueError(f"{names[j]} in {row_label(columns[j], i)} is not a finite number of "
+                             f"{self.format}")
+        return x
+
+    def run_table(self, x) -> tuple:
+        """A column of each output, for a table of inputs that are numbers of the format."""
+        import numpy as np
+        if self.integers is not None:
+            y = np.array([self.run(row) for row in x.tolist()]).reshape(len(x), self.n_outputs)
+        else:
+            if self._run_table is None:
+                self.__dict__["_run_table"] = _numpy_program(self._ops, self.format)
+            y = self._run_table(x)
+        y.flags.writeable = False
+        return tuple(y.T)
 
     def _trace(self, args, kwargs):
         """What the function around the network gives it, while Englib reads that function."""
@@ -383,6 +485,31 @@ def network(model, inputs=None, outputs=None, *, format=None, integers=None,
     return Network(nodes, n, inputs or "x", outputs, fmt, library, source, integers, file)
 
 
+def _again(nodes, n, inputs, outputs, fmt, library, integers, file) -> Network:
+    """The network of a pickle. It is apart from the model that it was read from."""
+    nodes = tuple(_Node(o) for o in nodes)
+    return Network(nodes, n, inputs, outputs, fmt, library, None, integers, file)
+
+
+def _array(a):
+    """A column as a numpy array: from pandas, PyTorch, a list, one number."""
+    import numpy as np
+    if hasattr(a, "detach"):
+        a = a.detach().cpu()
+    try:
+        return np.asarray(a)
+    except ValueError as e:                             # rows of different lengths
+        raise TypeError(f"a column of numbers is expected ({e})") from None
+
+
+def row_label(column, i) -> str:
+    """The name of a row: the label of a pandas column, else its number."""
+    label = getattr(column, "index", None)
+    if hasattr(label, "__getitem__") and hasattr(label, "is_unique"):
+        return f"row {label[i]!r}"
+    return f"row {i}"
+
+
 def _layer(i, layer):
     try:
         W, b = layer
@@ -472,6 +599,9 @@ class _Node(dict):
 
     def _no(self, *_, **__):
         raise TypeError("a network cannot be changed: make a new one with englib.network")
+
+    def __reduce__(self):
+        return _Node, (dict(self),)
     __setitem__ = __delitem__ = update = pop = popitem = clear = setdefault = __ior__ = _no
 
 
@@ -591,7 +721,8 @@ def _program(ops, n, fmt):
     size = sum(len(row) for op in ops if op[0] == "affine" for row in op[2])
     if size >= NUMPY_FROM:
         try:
-            return _numpy_program(ops, fmt)
+            table = _numpy_program(ops, fmt)
+            return lambda x: tuple(table([x])[0].tolist())
         except ImportError:
             pass
     # A small network becomes one Python function with a line for each number: ten times faster than
@@ -698,31 +829,38 @@ def _numpy_program(ops, fmt):
         else:
             steps.append(op)
 
+    widest = max((op[2].size for op in steps if op[0] == "affine"), default=1)
+    at_once = max(1, AT_ONCE // max(1, widest))         # rows, so that the memory stays small
+
+    def part(x):
+        vals = [np.array(x, dtype=dtype)]
+        for op in steps:
+            kind = op[0]
+            if kind == "affine":
+                t = rd(op[3] * vals[op[1]][:, op[2]])
+                while t.shape[2] > 1:                   # sums in pairs, each rounded once
+                    m = t.shape[2] // 2
+                    s = rd(t[:, :, :m] + t[:, :, m:2 * m])
+                    if t.shape[2] % 2:
+                        s[:, :, 0] = rd(s[:, :, 0] + t[:, :, -1])
+                    t = s
+                y = rd(t[:, :, 0] + op[4]) if t.shape[2] else np.tile(op[4], (len(x), 1))
+            elif kind == "max":
+                y = vals[op[1]][:, op[2]].max(axis=2)
+            elif kind == "add":
+                y = rd(vals[op[1]] + vals[op[2]])
+            elif kind == "mul":
+                y = rd(vals[op[1]] * vals[op[2]])
+            elif kind == "relu":
+                y = np.maximum(vals[op[1]], 0)
+            else:
+                y = np.array([_function(op, row, rnd) for row in vals[op[1]].tolist()], dtype=dtype)
+            vals.append(y)
+        return vals[-1].astype(np.float64)
+
     def run(x):
         with np.errstate(all="ignore"):
-            vals = [np.array(x, dtype=dtype)]
-            for op in steps:
-                kind = op[0]
-                if kind == "affine":
-                    v = vals[op[1]]
-                    t = rd(op[3] * v[op[2]])
-                    while t.shape[1] > 1:               # sums in pairs, each rounded once
-                        m = t.shape[1] // 2
-                        s = rd(t[:, :m] + t[:, m:2 * m])
-                        if t.shape[1] % 2:
-                            s[:, 0] = rd(s[:, 0] + t[:, -1])
-                        t = s
-                    y = rd(t[:, 0] + op[4]) if t.shape[1] else op[4]
-                elif kind == "max":
-                    y = vals[op[1]][op[2]].max(axis=1)
-                elif kind == "add":
-                    y = rd(vals[op[1]] + vals[op[2]])
-                elif kind == "mul":
-                    y = rd(vals[op[1]] * vals[op[2]])
-                elif kind == "relu":
-                    y = np.maximum(vals[op[1]], 0)
-                else:
-                    y = np.array(_function(op, vals[op[1]].tolist(), rnd), dtype=dtype)
-                vals.append(y)
-            return tuple(vals[-1].tolist())
+            if len(x) == 0:
+                return part(np.zeros((1, x.shape[1])))[:0]
+            return np.concatenate([part(x[i:i + at_once]) for i in range(0, len(x), at_once)])
     return run

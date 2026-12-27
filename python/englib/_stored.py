@@ -16,7 +16,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from ._claims import Atom
-from ._network import as_nodes, canonical_text, digest, exact_json, network_text
+from ._network import _array, as_nodes, canonical_text, digest, exact_json, network_text, row_label
 from ._numbers import exact, inside_doubles, show, text
 from ._results import OutsideProof, StaleProof
 
@@ -56,7 +56,7 @@ class Domain:
                        for n, a, b in zip(self.names, self.low, self.high))
 
     def words(self) -> str:
-        shown = [f"{n} = {show(a)}" if a == b else f"{n} from {show(a)} to {show(b)}"
+        shown = [f"{n} = {show(a)}" if show(a) == show(b) else f"{n} from {show(a)} to {show(b)}"
                  for n, a, b in zip(self.names, self.low, self.high)]
         return ", ".join(shown if len(shown) <= 6 else [*shown[:3], f"… ({len(shown)} inputs)"])
 
@@ -71,13 +71,43 @@ class Domain:
             if not a <= x <= b and not (type(x) is Fraction and self.low[k] <= x <= self.high[k]):
                 raise OutsideProof(self.why(k, x))
 
-    def why(self, k: int, x) -> str:
+    def require_table(self, table, columns) -> None:
+        """``require`` for a table of doubles, a column for each input. ``columns``: as they were
+        given, to name the row."""
+        import numpy as np
+        low, high = np.array(self.ends).T
+        bad = np.argwhere(~((low <= table) & (table <= high)))
+        if len(bad):
+            i, k = bad[0].tolist()
+            raise OutsideProof(self.why(k, float(table[i, k]), row_label(columns[k], i), len(
+                np.unique(bad[:, 0])), len(table)))
+
+    def require_column(self, k: int, column) -> None:
+        """``require`` for an array of numbers of the input ``k``."""
+        import numpy as np
+        v = _array(column)
+        if v.size == 0 or v.dtype.kind not in "fiu":
+            raise OutsideProof(f"{self.names[k]}: numbers are expected"
+                               + (", not an empty array" if v.size == 0 else ""))
+        a, b = self.ends[k]
+        x = v.astype(np.float64)
+        bad = ~((a <= x) & (x <= b))
+        if v.dtype.kind in "iu" or v.dtype.itemsize > 8:    # not every number is a double
+            bad |= [not a <= y <= b for y in map(exact, v.flat)] if v.ndim == 1 else \
+                np.reshape([not a <= y <= b for y in map(exact, v.flat)], v.shape)
+        if bad.any():
+            i = tuple(np.argwhere(bad)[0].tolist())
+            where = row_label(column, i[0]) if len(i) == 1 else f"place {i}"
+            raise OutsideProof(self.why(k, float(x[i]), where, int(bad.sum()), v.size))
+
+    def why(self, k: int, x, where: str = "", count: int = 1, of: int = 1) -> str:
         low, high = self.low[k], self.high[k]
         shown = show(x)
         near = "" if x != x or (shown != show(low) and shown != show(high)) else \
             f" (exactly {float(x)!r}: just past the end of the range)"
-        return (f"{self.names[k]} = {shown}{near} is outside the proved range, {show(low)} to "
-                f"{show(high)}: nothing is proved for this call")
+        many = f" ({count} of {of} are outside)" if of > 1 else ""
+        return (f"{self.names[k]} = {shown}{near}{' in ' + where if where else ''} is outside the "
+                f"proved range, {show(low)} to {show(high)}{many}: nothing is proved for this call")
 
 
 @dataclass
