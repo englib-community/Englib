@@ -18,6 +18,7 @@ examples/fortran/warren_truss
 examples/fortran/noise_dose
 examples/fortran/guarded_pump
 examples/fortran/stored_proofs_test
+examples/fortran/stored_proofs_fast
 examples/fortran/*.mod
 examples/fortran/*.json
 examples/java/*.json
