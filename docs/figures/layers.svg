@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 404" width="440" height="404" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>The parts of Englib, and which part uses which</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="404" fill="#ffffff"/><rect x="8.0" y="8.0" width="424.0" height="54.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="220.0" y="31.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">englib-check</text>
+<text x="220.0" y="49.0" font-size="13" text-anchor="middle" fill="#555555">the checker: a program of a few megabytes</text>
+<line x1="220.0" y1="62.0" x2="220.0" y2="90.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="8.0" y="92.0" width="424.0" height="54.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="220.0" y="115.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Cert</text>
+<text x="220.0" y="133.0" font-size="13" text-anchor="middle" fill="#555555">reads each kind of certificate, and decides</text>
+<line x1="220.0" y1="146.0" x2="220.0" y2="174.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="8.0" y="176.0" width="80.0" height="44.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="48.0" y="203.0" font-size="13" text-anchor="middle" fill="#191919" font-weight="700">Civil</text>
+<rect x="94.0" y="176.0" width="80.0" height="44.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="134.0" y="203.0" font-size="13" text-anchor="middle" fill="#191919" font-weight="700">Mechanical</text>
+<rect x="180.0" y="176.0" width="80.0" height="44.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="220.0" y="203.0" font-size="13" text-anchor="middle" fill="#191919" font-weight="700">Electrical</text>
+<rect x="266.0" y="176.0" width="80.0" height="44.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="306.0" y="203.0" font-size="13" text-anchor="middle" fill="#191919" font-weight="700">Control</text>
+<rect x="352.0" y="176.0" width="80.0" height="44.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="392.0" y="203.0" font-size="13" text-anchor="middle" fill="#191919" font-weight="700">…</text>
+<text x="8.0" y="240.0" font-size="13" text-anchor="start" fill="#555555">one folder for each field; they never use each other</text>
+<line x1="220.0" y1="248.0" x2="220.0" y2="268.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="8.0" y="270.0" width="424.0" height="54.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="220.0" y="293.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Core</text>
+<text x="220.0" y="311.0" font-size="13" text-anchor="middle" fill="#555555">what the fields share: formulas, graphs, equations, units</text>
+<line x1="220.0" y1="324.0" x2="220.0" y2="344.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="8.0" y="346.0" width="424.0" height="44.0" rx="6" fill="#ffffff" stroke="#555555" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="220.0" y="373.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Lean, Mathlib, Physlib</text></svg>

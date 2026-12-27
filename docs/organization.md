@@ -5,7 +5,16 @@ one folder per field, small focused modules, a structured docstring at the
 top of every file, a docstring on every definition, and linters that CI
 enforces. This page is the map of the library and the rules for growing it.
 
+For your first contribution, read the [beginner's guide](beginners-guide.md); come back here for step 4.
+
+[Layout](#layout) · [Where does a new module go?](#where-does-a-new-module-go) · [Dependencies](#dependencies) ·
+[Working in parallel](#working-in-parallel-only-new-files-shared-files-generated) ·
+[Light checkers](#light-checkers-definitions-apart-from-theorems) · [Writing a module](#writing-a-module) ·
+[Documentation map](#documentation-map)
+
 ## Layout
+
+![The parts of Englib, and which part uses which](figures/layers.svg)
 
 The library has three layers and a set of domains.
 
@@ -21,54 +30,6 @@ The library has three layers and a set of domains.
 * **`Run`: what the checker needs to run, without Mathlib**: JSON (`Run.Json`, a copy of Lean's
   that imports no `Lean`, with the same behaviour and messages) and its `deriving` handlers
   (`Run.Deriving`, imported with `meta import`).
-
-### Light checkers: definitions apart from theorems
-
-The checker must stay small and fast (a few megabytes, not a hundred): the code it runs imports
-only `Init`, `Std` and Englib modules that do the same (*light* modules, `scripts/light.py`).
-Mathlib is for proofs. So a model whose checker computes something is split:
-
-* `Model/Defs.lean`: the definitions the checker runs, over `Rat`, `Int` and `Nat` (no `ℚ`
-  notation, no `Finset` sums, no `Real`), with their `Decidable` checks. When the model is stated
-  over any field or with Mathlib's sums, `Defs` holds versions over `Rat` (`damageQ`, `CheckQ`)
-  and the model proves them equal to its own (`damageQ_eq`, `checkQ_iff`).
-* `Model.lean`: imports its `Defs` and holds the theorems, with Mathlib.
-* `Cert/.../Checker.lean`: light; its `Verified…` structure carries proofs about the `Defs`.
-* `Cert/.../Checker/Meaning.lean`: the theorems about verified certificates that need Mathlib (what
-  a verified one means for the model, over `ℝ`).
-
-Every checker is light, so `englib-check` (`CheckCert.lean`, `Cert.Check`, `Cert.Registry`) is a
-program of a few megabytes; `scripts/check_layers.py` refuses a run-time module that imports
-Mathlib, and CI checks that the program has no Mathlib code and gives the interpreter's answers
-(`scripts/check_light.py`).
-
-A table that a checker reads (a catalog, a law's coefficients) is computed when the program starts,
-even if no certificate needs it, because Lean initialises every constant that has no argument.
-When that takes more than a few microseconds, write `@[macro_inline] def table : ... := ...`: the
-compiler then puts the table where it is used and computes it once, on first use. Proofs see the
-same definition.
-
-`scripts/lightify.py CHECKER...` does the split as far as it goes alone, and Lean decides: a
-definition that does not compile without Mathlib stays in the model, a checker theorem that does
-not moves to `Meaning`. A definition over any field gets a copy over `Rat` (`∑` as a sum of
-`List.ofFn`, `⌊x⌋`, `⌈x⌉`, `|x|` in core Lean's words) and a theorem `xQ_eq` proving them equal,
-so a copy that says something else fails to build. A checker it cannot make light is left as it
-was, with the reason; those are done by hand. A checker that only uses a model over `ℝ` in its
-theorems stops importing it (they move to `Meaning`); a theorem that reads a field stated with a
-copy restates it with the model's names first (`simp only [xQ_eq]`). Matrices use `Core.MatQ`
-(functions over `Rat`, the same type as Mathlib's `Matrix`, with each operation proved equal to
-Mathlib's; `MatQ.memo` stores a product read many times). Factorials and `round` become
-`Englib.fact` and `Englib.roundQ` (`Core.Elementary.Factorial`, `Core.Elementary.Round`). A
-module that cannot be split is replaced, in the imports of light code, by the light modules
-below it. `--model` splits a module alone (`Core` ones too); `scripts/wrap_lean.py` wraps the
-lines it makes too long.
-
-Why not keep each checker's theorems in its own file, with `meta import` of the model? A
-`meta import` keeps Mathlib out of the program's start-up, and the program stays small, but
-Lake (Lean 4.37) still compiles and links the object files of every import: one model brings
-hundreds of Mathlib object files into the build of `englib-check`. Run-time definitions
-cannot use Mathlib's notation through `meta import` either (`x ^ 2` is Mathlib's power). So
-the split stays until Lake links only what the program runs.
 
 Namespaces follow the objects (`Englib.Mesh`, `Englib.StateSpace`,
 `Englib.LinearVibration`), not the folders, as in Mathlib: moving a file
@@ -219,6 +180,54 @@ example (those live in their own files and the generated pages).
 Run `python3 scripts/regen.py` after any change (CI runs it with `--check`). After a merge
 conflict in a generated file, take either side and run it again: never resolve one by hand.
 
+### Light checkers: definitions apart from theorems
+
+The checker must stay small and fast (a few megabytes, not a hundred): the code it runs imports
+only `Init`, `Std` and Englib modules that do the same (*light* modules, `scripts/light.py`).
+Mathlib is for proofs. So a model whose checker computes something is split:
+
+* `Model/Defs.lean`: the definitions the checker runs, over `Rat`, `Int` and `Nat` (no `ℚ`
+  notation, no `Finset` sums, no `Real`), with their `Decidable` checks. When the model is stated
+  over any field or with Mathlib's sums, `Defs` holds versions over `Rat` (`damageQ`, `CheckQ`)
+  and the model proves them equal to its own (`damageQ_eq`, `checkQ_iff`).
+* `Model.lean`: imports its `Defs` and holds the theorems, with Mathlib.
+* `Cert/.../Checker.lean`: light; its `Verified…` structure carries proofs about the `Defs`.
+* `Cert/.../Checker/Meaning.lean`: the theorems about verified certificates that need Mathlib (what
+  a verified one means for the model, over `ℝ`).
+
+Every checker is light, so `englib-check` (`CheckCert.lean`, `Cert.Check`, `Cert.Registry`) is a
+program of a few megabytes; `scripts/check_layers.py` refuses a run-time module that imports
+Mathlib, and CI checks that the program has no Mathlib code and gives the interpreter's answers
+(`scripts/check_light.py`).
+
+A table that a checker reads (a catalog, a law's coefficients) is computed when the program starts,
+even if no certificate needs it, because Lean initialises every constant that has no argument.
+When that takes more than a few microseconds, write `@[macro_inline] def table : ... := ...`: the
+compiler then puts the table where it is used and computes it once, on first use. Proofs see the
+same definition.
+
+`scripts/lightify.py CHECKER...` does the split as far as it goes alone, and Lean decides: a
+definition that does not compile without Mathlib stays in the model, a checker theorem that does
+not moves to `Meaning`. A definition over any field gets a copy over `Rat` (`∑` as a sum of
+`List.ofFn`, `⌊x⌋`, `⌈x⌉`, `|x|` in core Lean's words) and a theorem `xQ_eq` proving them equal,
+so a copy that says something else fails to build. A checker it cannot make light is left as it
+was, with the reason; those are done by hand. A checker that only uses a model over `ℝ` in its
+theorems stops importing it (they move to `Meaning`); a theorem that reads a field stated with a
+copy restates it with the model's names first (`simp only [xQ_eq]`). Matrices use `Core.MatQ`
+(functions over `Rat`, the same type as Mathlib's `Matrix`, with each operation proved equal to
+Mathlib's; `MatQ.memo` stores a product read many times). Factorials and `round` become
+`Englib.fact` and `Englib.roundQ` (`Core.Elementary.Factorial`, `Core.Elementary.Round`). A
+module that cannot be split is replaced, in the imports of light code, by the light modules
+below it. `--model` splits a module alone (`Core` ones too); `scripts/wrap_lean.py` wraps the
+lines it makes too long.
+
+Why not keep each checker's theorems in its own file, with `meta import` of the model? A
+`meta import` keeps Mathlib out of the program's start-up, and the program stays small, but
+Lake (Lean 4.37) still compiles and links the object files of every import: one model brings
+hundreds of Mathlib object files into the build of `englib-check`. Run-time definitions
+cannot use Mathlib's notation through `meta import` either (`x ^ 2` is Mathlib's power). So
+the split stays until Lake links only what the program runs.
+
 ### Reference
 
 Australian Bureau of Statistics and Stats NZ (2020), *Australian and New Zealand Standard Research
@@ -302,16 +311,24 @@ Rules, all checked or reviewed:
 
 | Document | For |
 |---|---|
-| [README](../README.md) | overview, daily use, one link per field, quick start |
-| [`docs/fields/`](fields/core.md) | one page per field: its modules and what they prove |
-| [beginner's guide](beginners-guide.md) | add your own work, from zero |
-| [tutorial](tutorial.md) | first steps with the library |
-| [certificate format](certificate-format.md) | writing a certificate producer in any language |
-| [architecture](architecture.md) | dependency graph and design principles |
-| this page | layout and conventions for contributors |
-| [roadmap](roadmap.md), [state of the art](state-of-the-art.md) | where the project is going and why |
+| [README](../README.md) | everybody: what Englib is, one example, where to start |
+| [daily usage](daily-usage.md), [other languages](other-languages.md) | people who calculate, in Python, MATLAB, C++, … |
+| [civil engineering](civil-engineering.md), [machine learning](machine-learning.md) | the guides of two fields, for engineers and researchers |
+| [examples by problem](examples-by-problem.md) | finding a program for a question (generated) |
+| [advanced checks](advanced-checks.md) | which general check fits a problem, and its limits |
+| [verification and validation](research-vv.md), [VNN-LIB](vnnlib.md), [state of the art](state-of-the-art.md) | researchers |
+| [certificate format](certificate-format.md), [`docs/kinds/`](kinds/), [stored proofs](stored-proofs.md) | writers of certificates and of readers, in any language |
+| [custom checker](custom-checker.md) | small devices and services |
+| [beginner's guide](beginners-guide.md), [tutorial](tutorial.md) | first contribution, first steps in Lean |
+| this page, [methods](methods.md), [architecture](architecture.md), [CONTRIBUTING](../CONTRIBUTING.md) | contributors |
+| [`docs/fields/`](fields/core.md), [classification](classification.md) | the modules of each field (generated) |
+| [roadmap](roadmap.md) | where the project is going |
 | [references.bib](references.bib) | bibliography of the library and of the paper |
-| module docstrings | the authoritative description of each module, browsable in the [API reference](https://englib-community.github.io/Englib/docs/) |
+| module docstrings | the authoritative description of each module, in the [API reference](https://englib-community.github.io/Englib/docs/) |
+
+**Figures** are drawn by a `figures.py` in a folder of their own: `docs/figures/` for the general documents, `docs/ml-guide/`
+and `docs/civil-guide/` for the guides. Change the script, run it, and commit the SVG files. `scripts/check_docs.py` and
+`scripts/check_ml_guide.py` check them, the links, and (with `--run`) the output of the Python examples.
 
 The website (<https://englib-community.github.io/Englib/>) is built from these
 files by `scripts/build_site.py` and the `Docs` workflow, which also runs

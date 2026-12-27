@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 314" width="440" height="314" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>The parts of a certificate: the kind, the rule, and the numbers</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="314" fill="#ffffff"/><rect x="8.0" y="8.0" width="268.0" height="214.0" rx="4" fill="#f6f8fa" stroke="#191919" stroke-width="1.5"/>
+<text x="18" y="30" font-size="13" fill="#191919" xml:space="preserve" font-family="ui-monospace, DejaVu Sans Mono, monospace">{</text>
+<text x="18" y="48" font-size="13" fill="#191919" xml:space="preserve" font-family="ui-monospace, DejaVu Sans Mono, monospace">  "kind": "noise-dose",</text>
+<text x="18" y="66" font-size="13" fill="#191919" xml:space="preserve" font-family="ui-monospace, DejaVu Sans Mono, monospace">  "country": "US",</text>
+<text x="18" y="84" font-size="13" fill="#191919" xml:space="preserve" font-family="ui-monospace, DejaVu Sans Mono, monospace">  "law": "29-cfr-1910-95",</text>
+<text x="18" y="102" font-size="13" fill="#191919" xml:space="preserve" font-family="ui-monospace, DejaVu Sans Mono, monospace">  "periods": [</text>
+<text x="18" y="120" font-size="13" fill="#191919" xml:space="preserve" font-family="ui-monospace, DejaVu Sans Mono, monospace">    {"level": 90,</text>
+<text x="18" y="138" font-size="13" fill="#191919" xml:space="preserve" font-family="ui-monospace, DejaVu Sans Mono, monospace">     "hours": 4},</text>
+<text x="18" y="156" font-size="13" fill="#191919" xml:space="preserve" font-family="ui-monospace, DejaVu Sans Mono, monospace">    {"level": 94.5,</text>
+<text x="18" y="174" font-size="13" fill="#191919" xml:space="preserve" font-family="ui-monospace, DejaVu Sans Mono, monospace">     "hours": "5/3"}</text>
+<text x="18" y="192" font-size="13" fill="#191919" xml:space="preserve" font-family="ui-monospace, DejaVu Sans Mono, monospace">  ]</text>
+<text x="18" y="210" font-size="13" fill="#191919" xml:space="preserve" font-family="ui-monospace, DejaVu Sans Mono, monospace">}</text>
+<line x1="292.0" y1="40.0" x2="278.0" y2="40.0" stroke="#d9702b" stroke-width="2"/>
+<text x="298.0" y="44.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">which check</text>
+<text x="298.0" y="61.0" font-size="13" text-anchor="start" fill="#555555">one page for each</text>
+<line x1="292.0" y1="76.0" x2="278.0" y2="76.0" stroke="#d9702b" stroke-width="2"/>
+<text x="298.0" y="80.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">which rule</text>
+<text x="298.0" y="97.0" font-size="13" text-anchor="start" fill="#555555">cited, with a version</text>
+<line x1="292.0" y1="130.0" x2="278.0" y2="130.0" stroke="#d9702b" stroke-width="2"/>
+<text x="298.0" y="134.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">the numbers</text>
+<text x="298.0" y="151.0" font-size="13" text-anchor="start" fill="#555555">read exactly</text>
+<line x1="292.0" y1="168.0" x2="278.0" y2="168.0" stroke="#d9702b" stroke-width="2"/>
+<text x="298.0" y="172.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">a fraction</text>
+<text x="298.0" y="189.0" font-size="13" text-anchor="start" fill="#555555">as a text</text>
+<line x1="140.0" y1="222.0" x2="140.0" y2="246.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="8.0" y="248.0" width="424.0" height="50.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="220.0" y="269.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">OK   complies</text>
+<text x="220.0" y="287.0" font-size="13" text-anchor="middle" fill="#555555">or FAIL, with the reason</text></svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 356" width="440" height="356" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>The level in the tank over ten minutes, for two inflows</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="356" fill="#ffffff"/><text x="8.0" y="16.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Level (m)</text>
+<line x1="48.0" y1="268.0" x2="424.0" y2="268.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="40.0" y="273.0" font-size="13" text-anchor="end" fill="#555555">0.0</text>
+<line x1="48.0" y1="209.5" x2="424.0" y2="209.5" stroke="#d9d9d9" stroke-width="1"/>
+<text x="40.0" y="214.5" font-size="13" text-anchor="end" fill="#555555">0.5</text>
+<line x1="48.0" y1="151.0" x2="424.0" y2="151.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="40.0" y="156.0" font-size="13" text-anchor="end" fill="#555555">1.0</text>
+<line x1="48.0" y1="92.5" x2="424.0" y2="92.5" stroke="#d9d9d9" stroke-width="1"/>
+<text x="40.0" y="97.5" font-size="13" text-anchor="end" fill="#555555">1.5</text>
+<line x1="48.0" y1="34.0" x2="424.0" y2="34.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="40.0" y="39.0" font-size="13" text-anchor="end" fill="#555555">2.0</text>
+<text x="48.0" y="286.0" font-size="13" text-anchor="middle" fill="#555555">0</text>
+<text x="123.2" y="286.0" font-size="13" text-anchor="middle" fill="#555555">2</text>
+<text x="198.4" y="286.0" font-size="13" text-anchor="middle" fill="#555555">4</text>
+<text x="273.6" y="286.0" font-size="13" text-anchor="middle" fill="#555555">6</text>
+<text x="348.8" y="286.0" font-size="13" text-anchor="middle" fill="#555555">8</text>
+<text x="424.0" y="286.0" font-size="13" text-anchor="middle" fill="#555555">10</text>
+<text x="236.0" y="305.0" font-size="13" text-anchor="middle" fill="#555555">time (minutes)</text>
+<rect x="48.0" y="34.0" width="376.0" height="58.5" rx="0" fill="url(#h)" stroke="none" stroke-width="0"/>
+<line x1="48.0" y1="92.5" x2="424.0" y2="92.5" stroke="#d9702b" stroke-width="2"/>
+<path d="M48.0 244.6 L54.3 223.5 L60.5 205.9 L66.8 190.8 L73.1 177.6 L79.3 166.0 L85.6 155.7 L91.9 146.6 L98.1 138.3 L104.4 130.9 L110.7 124.2 L116.9 118.1 L123.2 112.6 L129.5 107.6 L135.7 103.1 L142.0 98.9 L148.3 95.2 L154.5 91.7 L160.8 88.6 L167.1 85.7 L173.3 83.0 L179.6 80.6 L185.9 78.4 L192.1 76.4 L198.4 74.5 L204.7 72.8 L210.9 71.3 L217.2 69.8 L223.5 68.5 L229.7 67.3 L236.0 66.2 L242.3 65.2 L248.5 64.2 L254.8 63.4 L261.1 62.6 L267.3 61.8 L273.6 61.2 L279.9 60.5 L286.1 60.0 L292.4 59.4 L298.7 59.0 L304.9 58.5 L311.2 58.1 L317.5 57.7 L323.7 57.4 L330.0 57.1 L336.3 56.8 L342.5 56.5 L348.8 56.2 L355.1 56.0 L361.3 55.8 L367.6 55.6 L373.9 55.4 L380.1 55.3 L386.4 55.1 L392.7 55.0 L398.9 54.8 L405.2 54.7 L411.5 54.6 L417.7 54.5 L424.0 54.4" fill="none" stroke="#191919" stroke-width="2.5" stroke-dasharray="6 4"/>
+<path d="M48.0 244.6 L54.3 228.8 L60.5 215.8 L66.8 204.7 L73.1 195.2 L79.3 187.0 L85.6 179.8 L91.9 173.5 L98.1 167.9 L104.4 162.9 L110.7 158.4 L116.9 154.5 L123.2 151.0 L129.5 147.8 L135.7 145.0 L142.0 142.4 L148.3 140.2 L154.5 138.1 L160.8 136.3 L167.1 134.6 L173.3 133.1 L179.6 131.7 L185.9 130.5 L192.1 129.4 L198.4 128.4 L204.7 127.5 L210.9 126.7 L217.2 126.0 L223.5 125.3 L229.7 124.7 L236.0 124.2 L242.3 123.7 L248.5 123.2 L254.8 122.8 L261.1 122.4 L267.3 122.1 L273.6 121.8 L279.9 121.5 L286.1 121.3 L292.4 121.1 L298.7 120.9 L304.9 120.7 L311.2 120.5 L317.5 120.4 L323.7 120.2 L330.0 120.1 L336.3 120.0 L342.5 119.9 L348.8 119.8 L355.1 119.7 L361.3 119.6 L367.6 119.6 L373.9 119.5 L380.1 119.5 L386.4 119.4 L392.7 119.4 L398.9 119.3 L405.2 119.3 L411.5 119.3 L417.7 119.2 L424.0 119.2" fill="none" stroke="#1f5fa8" stroke-width="3"/>
+<rect x="55.5" y="39.8" width="104.0" height="25.0" rx="3" fill="#ffffff" stroke="#d9702b" stroke-width="1"/>
+<text x="62.5" y="56.8" font-size="13" text-anchor="start" fill="#191919" font-weight="700">overflow</text>
+<text x="258.6" y="142.8" font-size="14" text-anchor="start" fill="#191919" font-weight="700">50 L/s: proved</text>
+<text x="258.6" y="107.7" font-size="14" text-anchor="start" fill="#191919" font-weight="700">60 L/s: refused</text>
+<line x1="254.8" y1="101.9" x2="213.4" y2="78.5" stroke="#191919" stroke-width="1.2"/>
+<text x="8.0" y="330.0" font-size="13" text-anchor="start" fill="#555555">The proof is about the true level, not only the simulated one.</text></svg>

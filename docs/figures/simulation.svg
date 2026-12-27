@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 428" width="440" height="428" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>From reality to the number of a simulation, and the question at each step</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="428" fill="#ffffff"/><rect x="8.0" y="8.0" width="196.0" height="56.0" rx="6" fill="#ffffff" stroke="#d9702b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="106.0" y="32.0" font-size="15" text-anchor="middle" fill="#191919" font-weight="700">Reality</text>
+<text x="106.0" y="50.0" font-size="13" text-anchor="middle" fill="#555555">the pump, the heart, the wing</text>
+<line x1="106.0" y1="64.0" x2="106.0" y2="102.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="222.0" y="78.0" font-size="15" text-anchor="start" fill="#191919" font-weight="700">Validation</text>
+<text x="222.0" y="97.0" font-size="14" text-anchor="start" fill="#555555">do they describe reality?</text>
+<rect x="8.0" y="104.0" width="196.0" height="56.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="106.0" y="128.0" font-size="15" text-anchor="middle" fill="#191919" font-weight="700">Equations</text>
+<text x="106.0" y="146.0" font-size="13" text-anchor="middle" fill="#555555">the model that you chose</text>
+<line x1="106.0" y1="160.0" x2="106.0" y2="198.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="222.0" y="174.0" font-size="15" text-anchor="start" fill="#191919" font-weight="700">Code verification</text>
+<text x="222.0" y="193.0" font-size="14" text-anchor="start" fill="#555555">does it solve them rightly?</text>
+<rect x="8.0" y="200.0" width="196.0" height="56.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="106.0" y="224.0" font-size="15" text-anchor="middle" fill="#191919" font-weight="700">Program</text>
+<text x="106.0" y="242.0" font-size="13" text-anchor="middle" fill="#555555">the code that solves them</text>
+<line x1="106.0" y1="256.0" x2="106.0" y2="294.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="222.0" y="270.0" font-size="15" text-anchor="start" fill="#191919" font-weight="700">Solution verification</text>
+<text x="222.0" y="289.0" font-size="14" text-anchor="start" fill="#555555">is the mesh fine enough?</text>
+<rect x="8.0" y="296.0" width="196.0" height="56.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="106.0" y="320.0" font-size="15" text-anchor="middle" fill="#191919" font-weight="700">Number</text>
+<text x="106.0" y="338.0" font-size="13" text-anchor="middle" fill="#555555">the result that you publish</text>
+<text x="222.0" y="326.0" font-size="15" text-anchor="start" fill="#191919" font-weight="700">Uncertainty</text>
+<text x="222.0" y="345.0" font-size="14" text-anchor="start" fill="#555555">how sure is it, all together?</text>
+<text x="8.0" y="386.0" font-size="13" text-anchor="start" fill="#555555">Each question has checks of its own. What they prove,</text>
+<text x="8.0" y="404.0" font-size="13" text-anchor="start" fill="#555555">and what they only estimate, is said on each page.</text></svg>

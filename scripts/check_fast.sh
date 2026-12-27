@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The quick checks of CI, locally, in one command (a few seconds without --lean).
 #
-#   scripts/check_fast.sh           # generated files, layers, guide, line lengths
+#   scripts/check_fast.sh           # generated files, layers, documents, line lengths
 #   scripts/check_fast.sh --lean    # also the Lean ones: schema fields against the readers,
 #                                   # Lint.lean, and the test files that differ from main
 #                                   # (needs `lake build` first)
@@ -16,6 +16,7 @@ step python3 scripts/regen.py --check
 step python3 scripts/check_layers.py
 step python3 scripts/check_guide.py
 step python3 scripts/check_ml_guide.py
+step python3 scripts/check_docs.py
 step python3 -m unittest discover -s python/tests
 step python3 scripts/check_slides.py
 # Lines of at most 100 characters in the Lean files that differ from main.

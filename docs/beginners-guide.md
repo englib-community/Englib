@@ -1,6 +1,13 @@
 # Beginner's guide: add your own work
 
-You do not need to know Lean to help. This guide starts from zero.
+You do not need to know Lean to help. This guide starts from zero, and ends with your first contribution.
+
+![The way of a contribution, from an idea to the library](figures/contribution.svg)
+
+[Choose how to help](#choose-how-to-help) · [Words](#words-you-will-meet) · [1 Install](#step-1-install) ·
+[2 Your first model](#step-2-your-first-model) · [3 Understand it](#step-3-understand-it) ·
+[4 Add it to Englib](#step-4-add-your-model-to-englib) · [5 Go further](#step-5-go-further) ·
+[If something fails](#if-something-fails)
 
 ## What Englib is, in one minute
 
@@ -15,13 +22,15 @@ used in the wrong place. See the [disclaimer](../DISCLAIMER.md).
 
 | You know | You can |
 |---|---|
-| Engineering | Check that a model is right, or propose a new one |
+| Engineering | Say if a model is right, or propose a new one. An [issue](https://github.com/englib-community/Englib/issues) in plain words is enough |
 | Any programming language | Write a program that produces files for the checker ([examples](../examples/README.md)) |
 | Lean or mathematics | Add models and proofs |
 | None of these | Try the [tutorial](tutorial.md) and report what is unclear |
 
 Finding a wrong or misleading statement is one of the most useful things you can do.
 [Open an issue](https://github.com/englib-community/Englib/issues) and say what is wrong.
+
+The first two rows need no Lean, and no other step of this guide. The steps below add a model with its proof.
 
 ## Words you will meet
 
@@ -33,18 +42,24 @@ Finding a wrong or misleading statement is one of the most useful things you can
 | **`structure`** | A group of named values |
 | **`Prop`** | A statement that can be true or false |
 | **`ℚ`** and **`ℝ`** | Exact fractions, and all real numbers |
-| **certificate** | A file with numbers that Englib can check |
+| **certificate** | A file with a claim, and the numbers that show why it is true |
+| **checker** | The program `englib-check`, which verifies certificates |
+| **docstring** | The text above a definition that explains it |
 | **pull request** | A proposal to change the project, on GitHub |
 
 ## Step 1. Install
 
-Follow step 1 of the [tutorial](tutorial.md). It needs about 5 GB of downloads. Do not skip
+Follow part C of the [installation](tutorial.md#1-install). It needs about 5 GB of downloads. Do not skip
 `lake exe cache get`: without it, your computer works for hours.
 
 ## Step 2. Your first model
 
 A rod holds a weight. The **stress** is the force divided by the area of the cut across the rod.
-It must stay below an allowed value. Copy this into a new file, `Scratch.lean`, in the main folder:
+It must stay below an allowed value.
+
+![A rod that holds a weight: the force, the area of the cut and the rule](figures/rod.svg)
+
+Copy this into a new file, `Scratch.lean`, in the main folder:
 
 <!-- The same code is in Tests/Guide.lean; scripts/check_guide.py compares them. -->
 ```lean
@@ -130,19 +145,19 @@ Three habits make a model useful:
    Files in `Englib/` are *modules*: they start with `module`, and their imports read
    `public import`. `python3 scripts/to_modules.py` with your file's path adds these lines.
 4. Move the `example` to a test file of its own topic in `Tests/` (or a new one).
-5. Run:
+5. Give your module's docstring two last sections. `## Summary` says what it contains and what it proves: this becomes
+   its row in [`docs/fields/`](fields/core.md). `## Field` gives the number of its field, from the
+   [classification](classification.md). Add a note in [`changelog.d/`](../changelog.d/README.md).
+6. Run:
 
 ```bash
-python3 scripts/mk_all.py       # adds your file to the list
-python3 scripts/check_layers.py # checks the folder rules
+python3 scripts/regen.py        # adds your file to all the lists
+scripts/check_fast.sh           # the quick checks: folders, documents, Python
 lake build --wfail
 lake test
 lake env lean scripts/Lint.lean
 ```
 
-6. Give your module's docstring a `## Summary` (what it contains, what it proves: this becomes
-   its row in [`docs/fields/`](fields/core.md)), add a note in
-   [`changelog.d/`](../changelog.d/README.md), and run `python3 scripts/regen.py`.
 7. Save with `git commit -s`. The `-s` says that you have the right to share your work.
 8. Open a pull request. The project's computers run the checks again.
 
@@ -155,7 +170,8 @@ A draft is welcome: you can ask for help before everything passes.
 - **A law or a standard?** Give the issuer, edition, clause and country. Never write a rule from
   memory, and do not copy the text of a standard. Example:
   `Englib/Resources/Nuclear/CoreCooling.lean`.
-- **Check results of other programs?** Add a certificate. Example:
+- **Check results of other programs?** Add a kind of certificate. `python3 scripts/new_kind.py OLD-KIND NEW-KIND Field.Module`
+  copies a similar one into new files, and [methods](methods.md) helps you to choose it. Example:
   `Englib/Cert/Civil/Beam/Design.lean`.
 
 ## If something fails
@@ -166,7 +182,7 @@ A draft is welcome: you can ask for help before everything passes.
 | `unknown identifier` | An import is missing, or a name is misspelt |
 | `unsolved goals` | The proof is not finished: the message shows what is left |
 | `linter` warning | Fix the style: long line, missing description, unused name |
-| `Englib.lean is stale` | Run `python3 scripts/mk_all.py` |
+| a file is `stale` or out of date | Run `python3 scripts/regen.py` |
 
 To find facts already proved, search [Loogle](https://loogle.lean-lang.org) or the
 [list of everything in Englib](https://englib-community.github.io/Englib/docs/).
