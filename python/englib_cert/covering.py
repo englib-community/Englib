@@ -179,7 +179,8 @@ def covering_certificate(factors: Mapping[str, Sequence[str]], tests: Sequence[S
     if gaps and not allow_gaps:
         words = [space.words(c) for c in gaps]
         raise CoveringGap(f"{len(gaps)} possible combinations of {strength} levels are in no "
-                          "test: " + "; ".join(map(str, words[:SHOWN])) + ("; …" if len(gaps) > SHOWN else ""),
+                          "test: " + "; ".join(map(str, words[:SHOWN])) +
+                          ("; …" if len(gaps) > SHOWN else ""),
                           words)
     cert = {"kind": "covering-array", "strength": strength,
             "factors": [{"name": n, "levels": ls} for n, ls in zip(space.names, space.levels)]}

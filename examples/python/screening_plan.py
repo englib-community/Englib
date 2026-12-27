@@ -71,8 +71,7 @@ try:
 except ExperimentConfused as e:
     CONFUSED = e
 
-# --- the levels reversed, on another day
-# -----------------------------------------------------------
+# --- the levels reversed, on another day ---------------------------------------------------------
 
 FACTORS2 = FACTORS + ["day"]
 PLAN2 = [x + [-1] for x in PLAN] + [[-v for v in x] + [1] for x in PLAN]
@@ -88,8 +87,7 @@ CERT3 = experiment_certificate(
 THIRD = estimate_effects(CERT3, STRENGTH2)
 
 
-# --- certificates
-# ----------------------------------------------------------------------------------
+# --- certificates --------------------------------------------------------------------------------
 
 def edited(cert, change):
     c = copy.deepcopy(cert)

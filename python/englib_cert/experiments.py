@@ -7,7 +7,8 @@ with the pair that breaks a claim; ``estimate_effects`` gives the estimates from
 
 A term is a list of factor names: ``[]`` the mean, ``["A"]`` a main effect, ``["A", "B"]`` an
 interaction, ``["A", "A"]`` a quadratic effect. Exact fractions; nothing here is trusted: the
-checker computes everything again. """
+checker computes everything again.
+"""
 
 from __future__ import annotations
 

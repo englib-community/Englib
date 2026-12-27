@@ -19,8 +19,9 @@ Usage:
     python3 optimal_design.py            # search, prove, check, print a summary
     python3 optimal_design.py --write    # also refresh examples/certificates/
 
-Question: Where should I make my tests to fit a curved model, and how much is lost with a usual
-plan? Topic: How wrong can a computer model be? """
+Question: Where should I test to fit a curved model, and how much does a usual plan lose?
+Topic: How wrong can a computer model be?
+"""
 
 from __future__ import annotations
 
@@ -51,8 +52,7 @@ BURN = optimal_plan(NAMES, MODEL, candidates=SAFE)
 BURN_CERT = optimal_design_certificate(NAMES, MODEL, BURN, candidates=SAFE)
 
 
-# --- certificates
-# ----------------------------------------------------------------------------------
+# --- certificates --------------------------------------------------------------------------------
 
 def edited(cert, change):
     c = copy.deepcopy(cert)

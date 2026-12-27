@@ -15,8 +15,9 @@ Usage:
     python3 covering_configurations.py            # plan, check, print a summary
     python3 covering_configurations.py --write    # also refresh examples/certificates/
 
-Question: Which few configurations of a product or program show every failure of two or three
-options? Topic: Reliability, risk and quality """
+Question: Which few configurations show every failure caused by two or three options?
+Topic: Reliability, risk and quality
+"""
 
 from __future__ import annotations
 
@@ -78,8 +79,7 @@ except CoveringGap as e:
     GAP = e
 
 
-# --- certificates
-# ----------------------------------------------------------------------------------
+# --- certificates --------------------------------------------------------------------------------
 
 def edited(cert, change):
     c = copy.deepcopy(cert)

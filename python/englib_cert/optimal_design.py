@@ -234,8 +234,7 @@ def relative_efficiency(factors: Sequence[str], model, plan, other) -> float:
     return float(dets[0] / dets[1]) ** (1 / len(exps))
 
 
-# --- the proof on a box
-# --------------------------------------------------------------------------------
+# --- the proof on a box --------------------------------------------------------------------------
 
 def _step(a, b, s):
     return [a * u + b * v for u, v in zip([*s, 0], [0, *s])]
