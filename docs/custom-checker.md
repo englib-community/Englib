@@ -13,7 +13,16 @@ python3 scripts/build_checker.py --field Civil --kinds pump -o my-check
 be repeated. You need a checkout of Englib and Lean, as for `lake build englib-check`; no tracked
 file changes. The program is for the system it is built on.
 
-@@SIZES@@
+Measured on one Linux x86_64 machine, each start checking the same small `few-tests-validation`
+certificate, 300 starts of each program in turn:
+
+| Kinds | Size | Compressed (xz) | Memory | CPU time of a start |
+|---|---|---|---|---|
+| all 474 | 22.9 MB | 5.7 MB | 14 MB | 3.3 ms |
+| 28 of machine learning and statistics | 8.3 MB | 2.3 MB | 12 MB | 2.6 ms |
+| `few-tests-validation`, `onnx-vnnlib-proof` | 5.9 MB | 1.7 MB | 12 MB | 2.6 ms |
+| `few-tests-validation` | 4.8 MB | 1.3 MB | 12 MB | 2.5 ms |
+| none: a Lean program that prints the length of a file | 4.1 MB | | 12 MB | 1.9 ms |
 
 ## What stays the same, and what does not
 

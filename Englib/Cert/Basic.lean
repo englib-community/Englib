@@ -467,6 +467,7 @@ structure Verdict where
   name : String
   /-- The bad news, in a few words. -/
   bad : Option String := none
+  deriving BEq
 
 instance : Coe String Verdict := ⟨fun name => { name }⟩
 

@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import lzma
+import os
 import re
 import resource
 import shutil
@@ -27,6 +28,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,8 +40,8 @@ MAX_STRIPPED_MB = 28
 FORBIDDEN = re.compile(r"\bl_Lean_Elab_|\bl_Mathlib_|\binitialize_Mathlib")
 
 
-def bad_news() -> list[str]:
-    """What is wrong with the way the program reports bad news."""
+def bad_news(tmp: str) -> list[str]:
+    """What is wrong with the way the program reports bad news. `tmp`: an empty folder."""
     bad = set(json.loads((ROOT / "docs" / "verdicts.json").read_text(encoding="utf-8"))["bad"])
     files = [str(f.relative_to(ROOT))
              for f in sorted((ROOT / "examples" / "certificates").glob("valid_*.json"))]
@@ -61,7 +63,27 @@ def bad_news() -> list[str]:
     fine = next(f for f in files if f not in warned)
     if run("--strict", fine).returncode or run("--strict", fine).stderr:
         problems.append(f"--strict fails on {fine}")
-    print(f"bad news: {len(warned)} valid examples")
+    # verdicts that are bad news in some cases only, and a certificate whose evidence is bad news
+    sys.path.insert(0, str(ROOT / "python"))
+    from englib_cert import cash_flow_certificate, covering_certificate, experiment_certificate
+    evidence = os.path.relpath(ROOT / "examples" / "certificates" / "valid_single_points.json", tmp)
+    two = {"a": ["0", "1"], "b": ["0", "1"]}
+    cases = {
+        "cash flow": cash_flow_certificate([-100, 10], discount_rate=Fraction(1, 10)),
+        "covering": covering_certificate(two, [["0", "0"], ["1", "1"], ["0", "1"]],
+                                         allow_gaps=True),
+        "experiment": experiment_certificate(["a", "b"], [[-1, -1], [1, 1]], require=False),
+        "evidence": {"kind": "requirements", "requirements": [
+            {"id": "R1", "text": "no single point of failure",
+             "evidence": [{"method": "certificate", "ref": evidence}]}]},
+    }
+    for name, cert in cases.items():
+        path = Path(tmp) / "bad.json"
+        path.write_text(json.dumps(cert))
+        r = run("--json", "--strict", str(path))
+        if r.returncode != 1 or not json.loads(r.stdout)["ok"] or "badNews" not in r.stdout:
+            problems.append(f"{name}: not reported as bad news: {r.stdout}")
+    print(f"bad news: {len(warned)} valid examples, {len(cases)} other cases")
     return problems
 
 
@@ -102,9 +124,10 @@ def main() -> int:
         bad += 1
     else:
         print("same output as the interpreter")
-    for problem in bad_news():
-        print("FAIL:", problem)
-        bad += 1
+    with tempfile.TemporaryDirectory() as tmp:
+        for problem in bad_news(tmp):
+            print("FAIL:", problem)
+            bad += 1
     return 1 if bad else 0
 
 
