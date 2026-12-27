@@ -9,6 +9,10 @@
 //! let result = check(&cert)?;              // or look: result.ok, result.verdict, result.error
 //! ```
 //!
+//! Some certificates prove bad news, such as the verdict `mechanism` (some load cannot be carried).
+//! `require` is an error for them too; `require_verdict(&cert, "mechanism")?` says that this is what
+//! you expect.
+//!
 //! A proof about a function, stored in a file, guards each call (docs/other-languages.md):
 //!
 //! ```ignore
@@ -56,12 +60,15 @@ use std::process::Command;
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub enum Error {
-    /// The checker refused the certificate; the claim may still be true.
+    /// The checker refused the certificate: the claim may still be true. Or it accepted it, and
+    /// the verdict is not the one hoped for (see `require`).
     NotProven {
         /// The certificate kind.
         kind: String,
         /// Why it was refused, often with a fix.
         reason: String,
+        /// The verdict of an accepted certificate; empty if it was refused.
+        verdict: String,
     },
     /// This call is not covered by the proof: an input outside of the proved ranges, or NaN.
     OutsideProof {
@@ -91,7 +98,10 @@ pub enum Error {
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Error::NotProven { kind, reason } => write!(f, "not proved ({kind}): {reason}"),
+            Error::NotProven { kind, reason, verdict } if verdict.is_empty() =>
+                write!(f, "not proved ({kind}): {reason}"),
+            Error::NotProven { kind, reason, .. } =>
+                write!(f, "not the verdict hoped for ({kind}): {reason}"),
             Error::OutsideProof { input, value, low, high } => write!(f, "{input} = {value:?} is \
                 outside the proved range, {low:?} to {high:?}: nothing is proved for this call"),
             Error::StaleProof { file, reason } =>
@@ -528,28 +538,64 @@ pub fn check(cert: &Json) -> Result<CheckResult, String> {
 /// Checks one certificate, and is an error unless it is proved: `Error::NotProven` when the
 /// checker refuses it, `Error::CheckerMissing` when there is no answer. Gives the answer, for its
 /// verdict. In a test, `require(&cert)?` or `require(&cert).unwrap()` is all that is needed.
+///
+/// Some certificates prove bad news, such as `ALARM` or `mechanism`: the certificate is right, and
+/// something is wrong with what it is about. They are `Error::NotProven` too; `require_verdict` says
+/// that this is expected.
 pub fn require(cert: &Json) -> Result<CheckResult, Error> {
-    check(cert).map_err(Error::CheckerMissing)?.proved("")
+    check(cert).map_err(Error::CheckerMissing)?.proved("", None)
 }
 
-/// The same for a certificate in a file, with the array files beside it.
+/// The same when the certificate must have this verdict: any other one is `Error::NotProven`.
+pub fn require_verdict(cert: &Json, verdict: &str) -> Result<CheckResult, Error> {
+    check(cert).map_err(Error::CheckerMissing)?.proved("", Some(verdict))
+}
+
+/// `require` for a certificate in a file, with the array files beside it.
 pub fn require_file(path: impl AsRef<Path>) -> Result<CheckResult, Error> {
-    let path = path.as_ref();
+    check_one_file(path.as_ref(), None)
+}
+
+/// `require_verdict` for a certificate in a file, with the array files beside it.
+pub fn require_file_verdict(path: impl AsRef<Path>, verdict: &str) -> Result<CheckResult, Error> {
+    check_one_file(path.as_ref(), Some(verdict))
+}
+
+/// Verdicts of accepted certificates that are bad news: the certificate is right, and what it shows
+/// is that something is wrong, or not decided. Those of docs/verdicts.json.
+const BAD_NEWS: [&str; 7] = ["ALARM", "ambiguous", "k-bounded", "mechanism",
+                             "passive-with-shortage", "supercritical", "unsat-over-reals"];
+
+fn check_one_file(path: &Path, verdict: Option<&str>) -> Result<CheckResult, Error> {
     let (dir, name) = match (path.parent(), path.file_name().and_then(|n| n.to_str())) {
         (Some(dir), Some(name)) if path.is_file() => (dir, name),
         _ => return Err(Error::Misuse(format!("there is no file {}", path.display()))),
     };
     let result = check_files(dir, &[name], None).map_err(Error::CheckerMissing)?.remove(0);
-    result.proved(&format!("{}: ", path.display()))
+    result.proved(&format!("{}: ", path.display()), verdict)
 }
 
 impl CheckResult {
-    /// The result itself if the certificate is proved, else `Error::NotProven`.
-    fn proved(self, before: &str) -> Result<CheckResult, Error> {
-        if self.ok {
-            return Ok(self);
+    /// The result itself if the certificate is accepted, with the verdict expected, or without
+    /// one with a verdict that is not bad news; else `Error::NotProven`.
+    fn proved(self, before: &str, expected: Option<&str>) -> Result<CheckResult, Error> {
+        if !self.ok {
+            let reason = format!("{before}{}", self.error);
+            return Err(Error::NotProven { kind: self.kind, reason, verdict: String::new() });
         }
-        Err(Error::NotProven { kind: self.kind, reason: format!("{before}{}", self.error) })
+        let is = &self.verdict;
+        let why = match expected {
+            Some(v) if v == is => return Ok(self),
+            Some(v) => format!("; {v:?} was expected"),
+            None if !BAD_NEWS.contains(&is.as_str()) => return Ok(self),
+            None => {
+                let summary = field(&self.json, "summary");
+                format!(": {} (if this is what you expect, write require_verdict(.., {is:?}))",
+                        summary.split("; evidence still needed").next().unwrap_or(""))
+            }
+        };
+        let reason = format!("{before}the certificate is right, and its verdict is {is:?}{why}");
+        Err(Error::NotProven { kind: self.kind, reason, verdict: self.verdict })
     }
 }
 
@@ -711,7 +757,7 @@ impl Proof {
             let names: Vec<&str> = files.iter().map(String::as_str).collect();
             let results = check_files(dir, &names, None).map_err(Error::CheckerMissing)?;
             for (name, result) in names.iter().zip(results) {
-                result.proved(&format!("{name}: "))?;
+                result.proved(&format!("{name}: "), None)?;
             }
         }
         Ok(Proof(std::sync::Arc::new(stored)))

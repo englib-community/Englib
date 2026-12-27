@@ -798,8 +798,8 @@ contains
   end function
 
   !> Stops the program unless the certificate is proved, or sets stat if it is present. Some
-  !> certificates prove bad news (the verdicts ALARM, ambiguous, mechanism, supercritical): they
-  !> fail too, unless verdict says that this is expected. With verdict, any other one fails.
+  !> certificates prove bad news, such as the verdicts ALARM and mechanism (docs/verdicts.json):
+  !> they fail too, unless verdict says that this is expected. With verdict, any other one fails.
   subroutine require_json(cert, verdict, image, stat, errmsg)
     type(json), intent(in) :: cert
     character(*), intent(in), optional :: verdict, image
@@ -863,7 +863,8 @@ contains
         return
       end if
       select case (rs(i)%verdict)
-      case ('ALARM', 'ambiguous', 'mechanism', 'supercritical')
+      case ('ALARM', 'ambiguous', 'k-bounded', 'mechanism', 'passive-with-shortage', &
+            'supercritical', 'unsat-over-reals')
         call finish(englib_not_proven, what // ' (' // rs(i)%kind // ') is right, and its ' // &
                     'verdict is "' // rs(i)%verdict // '" (if you expect this, add verdict="' // &
                     rs(i)%verdict // '")', stat, errmsg)

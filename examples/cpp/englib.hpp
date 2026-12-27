@@ -10,6 +10,9 @@
 //   englib::require(cert);                    // nothing if proved, else throws NotProven
 //   englib::Result r = englib::check(cert);   // or look yourself: r.ok, r.verdict, r.error
 //   auto rs = englib::check_all({cert1, cert2});  // one Result each, in order
+// Some certificates prove bad news, such as the verdict "mechanism" (some load cannot be carried).
+// require throws for them too, unless this is what you expect:
+//   englib::require(cert, englib::Verdict{"mechanism"});
 //
 // A proof about a function, stored in a file, guards each call (docs/other-languages.md):
 //   englib::Proof pump = englib::load_proof("englib_proofs/pump.json");
@@ -89,13 +92,16 @@ namespace englib {
 /// A failure of Englib. Catch this type for all of them, or one of the four below.
 struct Error : std::runtime_error { using std::runtime_error::runtime_error; };
 
-/// The checker refused the certificate. The claim may still be true.
+/// The checker refused the certificate: the claim may still be true. Or it accepted it, and the
+/// verdict is not the one hoped for (see Verdict).
 struct NotProven : Error {
-  std::string kind;    ///< the certificate kind
-  std::string reason;  ///< why it was refused, often with a fix
-  NotProven(const std::string& k, const std::string& why)
-      : Error("not proved" + (k.empty() ? "" : " (" + k + ")") + ": " + why),
-        kind(k), reason(why) {}
+  std::string kind;     ///< the certificate kind
+  std::string reason;   ///< why it was refused, often with a fix
+  std::string verdict;  ///< the verdict of an accepted certificate; empty if it was refused
+  NotProven(const std::string& k, const std::string& why, const std::string& v = "")
+      : Error((v.empty() ? "not proved" : "not the verdict hoped for") +
+              (k.empty() ? "" : " (" + k + ")") + ": " + why),
+        kind(k), reason(why), verdict(v) {}
 };
 
 /// This call is not covered by the proof: an input outside of the proved ranges, or NaN.
@@ -552,22 +558,66 @@ inline Result check(const Json& cert, const std::string& image = "") {
   return check_all({cert}, image).front();
 }
 
+/// The verdict that the caller of require expects, such as Verdict{"mechanism"}.
+struct Verdict { std::string text; };
+
+namespace detail {
+
+/// Verdicts of accepted certificates that are bad news: the certificate is right, and what it shows
+/// is that something is wrong, or not decided. Those of docs/verdicts.json.
+inline const std::set<std::string> badNews = {"ALARM", "ambiguous", "k-bounded", "mechanism",
+                                              "passive-with-shortage", "supercritical",
+                                              "unsat-over-reals"};
+
+/// Throws NotProven unless the certificate is accepted, with the verdict expected, or without one
+/// with a verdict that is not bad news. `before` is put before the reason.
+inline Result proved(Result r, const Verdict* expected = nullptr, const std::string& before = "") {
+  if (!r.ok) throw NotProven(r.kind, before + r.error);
+  if (expected ? r.verdict == expected->text : badNews.count(r.verdict) == 0) return r;
+  const std::string is = before + "the certificate is right, and its verdict is \"" + r.verdict +
+                         "\"";
+  if (expected)
+    throw NotProven(r.kind, is + "; \"" + expected->text + "\" was expected", r.verdict);
+  const std::string summary = field(r.json, "summary");
+  throw NotProven(r.kind, is + ": " + summary.substr(0, summary.find("; evidence still needed")) +
+                              " (if this is what you expect, add englib::Verdict{\"" + r.verdict +
+                              "\"})", r.verdict);
+}
+
+/// The answer for a certificate in a file.
+inline Result checkFile(const std::filesystem::path& file, const std::string& image) {
+  if (!std::filesystem::is_regular_file(file))
+    throw std::invalid_argument("englib::require_file: there is no file " + file.string());
+  const std::string dir = file.has_parent_path() ? file.parent_path().string() : ".";
+  return check_files(dir, {file.filename().string()}, image).front();
+}
+
+}  // namespace detail
+
 /// Checks one certificate and throws unless it is proved: NotProven when the checker refuses it,
 /// CheckerMissing when there is no answer. Returns the answer, for its verdict.
+///
+/// Some certificates prove bad news, such as "ALARM" or "mechanism": the certificate is right, and
+/// something is wrong with what it is about. They throw NotProven too; the overload with a Verdict
+/// says that this one is expected.
 inline Result require(const Json& cert, const std::string& image = "") {
-  Result r = check(cert, image);
-  if (!r.ok) throw NotProven(r.kind, r.error);
-  return r;
+  return detail::proved(check(cert, image));
+}
+
+/// The same, when the certificate must have the verdict given: any other one throws NotProven.
+inline Result require(const Json& cert, const Verdict& expected, const std::string& image = "") {
+  return detail::proved(check(cert, image), &expected);
 }
 
 /// The same for a certificate in a file, with the array files beside it.
 inline Result require_file(const std::filesystem::path& file, const std::string& image = "") {
-  if (!std::filesystem::is_regular_file(file))
-    throw std::invalid_argument("englib::require_file: there is no file " + file.string());
-  const std::string dir = file.has_parent_path() ? file.parent_path().string() : ".";
-  Result r = check_files(dir, {file.filename().string()}, image).front();
-  if (!r.ok) throw NotProven(r.kind, file.string() + ": " + r.error);
-  return r;
+  return detail::proved(detail::checkFile(file, image), nullptr, file.string() + ": ");
+}
+
+/// The same for a file, when its certificate must have the verdict given.
+inline Result require_file(const std::filesystem::path& file, const Verdict& expected,
+                           const std::string& image = "") {
+  return detail::proved(detail::checkFile(file, image), &expected, file.string() + ": ");
 }
 
 // -------------------------------------------------------------------------------------------
@@ -1333,8 +1383,7 @@ inline Proof load_proof(const std::filesystem::path& path, Mode mode,
   }
   if (mode == Mode::Check) {
     const std::vector<Result> results = check_files(dir, files);
-    for (std::size_t i = 0; i < files.size(); ++i)
-      if (!results[i].ok) throw NotProven(results[i].kind, files[i] + ": " + results[i].error);
+    for (std::size_t i = 0; i < files.size(); ++i) proved(results[i], nullptr, files[i] + ": ");
   }
   return Proof(std::move(data));
 }

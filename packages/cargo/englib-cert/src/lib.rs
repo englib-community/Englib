@@ -44,5 +44,5 @@ pub mod englib;
 
 pub use englib::{
     array_file, check, check_all, check_files, frac, int_array_file, require, require_file,
-    require_proofs, sha256_hex, CheckResult, Error, Input, Inputs, Json, Mode, Proof, Range,
+    require_file_verdict, require_proofs, require_verdict, sha256_hex, CheckResult, Error, Input, Inputs, Json, Mode, Proof, Range,
 };
