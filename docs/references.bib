@@ -1,8 +1,14 @@
 % Bibliography of the Englib library (cited in module docstrings as
 % [Author, *Title*][key]) and of the paper in docs/paper.
 
-% NOTE: verify every entry (pages, volumes, DOIs) against the publisher
-% before submitting the paper anywhere.
+% Every entry was compared with its DOI record (Crossref, DataCite), arXiv, or the publisher's page
+% in December 2026: `python3 scripts/check_references.py` repeats the comparison. Three old or paid
+% works have no such record and were compared with other sources:
+% * asme2006vv10: catalogues of standards only; ASME's own page could not be read. TO VERIFY;
+% * euler1744: the catalogue of the Library of Congress;
+% * michaelis1913: Crossref's reference lists of two later articles, and a published translation.
+% The volume numbers in the series Lecture Notes in Computer Science are not in the DOI records;
+% they come from library catalogues and the authors' pages.
 
 @inproceedings{demoura2021lean4,
   author    = {Leonardo de Moura and Sebastian Ullrich},
@@ -12,7 +18,8 @@
   volume    = {12699},
   pages     = {625--635},
   publisher = {Springer},
-  year      = {2021}
+  year      = {2021},
+  doi       = {10.1007/978-3-030-79876-5_37}
 }
 
 @inproceedings{mathlib2020,
@@ -21,7 +28,8 @@
   booktitle = {Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)},
   pages     = {367--381},
   publisher = {ACM},
-  year      = {2020}
+  year      = {2020},
+  doi       = {10.1145/3372885.3373824}
 }
 
 @article{mcconnell2011certifying,
@@ -31,7 +39,8 @@
   volume  = {5},
   number  = {2},
   pages   = {119--161},
-  year    = {2011}
+  year    = {2011},
+  doi     = {10.1016/j.cosrev.2010.09.009}
 }
 
 @inproceedings{necula1997pcc,
@@ -39,7 +48,9 @@
   title     = {Proof-Carrying Code},
   booktitle = {Proceedings of the 24th ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages (POPL)},
   pages     = {106--119},
-  year      = {1997}
+  year      = {1997},
+  publisher = {ACM},
+  doi       = {10.1145/263699.263712}
 }
 
 @inproceedings{tan2021cakelpr,
@@ -50,7 +61,8 @@
   volume    = {12652},
   pages     = {223--241},
   publisher = {Springer},
-  year      = {2021}
+  year      = {2021},
+  doi       = {10.1007/978-3-030-72013-1_12}
 }
 
 @article{leroy2009compcert,
@@ -60,7 +72,8 @@
   volume  = {52},
   number  = {7},
   pages   = {107--115},
-  year    = {2009}
+  year    = {2009},
+  doi     = {10.1145/1538788.1538814}
 }
 
 @inproceedings{kennedy2010units,
@@ -71,7 +84,8 @@
   volume    = {6299},
   pages     = {268--305},
   publisher = {Springer},
-  year      = {2010}
+  year      = {2010},
+  doi       = {10.1007/978-3-642-17685-2_8}
 }
 
 @inproceedings{boldo2011flocq,
@@ -79,7 +93,9 @@
   title     = {Flocq: A Unified Library for Proving Floating-Point Algorithms in {Coq}},
   booktitle = {20th IEEE Symposium on Computer Arithmetic (ARITH)},
   pages     = {243--252},
-  year      = {2011}
+  year      = {2011},
+  publisher = {IEEE},
+  doi       = {10.1109/ARITH.2011.40}
 }
 
 @inproceedings{fulton2015keymaerax,
@@ -90,7 +106,8 @@
   volume    = {9195},
   pages     = {527--538},
   publisher = {Springer},
-  year      = {2015}
+  year      = {2015},
+  doi       = {10.1007/978-3-319-21401-6_36}
 }
 
 @article{maxwell1864frames,
@@ -100,14 +117,16 @@
   volume  = {27},
   number  = {182},
   pages   = {294--299},
-  year    = {1864}
+  year    = {1864},
+  doi     = {10.1080/14786446408643668}
 }
 
 @book{boyd1994lmi,
   author    = {Stephen Boyd and Laurent El Ghaoui and Eric Feron and Venkataramanan Balakrishnan},
   title     = {Linear Matrix Inequalities in System and Control Theory},
   publisher = {SIAM},
-  year      = {1994}
+  year      = {1994},
+  doi       = {10.1137/1.9781611970777}
 }
 
 @phdthesis{parrilo2000,
@@ -115,7 +134,8 @@
   title  = {Structured Semidefinite Programs and Semialgebraic Geometry Methods in Robustness
             and Optimization},
   school = {California Institute of Technology},
-  year   = {2000}
+  year   = {2000},
+  doi    = {10.7907/2K6Y-CH43}
 }
 
 @article{jakobsen1994sleipner,
@@ -125,16 +145,20 @@
   volume  = {4},
   number  = {3},
   pages   = {190--193},
-  year    = {1994}
+  year    = {1994},
+  doi     = {10.2749/101686694780601971}
 }
 
 % ---- Added after the state-of-the-art survey (docs/state-of-the-art.md) ----
 
 @article{toobysmith2025heplean,
   author  = {Joseph Tooby-Smith},
-  title   = {{HepLean}: Digitalising High Energy Physics},
+  title   = {{HepLean}: Digitalising high energy physics},
   journal = {Computer Physics Communications},
+  volume  = {308},
+  pages   = {109457},
   year    = {2025},
+  doi     = {10.1016/j.cpc.2024.109457},
   note    = {arXiv:2405.08863}
 }
 
@@ -151,7 +175,8 @@
   booktitle = {27th International Conference on Engineering of Complex Computer Systems (ICECCS)},
   pages     = {136--141},
   year      = {2023},
-  note      = {arXiv:2302.07629}
+  note      = {arXiv:2302.07629},
+  doi       = {10.1109/ICECCS59891.2023.00025}
 }
 
 @misc{bobbin2025dimensional,
@@ -161,11 +186,17 @@
   note   = {arXiv:2509.13142}
 }
 
-@misc{rashid2017linear,
-  author = {Adnan Rashid and Osman Hasan},
-  title  = {Formal Analysis of Linear Control Systems using Theorem Proving},
-  year   = {2017},
-  note   = {arXiv:1707.06967}
+@inproceedings{rashid2017linear,
+  author    = {Adnan Rashid and Osman Hasan},
+  title     = {Formal Analysis of Linear Control Systems Using Theorem Proving},
+  booktitle = {Formal Methods and Software Engineering (ICFEM 2017)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {10610},
+  pages     = {345--361},
+  publisher = {Springer},
+  year      = {2017},
+  doi       = {10.1007/978-3-319-68690-5_21},
+  note      = {arXiv:1707.06967}
 }
 
 @inproceedings{rouhling2018pendulum,
@@ -173,20 +204,26 @@
   title     = {A Formal Proof in {Coq} of a Control Function for the Inverted Pendulum},
   booktitle = {Proceedings of the 7th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2018)},
   publisher = {ACM},
-  year      = {2018}
+  year      = {2018},
+  pages     = {28--41},
+  doi       = {10.1145/3167101}
 }
 
 @inproceedings{bohrer2018veriphy,
-  author    = {Brandon Bohrer and Yong Kiam Tan and Stefan Mitsch and Magnus O. Myreen and Andr{\'e} Platzer},
+  author    = {Rose Bohrer and Yong Kiam Tan and Stefan Mitsch and Magnus O. Myreen and Andr{\'e} Platzer},
   title     = {{VeriPhy}: Verified Controller Executables from Verified Cyber-Physical System Models},
   booktitle = {Proceedings of the 39th ACM SIGPLAN Conference on Programming Language Design and Implementation (PLDI)},
+  pages     = {617--630},
+  publisher = {ACM},
   year      = {2018},
   doi       = {10.1145/3192366.3192406}
 }
 
 @misc{wang2016credible,
-  author = {Timothy Wang and others},
-  title  = {Credible Autocoding of Control Software},
+  author = {Timothy Wang and Romain Jobredeaux and Heber Herencia and Pierre-Lo{\"i}c Garoche and
+            Arnaud Dieumegard and {\'E}ric F{\'e}ron and Marc Pantel},
+  title  = {From Design to Implementation: an Automated, Credible Autocoding Chain for Control
+            Systems},
   year   = {2013},
   note   = {arXiv:1307.2641}
 }
@@ -206,18 +243,24 @@
 }
 
 @article{lakmazaheri1990truss,
-  author  = {S. Lakmazaheri and W. J. Rasdorf},
+  author  = {Sivand Lakmazaheri and William J. Rasdorf},
   title   = {The Analysis and Partial Synthesis of Truss Structures via Theorem Proving},
   journal = {Engineering with Computers},
   volume  = {6},
-  year    = {1990}
+  number  = {1},
+  pages   = {31--45},
+  year    = {1990},
+  doi     = {10.1007/BF01200202}
 }
 
 @inproceedings{boldo2017laxmilgram,
   author    = {Sylvie Boldo and Fran{\c{c}}ois Cl{\'e}ment and Florian Faissole and Vincent Martin and Micaela Mayero},
   title     = {A {Coq} Formal Proof of the {Lax--Milgram} Theorem},
   booktitle = {Proceedings of the 6th ACM SIGPLAN Conference on Certified Programs and Proofs (CPP 2017)},
-  year      = {2017}
+  year      = {2017},
+  pages     = {79--89},
+  publisher = {ACM},
+  doi       = {10.1145/3018610.3018625}
 }
 
 @techreport{asme2006vv10,
@@ -231,8 +274,9 @@
 @misc{song2026leanvipr,
   author       = {Cruise Song and Hai Duong and ThanhVu Nguyen and Vijay Ganesh},
   title        = {Verified Checker for Mixed-Integer Programming Certificates},
-  howpublished = {NeurIPS 2026 Workshop on AI for Verifiable Coding},
-  year         = {2026}
+  howpublished = {Poster, NeurIPS 2026 Workshop on AI for Verifiable Coding},
+  year         = {2026},
+  url          = {https://neurips.cc/virtual/2026/171498}
 }
 
 @inproceedings{szeider2026vorc,
@@ -240,30 +284,43 @@
   title     = {{VIPR} Certificate Construction from Black-Box {ILP} Solvers},
   booktitle = {32nd International Conference on Principles and Practice of Constraint Programming (CP 2026)},
   series    = {LIPIcs},
+  volume    = {379},
   pages     = {52:1--52:14},
   year      = {2026},
   doi       = {10.4230/LIPIcs.CP.2026.52}
 }
 
-@misc{mohamed2025leansmt,
-  author = {Abdalrhman Mohamed and others},
-  title  = {{Lean-SMT}: An {SMT} Tactic for Discharging Proof Goals in {Lean}},
-  year   = {2025},
-  note   = {arXiv:2505.15796}
+@inproceedings{mohamed2025leansmt,
+  author    = {Abdalrhman Mohamed and Tomaz Mascarenhas and Harun Khan and Haniel Barbosa and
+               Andrew Reynolds and Yicheng Qian and Cesare Tinelli and Clark Barrett},
+  title     = {{lean-smt}: An {SMT} Tactic for Discharging Proof Goals in {Lean}},
+  booktitle = {Computer Aided Verification (CAV 2025)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {15931},
+  pages     = {197--212},
+  publisher = {Springer},
+  year      = {2025},
+  doi       = {10.1007/978-3-031-98682-6_11},
+  note      = {arXiv:2505.15796}
 }
 
-@misc{dvorak2024duality,
-  author = {Martin Dvorak and Vladimir Kolmogorov},
-  title  = {Duality Theory in Linear Optimization and its Extensions -- Formally Verified},
-  year   = {2024},
-  note   = {arXiv:2409.08119}
+@article{dvorak2024duality,
+  author  = {Martin Dvorak and Vladimir Kolmogorov},
+  title   = {Duality theory in linear optimization and its extensions -- formally verified},
+  journal = {Annals of Formalized Mathematics},
+  volume  = {2},
+  year    = {2026},
+  doi     = {10.46298/afm.14253},
+  note    = {arXiv:2409.08119}
 }
 
 @inproceedings{kellison2023laproof,
   author    = {Ariel E. Kellison and Andrew W. Appel and Mohit Tekriwal and David Bindel},
   title     = {{LAProof}: A Library of Formal Proofs of Accuracy and Correctness for Linear Algebra Programs},
   booktitle = {30th IEEE Symposium on Computer Arithmetic (ARITH)},
-  year      = {2023}
+  year      = {2023},
+  pages     = {36--43},
+  doi       = {10.1109/ARITH58626.2023.00021}
 }
 
 @article{immler2018ode,
@@ -272,7 +329,9 @@
   journal = {Journal of Automated Reasoning},
   volume  = {61},
   pages   = {73--111},
-  year    = {2018}
+  year    = {2018},
+  number  = {1--4},
+  doi     = {10.1007/s10817-017-9448-y}
 }
 
 @book{euler1744,
@@ -316,9 +375,13 @@
 
 @inproceedings{kantchelian2016,
   author    = {Kantchelian, Alex and Tygar, J. D. and Joseph, Anthony D.},
-  title     = {Evasion and hardening of tree ensemble classifiers},
+  title     = {Evasion and Hardening of Tree Ensemble Classifiers},
   booktitle = {Proceedings of the 33rd International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {48},
+  pages     = {2387--2396},
   year      = {2016},
+  url       = {https://proceedings.mlr.press/v48/kantchelian16.html},
   note      = {arXiv:1509.07892}
 }
 
