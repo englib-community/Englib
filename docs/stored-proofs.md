@@ -93,7 +93,8 @@ Refuse the file, with an error that says that the proof is **stale**, unless all
 6. **the domain is inside the domain of each certificate, read from the certificate itself**: for a
    `robust` certificate, `inputs[i].lo` and `inputs[i].hi`; for the others, `inputLow[i]` and
    `inputHigh[i]`. A number in a certificate is a JSON number, read as the decimal that is written, or a
-   text `"n/d"`. The number of inputs is the same;
+   text `"n/d"` (the older form `{"num", "den"}` is not allowed in a stored proof). The number of inputs is the
+   same;
 7. the arithmetic of each certificate is the one given: `format` (in `float` for `relu-deployed`),
    `"integers"` if it has that field, and else `"real"`.
 
@@ -139,7 +140,8 @@ range up to 0.3 ends at 5033165/16777216 above: it is the binary32 number for 0.
 | `check` | is an error | runs again on the certificates |
 
 A program chooses the mode by an argument, else by the environment variable `ENGLIB_MODE`, else it is `auto`.
-A language without a search has the modes `stored` and `check` only.
+A language without a search has the modes `stored` and `check` only. There, with no argument and no
+`ENGLIB_MODE`, or with `auto`, the mode is `check`: a file is trusted only when the user asks for it.
 
 **What is trusted in the mode `stored`?** The file and the certificate, as they are in your repository. Nobody
 has checked the certificate again on this machine. A person who changes both the certificate and its SHA-256
