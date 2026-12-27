@@ -1,0 +1,55 @@
+{
+ "englibProof": 1,
+ "name": "pump",
+ "function": "network",
+ "subject": "9480302238f0315f71c955e906e11966de4e54da7bc1238868dae532e9200bb8",
+ "parts": {
+  "network": "ab1bd4d3d70e5432476237368fb9bc7fd30318c20798a0472d78ce98fd955775",
+  "domain": "c1a07b68f9b5e019dc47ad420b4eec678c805d6b37cdc59efbfb729f5865e348",
+  "claim": "3aed0ed4b73f3ab0051cf91538d8773bef5523a1e09afcd695ba742dbbb9669b",
+  "arithmetic": "binary32"
+ },
+ "domain": [
+  {
+   "name": "flow",
+   "low": "0",
+   "high": "1",
+   "lowDouble": 0.0,
+   "highDouble": 1.0
+  },
+  {
+   "name": "vibration",
+   "low": "0",
+   "high": "5033165/16777216",
+   "lowDouble": 0.0,
+   "highDouble": 0.30000001192092896
+  }
+ ],
+ "claim": {
+  "text": "normal > alarm",
+  "clauses": [
+   "-1*y[0] + 1*y[1] < 0"
+  ]
+ },
+ "arithmetic": "binary64",
+ "evidence": [
+  "the program rounds every product to nearest in binary32, rounds every sum to nearest in binary32 (does not flush subnormal numbers to zero, no other intermediate format, no approximate operations), and computes max(0, x) for ReLU",
+  "the inputs are numbers the program reads exactly (rounding them is not covered)",
+  "the weights are those of the deployed network (the checker trusts them)",
+  "whether the network is an accurate model is a validation question",
+  "the input set (box and constraints) covers the inputs the network will see"
+ ],
+ "summary": "every input of the input set gives outputs that meet the claim, run in floating point, sums in binary32 in any order; 2 layers, 1 leaves, 0 lemmas",
+ "checker": {
+  "englib": "0.9.4",
+  "commit": null,
+  "lean": "4.37.1"
+ },
+ "certificates": [
+  {
+   "file": "pump.e82449a9940e.cert.json",
+   "sha256": "e82449a9940ee1bb558ff7a816235a01f5c6dfe1daf07e77cc921080a66a9559",
+   "kind": "relu-deployed"
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "englibProof": 1,
+ "name": "beam",
+ "function": "formula",
+ "subject": "764ddc1f98e506e133614b5d8f481ec779c53e539046c445e8650d5addcf0b90",
+ "parts": {
+  "formula": "5c7a8c25cd4479962c873a1c57ea49bded7c561eae1c0c179e91fcdaae83f925",
+  "domain": "d31668de50ed595f5c96ba1004c4e5273985203db87ecfdcea1bcd31b9ea10f1",
+  "claim": "af60fdd6c028346a4fe005a1ec6d07d9b2405541789ac556e5bc143443aa13cb",
+  "arithmetic": "real"
+ },
+ "domain": [
+  {
+   "name": "w",
+   "low": "20000",
+   "high": "25000",
+   "lowDouble": 20000.0,
+   "highDouble": 25000.0
+  },
+  {
+   "name": "L",
+   "low": "6530219459687219/1125899906842624",
+   "high": "6980579422424269/1125899906842624",
+   "lowDouble": 5.8,
+   "highDouble": 6.2
+  }
+ ],
+ "claim": {
+  "text": "result <= 2.35e+08",
+  "clauses": [
+   "1*y[0] <= 235000000"
+  ]
+ },
+ "arithmetic": "real",
+ "evidence": [
+  "the calculation in exact arithmetic: the rounding of the program that computes the formula is not covered",
+  "the formula is the right model",
+  "the input ranges cover the real values"
+ ],
+ "summary": "formula in [150987432.6750, 215664272.8905] on the whole box",
+ "checker": {
+  "englib": "0.9.4",
+  "commit": null,
+  "lean": "4.37.1"
+ },
+ "certificates": [
+  {
+   "file": "beam.ec0b4cdea0a9.cert.json",
+   "sha256": "ec0b4cdea0a9a97eba8ce9632ebdf9c3fa13c608201aaa174c9b043ec9362753",
+   "kind": "robust"
+  }
+ ]
+}
