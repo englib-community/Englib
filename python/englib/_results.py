@@ -17,7 +17,7 @@ import englib_cert as _ec
 #: is that something is wrong, or not decided. ``require`` does not take them for a success unless
 #: asked to. The list, with the reasons, is that of docs/verdicts.json, the same in all languages.
 BAD_NEWS = ("ALARM", "ambiguous", "k-bounded", "mechanism", "passive-with-shortage",
-            "supercritical", "unsat-over-reals")
+            "cannot-balance", "no-shakedown", "supercritical", "unsat-over-reals")
 
 #: How many lines of each sort the report of a process keeps (a service may run for months).
 REPORT_LINES = 1000

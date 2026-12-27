@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/friction-contact.schema.json",
+  "title": "Englib friction-contact certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "dim",
+    "claim",
+    "bodies",
+    "contacts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "friction-contact"
+    },
+    "dim": {
+      "enum": [
+        2,
+        3
+      ],
+      "description": "2: in the plane; 3: in space. Every point and vector has this many components."
+    },
+    "claim": {
+      "enum": [
+        "balance",
+        "no-balance",
+        "force-closure"
+      ]
+    },
+    "bodies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      },
+      "description": "Names of the rigid bodies, numbered from 0."
+    },
+    "contacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "body",
+          "normal",
+          "friction",
+          "points"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "body": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The body that the normal points into."
+          },
+          "other": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "The body on the other side; left out for the ground."
+          },
+          "normal": {
+            "$ref": "common.schema.json#/$defs/vector",
+            "description": "A normal vector of any length above 0, pointing into body."
+          },
+          "friction": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Coefficient of friction, at least 0."
+          },
+          "points": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "common.schema.json#/$defs/vector"
+            },
+            "description": "Corners of the flat contact area; one for a point contact."
+          }
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "loads"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "loads": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "body",
+                "point",
+                "force"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "body": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "point": {
+                  "$ref": "common.schema.json#/$defs/vector"
+                },
+                "force": {
+                  "$ref": "common.schema.json#/$defs/vector"
+                },
+                "moment": {
+                  "$ref": "common.schema.json#/$defs/vector",
+                  "description": "A couple: 1 number (anticlockwise) in the plane, 3 in space."
+                }
+              }
+            }
+          },
+          "forces": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/matrix"
+            },
+            "description": "For the claim balance: per contact, per point, the force on its body."
+          },
+          "motion": {
+            "$ref": "common.schema.json#/$defs/matrix",
+            "description": "For the claim no-balance: per body, the velocity of its point at the origin and its rotation rate (3 numbers in the plane, 6 in space)."
+          }
+        }
+      }
+    },
+    "body": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "For the claim force-closure: the body that is held."
+    },
+    "unitForces": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/matrix"
+        }
+      },
+      "description": "For the claim force-closure: the contact forces for each unit load: force +x, -x, +y, -y, couple +z, -z, then in space force +z, -z, couple +x, -x, +y, -y."
+    }
+  }
+}

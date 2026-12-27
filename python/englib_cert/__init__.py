@@ -212,6 +212,7 @@ kind                                   producers
 ``frame-ductile``                      ``frame_ductile_certificate``
 ``frame-removal``                      ``frame_removal_certificate``
 ``frequency-bands``                    ``frequency_bands_certificate``
+``friction-contact``                   ``force_closure_certificate``, ``friction_contact_certificate``
 ``froude-model``                       ``froude_model_certificate``
 ``fuel-co2``                           ``fuel_co2_certificate``
 ``fuel-range``                         ``fuel_range_certificate``
@@ -394,6 +395,7 @@ kind                                   producers
 ``servo-tracking``                     ``servo_certificate``
 ``settling-capture``                   ``settling_capture_certificate``
 ``shaft-strength``                     ``shaft_strength_certificate``
+``shakedown``                          ``shakedown_certificate``
 ``silo-pressure``                      ``silo_pressure_certificate``
 ``similitude``                         ``similitude_certificate``
 ``single-points``                      ``single_points_certificate``
@@ -1166,6 +1168,13 @@ from .frame_plastic import (  # noqa: F401
     frame_removal_certificate,
     removal_scenario,
 )
+from .friction_contact import (  # noqa: F401
+    BodyLoad,
+    Contact,
+    force_closure_certificate,
+    friction_contact_certificate,
+    friction_limits,
+)
 from .gas import (  # noqa: F401
     NASA_GASES,
     gas_entropy_change,
@@ -1614,6 +1623,14 @@ from .servo import (  # noqa: F401
 )
 from .shaft import (  # noqa: F401
     shaft_strength_certificate,
+)
+from .shakedown import (  # noqa: F401
+    ShakedownCorner,
+    ShakedownPart,
+    frame_parts,
+    shakedown_certificate,
+    shakedown_factor,
+    truss_parts,
 )
 from .ship import (  # noqa: F401
     hull_girder_certificate,

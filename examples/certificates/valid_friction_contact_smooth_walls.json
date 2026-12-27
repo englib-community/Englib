@@ -1,0 +1,73 @@
+{
+ "kind": "friction-contact",
+ "dim": 2,
+ "claim": "no-balance",
+ "bodies": [
+  "block"
+ ],
+ "contacts": [
+  {
+   "name": "left wall",
+   "body": 0,
+   "normal": [
+    1,
+    0
+   ],
+   "friction": 0,
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     2
+    ]
+   ]
+  },
+  {
+   "name": "right wall",
+   "body": 0,
+   "normal": [
+    -1,
+    0
+   ],
+   "friction": 0,
+   "points": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "name": "weight",
+   "loads": [
+    {
+     "body": 0,
+     "point": [
+      0.5,
+      1
+     ],
+     "force": [
+      0,
+      -100
+     ]
+    }
+   ],
+   "motion": [
+    [
+     0,
+     -1,
+     0
+    ]
+   ]
+  }
+ ]
+}

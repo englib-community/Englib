@@ -413,6 +413,8 @@
 | `Cert.Core.Structure.PlasticCollapse` | [`"plastic-collapse"`](../kinds/plastic-collapse.md) |
 | `Cert.Core.Structure.PolygonSection.Meaning` | Cross-section certificates: what a verified one means |
 | `Cert.Core.Structure.PolygonSection` | [`"polygon-section"`](../kinds/polygon-section.md) |
+| `Cert.Core.Structure.Shakedown.Meaning` | Shakedown certificates: what a verified one means |
+| `Cert.Core.Structure.Shakedown` | [`"shakedown"`](../kinds/shakedown.md) |
 | `Cert.Core.TreeEnsemble.Meaning` | What a verified `tree-ensemble-proof` certificate proves |
 | `Cert.Core.TreeEnsemble` | [`"tree-ensemble-proof"`](../kinds/tree-ensemble-proof.md) |
 | `Cert.Core.Uncertainty.Meaning` | Tolerance certificates: what a verified one means |
@@ -751,6 +753,8 @@
 | `Cert.Materials.WoodShrinkage` | [`"wood-shrinkage"`](../kinds/wood-shrinkage.md) |
 | `Cert.Mechanical.BetzLimit.Meaning` | Wind turbine power plausibility certificates: what a verified one means |
 | `Cert.Mechanical.BetzLimit` | [`"betz-limit"`](../kinds/betz-limit.md) |
+| `Cert.Mechanical.Contact.Friction.Meaning` | Contact with dry friction: what a verified certificate means |
+| `Cert.Mechanical.Contact.Friction` | [`"friction-contact"`](../kinds/friction-contact.md) |
 | `Cert.Mechanical.Machine.Bearing.Meaning` | Bearing certificates: what a verified one means |
 | `Cert.Mechanical.Machine.Bearing` | [`"bearing"`](../kinds/bearing.md) |
 | `Cert.Mechanical.Machine.Bolts.Meaning` | Bolt certificates: what a verified one means |

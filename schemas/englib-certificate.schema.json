@@ -212,6 +212,7 @@
         "frame-ductile",
         "frame-removal",
         "frequency-bands",
+        "friction-contact",
         "froude-model",
         "fuel-co2",
         "fuel-range",
@@ -394,6 +395,7 @@
         "servo-tracking",
         "settling-capture",
         "shaft-strength",
+        "shakedown",
         "silo-pressure",
         "similitude",
         "single-points",
@@ -3567,6 +3569,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "friction-contact"
+          }
+        }
+      },
+      "then": {
+        "$ref": "friction-contact.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "froude-model"
           }
         }
@@ -6288,6 +6305,21 @@
       },
       "then": {
         "$ref": "shaft-strength.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "shakedown"
+          }
+        }
+      },
+      "then": {
+        "$ref": "shakedown.schema.json"
       }
     },
     {

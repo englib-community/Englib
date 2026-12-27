@@ -143,6 +143,8 @@
 | `Core.Structure.Envelope` | load combinations with factor ranges; superposition | **every combination gives at most `worst`**, and one reaches it |
 | `Core.Structure.LimitAnalysis` | plastic collapse of structures | **every static load factor is at most every kinematic one** |
 | `Core.Structure.PolygonSection` | cross-sections bounded by polygons, with holes: area, centroid, second moments as exact sums over the edges; exact checks that rings are simple, apart and nested | triangle moments add like signed areas; **the moments do not depend on the fan point**; **parallel axis laws**; centroidal moments are those of the centred section |
+| `Core.Structure.Shakedown` | shakedown of discrete ductile structures under loads that vary in a polytope | **Melan's theorem with a bound of the total plastic work**; **Koiter's bound, and plastic flow that never ends beyond it** |
+| `Core.Structure.Shakedown.Discrete` | shakedown of trusses, frames and discretised bodies, from the data of their parts | **a bound of the total plastic work of every load history**, or **plastic flow that never ends** |
 | `Core.Structure.Stability` | stability under load (energy criterion) | **stable at 0 and at `λ` ⇒ stable between; a trial shape bounds the critical factor from above** |
 | `Core.Table` | tables read by linear interpolation | **the value on `[a, b]` lies between the computed ends; the interpolation is continuous** |
 | `Core.Table.Curve` | tables read on smooth curves (cubic Hermite) | **on any range, the curve lies between the lowest and highest control value of the part read; its slope between those of its control polygon** |

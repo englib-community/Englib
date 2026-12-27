@@ -51,3 +51,5 @@ Each module's docstring says what it proves and what it does not; the generated
 | Lower bounds of many linear forms in values that a calculation without loops gives, each between two linear forms of earlier ones? | `Core.NeuralNet.Sweep`, on packed integers (`Core.Lanes`) | `net-graph-proof` (`NeuralNet/GraphFast`), `relu-proof` (`NeuralNet/ReluGraph`) |
 | Something computed from each of many parts of the data, most of them equal? | `Core.Share`: a map that computes and keeps equal results once | the rows of a convolution (`NeuralNet/GraphFast`) |
 | What does a random forest or a boosted tree model do over a box of inputs (bounds, winners, trends)? | `Core.TreeEnsemble` | `tree-ensemble-proof` (`TreeEnsemble`) |
+| Can contact forces with dry friction hold rigid bodies at rest under a range of loads, or can none? | `Mechanical.Contact.Friction` | `friction-contact` (`Mechanical/Contact/Friction`) |
+| Does a ductile structure settle into an elastic answer under loads that vary again and again? | `Core.Structure.Shakedown` | `shakedown` (`Structure/Shakedown`) |

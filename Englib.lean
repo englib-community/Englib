@@ -524,6 +524,8 @@ public import Englib.Cert.Core.Structure.PlasticCollapse
 public import Englib.Cert.Core.Structure.PlasticCollapse.Meaning
 public import Englib.Cert.Core.Structure.PolygonSection
 public import Englib.Cert.Core.Structure.PolygonSection.Meaning
+public import Englib.Cert.Core.Structure.Shakedown
+public import Englib.Cert.Core.Structure.Shakedown.Meaning
 public import Englib.Cert.Core.TreeEnsemble
 public import Englib.Cert.Core.TreeEnsemble.Meaning
 public import Englib.Cert.Core.Uncertainty
@@ -862,6 +864,8 @@ public import Englib.Cert.Materials.WoodShrinkage
 public import Englib.Cert.Materials.WoodShrinkage.Meaning
 public import Englib.Cert.Mechanical.BetzLimit
 public import Englib.Cert.Mechanical.BetzLimit.Meaning
+public import Englib.Cert.Mechanical.Contact.Friction
+public import Englib.Cert.Mechanical.Contact.Friction.Meaning
 public import Englib.Cert.Mechanical.Machine.Bearing
 public import Englib.Cert.Mechanical.Machine.Bearing.Meaning
 public import Englib.Cert.Mechanical.Machine.Bolts
@@ -1478,6 +1482,9 @@ public import Englib.Core.Structure.LimitAnalysis
 public import Englib.Core.Structure.LimitAnalysis.Defs
 public import Englib.Core.Structure.PolygonSection
 public import Englib.Core.Structure.PolygonSection.Defs
+public import Englib.Core.Structure.Shakedown
+public import Englib.Core.Structure.Shakedown.Defs
+public import Englib.Core.Structure.Shakedown.Discrete
 public import Englib.Core.Structure.Stability
 public import Englib.Core.Structure.Stability.Defs
 public import Englib.Core.Table
@@ -1839,6 +1846,8 @@ public import Englib.Materials.WoodMoisture
 public import Englib.Materials.WoodMoisture.Defs
 public import Englib.Mechanical.Acoustics
 public import Englib.Mechanical.Asset
+public import Englib.Mechanical.Contact.Friction
+public import Englib.Mechanical.Contact.Friction.Defs
 public import Englib.Mechanical.Flywheel
 public import Englib.Mechanical.MEMS
 public import Englib.Mechanical.Machine.Bearing

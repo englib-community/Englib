@@ -207,6 +207,7 @@ public import Englib.Cert.Core.Statistics.Smoothing
 public import Englib.Cert.Core.Structure.Combinations
 public import Englib.Cert.Core.Structure.PlasticCollapse
 public import Englib.Cert.Core.Structure.PolygonSection
+public import Englib.Cert.Core.Structure.Shakedown
 public import Englib.Cert.Core.TreeEnsemble
 public import Englib.Cert.Core.Uncertainty
 public import Englib.Cert.Core.UnitCheck
@@ -377,6 +378,7 @@ public import Englib.Cert.Materials.ThermalShock
 public import Englib.Cert.Materials.Viscoelastic
 public import Englib.Cert.Materials.WoodShrinkage
 public import Englib.Cert.Mechanical.BetzLimit
+public import Englib.Cert.Mechanical.Contact.Friction
 public import Englib.Cert.Mechanical.Machine.Bearing
 public import Englib.Cert.Mechanical.Machine.Bolts
 public import Englib.Cert.Mechanical.Machine.Fits
@@ -677,6 +679,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.CoreCombinations.kinds,
   Englib.Cert.Kinds.CorePlasticCollapse.kinds,
   Englib.Cert.Kinds.CoreStructurePolygonSection.kinds,
+  Englib.Cert.Kinds.CoreShakedown.kinds,
   Englib.Cert.Kinds.CoreTreeEnsemble.kinds,
   Englib.Cert.Kinds.CoreUncertainty.kinds,
   Englib.Cert.Kinds.CoreUnitCheck.kinds,
@@ -847,6 +850,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.MaterialsViscoelastic.kinds,
   Englib.Cert.Kinds.MaterialsWoodShrinkage.kinds,
   Englib.Cert.Kinds.MechanicalBetzLimit.kinds,
+  Englib.Cert.Kinds.MechanicalContactFriction.kinds,
   Englib.Cert.Kinds.MechanicalMachineBearing.kinds,
   Englib.Cert.Kinds.MechanicalMachineBolts.kinds,
   Englib.Cert.Kinds.MechanicalMachineFits.kinds,

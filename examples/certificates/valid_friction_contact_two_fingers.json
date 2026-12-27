@@ -1,0 +1,74 @@
+{
+ "kind": "friction-contact",
+ "dim": 3,
+ "claim": "no-balance",
+ "bodies": [
+  "jar"
+ ],
+ "contacts": [
+  {
+   "name": "finger 1",
+   "body": 0,
+   "normal": [
+    -1,
+    0,
+    0
+   ],
+   "friction": 0.8,
+   "points": [
+    [
+     4,
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "name": "finger 2",
+   "body": 0,
+   "normal": [
+    3,
+    -4,
+    0
+   ],
+   "friction": 0.8,
+   "points": [
+    [
+     -2.4,
+     3.2,
+     0
+    ]
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "name": "+force x",
+   "loads": [
+    {
+     "body": 0,
+     "point": [
+      0,
+      0,
+      0
+     ],
+     "force": [
+      1,
+      0,
+      0
+     ]
+    }
+   ],
+   "motion": [
+    [
+     0.25,
+     0.1875,
+     -1,
+     0.5,
+     -0.25,
+     0.078125
+    ]
+   ]
+  }
+ ]
+}

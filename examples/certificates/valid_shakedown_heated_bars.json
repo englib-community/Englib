@@ -1,0 +1,147 @@
+{
+ "kind": "shakedown",
+ "equations": 1,
+ "parts": [
+  {
+   "name": "a",
+   "equilibrium": [
+    [
+     {
+      "equation": 0,
+      "value": 1
+     }
+    ]
+   ],
+   "flexibility": [
+    [
+     1
+    ]
+   ],
+   "limits": [
+    {
+     "normal": [
+      1
+     ],
+     "limit": 10
+    },
+    {
+     "normal": [
+      -1
+     ],
+     "limit": 10
+    }
+   ]
+  },
+  {
+   "name": "b",
+   "equilibrium": [
+    [
+     {
+      "equation": 0,
+      "value": 1
+     }
+    ]
+   ],
+   "flexibility": [
+    [
+     1
+    ]
+   ],
+   "limits": [
+    {
+     "normal": [
+      1
+     ],
+     "limit": 10
+    },
+    {
+     "normal": [
+      -1
+     ],
+     "limit": 10
+    }
+   ]
+  }
+ ],
+ "corners": [
+  {
+   "name": "cold",
+   "load": [
+    9
+   ],
+   "forces": [
+    [
+     4.5
+    ],
+    [
+     4.5
+    ]
+   ],
+   "displacement": [
+    4.5
+   ]
+  },
+  {
+   "name": "hot",
+   "load": [
+    9
+   ],
+   "imposed": [
+    [
+     12
+    ],
+    [
+     0
+    ]
+   ],
+   "forces": [
+    [
+     -1.5
+    ],
+    [
+     10.5
+    ]
+   ],
+   "displacement": [
+    10.5
+   ]
+  }
+ ],
+ "required": 1,
+ "factor": "4/3",
+ "residual": [
+  [
+   4
+  ],
+  [
+   -4
+  ]
+ ],
+ "mechanism": {
+  "displacement": [
+   "1/15"
+  ],
+  "multipliers": [
+   [
+    [
+     "1/15",
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   [
+    [
+     0,
+     0
+    ],
+    [
+     "1/15",
+     0
+    ]
+   ]
+  ]
+ }
+}

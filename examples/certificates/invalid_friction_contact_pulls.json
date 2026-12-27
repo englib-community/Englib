@@ -1,0 +1,154 @@
+{
+ "kind": "friction-contact",
+ "dim": 2,
+ "claim": "balance",
+ "bodies": [
+  "ladder"
+ ],
+ "contacts": [
+  {
+   "name": "floor",
+   "body": 0,
+   "normal": [
+    0,
+    1
+   ],
+   "friction": 0.675,
+   "points": [
+    [
+     3,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "wall",
+   "body": 0,
+   "normal": [
+    1,
+    0
+   ],
+   "friction": 0,
+   "points": [
+    [
+     0,
+     4
+    ]
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "name": "ladder alone",
+   "loads": [
+    {
+     "body": 0,
+     "point": [
+      1.5,
+      2
+     ],
+     "force": [
+      0,
+      -200
+     ]
+    }
+   ],
+   "forces": [
+    [
+     [
+      -75,
+      200
+     ]
+    ],
+    [
+     [
+      -75,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "person at the foot",
+   "loads": [
+    {
+     "body": 0,
+     "point": [
+      1.5,
+      2
+     ],
+     "force": [
+      0,
+      -200
+     ]
+    },
+    {
+     "body": 0,
+     "point": [
+      3,
+      0
+     ],
+     "force": [
+      0,
+      -800
+     ]
+    }
+   ],
+   "forces": [
+    [
+     [
+      -75,
+      1000
+     ]
+    ],
+    [
+     [
+      75,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "person at the top",
+   "loads": [
+    {
+     "body": 0,
+     "point": [
+      1.5,
+      2
+     ],
+     "force": [
+      0,
+      -200
+     ]
+    },
+    {
+     "body": 0,
+     "point": [
+      0,
+      4
+     ],
+     "force": [
+      0,
+      -800
+     ]
+    }
+   ],
+   "forces": [
+    [
+     [
+      -675,
+      1000
+     ]
+    ],
+    [
+     [
+      675,
+      0
+     ]
+    ]
+   ]
+  }
+ ]
+}
