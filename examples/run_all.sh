@@ -47,7 +47,8 @@ command -v javac >/dev/null && helper java bash -c \
   "cd '$HERE/java' && javac -Xlint:all -Werror -d '$JBUILD' englib/Englib.java NoiseDose.java \
    && java -cp '$JBUILD' NoiseDose"
 command -v cargo >/dev/null && helper rust bash -c \
-  "cd '$HERE/rust' && cargo run -q --release --bin noise_dose"
+  "cd '$HERE/rust' && cargo run -q --release --bin noise_dose \
+   && cargo run -q --release --bin guarded_pump && cargo test -q --release"
 command -v node >/dev/null && helper typescript bash -c \
   "cd '$HERE/typescript' && node noise_dose.ts"
 rm -rf "$JBUILD"
