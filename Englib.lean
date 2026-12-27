@@ -525,6 +525,8 @@ public import Englib.Cert.Core.Uncertainty.Meaning
 public import Englib.Cert.Core.UnitCheck
 public import Englib.Cert.Core.UnitCheck.Meaning
 public import Englib.Cert.Core.Validation
+public import Englib.Cert.Core.Validation.FewTests
+public import Englib.Cert.Core.Validation.FewTests.Meaning
 public import Englib.Cert.Core.Validation.Meaning
 public import Englib.Cert.Core.VarietyReduction
 public import Englib.Cert.Core.VarietyReduction.Meaning
@@ -1479,6 +1481,10 @@ public import Englib.Core.Validation.AreaMetric
 public import Englib.Core.Validation.AreaMetric.Defs
 public import Englib.Core.Validation.Comparison
 public import Englib.Core.Validation.Comparison.Defs
+public import Englib.Core.Validation.FewTests
+public import Englib.Core.Validation.FewTests.Defs
+public import Englib.Core.Validation.FewTests.Groups
+public import Englib.Core.Validation.FewTests.Groups.Defs
 public import Englib.Core.Validation.Paired
 public import Englib.Core.Validation.Paired.Defs
 public import Englib.Core.Validity

@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 470 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 471 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -57,6 +57,7 @@ The 470 kinds, by the field of the module that checks them. Each page gives the 
 | `"failure-probability-bound"` | `n` independent trials with `k` failures show, at confidence `1 − α`, that the failure probability is at most a bound | [Failure probability bound certificates](kinds/failure-probability-bound.md) |
 | `"failure-rate-bound"` | `k` failures in an exposure `T` show, at confidence `1 − α`, that a constant failure rate is at most a bound (a lower bound on the MTBF) | [Failure rate bound certificates](kinds/failure-rate-bound.md) |
 | `"fault-tree"` | the probability of a system failure is at most a limit, from ranges for its basic events | [Fault-tree certificates](kinds/fault-tree.md) |
+| `"few-tests-validation"` | a quantity, or the error of a model, stays within given bounds at every point of a box of inputs, from a few tests and assumed trends or greatest slopes | [A bound over the whole domain of use from a few tests](kinds/few-tests-validation.md) |
 | `"float-error-bound"` | every run of a sum, a dot product, Horner's rule, a triangular solve, a solve by LU or L D Lᵀ factorization or by Cholesky's method, a linear recurrence (a loop, a filter, a feedback loop) or a formula (`+ − × ÷ √`, fused multiply-add) on given inputs, in an IEEE 754 binary format, is within a bound of the exact result | [Floating-point error bound certificates](kinds/float-error-bound.md) |
 | `"flow-network-balance"` | the design flows of a P&ID or duct diagram balance at every part | [Flow-network-balance certificates](kinds/flow-network-balance.md) |
 | `"formula-cases"` | a design rule written as a table of cases has no gap and no overlap; each formula is defined on its region, within limits, monotone, and the cases meet without a jump | [Formula case table certificates](kinds/formula-cases.md) |

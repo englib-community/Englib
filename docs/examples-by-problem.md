@@ -451,6 +451,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is the error estimate of my finite element program reliable? [`elastic_zz_effectivity.py`](../examples/python/elastic_zz_effectivity.py)
 - How much error can a loop, a recursion or a time-stepping scheme accumulate? [`error_accumulation.py`](../examples/python/error_accumulation.py)
 - Is my explicit time step small enough for this mesh? [`explicit_step.py`](../examples/python/explicit_step.py)
+- Do my few tests cover every condition of use, and where should the next one be? [`few_tests.py`](../examples/python/few_tests.py)
 - How far can a sum, dot product, polynomial, linear solve, loop or formula computed in [`float_error_bound.py`](../examples/python/float_error_bound.py)
 - Does an 8-bit network on a microcontroller keep its answer when every pixel may change a [`integer_cnn.py`](../examples/python/integer_cnn.py)
 - How far can an 8-bit network be from the original, and does it keep its answers? [`integer_cnn_gap.py`](../examples/python/integer_cnn_gap.py)

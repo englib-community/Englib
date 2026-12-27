@@ -187,6 +187,7 @@
         "feature-control",
         "feedback-linearization",
         "fermenter-productivity",
+        "few-tests-validation",
         "fibre",
         "field-capacity",
         "film-thickness",
@@ -3179,6 +3180,21 @@
       },
       "then": {
         "$ref": "fermenter-productivity.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "few-tests-validation"
+          }
+        }
+      },
+      "then": {
+        "$ref": "few-tests-validation.schema.json"
       }
     },
     {
