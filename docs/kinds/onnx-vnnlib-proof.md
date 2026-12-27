@@ -115,29 +115,37 @@ A refusal does not say that the query has a solution.
 
 ## On instances of the competition
 
-The producer (one thread, at most 120 s for each instance) and the checker, on instances of the
-[2026 benchmarks](https://github.com/VNN-COMP/vnncomp2026_benchmarks) that fit in size, some of them samples:
+The producer, on instances of the [2026 benchmarks](https://github.com/VNN-COMP/vnncomp2026_benchmarks) that fit in
+size. Limits for each instance: 120 s of CPU time on one thread, reading included, and 20 000 leaves for each
+disjunct (the default is 4096). "Every 4 of 60" means the rows 1, 5, 9, … of the 60 of `instances.csv`, version 1.0
+of the benchmark where there is one.
 
-| Benchmark | Instances | Proved | A solution found | No answer |
-|---|---|---|---|---|
-| `acasxu_2023` | 186 | 137 | 45 | 4 |
-| `monotonic_acasxu_2026` (one network twice) | 50 | 0 | 50 | 0 |
-| `isomorphic_acasxu_2026` (two networks) | 50 | 14 | 0 | 36 |
-| `collins_rul_cnn_2022` (convolutions) | 44 | 32 | 12 | 0 |
-| `sat_relu` | 25 | 0 | 21 | 4 |
-| `tllverifybench_2023` | 16 | 7 | 6 | 3 |
-| `linearizenn_2024` | 15 | 10 | 1 | 4 |
-| `cersyve` | 12 | 1 | 6 | 5 |
-| `safenlp_2024` | 10 | 4 | 6 | 0 |
-| `dist_shift_2023` | 5 | 4 | 1 | 0 |
-| `test` | 5 | 4 | 1 | 0 |
+| Benchmark | Rows taken | Instances | Proved | A solution found | No answer |
+|---|---|---|---|---|---|
+| `acasxu_2023` (a) | all | 186 | 137 | 45 | 4 |
+| `monotonic_acasxu_2026` (one network twice) | all | 50 | 0 | 50 | 0 |
+| `isomorphic_acasxu_2026` (two networks) (a) | all | 50 | 14 | 0 | 36 |
+| `collins_rul_cnn_2022` (convolutions) | every 2 of 62 | 31 | 24 | 7 | 0 |
+| `sat_relu` | every 2 of 100 | 50 | 0 | 40 | 10 |
+| `tllverifybench_2023` | every 2 of 32 | 16 | 4 | 4 | 8 |
+| `linearizenn_2024` | every 4 of 60 | 15 | 13 | 1 | 1 |
+| `cersyve` | all | 12 | 1 | 6 | 5 |
+| `safenlp_2024` | every 110 of 1080 | 10 | 2 | 6 | 2 |
+| `dist_shift_2023` | every 14 of 72 | 6 | 6 | 0 | 0 |
+| `test` | all | 5 | 4 | 1 | 0 |
+| **Total** | | **431** | **205** | **160** | **66** |
 
-No answer contradicts what most tools of the competition report. An ACAS Xu proof has 11 leaves in the middle case
-and takes the checker 0.35 s of CPU time; the longest has 4018 leaves and takes 157 s. The proofs of
-`isomorphic_acasxu_2026` use `twins`, with some thousand leaves over ten disjuncts: 100 s of CPU time in the middle
-case, 640 s in the longest. The largest networks here (`dist_shift_2023`, 340 000 weights) take 4.5 s in the middle
-case. The rows other than the first and the third were measured with an earlier search. Not supported: `adaptive_cruise_control_non_linear_2026`
-(products of variables in the query) and `lsnc_relu` (products of tensors).
+All rows come from the search described below. Those marked (a) were measured a little before the others, on a busier
+computer, without two small later changes: the middle of the box is tried first, and small matrices are kept
+dense. The CPU time of a search depends on the load of the computer, so an instance near the limit may change side.
+
+The checker accepted every proof, and each solution was computed exactly. These answers were not compared with those
+of the tools of the competition. An ACAS Xu proof has 11 leaves in the middle case and takes the checker 0.35 s of
+CPU time; the longest has 4018 leaves and takes 157 s. The proofs of `isomorphic_acasxu_2026` use `twins`, with some
+thousand leaves over ten disjuncts: 100 s of CPU time in the middle case, 640 s in the longest. The largest networks
+here (`dist_shift_2023`, 340 000 weights) take 4.9 s in the middle case. Not supported:
+`adaptive_cruise_control_non_linear_2026` (products of variables in the query) and `lsnc_relu` (products of
+tensors).
 
 **Producer.** `onnx_vnnlib_proof_certificate(network, property)` in `python/englib_cert/onnx_vnnlib.py` (it needs
 numpy; scipy keeps large sparse layers small) searches for a proof. It raises `OnnxVnnlibCounterexample` when it
