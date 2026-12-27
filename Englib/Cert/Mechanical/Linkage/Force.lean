@@ -223,7 +223,7 @@ def turnsAround {n : Nat} (P C : MechPoint n) : Bool :=
 
 /-- Read one body. -/
 def readBody {n : Nat} (S : System n) (links : List (MechPoint n × MechPoint n × Fin n))
-    (lengths : List Rat) (pts : List (String × MechPoint n)) (lits : Array LinkagePointLit)
+    (lengths : List (Rat × Rat)) (pts : List (String × MechPoint n)) (lits : Array LinkagePointLit)
     (guides : Array LinkageGuideLit) (b : LinkageBodyLit) : Except String (ReadBody n) := do
   let what := s!"body {b.name}"
   if b.name = "" then throw "bodies: a name is empty"
@@ -290,7 +290,7 @@ def readBody {n : Nat} (S : System n) (links : List (MechPoint n × MechPoint n 
         let (a, b') := centre.getD (0, 0)
         let G := A.onBody Q a b'
         let d := Q.sub A
-        pure ⟨b.name, ⟨m, I, G.x, G.y, .rod d.x d.y L⟩, names, false, none⟩
+        pure ⟨b.name, ⟨m, I, G.x, G.y, .rod d.x d.y L.1⟩, names, false, none⟩
     | _ => throw s!"{what}: give at least two points"
   | _, _ => throw s!"{what}: give either points, or slides"
 
@@ -366,12 +366,15 @@ def readForces (c : LinkageForcesLit) (mech : LinkageLit) (wide : Rat) :
     Except String ReadForces := do
   unless c.kind = "linkage-forces" do
     throw s!"kind: expected \"linkage-forces\", got \"{c.kind}\""
+  if mech.points.any (·.tolerance.isSome) || mech.links.any (·.tolerance.isSome) ||
+      (mech.guides.getD #[]).any (·.tolerance.isSome) then
+    throw "tolerance: forces are computed for the nominal sizes only"
   let V ← verifyLinkage { mech with kind := "linkage" } wide
   unless V.to = V.from_ + 360 do
     throw "turn: forces need a full turn of the crank (to = from + 360)"
   let n := V.n
-  let (pts, _) ← readPoints n mech.points
-  let lengths := mech.links.toList.map (·.length.toRat)
+  let (pts, _) ← readPoints n mech.points V.from_
+  let lengths := mech.links.toList.map fun l => (l.length.toRat, l.length.toRat)
   let guides := mech.guides.getD #[]
   let mut bs : List (ReadBody n) := []
   for b in c.bodies do

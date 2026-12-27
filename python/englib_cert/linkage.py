@@ -12,6 +12,7 @@ from ._common import _rat, exact_number
 __all__ = [
     "linkage_certificate",
     "linkage_positions",
+    "linkage_variant",
 ]
 
 #: Steps of Newton's method at one angle.
@@ -119,6 +120,33 @@ def linkage_positions(cert: dict, steps: int = 72) -> list[tuple[float, dict]]:
     return out
 
 
+def linkage_variant(cert: dict, choose) -> dict:
+    """One mechanism within the tolerances of a certificate, without tolerances: ``choose()`` gives
+    for each size a number from -1 (the smallest allowed) to 1 (the largest). For a drawing of how
+    far the tolerances move the mechanism: ``linkage_variant(cert, lambda: random.uniform(-1, 1))``.
+    """
+    def off(item, key):
+        t = _number(item["tolerance"])
+        v = item[key]
+        return ([_number(x) + t * choose() for x in v] if isinstance(v, (list, tuple))
+                else _number(v) + t * choose())
+
+    def pin(item):
+        u, v = map(_number, item["at"])
+        f = 1 + _number(item["tolerance"]) * choose() / math.hypot(u, v)
+        return [f * u, f * v]
+
+    out = dict(cert)
+    for group, keys in (("points", ("fixed",)), ("links", ("length",)),
+                        ("guides", ("through",))):
+        if group in cert:
+            out[group] = [
+                {k: v if "tolerance" not in x else off(x, k) if k in keys else
+                 pin(x) if k == "at" else v
+                 for k, v in x.items() if k != "tolerance"} for x in cert[group]]
+    return out
+
+
 def _value(limit: dict, places) -> float:
     """The quantity of a limit."""
     P = [places[name] for name in limit["points"]]
@@ -150,6 +178,10 @@ def linkage_certificate(points, links, turn=(0, 360), start_within=None, guides=
     certificate (`docs/kinds/linkage.md`); a link may also be ``(from, to, length)``.
     ``start_within`` is how near the joints must be to their ``start`` at the first angle (a tenth
     of the longest link if not given).
+
+    A link, a fixed point, a point of the crank and a guide may have a ``tolerance``: the claim is
+    then about every mechanism within the tolerances. The steps below look at the nominal one only;
+    ``linkage_variant`` gives others.
 
     Raises ``ValueError`` when the loops do not close, or a limit is broken, at one of ``steps``
     angles. Passing them proves nothing: only the checker's answer covers every angle."""

@@ -1,0 +1,69 @@
+{
+ "kind": "linkage",
+ "points": [
+  {
+   "name": "centre",
+   "fixed": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "pin",
+   "around": "centre",
+   "at": [
+    50,
+    0
+   ],
+   "tolerance": 0.1
+  },
+  {
+   "name": "piston",
+   "start": [
+    210,
+    0
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": "pin",
+   "to": "piston",
+   "length": 160,
+   "tolerance": 0.2
+  }
+ ],
+ "guides": [
+  {
+   "point": "piston",
+   "through": [
+    0,
+    0
+   ],
+   "direction": [
+    1,
+    0
+   ]
+  }
+ ],
+ "turn": {
+  "from": 0,
+  "to": 360
+ },
+ "startWithin": 2,
+ "limits": [
+  {
+   "name": "piston",
+   "type": "position",
+   "points": [
+    "piston"
+   ],
+   "direction": [
+    1,
+    0
+   ],
+   "min": 109.68,
+   "max": 210.25
+  }
+ ]
+}

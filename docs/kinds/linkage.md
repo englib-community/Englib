@@ -5,9 +5,9 @@
 | `"linkage"` | a planar mechanism turns without blocking, and keeps its limits at every angle of the crank |
 
 A `linkage` certificate describes a planar mechanism moved by a crank: a four-bar linkage, a
-slider-crank, a wiper drive with several loops. The usual way to check one is to compute its position
-at many angles. This certificate speaks of **every** angle of a range or of a full turn, and of one
-continuous motion between them.
+slider-crank, a wiper drive with several loops. The usual way to check one is to compute its
+position at many angles. This certificate speaks of **every** angle of a range or of a full turn,
+and of one continuous motion between them.
 
 Schema: [`schemas/linkage.schema.json`](../../schemas/linkage.schema.json); definitions:
 `Englib/Mechanical/Linkage.lean`, `Englib/Core/Equations/Tube.lean`,
@@ -34,6 +34,22 @@ Schema: [`schemas/linkage.schema.json`](../../schemas/linkage.schema.json); defi
 
 Links and guides together must be two for each moving joint.
 
+**Tolerances.** A `tolerance` says how much a real mechanism may differ from the drawing. It is
+optional, and the claim then holds for **every** mechanism within the tolerances:
+
+* on a link: its `length` ± `tolerance`;
+* on a `fixed` point: each of its two coordinates ± `tolerance`;
+* on an `around` point, a pin of the crank: its distance from the centre ± `tolerance`. Its
+  direction is taken as exact, because it says where the crank is at 0°;
+* on a guide: each coordinate of `through` ± `tolerance`; its direction is taken as exact.
+
+The sizes are unknown but constant in time. This is not play in the pins, which would change during
+a turn. `startWithin` must be larger than the joints move by the tolerances. The checker is slightly
+cautious, because it adds up the worst effect of each size: leave a little room. For an angle limit
+the room is larger, up to about twice the size of the effect. The method works for tolerances up to
+a few thousandths of the lengths; above that it refuses, also when the mechanism is good. Close to a
+dead position (transmission angles below some 20°) even small tolerances may not be proved.
+
 **Limits.** Each has a `name`, a `type`, `points`, and `min`, `max` or both:
 
 * `"distance"` of two points (one may be an obstacle that does not move);
@@ -49,14 +65,17 @@ for all angles, continuous, that comes back to its start after each turn. At eve
   to its other branch or block;
 * every limit holds.
 
+With tolerances, `repeats_within` (and `moves_within` for a range of angles) says this for each
+mechanism whose sizes are within them; different mechanisms have different motions.
+
 Any continuous motion with the same start is this one. For a range of angles
 (`VerifiedLinkage.moves`) the same holds between the first and the last angle.
 
 **How.** The checker follows the motion itself, from `start`. It cuts the turn into pieces, and on
 each it writes the joints as polynomials in `t = tan (θ/2)`, computed in floating point. With exact
 fractions it then proves that a thin tube around these polynomials holds exactly one position for
-every angle, and that the end of each tube lies in the next one. `cos θ` and `sin θ` are fractions in
-`t`, so no table of sines is trusted.
+every angle, and that the end of each tube lies in the next one. `cos θ` and `sin θ` are fractions
+in `t`, so no table of sines is trusted.
 
 **Refusals.** The message gives the angle of the crank where a limit breaks, with the value, or the
 angle that the crank cannot pass.
@@ -65,7 +84,8 @@ angle that the crank cannot pass.
 other between the points that you name: ask for the distances that matter. Nothing is said about
 forces.
 
-**Producing one.** The Python helper `linkage_certificate` writes the certificate and first turns the
-crank in steps, to find a broken limit early. `linkage_positions` gives the points at each step, for
-a drawing. `examples/python/linkage.py` has a four-bar linkage with whole numbers, solved by hand, a
-pump with a slider, and a wiper drive with two loops.
+**Producing one.** The Python helper `linkage_certificate` writes the certificate and first turns
+the crank in steps, to find a broken limit early. `linkage_positions` gives the points at each step,
+for a drawing. `linkage_variant` gives one mechanism within the tolerances.
+`examples/python/linkage.py` has a four-bar linkage and a piston with tolerances, both solved by
+hand, a pump with a slider, and a wiper drive with two loops.

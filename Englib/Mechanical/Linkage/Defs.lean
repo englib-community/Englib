@@ -56,6 +56,8 @@ structure System (n : Nat) where
   m : Fin n → Measure n
   /-- Their values. -/
   v : Fin n → Rat
+  /-- The true value of a real mechanism may differ from `v` by this: tolerances of its lengths. -/
+  tol : Fin n → Rat := fun _ => 0
 
 /-- A limit on a quantity: from `lo` to `hi`, each of them if given. -/
 structure Limit (n : Nat) where
@@ -202,10 +204,10 @@ def factor (S : System n) : Rat :=
     (bnd p.h (addP [if i = j then 1 else 0] (sumP fun k => smulP (-p.Y i k) G[k][j])) +
       sumQ fun k => (p.Y i k).abs * E[k][j]) * p.w j) / p.w i
 
-/-- The size of the correction in the middle of the tube. -/
+/-- The size of the correction in the middle of the tube, for every value within the tolerances. -/
 def start (S : System n) : Rat :=
   let V : Vector Poly1 n := Vector.ofFn fun k => addP (p.meas (S.m k)) [-S.v k]
-  let E : Vector Rat n := Vector.ofFn fun k => p.measError 0 (S.m k)
+  let E : Vector Rat n := Vector.ofFn fun k => p.measError 0 (S.m k) + (S.tol k).abs
   maxOver fun i => (bnd p.h (sumP fun k => smulP (p.Y i k) V[k]) +
     sumQ fun k => (p.Y i k).abs * E[k]) / p.w i
 
@@ -218,10 +220,31 @@ def tubeOk (S : System n) : Bool :=
     (List.finRange n).all (fun i => decide (0 < p.w i)) && decide (0 < p.R) &&
     decide (p.factor S < 1) && decide (p.start S < (1 - p.factor S) * p.R)
 
-/-- A limit holds in the whole piece, for joints in the tube of size `r`. -/
-def limitOk (r : Rat) (l : Limit n) : Bool :=
+/-- The joints move from the middle of the tube by `Y (v − S.v)`, for the values `v` of a real
+mechanism, up to this size: corrections of second order. -/
+def remainder (S : System n) (r : Rat) : Rat :=
+  p.factor S * r + p.start { S with tol := fun _ => 0 }
+
+/-- The error of `meas`, with the effect of each tolerance added up over the joints first: they move
+together. `r` is the size of the tube and `r'` the `remainder`. -/
+def driftError (S : System n) (r r' : Rat) (m : Measure n) : Rat :=
+  let G : Vector Poly1 n := Vector.ofFn fun j => p.grad j m
+  p.measError 0 m +
+    (sumQ fun k => bnd p.h (sumP fun j => smulP (p.Y j k) G[j]) * (S.tol k).abs) +
+    sumQ fun j => (bnd p.h G[j] * r' + p.gradError (r / 2) j m * r) * p.w j
+
+/-- The mechanism has no tolerance. -/
+def _root_.Englib.Linkage.System.exact (S : System n) : Bool :=
+  (List.finRange n).all fun k => decide (S.tol k = 0)
+
+/-- The error of `meas` for the joints of a piece: the smaller of two bounds. -/
+def limitError (S : System n) (r r' : Rat) (m : Measure n) : Rat :=
+  let e := p.measError r m
+  if S.exact then e else min e (p.driftError S r r' m)
+
+/-- A limit holds in the whole piece, when `e` is the error of `meas`. -/
+def limitOk (e : Rat) (l : Limit n) : Bool :=
   let v := p.meas l.m
-  let e := p.measError r l.m
   (match l.hi with
     | some hi => below p.h v (hi - e)
     | none => true) &&
@@ -231,7 +254,10 @@ def limitOk (r : Rat) (l : Limit n) : Bool :=
 
 /-- The check of one piece. -/
 def ok (S : System n) (Ls : List (Limit n)) : Bool :=
-  p.tubeOk S && let r := p.tight S; Ls.all fun l => p.limitOk r l
+  p.tubeOk S &&
+    let r := p.tight S
+    let r' := if S.exact then 0 else p.remainder S r
+    Ls.all fun l => p.limitOk (p.limitError S r r' l.m) l
 
 /-- The piece `q` starts at the angle where `p` ends, `0` being the first angle of a half-turn: with
 the same half-turn, or with the next one. -/

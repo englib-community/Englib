@@ -15,7 +15,8 @@ definitions: `Englib/Mechanical/Linkage/Speed.lean`, `Englib/Mechanical/Linkage/
 `Englib/Cert/Mechanical/Linkage/Force.lean`.
 
 The mechanism (`points`, `links`, `guides`, `turn`, `startWithin`, `limits`) is written as in a
-[`linkage`](linkage.md) certificate, over a full turn. Use metres, kilograms, seconds and newtons.
+[`linkage`](linkage.md) certificate, over a full turn and without `tolerance`: the forces are those
+of the nominal sizes. Use metres, kilograms, seconds and newtons.
 The other fields:
 
 | Field | Type | Meaning |

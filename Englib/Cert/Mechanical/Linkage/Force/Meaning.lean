@@ -121,7 +121,7 @@ lemma vectorOk_spec {n : ℕ} {S : System n} {dx dy : Form n} {L : ℚ}
       | .lin _ => false) = true → S.v k = L ^ 2 →
       x'.eval (cos θ) (sin θ) x ^ 2 + y'.eval (cos θ) (sin θ) x ^ 2 = (L : ℝ) ^ 2 := by
     intro x' y' k h hv
-    have hk := hx k
+    have hk : (S.m k).value (cos θ) (sin θ) x = ((S.v k : ℚ) : ℝ) := hx k
     revert h
     split
     · next X₁ Y₁ X₂ Y₂ he =>
@@ -234,8 +234,10 @@ theorem forces : ∃ X : ℝ → Fin W.V.n → ℝ, Continuous X ∧ (∀ θ, X 
   obtain ⟨hk, h1, h2⟩ := W.V.range_facts
   have h := W.V.hRange
   simp only [rangeOk, Bool.and_eq_true, W.hFull, ↓reduceIte, decide_eq_true_eq] at h
-  obtain ⟨X, hc, hper, hg, hs, -⟩ := exists_periodic hk W.V.hChain h.2.1 h.2.2
-  have hgood : ∀ θ, W.V.Good θ (X θ) := fun θ => W.V.good_of (hg θ).1 (hg θ).2.1 (hg θ).2.2
+  obtain ⟨X, hc, hper, hg, hs, -⟩ :=
+    exists_periodic W.V.S.real_nominal hk W.V.hChain h.2.1 h.2.2
+  have hgood : ∀ θ, W.V.Good θ (X θ) := fun θ =>
+    W.V.good_of W.V.S.real_nominal (hg θ).1 (hg θ).2.1 (hg θ).2.2
   refine ⟨X, hc, hper, hgood, ⟨_, h2, h1, W.V.start_near hs⟩, fun f hf1 hf2 =>
     ⟨W.moves_of hc hgood _, fun t σ φ hφ => ?_⟩⟩
   obtain ⟨hω₀, hω₁⟩ := W.speed_bounds hf1 hf2
@@ -258,7 +260,8 @@ theorem forces : ∃ X : ℝ → Fin W.V.n → ℝ, Continuous X ∧ (∀ θ, X 
   have hcos : cos (ω * t) = cos θ := by rw [hshift]; exact cos_add_int_mul_two_pi _ _
   have hsin : sin (ω * t) = sin θ := by rw [hshift]; exact sin_add_int_mul_two_pi _ _
   -- The end of the chain is one turn after its start.
-  obtain ⟨m', hm', -, hang, -⟩ := joins_spec (chain_moving hk W.V.hChain).2.1 h.2.1
+  obtain ⟨m', hm', -, hang, -⟩ :=
+    joins_spec (chain_moving W.V.S.real_nominal hk W.V.hChain).2.1 h.2.1
   have hend : chainEnd W.V.k W.V.p W.V.qs = α + 2 * π := by
     have h22 := h.2.2
     rw [← hm'] at h22

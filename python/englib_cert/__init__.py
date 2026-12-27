@@ -444,7 +444,7 @@ kind                                   producers
 ``switching-power``                    ``switching_power_certificate``
 ``testability``                        ``testability_certificate``
 ``thermal-shock``                      ``thermal_shock_certificate``
-``tolerance``                          ``tolerance_certificate``
+``tolerance``                          ``linkage_variant``, ``tolerance_certificate``
 ``tool-room``                          ``tool_room_certificate``
 ``tools``                              ``tools_certificate``
 ``torsion-box``                        ``torsion_box_certificate``
@@ -1280,6 +1280,7 @@ from .link import (  # noqa: F401
 from .linkage import (  # noqa: F401
     linkage_certificate,
     linkage_positions,
+    linkage_variant,
 )
 from .linkage_forces import (  # noqa: F401
     linkage_forces,

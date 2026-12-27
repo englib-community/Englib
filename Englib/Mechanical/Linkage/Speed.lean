@@ -215,7 +215,7 @@ noncomputable def accel (S : System n) (θ : ℝ) (x : Fin n → ℝ) : Fin n �
 
 end System
 
-variable {S : System n} {θ : ℝ} {X : ℝ → Fin n → ℝ}
+variable {S : System n} {v₀ : Fin n → ℝ} {θ : ℝ} {X : ℝ → Fin n → ℝ}
 
 /-- The velocities make every loop equation stay true: their first derivatives are 0. -/
 lemma jac_speed {x : Fin n → ℝ} (h : (S.jac θ x).det ≠ 0) :
@@ -243,10 +243,11 @@ lemma continuous_jac : Continuous fun q : ℝ × (Fin n → ℝ) => S.jac q.1 q.
 
 /-- **The joints have a velocity**: along a continuous motion with closed loops, at an angle where
 the position is not singular, the joints have the derivative `System.speed` by the angle. -/
-theorem hasDerivAt_joints (hX : ContinuousAt X θ) (hc : ∀ᶠ η in 𝓝 θ, S.Closes η (X η))
+theorem hasDerivAt_joints (hX : ContinuousAt X θ)
+    (hc : ∀ᶠ η in 𝓝 θ, S.ClosesAt (fun _ => v₀) η (X η))
     (hJ : (S.jac θ (X θ)).det ≠ 0) : HasDerivAt X (S.speed θ (X θ)) θ := by
   rw [hasDerivAt_iff_tendsto_slope]
-  have hθ : S.Closes θ (X θ) := hc.self_of_nhds
+  have hθ : S.ClosesAt (fun _ => v₀) θ (X θ) := hc.self_of_nhds
   -- The matrix of the slopes between the two positions.
   have hA : Tendsto (fun η => S.jac η (fun i => (X η i + X θ i) / 2)) (𝓝[≠] θ)
       (𝓝 (S.jac θ (X θ))) := by
@@ -279,7 +280,8 @@ theorem hasDerivAt_joints (hX : ContinuousAt X θ) (hc : ∀ᶠ η in 𝓝 θ, S
       ((S.m k).hasDerivAt (hasDerivAt_const θ (X θ)))
 
 /-- **The velocity has a derivative**: the acceleration `System.accel`. -/
-theorem hasDerivAt_speed (hX : ContinuousAt X θ) (hc : ∀ᶠ η in 𝓝 θ, S.Closes η (X η))
+theorem hasDerivAt_speed (hX : ContinuousAt X θ)
+    (hc : ∀ᶠ η in 𝓝 θ, S.ClosesAt (fun _ => v₀) η (X η))
     (hJ : ∀ᶠ η in 𝓝 θ, (S.jac η (X η)).det ≠ 0) :
     HasDerivAt (fun η => S.speed η (X η)) (S.accel θ (X θ)) θ := by
   have hJ0 := hJ.self_of_nhds

@@ -72,6 +72,10 @@
             "minItems": 2,
             "maxItems": 2,
             "description": "with around: its place seen from the centre when the crank is at 0 degrees; with on: [a, b] for P + a (Q - P) + b (Q - P turned by 90 degrees)"
+          },
+          "tolerance": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "for a fixed point: each of its two coordinates may differ by this; for a point of the crank: its distance from the centre may"
           }
         },
         "oneOf": [
@@ -123,6 +127,10 @@
           "length": {
             "$ref": "common.schema.json#/$defs/rat",
             "description": "distance of the two points"
+          },
+          "tolerance": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "the length may differ by this"
           }
         }
       }
@@ -160,6 +168,10 @@
             "minItems": 2,
             "maxItems": 2,
             "description": "the direction of the line"
+          },
+          "tolerance": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "each coordinate of through may differ by this"
           }
         }
       }

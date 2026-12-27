@@ -954,7 +954,7 @@ theorem chain_near {S : System n} {Ls : List (Limit n)} {X : ℝ → Fin n → �
           Tube.Near e.2.wR (e.2.centre (e.2.off e.1 θ)) (e.2.tight S) (X θ)
   | [], p, k, hk, h, hc, hcl, hn, θ, hθ => by
     simp only [chainOk] at h
-    obtain ⟨Y, hY, hN⟩ := piece_moving h hk
+    obtain ⟨Y, hY, hN⟩ := piece_moving S.real_nominal h hk
     simp only [Piece.ok, Bool.and_eq_true] at h
     have hg := Piece.good_of_tubeOk h.1
     have hle := first_le_last hg k
@@ -963,7 +963,7 @@ theorem chain_near {S : System n} {Ls : List (Limit n)} {X : ℝ → Fin n → �
     have h0 := hN _ ⟨le_rfl, hle⟩
     have hw : ∀ i, 0 ≤ p.wR i := fun i => by simpa [Piece.wR] using (hg.w_pos i).le
     have e0 : X (p.first k) = Y (p.first k) := by
-      refine piece_unique hg hk ⟨le_rfl, hle⟩ (by rw [off_first]; exact hn)
+      refine piece_unique hg S.real_nominal hk ⟨le_rfl, hle⟩ (by rw [off_first]; exact hn)
         (fun i => (h0 i).trans (mul_le_mul_of_nonneg_right (Piece.tight_lt hg).le (hw i)))
         (hcl _ ⟨le_rfl, hle⟩) (hY.closes _ ⟨le_rfl, hle⟩)
     refine ⟨(k, p), by simp [indexed], hk, hg, hθ, ?_⟩
@@ -973,8 +973,8 @@ theorem chain_near {S : System n} {Ls : List (Limit n)} {X : ℝ → Fin n → �
     simp only [chainOk, Bool.and_eq_true] at h
     obtain ⟨⟨h1, h2⟩, h3⟩ := h
     obtain ⟨m, hm, hfit, hang, hnear⟩ := joins_spec hk h2
-    obtain ⟨hle', -⟩ := chain_moving hfit h3
-    obtain ⟨Y, hY, hN⟩ := piece_moving h1 hk
+    obtain ⟨hle', -⟩ := chain_moving S.real_nominal hfit h3
+    obtain ⟨Y, hY, hN⟩ := piece_moving S.real_nominal h1 hk
     simp only [Piece.ok, Bool.and_eq_true] at h1
     have hg := Piece.good_of_tubeOk h1.1
     have hle := first_le_last hg k
@@ -989,7 +989,7 @@ theorem chain_near {S : System n} {Ls : List (Limit n)} {X : ℝ → Fin n → �
         Icc (p.first k) (chainEnd (k + m) q qs) := Icc_subset_Icc_left hle
     have h0 := hN _ ⟨le_rfl, hle⟩
     have e0 : X (p.first k) = Y (p.first k) := by
-      refine piece_unique hg hk ⟨le_rfl, hle⟩ (by rw [off_first]; exact hn)
+      refine piece_unique hg S.real_nominal hk ⟨le_rfl, hle⟩ (by rw [off_first]; exact hn)
         (fun i => (h0 i).trans (mul_le_mul_of_nonneg_right (Piece.tight_lt hg).le (hw i)))
         (hcl _ (sub1 ⟨le_rfl, hle⟩)) (hY.closes _ ⟨le_rfl, hle⟩)
     have hXY := hY.unique X (hc.mono sub1) (fun θ h => hcl θ (sub1 h)) e0
