@@ -328,7 +328,8 @@ def network(model, inputs=None, outputs=None, *, format=None, integers=None,
     that reads a vector such as an image; without it the name is ``x``.
 
     ``format``: the number format in which the network runs: ``"binary64"`` (the numbers of Python),
-    ``"binary32"``, ``"binary16"`` or ``"bfloat16"``. By default, that of the model's own weights.
+    ``"binary32"``, ``"binary16"`` or ``"bfloat16"``. By default, that of the model's own weights,
+    and ``"binary32"`` for an ONNX file.
     The weights are rounded to it. ``integers``: the integer version of the network, as for
     ``relu_deployed_certificate``; this version then runs, and ``model`` is the original.
 
@@ -339,6 +340,12 @@ def network(model, inputs=None, outputs=None, *, format=None, integers=None,
     if isinstance(model, Network):
         nodes, n, file, own = model.nodes, model.n_inputs, model.file, model.format
         source = model._source
+        if model.integers is not None and integers is None:
+            if format is not None:
+                raise ValueError("this network runs in integers: give the original with format")
+            integers = model.integers
+        if library is None and format in (None, model.format):
+            library = model.library
         inputs = model.inputs if inputs is None else inputs
         outputs = model.outputs if outputs is None else outputs
     elif isinstance(model, (str, bytes, Path)):

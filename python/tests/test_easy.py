@@ -468,6 +468,9 @@ class Running(Case):
             englib.network(LAYERS, ["a", "b"], ["largest", "b"])
         with self.assertRaises(ValueError):
             net(format="float32")
+        smooth = englib.network([{"op": "tanh"}], ["u"], library={"tanh": 99})
+        self.assertEqual(englib.network(smooth, ["v"]).library, {"tanh": 99})
+        self.assertEqual(englib.network(smooth, format="binary16").library, {"tanh": 2})
         with self.assertRaises(ValueError):
             net()(0.1, float("nan"))
         self.assertNotEqual(net(format="binary16").fingerprint(), net([(

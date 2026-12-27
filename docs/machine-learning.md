@@ -379,7 +379,8 @@ At a flow of 0.5 and a vibration of 2 mm/s, *normal* has the larger score, with 
 rounded operation after the other, because the proofs below are about exactly this calculation.
 
 **With PyTorch**, give the model itself (a `Sequential` of usual layers), or the path of an ONNX file. A number
-stored by the computer is a fraction too, so nothing is rounded: the format is then that of the model.
+stored by the computer is a fraction too, so nothing is rounded: the format is then that of the model, and binary32 for
+an ONNX file.
 
 <!-- not run -->
 ```python
