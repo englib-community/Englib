@@ -9,7 +9,7 @@ use englib_cert::{json, q, require};
 
 let cert = json!({"kind": "noise-dose", "country": "US", "law": "29-cfr-1910-95",
                   "periods": [{"level": 90, "hours": 4},
-                              {"level": 95.5, "hours": q!(5, 3)}]});
+                              {"level": 94.5, "hours": q!(5, 3)}]});
 let result = require(&cert)?;            // Err(Error::NotProven { .. }) unless it is proved
 println!("{}", result.verdict);          // complies
 ```

@@ -4,7 +4,7 @@
 //   import static englib.Englib.*;
 //   var cert = obj("kind", "noise-dose", "country", "US", "law", "29-cfr-1910-95",
 //                  "periods", arr(obj("level", 90, "hours", 4),
-//                                 obj("level", 95.5, "hours", q(5, 3))));
+//                                 obj("level", 94.5, "hours", q(5, 3))));
 //   require(cert);                           // nothing if proved, else NotProvenException
 //   Result r = check(cert);                  // or look: r.ok(), r.verdict(), r.error()
 // Some certificates prove bad news, such as the verdict "mechanism" (some load cannot be carried).
