@@ -10,7 +10,7 @@ import { assertProved, q } from "@englib/cert";
 
 const result = assertProved({                // or throws NotProvenError
   kind: "noise-dose", country: "US", law: "29-cfr-1910-95",
-  periods: [{ level: 90, hours: 4 }, { level: 95.5, hours: q(5, 3) }],
+  periods: [{ level: 90, hours: 4 }, { level: 94.5, hours: q(5, 3) }],
 });
 console.log(result.verdict);                 // complies
 ```

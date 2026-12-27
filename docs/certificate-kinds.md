@@ -2,14 +2,20 @@
 
 [Back to the overview](../README.md)
 
+A certificate is a file with a claim, and the numbers that show why it is true. Each **kind** of certificate proves one
+kind of claim. The table below lists them all, in alphabetical order. Its last column names Python programs that write
+one. To search by question, use [examples by problem](examples-by-problem.md); by engineering field, the
+[certificate format](certificate-format.md#the-kinds).
+
+**From other languages.** These programs write certificates, and need nothing beyond the language:
+
 | Language | Example | Notes |
 |---|---|---|
-| Python | [`examples/python`](../examples/python) | stdlib only; producers in the [`englib-cert`](../python) package |
-| Jupyter | [`Englib_truss_certificates.ipynb`](../examples/python/Englib_truss_certificates.ipynb) | certifies a **floating-point** numpy solve |
-| C++ | [`examples/cpp`](../examples/cpp) | C++17, overflow-checked rationals; equilibrium, stability, discrete-time Lyapunov |
-| Fortran | [`examples/fortran`](../examples/fortran) | Fortran 2018, overflow-checked rationals; equilibrium, stability, discrete-time Lyapunov |
-| Java | [`examples/java`](../examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
-| Rust | [`examples/rust`](../examples/rust) | no dependencies, checked `i128`; same three kinds |
+| Python | [`examples/python`](../examples/python) | all kinds, with the package [`englib-cert`](../python/README.md) |
+| Jupyter | [`Englib_truss_certificates.ipynb`](../examples/python/Englib_truss_certificates.ipynb) | a truss solved by numpy, with **rounded** numbers |
+| C++, Java, Rust, TypeScript, Fortran | [`cpp`](../examples/cpp), [`java`](../examples/java), [`rust`](../examples/rust), [`typescript`](../examples/typescript), [`fortran`](../examples/fortran) | trusses, controllers, a noise limit; a small helper file in each language writes **any** kind |
+
+[Other languages](other-languages.md) shows how to use the answer in your program.
 
 <!-- kinds -->
 

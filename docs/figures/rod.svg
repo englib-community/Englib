@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 258" width="440" height="258" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>A rod that holds a weight: the force, the area of the cut and the rule</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="258" fill="#ffffff"/><line x1="30.0" y1="20.0" x2="150.0" y2="20.0" stroke="#191919" stroke-width="2.5"/>
+<line x1="36.0" y1="20.0" x2="43.0" y2="12.0" stroke="#555555" stroke-width="1"/>
+<line x1="48.0" y1="20.0" x2="55.0" y2="12.0" stroke="#555555" stroke-width="1"/>
+<line x1="60.0" y1="20.0" x2="67.0" y2="12.0" stroke="#555555" stroke-width="1"/>
+<line x1="72.0" y1="20.0" x2="79.0" y2="12.0" stroke="#555555" stroke-width="1"/>
+<line x1="84.0" y1="20.0" x2="91.0" y2="12.0" stroke="#555555" stroke-width="1"/>
+<line x1="96.0" y1="20.0" x2="103.0" y2="12.0" stroke="#555555" stroke-width="1"/>
+<line x1="108.0" y1="20.0" x2="115.0" y2="12.0" stroke="#555555" stroke-width="1"/>
+<line x1="120.0" y1="20.0" x2="127.0" y2="12.0" stroke="#555555" stroke-width="1"/>
+<line x1="132.0" y1="20.0" x2="139.0" y2="12.0" stroke="#555555" stroke-width="1"/>
+<line x1="144.0" y1="20.0" x2="151.0" y2="12.0" stroke="#555555" stroke-width="1"/>
+<rect x="80.0" y="20.0" width="20.0" height="130.0" rx="0" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="2"/>
+<line x1="62.0" y1="86.0" x2="118.0" y2="86.0" stroke="#d9702b" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="124.0" y="91.0" font-size="14" text-anchor="start" fill="#191919">the cut</text>
+<rect x="54.0" y="150.0" width="72.0" height="44.0" rx="4" fill="#ffffff" stroke="#191919" stroke-width="2"/>
+<text x="90.0" y="177.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">weight</text>
+<line x1="90.0" y1="194.0" x2="90.0" y2="230.0" stroke="#191919" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="212.0" y="40.0" font-size="15" text-anchor="start" fill="#191919" font-weight="700">stress = weight / area</text>
+<rect x="212.0" y="58.0" width="220.0" height="58.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="224.0" y="82.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">area 20: accepted</text>
+<text x="224.0" y="102.0" font-size="14" text-anchor="start" fill="#555555">1000 / 20 = 50, at most 60</text>
+<rect x="212.0" y="128.0" width="220.0" height="58.0" rx="6" fill="#ffffff" stroke="#d9702b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="224.0" y="152.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">area 10: refused</text>
+<text x="224.0" y="172.0" font-size="14" text-anchor="start" fill="#555555">1000 / 10 = 100, above 60</text>
+<text x="212.0" y="212.0" font-size="14" text-anchor="start" fill="#555555">load 1000, allowed stress 60</text></svg>

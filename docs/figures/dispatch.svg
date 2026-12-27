@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 284" width="440" height="284" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>Two plans for 500 MW, and their cost</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="284" fill="#ffffff"/><text x="8.0" y="32.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Plan of the solver</text>
+<text x="432.0" y="32.0" font-size="14" text-anchor="end" fill="#191919" font-weight="700">15 250 € per hour</text>
+<rect x="8.0" y="44.0" width="169.6" height="44.0" rx="0" fill="#e8f0f9" stroke="#191919" stroke-width="1.5"/>
+<text x="92.8" y="63.0" font-size="13" text-anchor="middle" fill="#191919" font-weight="700">200 MW</text>
+<text x="92.8" y="80.0" font-size="13" text-anchor="middle" fill="#555555">20 €</text>
+<rect x="177.6" y="44.0" width="212.0" height="44.0" rx="0" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="283.6" y="63.0" font-size="13" text-anchor="middle" fill="#191919" font-weight="700">250 MW</text>
+<text x="283.6" y="80.0" font-size="13" text-anchor="middle" fill="#555555">35 €</text>
+<rect x="389.6" y="44.0" width="42.4" height="44.0" rx="0" fill="#fbeade" stroke="#191919" stroke-width="1.5"/>
+<text x="410.8" y="63.0" font-size="13" text-anchor="middle" fill="#191919" font-weight="700">50</text>
+<text x="410.8" y="80.0" font-size="13" text-anchor="middle" fill="#555555">50 €</text>
+<text x="8.0" y="108.0" font-size="13" text-anchor="start" fill="#555555">proved: no plan is cheaper</text>
+<text x="8.0" y="144.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Plan made by hand</text>
+<text x="432.0" y="144.0" font-size="14" text-anchor="end" fill="#191919" font-weight="700">19 000 € per hour</text>
+<rect x="8.0" y="156.0" width="169.6" height="44.0" rx="0" fill="#e8f0f9" stroke="#191919" stroke-width="1.5"/>
+<text x="92.8" y="175.0" font-size="13" text-anchor="middle" fill="#191919" font-weight="700">200 MW</text>
+<text x="92.8" y="192.0" font-size="13" text-anchor="middle" fill="#555555">20 €</text>
+<rect x="177.6" y="156.0" width="254.4" height="44.0" rx="0" fill="#fbeade" stroke="#191919" stroke-width="1.5"/>
+<text x="304.8" y="175.0" font-size="13" text-anchor="middle" fill="#191919" font-weight="700">300 MW</text>
+<text x="304.8" y="192.0" font-size="13" text-anchor="middle" fill="#555555">50 €</text>
+<text x="8.0" y="220.0" font-size="13" text-anchor="start" fill="#555555">refused: 3 750 € per hour more than the best</text>
+<text x="8.0" y="262.0" font-size="13" text-anchor="start" fill="#555555">In each box: the power of a plant, and its price for one MWh.</text></svg>

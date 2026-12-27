@@ -2,7 +2,9 @@
 
 You prove a claim once, on your machine. Then your program, in any of the languages below, runs the
 function only where the claim is proved. The program does not need Python. In service it does not need
-the checker either.
+the checker either. The guards on this page come with release 0.9.5.
+
+![Prove once, then guard each call](figures/guard.svg)
 
 The example is a small neural network that watches a pump. It reads the flow and the vibration, and
 says "normal" or "alarm": the greater output wins. The claim is that inside the usual ranges it never

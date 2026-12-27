@@ -1,5 +1,22 @@
 # Language packages
 
+**You want to use Englib in your language?** Take the package, and read its page:
+
+| Language | Package | Page |
+|---|---|---|
+| Python | `englib-cert`, `englib-check` on PyPI | [python](../python/README.md) |
+| JavaScript, TypeScript | `@englib/cert`, `@englib/check` on npm | [npm](npm/cert/README.md) |
+| Rust | `englib-cert`, `englib-check` on crates.io | [cargo](cargo/englib-cert/README.md) |
+| Java | `io.github.englib-community:englib-cert` on Maven Central | [maven](maven/README.md) |
+| C++, Fortran with CMake | an archive on each GitHub release | [cmake](cmake/README.md) |
+| Fortran with fpm | a git dependency | [fpm](fpm/README.md) |
+| MATLAB, Octave | the folder [`matlab`](../matlab); packages are in preparation | [octave](octave/README.md) |
+
+[Other languages](../docs/other-languages.md) shows an example in each. The rest of this page is for the people who make the
+packages.
+
+## What each folder holds
+
 The packages that bring the native checker and the certificate helpers to other languages than
 Python (`python/`). Each holds the program of the GitHub release of its version, checked against
 the SHA-256 published with it; nothing here builds the checker.
@@ -17,7 +34,6 @@ the SHA-256 published with it; nothing here builds the checker.
   `examples/cpp/englib.hpp`) and `englib::cert_fortran` (from `examples/fortran/englib.f90`).
 - `fpm/`: the Fortran helper as an fpm package (the manifest is `fpm.toml` at the root, as git
   dependencies need it); fpm brings no program, so the checker comes from another package.
-
 - `matlab/`: the MATLAB toolbox `Englib-X.Y.Z.mltbx`, from `matlab/+englib` and a few examples.
   `stage_matlab.py` stages its files, `matlab/buildToolbox.m` packs them (MATLAB R2023a or later).
   **Not tested in MATLAB yet**: `.github/workflows/matlab.yml` does this, and has never run.

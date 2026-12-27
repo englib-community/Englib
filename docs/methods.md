@@ -1,6 +1,7 @@
 # Methods: which part of Core to build on
 
 A new model in any field usually needs one of a few general methods that Englib already proves.
+This page is for contributors. (To *use* a check, see [advanced checks](advanced-checks.md).)
 Find your question below, build on the Core module it names, and copy the checker of a kind that
 already uses it. Do not write a new method in a field folder: if a second field needs it, it
 belongs in `Core` (see [organization.md](organization.md)).

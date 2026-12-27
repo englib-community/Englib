@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 338" width="440" height="338" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>A frame of three storeys in the wind: how far each floor moves</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="338" fill="#ffffff"/><line x1="80.0" y1="292.0" x2="300.0" y2="292.0" stroke="#191919" stroke-width="2"/>
+<line x1="110.0" y1="292.0" x2="110.0" y2="58.0" stroke="#555555" stroke-width="1.5" stroke-dasharray="4 4"/>
+<path d="M110.0 292.0 L147.5 214.0 L178.8 136.0 L197.5 58.0" fill="none" stroke="#1f5fa8" stroke-width="3"/>
+<path d="M240.0 292.0 L277.5 214.0 L308.8 136.0 L327.5 58.0" fill="none" stroke="#1f5fa8" stroke-width="3"/>
+<line x1="147.5" y1="214.0" x2="277.5" y2="214.0" stroke="#1f5fa8" stroke-width="5"/>
+<line x1="48.0" y1="214.0" x2="100.0" y2="214.0" stroke="#191919" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="8.0" y="206.0" font-size="14" text-anchor="start" fill="#191919">50 kN</text>
+<text x="212.5" y="234.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">7.5 mm</text>
+<line x1="178.8" y1="136.0" x2="308.8" y2="136.0" stroke="#1f5fa8" stroke-width="5"/>
+<line x1="48.0" y1="136.0" x2="100.0" y2="136.0" stroke="#191919" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="8.0" y="128.0" font-size="14" text-anchor="start" fill="#191919">100 kN</text>
+<text x="243.8" y="156.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">13.8 mm</text>
+<line x1="197.5" y1="58.0" x2="327.5" y2="58.0" stroke="#1f5fa8" stroke-width="5"/>
+<line x1="48.0" y1="58.0" x2="100.0" y2="58.0" stroke="#191919" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="8.0" y="50.0" font-size="14" text-anchor="start" fill="#191919">150 kN</text>
+<text x="262.5" y="78.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">17.5 mm</text>
+<line x1="330.0" y1="14.0" x2="330.0" y2="292.0" stroke="#d9702b" stroke-width="2"/>
+<text x="336.0" y="26.0" font-size="13" text-anchor="start" fill="#191919">18 mm: proved</text>
+<line x1="315.0" y1="14.0" x2="315.0" y2="292.0" stroke="#d9702b" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="309.0" y="26.0" font-size="13" text-anchor="end" fill="#191919">limit of 15 mm: refused</text>
+<text x="8.0" y="318.0" font-size="13" text-anchor="start" fill="#555555">The movements are drawn much larger than they are.</text></svg>

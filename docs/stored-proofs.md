@@ -4,9 +4,18 @@ A proof is about a function on a **domain** (the ranges of its inputs), not abou
 searched and checked once, and stored in a file. At each call, a program then only checks that its inputs
 are in the domain. This check is called the **guard**.
 
-This page describes the file, for programs in any language. In Python, `englib.proved` writes and reads
+![Prove once, then guard each call](figures/guard.svg)
+
+This page describes the file, for people who write a reader in another language. To *use* stored proofs, read
+[other languages](other-languages.md) or [daily usage](daily-usage.md#on-your-machine-in-tests-in-service). Stored proofs
+come with release 0.9.5.
+
+In Python, `englib.proved` writes and reads
 it, and `englib.load` reads it; see [daily usage](daily-usage.md). The schema is
 [`schemas/stored-proof.schema.json`](../schemas/stored-proof.schema.json).
+
+[The files](#the-files) · [Canonical texts](#canonical-texts) · [How to read a file](#how-to-read-a-file) ·
+[The guard](#the-guard) · [Modes](#modes) · [Failures](#failures) · [Sample files](#sample-files)
 
 ## The files
 

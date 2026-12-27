@@ -4,7 +4,7 @@
 //! use englib_cert::{check, json, q};
 //! let cert = json!({"kind": "noise-dose", "country": "US", "law": "29-cfr-1910-95",
 //!                   "periods": [{"level": 90, "hours": 4},
-//!                               {"level": 95.5, "hours": q!(5, 3)}]});
+//!                               {"level": 94.5, "hours": q!(5, 3)}]});
 //! let result = check(&cert).unwrap();     // result.ok, result.verdict, result.error
 //! ```
 //!

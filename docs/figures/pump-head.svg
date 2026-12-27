@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 356" width="440" height="356" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>The head lost in the pipe, and the head that the pump gives</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="356" fill="#ffffff"/><text x="8.0" y="16.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Head (m)</text>
+<line x1="44.0" y1="268.0" x2="424.0" y2="268.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="36.0" y="273.0" font-size="13" text-anchor="end" fill="#555555">0</text>
+<line x1="44.0" y1="229.0" x2="424.0" y2="229.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="36.0" y="234.0" font-size="13" text-anchor="end" fill="#555555">2</text>
+<line x1="44.0" y1="190.0" x2="424.0" y2="190.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="36.0" y="195.0" font-size="13" text-anchor="end" fill="#555555">4</text>
+<line x1="44.0" y1="151.0" x2="424.0" y2="151.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="36.0" y="156.0" font-size="13" text-anchor="end" fill="#555555">6</text>
+<line x1="44.0" y1="112.0" x2="424.0" y2="112.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="36.0" y="117.0" font-size="13" text-anchor="end" fill="#555555">8</text>
+<line x1="44.0" y1="73.0" x2="424.0" y2="73.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="36.0" y="78.0" font-size="13" text-anchor="end" fill="#555555">10</text>
+<line x1="44.0" y1="34.0" x2="424.0" y2="34.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="36.0" y="39.0" font-size="13" text-anchor="end" fill="#555555">12</text>
+<text x="44.0" y="286.0" font-size="13" text-anchor="middle" fill="#555555">0.8</text>
+<text x="98.3" y="286.0" font-size="13" text-anchor="middle" fill="#555555">1.0</text>
+<text x="152.6" y="286.0" font-size="13" text-anchor="middle" fill="#555555">1.2</text>
+<text x="206.9" y="286.0" font-size="13" text-anchor="middle" fill="#555555">1.4</text>
+<text x="261.1" y="286.0" font-size="13" text-anchor="middle" fill="#555555">1.6</text>
+<text x="315.4" y="286.0" font-size="13" text-anchor="middle" fill="#555555">1.8</text>
+<text x="369.7" y="286.0" font-size="13" text-anchor="middle" fill="#555555">2.0</text>
+<text x="424.0" y="286.0" font-size="13" text-anchor="middle" fill="#555555">2.2</text>
+<text x="234.0" y="305.0" font-size="13" text-anchor="middle" fill="#555555">speed of the water (m/s)</text>
+<path d="M98.3 220.8 L106.4 217.9 L114.6 215.0 L122.7 211.9 L130.9 208.8 L139.0 205.6 L147.1 202.3 L155.3 198.9 L163.4 195.4 L171.6 191.9 L179.7 188.2 L187.9 184.5 L196.0 180.7 L204.1 176.8 L212.3 172.8 L220.4 168.7 L228.6 164.6 L236.7 160.4 L244.9 156.0 L253.0 151.6 L261.1 147.1 L261.1 166.2 L253.0 170.0 L244.9 173.7 L236.7 177.4 L228.6 180.9 L220.4 184.4 L212.3 187.8 L204.1 191.2 L196.0 194.5 L187.9 197.7 L179.7 200.8 L171.6 203.9 L163.4 206.9 L155.3 209.8 L147.1 212.6 L139.0 215.4 L130.9 218.1 L122.7 220.8 L114.6 223.3 L106.4 225.8 L98.3 228.2 Z" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="2.5"/>
+<path d="M261.1 147.1 L267.9 143.3 L274.7 139.5 L281.5 135.5 L288.3 131.6 L295.1 127.5 L301.9 123.4 L308.6 119.3 L315.4 115.0 L322.2 110.8 L329.0 106.4 L335.8 102.0 L342.6 97.6 L349.4 93.1 L356.1 88.5 L362.9 83.9 L369.7 79.2 L376.5 74.4 L383.3 69.6 L390.1 64.7 L396.9 59.8" fill="none" stroke="#d9702b" stroke-width="2.5" stroke-dasharray="6 4"/>
+<line x1="44.0" y1="131.5" x2="424.0" y2="131.5" stroke="#191919" stroke-width="2"/>
+<text x="54.9" y="123.5" font-size="14" text-anchor="start" fill="#191919" font-weight="700">the pump gives 7 m</text>
+<text x="84.7" y="166.6" font-size="14" text-anchor="start" fill="#191919" font-weight="700">all proved</text>
+<line x1="139.0" y1="171.5" x2="185.1" y2="195.8" stroke="#191919" stroke-width="1.2"/>
+<circle cx="369.7" cy="79.2" r="6" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<rect x="225.9" y="45.7" width="118.0" height="42.0" rx="3" fill="#ffffff" stroke="#d9702b" stroke-width="1"/>
+<text x="232.9" y="62.7" font-size="13" text-anchor="start" fill="#191919" font-weight="700">9.7 m lost</text>
+<text x="232.9" y="79.7" font-size="13" text-anchor="start" fill="#191919">at 2 m/s</text>
+<line x1="288.0" y1="268.0" x2="288.0" y2="131.5" stroke="#191919" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="293.7" y="248.5" font-size="13" text-anchor="start" fill="#191919">fix: 1.699</text>
+<text x="8.0" y="330.0" font-size="13" text-anchor="start" fill="#555555">The band covers every friction factor from 0.016 to 0.019.</text></svg>

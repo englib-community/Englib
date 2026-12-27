@@ -21,7 +21,7 @@ Two artifacts on Maven Central, for Java 17 or later, without other dependencies
 import static englib.Englib.*;
 
 var day = obj("kind", "noise-dose", "country", "US", "law", "29-cfr-1910-95",
-              "periods", arr(obj("level", 90, "hours", 4), obj("level", 95.5, "hours", q(5, 3))));
+              "periods", arr(obj("level", 90, "hours", 4), obj("level", 94.5, "hours", q(5, 3))));
 Result r = require(day);                     // or throws NotProvenException
 System.out.println(r.verdict());             // complies
 ```

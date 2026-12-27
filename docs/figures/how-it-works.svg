@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 428" width="440" height="428" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>Your program calculates, Englib checks, and the model stays your task</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="428" fill="#ffffff"/><rect x="20.0" y="8.0" width="400.0" height="60.0" rx="6" fill="#ffffff" stroke="#d9702b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="220.0" y="34.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Your calculation</text>
+<text x="220.0" y="52.0" font-size="13" text-anchor="middle" fill="#555555">Python, MATLAB, C++, a finite element program, …</text>
+<text x="232.0" y="92.0" font-size="13" text-anchor="start" fill="#555555">nobody has to trust it</text>
+<line x1="220.0" y1="68.0" x2="220.0" y2="104.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="20.0" y="106.0" width="400.0" height="60.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="220.0" y="132.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Certificate</text>
+<text x="220.0" y="150.0" font-size="13" text-anchor="middle" fill="#555555">a small file: the claim, and why it is true</text>
+<line x1="220.0" y1="166.0" x2="220.0" y2="202.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="20.0" y="204.0" width="400.0" height="60.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="220.0" y="230.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">englib-check</text>
+<text x="220.0" y="248.0" font-size="13" text-anchor="middle" fill="#555555">calculates again, with exact fractions</text>
+<line x1="78.0" y1="264.0" x2="78.0" y2="296.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="16.0" y="298.0" width="124.0" height="54.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="78.0" y="321.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Proved</text>
+<text x="78.0" y="339.0" font-size="13" text-anchor="middle" fill="#555555">for every value</text>
+<line x1="220.0" y1="264.0" x2="220.0" y2="296.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="158.0" y="298.0" width="124.0" height="54.0" rx="6" fill="#ffffff" stroke="#d9702b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="220.0" y="321.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">False</text>
+<text x="220.0" y="339.0" font-size="13" text-anchor="middle" fill="#555555">and where</text>
+<line x1="362.0" y1="264.0" x2="362.0" y2="296.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="300.0" y="298.0" width="124.0" height="54.0" rx="6" fill="#ffffff" stroke="#d9702b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="362.0" y="321.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Not decided</text>
+<text x="362.0" y="339.0" font-size="13" text-anchor="middle" fill="#555555">and why</text>
+<text x="220.0" y="384.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">The rules of englib-check are proved in Lean.</text>
+<text x="220.0" y="404.0" font-size="14" text-anchor="middle" fill="#191919">That your model fits the real thing stays your task.</text></svg>

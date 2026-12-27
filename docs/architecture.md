@@ -1,38 +1,40 @@
 # Architecture
 
-## Dependency graph
+How Englib is built, and what you trust when you use an answer. This page is for contributors, and for users who want
+to know why the answers can be relied on. [Organisation](organization.md) says where each file goes.
 
-Module paths below are relative to `Englib/`; see
-[organization.md](organization.md) for the layout and its rules.
+[The parts](#the-parts) · [What is trusted](#what-is-trusted) · [Kinds of claim](#kinds-of-claim) ·
+[Design principles](#design-principles) · [Certificate flow](#certificate-flow) ·
+[Build and checker](#build-and-checker)
 
-```
-Core (foundations)
-  Compliance (Init)   Units (Physlib)   Bounds   Graph (Init) ── FlowNetwork   Potential   Saturation   Reliability   Water (IAPWS-IF97) ── WetSteam ── SteamBalance ── SteamEntropy (+ LogBounds)
-  QuadForm ── QuadForm.Deriv
-  Dynamics: StateSpace ── Stability ── Lyapunov.{Discrete, Continuous, Disturbance, Switched} ── MatrixExp
-                │                │                              │
-Domains (groups of ANZSRC 2020; each imports Core and its own modules only)
-  One folder per group: see classification.md for every model.
+## The parts
 
-Cert (mirrors the tree above)
-  Basic ── Core.Dynamics.Lyapunov, Civil.Truss.{Equilibrium, Design, Stability},
-           Civil.Beam.Design, Civil.Frame.Equilibrium, Civil.Frame.Space, Materials.Fatigue,
-           Civil.Hydraulic.PipeNetwork, Electrical.Power.DCPowerFlow,
-           Electrical.Circuits.Network,
-           Mechanical.Statics.Equilibrium, Mechanical.Vibration.{Frequency, Forced, Decay},
-           Mechanical.Fluid.{Pump, Turbulent}, Chemical.Flash, Civil.Building.HeatLoss,
-           Civil.Geotech.Footing, Electrical.Control.Drift, Electrical.Power.Storage, Mechanical.Thermal.HeatExchanger,
-           Finance.CashFlow, Civil.Concrete.Interaction, Core.Structure.PolygonSection,
-           Core.Modes.Combination, Core.FormulaCases
+![The parts of Englib, and which part uses which](figures/layers.svg)
 
-Cert.Check imports all Cert.* checkers; CheckCert.lean (run by scripts/englib-check) calls it.
-```
+- **Core** holds what several fields share: exact ranges of formulas, linear systems, graphs, state space and stability,
+  error bounds of finite elements, statistics, networks. [Methods](methods.md) says which module answers which question.
+- **The fields** have one folder each (`Englib/Civil/`, `Englib/Mechanical/`, …). They use Core, and never each other.
+- **Cert** reads the certificates. Its folders mirror those of the models: `Englib/Cert/Civil/Beam/Design.lean` checks with
+  `Englib/Civil/Beam/Design.lean`.
+- **Run** (`Englib/Run/`) reads JSON without the libraries of Lean, so that the checker stays small.
+- `CheckCert.lean` is the command line of `englib-check`.
 
-The layering is checked in CI by `scripts/check_layers.py`.
+CI refuses a wrong dependency (`scripts/check_layers.py`). Modules import the **specific** Mathlib files that they need,
+never `import Mathlib`. `Core.Units` needs only the dimensions of Physlib, and `Core.Graph` only the core of Lean.
 
-`Core.Units` depends only on the dimensions of Physlib, and `Core.Graph` only on Lean core, so they build in
-seconds. Other modules import the **specific** Mathlib files they need,
-never `import Mathlib`.
+## What is trusted
+
+| | Trusted? | Why |
+|---|---|---|
+| your program, the solver, the Python package | no | a mistake there can only cause a refusal |
+| the theorems of Englib | no | Lean verifies them; CI allows only the three standard axioms, and other proof checkers check them again each week |
+| **Lean's kernel** | yes | a small program that verifies every proof |
+| **the statements** | yes | a theorem proves what it says: read it, and its limits in the text above it |
+| **the way from the file to the objects of Lean**, the compiler of Lean and your system | yes | they run the checker |
+| **the model and its numbers** | yes | only you can know if they fit the real thing |
+
+A theorem can also be checked without the compiler of Lean, for one design: see [certificate flow](#certificate-flow).
+The [disclaimer](../DISCLAIMER.md) says what no proof covers.
 
 ## Kinds of claim
 
@@ -83,12 +85,11 @@ claims: they come as cited data, never as text copied into Englib.
 
 ## Certificate flow
 
-```
-imperative solver ──► cert.json ──► Cert.verifyJson ──► VerifiedTruss { ..., valid : sol.Valid }
-                                        │                        │
-                                   Except String           theorems apply
-                                   diagnostics             (force_balance, ...)
-```
+![Your program calculates, Englib checks, and the model stays your task](figures/how-it-works.svg)
+
+In Lean, a checker is a function from JSON to `Except String VerifiedTruss`, for a truss. It gives a message, or a value
+that carries its own proof: the field `valid : sol.Valid`. The theorems of the model then apply to this value
+(`force_balance`, …).
 
 `englib-check` is `CheckCert.lean` compiled to one native program (`lake build englib-check`):
 the code it runs imports no Mathlib and no `Lean`, so it is a few megabytes, starts in

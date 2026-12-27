@@ -430,8 +430,9 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
 <span class="now">FAIL</span> inputLow, inputHigh: the box goes outside the range of the training inputs
      (a network is not validated there)</pre>
     <p class="small">Proved: every input in the box gives outputs in the bounds
-    (<code>eval_mem_of_cells</code>). Not covered: float rounding at inference (leave a
-    margin), other activations.</p>
+    (<code>eval_mem_of_cells</code>). Not covered by this kind: rounding at inference,
+    other activations. Newer kinds do: see the
+    <a href="ml-validation.html">slides on machine learning</a>.</p>
   </div>
 </section>
 
@@ -786,10 +787,10 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
       <li><strong>Cardiac</strong>: the results of the benchmarks of Niederer et al. (2011) and
         Land et al. (2015), once their data are found; validation data of cells and tissue.</li>
       <li><strong>CFD and multiphysics</strong>: a least-squares GCI over more meshes;
-        exact-solution tests such as the Sedov blast wave; manufactured solutions for
-        coupled problems.</li>
-      <li><strong>Machine learning</strong>: more activations, tighter bounds (linear
-        relaxations), error bounds of surrogates against their reference model.</li>
+        exact-solution tests such as the Sedov blast wave. Manufactured solutions of linear
+        equations come with release 0.9.5; coupled problems are next.</li>
+      <li><strong>Few tests</strong>: a bound on the model error in a whole range, plans of
+        tests, and more checks of networks: also with release 0.9.5.</li>
       <li><strong>Credibility</strong>: ASME V&amp;V 40 itself, cited clause by clause (the
         standard is still needed).</li>
     </ul>

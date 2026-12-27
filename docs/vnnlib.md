@@ -1,17 +1,26 @@
 # VNN-LIB properties as certificates
 
-Two kinds take such properties. [`onnx-vnnlib-proof`](kinds/onnx-vnnlib-proof.md) names the ONNX file and the
-VNN-LIB file, and the checker reads both: convolutions, residual connections, poolings and more, versions 1 and
-2.0 of the format, one or several networks. `vnnlib-proof`, on this page, holds the weights of a dense ReLU network
-in the certificate, and is proved by multipliers as well as by backward bounds. The form of version 1 that is
-read is the same for both.
+[VNN-LIB](https://www.vnnlib.org) is a text format for properties of neural networks. It is the format of the competition
+of neural-network verifiers ([arXiv:2301.05815](https://arxiv.org/abs/2301.05815) describes its first years). The network
+is an ONNX file, and the property is a text file. This page is for people who already have such files. If you start with
+your own network in Python, the [machine-learning guide](machine-learning.md) is the better way.
 
-[VNN-LIB](https://www.vnnlib.org) is the property format of the neural-network verification
-competition (its first years are described in [arXiv:2301.05815](https://arxiv.org/abs/2301.05815)):
-the network is an ONNX file, the property a text file in a subset of SMT-LIB. A
-[`vnnlib-proof`](kinds/vnnlib-proof.md) certificate holds the text of such a file, a dense ReLU
-network and a proof; the checker reads the text itself. The Python module `englib_cert.vnnlib` reads
-the same form and searches for the proof.
+**Two kinds of certificate** take a property:
+
+| | [`onnx-vnnlib-proof`](kinds/onnx-vnnlib-proof.md) | [`vnnlib-proof`](kinds/vnnlib-proof.md), on this page |
+|---|---|---|
+| The network | the ONNX file itself, read by the checker | dense layers with ReLU; the weights are in the certificate |
+| Layers | convolutions, residual connections, poolings and more | dense and ReLU only |
+| VNN-LIB | versions 1 and 2.0, one or several networks | version 1 |
+| The proof | backward bounds and case splits | the same, and multipliers |
+| In Python | `englib.vnnlib("network.onnx", "property.vnnlib")` | `vnnlib_proof_certificate`, [below](#use) |
+
+**Take the first one**, unless you need multipliers or a certificate without other files. Both come with release 0.9.5. The rest of this page describes
+the form of version 1 that both of them read, and the search for `vnnlib-proof`.
+
+[The format that is read](#the-format-that-is-read) · [From a property to a proof](#from-a-property-to-a-proof) ·
+[What is proved, and by whom](#what-is-proved-and-by-whom) · [Use](#use) ·
+[Proofs from other verifiers](#proofs-from-other-verifiers)
 
 ## The format that is read
 

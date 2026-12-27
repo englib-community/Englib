@@ -5,7 +5,19 @@ engineers and formalizers meet: engineers bring models, invariants and real
 workflows; formalizers bring proofs and infrastructure. Both are equally
 welcome, and so are documentation, examples, and bug reports.
 
-New here? Start with the [beginner's guide](docs/beginners-guide.md).
+**New here?** Start with the [beginner's guide](docs/beginners-guide.md): it goes step by step, from the installation to
+the pull request.
+
+**No Lean?** These help as much as code, and an [issue](https://github.com/englib-community/Englib/issues) in plain words
+is enough:
+
+- say that a model, a limit or a rule is wrong or misleading (label `soundness`);
+- review a rule that was copied from a law or a standard, if you know it well;
+- propose a model from your field, with its assumptions and a source;
+- say which page or message you did not understand.
+
+[Ground rules](#ground-rules) · [Development setup](#development-setup) ·
+[Pull request checklist](#pull-request-checklist) · [Labels](#labels) · [Naming](#naming-and-style)
 
 ## Ground rules
 
@@ -68,7 +80,14 @@ lake test                   # Tests/ (all checks run at build time)
 scripts/englib-check examples/certificates/*.json
 ```
 
-On shared machines, `nice -n 19 lake build` keeps the build polite.
+The quick checks of CI, in one command (`--lean` adds the ones that need a build):
+
+```bash
+python3 scripts/regen.py    # after any change: writes the generated files again
+scripts/check_fast.sh       # generated files, folder rules, documents, Python tests, slides
+```
+
+On shared machines, `nice -n 19 lake build` leaves time for others.
 
 To audit axioms of a theorem: `#print axioms Englib.Mesh.Equilibrium.force_balance`
 should list only `propext`, `Quot.sound`, `Classical.choice`. To audit the
@@ -84,6 +103,7 @@ whole library (as CI does): `lake env lean --run scripts/CheckAxioms.lean`.
 - [ ] the module's docstring has `## Summary` and `## Field` (its row in `docs/fields/` is
       generated), a fragment in `changelog.d/`, and `python3 scripts/regen.py` was run
 - [ ] a new kind: started with `scripts/new_kind.py`, and every copied docstring rewritten
+- [ ] if you changed an example in a document: `python3 scripts/check_docs.py --run` agrees with its output
 - [ ] if the certificate format changed: its page `docs/kinds/<kind>.md`, the JSON
       schema, and all language examples updated
 

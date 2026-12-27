@@ -1,8 +1,9 @@
-% Englib pitch slides for engineers who do not know Lean.
-% Build: latexmk -lualatex -outdir=build englib-slides.tex   (in this folder)
+% Englib slides for engineers who do not know Lean: what it is, with one drawing on each slide.
+% Build, in this folder: ../../scripts/slide_figures.sh (the figures, from docs/figures and
+% docs/civil-guide), then latexmk -lualatex -outdir=build englib-slides.tex
 % The text version, docs/slides/index.html, keeps the same frame titles (scripts/check_slides.py).
-% Every number and every code sample here was checked against the repository at release 0.9.3,
-% except the number forms of Example 4 (0.1 and "1/3" in certificates), which come after it.
+% The numbers are those of release 0.9.4; the examples are those of docs/daily-usage.md, whose
+% output is checked by scripts/check_docs.py.
 \documentclass[aspectratio=169,10pt]{beamer}
 
 \usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
@@ -27,6 +28,7 @@
 \definecolor{elgray}{HTML}{6B6B6B}
 \definecolor{codebg}{HTML}{F4F6F8}
 \setbeamercolor{frametitle}{bg=elblue}
+\setbeamercolor{background canvas}{bg=white}
 \setbeamercolor{progress bar}{fg=elgreen}
 \setbeamercolor{alerted text}{fg=elred}
 
@@ -39,681 +41,400 @@
   left=4pt, right=4pt, top=2pt, bottom=2pt, #1}
 \newtcolorbox{idea}[1][]{halign=left, colback=elblue!6, colframe=elblue, boxrule=0.6pt, arc=2pt,
   left=5pt, right=5pt, top=3pt, bottom=3pt, fonttitle=\bfseries, #1}
+% A figure of the guide, made by scripts/slide_figures.sh: \fig{name}{share of the line}.
+\newcommand{\fig}[2]{\includegraphics[width=#2\linewidth, height=0.78\textheight,
+  keepaspectratio]{build/figures/#1.pdf}}
 \newcommand{\site}{https://englib-community.github.io/Englib/}
 
 \title{Englib}
-\subtitle{Engineering calculations you can trust}
-\author{An open library of checked engineering models, rules and checkers}
-\date{Free and open source (Apache 2.0) \quad·\quad \url{englib-community.github.io/Englib}}
+\subtitle{Engineering calculations that are proved}
+\author{An open library of checked engineering models}
+\date{Free and open source (Apache 2.0)\\\url{englib-community.github.io/Englib}}
 
 \begin{document}
 
 % ---------------------------------------------------------------------------------------------
 \begin{frame}[plain]
-  \titlepage
-  \begin{tikzpicture}[remember picture, overlay]
-    \node[anchor=south east, xshift=-8mm, yshift=8mm] at (current page.south east)
-      {\qrcode[height=2.2cm]{\site}};
-  \end{tikzpicture}
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}{Engineers sign numbers they cannot re-check}
-  \begin{columns}[T]
+  \begin{columns}[c]
     \begin{column}{0.52\textwidth}
-      A design rests on numbers from many places:
-      \begin{itemize}
-        \item a finite element solver, a spreadsheet, a script;
-        \item a formula used outside the tests it came from;
-        \item a rule copied from the wrong edition of a standard;
-        \item a value rounded, a unit mixed up, a sign flipped;
-        \item more and more: code or calculations written by AI.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.44\textwidth}
-      \begin{idea}[title=The usual answer]
-        Review, experience, a second calculation.\\[2pt]
-        Slow, costly, and it still trusts the tools.
-      \end{idea}
-      \vspace{4pt}
-      \begin{idea}[title=The question of this talk, colframe=elgreen, colback=elgreen!6]
-        Can a computer \textbf{prove} that a result is right, without trusting the program
-        that produced it?
-      \end{idea}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}{Trust by design: check the answer, not the solver}
-  \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \textbf{Checking is much easier than solving.}
-      \begin{itemize}
-        \item Solving $K\,u = f$ for a million unknowns takes a solver.\\
-          Checking a given $u$ is a multiplication.
-        \item Finding the worst load case takes a search.\\
-          Checking that no case is worse needs a proof once.
-      \end{itemize}
-      \vspace{4pt}
-      So the solver writes its answer and the evidence (a \textbf{certificate}). A small,
-      trusted \textbf{checker} accepts it, or says what is wrong.
+      {\Huge\textbf{\inserttitle}\par}
+      \vspace{6pt}{\color{elgreen}\rule{\linewidth}{1pt}\par}\vspace{6pt}
+      {\large\insertsubtitle\par}\vspace{14pt}
+      {\footnotesize\insertauthor\par\vspace{4pt}\insertdate\par}
+      \vspace{12pt}\qrcode[height=1.8cm]{\site}
     \end{column}
     \begin{column}{0.46\textwidth}
-      \begin{idea}[title=Trust by design]
-        \begin{itemize}
-          \item The solver is \alert{never trusted}: any language, any method, floats, AI.
-          \item The checker works with \textbf{exact fractions}: no rounding.
-          \item The checker itself is \textbf{proved correct}, in Lean.
-        \end{itemize}
-      \end{idea}
-      \vspace{2pt}
-      \small Computer science calls this \emph{certifying algorithms} or
-      \emph{proof-carrying code}. Englib brings it to engineering.
+      \centering\fig{general/every-case}{1}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------------------------------
-\begin{frame}[fragile]{Lean in one slide}
-  \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \textbf{Lean} is an open-source programming language that also checks proofs.
+\begin{frame}{Is it right for every case, or for the few that you tried?}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+      A floor beam carries 20 to 25 kN/m. Its span is 5.8 to 6.2 m.\par\vspace{3pt}
       \begin{itemize}
-        \item You write a statement and its proof as code.
-        \item A small \textbf{kernel} checks every step.
-        \item If the file compiles, the statement is proved: no reviewer has to trust the
-          author.
-        \item A wrong statement does not compile.
+        \item \textbf{Nine cases} calculated: nine dots. What about the points between them?
+        \item \textbf{One proof}: every load and every span in the blue area.
       \end{itemize}
-      \vspace{2pt}
-      Mathematicians already use it at scale: \textbf{Mathlib}, a library of formal
-      mathematics with hundreds of contributors.
+      For one beam you know the worst case. For a network, a controller or a formula with ten
+        inputs, you may not.\par\vspace{3pt}
+      \begin{idea}
+        Englib proves the claim for the whole range, as a theorem is proved in mathematics.
+      \end{idea}
     \end{column}
-    \begin{column}{0.46\textwidth}
-\begin{code}[title={\footnotesize A rod: 1000 N on 20 mm², allowed 60 MPa},
-  colbacktitle=elblue!15, coltitle=black]
-\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
-§kw«example» : (1000 : ℚ) / 20 ≤ 60 := §kw«by»
-  norm_num
-§cm«-- accepted: 50 ≤ 60»
-
-§kw«example» : (1000 : ℚ) / 10 ≤ 60 := §kw«by»
-  norm_num
-§cm«-- §no«refused»: 100 ≤ 60 is false»
-\end{Verbatim}
-\end{code}
-      \small $\mathbb{Q}$: exact fractions. \texttt{norm\_num}: a tactic that does the
-      arithmetic, checked by the kernel.
+    \begin{column}{0.46\textwidth}\centering
+      \fig{civil/points-or-all}{1}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------------------------------
-\begin{frame}{Mathlib for mathematics, Englib for engineering}
-  \centering
-  \begin{tikzpicture}[box/.style={draw=elblue, fill=elblue!7, rounded corners=3pt,
-      minimum width=3.9cm, minimum height=2.3cm, align=center, text width=3.6cm},
-      arr/.style={-{Stealth[length=3mm]}, thick, elblue}]
-    \node[box] (m) {\textbf{Mathlib}\\[2pt]\small numbers, algebra, analysis, matrices,
-      graphs: proved};
-    \node[box, right=1.1cm of m] (p) {\textbf{Physlib}\\[2pt]\small physics: units and
-      dimensions, constants};
-    \node[box, right=1.1cm of p, draw=elgreen, fill=elgreen!8] (e) {\textbf{Englib}\\[2pt]
-      \small engineering models, rules of standards and laws, checkers};
-    \draw[arr] (m) -- (p);
-    \draw[arr] (p) -- (e);
-  \end{tikzpicture}
-  \vspace{8pt}
-  \begin{columns}[T]
-    \begin{column}{0.47\textwidth}
-      \textbf{The goal}: one shared, reviewed library of engineering knowledge that a
-      computer can check, as Mathlib is for mathematics.
-    \end{column}
-    \begin{column}{0.47\textwidth}
-      \textbf{Today}: a young library (version 0.8) that already covers every field of
-      engineering. The rest is for the community to build.
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}{Englib today (release 0.9.3)}
-  \centering
-  \vspace*{-4pt}
-  \begin{tikzpicture}[stat/.style={align=center, text width=3.9cm, anchor=north}]
-    \node[stat] at (0,0) {{\Huge\textbf{229}}\\fields of engineering,\\each with a model};
-    \node[stat] at (4.2,0) {{\Huge\textbf{423}}\\kinds of certificate\\a checker accepts};
-    \node[stat] at (8.4,0) {{\Huge\textbf{4\,700+}}\\theorems and lemmas};
-    \node[stat] at (0,-2.6) {{\Huge\textbf{6}}\\languages with\\example producers};
-    \node[stat] at (4.2,-2.6) {{\Huge\textbf{0}}\\unproved steps\\(no \texttt{sorry})};
-    \node[stat] at (8.4,-2.6) {{\Huge\textbf{3}}\\standard axioms only,\\checked on 51\,000+
-      declarations};
-  \end{tikzpicture}
-  \vspace{6pt}
-
-  \small Every change to the code runs the whole build, the tests, the linters and the axiom
-  audit on GitHub Actions.
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}{A map of engineering: the taxonomy}
-  \small Every model has a 6-digit field of the \textbf{ANZSRC 2020} research classification
-  (Australian Bureau of Statistics and Stats NZ, CC BY 4.0). One folder per group:
-  \vspace{4pt}
-
-  \footnotesize
-  \begin{columns}[T]
-    \begin{column}{0.32\textwidth}
-      \begin{itemize}\setlength\itemsep{0pt}
-        \item 4001 Aerospace
-        \item 4002 Automotive
-        \item 4003 Biomedical
-        \item 4004 Chemical
-        \item 4005 Civil
-        \item 4006 Communications
-        \item 4007 Control, mechatronics, robotics
-        \item 4008 Electrical
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \begin{itemize}\setlength\itemsep{0pt}
-        \item 4009 Electronics, sensors, digital hardware
-        \item 4010 Engineering practice and education
-        \item 4011 Environmental
-        \item 4012 Fluid mechanics and thermal
-        \item 4013 Geomatic
-        \item 4014 Manufacturing
-        \item 4015 Maritime
-        \item 4016 Materials
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \begin{itemize}\setlength\itemsep{0pt}
-        \item 4017 Mechanical
-        \item 4018 Nanotechnology
-        \item 4019 Resources, extractive metallurgy
-        \item 4099 Other engineering
-        \item and neighbours: 3106 Industrial biotechnology, 3302 Building, 3502 Banking and
-          finance, 4103 Environmental biotechnology
-      \end{itemize}
-    \end{column}
-  \end{columns}
-  \vspace{6pt}
-  \normalsize
-  \begin{idea}
-    \textbf{All 229 fields have at least one model.} The thin ones are the best places to
-    start contributing.
-  \end{idea}
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}{How a check works}
-  \centering
-  \begin{tikzpicture}[node distance=0.9cm,
-      stage/.style={draw=elblue, fill=elblue!7, rounded corners=3pt, align=center,
-        minimum height=1.5cm, text width=2.7cm},
-      arr/.style={-{Stealth[length=3mm]}, thick}]
-    \node[stage] (s) {\textbf{Your solver}\\\small any language, floats, FEM, AI,
-      \alert{untrusted}};
-    \node[stage, right=of s] (c) {\textbf{Certificate}\\\small JSON with exact fractions:
-      data, claim, evidence};
-    \node[stage, right=of c, draw=elgreen, fill=elgreen!8] (k) {\textbf{Checker}\\\small
-      Lean, proved correct, exact arithmetic};
-    \node[stage, right=of k, text width=2.9cm] (v) {\ok{proved}\\\small or \no{not proved}
-      with the reason, often a fix};
-    \draw[arr] (s) -- (c);
-    \draw[arr] (c) -- (k);
-    \draw[arr] (k) -- (v);
-  \end{tikzpicture}
-  \vspace{10pt}
-  \begin{columns}[T]
-    \begin{column}{0.47\textwidth}
+\begin{frame}{Check the answer, not the program}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
       \begin{itemize}
-        \item The certificate is a small file: archive it with the design, and anyone can
-          check it again, years later.
-        \item The checker never computes \emph{your} result: it only checks it.
+        \item \textbf{Your program calculates.} Any language, any method. Nobody has to trust
+          it.
+        \item \textbf{It writes a certificate}: the claim, and the numbers that show why it is
+          true.
+        \item \textbf{The checker calculates again}, with exact fractions.
       \end{itemize}
+      \begin{idea}
+        To solve is hard. To check an answer is much easier: a wrong answer is refused, it
+          cannot become a false ``proved''.
+      \end{idea}
     \end{column}
-    \begin{column}{0.47\textwidth}
-      \begin{itemize}
-        \item Behind each ``proved'' is a \textbf{theorem}: what the check guarantees, stated
-          in Lean.
-        \item The report lists the \textbf{evidence still needed} (data, measurements,
-          that the model fits).
-      \end{itemize}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{general/how-it-works}{1}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------------------------------
-\begin{frame}[fragile]{Three independent parts: use only what you need}
-  \begin{columns}[T]
-    \begin{column}{0.32\textwidth}
-      \begin{idea}[title=Python library]
-        {\footnotesize\texttt{pip install englib-cert}}\\[2pt]
-        \small Builds certificates and calls a checker. Standard library only: \textbf{no
-        Lean needed}.
-      \end{idea}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \begin{idea}[title=Checker, colframe=elgreen, colback=elgreen!6]
-        \small A program: \texttt{englib-check}. Runs from a container image, a GitHub Action
-        or a local build. Reads JSON from \textbf{any language}.
-      \end{idea}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \begin{idea}[title=Lean library, colframe=elgray, colback=elgray!6]
-        \small The models and their proofs. For those who write new checks or want the
-        guarantee as a Lean theorem.
-      \end{idea}
-    \end{column}
-  \end{columns}
-  \vspace{6pt}
-\begin{code}[title={\footnotesize Check certificates without installing Lean},
-  colbacktitle=elblue!15, coltitle=black]
-\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
-pip install englib-cert                     §cm«# producers, for Python»
-docker run --rm -v "$PWD:/work" \
-  ghcr.io/englib-community/englib-check:0.9.3 certificates/*.json
-§cm«# exit status 0: every certificate proved; 1: one was refused, with the reason»
-\end{Verbatim}
-\end{code}
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}[fragile]{Example 1: the engineering check and its Lean version}
-  \begin{columns}[T]
-    \begin{column}{0.34\textwidth}
-      \textbf{A rod holds a weight.}
-      \begin{itemize}\small
-        \item Data: largest load $F$, area $A$, allowed stress $\sigma_a$.
-        \item \textbf{Rule}: $A > 0$ and $F \le \sigma_a A$.
-        \item \textbf{Promise}: every weight $W \le F$ gives a stress $W/A \le \sigma_a$
-          (for all real $W$, not a few samples).
-        \item \textbf{Not covered}: bending, holes, rust, repeated loads. Said in the
-          docstring.
-      \end{itemize}
-      \small From the beginners' guide (comments shortened).
-    \end{column}
-    \begin{column}{0.64\textwidth}
+\begin{frame}[fragile]{Say the claim beside the formula}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
 \begin{code}
-\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
-§kw«structure» Rod §kw«where»
-  load : ℚ        §cm«-- largest weight»
-  area : ℚ        §cm«-- area of the cut across the rod»
-  allowed : ℚ     §cm«-- largest allowed stress»
-
-§cm«-- the rule»
-§kw«def» Rod.Check (r : Rod) : Prop :=
-  0 < r.area ∧ r.load ≤ r.allowed * r.area
-
-§cm«-- the promise, for every real weight up to the largest»
-§kw«theorem» Rod.stress_le {r : Rod} (h : r.Check) {weight : ℝ}
-    (hw : weight ≤ r.load) : weight / r.area ≤ r.allowed := §kw«by»
-  §kw«have» area_pos : (0 : ℝ) < r.area := §kw«by» exact_mod_cast h.1
-  §kw«have» strong : (r.load : ℝ) ≤ r.allowed * r.area := §kw«by»
-    exact_mod_cast h.2
-  rw [div_le_iff₀ area_pos]
-  exact hw.trans strong
-
-§cm«-- a good rod is accepted, a thinner one is refused»
-§kw«example» : (⟨1000, 20, 60⟩ : Rod).Check ∧
-    ¬ (⟨1000, 10, 60⟩ : Rod).Check := §kw«by» decide +kernel
-\end{Verbatim}
-\end{code}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}[fragile]{Example 2: your Python formula, proved for every case in a range}
-  \small A simply supported IPE 300 beam: load 20 to 25 kN/m, span 5.8 to 6.2 m, steel limit
-  235 MPa. Write the formula as usual and add the ranges:
-\begin{code}
-\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
-§kw«import» englib
-
-@englib.robust(w=(20e3, 25e3), L=(5.8, 6.2), high=235e6)
-§kw«def» stress(w, L):
-    §cm«"""Bending stress (Pa): w L² / 8 / W, with W = 557 cm³."""»
-    §kw«return» w * L**2 / 8 / 557e-6
-
-stress.check()     §cm«# every load and span in the ranges, not a few samples»
-\end{Verbatim}
-\end{code}
-\begin{code}[colback=elgreen!6]
-\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
-§ok«PROVED»      stress at most 235 MPa: 151 to 216 MPa over all loads and spans
-\end{Verbatim}
-\end{code}
-  If the span can reach 6.6 m, you get the worst case and a fix:
-\begin{code}[colback=elred!6]
-\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
-§no«NOT PROVED»  at w = 25000, L = 6.6 it is 244000000 or more.
-            A fix that passes the check: keep L at 6.471 or less (now up to 6.6).
-\end{Verbatim}
-\end{code}
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}[fragile]{Example 3: compliance with a law, in Python}
-  \small US occupational noise, 29 CFR 1910.95, Table G-16: hours permitted at each level;
-  a mixed day passes if $\sum C_i/T_i \le 1$. The rule is \textbf{data} with its citation
-  (issuer, edition, clause); the country is a parameter.
-\begin{code}
-\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
-§kw«from» englib_cert §kw«import» check, noise_dose_certificate
-
-cert = noise_dose_certificate(country=§ok«"US"», law=§ok«"29-cfr-1910-95"»,
-                              periods=[(90, 4), (95, 2)])     §cm«# (dBA, hours)»
-[result] = check([cert], image=§ok«"ghcr.io/englib-community/englib-check:0.9.3"»)
-print(result.ok, result.verdict)                              §cm«# True complies»
-\end{Verbatim}
-\end{code}
-  Two hours at 96 dBA instead of 95:
-\begin{code}[colback=elred!6]
-\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
-§no«REJECTED»: Table G-16 and its footnote 1: the combined dose is 1.166666, more than 1
-          (levels between rows read at the next row up, see the kind's page)
-\end{Verbatim}
-\end{code}
-  \small Also transcribed: EU air quality (Directive 2024/2881), EU drinking water (Directive
-  2020/2184). Each says it is \textbf{not yet reviewed by a lawyer}: that is a job for the
-  community.
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}[fragile]{Example 4: the same certificate from C++, Rust or any language}
-  \begin{columns}[T]
-    \begin{column}{0.53\textwidth}
-      \textbf{C++}: one header, no dependencies
-\begin{code}
-\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
-§kw«#include» "englib.hpp"
-§cm«// 90, 0.5 and q(1, 3) = 1/3: read exactly»
-
-englib::Json day = {
-  {"kind", "noise-dose"}, {"country", "US"},
-  {"law", "29-cfr-1910-95"},
-  {"periods", {{{"level", 90}, {"hours", 4}},
-               {{"level", 95}, {"hours", 2}}}}};
-
-§kw«auto» result = englib::check(day);
-std::cout << result.verdict;   §cm«// complies»
-\end{Verbatim}
-\end{code}
-    \end{column}
-    \begin{column}{0.44\textwidth}
-      \textbf{Rust}: one module, a \texttt{json!} macro
-\begin{code}
-\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
-§kw«let» day = json!({
-  "kind": "noise-dose", "country": "US",
-  "law": "29-cfr-1910-95",
-  "periods": [
-    {"level": 90, "hours": 4},
-    {"level": 95, "hours": 2}]});
-§kw«let» result = englib::check(&day)?;
-\end{Verbatim}
-\end{code}
-      \begin{itemize}\small
-        \item The same small helper in Java (\texttt{obj(…)}), TypeScript, Fortran:
-          build, check, read the verdict.
-        \item Plain JSON, every number read exactly as written: \texttt{0.1} is 1/10,
-          \texttt{"1/3"} is 1/3.
-        \item The same certificate as the Python producer writes.
-      \end{itemize}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}[fragile]{Example 5: whole structures and controllers}
-  \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \textbf{Structures.} Compute the stiffness matrix $K$ and the geometric matrix $K_G$ as
-      usual, then
-\begin{code}
-\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
-englib.buckling(K, KG, factor=2.5)
-\end{Verbatim}
-\end{code}
-      proves the structure stays stable for \textbf{every} load factor up to 2.5. Also: linear
-      systems, natural frequencies, truss equilibrium and stability.
-    \end{column}
-    \begin{column}{0.46\textwidth}
-      \textbf{Control.} A controller designed in floating point:
-      \begin{itemize}\small
-        \item stability: a Lyapunov matrix, factorised exactly;
-        \item $H_\infty$ performance: a Riccati solution rounded to fractions, then checked
-          exactly (bounded-real lemma).
-      \end{itemize}
-      \small The floats are never trusted: only the rounded certificate is checked.
-      Python, C++, Java, Rust and TypeScript write byte-identical truss certificates.
-    \end{column}
-  \end{columns}
-  \vspace{6pt}
-  \begin{idea}
-    Also in the library: pipe networks, heat exchangers, circuits, digital logic, signal
-    processing, reactor physics benchmarks, finance, … 413 kinds in all.
-  \end{idea}
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}{Example 6: models that know their limits}
-  \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      An empirical formula is only good inside the tests it came from.
-      \begin{itemize}
-        \item A validated model carries its \textbf{range of validity}, computed from the
-          published tests.
-        \item The Lean statement of a prediction \textbf{needs a proof} that the case is in
-          range: outside, there is nothing to call.
-        \item So the checker \alert{refuses}: ``outside the tested range''.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.46\textwidth}
-      \textbf{Seen in Englib}
-      \begin{itemize}\small
-        \item Containment pressure: tests in a building ten times smaller than a large reactor
-          building, so large ones are refused.
-        \item Criticality benchmarks: refused when the table gives no parameter to define a
-          range.
-        \item Noise above 115 dBA: not in the regulation's table, so refused.
-      \end{itemize}
-      \vspace{2pt}
-      \small A refusal is honest: it says ``not proved'', not ``unsafe''.
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}{The engineering side: what Englib takes seriously}
-  \footnotesize
-  \begin{columns}[T]
-    \begin{column}{0.32\textwidth}
-      \begin{idea}[title=Robustness]
-        Prove for every value in a range, not for a few samples.
-      \end{idea}
-      \begin{idea}[title=Sensitivity]
-        Bounds on how much a result moves when one input moves (proved derivatives).
-      \end{idea}
-      \begin{idea}[title=Uncertainty]
-        Propagation as in the GUM (JCGM 100:2008), cited by clause.
-      \end{idea}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \begin{idea}[title=Law and standards]
-        A rule is versioned data: issuer, edition, clause, country. A released rule never
-        changes: it gets a new version.
-      \end{idea}
-      \begin{idea}[title=Validity ranges]
-        Empirical models refuse cases outside their tests.
-      \end{idea}
-      \begin{idea}[title=Units and constants]
-        Physical dimensions from Physlib; exact SI constants.
-      \end{idea}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \begin{idea}[title=Exact numbers]
-        Every number read exactly as written (\texttt{0.1} is 1/10): a check never depends
-        on rounding.
-      \end{idea}
-      \begin{idea}[title=Catalogs]
-        Steel profiles, screws, resistor values: versioned, with their source; a fix proposes
-        parts that exist.
-      \end{idea}
-      \begin{idea}[title=Honesty, colframe=elred, colback=elred!5]
-        Every model says what it does not cover. Englib never claims that a real object is
-        safe.
-      \end{idea}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}{What a proof says, and what it does not}
-  Englib keeps three kinds of claim apart, and never turns one into another without a theorem:
-  \vspace{6pt}
-
-  \begin{tabular}{@{}p{2.6cm}p{5.6cm}p{5.2cm}@{}}
-    \toprule
-    \textbf{Claim} & \textbf{Example} & \textbf{It rests on} \\
-    \midrule
-    mathematical & a balanced flow conserves mass & Lean \\
-    about a model & the force is below Euler's buckling load & Lean, and the model being
-      suitable \\
-    compliance & the case meets clause X of law Y, edition Z & Lean, a faithful transcription,
-      true data, evidence \\
-    \bottomrule
-  \end{tabular}
-  \vspace{8pt}
-
-  \begin{idea}
-    The checker proves the mathematics. The engineer still answers for the model, the data and
-    the evidence, and the report lists exactly which of them are still needed.
-  \end{idea}
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}{Why it matters, even without AI}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{itemize}
-        \item \textbf{Reviews} focus on the model and the assumptions, not on redoing the
-          arithmetic.
-        \item \textbf{Audits and regulators} get a file they can check themselves, with the
-          clause it rests on.
-        \item \textbf{Long-lived records}: a certificate archived with the design can be
-          checked again in 30 years, by anyone.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{itemize}
-        \item \textbf{Tool independence}: change solver, language or vendor; the check stays
-          the same.
-        \item \textbf{Shared knowledge}: a model proved once, with its limits written down,
-          serves every user.
-        \item \textbf{Teaching}: the rule, its range and what it ignores are explicit.
-      \end{itemize}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}{Why it matters even more with AI}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \textbf{AI writes calculations and code fast.}
-      \begin{itemize}
-        \item Its answers look right, and are sometimes wrong.
-        \item Reading every line again costs what it saved.
-      \end{itemize}
-      \vspace{4pt}
-      \textbf{With a checker}, the AI must also produce the certificate. A wrong answer is
-      refused, whoever wrote it.
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{idea}[title=A division of labour]
-        \begin{itemize}
-          \item \textbf{AI}: proposes designs, writes producers, even drafts Lean proofs.
-          \item \textbf{Lean}: accepts only what is proved.
-          \item \textbf{Engineers}: decide the rules, the models, the limits, and review them.
-        \end{itemize}
-      \end{idea}
-      \vspace{2pt}
-      \small The Lean kernel does not care who wrote the proof: it only checks it.
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}{A community to build and to validate}
-  \small Mathlib became what it is through its community. Englib needs engineers from
-  \textbf{every field}, and most contributions need \textbf{no Lean}:
-  \vspace{4pt}
-
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{itemize}
-        \item \textbf{Review a rule}: is our reading of a law or standard right? (Every
-          transcribed rule waits for an expert.)
-        \item \textbf{Check a model}: its assumptions, its range, what it ignores.
-        \item \textbf{Bring test data}: published tests give the ranges of validity.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{itemize}
-        \item \textbf{Write a producer} in your language or for your tool.
-        \item \textbf{Propose a model} from your field; someone can help with the Lean.
-        \item \textbf{Find a mistake}: one of the most useful contributions of all.
-      \end{itemize}
-    \end{column}
-  \end{columns}
-  \vspace{6pt}
-  \begin{idea}
-    Guides for every level on the website: a beginners' guide (no Lean needed), a tutorial,
-    daily usage, how to add a certificate kind.
-  \end{idea}
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------
-\begin{frame}[fragile]{Get started}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-\begin{code}[title={\footnotesize Python (PyPI)}, colbacktitle=elblue!15, coltitle=black]
-\begin{Verbatim}[fontsize=\footnotesize]
-pip install englib-cert
-\end{Verbatim}
-\end{code}
-\begin{code}[title={\footnotesize Checker, no install (container)}, colbacktitle=elblue!15,
-  coltitle=black]
 \begin{Verbatim}[fontsize=\scriptsize]
-docker run --rm -v "$PWD:/work" \
-  ghcr.io/englib-community/englib-check:0.9.3 \
-  certificates/*.json
+@englib.proved(w=(20e3, 25e3),
+               L=(5.8, 6.2),
+               ensures=lambda s: s <= 235e6)
+def stress(w, L):
+    return w * L**2 / 8 / 557e-6
 \end{Verbatim}
 \end{code}
+      \begin{itemize}
+        \item The function works as before.
+        \item If the claim is true, \textbf{nothing else happens}.
+        \item A span of 6.5 m: the call \textbf{stops}, because nothing was proved there.
+      \end{itemize}
+      {\footnotesize\color{elgray}\texttt{englib.proved} comes with release 0.9.5. Release 0.9.4
+        has \texttt{englib.robust}.\par}
     \end{column}
-    \begin{column}{0.48\textwidth}
-\begin{code}[title={\footnotesize Lean (Reservoir): \texttt{lakefile.toml}},
-  colbacktitle=elblue!15, coltitle=black]
-\begin{Verbatim}[fontsize=\footnotesize]
-[[require]]
-name = "englib"
-scope = "englib-community"
-rev = "v0.9.3"
+    \begin{column}{0.46\textwidth}\centering
+      \fig{general/guard}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{When the claim is false, you see where}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+      The same beam, but the span can reach 6.6 m:\par\vspace{3pt}
+\begin{code}[colback=elred!6]
+\begin{Verbatim}[fontsize=\scriptsize]
+at w = 25000, L = 6.6 the result is
+244390000. A fix that passes the check:
+keep L at 6.471 or less (now up to 6.6).
 \end{Verbatim}
 \end{code}
-\begin{code}[title={\footnotesize Continuous integration (GitHub Action)},
-  colbacktitle=elblue!15, coltitle=black]
-\begin{Verbatim}[fontsize=\footnotesize]
-- uses: englib-community/Englib@v0.9.3
+      Three answers are possible:\par\vspace{3pt}
+      \begin{itemize}
+        \item \textbf{proved}: true for every value in the ranges;
+        \item \textbf{false}: and you get the values that break it;
+        \item \textbf{not proved}: no proof was found; the claim may be true or false.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{general/every-case}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{The result of a solver, checked in one line}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+      A frame of three storeys in the wind. Your program solves \texttt{K u =
+        f}.\par\vspace{3pt}
+\begin{code}
+\begin{Verbatim}[fontsize=\scriptsize]
+u = np.linalg.solve(K, f)
+englib.solve(K, f, u, limit=0.018)
+\end{Verbatim}
+\end{code}
+      \begin{itemize}
+        \item Englib proves how far \texttt{u} can be from the exact solution, and compares with
+          the limit.
+        \item 18 mm is proved. 15 mm is refused, because the top moves by 17.5 mm.
+        \item \texttt{K} can come from a finite element program.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{general/storeys}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{One line for each tool that you already use}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+      \begin{itemize}
+        \item \textbf{a differential equation} (\texttt{solve\_ivp}): the true solution stays
+          below the limit;
+        \item \textbf{natural frequencies} (\texttt{eigh}): none lies in the band of a machine;
+        \item \textbf{the best plan} (\texttt{linprog}): no plan is cheaper;
+        \item \textbf{an equation} (\texttt{brentq}): this is a solution, and the only one near;
+        \item \textbf{a neural network}: a claim for every input in the ranges.
+      \end{itemize}
+      \begin{idea}
+        The drawing: a tank must not overflow. The proof is about the true level.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{general/tank}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{A rule of a law, with its source}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+      The noise limit at work in the United States: 29 CFR 1910.95, Table G-16.\par\vspace{3pt}
+\begin{code}
+\begin{Verbatim}[fontsize=\scriptsize]
+cert = noise_dose_certificate(
+    country="US", law="29-cfr-1910-95",
+    periods=[(90, 4), (96, 2)])   # dBA, h
+\end{Verbatim}
+\end{code}
+\begin{code}[colback=elred!6]
+\begin{Verbatim}[fontsize=\scriptsize]
+the combined dose is 1.166666, more than 1
+\end{Verbatim}
+\end{code}
+      \begin{itemize}
+        \item The rule is \textbf{data}: issuer, edition, clause, country.
+        \item A copied rule needs the review of an expert. This one is \textbf{not yet reviewed
+          by a lawyer}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{general/noise-dose}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{A formula that knows where it was tested}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+      Many formulas come from tests. Outside the tests, they are a guess.\par\vspace{3pt}
+      \begin{itemize}
+        \item A model from tests carries its \textbf{range}, calculated from these tests.
+        \item Outside the range, the checker \textbf{refuses}.
+        \item Example: the pressure in a reactor building, from tests in a building ten times
+          smaller. A large building is refused.
+      \end{itemize}
+      \begin{idea}
+        A refusal says ``not proved''. It does not say ``unsafe''.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{general/valid-range}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Any language can write a certificate}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+      A certificate is a small text file (JSON). Numbers are read exactly: 0.1 is
+        1/10.\par\vspace{3pt}
+      \begin{itemize}
+        \item \textbf{Ready helpers} for Python, C++, Rust, Java, TypeScript and Fortran;
+          functions for MATLAB and Octave.
+        \item \textbf{A stored proof} can guard a function in your program: outside the proved
+          ranges it does not run (from release 0.9.5).
+        \item \textbf{Keep the file} with the design. Anyone can check it again, also in many
+          years.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{general/certificate}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{For researchers: from reality to a number}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+      Each arrow in the drawing is a question that a reader of your paper will
+        ask.\par\vspace{3pt}
+      \begin{itemize}
+        \item \textbf{The mesh}: is the order of the method reached? How large is the numerical
+          error?
+        \item \textbf{The experiment}: how wrong can the model be, with all uncertainties?
+        \item \textbf{Few tests}: what do they show, and which test comes next?
+      \end{itemize}
+      \begin{idea}
+        Give the certificate with the paper: readers check the result without your program.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{general/simulation}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{What is proved, and what stays your task}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+      \begin{itemize}
+        \item \textbf{Proved}: the calculation, and the result of your program.
+        \item \textbf{Your task}: does the model fit? Is the real thing safe?
+      \end{itemize}
+      Each answer lists what it takes for granted.\par\vspace{3pt}
+      \begin{idea}
+        Englib never says that a real structure or device is safe. It does not replace a design
+          code or a qualified engineer.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{civil/claims}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Why trust the checker?}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+      Its rules are theorems. \textbf{Lean}, an open program, verifies each step of their
+        proofs. Mathematicians use it for a large library, Mathlib.\par\vspace{3pt}
+\begin{code}
+\begin{Verbatim}[fontsize=\scriptsize]
+theorem Rod.stress_le (h : r.Check)
+    (hw : weight ≤ r.load) :
+    weight / r.area ≤ r.allowed
+\end{Verbatim}
+\end{code}
+      In words (the code is shortened): \emph{if the rod passes the check, every weight up to
+        the largest one gives an allowed stress.}\par\vspace{3pt}
+      \begin{itemize}
+        \item You need no Lean to use Englib.
+        \item If you know Lean, you can read what each answer means.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{general/rod}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Whoever makes the result, the same checker decides}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+      An AI writes calculations and programs quickly. They look right, and sometimes they are
+        wrong.\par\vspace{3pt}
+      \begin{itemize}
+        \item Ask it for the \textbf{certificate} too. A wrong result is refused.
+        \item The same holds for a person, a spreadsheet or a new version of a solver.
+      \end{itemize}
+      \begin{idea}
+        The engineer decides the model, the limits and the rules, and has more time for them.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{general/gate}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{What is in the library today}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+      Release 0.9.4, of December 2026:\par\vspace{3pt}
+      \begin{itemize}
+        \item \textbf{441} kinds of certificate;
+        \item \textbf{229} fields of engineering, each with at least one model;
+        \item more than \textbf{5 100} theorems, with no unfinished proof;
+        \item more than \textbf{360} questions, each answered by an example program.
+      \end{itemize}
+      Many fields have only a few models. They are good places to begin.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{general/layers}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Begin in a minute}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+      \textbf{In Python}, with the checker:\par\vspace{3pt}
+\begin{code}
+\begin{Verbatim}[fontsize=\scriptsize]
+pip install "englib-cert[numpy,check]"
+\end{Verbatim}
+\end{code}
+      \textbf{On GitHub}, at every change of your files:\par\vspace{3pt}
+\begin{code}
+\begin{Verbatim}[fontsize=\scriptsize]
+- uses: englib-community/Englib@v0.9.4
   with:
     certificates: certificates/*.json
 \end{Verbatim}
 \end{code}
+      Then read
+        \href{https://englib-community.github.io/Englib/daily-usage.html}{\underline{daily
+        usage}}, or the guide of your field:
+        \href{https://englib-community.github.io/Englib/civil-engineering.html}{\underline{civil
+        engineering}},
+        \href{https://englib-community.github.io/Englib/machine-learning.html}{\underline{machine
+        learning}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{general/pump-head}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{How you can help}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+      Most of this needs \textbf{no Lean}:\par\vspace{3pt}
+      \begin{itemize}
+        \item \textbf{Review a rule} that was copied from a law or a standard.
+        \item \textbf{Look at a model} from your field: its assumptions, and what it leaves out.
+        \item \textbf{Propose} a model, or bring data from tests.
+        \item \textbf{Find a mistake}: one of the most useful things of all.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{general/contribution}{1}
     \end{column}
   \end{columns}
 \end{frame}
@@ -723,16 +444,12 @@ rev = "v0.9.3"
   \begin{columns}[c]
     \begin{column}{0.6\textwidth}
       \begin{itemize}
-        \item \textbf{Free}, under the permissive \textbf{Apache License 2.0}: use it in
-          commercial work, change it, ship it.
-        \item On \textbf{PyPI} (\texttt{englib-cert}), \textbf{Reservoir}, the Lean package
-          index (\texttt{englib-community/englib}), and as a container image.
-        \item Code and issues: \url{github.com/englib-community/Englib}
-        \item Guides, API, these slides: \url{englib-community.github.io/Englib}
+        \item \textbf{Free}, also for commercial work (Apache License 2.0).
+        \item \textbf{Guides, examples and these slides}: \url{englib-community.github.io/Englib}
+        \item \textbf{Code and questions}: \url{github.com/englib-community/Englib}
       \end{itemize}
       \begin{idea}[colframe=elgreen, colback=elgreen!6]
-        \textbf{Join us}: pick a field you know, read one model, and tell us what is wrong
-        or missing.
+        Take one formula that you use often. Write its limits beside it. See what happens.
       \end{idea}
     \end{column}
     \begin{column}{0.36\textwidth}

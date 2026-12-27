@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 248" width="440" height="248" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>Whoever makes a result, the same checker decides</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="248" fill="#ffffff"/><rect x="8.0" y="8.0" width="110.0" height="48.0" rx="6" fill="#ffffff" stroke="#d9702b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="63.0" y="37.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">A solver</text>
+<line x1="118.0" y1="32.0" x2="162.0" y2="73.6" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="8.0" y="72.0" width="110.0" height="48.0" rx="6" fill="#ffffff" stroke="#d9702b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="63.0" y="101.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">A person</text>
+<line x1="118.0" y1="96.0" x2="162.0" y2="96.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="8.0" y="136.0" width="110.0" height="48.0" rx="6" fill="#ffffff" stroke="#d9702b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="63.0" y="165.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">An AI</text>
+<line x1="118.0" y1="160.0" x2="162.0" y2="118.4" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="166.0" y="60.0" width="118.0" height="72.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="225.0" y="83.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">englib-check</text>
+<text x="225.0" y="101.0" font-size="13" text-anchor="middle" fill="#555555">the same rules</text>
+<text x="225.0" y="119.0" font-size="13" text-anchor="middle" fill="#555555">for all</text>
+<line x1="284.0" y1="84.0" x2="318.0" y2="52.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="284.0" y1="108.0" x2="318.0" y2="140.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="320.0" y="20.0" width="112.0" height="52.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="376.0" y="42.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Proved</text>
+<text x="376.0" y="60.0" font-size="13" text-anchor="middle" fill="#555555">use it</text>
+<rect x="320.0" y="120.0" width="112.0" height="52.0" rx="6" fill="#ffffff" stroke="#d9702b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="376.0" y="142.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Refused</text>
+<text x="376.0" y="160.0" font-size="13" text-anchor="middle" fill="#555555">with the reason</text>
+<text x="220.0" y="220.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">A wrong result is refused, whoever made it.</text></svg>
