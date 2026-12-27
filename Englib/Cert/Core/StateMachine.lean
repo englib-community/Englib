@@ -335,6 +335,8 @@ def verifyStateMachine (cert : StateMachineLit) : Except String VerifiedStateMac
     let te := t.effect.getD #[]
     for a in te, k in [0:te.size] do
       let x ← var s!"{w}.effect[{k}].variable" a.«variable»
+      if effect.any (·.var == x) then
+        throw s!"{w}.effect[{k}]: \"{a.«variable»}\" is assigned twice"
       let k0 ← smValue cert s!"{w}.effect[{k}].const" x (a.const.getD (Json.num 0))
       let mut terms : List (Int × Nat) := []
       let ats := a.terms.getD #[]

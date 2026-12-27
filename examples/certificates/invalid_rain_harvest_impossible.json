@@ -1,0 +1,7 @@
+{
+ "kind": "rain-harvest",
+ "coefficient": 80,
+ "area": 150,
+ "rainfall": 0.6,
+ "demand": 60
+}

@@ -73,6 +73,8 @@ structure VerifiedConcreteSection where
   data : Concrete.Section
   /-- **Proof** of the check. -/
   ok : data.Check
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("moment", data.moment)]
 
 /-- Validate a raw `concrete-section` certificate. -/
 def verifyConcreteSection (c : ConcreteSectionLit) : Except String VerifiedConcreteSection := do
@@ -82,7 +84,8 @@ def verifyConcreteSection (c : ConcreteSectionLit) : Except String VerifiedConcr
     c.moment] 9
   let p : Concrete.Section := ⟨c.width.toRat, c.depth.toRat, c.steel.toRat, c.yield.toRat,
     c.modulus.toRat, c.stress.toRat, c.ratio.toRat, c.strain.toRat, c.moment.toRat⟩
-  if h : p.Check then pure ⟨p, h⟩
+  let hs ← possible? [("moment", p.moment)]
+  if h : p.Check then pure ⟨p, h, hs.down⟩
   else
     unless decide p.Sound do throw "data: a value is out of its meaning"
     if p.steelStrain < p.yield / p.modulus then throw "the concrete fails before the steel yields"

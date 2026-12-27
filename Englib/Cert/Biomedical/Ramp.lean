@@ -62,6 +62,8 @@ structure VerifiedRamp where
   s : Rat
   /-- **Proof** of the check. -/
   ok : 0 < s ∧ 0 < L ∧ h / L ≤ s
+  /-- **Proof** for a ramp that goes down (a negative rise): it is no steeper either. -/
+  down : -h / L ≤ s
 
 /-- Validate a raw `ramp` certificate. -/
 def verifyRamp (c : RampLit) : Except String VerifiedRamp := do
@@ -70,10 +72,10 @@ def verifyRamp (c : RampLit) : Except String VerifiedRamp := do
   let h := c.rise.toRat
   let L := c.run.toRat
   let s := c.maxSlope.toRat
-  if hok : 0 < s ∧ 0 < L ∧ h / L ≤ s then pure ⟨h, L, s, hok⟩
+  if hok : (0 < s ∧ 0 < L ∧ h / L ≤ s) ∧ -h / L ≤ s then pure ⟨h, L, s, hok.1, hok.2⟩
   else
     unless decide (0 < s ∧ 0 < L) do throw "run, maxSlope: must be positive"
-    throw s!"the ramp is too steep; it must be at least {showDecUp (Ramp.minRunQ h s) 2} m long"
+    throw s!"the ramp is too steep; it must be at least {showDecUp (Ramp.minRunQ h.abs s) 2} m long"
 
 /-- `verifyRamp` of a certificate's JSON value. -/
 def verifyRampOfJson (j : Json) : Except String VerifiedRamp := do

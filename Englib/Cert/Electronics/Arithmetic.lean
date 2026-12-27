@@ -308,6 +308,8 @@ def verifyLogicArithmetic (c : LogicArithmeticLit) : Except String VerifiedLogic
     pure { coeff := t.coeff.getD 1, words }
   let lhs ← c.lhs.toList.mapM (term "lhs")
   let rhs ← c.rhs.toList.mapM (term "rhs")
+  if c.modulusBits = some 0 then
+    throw "modulusBits: must be at least 1 (every formula holds modulo 1)"
   let M := match c.modulusBits with
     | some n => 2 ^ n
     | none => 0

@@ -86,6 +86,8 @@ structure VerifiedReverseOsmosis where
   J : Rat
   /-- **Proof** of the check. -/
   ok : ReverseOsmosisCheck Aw dp i c T J
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("pressure", dp), ("vantHoff", i), ("concentration", c), ("temperature", T)]
 
 /-- Validate a raw `reverse-osmosis` certificate. -/
 def verifyReverseOsmosis (cert : ReverseOsmosisLit) : Except String VerifiedReverseOsmosis := do
@@ -99,8 +101,9 @@ def verifyReverseOsmosis (cert : ReverseOsmosisLit) : Except String VerifiedReve
   let c := cert.concentration.toRat
   let T := cert.temperature.toRat
   let J := cert.minFlux.toRat
+  let hs ← possible? [("pressure", dp), ("vantHoff", i), ("concentration", c), ("temperature", T)]
   if hok : ReverseOsmosisCheck Aw dp i c T J then
-    pure ⟨Aw, dp, i, c, T, J, hok⟩
+    pure ⟨Aw, dp, i, c, T, J, hok, hs.down⟩
   else
     unless decide (0 ≤ Aw) do throw "permeability: must not be negative"
     let osm := Osmosis.pressureQ i c Constants.molarGas T

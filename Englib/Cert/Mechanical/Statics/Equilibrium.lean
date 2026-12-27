@@ -114,6 +114,7 @@ def verifyEquilibrium (c : EquilibriumLit) : Except String VerifiedEquilibrium :
     parseWrench s!"reactions[{i}]" w
   let all := (ap ++ re).toArray
   let n := all.size
+  needSome "applied, reactions" "load" n
   let ws : Fin n → Wrench Rat := fun i => all[i]
   let τF := c.forceTolerance.toRat
   let τM := c.momentTolerance.toRat

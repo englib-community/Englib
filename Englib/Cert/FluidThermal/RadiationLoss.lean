@@ -84,6 +84,8 @@ structure VerifiedRadiationLoss where
   Qmax : Rat
   /-- **Proof** of the check. -/
   ok : RadiationLossCheck eps A T1 T2 Qmax
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("surroundings", T2)]
 
 /-- Validate a raw `radiation-loss` certificate. -/
 def verifyRadiationLoss (cert : RadiationLossLit) : Except String VerifiedRadiationLoss := do
@@ -95,8 +97,9 @@ def verifyRadiationLoss (cert : RadiationLossLit) : Except String VerifiedRadiat
   let T1 := cert.surface.toRat
   let T2 := cert.surroundings.toRat
   let Qmax := cert.maxLoss.toRat
+  let hs ← possible? [("surroundings", T2)]
   if hok : RadiationLossCheck eps A T1 T2 Qmax then
-    pure ⟨eps, A, T1, T2, Qmax, hok⟩
+    pure ⟨eps, A, T1, T2, Qmax, hok, hs.down⟩
   else
     unless decide (0 ≤ eps ∧ 0 ≤ A ∧ 0 ≤ T1) do
       throw "emissivity, area, surface: must not be negative"

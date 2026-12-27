@@ -65,6 +65,7 @@ structure VerifiedBill where
 def verifyBill (c : BillLit) : Except String VerifiedBill := do
   unless c.kind = "bill" do throw s!"kind: expected \"bill\", got \"{c.kind}\""
   let n := c.quantity.size
+  needSome "quantity" "item" n
   checkVector "quantity" c.quantity n
   checkVector "price" c.price n
   checkVector "budget" #[c.budget] 1

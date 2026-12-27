@@ -1,0 +1,8 @@
+{
+ "kind": "chute-slide",
+ "gravity": 9.81,
+ "sine": 60,
+ "cosine": 0.8,
+ "friction": 0.4,
+ "minAccel": 2
+}

@@ -80,6 +80,8 @@ structure VerifiedCrystalSize where
   Lmax : Rat
   /-- **Proof** of the check. -/
   ok : CrystalSizeCheck k w beta ct Lmax
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [] [("cosTheta", ct)]
 
 /-- Validate a raw `crystal-size` certificate. -/
 def verifyCrystalSize (cert : CrystalSizeLit) : Except String VerifiedCrystalSize := do
@@ -91,8 +93,9 @@ def verifyCrystalSize (cert : CrystalSizeLit) : Except String VerifiedCrystalSiz
   let beta := cert.width.toRat
   let ct := cert.cosTheta.toRat
   let Lmax := cert.maxSize.toRat
+  let hs ← possible? [] [("cosTheta", ct)]
   if hok : CrystalSizeCheck k w beta ct Lmax then
-    pure ⟨k, w, beta, ct, Lmax, hok⟩
+    pure ⟨k, w, beta, ct, Lmax, hok, hs.down⟩
   else
     unless decide (0 ≤ k * w) do throw "shapeFactor, wavelength: K λ must not be negative"
     unless decide (0 < beta ∧ 0 < ct) do throw "width, cosTheta: must be positive"

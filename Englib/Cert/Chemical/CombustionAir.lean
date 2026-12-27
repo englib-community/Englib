@@ -81,6 +81,8 @@ structure VerifiedCombustionAir where
   n : Rat
   /-- **Proof** of the check. -/
   ok : CombustionAirCheck x y z s n
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("carbon", x), ("hydrogen", y), ("oxygenAtoms", z), ("supplied", s)]
 
 /-- Validate a raw `combustion-air` certificate. -/
 def verifyCombustionAir (c : CombustionAirLit) : Except String VerifiedCombustionAir := do
@@ -92,8 +94,9 @@ def verifyCombustionAir (c : CombustionAirLit) : Except String VerifiedCombustio
   let z := c.oxygenAtoms.toRat
   let s := c.supplied.toRat
   let n := c.minRatio.toRat
+  let hs ← possible? [("carbon", x), ("hydrogen", y), ("oxygenAtoms", z), ("supplied", s)]
   if h : CombustionAirCheck x y z s n then
-    pure ⟨x, y, z, s, n, h⟩
+    pure ⟨x, y, z, s, n, h, hs.down⟩
   else
     unless decide (0 < Combustion.oxygenQ x y z) do throw "fuel: it needs no oxygen"
     unless decide (1 ≤ n) do throw "minRatio: must be at least 1 for complete burning"

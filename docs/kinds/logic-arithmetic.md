@@ -92,3 +92,5 @@ an 8 × 8 array multiplier (exact) and a 16-bit ripple-carry adder (modulo `2^16
 versions:
 - the multiplier with two output bits swapped in the formula;
 - the multiplier with a wrong rule (carry weight 1 instead of 2): its rule check fails.
+
+**Inputs refused**: `modulusBits` 0 (every formula holds modulo 1).

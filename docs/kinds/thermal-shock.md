@@ -8,3 +8,5 @@ A `thermal-shock` certificate gives the Young `modulus` (Pa), the thermal `expan
 [`schemas/thermal-shock.schema.json`](../../schemas/thermal-shock.schema.json).
 
 **What it proves**: the stress `E α ΔT / (1 − ν)` is at most the strength.
+
+**Sign**: a negative `jump` is held to the same strength.

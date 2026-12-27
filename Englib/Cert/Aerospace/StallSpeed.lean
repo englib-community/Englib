@@ -71,6 +71,8 @@ structure VerifiedStall where
   v : Rat
   /-- **Proof** of the check. -/
   ok : 0 < ρ ∧ 0 < S ∧ 0 < CL ∧ W ≤ StallSpeed.liftQ ρ v S CL
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("weight", W), ("speed", v)]
 
 /-- The lift as a function of speed, wing area, lift coefficient and air density, and those
 inputs by name, for advice (`adviseOk`, `adviseFail`). -/
@@ -87,8 +89,9 @@ def verifyStall (c : StallLit) : Except String VerifiedStall := do
   let S := c.area.toRat
   let CL := c.liftCoefficient.toRat
   let v := c.speed.toRat
+  let hs ← possible? [("weight", W), ("speed", v)]
   if h : 0 < ρ ∧ 0 < S ∧ 0 < CL ∧ W ≤ StallSpeed.liftQ ρ v S CL then
-    pure ⟨W, ρ, S, CL, v, h⟩
+    pure ⟨W, ρ, S, CL, v, h, hs.down⟩
   else
     unless decide (0 < ρ ∧ 0 < S ∧ 0 < CL) do
       throw "density, area, liftCoefficient: must be positive"

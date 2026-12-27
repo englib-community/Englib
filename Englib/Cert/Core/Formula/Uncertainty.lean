@@ -117,6 +117,9 @@ structure VerifiedUncertainty where
   hest : ∀ j (h : j < box.size), box[j].lo ≤ est j ∧ est j ≤ box[j].hi
   /-- **Proof**: every input has a slope range. -/
   hs : ∀ j < box.size, (slopeQ box j f).isSome
+  /-- **Proof**: the model has a value at every point of the ranges
+  (`VerifiedUncertainty.defined`), and names no input that is not listed. -/
+  hdef : (encloseQ box f).isSome
   /-- **Proof**: every standard uncertainty is positive. -/
   hu : ∀ j < box.size, 0 < u j
   /-- The bound valid for any correlation, `Σ Lᵢ uᵢ`. -/
@@ -161,6 +164,9 @@ def verifyUncertainty (c : UncertaintyLit) : Except String VerifiedUncertainty :
       throw s!"{name j}: the formula has no slope range over the input ranges (a divisor range \
         contains 0, a square root or a logarithm reaches 0, or a table is read outside its \
         points)"
+  if (encloseQ box f).isNone then
+    throw "formula: it has no value at some point of the input ranges (a logarithm of a negative \
+      number), or it names an input that is not in the list"
   let total := (List.ofFn fun (j : Fin box.size) => (fun j : Nat => uncL box f j * u j) j).sum
   let shares := (List.range n).map fun j => (j, uncL box f j * u j)
   let top := shares.foldl (fun b x => if b.2 < x.2 then x else b) (0, 0)
@@ -184,16 +190,18 @@ def verifyUncertainty (c : UncertaintyLit) : Except String VerifiedUncertainty :
   -- Build the proofs.
   if hest : ∀ j (h : j < box.size), box[j].lo ≤ est j ∧ est j ≤ box[j].hi then
   if hs : ∀ j < box.size, (slopeQ box j f).isSome then
+  if hd : (encloseQ box f).isSome then
   if hu : ∀ j < box.size, 0 < u j then
   if hlin : c.independent = true → (∀ j < box.size, uncPoint (slopeQ box j f) = true) ∧
       (List.ofFn fun (j : Fin box.size) =>
           (fun j : Nat => uncC box f j ^ 2 * u j ^ 2) j).sum ≤ claim ^ 2 then
   if hcl : c.independent = false → total ≤ claim then
     have htot : _ ≤ total := Rat.le_refl
-    pure ⟨box, f, est, u, claim, hest, hs, hu, total, htot, c.independent, hcl, hlin⟩
+    pure ⟨box, f, est, u, claim, hest, hs, hd, hu, total, htot, c.independent, hcl, hlin⟩
   else throw "uncertainty: the bound valid for any correlation is above the claim"
   else throw "independent: the check failed"
   else throw "inputs: a standard uncertainty is not positive"
+  else throw "formula: it has no value at some point of the input ranges"
   else throw "formula: an input has no slope range"
   else throw "inputs: an estimate is outside its range"
 

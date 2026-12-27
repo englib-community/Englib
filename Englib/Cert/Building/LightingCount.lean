@@ -83,6 +83,8 @@ structure VerifiedLightingCount where
   E : Rat
   /-- **Proof** of the check. -/
   ok : LightingCountCheck N phi U M A E
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("flux", phi), ("utilisation", U), ("area", A)] [("maintenance", M)]
 
 /-- Validate a raw `lighting-count` certificate. -/
 def verifyLightingCount (cert : LightingCountLit) : Except String VerifiedLightingCount := do
@@ -95,8 +97,9 @@ def verifyLightingCount (cert : LightingCountLit) : Except String VerifiedLighti
   let M := cert.maintenance.toRat
   let A := cert.area.toRat
   let E := cert.illuminance.toRat
+  let hs ← possible? [("flux", phi), ("utilisation", U), ("area", A)] [("maintenance", M)]
   if hok : LightingCountCheck N phi U M A E then
-    pure ⟨N, phi, U, M, A, E, hok⟩
+    pure ⟨N, phi, U, M, A, E, hok, hs.down⟩
   else
     unless decide (0 < A) do throw "area: must be positive"
     unless decide (0 < phi * U * M) do

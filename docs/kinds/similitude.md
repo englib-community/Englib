@@ -29,3 +29,5 @@ in water, which is why tanks correct for friction separately; such a partial sim
 declared by listing the Reynolds number in `unmatched`, and the evidence named.
 
 The Python producer is `similitude_certificate`.
+
+**Inputs refused**: no quantity.

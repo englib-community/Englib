@@ -1,0 +1,92 @@
+{
+ "kind": "operating-range",
+ "zones": [
+  {
+   "name": "inside the box",
+   "conditions": [
+    {
+     "condition": "temperature",
+     "unit": "°C",
+     "lo": -20,
+     "hi": 70
+    },
+    {
+     "condition": "humidity",
+     "unit": "%",
+     "lo": 5,
+     "hi": 95
+    }
+   ]
+  },
+  {
+   "name": "outdoors",
+   "conditions": [
+    {
+     "condition": "temperature",
+     "unit": "°C",
+     "lo": -30,
+     "hi": 50
+    },
+    {
+     "condition": "humidity",
+     "unit": "%",
+     "lo": 5,
+     "hi": 100
+    }
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "name": "U1 microcontroller",
+   "zone": "inside the box",
+   "ratings": [
+    {
+     "condition": "temperature",
+     "lo": -40,
+     "hi": 85,
+     "unit": "°F"
+    },
+    {
+     "condition": "humidity",
+     "lo": 5,
+     "hi": 95
+    }
+   ]
+  },
+  {
+   "name": "C4 capacitor",
+   "zone": "inside the box",
+   "ratings": [
+    {
+     "condition": "temperature",
+     "lo": -40,
+     "hi": 105,
+     "unit": "°F"
+    },
+    {
+     "condition": "humidity",
+     "lo": 0,
+     "hi": 100
+    }
+   ]
+  },
+  {
+   "name": "S1 sensor",
+   "zone": "outdoors",
+   "ratings": [
+    {
+     "condition": "temperature",
+     "lo": -40,
+     "hi": 60,
+     "unit": "°F"
+    },
+    {
+     "condition": "humidity",
+     "lo": 0,
+     "hi": 100
+    }
+   ]
+  }
+ ]
+}

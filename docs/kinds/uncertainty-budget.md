@@ -20,6 +20,9 @@ rule like "the uncertainty is at most a quarter of the tolerance" is `limit` = t
 fail, also the source to improve and its target: `Fix: bring repeatability down to 0.0037 (now
 0.004), the others as they are`.
 
+**Inputs refused**: a `coverage` that is not positive (with 0, the expanded uncertainty would be
+0).
+
 Schema: [`schemas/uncertainty-budget.schema.json`](../../schemas/uncertainty-budget.schema.json);
 definitions: `Englib/Practice/UncertaintyBudget.lean`,
 `Englib/Cert/Practice/UncertaintyBudget.lean`.

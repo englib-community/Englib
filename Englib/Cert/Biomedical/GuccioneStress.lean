@@ -128,6 +128,8 @@ structure VerifiedGuccione where
   hC : 0 ≤ P.C
   /-- **Proof** that every point passes. -/
   ok : ∀ p ∈ points, PointOk P Ta tol p
+  /-- **Proof** that every deformation is possible: `J = det F > 0`. -/
+  possible : ∀ p ∈ points, 0 < det p.F
 
 /-- Read a 3 × 3 matrix. -/
 def readM3 (what : String) (rows : Array (Array RatLit)) : Except String M3 := do
@@ -155,6 +157,9 @@ def verifyGuccione (cert : GuccioneLit) : Except String VerifiedGuccione := do
     let F ← readM3 s!"points[{k}].F" p.F
     let S ← readM3 s!"points[{k}].S" p.S
     if let some w := p.W then checkVector s!"points[{k}].W" #[w] 1
+    unless 0 < det F do
+      throw s!"points[{k}].F: its determinant is {showShort (det F)}, but no material can be \
+        turned inside out (J > 0)"
     let pt : GuccionePoint := ⟨F, S, p.W.map RatLit.toRat⟩
     unless decide (PointOk P Ta tol pt) do
       let E := strain F
@@ -175,7 +180,8 @@ def verifyGuccione (cert : GuccioneLit) : Except String VerifiedGuccione := do
         (tolerance {showShort tol})"
     pts := pts ++ [pt]
   if hC : 0 ≤ P.C then
-    if h : ∀ p ∈ pts, PointOk P Ta tol p then pure ⟨P, Ta, tol, pts, hC, h⟩
+    if h : (∀ p ∈ pts, PointOk P Ta tol p) ∧ ∀ p ∈ pts, 0 < det p.F then
+      pure ⟨P, Ta, tol, pts, hC, h.1, h.2⟩
     else throw "internal: points"
   else throw "internal: material"
 

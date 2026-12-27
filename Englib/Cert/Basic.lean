@@ -100,6 +100,11 @@ instance : FromJson RatLit := ⟨RatLit.fromJson?⟩
 /-- Interpret a literal as a rational (`den = 0` is rejected by `verify`). -/
 def RatLit.toRat (r : RatLit) : Rat := mkRat r.num r.den
 
+/-- Refuse an empty model or list: a claim about "every" part of nothing is true and says nothing.
+`field` is the field that has no entry, `what` the kind of entry expected. -/
+def needSome (field what : String) (n : Nat) : Except String Unit :=
+  if n = 0 then throw s!"{field}: empty, at least one {what} is needed" else pure ()
+
 /-- Fetch an entry of a matrix-shaped array (shape is validated separately). -/
 def entry (a : Array (Array RatLit)) (i k : Nat) : Rat :=
   ((a.getD i #[]).getD k default).toRat
@@ -166,6 +171,33 @@ not a whole number (`5780000/7 (about 825714.285714)`). -/
 def exactText (q : Rat) : String :=
   let e := toString q
   if q.den = 1 && e.length ≤ 30 then e else s!"{e} (about {showShort q})"
+
+/-! ### Inputs that are possible
+
+A formula gives a value also for a negative mass or an efficiency of 90 (meant as 90%), and a check
+of that value may pass: a theorem about the formula is then true and says nothing useful. The
+checkers of such models refuse these inputs, and their verified certificates keep the proof. -/
+
+/-- **The inputs are possible**: no amount (a mass, a length, a time, a price, …) is negative, and
+every share (an efficiency, a probability, …) lies between 0 and 1, both included. Each comes with
+its name in the certificate. It does not say that the values are right, or likely. -/
+def Possible (amounts : List (String × Rat)) (shares : List (String × Rat) := []) : Prop :=
+  (∀ x ∈ amounts, 0 ≤ x.2) ∧ ∀ x ∈ shares, 0 ≤ x.2 ∧ x.2 ≤ 1
+
+/-- The entries of a list of amounts, all under the name of the list, for `Possible`. -/
+def amountsOf (name : String) {n : Nat} (v : Fin n → Rat) : List (String × Rat) :=
+  (List.ofFn v).map fun x => (name, x)
+
+/-- Check that the inputs are possible (`Possible`), and keep the proof; the message of a refusal
+names the first input that is not. -/
+def possible? (amounts : List (String × Rat)) (shares : List (String × Rat) := []) :
+    Except String (PLift (Possible amounts shares)) :=
+  if h : (∀ x ∈ amounts, 0 ≤ x.2) ∧ ∀ x ∈ shares, 0 ≤ x.2 ∧ x.2 ≤ 1 then .ok ⟨h⟩
+  else .error <| match amounts.find? (fun x => decide (x.2 < 0)) with
+    | some x => s!"{x.1}: {showShort x.2} is not possible, it must not be negative"
+    | none => match shares.find? fun x => decide (x.2 < 0 ∨ 1 < x.2) with
+      | some x => s!"{x.1}: {showShort x.2} is not possible, it must be between 0 and 1 (90% is 0.9)"
+      | none => "an input is not possible"
 
 /-- How far `v` is from `limit`, as a share of the limit: ` (9.2% too high)` or
 ` (3% too low)`; empty when the limit is 0 (no share can be given). -/

@@ -11,6 +11,8 @@ pressure, and so at every lower one, up to vacuum (`Englib.Aerospace.RocketThrus
 **What it does not prove**: one-dimensional exhaust at the exit plane without flow separation;
 exhaust speed and exit pressure from tests or the nozzle design.
 
+**Inputs refused**: a negative `massFlow`, `exhaustSpeed`, `exitPressure` or `ambientPressure`.
+
 Schema: [`schemas/rocket-thrust.schema.json`](../../schemas/rocket-thrust.schema.json);
 authoritative definitions: `Englib/Aerospace/RocketThrust.lean`,
 `Englib/Cert/Aerospace/RocketThrust.lean`.

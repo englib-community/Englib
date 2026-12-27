@@ -68,6 +68,8 @@ structure VerifiedTorsionBox where
   τa : Rat
   /-- **Proof** of the check. -/
   ok : 0 < A ∧ 0 < t ∧ ThinWall.shearStressQ T A t ≤ τa
+  /-- **Proof** for the torque turned the other way: a negative torque is no way around the check. -/
+  reversed : ThinWall.shearStressQ (-T) A t ≤ τa
 
 /-- **The shear stress is at most the allowed one.** -/
 theorem VerifiedTorsionBox.within (V : VerifiedTorsionBox) :
@@ -91,11 +93,13 @@ def verifyTorsionBox (c : TorsionBoxLit) : Except String VerifiedTorsionBox := d
   let A := c.area.toRat
   let t := c.thickness.toRat
   let τa := c.allowable.toRat
-  if h : 0 < A ∧ 0 < t ∧ ThinWall.shearStressQ T A t ≤ τa then pure ⟨T, A, t, τa, h⟩
+  if h : (0 < A ∧ 0 < t ∧ ThinWall.shearStressQ T A t ≤ τa) ∧
+      ThinWall.shearStressQ (-T) A t ≤ τa then
+    pure ⟨T, A, t, τa, h.1, h.2⟩
   else
     unless decide (0 < A ∧ 0 < t) do throw "area, thickness: must be positive"
-    let (f, xs) := torsionModel T A t
-    let τ := ThinWall.shearStressQ T A t / pascalsPerMPa
+    let (f, xs) := torsionModel T.abs A t
+    let τ := ThinWall.shearStressQ T.abs A t / pascalsPerMPa
     throw s!"the shear stress is {showDecUp τ 2} MPa, more than the \
       {showDec (τa / pascalsPerMPa) 2} MPa allowed{beyondText τ (τa / pascalsPerMPa)}.\
       {adviseFail f xs (τa / pascalsPerMPa) true}"

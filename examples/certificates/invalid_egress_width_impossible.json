@@ -1,0 +1,6 @@
+{
+ "kind": "egress-width",
+ "width": 2.4,
+ "perPerson": 0.005,
+ "occupants": -250
+}

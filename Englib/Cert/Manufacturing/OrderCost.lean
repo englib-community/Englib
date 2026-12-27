@@ -81,6 +81,8 @@ structure VerifiedOrderCost where
   C : Rat
   /-- **Proof** of the check. -/
   ok : OrderCostCheck D S H Q C
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("demand", D), ("orderCost", S), ("holdingCost", H)]
 
 /-- Validate a raw `order-cost` certificate. -/
 def verifyOrderCost (cert : OrderCostLit) : Except String VerifiedOrderCost := do
@@ -92,8 +94,9 @@ def verifyOrderCost (cert : OrderCostLit) : Except String VerifiedOrderCost := d
   let H := cert.holdingCost.toRat
   let Q := cert.quantity.toRat
   let C := cert.maxCost.toRat
+  let hs ← possible? [("demand", D), ("orderCost", S), ("holdingCost", H)]
   if hok : OrderCostCheck D S H Q C then
-    pure ⟨D, S, H, Q, C, hok⟩
+    pure ⟨D, S, H, Q, C, hok, hs.down⟩
   else
     unless decide (0 < Q) do throw "quantity: must be positive"
     let got := Inventory.costQ D S H Q

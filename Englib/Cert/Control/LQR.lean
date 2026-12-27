@@ -125,6 +125,7 @@ def verifyLQR (c : LQRLit) : Except String VerifiedLQR := do
   unless c.kind = "dlti-lqr" do
     throw s!"kind: expected \"dlti-lqr\", got \"{c.kind}\""
   let n := c.A.size
+  needSome "A" "state" n
   let m := (c.B.getD 0 #[]).size
   checkMatrix "A" c.A n n
   checkMatrix "B" c.B n m

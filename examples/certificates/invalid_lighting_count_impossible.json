@@ -1,0 +1,9 @@
+{
+ "kind": "lighting-count",
+ "luminaires": 21,
+ "flux": 4000,
+ "utilisation": 0.6,
+ "maintenance": 80,
+ "area": 80,
+ "illuminance": 500
+}

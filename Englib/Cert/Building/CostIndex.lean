@@ -74,6 +74,8 @@ structure VerifiedCostIndex where
   B : Rat
   /-- **Proof** of the check. -/
   ok : CostIndexCheck C I0 I1 B
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("cost", C), ("indexTo", I1)]
 
 /-- Validate a raw `cost-index` certificate. -/
 def verifyCostIndex (cert : CostIndexLit) : Except String VerifiedCostIndex := do
@@ -84,8 +86,9 @@ def verifyCostIndex (cert : CostIndexLit) : Except String VerifiedCostIndex := d
   let I0 := cert.indexFrom.toRat
   let I1 := cert.indexTo.toRat
   let B := cert.budget.toRat
+  let hs ← possible? [("cost", C), ("indexTo", I1)]
   if hok : CostIndexCheck C I0 I1 B then
-    pure ⟨C, I0, I1, B, hok⟩
+    pure ⟨C, I0, I1, B, hok, hs.down⟩
   else
     unless decide (0 < I0) do throw "indexFrom: must be positive"
     let got := CostIndex.updateQ C I0 I1

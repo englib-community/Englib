@@ -1,0 +1,7 @@
+{
+ "kind": "rollover-threshold",
+ "gravity": "-981/100",
+ "track": "-8/5",
+ "height": 0.7,
+ "minThreshold": 11
+}

@@ -33,3 +33,5 @@ as `√(m/k)` is a reference of its own (`T`), and its group (`m / (k T²)`) app
 normalized equation as a dimensionless number.
 
 The Python producer is `normalized_equation_certificate`.
+
+**Inputs refused**: an equation with no term.

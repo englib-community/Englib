@@ -90,3 +90,5 @@ overruns are not covered. See [DISCLAIMER.md](../../DISCLAIMER.md).
 | `rho·P - Aᵀ·P·A ≠ L2·diag(D2)·L2ᵀ` | second factorisation wrong (e.g. certificate for another `A`) |
 | `disturbance.bound[i] is negative`, `disturbance.eta must be > 0` | disturbance data |
 | `disturbance: need (1 + eta)·rho < 1` | `η` too large for this `ρ` |
+
+**Inputs refused**: a system with no state.

@@ -202,6 +202,7 @@ def verifySpannerSwing (c : SpannerSwingLit) : Except String VerifiedSpannerSwin
   let mut spanners : Std.HashMap String (Rat × Rat) := {}
   for t in c.spanners do
     checkVector t.name #[t.length, t.width] 2
+    if spanners.contains t.name then throw s!"spanners: \"{t.name}\" is listed twice"
     unless 0 ≤ t.length.toRat ∧ 0 ≤ t.width.toRat do
       throw s!"{t.name}: the length and width cannot be negative"
     spanners := spanners.insert t.name (t.length.toRat, t.width.toRat / 2)

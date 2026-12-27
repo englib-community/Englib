@@ -1,0 +1,26 @@
+{
+ "kind": "uncertainty-budget",
+ "quantity": "length",
+ "unit": "mm",
+ "coverage": 0,
+ "limit": 0.01,
+ "sources": [
+  {
+   "name": "reference gauge block",
+   "u": 0.001
+  },
+  {
+   "name": "caliper resolution",
+   "u": 0.0029
+  },
+  {
+   "name": "temperature (per °C)",
+   "u": 0.5,
+   "sensitivity": 0.0023
+  },
+  {
+   "name": "repeatability",
+   "u": 0.002
+  }
+ ]
+}

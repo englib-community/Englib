@@ -83,6 +83,8 @@ structure VerifiedSolarEfficiency where
   eta : Rat
   /-- **Proof** of the check. -/
   ok : SolarEfficiencyCheck Pm Voc Isc G A eta
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [] [("efficiency computed", SolarCell.efficiencyQ Pm G A)]
 
 /-- Validate a raw `solar-efficiency` certificate. -/
 def verifySolarEfficiency (cert : SolarEfficiencyLit) : Except String VerifiedSolarEfficiency := do
@@ -96,8 +98,9 @@ def verifySolarEfficiency (cert : SolarEfficiencyLit) : Except String VerifiedSo
   let G := cert.irradiance.toRat
   let A := cert.area.toRat
   let eta := cert.minEfficiency.toRat
+  let hs ← possible? [] [("efficiency computed", SolarCell.efficiencyQ Pm G A)]
   if hok : SolarEfficiencyCheck Pm Voc Isc G A eta then
-    pure ⟨Pm, Voc, Isc, G, A, eta, hok⟩
+    pure ⟨Pm, Voc, Isc, G, A, eta, hok, hs.down⟩
   else
     unless decide (0 < Voc * Isc) do throw "openVoltage, shortCurrent: must be positive"
     unless decide (Pm ≤ Voc * Isc) do

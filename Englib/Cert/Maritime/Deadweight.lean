@@ -66,6 +66,8 @@ structure VerifiedDeadweight where
   x : Rat
   /-- **Proof** of the check. -/
   ok : x ≤ Deadweight.cargoQ Δ L w
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("lightship", L), ("consumables", w), ("cargo", x)]
 
 /-- The cargo the ship can take as a function of displacement, lightship and consumables, and
 those inputs by name, for advice (`adviseOk`, `adviseFail`). -/
@@ -81,8 +83,9 @@ def verifyDeadweight (c : DeadweightLit) : Except String VerifiedDeadweight := d
   let L := c.lightship.toRat
   let w := c.consumables.toRat
   let x := c.cargo.toRat
+  let hs ← possible? [("lightship", L), ("consumables", w), ("cargo", x)]
   if h : x ≤ Deadweight.cargoQ Δ L w then
-    pure ⟨Δ, L, w, x, h⟩
+    pure ⟨Δ, L, w, x, h, hs.down⟩
   else
     let (f, xs) := deadweightModel Δ L w
     throw s!"the cargo is {showDec x 1} t, but the ship can take only \

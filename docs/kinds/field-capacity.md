@@ -10,6 +10,8 @@ at any higher speed (`Englib.OtherEngineering.FieldCapacity`): `w v e`. Units: m
 **What it does not prove**: a field efficiency measured or taken from the method used for this
 machine and field.
 
+**Inputs refused**: `efficiency` outside 0 to 1 (write 90% as `0.9`).
+
 Schema: [`schemas/field-capacity.schema.json`](../../schemas/field-capacity.schema.json);
 authoritative definitions: `Englib/OtherEngineering/FieldCapacity.lean`,
 `Englib/Cert/OtherEngineering/FieldCapacity.lean`.

@@ -87,6 +87,8 @@ structure VerifiedHydroPower where
   P : Rat
   /-- **Proof** of the check. -/
   ok : HydroPowerCheck eta rho g Qf H k P
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("density", rho), ("gravity", g)] [("efficiency", eta)]
 
 /-- Validate a raw `hydro-power` certificate. -/
 def verifyHydroPower (cert : HydroPowerLit) : Except String VerifiedHydroPower := do
@@ -101,8 +103,9 @@ def verifyHydroPower (cert : HydroPowerLit) : Except String VerifiedHydroPower :
   let H := cert.grossHead.toRat
   let k := cert.lossCoefficient.toRat
   let P := cert.minPower.toRat
+  let hs ← possible? [("density", rho), ("gravity", g)] [("efficiency", eta)]
   if hok : HydroPowerCheck eta rho g Qf H k P then
-    pure ⟨eta, rho, g, Qf, H, k, P, hok⟩
+    pure ⟨eta, rho, g, Qf, H, k, P, hok, hs.down⟩
   else
     unless decide (0 ≤ eta * rho * g) do
       throw "efficiency, density, gravity: their product must not be negative"

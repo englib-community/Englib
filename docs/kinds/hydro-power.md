@@ -12,6 +12,9 @@ kg/m³, m/s², m³/s, m, s²/m⁵ for `k`, W.
 **What it does not prove**: one efficiency over the flows covered and a pipe loss growing with the
 square of the flow; the flow available after the environmental flow is another check.
 
+**Inputs refused**: a negative `density` or `gravity`; `efficiency` outside 0 to 1 (write 90% as
+`0.9`).
+
 Schema: [`schemas/hydro-power.schema.json`](../../schemas/hydro-power.schema.json);
 authoritative definitions: `Englib/Electrical/Generation/Hydro.lean`,
 `Englib/Cert/Electrical/HydroPower.lean`.

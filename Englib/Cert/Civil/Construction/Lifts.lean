@@ -162,6 +162,7 @@ def verifyLifts (c : LiftsLit) : Except String VerifiedLifts := do
     let chart := charts.getD ci #[]
     let r := l.radius.toRat
     let w := l.load.toRat
+    let _ ← possible? [(s!"lift \"{l.name}\": radius", r), (s!"lift \"{l.name}\": load", w)]
     let j := nextRow chart r
     craneA := craneA.push ci
     rows := rows.push j

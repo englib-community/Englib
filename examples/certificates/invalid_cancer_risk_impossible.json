@@ -1,0 +1,11 @@
+{
+ "kind": "cancer-risk",
+ "slopeFactor": 1.5,
+ "concentration": "-1/1000",
+ "intakeRate": 2,
+ "frequency": 350,
+ "duration": 30,
+ "bodyWeight": 70,
+ "averaging": 25550,
+ "maxRisk": 2e-05
+}

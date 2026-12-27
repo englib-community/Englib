@@ -88,6 +88,22 @@ def shiftMat {n : Nat} (K M : Fin n → Fin n → Rat) (σ : Rat) : Fin n → Fi
 /-- `λ` bounds of a band `[fa, fb]` in hertz: `(2 piLo fa)²` and `(2 piHi fb)²`. -/
 def bandLam (fa fb : Rat) : Rat × Rat := ((2 * Modes.piLo * fa) ^ 2, (2 * Modes.piHi * fb) ^ 2)
 
+/-- **A mode with `λ < 0` is not a vibration**: the structure buckles or a support is missing, and the
+motion grows like `e^(√−λ t)`. Its "frequency" `√λ / 2π` would be the made-up value 0. The checks
+of frequencies refuse a model with a mode that grows faster than this rate (hertz, for `√−λ / 2π`).
+A free structure has modes with `λ = 0`, which rounding of `K` can make slightly negative: this
+limit leaves room for that. A choice of this library. -/
+def slowGrowth : Rat := 1 / 10
+
+/-- No mode grows faster than `slowGrowth` allows: `K + (2 piHi slowGrowth)² M` is positive
+definite. -/
+def steadyOk {n : Nat} (K M : Fin n → Fin n → Rat) : Bool :=
+  ldlOk (shiftMat K M (-(2 * Modes.piHi * slowGrowth) ^ 2))
+
+/-- The message for a model that fails `steadyOk`. -/
+def unsteady : String := "K has a negative direction: the structure is unstable (it buckles, or a \
+  support is missing), so its lowest modes grow instead of vibrating and have no frequency"
+
 /-- A verified certificate. -/
 structure VerifiedFrequencyBands where
   /-- Size. -/
@@ -111,6 +127,9 @@ structure VerifiedFrequencyBands where
   /-- **Proof**: every band matrix is positive definite, and the bands are in order. -/
   hB : ∀ fab ∈ bands, 0 ≤ fab.1 ∧ fab.1 ≤ fab.2 ∧
     ldlOk (bandMat K M Z (bandLam fab.1 fab.2).1 (bandLam fab.1 fab.2).2) = true
+  /-- **Proof**, when no lower limit is given: no mode is unstable (`steadyOk`). With a lower limit,
+  `hA` already shows it. -/
+  hSteady : above = none → steadyOk K M = true
 
 /-- Validate a raw `frequency-bands` certificate. -/
 def verifyFrequencyBands (c : FrequencyBandsLit) : Except String VerifiedFrequencyBands := do
@@ -118,6 +137,7 @@ def verifyFrequencyBands (c : FrequencyBandsLit) : Except String VerifiedFrequen
     throw s!"kind: expected \"frequency-bands\", got \"{c.kind}\""
   let n := c.K.size
   if n = 0 then throw "K: empty matrix"
+  if c.above.isNone then needSome "above, bands" "claim" c.bands.size
   checkMatrix "K" c.K n n
   checkMatrix "M" c.M n n
   let K : Fin n → Fin n → Rat := fun i j => entry c.K i j
@@ -146,13 +166,15 @@ def verifyFrequencyBands (c : FrequencyBandsLit) : Except String VerifiedFrequen
     unless ldlOk (bandMat K M Z (bandLam fa fb).1 (bandLam fa fb).2) do
       throw s!"some natural frequency may lie in the band [{showDec fa 6}, {showDecUp fb 6}] Hz"
     bands := bands ++ [(fa, fb)]
+  if hst : above = none → steadyOk K M = true then
   if h : invOk Z M = true ∧ ldlOk M = true ∧
       (∀ f0, above = some f0 → ldlOk (shiftMat K M ((2 * Modes.piHi * f0) ^ 2)) = true) ∧
       (∀ fab ∈ bands, 0 ≤ fab.1 ∧ fab.1 ≤ fab.2 ∧
         ldlOk (bandMat K M Z (bandLam fab.1 fab.2).1 (bandLam fab.1 fab.2).2) = true) then
-    return ⟨n, K, M, Z, above, bands, h.1, h.2.1, h.2.2.1, h.2.2.2⟩
+    return ⟨n, K, M, Z, above, bands, h.1, h.2.1, h.2.2.1, h.2.2.2, hst⟩
   else
     throw "the check failed"
+  else throw unsteady
 
 /-- `verifyFrequencyBands` of a certificate's JSON value. -/
 def verifyFrequencyBandsOfJson (j : Json) : Except String VerifiedFrequencyBands := do

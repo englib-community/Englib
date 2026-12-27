@@ -1,0 +1,26 @@
+{
+ "kind": "capacity-design",
+ "overstrength": 1.25,
+ "fuses": [
+  {
+   "name": "beam left hinge",
+   "strength": 300
+  },
+  {
+   "name": "beam right hinge",
+   "strength": 300
+  },
+  {
+   "name": "brace",
+   "strength": 800,
+   "reverse": 450
+  },
+  {
+   "name": "brace 2",
+   "strength": 800,
+   "reverse": 450
+  }
+ ],
+ "parts": [],
+ "amplified": []
+}

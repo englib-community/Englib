@@ -331,6 +331,7 @@ def verifyCapacityDesign (c : CapacityDesignLit) : Except String VerifiedCapacit
     throw s!"kind: expected \"capacity-design\", got \"{c.kind}\""
   checkVector "overstrength" #[c.overstrength] 1
   let f := c.fuses.size
+  needSome "parts" "protected part" c.parts.size
   let mut idx : Std.HashMap String Nat := {}
   for u in c.fuses, k in [0:f] do
     if idx.contains u.name then throw s!"fuses[{k}]: the name \"{u.name}\" is used twice"
@@ -371,6 +372,8 @@ def verifyCapacityDesign (c : CapacityDesignLit) : Except String VerifiedCapacit
     let w := s!"amplified[{gi}] ({g.name})"
     checkVector s!"{w}.factor" (#[g.factor] ++ g.omegaMin.toArray ++ g.cap.toArray)
       (1 + g.omegaMin.toArray.size + g.cap.toArray.size)
+    unless 0 < g.factor.toRat ∧ g.cap.all fun x => 0 < x.toRat do
+      throw s!"{w}.factor, cap: must be positive (they multiply the demand of the parts)"
     let mut fs : Array AmpFuse := #[]
     for u in g.fuses, q in [0:g.fuses.size] do
       checkVector s!"{w}.fuses[{q}]" (#[u.force] ++ u.offset.toArray) (1 + u.offset.toArray.size)
@@ -424,6 +427,9 @@ def verifyCapacityDesign (c : CapacityDesignLit) : Except String VerifiedCapacit
     if C.lower.isNone && C.upper.isNone then throw s!"{w}: give a lower or an upper limit"
     checkVector w (C.lower.toArray ++ C.upper.toArray)
       (C.lower.toArray.size + C.upper.toArray.size)
+    if let (some l, some u) := (C.lower, C.upper) then
+      unless l.toRat ≤ u.toRat do
+        throw s!"{w}: lower is above upper, so no forces satisfy it"
     let mut terms : Array (Fin f × Rat) := #[]
     let ts := C.terms.getD #[]
     for t in ts, q in [0:ts.size] do

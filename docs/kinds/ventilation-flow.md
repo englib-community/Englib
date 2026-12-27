@@ -12,6 +12,8 @@ says which part sets the requirement.
 carries and whoever writes it must cite; Englib does not transcribe them. The air is taken as
 fully mixed.
 
+**Inputs refused**: a negative `airChanges`, `volume`, `perPerson` or `people`.
+
 Schema: [`schemas/ventilation-flow.schema.json`](../../schemas/ventilation-flow.schema.json);
 authoritative definitions: `Englib/Building/Ventilation.lean`,
 `Englib/Cert/Building/Ventilation.lean`.

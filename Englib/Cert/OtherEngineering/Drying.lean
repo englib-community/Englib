@@ -76,6 +76,8 @@ structure VerifiedDrying where
   Wmax : Rat
   /-- **Proof** of the check. -/
   ok : DryingCheck m w1 w2 Wmax
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("mass", m), ("moistureOut", w2)]
 
 /-- Validate a raw `drying-water` certificate. -/
 def verifyDrying (c : DryingLit) : Except String VerifiedDrying := do
@@ -86,8 +88,9 @@ def verifyDrying (c : DryingLit) : Except String VerifiedDrying := do
   let w1 := c.moistureIn.toRat
   let w2 := c.moistureOut.toRat
   let Wmax := c.maxWater.toRat
+  let hs ← possible? [("mass", m), ("moistureOut", w2)]
   if h : DryingCheck m w1 w2 Wmax then
-    pure ⟨m, w1, w2, Wmax, h⟩
+    pure ⟨m, w1, w2, Wmax, h, hs.down⟩
   else
     unless decide (w2 ≤ w1) do throw "moistureOut: must be at most moistureIn (drying)"
     unless decide (w1 < 1) do throw "moistureIn: must be below 1"

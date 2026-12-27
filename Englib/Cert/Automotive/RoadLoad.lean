@@ -84,6 +84,8 @@ structure VerifiedRoadPower where
   P : Rat
   /-- **Proof** of the check. -/
   ok : RoadPowerCheck f m g q v P
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("rolling", f), ("mass", m), ("gravity", g)]
 
 /-- Validate a raw `road-power` certificate. -/
 def verifyRoadPower (c : RoadPowerLit) : Except String VerifiedRoadPower := do
@@ -95,8 +97,9 @@ def verifyRoadPower (c : RoadPowerLit) : Except String VerifiedRoadPower := do
   let q := c.drag.toRat
   let v := c.speed.toRat
   let P := c.power.toRat
+  let hs ← possible? [("rolling", f), ("mass", m), ("gravity", g)]
   if h : RoadPowerCheck f m g q v P then
-    pure ⟨f, m, g, q, v, P, h⟩
+    pure ⟨f, m, g, q, v, P, h, hs.down⟩
   else
     unless decide (0 ≤ f * m * g ∧ 0 ≤ q ∧ 0 ≤ v) do
       throw "rolling, mass, gravity, drag, speed: must not be negative"

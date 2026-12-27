@@ -74,6 +74,8 @@ structure VerifiedFieldCapacity where
   a : Rat
   /-- **Proof** of the check. -/
   ok : FieldCapacityCheck w v e a
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [] [("efficiency", e)]
 
 /-- Validate a raw `field-capacity` certificate. -/
 def verifyFieldCapacity (cert : FieldCapacityLit) : Except String VerifiedFieldCapacity := do
@@ -84,8 +86,9 @@ def verifyFieldCapacity (cert : FieldCapacityLit) : Except String VerifiedFieldC
   let v := cert.speed.toRat
   let e := cert.efficiency.toRat
   let a := cert.minRate.toRat
+  let hs ← possible? [] [("efficiency", e)]
   if hok : FieldCapacityCheck w v e a then
-    pure ⟨w, v, e, a, hok⟩
+    pure ⟨w, v, e, a, hok, hs.down⟩
   else
     unless decide (0 ≤ w ∧ 0 ≤ e) do throw "width, efficiency: must not be negative"
     throw s!"rate: {showShort (FieldCapacity.rateQ w v e)} m²/h, less than the {showShort a} \

@@ -1,0 +1,71 @@
+{
+ "kind": "unit-consistency",
+ "units": [
+  {
+   "symbol": "rpm",
+   "value": "1/30",
+   "pi": 1,
+   "unit": "rad/s"
+  }
+ ],
+ "quantities": [
+  {
+   "name": "v",
+   "unit": "m/s"
+  },
+  {
+   "name": "v_kmh",
+   "unit": "km/h"
+  },
+  {
+   "name": "n",
+   "unit": "rpm"
+  },
+  {
+   "name": "omega",
+   "unit": "rad/s"
+  },
+  {
+   "name": "torque",
+   "unit": "N m"
+  },
+  {
+   "name": "power",
+   "unit": "kW"
+  },
+  {
+   "name": "heading_deg",
+   "unit": "°"
+  },
+  {
+   "name": "heading",
+   "unit": "rad"
+  },
+  {
+   "name": "force",
+   "unit": "N"
+  },
+  {
+   "name": "piston",
+   "unit": "cm2"
+  },
+  {
+   "name": "stroke",
+   "unit": "mm"
+  },
+  {
+   "name": "pressure",
+   "unit": "bar"
+  },
+  {
+   "name": "mass",
+   "unit": "kg"
+  },
+  {
+   "name": "energy",
+   "unit": "kJ"
+  }
+ ],
+ "equations": [],
+ "name": "motor drive"
+}

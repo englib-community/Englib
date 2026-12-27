@@ -1,0 +1,7 @@
+{
+ "kind": "column-capacity",
+ "fraction": 80,
+ "capacity": 40,
+ "volume": 10,
+ "product": 300
+}

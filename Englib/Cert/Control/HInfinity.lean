@@ -96,6 +96,7 @@ def verifyBoundedReal (c : BoundedRealLit) : Except String VerifiedBoundedReal :
   unless c.kind = "dlti-bounded-real" do
     throw s!"kind: expected \"dlti-bounded-real\", got \"{c.kind}\""
   let n := c.A.size
+  needSome "A" "state" n
   let m := (c.B.getD 0 #[]).size
   let p := c.C.size
   checkMatrix "A" c.A n n

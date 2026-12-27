@@ -16,3 +16,5 @@ tests record it, as a condition.
 
 **What it proves** (`VerifiedContainment.real_le_design`): the real pressure is within the
 design one, if evidence shows that in range the model does not underestimate it.
+
+**Inputs refused**: a `steamConstant` that is not positive (the steam would add no pressure).

@@ -132,3 +132,5 @@ unknown is built row by row from those already computed (the residual of the row
 errors carried from the earlier unknowns through the absolute values of the matrix), so it
 grows with the condition of the matrix; the exact result is the exact solution of the system
 with the given (rounded) entries, not of a system whose entries were rounded on reading.
+
+**Inputs refused**: a system with no unknown.

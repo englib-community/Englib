@@ -1,0 +1,7 @@
+{
+ "kind": "aeration",
+ "kla": 100,
+ "saturation": 7.5,
+ "uptake": -400,
+ "minimum": 2
+}

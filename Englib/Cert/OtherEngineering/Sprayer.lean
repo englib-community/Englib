@@ -66,6 +66,8 @@ structure VerifiedSprayer where
   R : Rat
   /-- **Proof** of the check. -/
   ok : 0 < v ∧ 0 < w ∧ Sprayer.rateQ q v w ≤ R
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("flow", q)]
 
 /-- Litres per hectare in one cubic metre per square metre. -/
 def litresPerHectare : Rat := 10000000
@@ -84,8 +86,9 @@ def verifySprayer (c : SprayerLit) : Except String VerifiedSprayer := do
   let v := c.speed.toRat
   let w := c.width.toRat
   let R := c.maxRate.toRat
+  let hs ← possible? [("flow", q)]
   if h : 0 < v ∧ 0 < w ∧ Sprayer.rateQ q v w ≤ R then
-    pure ⟨q, v, w, R, h⟩
+    pure ⟨q, v, w, R, h, hs.down⟩
   else
     unless decide (0 < v ∧ 0 < w) do throw "speed, width: must be positive"
     let (f, xs) := sprayerModel q v w

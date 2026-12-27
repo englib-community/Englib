@@ -1,0 +1,8 @@
+{
+ "kind": "following",
+ "speed": -25,
+ "reaction": 1.5,
+ "leaderBraking": 8,
+ "followerBraking": 8,
+ "gap": 40
+}

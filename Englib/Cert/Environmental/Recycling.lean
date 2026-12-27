@@ -62,6 +62,10 @@ structure VerifiedRecycling where
   t : Rat
   /-- **Proof** of the check. -/
   ok : 0 < (List.ofFn g).sum ∧ t ≤ Recycling.rateQ ((List.ofFn r).sum) ((List.ofFn g).sum)
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible :
+    Possible (amountsOf "recycled" r ++ amountsOf "generated" g)
+      [("share recycled", Recycling.rateQ (List.ofFn r).sum (List.ofFn g).sum)]
 
 /-- Validate a raw `recycling` certificate. -/
 def verifyRecycling (c : RecyclingLit) : Except String VerifiedRecycling := do
@@ -74,8 +78,10 @@ def verifyRecycling (c : RecyclingLit) : Except String VerifiedRecycling := do
   let r : Fin n → Rat := fun i => vecEntry c.recycled i
   let g : Fin n → Rat := fun i => vecEntry c.generated i
   let t := c.target.toRat
+  let hs ← possible? (amountsOf "recycled" r ++ amountsOf "generated" g)
+    [("share recycled", Recycling.rateQ (List.ofFn r).sum (List.ofFn g).sum)]
   if h : 0 < (List.ofFn g).sum ∧
-    t ≤ Recycling.rateQ ((List.ofFn r).sum) ((List.ofFn g).sum) then pure ⟨n, r, g, t, h⟩
+    t ≤ Recycling.rateQ ((List.ofFn r).sum) ((List.ofFn g).sum) then pure ⟨n, r, g, t, h, hs.down⟩
   else
     unless decide (0 < (List.ofFn g).sum) do throw "generated: the total must be positive"
     let rate := Recycling.rateQ ((List.ofFn r).sum) ((List.ofFn g).sum)

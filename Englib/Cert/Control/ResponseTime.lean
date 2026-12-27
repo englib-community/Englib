@@ -117,6 +117,7 @@ def verifyResponseTime (c : ResponseTimeLit) : Except String VerifiedResponseTim
   unless c.kind = "response-time-jitter" do
     throw s!"kind: expected \"response-time-jitter\", got \"{c.kind}\""
   let n := c.A.size
+  needSome "A" "state" n
   let m := c.K.size
   checkMatrix "A" c.A n n
   checkMatrix "B" c.B n m

@@ -74,6 +74,8 @@ structure VerifiedChargeTime where
   T : Rat
   /-- **Proof** of the check. -/
   ok : ChargeTimeCheck E P eta T
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [] [("efficiency", eta)]
 
 /-- Validate a raw `charge-time` certificate. -/
 def verifyChargeTime (cert : ChargeTimeLit) : Except String VerifiedChargeTime := do
@@ -84,8 +86,9 @@ def verifyChargeTime (cert : ChargeTimeLit) : Except String VerifiedChargeTime :
   let P := cert.power.toRat
   let eta := cert.efficiency.toRat
   let T := cert.maxTime.toRat
+  let hs ← possible? [] [("efficiency", eta)]
   if hok : ChargeTimeCheck E P eta T then
-    pure ⟨E, P, eta, T, hok⟩
+    pure ⟨E, P, eta, T, hok, hs.down⟩
   else
     unless decide (0 ≤ E) do throw "energy: must not be negative"
     unless decide (0 < P ∧ 0 < eta) do throw "power, efficiency: must be positive"

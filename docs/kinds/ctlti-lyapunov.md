@@ -5,6 +5,8 @@
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable |
 
 A `ctlti-lyapunov` certificate claims that `ẋ = A x` is exponentially stable.
+**Inputs refused**: a system with no state.
+
 Schema: [`schemas/ctlti-lyapunov.schema.json`](../../schemas/ctlti-lyapunov.schema.json);
 authoritative definitions: `Englib/Core/Dynamics/Lyapunov/Continuous.lean`,
 `Englib/Cert/Core/Dynamics/Lyapunov.lean`. The fields are those of

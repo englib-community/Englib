@@ -26,5 +26,7 @@ the obstacles within its tool's reach. The proof shows the others cannot be too 
 
 Englib has no catalog of socket sizes yet: they come from the maker, in `tools`.
 
+**Inputs refused**: a negative `length` of a tool; a tool listed twice.
+
 Schema: [`schemas/tool-room.schema.json`](../../schemas/tool-room.schema.json); definitions:
 `Englib/Practice/ToolRoom.lean`, `Englib/Cert/Practice/ToolRoom.lean`.

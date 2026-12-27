@@ -12,6 +12,8 @@ least a multiple of the thermal energy `k_B T`, and so for any smaller island
 **What it does not prove**: the classical charging energy; the constants are inputs and the multiple
 needed is the designer's choice.
 
+**Inputs refused**: a negative `temperature` or `ratio`.
+
 Schema: [`schemas/coulomb-blockade.schema.json`](../../schemas/coulomb-blockade.schema.json);
 authoritative definitions: `Englib/Nanotechnology/CoulombBlockade.lean`, `Englib/Core/Constants.lean`,
 `Englib/Cert/Nanotechnology/CoulombBlockade.lean`.

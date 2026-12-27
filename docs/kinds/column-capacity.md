@@ -11,6 +11,8 @@ g/L, L, g.
 **What it does not prove**: the dynamic binding capacity at the residence time used; resin ageing
 lowers it.
 
+**Inputs refused**: `fraction` outside 0 to 1 (write 90% as `0.9`).
+
 Schema: [`schemas/column-capacity.schema.json`](../../schemas/column-capacity.schema.json);
 authoritative definitions: `Englib/IndustrialBiotech/ColumnCapacity.lean`,
 `Englib/Cert/IndustrialBiotech/ColumnCapacity.lean`.

@@ -45,6 +45,8 @@ other constants and is refused.
 **Example**: `examples/python/guccione_material_test.py` (problem 1 parameters; a routine using
 engineering shear strains is refused).
 
+**Inputs refused**: a deformation with `det F` not above 0, which no material can have.
+
 Schema: [`schemas/guccione-stress.schema.json`](../../schemas/guccione-stress.schema.json);
 authoritative definitions: `Englib/Biomedical/Guccione.lean`,
 `Englib/Cert/Biomedical/GuccioneStress.lean`.

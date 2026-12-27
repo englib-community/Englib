@@ -216,6 +216,7 @@ def daSet (bases : Array String) (units : Array UcUnitLit) (quantities : Array U
     (groups : Array DaGroupLit) (repeating : Option (Array String)) : Except String DaSet := do
   let (bNames, look) ← daUnits bases units
   let n := quantities.size
+  needSome "quantities" "quantity" n
   let m := bNames.size
   let mut qidx : Std.HashMap String Nat := {}
   let mut qUnits : Array UcUnit := #[]
@@ -653,6 +654,7 @@ def verifyNormalizedEquation (c : NormalizedEquationLit) :
   let n := c.quantities.size
   let p := c.references.size
   let T := c.terms.size
+  needSome "terms" "term" T
   -- the unit of a product of powers of the references
   let refUnit (es : Array Int) : UcUnit := (List.range p).foldl
     (fun acc j => ucMul acc (ucPow (rU.getD j default) (es.getD j 0))) (.one, #[])

@@ -8,3 +8,5 @@ A `sprayer` certificate gives the total nozzle `flow` (m³/s), the `speed` (m/s)
 [`schemas/sprayer.schema.json`](../../schemas/sprayer.schema.json).
 
 **What it proves**: the rate `q / (v w)` is at most `maxRate`.
+
+**Inputs refused**: a negative `flow`.

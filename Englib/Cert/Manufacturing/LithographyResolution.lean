@@ -87,6 +87,8 @@ structure VerifiedLithographyResolution where
   D : Rat
   /-- **Proof** of the check. -/
   ok : LithographyResolutionCheck k1 k2 w NA F D
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("k2", k2), ("wavelength", w)]
 
 /-- Validate a raw `lithography-resolution` certificate. -/
 def verifyLithographyResolution (cert : LithographyResolutionLit) :
@@ -101,8 +103,9 @@ def verifyLithographyResolution (cert : LithographyResolutionLit) :
   let NA := cert.aperture.toRat
   let F := cert.feature.toRat
   let D := cert.minFocus.toRat
+  let hs ← possible? [("k2", k2), ("wavelength", w)]
   if hok : LithographyResolutionCheck k1 k2 w NA F D then
-    pure ⟨k1, k2, w, NA, F, D, hok⟩
+    pure ⟨k1, k2, w, NA, F, D, hok, hs.down⟩
   else
     unless decide (0 ≤ k1) do throw "k1: must not be negative"
     unless decide (0 < NA) do throw "aperture: must be positive"

@@ -1,0 +1,8 @@
+{
+ "kind": "irrigation",
+ "kc": "-23/20",
+ "et0": 150,
+ "rain": 30,
+ "efficiency": 0.75,
+ "applied": 200
+}

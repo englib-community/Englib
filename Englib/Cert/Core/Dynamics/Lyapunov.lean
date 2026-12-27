@@ -236,6 +236,7 @@ def inverseOf {n : Nat} (P : Fin n → Fin n → Rat) : Except String (Fin n →
 def verifyLyapunov (c : LyapunovLit) : Except String VerifiedLyapunov := do
   unless c.kind = "dlti-lyapunov" do throw s!"kind: expected \"dlti-lyapunov\", got \"{c.kind}\""
   let n := c.A.size
+  needSome "A" "state" n
   checkMatrix "A" c.A n n
   checkMatrix "P" c.P n n
   checkMatrix "L1" c.L1 n n
@@ -305,6 +306,7 @@ def verifyCTLyapunov (c : CTLyapunovLit) : Except String VerifiedCTLyapunov := d
   unless c.kind = "ctlti-lyapunov" do
     throw s!"kind: expected \"ctlti-lyapunov\", got \"{c.kind}\""
   let n := c.A.size
+  needSome "A" "state" n
   checkMatrix "A" c.A n n
   checkMatrix "P" c.P n n
   checkMatrix "L1" c.L1 n n
@@ -353,6 +355,7 @@ def verifySwitched (c : SwitchedLyapunovLit) : Except String VerifiedSwitched :=
   unless c.kind = "dlti-switched-lyapunov" do
     throw s!"kind: expected \"dlti-switched-lyapunov\", got \"{c.kind}\""
   let n := c.P.size
+  needSome "P" "state" n
   let m := c.modes.size
   if m = 0 then throw "modes: at least one mode is needed"
   checkMatrix "P" c.P n n

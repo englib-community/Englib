@@ -66,6 +66,8 @@ runs by a breadth-first search over states and values; a false claim raises `Not
 `Deadlock` (with values that enable nothing) or `Unreachable`. Example:
 `examples/python/state_machine_tank.py`.
 
+**Inputs refused**: a transition that assigns one variable twice.
+
 Schema: [`schemas/state-machine.schema.json`](../../schemas/state-machine.schema.json);
 authoritative definitions: `Englib/Core/StateMachine/Defs.lean`, `Englib/Core/StateMachine.lean`,
 `Englib/Cert/Core/StateMachine.lean`.

@@ -102,6 +102,7 @@ def verifyDecay (c : DecayLit) : Except String VerifiedDecay := do
   unless c.kind = "vibration-decay" do
     throw s!"kind: expected \"vibration-decay\", got \"{c.kind}\""
   let n := c.M.size
+  needSome "M" "unknown" n
   for (a, nm) in [(c.M, "M"), (c.C, "C"), (c.K, "K"), (c.Minv, "Minv")] do
     checkMatrix nm a n n
   for (a, nm) in [(c.P, "P"), (c.L1, "L1"), (c.L2, "L2")] do

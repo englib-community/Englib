@@ -11,6 +11,8 @@ specific strength `σ / ρ` gives a lighter tie. Units: kg/m³, Pa, m, N, kg.
 **What it does not prove**: tension only, with the allowable stress from the design code used;
 bending and buckling need other indices.
 
+**Inputs refused**: a negative `length` or `force`.
+
 Schema: [`schemas/light-tie.schema.json`](../../schemas/light-tie.schema.json);
 authoritative definitions: `Englib/Aerospace/LightTie.lean`,
 `Englib/Cert/Aerospace/LightTie.lean`.

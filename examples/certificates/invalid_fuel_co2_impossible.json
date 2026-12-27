@@ -1,0 +1,8 @@
+{
+ "kind": "fuel-co2",
+ "fuel": -1000,
+ "carbonShare": 0.86,
+ "co2Molar": 44.01,
+ "carbonMolar": 12.011,
+ "cap": 3200
+}

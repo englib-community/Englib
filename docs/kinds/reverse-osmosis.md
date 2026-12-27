@@ -13,6 +13,8 @@ is `i c R T` (van 't Hoff), and the flux `A (Δp − Δπ)`. The gas constant is
 surface given, so polarisation must be included in it; fouling lowers the permeability over time.
 The gas constant is an input.
 
+**Inputs refused**: a negative `pressure`, `vantHoff`, `concentration` or `temperature`.
+
 Schema: [`schemas/reverse-osmosis.schema.json`](../../schemas/reverse-osmosis.schema.json);
 authoritative definitions: `Englib/FluidThermal/Fluid/Osmosis.lean`, `Englib/Core/Constants.lean`,
 `Englib/Cert/FluidThermal/ReverseOsmosis.lean`.

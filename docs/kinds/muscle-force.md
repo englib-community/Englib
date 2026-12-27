@@ -12,6 +12,8 @@ carries `M − W`. Units: N, one length unit for both distances.
 **What it does not prove**: a static lever with one muscle and parallel forces, no acceleration; the
 weight of the limb itself counts only if included in the weight with its own arm.
 
+**Inputs refused**: a negative `weight` or `loadArm`.
+
 Schema: [`schemas/muscle-force.schema.json`](../../schemas/muscle-force.schema.json);
 authoritative definitions: `Englib/Biomedical/Biomechanics.lean`,
 `Englib/Cert/Biomedical/Muscle.lean`.

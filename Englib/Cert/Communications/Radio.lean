@@ -96,6 +96,8 @@ structure VerifiedRadio where
   m : Rat
   /-- **Proof** of the check. -/
   ok : RadioCheck P Gt Gr w d s m
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("sensitivity", s)]
 
 /-- Validate a raw `radio-link` certificate. -/
 def verifyRadio (c : RadioLit) : Except String VerifiedRadio := do
@@ -109,8 +111,9 @@ def verifyRadio (c : RadioLit) : Except String VerifiedRadio := do
   let d := c.distance.toRat
   let s := c.sensitivity.toRat
   let m := c.margin.toRat
+  let hs ← possible? [("sensitivity", s)]
   if h : RadioCheck P Gt Gr w d s m then
-    pure ⟨P, Gt, Gr, w, d, s, m, h⟩
+    pure ⟨P, Gt, Gr, w, d, s, m, h, hs.down⟩
   else
     unless decide (0 ≤ P ∧ 0 ≤ Gt ∧ 0 ≤ Gr) do throw "power, gainTx, gainRx: must not be negative"
     unless decide (0 < d) do throw "distance: must be positive"

@@ -8,3 +8,5 @@ A `deadweight` certificate gives the `displacement` at the load line, the `light
 [`schemas/deadweight.schema.json`](../../schemas/deadweight.schema.json).
 
 **What it proves**: lightship, consumables and cargo weigh at most the displacement. Strength and stability are separate checks.
+
+**Inputs refused**: a negative `lightship`, `consumables` or `cargo`.

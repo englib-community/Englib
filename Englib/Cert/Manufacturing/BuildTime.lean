@@ -73,6 +73,8 @@ structure VerifiedBuildTime where
   T : Rat
   /-- **Proof** of the check. -/
   ok : BuildTimeCheck h t tau T
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("height", h), ("timePerLayer", tau)]
 
 /-- Validate a raw `build-time` certificate. -/
 def verifyBuildTime (cert : BuildTimeLit) : Except String VerifiedBuildTime := do
@@ -83,8 +85,9 @@ def verifyBuildTime (cert : BuildTimeLit) : Except String VerifiedBuildTime := d
   let t := cert.layer.toRat
   let tau := cert.timePerLayer.toRat
   let T := cert.maxTime.toRat
+  let hs ← possible? [("height", h), ("timePerLayer", tau)]
   if hok : BuildTimeCheck h t tau T then
-    pure ⟨h, t, tau, T, hok⟩
+    pure ⟨h, t, tau, T, hok, hs.down⟩
   else
     unless decide (0 < t) do throw "layer: must be positive"
     throw s!"build: {Additive.layersQ h t} layers take \

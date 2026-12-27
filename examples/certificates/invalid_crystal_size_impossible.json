@@ -1,0 +1,8 @@
+{
+ "kind": "crystal-size",
+ "shapeFactor": 0.9,
+ "wavelength": 0.15406,
+ "width": 0.01,
+ "cosTheta": 95,
+ "maxSize": 15
+}

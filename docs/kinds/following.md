@@ -8,3 +8,5 @@ A `following` certificate gives `speed` (m/s), `reaction` (s), `leaderBraking` a
 [`schemas/following.schema.json`](../../schemas/following.schema.json).
 
 **What it proves**: if the car in front brakes at once, the car behind still stops before the place where the car in front stops. The car behind must brake at least as hard.
+
+**Inputs refused**: a negative `speed` or `reaction`.

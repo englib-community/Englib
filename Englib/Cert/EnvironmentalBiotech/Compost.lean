@@ -73,6 +73,8 @@ structure VerifiedCompost where
   /-- **Proof** of the check. -/
   ok : 0 < (List.ofFn fun i => m i * n i).sum ∧ lo ≤ Compost.ratioQ m c n ∧
     Compost.ratioQ m c n ≤ hi
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible (amountsOf "mass" m ++ amountsOf "carbon" c ++ amountsOf "nitrogen" n)
 
 /-- Validate a raw `compost` certificate. -/
 def verifyCompost (c : CompostLit) : Except String VerifiedCompost := do
@@ -88,9 +90,10 @@ def verifyCompost (c : CompostLit) : Except String VerifiedCompost := do
   let N : Fin k → Rat := fun i => vecEntry c.nitrogen i
   let lo := c.low.toRat
   let hi := c.high.toRat
+  let hs ← possible? (amountsOf "mass" m ++ amountsOf "carbon" C ++ amountsOf "nitrogen" N)
   if h : 0 < (List.ofFn fun i => m i * N i).sum ∧ lo ≤ Compost.ratioQ m C N ∧
       Compost.ratioQ m C N ≤ hi then
-    pure ⟨k, m, C, N, lo, hi, h⟩
+    pure ⟨k, m, C, N, lo, hi, h, hs.down⟩
   else
     unless decide (0 < (List.ofFn fun i => m i * N i).sum) do throw "the mix holds no nitrogen"
     throw s!"the C:N ratio is {showDec (Compost.ratioQ m C N) 2}; the range is {showDec lo 2} to {

@@ -258,6 +258,7 @@ def FloatErrorBoundLit.triangle (c : FloatErrorBoundLit) (low : Bool) :
   let some m := c.matrix | throw "matrix: required by the algorithm"
   let b ← needVec "rhs" c.rhs
   let n := m.size
+  needSome "matrix" "row" n
   checkMatrix "matrix" m n n
   unless b.length = n do throw s!"rhs: {b.length} entries, the matrix has {n} rows"
   let side := if low then "above" else "below"
@@ -274,6 +275,7 @@ def FloatErrorBoundLit.square (c : FloatErrorBoundLit) (sym : Bool) :
   let some m := c.matrix | throw "matrix: required by the algorithm"
   let b ← needVec "rhs" c.rhs
   let n := m.size
+  needSome "matrix" "row" n
   checkMatrix "matrix" m n n
   unless b.length = n do throw s!"rhs: {b.length} entries, the matrix has {n} rows"
   if sym then
@@ -336,6 +338,7 @@ def FloatErrorBoundLit.algo (c : FloatErrorBoundLit) : Except String FloatAlgo :
     let some mb := c.inputMatrix | throw "inputMatrix: required by the algorithm"
     let x0 ← needVec "initial" c.initial
     let n := x0.length
+    needSome "initial" "state" n
     checkMatrix "matrix" m n n
     let k := (mb[0]?.map (·.size)).getD 0
     checkMatrix "inputMatrix" mb n k

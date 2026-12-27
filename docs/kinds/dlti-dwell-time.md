@@ -76,3 +76,5 @@ disturbance may push V above level; the smallest level these allow is …` (the 
 large, the level too small or the switching too fast), and with
 `mode j: the invariance matrix of P, lambda and kappa ≠ LM·diag(DM)·LMᵀ` (another `A` or
 `B`, or `κ` too small).
+
+**Inputs refused**: a system with no state.

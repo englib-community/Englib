@@ -12,6 +12,8 @@ the strength; the factor has none.
 **What it does not prove**: boxes stacked squarely, corners on corners; the safety factor for
 storage time, humidity and handling comes from the method used.
 
+**Inputs refused**: no box at all; a negative `strength`.
+
 Schema: [`schemas/box-stack.schema.json`](../../schemas/box-stack.schema.json);
 authoritative definitions: `Englib/Manufacturing/Packaging.lean`,
 `Englib/Cert/Manufacturing/BoxStack.lean`.

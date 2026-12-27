@@ -92,6 +92,8 @@ structure VerifiedCancerRisk where
   R : Rat
   /-- **Proof** of the check. -/
   ok : CancerRiskCheck SF C IR EF ED BW AT R
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("concentration", C)]
 
 /-- Validate a raw `cancer-risk` certificate. -/
 def verifyCancerRisk (cert : CancerRiskLit) : Except String VerifiedCancerRisk := do
@@ -107,8 +109,9 @@ def verifyCancerRisk (cert : CancerRiskLit) : Except String VerifiedCancerRisk :
   let BW := cert.bodyWeight.toRat
   let AT := cert.averaging.toRat
   let R := cert.maxRisk.toRat
+  let hs ← possible? [("concentration", C)]
   if hok : CancerRiskCheck SF C IR EF ED BW AT R then
-    pure ⟨SF, C, IR, EF, ED, BW, AT, R, hok⟩
+    pure ⟨SF, C, IR, EF, ED, BW, AT, R, hok, hs.down⟩
   else
     unless decide (0 ≤ SF ∧ 0 ≤ IR * EF * ED) do
       throw "slopeFactor, intakeRate, frequency, duration: must not be negative"

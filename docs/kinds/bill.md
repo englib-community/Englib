@@ -9,3 +9,5 @@ A certificate of kind `bill` gives `quantity` and `price` (largest values, one p
 `Englib/Building/Quantities.lean`, `Englib/Cert/Building/Quantities.lean`.
 
 **What it proves**: a bill of quantities stays within a budget, for any quantities and prices up to the largest ones.
+
+**Inputs refused**: a bill with no item.

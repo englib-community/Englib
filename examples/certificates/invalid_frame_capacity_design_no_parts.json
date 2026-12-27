@@ -1,0 +1,126 @@
+{
+ "kind": "frame-capacity-design",
+ "coords": [
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   4
+  ],
+  [
+   6,
+   4
+  ],
+  [
+   6,
+   0
+  ]
+ ],
+ "members": [
+  {
+   "u": 0,
+   "v": 1,
+   "pinned": true
+  },
+  {
+   "u": 1,
+   "v": 2
+  },
+  {
+   "u": 3,
+   "v": 2,
+   "pinned": true
+  },
+  {
+   "u": 0,
+   "v": 2,
+   "pinned": true
+  }
+ ],
+ "supports": [
+  {
+   "node": 0,
+   "restrained": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "node": 3,
+   "restrained": [
+    true,
+    true,
+    false
+   ]
+  }
+ ],
+ "loads": [
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0
+  ]
+ ],
+ "overstrength": 1.25,
+ "fuses": [
+  {
+   "name": "brace",
+   "strength": 500,
+   "member": 3,
+   "end": "axial",
+   "reverse": 300
+  }
+ ],
+ "parts": [],
+ "spanLoads": [
+  {
+   "member": 1,
+   "w": -20
+  }
+ ],
+ "patterns": [
+  {
+   "name": "lateral",
+   "loads": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  }
+ ]
+}

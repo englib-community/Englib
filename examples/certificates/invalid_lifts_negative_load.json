@@ -1,0 +1,91 @@
+{
+ "kind": "lifts",
+ "radiusUnit": "m",
+ "loadUnit": "t",
+ "cranes": [
+  {
+   "name": "crane A (illustrative chart)",
+   "chart": [
+    {
+     "radius": 3,
+     "capacity": 40
+    },
+    {
+     "radius": 5,
+     "capacity": 28
+    },
+    {
+     "radius": 8,
+     "capacity": 17
+    },
+    {
+     "radius": 10,
+     "capacity": 13
+    },
+    {
+     "radius": 12,
+     "capacity": 10
+    },
+    {
+     "radius": 15,
+     "capacity": 7
+    },
+    {
+     "radius": 20,
+     "capacity": 4
+    }
+   ]
+  },
+  {
+   "name": "crane B (illustrative chart)",
+   "chart": [
+    {
+     "radius": 3,
+     "capacity": 60
+    },
+    {
+     "radius": 5,
+     "capacity": 45
+    },
+    {
+     "radius": 8,
+     "capacity": 30
+    },
+    {
+     "radius": 10,
+     "capacity": 24
+    },
+    {
+     "radius": 12,
+     "capacity": 19
+    },
+    {
+     "radius": 15,
+     "capacity": 14
+    },
+    {
+     "radius": 20,
+     "capacity": 9
+    },
+    {
+     "radius": 25,
+     "capacity": 6
+    }
+   ]
+  }
+ ],
+ "lifts": [
+  {
+   "name": "pump skid",
+   "crane": "crane A (illustrative chart)",
+   "radius": 9,
+   "load": -1200
+  },
+  {
+   "name": "roof unit",
+   "crane": "crane A (illustrative chart)",
+   "radius": 14,
+   "load": 6
+  }
+ ]
+}

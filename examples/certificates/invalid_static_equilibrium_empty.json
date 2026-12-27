@@ -1,0 +1,7 @@
+{
+ "kind": "static-equilibrium",
+ "applied": [],
+ "reactions": [],
+ "forceTolerance": 0,
+ "momentTolerance": 0
+}

@@ -1,0 +1,8 @@
+{
+ "kind": "detection-limit",
+ "blank": 0.05,
+ "slope": 0.4,
+ "sigma": "-1/500",
+ "factor": 3,
+ "concentration": 0.5
+}

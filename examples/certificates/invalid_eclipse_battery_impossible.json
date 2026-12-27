@@ -1,0 +1,8 @@
+{
+ "kind": "eclipse-battery",
+ "power": 500,
+ "eclipse": 0.6,
+ "depth": 40,
+ "efficiency": 0.95,
+ "capacity": 1000
+}

@@ -1,0 +1,7 @@
+{
+ "kind": "drying-water",
+ "mass": -10000,
+ "moistureIn": 0.25,
+ "moistureOut": 0.14,
+ "maxWater": 1300
+}

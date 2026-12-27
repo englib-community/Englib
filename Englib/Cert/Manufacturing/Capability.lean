@@ -141,9 +141,14 @@ def verifyMachines (c : MachinesLit) : Except String VerifiedMachines := do
   for m in c.machines do
     if tables.contains m.name then throw s!"machines: \"{m.name}\" is listed twice"
     for l in m.limits do
+      if l.min.isNone && l.max.isNone then
+        throw s!"{m.name}: {l.property}: give a min or a max"
       for q in [l.min, l.max] do
         if let some v := q then checkVector s!"{m.name}: {l.property}" #[v] 1
-    tables := tables.insert m.name (limitTable m)
+    let table := limitTable m
+    unless table.size = m.limits.size do
+      throw s!"machines: \"{m.name}\" has two limits for the same property"
+    tables := tables.insert m.name table
   let mut needs : Array Capability.Need := #[]
   let mut bad : Array String := #[]
   for p in c.parts do
@@ -174,6 +179,7 @@ def verifyMachines (c : MachinesLit) : Except String VerifiedMachines := do
     let more := if bad.size > machinesShown then s!" (and {bad.size - machinesShown} more)"
       else ""
     throw s!"{" — ".intercalate (bad.toList.take machinesShown)}{more}"
+  needSome "parts.needs" "need" needs.size
   if h : Capability.Check needs then
     pure ⟨needs, h, s!"{c.parts.size} parts, each within the limits of its machine \
       ({needs.size} values checked)"⟩

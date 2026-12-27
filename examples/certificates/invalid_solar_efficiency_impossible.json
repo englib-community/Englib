@@ -1,0 +1,9 @@
+{
+ "kind": "solar-efficiency",
+ "maxPower": 5.2,
+ "openVoltage": 0.68,
+ "shortCurrent": 9.8,
+ "irradiance": 1,
+ "area": 0.0244,
+ "minEfficiency": 0.21
+}

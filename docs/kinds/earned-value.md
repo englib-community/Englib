@@ -12,6 +12,8 @@ earned. Units: one currency.
 **What it does not prove**: the cost performance so far holds to the end (`B C / V`); other
 forecasts weigh the schedule too, and risks not yet met are not in it.
 
+**Inputs refused**: a negative `actual`.
+
 Schema: [`schemas/earned-value.schema.json`](../../schemas/earned-value.schema.json);
 authoritative definitions: `Englib/Building/EarnedValue.lean`,
 `Englib/Cert/Building/EarnedValue.lean`.

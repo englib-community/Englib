@@ -79,6 +79,8 @@ structure VerifiedMachiningCost where
   C : Rat
   /-- **Proof** of the check. -/
   ok : MachiningCostCheck a b k v C
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("timeCost", a)]
 
 /-- Validate a raw `machining-cost` certificate. -/
 def verifyMachiningCost (cert : MachiningCostLit) : Except String VerifiedMachiningCost := do
@@ -90,8 +92,9 @@ def verifyMachiningCost (cert : MachiningCostLit) : Except String VerifiedMachin
   let k := cert.exponent
   let v := cert.speed.toRat
   let C := cert.maxCost.toRat
+  let hs ← possible? [("timeCost", a)]
   if hok : MachiningCostCheck a b k v C then
-    pure ⟨a, b, k, v, C, hok⟩
+    pure ⟨a, b, k, v, C, hok, hs.down⟩
   else
     unless decide (0 < v) do throw "speed: must be positive"
     unless decide (0 ≤ b) do throw "toolCost: must not be negative"

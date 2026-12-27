@@ -82,6 +82,8 @@ structure VerifiedBoxModel where
   C : Rat
   /-- **Proof** of the check. -/
   ok : BoxModelCheck Cb q L u H C
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("background", Cb)]
 
 /-- Validate a raw `box-model` certificate. -/
 def verifyBoxModel (cert : BoxModelLit) : Except String VerifiedBoxModel := do
@@ -95,8 +97,9 @@ def verifyBoxModel (cert : BoxModelLit) : Except String VerifiedBoxModel := do
   let u := cert.wind.toRat
   let H := cert.mixingHeight.toRat
   let C := cert.maxConcentration.toRat
+  let hs ← possible? [("background", Cb)]
   if hok : BoxModelCheck Cb q L u H C then
-    pure ⟨Cb, q, L, u, H, C, hok⟩
+    pure ⟨Cb, q, L, u, H, C, hok, hs.down⟩
   else
     unless decide (0 ≤ q * L) do throw "flux, length: their product must not be negative"
     unless decide (0 < u ∧ 0 < H) do throw "wind, mixingHeight: must be positive"

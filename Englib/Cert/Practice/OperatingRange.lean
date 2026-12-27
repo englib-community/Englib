@@ -123,6 +123,9 @@ def verifyOperatingRange (c : OperatingRangeLit) : Except String VerifiedOperati
   -- the pair with the least room, as a share of the environment's span (or absolute)
   let mut tight : Option (Rat × String) := none
   for p in c.parts do
+    let rated := p.ratings.toList.map (·.condition)
+    unless rated.eraseDups.length = rated.length do
+      throw s!"{p.name}: a condition is rated twice"
     let some env := zones.get? p.zone
       | throw s!"{p.name}: there is no zone \"{p.zone}\""
     for e in env do
@@ -132,6 +135,9 @@ def verifyOperatingRange (c : OperatingRangeLit) : Except String VerifiedOperati
           {showShort e.lo.toRat} to {showShort e.hi.toRat} {unit})"
       | some r =>
         if r.lo.den == 0 || r.hi.den == 0 then throw s!"{p.name}: zero denominator"
+        if let (some u, some v) := (e.unit, r.unit) then
+          unless u = v do
+            throw s!"{p.name}, {e.condition}: rated in {v}, but {p.zone} is given in {u}"
         let rr := r.range
         let er := e.range
         if decide (rr.Covers er) then

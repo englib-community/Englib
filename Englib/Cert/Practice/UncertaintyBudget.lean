@@ -124,6 +124,7 @@ def verifyUncertaintyBudget (c : UncertaintyBudgetLit) :
   let k := c.coverage.toRat
   let limit := c.limit.toRat
   unless 0 ≤ k ∧ 0 ≤ limit do throw "coverage, limit: must not be negative"
+  if k = 0 then throw "coverage: must be positive (with 0, every expanded uncertainty is 0)"
   let cs : Fin n → Rat := fun i => ((c.sources.getD i default).sensitivity.map (·.toRat)).getD 1
   let us : Fin n → Rat := fun i => (c.sources.getD i default).u.toRat
   let names : Fin n → String := fun i => (c.sources.getD i default).name

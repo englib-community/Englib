@@ -72,6 +72,8 @@ structure VerifiedIrrigation where
   W : Rat
   /-- **Proof** of the check. -/
   ok : 0 < e ∧ e ≤ 1 ∧ 0 ≤ W ∧ Kc * ET₀ ≤ e * W + Pe
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("kc", Kc), ("et0", ET₀), ("rain", Pe)]
 
 /-- **The water reaching the crop plus the rain covers its need.** -/
 theorem VerifiedIrrigation.covers (V : VerifiedIrrigation) : V.Kc * V.ET₀ ≤ V.e * V.W + V.Pe :=
@@ -86,7 +88,8 @@ def verifyIrrigation (c : IrrigationLit) : Except String VerifiedIrrigation := d
   let Pe := c.rain.toRat
   let e := c.efficiency.toRat
   let W := c.applied.toRat
-  if h : 0 < e ∧ e ≤ 1 ∧ 0 ≤ W ∧ Kc * ET₀ ≤ e * W + Pe then pure ⟨Kc, ET₀, Pe, e, W, h⟩
+  let hs ← possible? [("kc", Kc), ("et0", ET₀), ("rain", Pe)]
+  if h : 0 < e ∧ e ≤ 1 ∧ 0 ≤ W ∧ Kc * ET₀ ≤ e * W + Pe then pure ⟨Kc, ET₀, Pe, e, W, h, hs.down⟩
   else
     unless decide (0 < e ∧ e ≤ 1) do throw "efficiency: must be above 0 and at most 1"
     unless decide (0 ≤ W) do throw "applied: must not be negative"

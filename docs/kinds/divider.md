@@ -21,3 +21,6 @@ A `divider` certificate gives the `supply` (V), the ranges `r1Low`–`r1High` an
 
 The series values come from a public secondary source and still have to be checked against
 the standard itself (`Electronics.ESeries`).
+
+**Inputs refused**: a range with its ends the wrong way round (`r1Low` above `r1High`, or `r2Low`
+above `r2High`).

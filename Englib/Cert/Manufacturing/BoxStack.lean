@@ -74,6 +74,8 @@ structure VerifiedBoxStack where
   s : Rat
   /-- **Proof** of the check. -/
   ok : BoxStackCheck n w bct s
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("strength", bct)]
 
 /-- Validate a raw `box-stack` certificate. -/
 def verifyBoxStack (cert : BoxStackLit) : Except String VerifiedBoxStack := do
@@ -81,11 +83,13 @@ def verifyBoxStack (cert : BoxStackLit) : Except String VerifiedBoxStack := do
     throw s!"kind: expected \"box-stack\", got \"{cert.kind}\""
   checkVector "data" #[cert.weight, cert.strength, cert.safety] 3
   let n := cert.boxes
+  needSome "boxes" "box" n
   let w := cert.weight.toRat
   let bct := cert.strength.toRat
   let s := cert.safety.toRat
+  let hs ← possible? [("strength", bct)]
   if hok : BoxStackCheck n w bct s then
-    pure ⟨n, w, bct, s, hok⟩
+    pure ⟨n, w, bct, s, hok, hs.down⟩
   else
     unless decide (0 < w ∧ 0 < s) do throw "weight, safety: must be positive"
     throw s!"stack: the bottom box carries {showShort (Packaging.bottomLoad n w)}, times \

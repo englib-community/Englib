@@ -1,0 +1,7 @@
+{
+ "kind": "field-capacity",
+ "width": 3,
+ "speed": 8000,
+ "efficiency": 75,
+ "minRate": 17000
+}

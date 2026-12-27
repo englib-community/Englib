@@ -70,6 +70,8 @@ structure VerifiedGrade where
   F : Rat
   /-- **Proof** of the check. -/
   ok : 0 < m * g ∧ Grade.forceQ m g f s ≤ F
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("mass", m), ("gravity", g), ("rolling", f)]
 
 /-- The force needed to climb as a function of mass, rolling coefficient and grade, and those
 inputs by name, for advice (`adviseOk`, `adviseFail`). -/
@@ -86,8 +88,9 @@ def verifyGrade (c : GradeLit) : Except String VerifiedGrade := do
   let f := c.rolling.toRat
   let s := c.grade.toRat
   let F := c.force.toRat
+  let hs ← possible? [("mass", m), ("gravity", g), ("rolling", f)]
   if h : 0 < m * g ∧ Grade.forceQ m g f s ≤ F then
-    pure ⟨m, g, f, s, F, h⟩
+    pure ⟨m, g, f, s, F, h, hs.down⟩
   else
     unless decide (0 < m * g) do throw "mass, gravity: must be positive"
     let (fm, xs) := gradeModel m g f s

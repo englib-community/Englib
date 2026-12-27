@@ -1,0 +1,29 @@
+{
+ "kind": "measurement-uncertainty",
+ "formula": {
+  "op": "add",
+  "args": [
+   {
+    "input": 0
+   },
+   {
+    "op": "log",
+    "args": [
+     {
+      "const": -1
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "a",
+   "estimate": 1,
+   "uncertainty": 0.1,
+   "lo": 0,
+   "hi": 2
+  }
+ ],
+ "uncertainty": 0.1
+}

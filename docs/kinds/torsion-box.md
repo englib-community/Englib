@@ -8,3 +8,5 @@ A `torsion-box` certificate gives the `torque` (N·m), the enclosed `area` (m²)
 [`schemas/torsion-box.schema.json`](../../schemas/torsion-box.schema.json).
 
 **What it proves**: the stress `T / (2 A t)` is at most the allowed one (Bredt). Buckling of the wall is not checked.
+
+**Sign**: a negative `torque` is held to the same allowable stress.

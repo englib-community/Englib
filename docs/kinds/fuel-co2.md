@@ -13,6 +13,8 @@ and the cap; the carbon share is a fraction; g/mol for both molar masses.
 figure, and other greenhouse gases are not counted. The carbon share of the fuel and the molar
 masses are inputs; the cap comes from the permit or rule that applies.
 
+**Inputs refused**: a negative `fuel`.
+
 Schema: [`schemas/fuel-co2.schema.json`](../../schemas/fuel-co2.schema.json);
 authoritative definitions: `Englib/Environmental/Combustion.lean`,
 `Englib/Cert/Environmental/FuelCo2.lean`.

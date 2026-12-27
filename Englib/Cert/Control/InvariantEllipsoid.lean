@@ -288,6 +288,7 @@ def ellipsoidApprox (r : Rat) : String :=
 /-- Read and shape-check the parts shared by both kinds. -/
 def ellipsoidParts (c : InvariantEllipsoidLit) : Except String EllipsoidParts := do
   let n := c.A.size
+  needSome "A" "state" n
   let m := (c.B.getD 0 #[]).size
   checkMatrix "A" c.A n n
   checkMatrix "B" c.B n m
@@ -296,6 +297,7 @@ def ellipsoidParts (c : InvariantEllipsoidLit) : Except String EllipsoidParts :=
   checkVector "DM" c.DM (n + m)
   if c.kappa.den = 0 then throw "kappa: zero denominator"
   if c.mu.den = 0 then throw "mu: zero denominator"
+  if c.mu.toRat < 0 then throw "mu: negative, so no disturbance has this size"
   let q := c.limits.size
   for l in c.limits do
     checkVector s!"limit \"{l.name}\": h" l.h n

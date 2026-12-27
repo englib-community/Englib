@@ -11,6 +11,8 @@ compounding their mean twice. Units: returns per period, as fractions.
 **What it does not prove**: everything reinvested; fees and taxes only if they are in the returns
 given.
 
+**Inputs refused**: a return below −1 (more than everything lost).
+
 Schema: [`schemas/compound-return.schema.json`](../../schemas/compound-return.schema.json);
 authoritative definitions: `Englib/Finance/Returns.lean`,
 `Englib/Cert/Finance/CompoundReturn.lean`.

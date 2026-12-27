@@ -8,3 +8,5 @@ A `fibre` certificate gives `power` (dBm), `attenuation` (dB/km), `length` (km),
 [`schemas/fibre.schema.json`](../../schemas/fibre.schema.json).
 
 **What it proves**: the received power is at least the sensitivity plus the margin, also for any shorter link. When it fails, the checker gives the longest link that works.
+
+**Inputs refused**: a negative `length` or `losses`.

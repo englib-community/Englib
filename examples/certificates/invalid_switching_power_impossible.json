@@ -1,0 +1,8 @@
+{
+ "kind": "switching-power",
+ "activity": "-1/10",
+ "capacitance": 2e-09,
+ "voltage": 1,
+ "frequency": 1000000000,
+ "maxPower": 0.25
+}

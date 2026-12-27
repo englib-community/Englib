@@ -56,6 +56,8 @@ The Python producer `unit_consistency_certificate` assembles the certificate and
 `UnitMismatch` at the first wrong term; `unit_factor("m/s", "km/h")` gives the exact
 coefficient, `(Fraction(18, 5), 0)`. Example: `examples/python/units_motor_drive.py`.
 
+**Inputs refused**: no equation.
+
 Schema: [`schemas/unit-consistency.schema.json`](../../schemas/unit-consistency.schema.json);
 authoritative definitions: `Englib/Core/UnitCheck/Defs.lean`, `Englib/Core/UnitCheck.lean`,
 `Englib/Cert/Core/UnitCheck.lean`.

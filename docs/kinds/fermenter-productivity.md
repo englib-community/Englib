@@ -11,6 +11,8 @@ shorter turnaround (`Fermenter.productivity_anti`).
 
 **What it does not prove**: every batch the same; failed batches and downstream losses are not counted.
 
+**Inputs refused**: a negative `batchTime` or `turnaround`.
+
 Schema: [`schemas/fermenter-productivity.schema.json`](../../schemas/fermenter-productivity.schema.json);
 authoritative definitions: `Englib/IndustrialBiotech/Fermenter.lean`,
 `Englib/Cert/IndustrialBiotech/Fermenter.lean`.

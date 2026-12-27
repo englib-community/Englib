@@ -80,6 +80,8 @@ structure VerifiedVentilation where
   Q : Rat
   /-- **Proof** of the check. -/
   ok : VentilationCheck n V q p Q
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("airChanges", n), ("volume", V), ("perPerson", q), ("people", p)]
 
 /-- Validate a raw `ventilation-flow` certificate. -/
 def verifyVentilation (c : VentilationLit) : Except String VerifiedVentilation := do
@@ -91,8 +93,9 @@ def verifyVentilation (c : VentilationLit) : Except String VerifiedVentilation :
   let q := c.perPerson.toRat
   let p := c.people.toRat
   let Q := c.flow.toRat
+  let hs ← possible? [("airChanges", n), ("volume", V), ("perPerson", q), ("people", p)]
   if h : VentilationCheck n V q p Q then
-    pure ⟨n, V, q, p, Q, h⟩
+    pure ⟨n, V, q, p, Q, h, hs.down⟩
   else
     let need := Ventilation.requiredQ n V q p
     let which := if q * p ≤ n * V then "air changes" else "people"

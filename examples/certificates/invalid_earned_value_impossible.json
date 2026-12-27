@@ -1,0 +1,7 @@
+{
+ "kind": "earned-value",
+ "budget": 1000000,
+ "earned": 400000,
+ "actual": -420000,
+ "cap": 1100000
+}

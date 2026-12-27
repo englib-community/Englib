@@ -55,3 +55,5 @@ theorems, but the producer needs `R + BᵀPB` positive definite and usually `Q` 
 | `the cost of the gain F is not proved to be at most xᵀPx: ...` | `DU` negative, or the upper matrix differs from its factorisation (wrong `P`, or `F` changed) |
 | `the lower bound Pl on every controller's cost is not proved: ...` | `DL` negative, or the lower matrix differs from its factorisation (`Pl` too large) |
 | `the gap g is not proved: the cost of F may be more than 1 + gap times the best ...` | `(1 + gap) Pl − P` not certified: the claimed gap is too small |
+
+**Inputs refused**: a system with no state.

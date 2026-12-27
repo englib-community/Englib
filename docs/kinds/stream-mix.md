@@ -11,6 +11,8 @@ stream. Units: one flow unit and one concentration unit.
 **What it does not prove**: full mixing and no reaction, flows and concentrations on one basis; the
 limit comes from the permit or specification that applies.
 
+**Inputs refused**: a negative `concentration1` or `concentration2`.
+
 Schema: [`schemas/stream-mix.schema.json`](../../schemas/stream-mix.schema.json);
 authoritative definitions: `Englib/Chemical/Mixing.lean`,
 `Englib/Cert/Chemical/StreamMix.lean`.

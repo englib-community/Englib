@@ -1,0 +1,7 @@
+{
+ "kind": "cost-index",
+ "cost": -2000000,
+ "indexFrom": 100,
+ "indexTo": 112,
+ "budget": 2300000
+}

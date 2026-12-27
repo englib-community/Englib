@@ -75,6 +75,8 @@ structure VerifiedEnzymeActivity where
   Amin : Rat
   /-- **Proof** of the check. -/
   ok : EnzymeActivityCheck A0 k t Amin
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("time", t)]
 
 /-- Validate a raw `enzyme-activity` certificate. -/
 def verifyEnzymeActivity (cert : EnzymeActivityLit) : Except String VerifiedEnzymeActivity := do
@@ -85,8 +87,9 @@ def verifyEnzymeActivity (cert : EnzymeActivityLit) : Except String VerifiedEnzy
   let k := cert.rate.toRat
   let t := cert.time.toRat
   let Amin := cert.minActivity.toRat
+  let hs ← possible? [("time", t)]
   if hok : EnzymeActivityCheck A0 k t Amin then
-    pure ⟨A0, k, t, Amin, hok⟩
+    pure ⟨A0, k, t, Amin, hok, hs.down⟩
   else
     unless decide (0 ≤ A0 ∧ 0 ≤ k) do throw "initial, rate: must not be negative"
     throw s!"activity: about {showShort (A0 * ExpBounds.expLoQ (-(k * t)))} left, less than the \

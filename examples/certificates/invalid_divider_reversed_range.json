@@ -1,0 +1,10 @@
+{
+ "kind": "divider",
+ "supply": 5,
+ "r1Low": 10100,
+ "r1High": 9900,
+ "r2Low": 5050,
+ "r2High": 4950,
+ "low": 1.6,
+ "high": 1.72
+}

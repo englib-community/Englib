@@ -83,6 +83,9 @@ structure VerifiedRocketThrust where
   F : Rat
   /-- **Proof** of the check. -/
   ok : RocketThrustCheck m ve pe pa Ae F
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible :
+    Possible [("massFlow", m), ("exhaustSpeed", ve), ("exitPressure", pe), ("ambientPressure", pa)]
 
 /-- Validate a raw `rocket-thrust` certificate. -/
 def verifyRocketThrust (cert : RocketThrustLit) : Except String VerifiedRocketThrust := do
@@ -96,8 +99,10 @@ def verifyRocketThrust (cert : RocketThrustLit) : Except String VerifiedRocketTh
   let pa := cert.ambientPressure.toRat
   let Ae := cert.exitArea.toRat
   let F := cert.minThrust.toRat
+  let hs ← possible? [("massFlow", m), ("exhaustSpeed", ve), ("exitPressure", pe),
+    ("ambientPressure", pa)]
   if hok : RocketThrustCheck m ve pe pa Ae F then
-    pure ⟨m, ve, pe, pa, Ae, F, hok⟩
+    pure ⟨m, ve, pe, pa, Ae, F, hok, hs.down⟩
   else
     unless decide (0 ≤ Ae) do throw "exitArea: must not be negative"
     let got := RocketThrust.thrustQ m ve pe pa Ae

@@ -1,0 +1,7 @@
+{
+ "kind": "sprayer",
+ "flow": "-1/2000",
+ "speed": 2,
+ "width": 12,
+ "maxRate": 2.5e-05
+}

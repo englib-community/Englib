@@ -76,6 +76,8 @@ structure VerifiedGroundSample where
   g : Rat
   /-- **Proof** of the check. -/
   ok : GroundSampleCheck H p f g
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("height", H)]
 
 /-- Validate a raw `ground-sample` certificate. -/
 def verifyGroundSample (c : GroundSampleLit) : Except String VerifiedGroundSample := do
@@ -86,8 +88,9 @@ def verifyGroundSample (c : GroundSampleLit) : Except String VerifiedGroundSampl
   let p := c.pixel.toRat
   let f := c.focalLength.toRat
   let g := c.maxGsd.toRat
+  let hs ← possible? [("height", H)]
   if h : GroundSampleCheck H p f g then
-    pure ⟨H, p, f, g, h⟩
+    pure ⟨H, p, f, g, h, hs.down⟩
   else
     unless decide (0 ≤ p) do throw "pixel: must not be negative"
     unless decide (0 < f) do throw "focalLength: must be positive"

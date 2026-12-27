@@ -1,0 +1,9 @@
+{
+ "kind": "box-model",
+ "background": -20,
+ "flux": 0.5,
+ "length": 10000,
+ "wind": 3,
+ "mixingHeight": 500,
+ "maxConcentration": 25
+}

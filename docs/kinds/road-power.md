@@ -13,5 +13,7 @@ wheels; the check is exact, and the theorem covers every lower speed (`RoadLoad.
 for a grade see `grade`); the coefficients, from coast-down tests; the power at the wheels,
 after the losses of the drive train.
 
+**Inputs refused**: a negative `rolling`, `mass` or `gravity`.
+
 Schema: [`schemas/road-power.schema.json`](../../schemas/road-power.schema.json);
 authoritative definitions: `Englib/Automotive/RoadLoad.lean`, `Englib/Cert/Automotive/RoadLoad.lean`.

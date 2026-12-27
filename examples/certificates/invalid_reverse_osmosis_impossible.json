@@ -1,0 +1,9 @@
+{
+ "kind": "reverse-osmosis",
+ "permeability": 3e-12,
+ "pressure": 6000000,
+ "vantHoff": -2,
+ "concentration": 600,
+ "temperature": 298,
+ "minFlux": 9e-06
+}

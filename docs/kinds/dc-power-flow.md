@@ -73,3 +73,5 @@ participation factors (no N−2, ramping limits, protection or dynamics).
 `lines[j].susceptance must be > 0`, `angles[i]: the slack angle must be 0`,
 `Kirchhoff's current law fails at bus i: outflow …, injection …`,
 `lines[j]: flow … exceeds the limit …`.
+
+**Inputs refused**: `generatorContingencies` without a generator.

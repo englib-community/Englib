@@ -11,6 +11,8 @@ kg/m³, m/s², m, Pa.
 **What it does not prove**: hydrostatic pressure only; the allowable pressure comes from the hull's
 design and the rules used.
 
+**Inputs refused**: a negative `depth`.
+
 Schema: [`schemas/dive-depth.schema.json`](../../schemas/dive-depth.schema.json);
 authoritative definitions: `Englib/Maritime/DiveDepth.lean`,
 `Englib/Cert/Maritime/DiveDepth.lean`.

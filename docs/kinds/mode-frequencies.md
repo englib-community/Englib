@@ -25,3 +25,7 @@ that in every full set of modes, the MAC between `v` and the one mode `φ` in th
 least `mac`. Here MAC = `(φᵀ M v)² / (vᵀ M v · φᵀ M φ)`: it weighs each point by its mass, and 1
 means the same shape. The proof: write `v` as a sum of modes. The part made of other modes is at
 most `wᵀ M w / γ²`, where `γ` is how far `μ` sits inside the range (`Core.Modes.Shape`).
+
+**Inputs refused**: a structure with a mode that grows (`λ < 0`: it buckles, or a support is
+missing) faster than 0.1 Hz, as `√−λ / 2π` (`VerifiedModeFrequencies.steady`). Such a mode has no
+frequency, and would be counted as 0 Hz.

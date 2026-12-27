@@ -1,0 +1,10 @@
+{
+ "kind": "retaining-wall",
+ "k": "-1/3",
+ "soil": 18,
+ "height": 3,
+ "weight": 120,
+ "arm": 1,
+ "friction": 0.5,
+ "factor": 1.5
+}

@@ -1,0 +1,9 @@
+{
+ "kind": "road-power",
+ "rolling": "-1/100",
+ "mass": -1800,
+ "gravity": 9.81,
+ "drag": 0.3864,
+ "speed": 50,
+ "power": 60000
+}

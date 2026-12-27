@@ -12,6 +12,8 @@ At `w` of exit width per person, a total width `W` serves `W / w` people
 whoever writes it must cite; travel distance, the number of exits and their separation are other
 checks.
 
+**Inputs refused**: a negative `occupants`.
+
 Schema: [`schemas/egress-width.schema.json`](../../schemas/egress-width.schema.json);
 authoritative definitions: `Englib/Building/Egress.lean`,
 `Englib/Cert/Building/Egress.lean`.

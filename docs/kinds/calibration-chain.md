@@ -21,6 +21,9 @@ uncertainty built up so far is within it.
   already use up the limit, it says so.
 - A pass names the step closest to its limit and the uncertainty at the end of the chain.
 
+**Inputs refused**: a `coverage` that is not positive (with 0, every expanded uncertainty would be
+0).
+
 Schema: [`schemas/calibration-chain.schema.json`](../../schemas/calibration-chain.schema.json);
 definitions: `Englib/Practice/CalibrationChain.lean`,
 `Englib/Cert/Practice/CalibrationChain.lean`.

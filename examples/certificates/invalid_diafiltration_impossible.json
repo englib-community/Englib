@@ -1,0 +1,7 @@
+{
+ "kind": "diafiltration",
+ "initial": 100,
+ "diavolumes": 7,
+ "sieving": 100,
+ "maxLeft": 0.1
+}

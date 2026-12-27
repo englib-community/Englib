@@ -33,3 +33,7 @@ probability need assumptions about distributions that are not checked.
 Schema: [`schemas/measurement-uncertainty.schema.json`](../../schemas/measurement-uncertainty.schema.json);
 authoritative definitions: `Englib/Core/Formula/Uncertainty.lean`,
 `Englib/Cert/Core/Formula/Uncertainty.lean`.
+
+**Inputs refused**: a formula with no value at some point of the input ranges (a division by 0, a
+logarithm of a negative number, a table read outside its points: `VerifiedUncertainty.defined`), or
+with an input that is not in the list.

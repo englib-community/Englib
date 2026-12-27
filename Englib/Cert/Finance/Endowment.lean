@@ -66,6 +66,8 @@ structure VerifiedEndowment where
   s : Rat
   /-- **Proof** of the check. -/
   ok : EndowmentCheck g s
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [] [("spending", s)]
 
 /-- Validate a raw `endowment-spending` certificate. -/
 def verifyEndowment (c : EndowmentLit) : Except String VerifiedEndowment := do
@@ -74,8 +76,9 @@ def verifyEndowment (c : EndowmentLit) : Except String VerifiedEndowment := do
   checkVector "data" #[c.growth, c.spending] 2
   let g := c.growth.toRat
   let s := c.spending.toRat
+  let hs ← possible? [] [("spending", s)]
   if h : EndowmentCheck g s then
-    pure ⟨g, s, h⟩
+    pure ⟨g, s, h, hs.down⟩
   else
     let f := (1 + g) * (1 - s)
     let most := 1 - 1 / (1 + g)

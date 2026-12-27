@@ -1,0 +1,7 @@
+{
+ "kind": "pcr",
+ "initial": 100,
+ "efficiency": 90,
+ "cycles": 30,
+ "target": 1000000000
+}

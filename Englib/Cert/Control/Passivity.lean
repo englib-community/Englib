@@ -118,6 +118,7 @@ def passivityParts (c : PassivityLit) : Except String (Σ n m : Nat,
     (Fin n → Fin n → Rat) × (Fin n → Rat) × (Fin n ⊕ Fin m → Fin n ⊕ Fin m → Rat) ×
     (Fin n ⊕ Fin m → Rat)) := do
   let n := c.A.size
+  needSome "A" "state" n
   let m := (c.B.getD 0 #[]).size
   unless c.C.size = m do
     throw s!"C has {c.C.size} rows but B has {m} columns: passivity pairs each input with one \

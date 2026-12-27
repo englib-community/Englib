@@ -1,0 +1,9 @@
+{
+ "kind": "rocket-thrust",
+ "massFlow": 250,
+ "exhaustSpeed": 3000,
+ "exitPressure": 70000,
+ "ambientPressure": -101325,
+ "exitArea": 1,
+ "minThrust": 700000
+}

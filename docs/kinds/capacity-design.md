@@ -13,6 +13,9 @@ unit force of that fuse, from the equilibrium of a free body or a code's formula
 from `other` actions the fuses do not limit (gravity; default 0), its `strength` and `reverse`,
 or `"oneSided": true` for no limit the other way. The terms list their fuses in the order of
 `fuses`, each once.
+**Inputs refused**: no protected part; an amplification `factor` or `cap` that is not positive; a
+constraint with `lower` above `upper`, which no forces satisfy.
+
 Schema: [`schemas/capacity-design.schema.json`](../../schemas/capacity-design.schema.json);
 definitions: `Englib/Core/Reliability/Hierarchy.lean`,
 `Englib/Cert/Core/Reliability/Hierarchy.lean`.

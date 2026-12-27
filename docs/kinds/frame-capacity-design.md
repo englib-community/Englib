@@ -51,3 +51,5 @@ protect, which are the code's (cite issuer, edition and clause); that the overst
 the real strength (evidence); and that the real frame forms the intended mechanism. A demand
 is a combination of `fx` and `fy`: the axial force and the shear of an inclined member, whose
 direction cosines are irrational in general, are the producer's to bound.
+
+**Inputs refused**: no protected part.

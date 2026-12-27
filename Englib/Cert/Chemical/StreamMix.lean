@@ -78,6 +78,8 @@ structure VerifiedStreamMix where
   cmax : Rat
   /-- **Proof** of the check. -/
   ok : StreamMixCheck m1 c1 m2 c2 cmax
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("concentration1", c1), ("concentration2", c2)]
 
 /-- Validate a raw `stream-mix` certificate. -/
 def verifyStreamMix (cert : StreamMixLit) : Except String VerifiedStreamMix := do
@@ -90,8 +92,9 @@ def verifyStreamMix (cert : StreamMixLit) : Except String VerifiedStreamMix := d
   let m2 := cert.flow2.toRat
   let c2 := cert.concentration2.toRat
   let cmax := cert.maxConcentration.toRat
+  let hs ← possible? [("concentration1", c1), ("concentration2", c2)]
   if hok : StreamMixCheck m1 c1 m2 c2 cmax then
-    pure ⟨m1, c1, m2, c2, cmax, hok⟩
+    pure ⟨m1, c1, m2, c2, cmax, hok, hs.down⟩
   else
     unless decide (0 ≤ m1 ∧ 0 ≤ m2) do throw "flow1, flow2: must not be negative"
     unless decide (0 < m1 + m2) do throw "flow1, flow2: the total must be positive"

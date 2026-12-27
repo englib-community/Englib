@@ -79,6 +79,8 @@ structure VerifiedLightTie where
   M : Rat
   /-- **Proof** of the check. -/
   ok : LightTieCheck rho sigma L F M
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("length", L), ("force", F)]
 
 /-- Validate a raw `light-tie` certificate. -/
 def verifyLightTie (cert : LightTieLit) : Except String VerifiedLightTie := do
@@ -90,8 +92,9 @@ def verifyLightTie (cert : LightTieLit) : Except String VerifiedLightTie := do
   let L := cert.length.toRat
   let F := cert.force.toRat
   let M := cert.maxMass.toRat
+  let hs ← possible? [("length", L), ("force", F)]
   if hok : LightTieCheck rho sigma L F M then
-    pure ⟨rho, sigma, L, F, M, hok⟩
+    pure ⟨rho, sigma, L, F, M, hok, hs.down⟩
   else
     unless decide (0 < rho ∧ 0 < sigma) do throw "density, strength: must be positive"
     unless decide (0 ≤ L * F) do throw "length, force: their product must not be negative"

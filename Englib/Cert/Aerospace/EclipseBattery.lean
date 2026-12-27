@@ -78,6 +78,10 @@ structure VerifiedEclipseBattery where
   C : Rat
   /-- **Proof** of the check. -/
   ok : EclipseBatteryCheck P t d eta C
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible :
+    Possible [("power", P), ("eclipse", t), ("capacity", C)]
+      [("depth", d), ("efficiency", eta)]
 
 /-- Validate a raw `eclipse-battery` certificate. -/
 def verifyEclipseBattery (cert : EclipseBatteryLit) : Except String VerifiedEclipseBattery := do
@@ -89,8 +93,10 @@ def verifyEclipseBattery (cert : EclipseBatteryLit) : Except String VerifiedEcli
   let d := cert.depth.toRat
   let eta := cert.efficiency.toRat
   let C := cert.capacity.toRat
+  let hs ← possible? [("power", P), ("eclipse", t), ("capacity", C)]
+    [("depth", d), ("efficiency", eta)]
   if hok : EclipseBatteryCheck P t d eta C then
-    pure ⟨P, t, d, eta, C, hok⟩
+    pure ⟨P, t, d, eta, C, hok, hs.down⟩
   else
     unless decide (0 < d ∧ 0 < eta) do throw "depth, efficiency: must be positive"
     throw s!"battery: {showShort (EclipseBattery.neededQ P t d eta)} Wh needed, more than the \

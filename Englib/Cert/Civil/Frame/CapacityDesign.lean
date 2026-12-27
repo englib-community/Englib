@@ -354,6 +354,7 @@ def verifyFrameCD (c : FrameCDLit) : Except String VerifiedFrameCD := do
     -- parts
     let mut parts : Array (Part f) := #[]
     let mut bodies : Array (Frame.FreeBody n m × List (Nat × Rat)) := #[]
+    needSome "parts" "protected part" c.parts.size
     for P in c.parts, p in [0:c.parts.size] do
       let w := s!"parts[{p}] ({P.name})"
       checkVector w (#[P.strength] ++ P.reverse.toArray ++ P.other.toArray)

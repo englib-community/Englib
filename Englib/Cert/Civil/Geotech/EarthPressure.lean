@@ -70,6 +70,8 @@ structure VerifiedRetainingWall where
   w : Geotech.Wall
   /-- **Proof** of the check. -/
   ok : w.Check
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("pressureCoefficient", w.k)]
 
 /-- Validate a raw `retaining-wall` certificate. -/
 def verifyRetainingWall (c : RetainingWallLit) : Except String VerifiedRetainingWall := do
@@ -78,7 +80,8 @@ def verifyRetainingWall (c : RetainingWallLit) : Except String VerifiedRetaining
   checkVector "data" #[c.k, c.soil, c.height, c.weight, c.arm, c.friction, c.factor] 7
   let w : Geotech.Wall := ⟨c.k.toRat, c.soil.toRat, c.height.toRat, c.weight.toRat, c.arm.toRat,
     c.friction.toRat, c.factor.toRat⟩
-  if h : w.Check then pure ⟨w, h⟩
+  let hs ← possible? [("pressureCoefficient", w.k)]
+  if h : w.Check then pure ⟨w, h, hs.down⟩
   else
     unless decide (0 ≤ w.soil ∧ 0 ≤ w.height) do throw "soil, height: must not be negative"
     unless decide (1 ≤ w.factor) do throw "factor: must be at least 1"

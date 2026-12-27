@@ -71,6 +71,8 @@ structure VerifiedOxideReduction where
   T : Rat
   /-- **Proof** of the check. -/
   ok : OxideReductionCheck dH dS T
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [("temperature", T)]
 
 /-- Validate a raw `oxide-reduction` certificate. -/
 def verifyOxideReduction (cert : OxideReductionLit) : Except String VerifiedOxideReduction := do
@@ -80,8 +82,9 @@ def verifyOxideReduction (cert : OxideReductionLit) : Except String VerifiedOxid
   let dH := cert.enthalpy.toRat
   let dS := cert.entropy.toRat
   let T := cert.temperature.toRat
+  let hs ← possible? [("temperature", T)]
   if hok : OxideReductionCheck dH dS T then
-    pure ⟨dH, dS, T, hok⟩
+    pure ⟨dH, dS, T, hok, hs.down⟩
   else
     unless decide (0 < dS) do throw "entropy: must be positive for this check"
     throw s!"reduction: ΔG = {showShort (Ellingham.gibbsQ dH dS T)} J/mol at {showShort T} K. It \

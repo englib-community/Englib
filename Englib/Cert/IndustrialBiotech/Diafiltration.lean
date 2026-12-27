@@ -75,6 +75,8 @@ structure VerifiedDiafiltration where
   C : Rat
   /-- **Proof** of the check. -/
   ok : DiafiltrationCheck C0 N s C
+  /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
+  possible : Possible [] [("sieving", s)]
 
 /-- Validate a raw `diafiltration` certificate. -/
 def verifyDiafiltration (cert : DiafiltrationLit) : Except String VerifiedDiafiltration := do
@@ -85,8 +87,9 @@ def verifyDiafiltration (cert : DiafiltrationLit) : Except String VerifiedDiafil
   let N := cert.diavolumes.toRat
   let s := cert.sieving.toRat
   let C := cert.maxLeft.toRat
+  let hs ← possible? [] [("sieving", s)]
   if hok : DiafiltrationCheck C0 N s C then
-    pure ⟨C0, N, s, C, hok⟩
+    pure ⟨C0, N, s, C, hok, hs.down⟩
   else
     unless decide (0 ≤ C0 ∧ 0 ≤ s) do throw "initial, sieving: must not be negative"
     throw s!"left: up to {showShort (C0 * ExpBounds.expHiQ (-(N * s)))}, above the {showShort C} \

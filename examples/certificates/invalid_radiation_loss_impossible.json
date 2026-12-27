@@ -1,0 +1,8 @@
+{
+ "kind": "radiation-loss",
+ "emissivity": 0.9,
+ "area": 2,
+ "surface": 373,
+ "surroundings": -293,
+ "maxLoss": 1250
+}

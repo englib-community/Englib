@@ -1,0 +1,9 @@
+{
+ "kind": "fibre",
+ "power": 0,
+ "attenuation": 0.35,
+ "length": -40,
+ "losses": 2,
+ "sensitivity": -28,
+ "margin": 3
+}
