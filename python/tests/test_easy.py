@@ -1122,7 +1122,7 @@ class WithChecker(Case):
             x = e.exception.counterexample
             self.assertLessEqual(2 + x["a"] - 2 * x["b"], 1.5)
             self.assertTrue(self.guard(ensures=lambda y, b: (y.high >= y.low + 1.5) | (b >= 0.2),
-                                       name="or", arithmetic=real).prove())
+                                       name=f"or{real}", arithmetic=real).prove())
         with self.assertRaises(englib.NotProven) as e:    
             # true at the limit, but not with rounding
             self.guard(ensures=lambda y: y.high >= y.low + 1.0000000000000002, name="near").prove()

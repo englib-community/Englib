@@ -54,6 +54,14 @@ def longer(w, L):
 
 attempt("beams up to 6.6 m", longer.prove)
 
+# The same question once, without a decorator; a comparison needs one answer for all inputs.
+attempt("is the stress positive?", lambda: englib.prove(
+    stress, lambda s: s >= 0, w=(20e3, 25e3), L=(5.8, 6.2)).summary)
+try:
+    englib.prove(lambda L: 1 / L if L > 6 else 0, lambda y: y <= 1, L=(5.8, 6.2))
+except TypeError as e:
+    print(f"a formula with `if`: {e}")
+
 # 2. A network
 # --------------------------------------------------------------------------------------
 

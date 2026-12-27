@@ -1,6 +1,7 @@
 """Tests of the command ``englib`` and of the pytest plugin, with a stand-in for the checker."""
 
 import contextlib
+import importlib.metadata
 import importlib.util
 import io
 import json
@@ -142,9 +143,11 @@ class Command(unittest.TestCase):
 @unittest.skipIf(importlib.util.find_spec("pytest") is None, "needs pytest")
 class Plugin(unittest.TestCase):
     def pytest(self, folder, *args, **env):
+        # an installed package has loaded the plugin already
+        known = any(e.name == "englib" for e in importlib.metadata.entry_points(group="pytest11"))
+        load = [] if known else ["-p", "englib_pytest"]
         return subprocess.run(
-            [sys.executable, "-m", "pytest", "-p", "englib_pytest", "-p", "no:cacheprovider",
-             *args],
+            [sys.executable, "-m", "pytest", *load, "-p", "no:cacheprovider", *args],
             cwd=folder, capture_output=True, text=True,
             env={**os.environ, "PYTHONPATH": str(ROOT / "python"), "PYTHONDONTWRITEBYTECODE": "1",
                  "ENGLIB_MODE": "", **env})
@@ -165,7 +168,7 @@ class Plugin(unittest.TestCase):
             (folder / "test_usual.py").write_text(
                 "import sys\ndef test_light(): assert 'englib_cert' not in sys.modules\n")
             r = self.pytest(folder)
-            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr[-1500:])
             self.assertNotIn("englib ==", r.stdout)
             (folder / "beam.py").write_text(BEAM.format(limit=9, factor=2))
             r = self.pytest(folder)
