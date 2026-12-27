@@ -120,8 +120,8 @@ structure OnnxVnnlibLit where
   property : TextFile
   /-- A proof tree in preorder for each disjunct (empty for a disjunct whose box is empty). -/
   proofs : Array (Array GraphStepLit)
-  /-- Nodes that are nearly the same, for networks that are: `[s, t, n]` says it of the nodes `s + i`
-  and `t + i` for `i < n`. The checker then bounds their differences too. -/
+  /-- Nodes that are nearly the same, for networks that are: `[s, t, n]` says it of the nodes
+  `s + i` and `t + i` for `i < n`. The checker then bounds their differences too. -/
   twins : Option (Array (Array Nat)) := none
   /-- A name for the network or the property (optional). -/
   name : Option String := none

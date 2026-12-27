@@ -233,9 +233,9 @@ def query (a : String) : String :=
   (assert (and (<= 0 X_0) (<= X_0 2)))(assert (and (<= 0 X_1) (<= X_1 2)))" ++ a
 /-- The verdict of a certificate: the number of disjuncts, or the message. -/
 def verdict (files : List (Option String × ByteArray)) (text : String)
-    (proofs : Array (Array GraphStepLit)) : String :=
+    (proofs : Array (Array GraphStepLit)) (twins : Option (Array (Array Nat)) := none) : String :=
   match verifyOnnxVnnlib ⟨"onnx-vnnlib-proof", (files.map fun f => ⟨f.1, ⟨f.2⟩⟩).toArray, ⟨text⟩,
-    proofs, none⟩ with
+    proofs, twins, none⟩ with
   | .ok V => s!"unsat {V.proofs.length}"
   | .error e => e
 /-- The leaf with the checker's own slopes. -/
@@ -295,6 +295,14 @@ def full : Array GraphStepLit :=
 #guard has (verdict [(some "f", clip)] (twice "equal-to" "") #[full]) "2 are declared"
 #guard has (verdict [(some "f", clip), (some "h", clip)] (twice "equal-to" "") #[full])
   "one file named g"
+-- one network twice, on the same input: the outputs are equal, which the differences show at once
+#guard [none, some #[#[1, 5, 4]]].map (fun t => verdict (two clip) (twice "equal-to"
+    "(assert (== U[0,0] V[0,0]))(assert (< Q[0,0] (- P[0,0] 0.01)))") #[#[ranges, leaf]] t ==
+  "unsat 1") == [false, true]
+-- twins that do not exist
+#guard ["give [first", "must exist", "must exist"] == [#[1, 5], #[5, 1, 4], #[1, 5, 90]].map fun t =>
+  let e := verdict (two clip) (twice "equal-to" "(assert (< Q[0,0] P[0,0]))") #[full] (some #[t])
+  if has e "give [first" then "give [first" else if has e "must exist" then "must exist" else e
 -- the inner tensor: P = R[0,0] - R[0,1]
 #guard verdict (two clip) (twice "equal-to"
   "(assert (!= P[0,0] (- R[0,0] R[0,1])))") #[#[weigh 0 1], #[weigh 0 1]] == "unsat 2"

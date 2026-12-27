@@ -122,7 +122,8 @@ def quick (Q : Query) (t : Tree) : Bool :=
     let ts := GraphFast.todo exactA Q t k.st [] []
     let ls := ((ts.map (·.o)).map (GraphFast.laneOf Q.ops)).toArray
     match Sweep.run (GraphFast.stepAt Q.ops k ls (GraphFast.marks {} Q.ops k ts)) k.cells.size
-      (ts.map fun t => GraphFast.intPlane GraphFast.formBits k.at k.lo (GraphFast.goalPlane Q t.o)) with
+      (ts.map fun t => GraphFast.intPlane GraphFast.formBits k.at k.lo
+        (GraphFast.goalPlane Q t.o)) with
     | none => false
     | some vs => (ts.zip vs).all fun p => GraphFast.goalOk p.1.o p.2
 
@@ -138,7 +139,8 @@ def flat : Tree := .split 1 1 0 (.split 3 2 0 (.leaf [{}, {}]) (.leaf [{}, {}]))
 
 /-- `weights` with each entry changed by at most `d`. -/
 def changed (m n seed : Nat) (d : Rat) : Array (Array (Nat × Rat)) :=
-  (weights m n seed).mapIdx fun i r => r.map fun p => (p.1, p.2 + if (i + p.1) % 2 = 0 then d else -d)
+  (weights m n seed).mapIdx fun i r => r.map fun p =>
+    (p.1, p.2 + if (i + p.1) % 2 = 0 then d else -d)
 
 /-- A network with a residual connection (nodes 1 to 5), its copy with weights changed by at most
 `d` (6 to 10), and the difference of the outputs (12). -/
@@ -162,8 +164,8 @@ width of the outputs. -/
   GraphFast.check (nearly (1 / 1000) (3 / 100) (-1)) plain twins
 #guard !GraphFast.check (nearly (1 / 1000) (3 / 10)) plain
 /- What the check proves holds at the points of a grid, for any pairs, right or wrong. -/
-#guard [twins, [(1, 7)], [(2, 8), (1, 7)], [(7, 1), (3, 9), (5, 11)], [(0, 7), (6, 12), (3, 40)]].all
-  fun ps => [(1 : Rat), -1].all fun s =>
+#guard [twins, [(1, 7)], [(2, 8), (1, 7)], [(7, 1), (3, 9), (5, 11)],
+    [(0, 7), (6, 12), (3, 40)]].all fun ps => [(1 : Rat), -1].all fun s =>
     let e := least fun e => GraphFast.check (nearly (1 / 50) e s) plain ps
     (List.range 25).all fun i =>
       let x : Array Rat := #[(i % 5 : Nat) / 2 - 1, (i / 5 : Nat) / 2 - 1]

@@ -191,8 +191,8 @@ def caseOk (ops : Array GOp) (n m : Nat) (c : List Atom) (t : Option Tree)
     | none => false
     | some t => GraphFast.check Q t tw
 
-/-- What a disjunct asks to check: nothing if its box is empty; `none` if it has no box, or no proof.
--/
+/-- What a disjunct asks to check: nothing if its box is empty; `none` if it has no box, or no
+proof. -/
 def jobOf (ops : Array GOp) (n m : Nat) (c : List Atom) (t : Option Tree) :
     Option (Option GraphFast.Job) :=
   match mkCase ops n m c with

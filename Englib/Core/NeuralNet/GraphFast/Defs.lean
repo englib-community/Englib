@@ -288,7 +288,8 @@ def lessRow (a b : Array (Nat × Rat)) : Array (Nat × Rat) :=
 
 /-- The twins given by pairs `(s, t)`: node `t` has the twin `s`. -/
 def twinsOf (ops : Array GOp) (ps : List (Nat × Nat)) : Twins :=
-  let tw := ps.foldl (fun a p => a.setIfInBounds p.2 (some p.1)) (Array.replicate (ops.size + 1) none)
+  let tw := ps.foldl (fun a p => a.setIfInBounds p.2 (some p.1))
+    (Array.replicate (ops.size + 1) none)
   { of := tw,
     rows := (Array.range ops.size).map fun i =>
       match ops.getD i default, tw.getD (i + 1) none with
@@ -317,7 +318,8 @@ def lessTerms (r : Option (FRow × Nat × Nat × Nat)) (d : FRow) (s X : Nat) :
 their inputs (`r`, from number `o`; nothing when they read the same node), plus the difference of
 the maps of the input of the second (`d`, from number `s`). `m` and `m'` are the numbers of entries,
 `X` and `X'` bounds of their sizes; `[l, u]` is known of the difference. -/
-def lessCell (r : Option (FRow × Nat × Nat × Nat)) (d : FRow) (s m X : Nat) (b e l u : Rat) : Cell :=
+def lessCell (r : Option (FRow × Nat × Nat × Nat)) (d : FRow) (s m X : Nat) (b e l u : Rat) :
+    Cell :=
   if d.top ≤ m ∧ r.all (fun q => decide (q.1.top ≤ q.2.2.1)) then
     let t := lessTerms r d s X
     { lo := t.1, same := true, c := dn fracBits (b - e) - (t.2 : Int),
@@ -460,8 +462,9 @@ def sweepRanges (cells : Array Cell) (o : Nat) (js : List Nat) : Option (List (N
   (Sweep.run (fun n => .cell (cells.getD n default)) cells.size (js.flatMap fun j =>
     [(#[(o + j, 2 ^ formBits)], 0), (#[(o + j, -2 ^ formBits)], 0)])).map (pairUp js)
 
-/-- `f` applied to each entry, on several cores when there are several. A task that waits for another
-one keeps its memory while others start, so a single piece of work gets no task of its own. -/
+/-- `f` applied to each entry, on several cores when there are several. A task that waits for
+another one keeps its memory while others start, so a single piece of work gets no task of its own.
+-/
 def onCores {α β : Type} (f : α → β) : List α → List β
   | [a] => [f a]
   | l => Par.map 1 f l
@@ -628,8 +631,9 @@ def ownStep (ops : Array GOp) (k : Known) (ls : Array Lane) (i j : Nat) (q : Cel
   | i + 1 =>
     let op := ops.getD i default
     let ss := slots k.st.bs op j
-    if ss.isEmpty || !(ss.all fun t => decide (t.1 ≤ i) && decide (t.2 < (nodeB k.st.bs t.1).1.size))
-    then .cell q
+    if ss.isEmpty ||
+        !(ss.all fun t => decide (t.1 ≤ i) && decide (t.2 < (nodeB k.st.bs t.1).1.size)) then
+      .cell q
     else .own (ss.map fun t => k.at t.1 t.2) fun r x =>
       let L := ls.getD r default
       let A := real x
@@ -669,7 +673,8 @@ def marks (T : Twins) (ops : Array GOp) (k : Known) (ts : List Todo) :
   cuts.foldl (fun a c => match c with
     | none => a
     | some (s, j) => (List.range ops.size).foldl (fun a i =>
-      (touched k.st.bs (ops.getD i default) s j).foldl (fun a j => put a (i + 1) j) a) (put a s j)) a
+      (touched k.st.bs (ops.getD i default) s j).foldl (fun a j => put a (i + 1) j) a)
+      (put a s j)) a
 
 /-- What takes entry `n` back: its cell, or a form of its own in each lane where it has a mark. -/
 def stepAt (ops : Array GOp) (k : Known) (ls : Array Lane) (ms : Array (Option (Nat × Nat)))
@@ -818,7 +823,8 @@ def jobsOk (ar : Arith) (ops : Array GOp) (tab : Array IRows) (frows : Array (Ar
           | [] => true
           | ts => todoOk q.1 tab T k.get ts) &&
         (onCores (fun p => jobOk ar ops tab frows T p.1 p.2)
-          (jobsOf ar ops (((q :: qs).map fun q => treeSize q.2 + 1).sum + 1) st (q :: qs) [])).all id
+          (jobsOf ar ops (((q :: qs).map fun q => treeSize q.2 + 1).sum + 1) st (q :: qs)
+            [])).all id
 
 end GraphFast
 
