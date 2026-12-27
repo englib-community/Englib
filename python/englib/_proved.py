@@ -489,8 +489,8 @@ def sample(fn, arguments, tree: dict, box: list) -> None:
     size = max((abs(v) for _, v in pairs if math.isfinite(v)), default=0.0)
     for a, b in pairs:
         if math.isfinite(b) and not abs(a - b) <= NEAR * size:
-            raise ValueError(f"the function gives {show(a)} where the formula that was read from it "
-                             f"gives {show(b)}: does it look at the type of its inputs, or use "
+            raise ValueError(f"the function gives {show(a)} where the formula that was read from "
+                             f"it gives {show(b)}: does it look at the type of its inputs, or use "
                              "random numbers? Only a formula can be proved")
 
 
@@ -649,6 +649,9 @@ def mode_of(mode) -> str:
 P = typing.ParamSpec("P")
 R = typing.TypeVar("R")
 
+#: The folder of this package.
+_OWN = os.path.dirname(os.path.abspath(__file__))
+
 #: Where an object keeps the guards of its methods (in its ``__dict__``).
 _KEPT = "_englib_guards"
 
@@ -706,6 +709,13 @@ class Guarded(typing.Generic[P, R]):
         self.name: str = name or _own_name(fn, store)
         self._path = _path_of(fn, self.name, store)
         self._owner = owner
+        #: the file and the line of the function, or of the claim about a network
+        code = getattr(fn, "__code__", None)
+        if code is None or os.path.dirname(code.co_filename) == _OWN:
+            frame = _caller()[0]
+            self.where = (frame.f_code.co_filename, frame.f_lineno)
+        else:
+            self.where = (code.co_filename, code.co_firstlineno)
         self._problem = self._failure = None
         self.proof: Proof | None = None
         self._tried = False
@@ -962,12 +972,17 @@ class Guarded(typing.Generic[P, R]):
             _warn(text)
 
 
+def _caller():
+    """The frame of the user's program that led here, and how many frames it is away."""
+    frame, level = sys._getframe(1), 1
+    while frame.f_back and os.path.dirname(frame.f_code.co_filename) == _OWN:
+        frame, level = frame.f_back, level + 1
+    return frame, level
+
+
 def _warn(message: str) -> None:
     """A warning at the line of the user's program that led here."""
-    frame, level = sys._getframe(1), 2
-    while frame.f_back and Path(frame.f_code.co_filename).parent == Path(__file__).parent:
-        frame, level = frame.f_back, level + 1
-    warnings.warn(message, stacklevel=level)
+    warnings.warn(message, stacklevel=_caller()[1])
 
 
 def _forget(ref) -> None:

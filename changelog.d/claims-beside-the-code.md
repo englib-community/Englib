@@ -12,3 +12,15 @@
   (`examples/stored-proofs`). Modes `auto`, `stored` and `check` (`ENGLIB_MODE`).
 - `englib.solve` and the other checks now raise `englib.CheckerMissing` (still a `RuntimeError`) when the
   checker gives no clear answer, and `Disproved`, `OutsideProof`, `StaleProof` are told apart.
+- `englib.prove(function_or_network, claim, **ranges)` proves a claim once, without a decorator. Functions with
+  `englib.proved` also take numpy arrays and pandas columns (the exception names the row), dictionaries,
+  dataclasses and methods, and ranges in annotations (`englib.Range`).
+- The command `englib prove | check | status` for the stored proofs of a project, with exit statuses for continuous
+  integration, and a pytest plugin (`pytest --englib`): each claim is a test, with one summary of what is assumed.
+- **Fixed**: `if x == 3` in a formula given to `robust`, `within` or `root` was read as false without a word, so the
+  proof could be about another function. A comparison now needs one answer on the whole ranges, or raises an error
+  that names the line. Constants of the type `np.float64` work again with numpy 2. `x ** 0.25` works, and
+  so do `abs`, `np.minimum`, `np.maximum` and `np.hypot`.
+- `englib.solve(K, f, x)` no longer accepts a wrong `x` with a large error in its summary: beyond 0.1 % it raises
+  (`rel=None` gives the old behaviour). `within` and `robust` raise `Disproved`, with the inputs, for a false limit.
+  Searches that find nothing raise `NotProven` (still a `ValueError` where it was one) and respect `strict=False`.

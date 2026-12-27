@@ -2,6 +2,9 @@
 
     python3 -m englib REQUEST.json        (or the request on standard input)
 
+``python3 -m englib prove | check | status`` is another thing: the command ``englib``, for the
+stored proofs of a project (`englib._command`).
+
 The request is ``{"check": NAME, "args": {...}}`` with NAME one of solve, frequencies,
 buckling, within, root, linprog and ivp, and the arguments of the function of that name in
 `englib`. Numbers may be JSON numbers or text: "0.1", "1/3" and "2.5e-3" are read exactly.
@@ -74,6 +77,9 @@ def run(req: dict) -> dict:
 
 
 def main(argv: list[str]) -> int:
+    if len(argv) > 1 and argv[1] in ("prove", "check", "status", "-h", "--help"):
+        from englib._command import main as command
+        return command(argv[1:])
     try:
         text = open(argv[1]).read() if len(argv) > 1 else sys.stdin.read()
         ans = run(json.loads(text))

@@ -432,6 +432,8 @@ vibration = 0.4 is outside the proved range, 0 to 0.3: nothing is proved for thi
   found there, and nothing is searched.
 - **Each call** checks that the inputs are in the box. A vibration of 0.4 is not, so nothing is proved for it, and
   the call raises `OutsideProof`. A proof is only about its box, and this check keeps you inside.
+- You can also give **columns** of numbers, from numpy or pandas. Then every row is calculated, and the exception
+  names the first row that is outside.
 
 The function must return the output of the network as it is. What you do with the answer, for example to stop the
 pump, comes after the call.
@@ -563,17 +565,14 @@ in practice.
 
 If the search finds an input for which the claim is false, it raises an exception with this input. In the short way
 this is `englib.Disproved`. Englib first runs the network at this input, to be sure. We use that to look for the
-highest vibration without a false alarm. Here we decorate the network itself, without a function around it:
+highest vibration without a false alarm. There is no function to guard here, only a question. So we ask it once, with
+`englib.prove`:
 
 ```python
-def silent_up_to(top):
-    return englib.proved(flow=(0, 1), vibration=(0, top),
-                         ensures=lambda y: y.normal >= y.alarm,
-                         name=f"silent up to {top}")(monitor)
-
 for top in (0.32, 0.33, 0.34):
     try:
-        silent_up_to(top).prove()
+        englib.prove(monitor, lambda y: y.normal >= y.alarm,
+                     flow=(0, 1), vibration=(0, top))
         print(top, "proved: no alarm")
     except englib.Disproved as e:
         x = e.counterexample
@@ -590,8 +589,10 @@ for top in (0.32, 0.33, 0.34):
 So the monitor is silent for certain up to 3.3 mm/s, and not up to 3.4 mm/s. This number can go into a
 design review: it can be compared with the requirement.
 
-`prove()` proves the claim now, without a call. There is a second exception, `englib.NotProven`: no proof was found,
-and no such input either. Then you do not know: the claim may be true or false (section 2).
+`englib.prove` stores nothing and guards no calls. For a function in a program, use `@englib.proved`.
+
+There is a second exception, `englib.NotProven`: no proof was found, and no such input either. Then you do not know:
+the claim may be true or false (section 2).
 
 ### Richer questions
 
@@ -613,13 +614,10 @@ vibration is at least 0.3". It means the same as "at every input, there is no al
 at least 0.3":
 
 ```python
-@englib.proved(flow=(0, 1), vibration=(0, 1),
-               ensures=lambda y, vibration:
-                   (y.normal >= y.alarm) | (vibration >= 0.3))
-def watch(flow, vibration):
-    return monitor(flow, vibration)
-
-print("proved:", watch.prove().ok)
+p = englib.prove(monitor, lambda y, vibration:
+                     (y.normal >= y.alarm) | (vibration >= 0.3),
+                 flow=(0, 1), vibration=(0, 1))
+print("proved:", p.ok)
 ```
 
 ```text
@@ -920,22 +918,16 @@ The budget is a good way to think. For a report, one proof that says it all is b
 `englib.network` **how the network runs**. The claim is then about the scores **as the device calculates them**:
 
 ```python
-def try_on(device, name):
-    guarded = englib.proved(flow=(0, 1), vibration=(0, 0.3),
-                            ensures=lambda y: y.normal >= y.alarm,
-                            name=name)(device)
-    try:
-        guarded.prove()
-        print(name, "proved")
-    except englib.NotProven:
-        print(name, "not enough margin")
-
 int8 = dict(layers=layers, output_scales=scales,
             input_scale=F(1, 255), input_min=-128, input_max=127,
             rounding="tiesAway")
-try_on(englib.network(NET, **NAMES, format="binary16"), "binary16")
-try_on(englib.network(NET, **NAMES, integers=int8), "int8")
-try_on(englib.network(NET, **NAMES, format="bfloat16"), "bfloat16")
+for name, how in [("binary16", dict(format="binary16")),
+                  ("int8", dict(integers=int8)),
+                  ("bfloat16", dict(format="bfloat16"))]:
+    device = englib.network(NET, **NAMES, **how)
+    p = englib.prove(device, lambda y: y.normal >= y.alarm,
+                     flow=(0, 1), vibration=(0, 0.3), strict=False)
+    print(name, "proved" if p.ok else "not enough margin")
 ```
 
 ```text
@@ -944,13 +936,14 @@ int8 proved
 bfloat16 not enough margin
 ```
 
-For bfloat16, no proof was found, and no input with a false alarm either. The errors *could* add up to more than
+With `strict=False`, a claim that is not proved gives a result that is not `ok`, in place of an exception. For bfloat16,
+no proof was found, and no input with a false alarm either. The errors *could* add up to more than
 the margin. That they do is not shown. A mixture of formats, such as "bfloat16, sums in 32", is possible only in the
 long way, with `relu_deployed_certificate`.
 
 Behind this are the checks [`net-graph-deployed`](kinds/net-graph-deployed.md) and
 [`relu-deployed`](kinds/relu-deployed.md), which take the gap into account by themselves. In all the
-examples with `englib.proved` above, the claim was already about the network as it runs in binary64. To leave the
+examples with `englib.proved` and `englib.prove` above, the claim was already about the network as it runs in binary64. To leave the
 rounding out, you must write it: `arithmetic="real"`.
 
 You can now write in a report: *for every flow, and every vibration up to 3 mm/s, the scores calculated in
@@ -1648,8 +1641,9 @@ what happens where the program runs:
 | in service | `stored` | nothing is searched, and the checker is not needed; the stored file is trusted |
 
 In the last two, a proof that is missing or no longer fits the network raises `StaleProof`. So if somebody trains the
-network again and forgets the proof, the tests that call the function fail. The page [stored proofs](stored-proofs.md) describes the files,
-also for other languages.
+network again and forgets the proof, the tests that call the function fail. The command `englib check .` does this for all the functions of a
+project, without any test, and `pytest --englib` makes a test of each one ([daily usage](daily-usage.md)). The page
+[stored proofs](stored-proofs.md) describes the files, also for other languages.
 
 **With certificates of any kind**, keep them next to the model, and let your continuous integration check them at
 each change. `englib.require(certificate)` raises an exception unless the checker accepts it.

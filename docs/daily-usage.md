@@ -39,6 +39,14 @@ Disproved: claims_beside_code.longer: result <= 235000000, for w from 20000 to 2
 L = 6.6 the result is 244390000. A fix that passes the check: keep L at 6.471 or less (now up to 6.6).
 ```
 
+### Ask once, without a decorator
+
+`englib.prove` answers one question now. It stores nothing and guards no calls:
+
+```python
+p = englib.prove(stress, lambda s: s >= 0, w=(20e3, 25e3), L=(5.8, 6.2))     # a Proof, or it raises
+```
+
 ### The same for a neural network
 
 `englib.network` takes the layers (weights and biases, with a ReLU between them), the path of an ONNX file, or a
@@ -59,6 +67,47 @@ proof is not used: the call raises `StaleProof` until you read the network again
 
 The function must return the output of the network as it is. The network must get the inputs as they are. Anything
 else would not be what was proved, and raises an exception.
+
+### What a formula may contain
+
+`+ - * / **`, numbers, and numpy functions: `np.sqrt`, `np.exp`, `np.log`, `np.sin`, `np.abs`, `np.hypot`, … Use
+these in place of those of `math`, which take only one number at a time.
+
+**`if`, `min` and `max`.** Englib reads the function once, for whole ranges. So a comparison in it must have *the same
+answer for every input in the ranges*. With spans from 5.8 to 6.2 m, `if L > 5:` is fine, and `if L > 6:` is not. Then
+you get an error that names the line:
+
+```text
+TypeError: beam.stress: Englib cannot read this function (beam.py, line 7: `if L > 6:`): L > 6 does not have one
+answer for all inputs in the ranges, or Englib cannot see it. State one claim for each side, with ranges on which
+the answer stays the same
+```
+
+For the smaller or the greater of two numbers, write `np.minimum(a, b)` or `np.maximum(a, b)`. This works for all
+ranges, but a claim close to the limit may then stay without a proof.
+
+### Inputs
+
+| Your inputs | How to write the range, and the call |
+|---|---|
+| a number | `L=(5.8, 6.2)`; one number, `L=6`, if it does not change |
+| a parameter with a default, `k=1.5` | nothing: it stays at this number |
+| numpy arrays, columns of a pandas table | the range of one number. Call `stress(df.w, df.L)`, or `stress(**df)` when the names agree |
+| a dictionary | `beam={"w": (20e3, 25e3), "L": (5.8, 6.2)}`; in the function, `beam["w"]` |
+| a dataclass | an object with ranges in its fields, `beam=Beam(w=(20e3, 25e3), L=(5.8, 6.2))` |
+| a method | leave out `self`. Each object has its own numbers, so it has its own proof |
+| a vector, for a network | a pair of vectors, or `englib.around(point, 0.1)` |
+
+A call with columns is checked as a whole. The exception names the first row that is outside, by its label in the
+table:
+
+```text
+OutsideProof: L = 6.5 in row 'B2' is outside the proved range, 5.8 to 6.2 (1 of 2 are outside): nothing is proved for
+this call
+```
+
+If you like type annotations, a range can stand there instead: `L: Annotated[float, englib.Range(5.8, 6.2)]`. This
+also works for the fields of a dataclass. The usual way stays `L=(5.8, 6.2)`.
 
 ### Claims
 
@@ -99,6 +148,73 @@ says what the first call does:
 
 `stress.prove()` proves the claim now, without a call. The page [stored proofs](stored-proofs.md) describes the files
 and what a reader checks, for all languages.
+
+### The command `englib`
+
+Three commands look at all the functions with `englib.proved` in a file or a folder. They import each file, so keep
+the main part of a script under `if __name__ == "__main__":`.
+
+```bash
+englib prove .       # prove what has no proof, or an old one, and store it
+englib check .       # let the checker verify the stored proofs again; nothing is searched
+englib status .      # which proofs are up to date? the checker does not run
+```
+
+```text
+PROVED      pump.answer: normal > alarm, for flow from 0 to 1, vibration from 0 to 0.3, in binary64: stored proof, checked again
+OUT OF DATE beam.stress: the stored proof … is about something else: the formula changed since it was made. Prove the claim again
+1 proved, 1 out of date
+```
+
+| Exit status | Meaning |
+|---|---|
+| 0 | every claim is proved, and its proof is up to date |
+| 1 | a proof is missing or out of date, or a claim is false or not proved |
+| 2 | not decided: a file cannot be imported, a function cannot be read, there is no checker, or no claim was found |
+
+Methods are skipped, because their proofs belong to objects. Use them in a test.
+
+### In your tests, with pytest
+
+`pytest --englib` makes a test of each function with `englib.proved`, in every Python file, beside your usual tests. To
+have it always, write `englib = true` under `[tool.pytest.ini_options]` in `pyproject.toml`. The calls of Englib inside
+your own tests need nothing special: they raise when a claim is not proved.
+
+```text
+beam.py ..                                                               [ 66%]
+tests/test_beam.py .                                                     [100%]
+==================================== englib ====================================
+3 claims proved
+assumed, to check by other means:
+  - the formula is the right model
+  - the input ranges cover the real values
+```
+
+### In GitHub Actions
+
+Commit the folders `englib_proofs`, and let a job check them. It fails when somebody changed a formula or a network
+and forgot the proof:
+
+```yaml
+jobs:
+  proofs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install "englib-cert[numpy,check]"
+      - run: englib check .
+```
+
+If you run pytest there, this is enough in place of the last line:
+
+```yaml
+      - run: pytest --englib
+        env:
+          ENGLIB_MODE: check
+```
 
 ### Common questions about a model
 
@@ -316,7 +432,8 @@ Each check returns a `Proof`:
 In a notebook it shows as a short report. `proof.save("frame.json")` keeps the certificate next
 to your calculation, so anyone can check it again with `scripts/englib-check`.
 
-**When a check fails**, it raises `englib.NotProven` by default, so a script stops at the first
+**When a check fails**, it raises `englib.NotProven` (or `englib.Disproved`, with the inputs that break a formula's
+limit) by default, so a script stops at the first
 problem. Pass `strict=False` to get the `Proof` back instead.
 
 **Many checks at once** run the checker only once:
@@ -328,9 +445,8 @@ with englib.checks() as block:
 print(block)        # one line per check; raises at the end if one failed
 ```
 
-**Formulas** for `robust` and `within` use `+ - * / **` and numpy functions (`np.sqrt`,
-`np.exp`, `np.log10`, ...), without `if`, `min` or `max`. Englib reads the formula once and
-bounds it over the whole ranges.
+**Formulas** for `robust` and `within` are those of the first section: `+ - * / **` and numpy
+functions, and `if` only where its answer is the same on the whole ranges.
 
 **Numbers.** A float counts as the decimal it prints as: `0.1` is exactly 1/10. A `Fraction` or
 an `int` is exact. So the check is about the numbers you see.
@@ -340,7 +456,7 @@ an `int` is exact. So the check is about the numbers you see.
 | You computed | One line to check it | What is proved |
 |---|---|---|
 | a design formula | `@englib.robust(...)` or `englib.within(f, w=(20e3, 25e3), high=235e6)` | the limit holds for **every** input in the ranges |
-| `np.linalg.solve(K, f)` | `englib.solve(K, f, u, limit=m)` | `u` is close to the exact solution; every `\|u_i\| ≤ m` |
+| `np.linalg.solve(K, f)` | `englib.solve(K, f, u, limit=m)` | `u` is close to the exact solution (to 0.1 %); every `\|u_i\| ≤ m` |
 | `scipy.linalg.eigh(K, M)` | `englib.frequencies(K, M, above=2, avoid=[(4.5, 5.5)])` | where the first frequencies are (Hz); all above 2 Hz; none in the band |
 | a buckling analysis | `englib.buckling(K, KG, factor=2.5)` | stable for every load factor up to 2.5; where the buckling factors are |
 | `scipy.optimize.brentq` | `englib.root(g, x, unique=True, **other_inputs)` | the equation has a solution within 1e-6 of `x`, and only one there |
