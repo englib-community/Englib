@@ -146,6 +146,44 @@ class Proofs(unittest.TestCase):
         self.assertEqual(bytes(resolve(cert, FILES.parent)["property"]),
                          (FILES / "stopping_faster.vnnlib").read_bytes())
 
+    def test_twins(self):
+        """The bounds of two networks that are nearly the same hold at random inputs, are better for
+        the difference, and the certificate names the twins."""
+        import numpy as np
+
+        from englib_cert._box_search import Boxes, Twins
+        gen = np.random.default_rng(4)
+        W = [np.round(gen.normal(size=s), 3) for s in ((5, 3), (5, 5), (2, 5))]
+        ops, near = [], []
+        for k, w in enumerate(W):
+            for out, rows in ((ops, w), (near, w + np.round(gen.uniform(-1, 1, w.shape) / 500, 5))):
+                out.append(("affine", 2 * k, [[(j, F(str(v))) for j, v in enumerate(r)]
+                                              for r in rows], [F(k, 7)] * len(rows)))
+                if k < 2:
+                    out.append(("relu", 2 * k + 1))
+        # with a sum in each network: the second layer plus the first one
+        for net in (ops, near):
+            net.insert(3, ("add", 3, 1))
+            net[4:] = [("relu", 4), ("affine", 5, *net[5][2:])]
+        whole = _merge(3, [([0, 1, 2], net, [(6, 2)]) for net in (ops, near)])
+        lo, hi = np.full((4, 3), -1.0), np.linspace(-0.5, 1, 12).reshape(4, 3)
+        S = Boxes(whole, lo[0], hi[0])
+        pairs = {8 + k: 1 + k for k in range(7)}
+        self.assertTrue(Twins.fits(S, pairs))
+        self.assertFalse(Twins.fits(S, {9: 1, 10: 2}))
+        T = Twins(S, pairs)
+        C = np.repeat(np.array([[-1.0, 0, 1, 0], [1, 0, -1, 0], [0, 1, 0, -1], [0, 2, 1, -2]]), 4, 0)
+        b = np.tile(np.arange(4), 4)
+        val, plain = (G.down(G.top, C, 0.0, 0.0, *G.ranges_of(lo, hi), [None] * G.top, b)[0]
+                      for G in (T, S))
+        for p in range(16):
+            y = S.run(gen.uniform(lo[b[p]], hi[b[p]], (200, 3)))[-1]
+            self.assertTrue((y @ C[p] >= val[p] - 1e-9).all())
+        self.assertTrue((val[:12] > plain[:12] + 0.05).all())
+        nets = {"exact": FILES / "stopping.onnx", "coarse": FILES / "stopping_coarse.onnx"}
+        cert = onnx_vnnlib_proof_certificate(nets, FILES / "stopping_near.vnnlib")
+        self.assertEqual(cert["twins"], [[1, 1 + cert["twins"][0][2], cert["twins"][0][2]]])
+
     def test_hints(self):
         nets = {"slow": FILES / "stopping.onnx", "fast": FILES / "stopping.onnx"}
         cut = {"split": ["input", 0], "value": 0.5, "below": {}, "above": {}}

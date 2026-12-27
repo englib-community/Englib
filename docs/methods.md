@@ -43,4 +43,5 @@ Each module's docstring says what it proves and what it does not; the generated
 | How far are a model's predictions from measured data (validation metric)? | `Core.Validation.AreaMetric` | `area-metric` (`Validation`) |
 | Is a model's error, seen through one experiment, within a bound (ASME V&V 20)? | `Core.Validation.Comparison` | `validation-comparison` (`Validation`) |
 | Does a neural network keep its outputs within bounds over a box of inputs? | `Core.NeuralNet` | `relu-bounds` (`NeuralNet`) |
+| Lower bounds of many linear forms in values that a calculation without loops gives, each between two linear forms of earlier ones? | `Core.NeuralNet.Sweep`, on packed integers (`Core.Lanes`) | `net-graph-proof` (`NeuralNet/GraphFast`) |
 | What does a random forest or a boosted tree model do over a box of inputs (bounds, winners, trends)? | `Core.TreeEnsemble` | `tree-ensemble-proof` (`TreeEnsemble`) |
