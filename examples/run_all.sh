@@ -30,7 +30,8 @@ record corpus "$corpus_ok"
 
 # 2. Language examples (each exits 0 iff original verified and tampered rejected).
 # The one-file helpers of each language (englib.hpp, englib.f90, englib/Englib.java, englib.rs,
-# englib.ts) on the same noise-dose certificate: one day complies, a louder one is refused.
+# englib.ts) on the same noise-dose certificate: one day complies, a louder one is refused. Then
+# a guarded function, and the tests of the stored proofs (stored-proofs/cases.json).
 helper() {  # helper LANGUAGE COMMAND...
   if skip "$1"; then record "$1-helper" SKIPPED; return; fi
   local lang=$1; shift
@@ -38,16 +39,20 @@ helper() {  # helper LANGUAGE COMMAND...
 }
 JBUILD="$(mktemp -d)"
 command -v "${CXX:-g++}" >/dev/null && helper cpp bash -c \
-  "cd '$HERE/cpp' && make -s noise_dose && ./noise_dose"
+  "cd '$HERE/cpp' && make -s noise_dose guarded_pump stored_proofs_test && ./noise_dose \
+   && ./guarded_pump && ./stored_proofs_test"
 command -v "${FC:-gfortran}" >/dev/null && helper fortran bash -c \
   "cd '$HERE/fortran' && make -s FC='${FC:-gfortran}' noise_dose && ./noise_dose"
 command -v javac >/dev/null && helper java bash -c \
   "cd '$HERE/java' && javac -Xlint:all -Werror -d '$JBUILD' englib/Englib.java NoiseDose.java \
-   && java -cp '$JBUILD' NoiseDose"
+      GuardedPump.java StoredProofsTest.java && java -cp '$JBUILD' NoiseDose \
+   && java -cp '$JBUILD' GuardedPump && java -cp '$JBUILD' StoredProofsTest"
 command -v cargo >/dev/null && helper rust bash -c \
-  "cd '$HERE/rust' && cargo run -q --release --bin noise_dose"
+  "cd '$HERE/rust' && cargo run -q --release --bin noise_dose \
+   && cargo run -q --release --bin guarded_pump && cargo test -q --release"
 command -v node >/dev/null && helper typescript bash -c \
-  "cd '$HERE/typescript' && node noise_dose.ts"
+  "cd '$HERE/typescript' && node noise_dose.ts && node guarded_pump.ts \
+   && node --test stored_proofs.test.ts"
 rm -rf "$JBUILD"
 
 if ! skip python && command -v python3 >/dev/null; then

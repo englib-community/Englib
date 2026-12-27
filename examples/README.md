@@ -12,7 +12,9 @@ To write certificates from your own program, copy the one-file helper of your la
 `typescript/englib.ts`. Each builds a certificate as nested JSON, every number read exactly
 (integers, floats as the decimal written, `q(n, d)` for a fraction such as 1/3, written
 `"1/3"`), and checks it in one call (`check`), with a local checker or the container
-image; the `noise_dose` program next to it shows the whole use.
+image; the `noise_dose` program next to it shows the whole use. The `guarded_pump` program shows
+a function that runs only where a claim about it is proved
+([other languages](../docs/other-languages.md)).
 
 The examples below show the same truss and controller certificates written from Python, C++,
 Fortran, Java, Rust and TypeScript. Every one follows the same pattern:

@@ -11,9 +11,13 @@ examples/rust/arrays/
 examples/typescript/arrays/
 examples/cpp/warren_truss
 examples/cpp/noise_dose
+examples/cpp/guarded_pump
+examples/cpp/stored_proofs_test
 examples/cpp/*.json
 examples/fortran/warren_truss
 examples/fortran/noise_dose
+examples/fortran/guarded_pump
+examples/fortran/stored_proofs_test
 examples/fortran/*.mod
 examples/fortran/*.json
 examples/java/*.json

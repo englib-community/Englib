@@ -6,14 +6,33 @@ and the checker accepts it with a theorem proved in Lean or says what is wrong. 
 checker comes with `@englib/check`, an optional dependency installed with this package.
 
 ```js
-import { check, q } from "@englib/cert";
+import { assertProved, q } from "@englib/cert";
 
-const result = check({
+const result = assertProved({                // or throws NotProvenError
   kind: "noise-dose", country: "US", law: "29-cfr-1910-95",
   periods: [{ level: 90, hours: 4 }, { level: 95.5, hours: q(5, 3) }],
 });
-console.log(result.ok, result.verdict);   // true complies
+console.log(result.verdict);                 // complies
 ```
+
+`check(certificate)` gives the answer instead, also when it is no: `ok`, `verdict` and `error`.
+
+A proof about a function on ranges of its inputs, made once with Python and stored in a file, guards
+each call:
+
+```js
+import { loadProof } from "@englib/cert";
+
+const pump = loadProof("englib_proofs/pump.json", { inputs: ["flow", "vibration"] });
+const answer = pump.guard(({ flow, vibration }) => network(flow, vibration), { float32: true });
+answer({ flow: 0.5, vibration: 0.2 });       // or throws OutsideProofError
+```
+
+`float32: true` rounds the inputs first, for a network that computes in binary32. Every failure is an
+`EnglibError` with a `code`. In a test, `assertProofs("englib_proofs")` proves every stored proof of a
+folder again. A program in service sets `ENGLIB_MODE=stored`, and then needs no checker.
+[Other languages](https://englib-community.github.io/Englib/other-languages.html) tells the whole
+story.
 
 Every number is read exactly: `0.1` as 1/10 (the decimal JavaScript writes), and `q(n, d)` as the
 fraction n/d, written `"n/d"`; nothing is rounded. `check` runs, in this order, the
