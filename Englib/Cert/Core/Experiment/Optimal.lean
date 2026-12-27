@@ -217,7 +217,7 @@ def verifyOptimal (c : OptimalLit) : Except String VerifiedOptimal := do
     k, model, tests, eff, domain, inv := #[]
     weights := c.tests.map fun t => t.times.toRat / total }
   let X := table tests model
-  let some inv := invertQ? <| (Array.finRange p).map fun a => (Array.finRange p).map (P.info X a)
+  let some inv := invertQ? (P.infoTable X)
     | throw "tests: they cannot fit the model, some effects cannot be told apart (a \
         design-of-experiments certificate says which)"
   let P := { P with inv }

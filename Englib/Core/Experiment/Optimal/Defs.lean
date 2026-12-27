@@ -135,6 +135,10 @@ variable (P : Problem)
 def info (X : Array (Array Rat)) (a b : Fin P.model.size) : Rat :=
   MatQ.sum fun i : Fin P.tests.size => P.weights.getD i 0 * (entryQ X i a * entryQ X i b)
 
+/-- The whole information matrix, each entry computed once. -/
+def infoTable (X : Array (Array Rat)) : Array (Array Rat) :=
+  (Array.finRange P.model.size).map fun a => (Array.finRange P.model.size).map (P.info X a)
+
 /-- The inverse as a function. -/
 def G (a b : Fin P.model.size) : Rat := entryQ P.inv a b
 
@@ -166,12 +170,12 @@ def domainOk : Bool :=
 /-- **The check.** -/
 def check : Bool :=
   let X := table P.tests P.model
-  let M := MatQ.memo (P.info X)
+  let M := P.infoTable X
   decide (0 < P.model.size) && decide (0 < P.eff) &&
     (P.weights.all fun w => decide (0 ≤ w)) &&
     decide (MatQ.sum (fun i : Fin P.tests.size => P.weights.getD i 0) = 1) &&
     ((List.finRange P.model.size).all fun a => (List.finRange P.model.size).all fun b =>
-      decide (MatQ.dot (P.G a) (fun c => M c b) = if a = b then 1 else 0)) &&
+      decide (MatQ.dot (P.G a) (fun c => entryQ M c b) = if a = b then 1 else 0)) &&
     P.domainOk
 
 end Problem

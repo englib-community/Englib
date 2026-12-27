@@ -463,13 +463,17 @@ noncomputable def M (P : Problem) : Matrix (Fin P.model.size) (Fin P.model.size)
 noncomputable def GR (P : Problem) : Matrix (Fin P.model.size) (Fin P.model.size) ℝ :=
   fun a b => (P.G a b : ℝ)
 
+theorem entryQ_infoTable (X : Array (Array ℚ)) (a b : Fin P.model.size) :
+    entryQ (P.infoTable X) a b = P.info X a b := by
+  simp [entryQ, infoTable, Array.getD_eq_getD_getElem?]
+
 theorem parts (h : P.check = true) : 0 < P.model.size ∧ 0 < P.eff ∧
     (∀ i : Fin P.tests.size, 0 ≤ P.weights.getD i 0) ∧
     ∑ i : Fin P.tests.size, P.weights.getD i 0 = 1 ∧
     (∀ a b, ∑ c, P.G a c * P.info (table P.tests P.model) c b = if a = b then 1 else 0) ∧
     P.domainOk = true := by
   simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_finRange,
-    true_implies, MatQ.dot_eq, MatQ.sum_eq, MatQ.memo_eq, dotProduct] at h
+    true_implies, MatQ.dot_eq, MatQ.sum_eq, entryQ_infoTable, dotProduct] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   refine ⟨h1, h2, fun i => ?_, h4, h5, h6⟩
   rw [Array.getD_eq_getD_getElem?]
