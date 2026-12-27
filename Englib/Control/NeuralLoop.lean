@@ -41,7 +41,9 @@ whole motion: how it shrinks, then where it stays for ever.
 ## Implementation notes
 
 The plant is linear, and the network is evaluated over the real numbers: the rounding of its
-computation goes into `v`. Nothing is said between two sampling times.
+computation goes into `v`. Nothing is said between two sampling times. For a plant given by a
+formula, see `Englib.Control.NeuralLoop.Plant`; for a differential equation, at every real time,
+`Englib.Control.NeuralLoop.Flow`.
 
 ## Tags
 

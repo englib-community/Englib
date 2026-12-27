@@ -79,7 +79,7 @@ def three (L : Flow) (a b c : Nat → List (Nat × Rat)) : List (List (Nat × Ra
 
 /-- **A period of the loop as one graph**, from `(z, v, e, d, w)`: with `F₀` the plant's output at
 the start, `F` the one at `T (z + d)` and `F'` how fast that one changes, it gives `h T⁻¹ F`,
-`z + h T⁻¹ F` and `z + h T⁻¹ F₀ + h² / 2 T⁻¹ F'`. -/
+`z + h T⁻¹ F₀` and `z + h T⁻¹ F₀ + h² / 2 T⁻¹ F'`. -/
 def ops (L : Flow) : List GOp :=
   let h := L.period
   let none : Nat → List (Nat × Rat) := fun _ => []
@@ -87,8 +87,8 @@ def ops (L : Flow) : List GOp :=
   let k := L.slopes.2.2
   L.middle ++ (L.speed ++ (L.slopes.1 ++
     [Plant.linear 0 (L.three none (fun i => [(i, 1)]) fun i => [(i, 1)]),
-      Plant.linear L.outputAt (L.three none none (times h)),
-      Plant.linear (L.laterAt + L.f.size) (L.three (times h) (times h) none),
+      Plant.linear L.outputAt (L.three none (times h) (times h)),
+      Plant.linear (L.laterAt + L.f.size) (L.three (times h) none none),
       Plant.linear L.slopes.2.1 (L.three none none (times (h * h / 2))),
       .add k (k + 1), .add (k + 2) (k + 3), .add (k + 4) (k + 5)]))
 
@@ -98,8 +98,8 @@ def box (L : Flow) (S : Stage) : Region :=
       (Array.range L.n).map (fun i => -at0 L.W i),
     L.high S.start ++ (Array.range L.n).map (at0 S.drift.2) ++ (Array.range L.n).map (at0 L.W))
 
-/-- What a period must show, with room for the disturbance: the drift stays in its box, the state in
-the region `during`, and the next sample is in the region `S'`. -/
+/-- What a period must show, with room for the disturbance: the drift stays in its box, the Euler
+step `z + h T⁻¹ F₀` is in the region `during`, and the next sample is in the region `S'`. -/
 def query (L : Flow) (S : Stage) (S' : Region) : GraphProof.Query where
   ops := L.ops.toArray
   lo := (L.box S).1
@@ -118,12 +118,16 @@ def recipOk (L : Flow) (S : Stage) : Bool :=
     let b := nodeB r.2 L.laterAt
     r.1 && (gBoxes L.f.toList b.1 b.2).1)
 
-/-- The conditions on the boxes of a period: the drift holds 0 inside, and the start of the period
-is in the region `during`. -/
-def stageOk (L : Flow) (S : Stage) : Bool :=
-  (List.range L.n).all fun i =>
-    decide (at0 S.drift.1 i < 0) && decide (0 < at0 S.drift.2 i) &&
-      decide (at0 S.during.1 i ≤ at0 S.start.1 i) && decide (at0 S.start.2 i ≤ at0 S.during.2 i)
+/-- Whether the region `R` is inside `R'`. -/
+def inside (L : Flow) (R R' : Region) : Bool :=
+  (List.range L.n).all fun i => decide (at0 R'.1 i ≤ at0 R.1 i) && decide (at0 R.2 i ≤ at0 R'.2 i)
+
+/-- The conditions on the boxes of a period that goes to the region `S'`: the drift holds 0 inside,
+and the region `during` holds the two regions of the samples. -/
+def stageOk (L : Flow) (S : Stage) (S' : Region) : Bool :=
+  ((List.range L.n).all fun i =>
+    decide (at0 S.drift.1 i < 0) && decide (0 < at0 S.drift.2 i)) &&
+    L.inside S.start S.during && L.inside S' S.during
 
 /-- **The check** for a plant that is a differential equation. -/
 def check (L : Flow) (Ss : List Stage) (limits : List (Array Rat × Rat))
@@ -131,8 +135,9 @@ def check (L : Flow) (Ss : List Stage) (limits : List (Array Rat × Rat))
   inverseOk L.toFrame && decide (0 < L.period) && Tangent.smooth L.f &&
     (List.range L.n).all (fun i => decide (0 ≤ at0 L.W i)) &&
     !Ss.isEmpty && (steps Ss).length == ts.length &&
-    ((steps Ss).zip ts).all (fun p => GraphFast.check (L.query p.1.1 p.1.2.start) p.2) &&
-    Ss.all fun S => L.recipOk S && L.stageOk S && limits.all (limitOk L.toFrame S.during)
+    ((steps Ss).zip ts).all (fun p =>
+      L.stageOk p.1.1 p.1.2.start && GraphFast.check (L.query p.1.1 p.1.2.start) p.2) &&
+    Ss.all fun S => L.recipOk S && limits.all (limitOk L.toFrame S.during)
 
 end Flow
 

@@ -218,6 +218,8 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is a system that moves continuously stable? [`lyapunov_continuous.py`](../examples/python/lyapunov_continuous.py)
 - Does a state machine give the same outputs as another for every sequence of inputs? [`mealy_crossing.py`](../examples/python/mealy_crossing.py)
 - Does a neural network keep an unstable machine in its safe region for ever? [`neural_pendulum.py`](../examples/python/neural_pendulum.py)
+- Does a neural network keep a nonlinear machine in its safe region at every instant, not [`neural_pendulum_instant.py`](../examples/python/neural_pendulum_instant.py)
+- Does a neural network keep a vehicle in its lane at every instant, when its motion depends [`neural_vehicle.py`](../examples/python/neural_vehicle.py)
 - Can a system give back more energy than it received (passivity)? [`passivity.py`](../examples/python/passivity.py)
 - Does a neural controller keep a pendulum upright far from the vertical, where its model is [`pendulum_sine.py`](../examples/python/pendulum_sine.py)
 - Does a controller hold a mass on a spring and a damper? [`pid.py`](../examples/python/pid.py)

@@ -19,17 +19,20 @@ from .neural_net_graph_proof import GraphCounterexample
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
 __all__ = ["neural_loop_certificate", "neural_loop_regions"]
 
-#: Regions found by ``neural_loop_regions`` leave this part of their width around the states sampled.
+#: Regions found by ``neural_loop_regions`` leave this part of their width around the states
+#: sampled.
 _ROOM = Fraction(1, 50)
 #: The same for the regions of a plant given by its operations: they are found from bounds, not from
 #: samples, so that a little room for the rounding of their ends is enough.
-_SLACK = 0.002
+_SLACK = 0.004
 #: The parts into which ``neural_loop_regions`` cuts a region to bound what comes after it.
 _PARTS = 32
 #: The box of the change during a period leaves this part of its width around the bounds found.
 _DRIFT_ROOM = 0.1
-#: After this many cuts that change the bounds by less than ``_SLACK``, no more are made.
-_STILL = 5
+#: After ``_STILL`` cuts that change the bounds by less than this part, no more are made.
+_STILL, _SAME = 8, 0.002
+_TOO_WIDE = ("no bound of the change of the state during a period: the period or the region is too "
+             "large")
 #: How many regions share the same cuts, before new ones are looked for.
 _SHARED = 8
 
@@ -199,7 +202,8 @@ class _Part:
         low[0] = np.broadcast_to(low[0], (2 * n, len(lo)))
         C = np.stack([np.eye(n), -np.eye(n)], 1).reshape(2 * n, n)      # up and down in turn
         v, _ = T.back(T.top, -C, np.zeros((2 * n, len(lo))), np.zeros(2 * n), low, up, T.auto)
-        #: The upper end of entry ``i`` of the output at ``2 i``, minus its lower end at ``2 i + 1``.
+        #: For entry ``i`` of the output: its upper end at ``2 i``, minus its lower one at
+        #: ``2 i + 1``.
         self.top = -v
         #: How much of each bound comes from the width of each input.
         self.part = np.abs(T.last) * (hi - lo)
@@ -286,8 +290,8 @@ class _PlantLoop:
             return [row((0, [a * b for b in r])) for r in Ti]
 
         self.ops += slopes + [
-            linear(0, none + unit + unit), linear(out, none + none + times(h)),
-            linear(end, times(h) + times(h) + none), linear(last, none + none + times(h * h / 2)),
+            linear(0, none + unit + unit), linear(out, none + times(h) + times(h)),
+            linear(end, times(h) + none + none), linear(last, none + none + times(h * h / 2)),
             ("add", k, k + 1), ("add", k + 2, k + 3), ("add", k + 4, k + 5)]
 
     def box(self, region):
@@ -329,7 +333,8 @@ class _PlantLoop:
             width = top.max(0)[::2] + top.max(0)[1::2] + 1e-12
             first = width if first is None else first
             total.append((width / first).sum())
-            if len(total) > _STILL and total[-_STILL - 1] - total[-1] < _SLACK * total[-1]:
+            if (parts <= _PARTS and len(total) > _STILL
+                    and total[-_STILL - 1] - total[-1] < _SAME * total[-1]):
                 break
             # the end that would gain most from a cut of the part that gives it
             worst, second = top.max(0), np.sort(top, 0)[-2] if len(todo) > 1 else top[0] * 0 - 1e9
@@ -346,9 +351,10 @@ class _PlantLoop:
         push = np.array([float(self.push[i % self.n]) for i in entries])
         return -top[1::2] - push, top[::2] + push
 
-    def stage(self, region, parts):
+    def stage(self, region, parts, target=None):
         """The region with the box of the change during a period and the region that holds the state
-        during the period, for a differential equation."""
+        during the period, for a differential equation: this one also holds the region ``target``
+        of the next sample."""
         import numpy as np
         lo, hi = region[0], region[1]
         if self.h is None:
@@ -370,18 +376,17 @@ class _PlantLoop:
             if all(a[i] >= drift[0][i] and b[i] <= drift[1][i] for i in range(n)):
                 break
             if not max(abs(a).max(), abs(b).max()) < 1e6:
-                raise ValueError("no bound of the change of the state during a period: the period or "
-                                 "the region is too large")
+                raise ValueError(_TOO_WIDE)
             room = _DRIFT_ROOM * (b.clip(0) - a.clip(None, 0))
             drift = ([_below(min(x, 0.0) - r) - tiny for x, r in zip(a, room)],
                      [_above(max(x, 0.0) + r) + tiny for x, r in zip(b, room)])
         else:
-            raise ValueError("no bound of the change of the state during a period: the period or the "
-                             "region is too large")
+            raise ValueError(_TOO_WIDE)
         a, b = self.reach(S, range(n, 2 * n), max(1, parts // 2))
         room = _SLACK * (b - a)
-        during = ([min(x, _below(y - r)) for x, y, r in zip(lo, a, room)],
-                  [max(x, _above(y + r)) for x, y, r in zip(hi, b, room)])
+        after = target or (lo, hi)
+        during = ([min(x, t, _below(y - r)) for x, t, y, r in zip(lo, after[0], a, room)],
+                  [max(x, t, _above(y + r)) for x, t, y, r in zip(hi, after[1], b, room)])
         return lo, hi, drift, during
 
     def next(self, stage, parts):
@@ -395,7 +400,6 @@ class _PlantLoop:
         import numpy as np
 
         from ._backward import MARGIN
-        self.attack(region, target)
         boxes = [target] if self.h is None else [region[2], region[3], target]
         ends = [(b[1][i] - p, -b[0][i] - p) for b in boxes for i, p in enumerate(self.push)]
         ends = np.array([float(a) for pair in ends for a in pair])
@@ -423,6 +427,18 @@ class _PlantLoop:
             out.append({"split": [0, j], "value": v})
             todo += [(path + (1,), b), (path + (0,), a)]
         return out
+
+    def settle(self, region, target, max_leaves):
+        """The region with what a period needs (``stage``), and the proof that it goes into
+        ``target``: with finer boxes of a period where the first ones are too wide."""
+        try:
+            stage = self.stage(region, _PARTS, target)
+            return stage, self.prove(stage, target, max_leaves)
+        except ValueError:
+            if self.h is None:
+                raise
+        stage = self.stage(region, 4 * _PARTS, target)
+        return stage, self.prove(stage, target, max_leaves)
 
     def sample(self, region, count):
         """States of the region, corners first, with errors and a disturbance: arrays by rows."""
@@ -527,13 +543,18 @@ def neural_loop_regions(*, A: Sequence[Sequence] | None = None, B: Sequence[Sequ
     out = [([_exact(a) for a in start[0]], [_exact(a) for a in start[1]])]
     while plant is not None and len(out) < max_regions:
         lo, hi = out[-1]
-        a, b = loop.next(loop.stage(out[-1], _PARTS), _PARTS)
-        room = _SLACK * (b - a)
-        new = [_below(x) for x in a - room], [_above(x) for x in b + room]
-        if any(x < y for x, y in zip(new[0], lo)) or any(x > y for x, y in zip(new[1], hi)):
+        for parts in (_PARTS, 4 * _PARTS):          # more when the bounds are not good enough
+            a, b = loop.next(loop.stage(out[-1], parts), parts)
+            room = _SLACK * (b - a)
+            new = [_below(x) for x in a - room], [_above(x) for x in b + room]
+            leaves = (any(x < y for x, y in zip(new[0], lo))
+                      or any(x > y for x, y in zip(new[1], hi)))
+            if not leaves:
+                break
+            loop.attack(out[-1], out[-1])
+        if leaves:
             if len(out) > 1:
                 break
-            loop.attack(out[0], out[0])
             raise ValueError("start: the bounds of the next states are not inside it: "
                              f"{[[round(float(x), 6) for x in side] for side in new]}")
         old = sum(b - a for a, b in zip(lo, hi))
@@ -596,18 +617,20 @@ def neural_loop_certificate(*, A: Sequence[Sequence] | None = None,
                  measurement_error, basis, offset)
     Ss: list = [([_exact(a) for a in lo], [_exact(a) for a in hi]) for lo, hi in regions]
     if plant is not None:
-        for S, target in zip(Ss, Ss[1:] + Ss[-1:]):
+        pairs = list(zip(Ss, Ss[1:] + Ss[-1:]))
+        for S, target in pairs:
             loop.attack(S, target)
-        Ss = [loop.stage(S, _PARTS) for S in Ss]
+        Ss, proofs = map(list, zip(*(loop.settle(S, target, max_leaves) for S, target in pairs)))
     lims = [([_exact(a) for a in a_], _exact(b)) for a_, b in limits or []]
     for i, (a, b) in enumerate(lims):
         g = [sum((a[r] * loop.T[r][j] for r in range(loop.n)), Fraction(0)) for j in range(loop.n)]
         for k, (lo, hi) in enumerate(S[-1] if period is not None else S for S in Ss):
             top = sum((v * (h if v >= 0 else l) for v, l, h in zip(g, lo, hi)), Fraction(0))
             if top > b:
-                raise ValueError(f"limits[{i}]: a state of region {k} reaches {float(top):.6g}, above "
-                                 f"{float(b):.6g}")
-    proofs = [loop.prove(S, Ss[min(k + 1, len(Ss) - 1)], max_leaves) for k, S in enumerate(Ss)]
+                raise ValueError(f"limits[{i}]: a state of region {k} reaches {float(top):.6g}, "
+                                 f"above {float(b):.6g}")
+    if plant is None:
+        proofs = [loop.prove(S, Ss[min(k + 1, len(Ss) - 1)], max_leaves) for k, S in enumerate(Ss)]
     cert: dict = {"kind": "neural-loop"}
     if plant is None:
         cert["A"], cert["B"] = _lit(loop.A), _lit(loop.B)

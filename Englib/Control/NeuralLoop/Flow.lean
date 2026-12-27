@@ -26,11 +26,13 @@ the next sample. The disturbance `w` may change at every instant, with jumps, wi
   bounds that a graph proof gives. If `h` times the speed is in `D`, then `d` cannot reach the
   border of `D` before the end of the period: so it never leaves `D`. No Lipschitz constant and no
   exponential is needed.
-* *In between.* The speed also bounds the state during the whole period (`Stage.during`).
 * *The next sample.* `f(x(t), u)` differs from `f(x₀, u)` by at most `t − t₀` times the greatest
   rate at which `f` changes along the motion, which is one more graph
   (`Englib.Core.NeuralNet.Tangent`). So `x(h)` is within `h² / 2` times this rate of the Euler
   step `x₀ + h f(x₀, u)`.
+* *In between.* The same bound at a time `s` of the period is `x₀ + s f(x₀, u)` and a term in `s²`:
+  it is between `x₀`, the Euler step and the bound at the end. So a region that holds these three
+  holds the state during the whole period (`Stage.during`).
 
 All three are claims on one graph (`Flow.ops`), whose inputs are `z`, `v`, `e`, `d` and `w`.
 
@@ -107,6 +109,27 @@ lemma fence_below {f f' : ℝ → ℝ} {a b c d : ℝ} (hc : ContinuousOn f (Icc
   have := fence (f := fun t => -f t) (f' := fun t => -f' t) (c := -c) (d := -d) hc.neg
     (fun t ht => (hf t ht).neg) (fun t ht => by linarith [h t ht]) ht
   linarith
+
+/-- **An Euler step with its error**: `d` starts at 0 with a speed `g + o`, where the slope of `g`
+is between `dn` and `up` and `|o| ≤ p`. So `d` is `(t − a) g(a)` but for `(t − a) p` and a term of
+second order. -/
+lemma second_order {d g o g' : ℝ → ℝ} {a b p up dn : ℝ} (hd : ContinuousOn d (Icc a b))
+    (hd' : ∀ t ∈ Ico a b, HasDerivWithinAt d (g t + o t) (Ici t) t) (h0 : d a = 0)
+    (hg : ContinuousOn g (Icc a b)) (hg' : ∀ t ∈ Ico a b, HasDerivWithinAt g (g' t) (Ici t) t)
+    (hb : ∀ t ∈ Ico a b, dn ≤ g' t ∧ g' t ≤ up) (ho : ∀ t ∈ Ico a b, |o t| ≤ p) {t : ℝ}
+    (ht : t ∈ Icc a b) : d t ≤ (g a + p) * (t - a) + up * (t - a) ^ 2 / 2 ∧
+      (g a - p) * (t - a) + dn * (t - a) ^ 2 / 2 ≤ d t := by
+  have g1 : ∀ t ∈ Icc a b, g t ≤ g a + up * (t - a) := fun t ht => by
+    simpa using fence (c := up) (d := 0) hg hg' (fun r hr => by simpa using (hb r hr).2) ht
+  have g2 : ∀ t ∈ Icc a b, g a + dn * (t - a) ≤ g t := fun t ht => by
+    simpa using fence_below (c := dn) (d := 0) hg hg' (fun r hr => by simpa using (hb r hr).1) ht
+  have hsub : ∀ r ∈ Ico a b, r ∈ Icc a b := fun r hr => ⟨hr.1, hr.2.le⟩
+  have f1 := fence (c := g a + p) (d := up) hd hd'
+    (fun r hr => by linarith [g1 r (hsub r hr), (abs_le.1 (ho r hr)).2]) ht
+  have f2 := fence_below (c := g a - p) (d := dn) hd hd'
+    (fun r hr => by linarith [g2 r (hsub r hr), (abs_le.1 (ho r hr)).1]) ht
+  rw [h0, zero_add] at f1 f2
+  exact ⟨f1, f2⟩
 
 /-- **No escape**: a point starts at 0, inside a box. If, wherever it is in the box, `h` times its
 speed is in the box, it stays in the box for a time `h`. -/
@@ -448,8 +471,8 @@ lemma last_spec (U : Array (Array ℝ)) (a₁ a₂ a₃ a₄ : GOp) :
   rw [hR]
   exact ⟨by simp [hVs], by rw [node_push, ite_eq_left (by simp [hVs])]⟩
 
-/-- **What the graph of a period gives**: the speed, the state it leads to, and the Euler step with
-the term of second order. `D` holds the slopes of what the plant gives along the motion `X`. -/
+/-- **What the graph of a period gives**: the speed, the Euler step, and the Euler step with the
+term of second order. `D` holds the slopes of what the plant gives along the motion `X`. -/
 theorem ops_spec (hf : Tangent.smooth L.f = true) {I : Array ℝ} {z v e d w : ℕ → ℝ}
     (hz : ∀ j < L.n, at0 I j = z j) (hv : ∀ j < L.m, at0 I (L.n + j) = v j)
     (he : ∀ j < L.n, at0 I (L.n + L.m + j) = e j)
@@ -470,7 +493,7 @@ theorem ops_spec (hf : Tangent.smooth L.f = true) {I : Array ℝ} {z v e d w : �
         at0 (gEval L.ops I) i = L.period * ∑ k ∈ range L.n, (ent L.Ti i k : ℝ) *
           at0 (L.out (X t) (ofZ L.toFrame z) v e) k ∧
         at0 (gEval L.ops I) (L.n + i) = z i + L.period * ∑ k ∈ range L.n, (ent L.Ti i k : ℝ) *
-          at0 (L.out (X t) (ofZ L.toFrame z) v e) k ∧
+          at0 (L.out (ofZ L.toFrame z) (ofZ L.toFrame z) v e) k ∧
         at0 (gEval L.ops I) (2 * L.n + i) = z i + L.period * ∑ k ∈ range L.n,
           (ent L.Ti i k : ℝ) * at0 (L.out (ofZ L.toFrame z) (ofZ L.toFrame z) v e) k +
           (L.period : ℝ) * L.period / 2 * ∑ k ∈ range L.n, (ent L.Ti i k : ℝ) * at0 D k := by
@@ -485,8 +508,8 @@ theorem ops_spec (hf : Tangent.smooth L.f = true) {I : Array ℝ} {z v e d w : �
   set none : ℕ → List (ℕ × ℚ) := fun _ => [] with hnone
   set times : ℚ → ℕ → List (ℕ × ℚ) := fun a i => rowOf 0 L.n fun k => a * ent L.Ti i k with htimes
   set a₁ := linear 0 (L.three none (fun i => [(i, 1)]) fun i => [(i, 1)]) with ha₁
-  set a₂ := linear L.outputAt (L.three none none (times L.period)) with ha₂
-  set a₃ := linear k (L.three (times L.period) (times L.period) none) with ha₃
+  set a₂ := linear L.outputAt (L.three none (times L.period) (times L.period)) with ha₂
+  set a₃ := linear k (L.three (times L.period) none none) with ha₃
   set a₄ := linear q (L.three none none (times (L.period * L.period / 2))) with ha₄
   have hlen3 : ∀ a b c, (L.three a b c).length = 3 * L.n := fun a b c => by simp [three]; omega
   obtain ⟨z1, z2⟩ := last_spec U a₁ a₂ a₃ a₄
@@ -538,7 +561,7 @@ theorem ops_spec (hf : Tangent.smooth L.f = true) {I : Array ℝ} {z v e d w : �
     simp [hnone]
   · rw [at0_four _ (by omega), hy₁, hy₂, hy₃, hy₄, (linear_eval _ _ _).2, (linear_eval _ _ _).2,
       (linear_eval _ _ _).2, (linear_eval _ _ _).2, (three_getD _ _ _ hi).2.1,
-      (three_getD _ _ _ hi).2.1, (three_getD _ _ _ hi).2.1, (three_getD _ _ _ hi).2.1, nU3, ht,
+      (three_getD _ _ _ hi).2.1, (three_getD _ _ _ hi).2.1, (three_getD _ _ _ hi).2.1, nU2, ht,
       hU0]
     simp [hnone, hz i hi]
   · rw [at0_four _ (by omega), hy₁, hy₂, hy₃, hy₄, (linear_eval _ _ _).2, (linear_eval _ _ _).2,
@@ -639,12 +662,29 @@ lemma recip_spec (hf : Tangent.smooth L.f = true) {S : Stage} (hr : L.recipOk S 
     simp only [GraphProof.wellFormed, List.all_eq_true, List.mem_range, decide_eq_true_eq] at this
     exact this i hi s (by rw [hs]; simp [reads])
 
+/-- A bound of second order in the part `r` of the period that has gone, from its values at the
+start and at the end, and from the Euler step `z + g`. -/
+lemma blend_le {r z g p E q d : ℝ} (h0 : 0 ≤ r) (h1 : r ≤ 1) (hz : z ≤ E) (hg : z + g ≤ E - p)
+    (hq : q ≤ E) (hd : d ≤ r * (g + p) + r ^ 2 * (q - p - z - g)) : z + d ≤ E := by
+  have a1 : 0 ≤ (1 - r) * (E - z) := mul_nonneg (by linarith) (by linarith)
+  have a2 : 0 ≤ r * (1 - r) * (E - p - z - g) :=
+    mul_nonneg (mul_nonneg h0 (by linarith)) (by linarith)
+  have a3 : 0 ≤ r ^ 2 * (E - q) := mul_nonneg (sq_nonneg r) (by linarith)
+  nlinarith
+
+/-- `blend_le` from below. -/
+lemma blend_ge {r z g p E q d : ℝ} (h0 : 0 ≤ r) (h1 : r ≤ 1) (hz : E ≤ z) (hg : E + p ≤ z + g)
+    (hq : E ≤ q) (hd : r * (g - p) + r ^ 2 * (q + p - z - g) ≤ d) : E ≤ z + d := by
+  have := blend_le (r := r) (z := -z) (g := -g) (p := p) (E := -E) (q := -q) (d := -d) h0 h1
+    (by linarith) (by linarith) (by linarith) (by linarith)
+  linarith
+
 /-- **One period**: from a state of the region `start`, a motion with the command held is in the
 region `during` at every time of the period, and in the next region at its end. -/
 theorem period_mem (hT : inverseOk L.toFrame = true) (hh : 0 < L.period)
     (hf : Tangent.smooth L.f = true) (hW : ∀ i < L.n, 0 ≤ at0 L.W i) {S : Stage} {S' : Region}
     {tr : GraphProof.Tree} (h : GraphFast.check (L.query S S') tr = true)
-    (hr : L.recipOk S = true) (hS : L.stageOk S = true) {x : ℝ → Array ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hr : L.recipOk S = true) (hS : L.stageOk S S' = true) {x : ℝ → Array ℝ} {a b : ℝ} (hab : a ≤ b)
     (hb : b ≤ a + L.period) (hx : In L.toFrame S.start (x a)) (hH : L.Held x a b) :
     (∀ t ∈ Icc a b, In L.toFrame S.during (x t)) ∧
       (b = a + L.period → In L.toFrame S' (x b)) := by
@@ -652,7 +692,9 @@ theorem period_mem (hT : inverseOk L.toFrame = true) (hh : 0 < L.period)
   obtain ⟨v, e, hv, he, w, hw, hsz, hcont, hder⟩ := hH
   have hh' : (0 : ℝ) < L.period := by exact_mod_cast hh
   have hxz' : ∀ i < L.n, at0 (x a) i = ofZ L.toFrame z i := hxz
-  simp only [stageOk, List.all_eq_true, List.mem_range, Bool.and_eq_true, decide_eq_true_eq] at hS
+  simp only [stageOk, inside, List.all_eq_true, List.mem_range, Bool.and_eq_true,
+    decide_eq_true_eq] at hS
+  obtain ⟨⟨hD0, hS1⟩, hS2⟩ := hS
   -- the change of the coordinates since the start
   set d : ℝ → ℕ → ℝ := fun t i =>
     ∑ k ∈ range L.n, (ent L.Ti i k : ℝ) * (at0 (x t) k - at0 (x a) k) with hd
@@ -710,8 +752,8 @@ theorem period_mem (hT : inverseOk L.toFrame = true) (hh : 0 < L.period)
         ∀ i < L.n,
           ((at0 S.drift.1 i : ℚ) : ℝ) + L.period * L.push i ≤ L.period * G t i ∧
           L.period * G t i ≤ (at0 S.drift.2 i : ℚ) - L.period * L.push i ∧
-          ((at0 S.during.1 i : ℚ) : ℝ) + L.period * L.push i ≤ z i + L.period * G t i ∧
-          z i + L.period * G t i ≤ (at0 S.during.2 i : ℚ) - L.period * L.push i ∧
+          ((at0 S.during.1 i : ℚ) : ℝ) + L.period * L.push i ≤ z i + L.period * G a i ∧
+          z i + L.period * G a i ≤ (at0 S.during.2 i : ℚ) - L.period * L.push i ∧
           ((at0 S'.1 i : ℚ) : ℝ) + L.period * L.push i ≤ z i + L.period * G a i +
             (L.period : ℝ) * L.period / 2 * ∑ k ∈ range L.n, (ent L.Ti i k : ℝ) * at0 D k ∧
           z i + L.period * G a i + (L.period : ℝ) * L.period / 2 *
@@ -734,7 +776,7 @@ theorem period_mem (hT : inverseOk L.toFrame = true) (hh : 0 < L.period)
       simp only [hG, hF]
       rw [Plant.out_congr hxz' (fun _ _ => rfl)]
     rw [o1] at c1
-    rw [o2] at c2
+    rw [o2, hGa] at c2
     rw [o3, hGa] at c3
     have m1 : i % L.n = i := Nat.mod_eq_of_lt hi
     have m2 : (L.n + i) % L.n = i := by rw [Nat.add_mod_left, m1]
@@ -751,8 +793,8 @@ theorem period_mem (hT : inverseOk L.toFrame = true) (hh : 0 < L.period)
   have hstay : ∀ t ∈ Icc a b, ∀ i < L.n,
       ((at0 S.drift.1 i : ℚ) : ℝ) ≤ d t i ∧ d t i ≤ (at0 S.drift.2 i : ℚ) := by
     refine no_escape (d' := fun t i => G t i + o t i) hh' hb hdc hd' (fun i _ => hda i)
-      (fun i hi => by exact_mod_cast (hS i hi).1.1.1)
-      (fun i hi => by exact_mod_cast (hS i hi).1.1.2)
+      (fun i hi => by exact_mod_cast (hD0 i hi).1)
+      (fun i hi => by exact_mod_cast (hD0 i hi).2)
       fun t ht hdt i hi => ?_
     obtain ⟨D, -, hc⟩ := claims t ht hdt
     obtain ⟨c1, c2, -⟩ := hc i hi
@@ -764,36 +806,15 @@ theorem period_mem (hT : inverseOk L.toFrame = true) (hh : 0 < L.period)
       In L.toFrame R (x t) := fun R t ht hR =>
     ⟨hsz t ht, fun i => z i + d t i, hR, fun i hi => by
       rw [hxd t i hi, ← ofZ_add]; rfl⟩
-  refine ⟨fun t ht => hin _ t ht fun i hi => ?_, fun hbe => hin _ b ⟨hab, le_rfl⟩ fun i hi => ?_⟩
-  · -- during the period
-    have key : ∀ r ∈ Ico a b, ((at0 S.during.1 i : ℚ) : ℝ) - z i ≤ L.period * (G r i + o r i) ∧
-        L.period * (G r i + o r i) ≤ at0 S.during.2 i - z i := fun r hr => by
-      obtain ⟨D, -, hc⟩ := claims r hr (hstay r (hsub r hr))
-      obtain ⟨-, -, c1, c2, -⟩ := hc i hi
-      have := abs_le.1 (hop r hr i)
-      constructor <;> nlinarith
-    have f1 := fence (c := (at0 S.during.2 i - z i) / L.period) (d := 0) (hdc i hi)
-      (fun r hr => hd' r hr i hi) (fun r hr => by
-        rw [zero_mul, add_zero, le_div_iff₀ hh', mul_comm]; exact (key r hr).2) ht
-    have f2 := fence_below (c := (at0 S.during.1 i - z i) / L.period) (d := 0) (hdc i hi)
-      (fun r hr => hd' r hr i hi) (fun r hr => by
-        rw [zero_mul, add_zero, div_le_iff₀ hh', mul_comm]; exact (key r hr).1) ht
-    simp only [hda, zero_mul, zero_div, add_zero, zero_add] at f1 f2
-    have g1 : ((at0 S.during.1 i : ℚ) : ℝ) ≤ z i :=
-      le_trans (by exact_mod_cast (hS i hi).1.2) (hz i hi).1
-    have g2 : z i ≤ (at0 S.during.2 i : ℚ) :=
-      le_trans (hz i hi).2 (by exact_mod_cast (hS i hi).2)
-    have ht1 : 0 ≤ t - a := by linarith [ht.1]
-    have ht2 : t - a ≤ L.period := by linarith [ht.2]
-    have g3 : (at0 S.during.2 i - z i) / L.period * (t - a) ≤ at0 S.during.2 i - z i := by
-      rw [div_mul_eq_mul_div, div_le_iff₀ hh']
-      exact mul_le_mul_of_nonneg_left ht2 (by linarith)
-    have g4 : at0 S.during.1 i - z i ≤ (at0 S.during.1 i - z i) / L.period * (t - a) := by
-      rw [div_mul_eq_mul_div, le_div_iff₀ hh']
-      exact mul_le_mul_of_nonpos_left ht2 (by linarith)
-    exact ⟨by linarith, by linarith⟩
-  · -- the next sample
-    have hsq : (0 : ℝ) < L.period * L.period / 2 := by positivity
+  -- the state at each time, from the Euler step and the term of second order
+  have hsq : (0 : ℝ) < L.period * L.period / 2 := by positivity
+  have main : ∀ i < L.n, ∃ up dn : ℝ,
+      up * (L.period : ℝ) ^ 2 / 2 = at0 S'.2 i - L.period * L.push i - z i - L.period * G a i ∧
+      dn * (L.period : ℝ) ^ 2 / 2 = at0 S'.1 i + L.period * L.push i - z i - L.period * G a i ∧
+      ∀ t ∈ Icc a b,
+        d t i ≤ (G a i + L.push i) * (t - a) + up * (t - a) ^ 2 / 2 ∧
+        (G a i - L.push i) * (t - a) + dn * (t - a) ^ 2 / 2 ≤ d t i := by
+    intro i hi
     choose! D hD hc using fun t (ht : t ∈ Ico a b) => claims t ht (hstay t (hsub t ht))
     have hGder : ∀ t ∈ Ico a b, HasDerivWithinAt (fun s => G s i)
         (∑ k ∈ range L.n, (ent L.Ti i k : ℝ) * at0 (D t) k) (Ici t) t := fun t ht => by
@@ -825,25 +846,40 @@ theorem period_mem (hT : inverseOk L.toFrame = true) (hh : 0 < L.period)
       fun t ht => by
         rw [hdn, div_le_iff₀ hsq, mul_comm]
         linarith [(hc t ht i hi).2.2.2.2.1]
-    have g1 : ∀ t ∈ Icc a b, G t i ≤ G a i + up * (t - a) := fun t ht => by
-      have := fence (c := up) (d := 0) hGc hGder (fun r hr => by simpa using b1 r hr) ht
-      simpa using this
-    have g2 : ∀ t ∈ Icc a b, G a i + dn * (t - a) ≤ G t i := fun t ht => by
-      have := fence_below (c := dn) (d := 0) hGc hGder (fun r hr => by simpa using b2 r hr) ht
-      simpa using this
-    have hbI : b ∈ Icc a b := ⟨hab, le_rfl⟩
-    have f1 := fence (c := G a i + P) (d := up) (hdc i hi) (fun r hr => hd' r hr i hi)
-      (fun r hr => by linarith [g1 r (hsub r hr), (abs_le.1 (hop r hr i)).2]) hbI
-    have f2 := fence_below (c := G a i - P) (d := dn) (hdc i hi) (fun r hr => hd' r hr i hi)
-      (fun r hr => by linarith [g2 r (hsub r hr), (abs_le.1 (hop r hr i)).1]) hbI
+    refine ⟨up, dn, by rw [hup]; field_simp, by rw [hdn]; field_simp, fun t ht => ?_⟩
+    exact second_order (hdc i hi) (fun r hr => hd' r hr i hi) (hda i) hGc hGder
+      (fun r hr => ⟨b2 r hr, b1 r hr⟩) (fun r hr => hop r hr i) ht
+  refine ⟨fun t ht => hin _ t ht fun i hi => ?_, fun hbe => hin _ b ⟨hab, le_rfl⟩ fun i hi => ?_⟩
+  · obtain ⟨up, dn, u1, u2, hm⟩ := main i hi
+    obtain ⟨f1, f2⟩ := hm t ht
+    rcases eq_or_lt_of_le hab with rfl | hlt
+    · obtain rfl : t = a := le_antisymm ht.2 ht.1
+      rw [hda, add_zero]
+      exact ⟨le_trans (by exact_mod_cast (hS1 i hi).1) (hz i hi).1,
+        le_trans (hz i hi).2 (by exact_mod_cast (hS1 i hi).2)⟩
+    have haI : a ∈ Ico a b := ⟨le_rfl, hlt⟩
+    obtain ⟨D, -, hc⟩ := claims a haI (hstay a (hsub a haI))
+    obtain ⟨-, -, c1, c2, -⟩ := hc i hi
+    have e1 : ((at0 S.during.1 i : ℚ) : ℝ) ≤ z i :=
+      le_trans (by exact_mod_cast (hS1 i hi).1) (hz i hi).1
+    have e2 : z i ≤ (at0 S.during.2 i : ℚ) :=
+      le_trans (hz i hi).2 (by exact_mod_cast (hS1 i hi).2)
+    have e3 : ((at0 S.during.1 i : ℚ) : ℝ) ≤ (at0 S'.1 i : ℚ) := by exact_mod_cast (hS2 i hi).1
+    have e4 : ((at0 S'.2 i : ℚ) : ℝ) ≤ (at0 S.during.2 i : ℚ) := by exact_mod_cast (hS2 i hi).2
+    -- the part of the period that has gone
+    obtain ⟨r, hr0, hr1, hr⟩ : ∃ r : ℝ, 0 ≤ r ∧ r ≤ 1 ∧ t - a = r * L.period :=
+      ⟨(t - a) / L.period, div_nonneg (by linarith [ht.1]) hh'.le,
+        (div_le_one hh').2 (by linarith [ht.2]), by field_simp⟩
+    rw [hr] at f1 f2
+    have k1 : up * (r * (L.period : ℝ)) ^ 2 / 2 = r ^ 2 * (up * (L.period : ℝ) ^ 2 / 2) := by ring
+    have k2 : dn * (r * (L.period : ℝ)) ^ 2 / 2 = r ^ 2 * (dn * (L.period : ℝ) ^ 2 / 2) := by ring
+    rw [k1, u1] at f1
+    rw [k2, u2] at f2
+    exact ⟨blend_ge hr0 hr1 e1 c1 e3 (by linarith), blend_le hr0 hr1 e2 c2 e4 (by linarith)⟩
+  · obtain ⟨up, dn, u1, u2, hm⟩ := main i hi
+    obtain ⟨f1, f2⟩ := hm b ⟨hab, le_rfl⟩
     have hba : b - a = L.period := by linarith
-    rw [hda, hba] at f1 f2
-    have u1 : up * (L.period : ℝ) ^ 2 / 2 =
-        at0 S'.2 i - L.period * P - z i - L.period * G a i := by
-      rw [hup]; field_simp
-    have u2 : dn * (L.period : ℝ) ^ 2 / 2 =
-        at0 S'.1 i + L.period * P - z i - L.period * G a i := by
-      rw [hdn]; field_simp
+    rw [hba] at f1 f2
     rw [u1] at f1
     rw [u2] at f2
     constructor <;> nlinarith
@@ -876,11 +912,12 @@ theorem stays (h : L.check Ss ls ts = true) {x : ℝ → Array ℝ} {H : ℝ}
       (min ((k + 1) * (L.period : ℝ)) H = k * (L.period : ℝ) + L.period →
         In L.toFrame (region Ss (k + 1)).start (x (min ((k + 1) * (L.period : ℝ)) H))) := by
     intro k hk hin
-    obtain ⟨tr, this⟩ := chain
-      (ok := fun p t => GraphFast.check (L.query p.1 p.2.start) t) hne hlen hall k
+    obtain ⟨tr, this⟩ := chain (ok := fun p t => L.stageOk p.1 p.2.start &&
+      GraphFast.check (L.query p.1 p.2.start) t) hne hlen hall k
+    simp only [Bool.and_eq_true] at this
     have hSk := hS _ (region_mem hne k)
     simp only [Bool.and_eq_true] at hSk
-    exact period_mem hT hh hf hW' this hSk.1.1 hSk.1.2 (le_min (by nlinarith) hk)
+    exact period_mem hT hh hf hW' this.2 hSk.1 this.1 (le_min (by nlinarith) hk)
       ((min_le_left _ _).trans (by linarith)) hin (hx k hk)
   have start : ∀ k : ℕ, k * (L.period : ℝ) ≤ H →
       In L.toFrame (region Ss k).start (x (k * (L.period : ℝ))) := by

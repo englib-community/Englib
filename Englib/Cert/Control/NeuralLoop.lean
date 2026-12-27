@@ -380,21 +380,22 @@ def verifyFlowLoop (c : NeuralLoopLit) : Except String VerifiedFlowLoop := do
     for i in [0:n] do
       unless decide (at0 drift.1 i < 0) && decide (0 < at0 drift.2 i) do
         throw s!"{what}.drift: entry {i} must be below 0 in low and above 0 in high"
-      unless decide (at0 during.1 i ≤ at0 start.1 i) && decide (at0 start.2 i ≤ at0 during.2 i) do
-        throw s!"{what}.during: it must hold the region itself (coordinate {i})"
     return (⟨start, drift, during⟩ : NeuralLoop.Stage)
   let limits ← loopLimits c n
   let ts ← loopTrees c L.ops.toArray (4 * n + L.m) (6 * n)
   if h : L.check Ss.toList limits.toList ts.toList = true then
     return ⟨L, Ss.toList, limits.toList, ts.toList, h⟩
   else
+    for q in NeuralLoop.steps Ss.toList, k in [0:Ss.size] do
+      unless L.stageOk q.1 q.2.start do
+        throw s!"regions[{k}].during: it must hold the region itself and the next one"
     for S in Ss, k in [0:Ss.size] do
       unless L.recipOk S do
         throw (notProved s!"regions[{k}]: the plant may take the reciprocal of 0 there, as far as \
           intervals tell")
     loopWhy L.toFrame Ss.toList (·.during) (fun S S' => L.query S S'.start) (loopClaims ++
-      s!"; coordinates 0 to {n - 1} are the drift, {n} to {2 * n - 1} the state during the \
-        period, {2 * n} to {3 * n - 1} the state at the next sample") limits ts
+      s!"; coordinates 0 to {n - 1} are the drift, {n} to {2 * n - 1} the Euler step, in the \
+        region during, {2 * n} to {3 * n - 1} the state at the next sample") limits ts
     throw "the check failed"
 
 /-- Parse a JSON string and `verifyPlantLoop` it. -/

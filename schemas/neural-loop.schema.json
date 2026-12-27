@@ -381,7 +381,7 @@
                 "description": "The upper ends."
               }
             },
-            "description": "With period: a region that holds the state during a whole period."
+            "description": "With period: a region that holds the state during a whole period; it holds the region itself and the next one."
           }
         },
         "dependentRequired": {
@@ -426,7 +426,7 @@
       "items": {
         "type": "array",
         "minItems": 1,
-        "description": "The proof that the region goes into the next one (the last one: into itself): a tree of net-graph-proof, in preorder, for the graph of a step. Claims 2 i and 2 i + 1 are the upper and the lower end of coordinate i; with period, coordinates 0 to n - 1 are the drift, the n next ones the state during the period, the n last ones the state at the next sample.",
+        "description": "The proof that the region goes into the next one (the last one: into itself): a tree of net-graph-proof, in preorder, for the graph of a step. Claims 2 i and 2 i + 1 are the upper and the lower end of coordinate i; with period, coordinates 0 to n - 1 are the drift, the n next ones the Euler step, in the region during, the n last ones the state at the next sample.",
         "items": {
           "type": "object",
           "additionalProperties": false,
