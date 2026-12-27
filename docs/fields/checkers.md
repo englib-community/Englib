@@ -731,6 +731,8 @@
 | `Cert.Materials.ElasticStrain` | [`"elastic-strain"`](../kinds/elastic-strain.md) |
 | `Cert.Materials.Fatigue.Meaning` | Fatigue certificates: what a verified one means |
 | `Cert.Materials.Fatigue` | [`"fatigue"`](../kinds/fatigue.md) |
+| `Cert.Materials.FatigueHistory.Meaning` | What a verified `fatigue-history` certificate means |
+| `Cert.Materials.FatigueHistory` | [`"fatigue-history"`](../kinds/fatigue-history.md) |
 | `Cert.Materials.Fracture.Meaning` | Crack certificates: what a verified one means |
 | `Cert.Materials.Fracture` | [`"crack"`](../kinds/crack.md) |
 | `Cert.Materials.HallPetch.Meaning` | Hall–Petch yield strength certificates: what a verified one means |

@@ -128,6 +128,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - How much field does my drill cover, what strain and temperature do my sensors read, does grain slide down my chute, is my tractor strong enough? [`farm_checks.py`](../examples/python/farm_checks.py)
 - How much water does my dryer remove, what does my bridge read, how hard does grain push on my silo? [`farm_instrument_checks.py`](../examples/python/farm_instrument_checks.py)
 - Does a metal part survive its repeated loads? [`fatigue.py`](../examples/python/fatigue.py)
+- Does my part survive an irregular load that repeats? [`fatigue_history.py`](../examples/python/fatigue_history.py)
 - Does every rule of a grammar take part in some text of the language? [`grammar_useless_rules.py`](../examples/python/grammar_useless_rules.py)
 - Do four bolts carry a force that is away from their centre? [`joint_group.py`](../examples/python/joint_group.py)
 - Does an axis finish a move in time? [`motion_profile.py`](../examples/python/motion_profile.py)

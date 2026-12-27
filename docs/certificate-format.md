@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 475 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 476 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -532,6 +532,7 @@ The 475 kinds, by the field of the module that checks them. Each page gives the 
 | `"creep-strain"` | a plastic part under a constant stress creeps at most to a given strain by a given time (Kelvin–Voigt) | [Creep certificates](kinds/creep-strain.md) |
 | `"elastic-strain"` | a linear elastic material under three principal stresses strains at most a value in each direction, and stores no negative energy | [Elastic strain certificates](kinds/elastic-strain.md) |
 | `"fatigue"` | the damage of repeated loads is within a limit, inside the range of the tests | [Fatigue certificates](kinds/fatigue.md) |
+| `"fatigue-history"` | the fatigue damage of an irregular load history, by the rainflow count and Miner's rule, is within a limit, for every stress per unit of load in a range | [Fatigue history certificates](kinds/fatigue-history.md) |
 | `"hall-petch"` | a metal with a grain size yields at least at a stress, and so does any finer-grained one | [Hall–Petch yield strength certificates](kinds/hall-petch.md) |
 | `"lattice-match"` | an alloy of two compound semiconductors with a composition matches the lattice of the substrate within a tolerance | [Lattice match certificates](kinds/lattice-match.md) |
 | `"piezo-stroke"` | a stack of piezoelectric layers moves at least a distance at a voltage, and so does any stack with more layers | [Piezoelectric stack certificates](kinds/piezo-stroke.md) |

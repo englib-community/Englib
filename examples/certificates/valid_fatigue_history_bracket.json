@@ -1,0 +1,1 @@
+{"kind": "fatigue-history", "loads": [0, 100, 20, 80, 0], "repeats": 1000000, "scale": [0.9, 1.1], "curve": {"stress": "range", "constant": 2000000000000, "slope": 3, "range": [40, 400]}, "belowCurve": "as-least", "meanStress": "none", "limit": 1, "unit": "MPa", "name": "bracket"}

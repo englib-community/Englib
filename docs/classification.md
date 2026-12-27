@@ -31,7 +31,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 25 |
 | 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 33 |
 | 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 25 |
-| 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 24 |
+| 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 28 |
 | 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 44 |
 | 4018 Nanotechnology | `Englib/Nanotechnology/` | 11 of 11 | 24 |
 | 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 47 |
@@ -282,7 +282,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401609 Polymers and plastics | `Materials.Viscoelastic` |
 | 401610 Timber, pulp and paper | `Materials.WoodMoisture`, `Materials.WoodMoisture.Defs` |
 | 401611 Wearable materials | `Materials.Stretchable`, `Materials.Stretchable.Defs` |
-| 401699 Materials engineering not elsewhere classified | `Materials.Elasticity`, `Materials.Elasticity.Defs`, `Materials.Fatigue`, `Materials.Fatigue.Defs`, `Materials.Fracture`, `Materials.Fracture.Defs` |
+| 401699 Materials engineering not elsewhere classified | `Materials.Elasticity`, `Materials.Elasticity.Defs`, `Materials.Fatigue`, `Materials.Fatigue.Defs`, `Materials.FatigueHistory`, `Materials.FatigueHistory.Defs`, `Materials.Fracture`, `Materials.Fracture.Defs`, `Materials.Rainflow`, `Materials.Rainflow.Defs` |
 
 ## 4017 Mechanical engineering
 

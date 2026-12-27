@@ -184,6 +184,7 @@ kind                                   producers
 ``failure-tolerance``                  ``failure_tolerance_certificate``
 ``far-field``                          ``far_field_certificate``
 ``fatigue``                            ``fatigue_certificate``
+``fatigue-history``                    ``fatigue_history_certificate``
 ``fault-spread``                       ``fault_spread_certificate``
 ``fault-tree``                         ``fault_tree_certificate``
 ``feature-control``                    ``feature_control_certificate``
@@ -1093,6 +1094,11 @@ from .farm_checks import (  # noqa: F401
     field_capacity_certificate,
     rtd_temperature_certificate,
     strain_gauge_certificate,
+)
+from .fatigue_history import (  # noqa: F401
+    fatigue_history_certificate,
+    fatigue_history_damage,
+    rainflow_cycles,
 )
 from .feedback_lin import (  # noqa: F401
     feedback_linearization_certificate,

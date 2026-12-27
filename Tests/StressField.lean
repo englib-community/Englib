@@ -89,7 +89,8 @@ def one (row : String) := s!"[\{\"name\":\"a\",\"stress\":[{row}]}]"
 
 -- Malformed certificates.
 #guard refusedWith "plane stress" (cert (mises "1") "[\"xx\",\"yy\"]" (one "[1,1]"))
-#guard refusedWith "given twice" (cert (mises "1") "[\"xx\",\"yy\",\"xy\",\"xy\"]" (one "[1,1,1,1]"))
+#guard refusedWith "given twice" (cert (mises "1") "[\"xx\",\"yy\",\"xy\",\"xy\"]"
+  (one "[1,1,1,1]"))
 #guard refusedWith "3 columns" (cert (mises "1") full (one "[1,1,1]"))
 #guard refusedWith "row 1" (cert (mises "1") plane "[{\"name\":\"a\",\"stress\":[[1,1,1],[1]]}]")
 #guard refusedWith "at least one point" (cert (mises "1") plane "[{\"name\":\"a\",\"stress\":[]}]")

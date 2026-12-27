@@ -277,7 +277,7 @@ def verifyStressField (c : StressFieldLit) : Except String VerifiedStressField :
   let unit := (c.unit.map (" " ++ ·)).getD ""
   if hv : S.Valid then
     match hp : S.peak with
-    | none => throw "cases: a zero denominator in a stress"
+    | none => throw "cases: a zero denominator in a stress, or a stress beyond any limit"
     | some r =>
       if hw : r.1 ≤ steps then
         if hr : r.1 = 0 ∨ S.test r.2 (r.1 - 1) = false then

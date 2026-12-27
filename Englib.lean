@@ -842,6 +842,8 @@ public import Englib.Cert.Materials.ElasticStrain
 public import Englib.Cert.Materials.ElasticStrain.Meaning
 public import Englib.Cert.Materials.Fatigue
 public import Englib.Cert.Materials.Fatigue.Meaning
+public import Englib.Cert.Materials.FatigueHistory
+public import Englib.Cert.Materials.FatigueHistory.Meaning
 public import Englib.Cert.Materials.Fracture
 public import Englib.Cert.Materials.Fracture.Meaning
 public import Englib.Cert.Materials.HallPetch
@@ -1821,11 +1823,15 @@ public import Englib.Materials.Elasticity
 public import Englib.Materials.Elasticity.Defs
 public import Englib.Materials.Fatigue
 public import Englib.Materials.Fatigue.Defs
+public import Englib.Materials.FatigueHistory
+public import Englib.Materials.FatigueHistory.Defs
 public import Englib.Materials.Fracture
 public import Englib.Materials.Fracture.Defs
 public import Englib.Materials.GrainSize
 public import Englib.Materials.Piezo
 public import Englib.Materials.Piezo.Defs
+public import Englib.Materials.Rainflow
+public import Englib.Materials.Rainflow.Defs
 public import Englib.Materials.Semiconductor
 public import Englib.Materials.SpaceCharge
 public import Englib.Materials.SpaceCharge.Defs

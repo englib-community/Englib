@@ -8,9 +8,11 @@
 | `Materials.Composites` | Voigt (rule of mixtures) and Reuss estimates | `min Eᵢ ≤ E_Reuss ≤ E_Voigt ≤ max Eᵢ` |
 | `Materials.Elasticity` | elastic solids | energy never negative; heated bars |
 | `Materials.Fatigue` | repeated loads (Basquin, Palmgren-Miner) | exact damage; **refused outside the tests** |
+| `Materials.FatigueHistory` | fatigue damage of an irregular load history (rainflow, S–N curve, Miner's rule) | **the damage bounded for every load factor in a range**; it grows with the load |
 | `Materials.Fracture` | cracks | exact check bounds the stress intensity |
 | `Materials.GrainSize` | stronger metals with smaller grains | **smaller grains, stronger metal**; a quarter of the size doubles the gain |
 | `Materials.Piezo` | piezoelectric sensors | charge proportional to force; **a stack of `n` layers moves `n` times further** |
+| `Materials.Rainflow` | the cycles of an irregular load history (four-point rainflow count) | **every turning point counted exactly once**; same count in every unit |
 | `Materials.Semiconductor` | semiconductors | number of carriers |
 | `Materials.SpaceCharge` | current in organic semiconductors (Mott–Gurney) | **twice as thick, eight times less current** |
 | `Materials.Stretchable` | stretchable conductors for wearables | **stretched `s` times at constant volume, the resistance grows `s²` times** |

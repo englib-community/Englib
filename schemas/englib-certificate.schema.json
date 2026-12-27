@@ -184,6 +184,7 @@
         "failure-tolerance",
         "far-field",
         "fatigue",
+        "fatigue-history",
         "fault-spread",
         "fault-tree",
         "feature-control",
@@ -3139,6 +3140,21 @@
       },
       "then": {
         "$ref": "fatigue.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "fatigue-history"
+          }
+        }
+      },
+      "then": {
+        "$ref": "fatigue-history.schema.json"
       }
     },
     {
