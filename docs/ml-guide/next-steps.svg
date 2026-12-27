@@ -6,7 +6,7 @@
 <text x="112.0" y="173.0" font-size="13" text-anchor="middle" fill="#555555">a small block: done</text>
 <rect x="224.0" y="128.0" width="208.0" height="62.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
 <text x="328.0" y="155.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Nonlinear machines</text>
-<text x="328.0" y="173.0" font-size="13" text-anchor="middle" fill="#555555">one step: done</text>
+<text x="328.0" y="173.0" font-size="13" text-anchor="middle" fill="#555555">small ones: done</text>
 <rect x="8.0" y="220.0" width="208.0" height="62.0" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.5" stroke-dasharray="6 4"/>
 <text x="112.0" y="247.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">Power networks</text>
 <text x="112.0" y="265.0" font-size="13" text-anchor="middle" fill="#555555">next</text>

@@ -990,7 +990,7 @@ def next_steps() -> Svg:
     s = Svg(336, "One building block opens four applications")
     s.box(90, 8, 260, 60, ["Lines for a product", "of two unknown numbers: done"], size=16)
     items = (("Attention", "a small block: done", True),
-             ("Nonlinear machines", "one step: done", True),
+             ("Nonlinear machines", "small ones: done", True),
              ("Power networks", "next", False), ("Models of physics", "next", False))
     for i, (a, b, done) in enumerate(items):
         x, y = 8 + 216 * (i % 2), 128 + 92 * (i // 2)

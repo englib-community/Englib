@@ -536,10 +536,15 @@ products), and bounds of the difference of two networks that are nearly the same
    convolution that keeps its structure (now the greatest cost); less memory on the largest networks
    (1.7 GB); the packed sweep for `relu-proof`, `vnnlib-proof` and the integer networks; and the 66
    competition instances without an answer, 36 of them pairs of nearly equal networks.
-2. **Integer networks**: the gap to the original network for graphs, table lookups, the optimised
-   kernels, and a comparison with the real runtimes.
-3. **Closed loops with nonlinear plants** (arXiv:2609.16298), now that products and sines have lines;
-   learned Lyapunov functions and barrier functions; error bounds of models of physics.
+2. **Integer networks** (done on 2026-12-27: the gap to the original for graphs in
+   `quantized-net-gap`, and the comparison of the laws with ONNX Runtime, LiteRT and CMSIS-NN on
+   x86-64, `scripts/compare_runtimes.py`): closer gaps for deep networks and for max pooling (linear
+   forms for the difference of two maxima), table lookups, the additions of ONNX Runtime and
+   XNNPACK, and the same comparison on Arm processors.
+3. **Closed loops with nonlinear plants** (done on 2026-12-27 in `neural-loop`: products and sines,
+   and differential equations at every real time): delays and uneven sampling, more than three states,
+   regions other than boxes; learned Lyapunov functions and barrier functions; error bounds of
+   models of physics.
 4. **Products in ONNX files**, longer attention blocks (arXiv:2002.06622), power networks.
 5. **Robustness by a Lipschitz constant** (arXiv:2505.06958, and with rounding arXiv:2603.13334):
    a small computation for each answer, on networks trained for it; then semidefinite bounds.

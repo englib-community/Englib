@@ -620,7 +620,7 @@ phone they follow one another as cards. The typeset deck, for offline use, is
 <p>A product of two results is harder than a weighted sum. Its lines are found at the four corners of a box.</p>
 <ul>
 <li><strong>Attention</strong>: a small block is proved, also in binary32.</li>
-<li><strong>Nonlinear machines</strong>: one step of a pendulum with its real sine.</li>
+<li><strong>Nonlinear machines</strong>: a pendulum with its real sine, at every instant.</li>
 <li>Still to do: power networks, and models of physics.</li>
 </ul>
 <p>A whole transformer is still out of reach.</p>
@@ -640,8 +640,9 @@ phone they follow one another as cards. The typeset deck, for offline use, is
 <ul>
 <li>Small devices calculate with integers from −128 to 127.</li>
 <li>After each sum they rescale and round. LiteRT, CMSIS-NN and ONNX have different rules.</li>
-<li>The certificate <strong>names the rule</strong>, and the checker follows it exactly.</li>
+<li>The certificate <strong>names the rule</strong>. Those that we could run match the real programs.</li>
 <li>On a small network, two of the rules gave different outputs for 15 of 60 images.</li>
+<li>The <strong>gap</strong> to the original network is bounded too: close for one or two convolutions.</li>
 </ul>
 <p>Check: <code>quantized-graph-proof</code>, with convolutions and no 32-bit overflow.</p>
   </div>
@@ -662,8 +663,9 @@ phone they follow one another as cards. The typeset deck, for offline use, is
 <li>Each region leads into the next, the last one into itself: the state stays there <strong>for ever</strong>.</li>
 <li>With errors of the model, the command and the measurement.</li>
 <li>Inverted pendulum, 12 hidden neurons: from 7.4° down to 2.7°.</li>
+<li>Also machines that are <strong>not linear</strong>, at every instant, with the command held between two readings.</li>
 </ul>
-<p>Check: <code>neural-loop</code>. The model of the machine must be linear.</p>
+<p>Check: <code>neural-loop</code>.</p>
   </div>
   <div class="figs">
 <img class="fig" src="../ml-guide/loop.svg" alt="Proved regions of the pendulum, and simulated motions">
@@ -862,8 +864,8 @@ phone they follow one another as cards. The typeset deck, for offline use, is
 <p>In the 2026 verification competition, eight programs gave a wrong answer, or one without its counterexample. They reach millions of weights. Englib is smaller, but <strong>certain</strong>.</p>
 <p>Next, in this order:</p>
 <ul>
-<li>the gap between an integer network and its original;</li>
-<li>nonlinear machines, for all time;</li>
+<li>validation with few tests;</li>
+<li>networks that model physics;</li>
 <li>longer attention networks;</li>
 <li>evidence for standards and safety cases;</li>
 <li>still larger networks, with proofs found on graphics cards.</li>

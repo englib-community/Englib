@@ -803,6 +803,17 @@ and *every library rounds a little differently*. So the certificate names the ru
 `cmsis-nn-double-rounding-7.0`. On a small network for digits, two of these rules gave different outputs for 15 of 60 images.
 The example is `examples/python/integer_cnn.py`.
 
+**Name the rule that your software really uses.** We compared the rules with the programs themselves, on one kind
+of processor. Each rule that we could run gave exactly the outputs of its program. But LiteRT does not use its reference rule by default: on numbers
+chosen near ties, about one output in ten was different. For the default there is `litert-xnnpack-float32-2.18`. The
+page of the check lists what we compared, and where programs differ from the rules.
+
+`quantized-net-gap` also bounds the **gap** to the original for networks with convolutions, for every input of
+a box. If the original's margin is larger than the gap, the integer network gives the same class
+(`examples/python/integer_cnn_gap.py`). How close is this bound? When each pixel moved by up to 8 of 255 steps, it
+was 2 to 3 times the largest gap that we found by searching for networks with one or two convolutions, about 9 to 14 times for
+deeper ones, and 43 times for one with a maximum pooling.
+
 All the versions of the pump network together, against the budget of 0.8:
 
 ![Gap of each deployment against the proved margin](ml-guide/budget.svg)
@@ -1234,13 +1245,60 @@ inverted pendulum upright. Its state has two numbers, the angle and the speed, s
 
 ![Nested regions of the pendulum with motions inside](ml-guide/loop.svg)
 
-The regions are proved for *every* motion. The simulated motions only show a few of them. The model
-`A x + B u` must be linear. What it leaves out must be covered by the limit on `w`.
+The regions are proved for *every* motion. The simulated motions only show a few of them. Here the model
+`A x + B u` is linear. What it leaves out must be covered by the limit on `w`.
 
-For **one step** of a machine that is not linear, write the step itself as a graph, with its sines and
-products, and use
-`net-graph-proof`. `examples/python/pendulum_sine.py` proves in this way that a region of the pendulum, with its real sine, is
-sent into itself.
+### Machines that are not linear, at every instant
+
+Two things are missing above. Real machines are seldom linear: the weight of a pendulum pulls with the *sine* of
+the angle. And they do not move in steps: between two readings, the machine goes on moving, while the command
+stays the same.
+
+The same check covers both. Give the **speed** of the state as a graph (`plant`), and the time between two
+readings (`period`).
+
+**Example.** An arm stands upright in thick oil. Its angle `x`, in radians, changes with the speed `sin(x) + u`:
+the weight pulls it further down, and the motor adds `u`. The network reads the angle four times per second.
+
+```python
+arm = dict(
+    plant=[{"op": "sparse", "rows": [[[0, 1]]], "bias": [0]},   # the angle x
+           {"op": "sin"},
+           {"op": "sparse", "input": 0, "rows": [[[1, 1]]], "bias": [0]},   # the command u
+           {"op": "add", "inputs": [2, 3]}],                    # sin(x) + u
+    period=F(1, 4), disturbance=[F(1, 20)], measurement_error=[F(1, 50)])
+
+def motor(strength):
+    return [{"op": "tanh"}, {"op": "dense", "weights": [[-strength]], "bias": [0]}]
+
+regions = neural_loop_regions(start=([-1], [1]), nodes=motor(2), **arm)
+print("from", float(regions[0][1][0]), "to", round(float(regions[-1][1][0]), 2),
+      "in", len(regions), "regions")
+ask(neural_loop_certificate(regions=regions, nodes=motor(2), limits=[([1], 1)], **arm))
+try:
+    neural_loop_certificate(regions=[([-1], [1])], nodes=motor(F(1, 2)), **arm)
+except GraphCounterexample as e:
+    print("weak motor: from", round(float(e.input[0]), 2), "the arm leaves the region")
+```
+
+```text
+from 1.0 to 0.11 in 18 regions
+ACCEPTED stays
+weak motor: from -1.0 the arm leaves the region
+```
+
+**Read the answer.** Started within 1 radian, the arm comes back to about 0.1 and stays there. The angle is at most
+1 **at every instant**, not only when the network reads it. A motor four times weaker cannot do it, and the search
+returns an angle from which the arm leaves.
+
+**How are the instants between two readings covered?** The checker first proves how far the state can move before the
+next reading. In that small region it bounds the speed, and how fast the speed changes. From these it bounds the
+whole motion, without replacing it by the steps of a simulation.
+
+Two larger examples: `examples/python/neural_pendulum_instant.py` (a pendulum with its real sine, from 1.2 radians
+down to 0.06) and `examples/python/neural_vehicle.py` (a vehicle that stays in its lane, with three numbers as its state).
+What is not covered: a delay between the reading and the command, and readings that are not evenly spaced. With a
+long period or a wide region, the proof may fail although the claim is true.
 
 ## 22 Decision trees and boosted ensembles
 
@@ -2070,12 +2128,12 @@ The second holds the mathematics behind it.
 | `net-graph-proof` | `Cert.VerifiedGraphProof.holds`, `holds_any` | `NeuralNet.GraphProof.sound_all`, `goBack_le` |
 | `net-graph-deployed` | `Cert.VerifiedGraphDeployed.holds`, `holds_any` | `NeuralNet.GraphProof.soundF_all`, `run_float` |
 | `net-graph-slopes` | `Cert.VerifiedSlopes.lipschitz`, `monotone` | `NeuralNet.gEval_slope` |
-| `neural-loop` | `Cert.VerifiedNeuralLoop.stays`, `limits_hold` | `Control.NeuralLoop.step_mem`, `gEval_ops` |
+| `neural-loop` | `Cert.VerifiedNeuralLoop.stays`, `limits_hold`; the same of `VerifiedPlantLoop` and `VerifiedFlowLoop` | `Control.NeuralLoop.step_mem`, `Plant.step_mem`, `Flow.period_mem` |
 | `relu-float-bounds` | `Cert.VerifiedReluFloat.mem` | `NeuralNet.evalF_mem_boundsF` |
 | `net-graph-float-bounds` | `Cert.VerifiedGraphFloat.mem` | `NeuralNet.gEvalF_mem_gBoundsF` |
 | `relu-float-gap` | `Cert.VerifiedReluFloatGap.near` | `NeuralNet.evalF_near_gapsT` |
 | `quantized-net-bounds` | `Cert.VerifiedQuantNet.mem`, `acc` | `NeuralNet.qEval_mem_qBounds`, `acc_le` |
-| `quantized-net-gap` | `Cert.VerifiedQuantGap.near`, `acc` | `NeuralNet.qgGaps_near` |
+| `quantized-net-gap` | `Cert.VerifiedQuantGap.near`, `acc`; `Cert.VerifiedQuantGapGraph.near`, `same_class` | `NeuralNet.qgGaps_near`, `NeuralNet.QuantGapGraph.near` |
 | `relu-deployed` | `Cert.VerifiedReluDeployed.holds`, `holds_any` | `NeuralNet.Deployed.claims_of_near`, `any_of_near` |
 | `relu-equivalence` | `Cert.VerifiedReluEquivalence.near` | `NeuralNet.eval_near_gapsE` |
 | `error-rate-bound` | `Cert.VerifiedErrorRateBound.rejects` | `Statistics.binomial_Iic_le_of_le` |
@@ -2114,15 +2172,15 @@ them there is only randomized smoothing. Large language models are out of reach.
 
 **Kinds of models.** Attention is proved for small blocks only, not for whole transformers. There are no
 recurrent networks and no Gaussian processes. For decision trees, questions about
-categories are not covered. An integer network with convolutions is proved by itself; its gap to the original
-network is known for plain layers only.
+categories are not covered. For an integer network with convolutions, the bound of the gap to the original is
+close for one or two convolutions only.
 
 **Sets of inputs.** A box, or for `relu-proof` a box with linear conditions. There are no rotations of an
 image, and no "all natural images". A box around an image also contains many pictures that no camera would
 take.
 
-**Machines.** In `neural-loop`, the model of the machine must be linear. For others, only a single step can be
-proved.
+**Machines.** `neural-loop` covers machines that are not linear, but we tried it with two and three numbers as
+the state only. The work grows quickly with more. Delays are not covered.
 
 **The device.** The rules of rounding are stated precisely. That your device follows them is for you to
 verify. The same goes for the rounding of the inputs, before the network reads them.
@@ -2275,10 +2333,10 @@ certain.
 | Size | millions of weights, on graphics cards | about ten thousand neurons and five million weights, for small changes of the inputs |
 | Certainty of the answer | mostly programs with rounding, not proved | exact, and proved in Lean |
 | Rounding of the device | mostly ignored; proved for one kind of robustness ([arXiv:2603.13334](https://arxiv.org/abs/2603.13334)) | several formats, any order of the sums |
-| Integers | some tools | plain layers and convolutions, by the named rounding rules of the common libraries |
+| Integers | some tools | plain layers and convolutions, by the named rounding rules of the common libraries, compared with the real programs |
 | Transformers | small ones ([arXiv:2002.06622](https://arxiv.org/abs/2002.06622)) | a small attention block |
 | Trees and boosted ensembles | yes ([arXiv:1906.03849](https://arxiv.org/abs/1906.03849), [arXiv:2402.14988](https://arxiv.org/abs/2402.14988)) | hundreds of trees, on boxes that are not too large |
-| Controllers | nonlinear machines ([arXiv:2609.16298](https://arxiv.org/abs/2609.16298)) | linear machines, for all time; one step of the others |
+| Controllers | nonlinear machines ([arXiv:2609.16298](https://arxiv.org/abs/2609.16298)) | small machines, linear or not, at every instant and without an end in time |
 | Properties | VNN-LIB 2.0, with several networks in one property ([arXiv:2605.07451](https://arxiv.org/abs/2605.07451)) | most of versions 1.0 and 2.0, with ONNX files read by the checker |
 | Data | many methods, few of them checked | error rate, conformal sets, smoothing, monitoring in service, all proved |
 
@@ -2298,20 +2356,20 @@ Products of two results were a missing building block. Now they are there, and t
 
 In the order in which we think it helps most; the [roadmap](roadmap.md#machine-learning) has the details:
 
-1. **Integer networks with convolutions**: the gap to the original network, and a comparison with the real
-   libraries on devices.
-2. **Machines that are not linear**, for all time, and networks that model physics, with a proved error.
+1. **Validation with few tests**: a limit for the whole range of use, from a few measurements and what is known
+   of the physics.
+2. **Networks that model physics**, with a proved error from the equations themselves.
 3. **Longer attention networks**, and products in ONNX files.
-4. **Evidence for assurance**: which objective of a standard each certificate supports.
-5. **Still larger networks**: proofs found by verifiers on graphics cards. The checker can already use their
-   splits and slopes, but we have not tried it with a real one.
+4. **Closer bounds for integer networks** with many convolutions or maximum poolings.
+5. **Evidence for assurance**: which objective of a standard each certificate supports.
+6. **Still larger networks**: proofs found by verifiers on graphics cards.
 
 ### Projects to try
 
 | Project | What it needs |
 |---|---|
 | Prove the operating range of your own network | sections 12, 13 and 16 |
-| A network that controls the level of a tank | a linear model of the tank, and section 21 |
+| A network that controls the level of a tank | a model of the tank, and section 21 |
 | A new activation function for graphs, such as GELU | its ranges and lines |
 | Trends of your own XGBoost or LightGBM model | section 22 |
 | Write our certificates directly from another verifier | Python only, no Lean |

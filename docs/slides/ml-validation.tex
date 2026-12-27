@@ -476,7 +476,7 @@ proof = relu_proof_certificate(
       corners of a box.\par\vspace{3pt}
       \begin{itemize}
         \item \textbf{Attention}: a small block is proved, also in binary32.
-        \item \textbf{Nonlinear machines}: one step of a pendulum with its real sine.
+        \item \textbf{Nonlinear machines}: a pendulum with its real sine, at every instant.
         \item Still to do: power networks, and models of physics.
       \end{itemize}
       A whole transformer is still out of reach.\par\vspace{3pt}
@@ -495,8 +495,11 @@ proof = relu_proof_certificate(
         \item Small devices calculate with integers from $-$128 to 127.
         \item After each sum they rescale and round. LiteRT, CMSIS-NN and ONNX have different
         rules.
-        \item The certificate \textbf{names the rule}, and the checker follows it exactly.
+        \item The certificate \textbf{names the rule}. Those that we could run match the real
+        programs.
         \item On a small network, two of the rules gave different outputs for 15 of 60 images.
+        \item The \textbf{gap} to the original network is bounded too: close for one or two
+        convolutions.
       \end{itemize}
       Check: \mbox{\texttt{quantized-graph-proof}}, with convolutions and no 32-bit overflow.\par\vspace{3pt}
     \end{column}
@@ -516,8 +519,10 @@ proof = relu_proof_certificate(
         \textbf{for ever}.
         \item With errors of the model, the command and the measurement.
         \item Inverted pendulum, 12 hidden neurons: from 7.4° down to 2.7°.
+        \item Also machines that are \textbf{not linear}, at every instant, with the command
+        held between two readings.
       \end{itemize}
-      Check: \mbox{\texttt{neural-loop}}. The model of the machine must be linear.\par\vspace{3pt}
+      Check: \mbox{\texttt{neural-loop}}.\par\vspace{3pt}
     \end{column}
     \begin{column}{0.46\textwidth}\centering
       \fig{loop}{1}
@@ -712,8 +717,8 @@ proof = relu_proof_certificate(
       \textbf{certain}.\par\vspace{3pt}
       Next, in this order:\par\vspace{3pt}
       \begin{itemize}
-        \item the gap between an integer network and its original;
-        \item nonlinear machines, for all time;
+        \item validation with few tests;
+        \item networks that model physics;
         \item longer attention networks;
         \item evidence for standards and safety cases;
         \item still larger networks, with proofs found on graphics cards.
