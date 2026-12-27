@@ -33,4 +33,4 @@
  },
  "arithmetic": "binary32",
  "evidence": [
-  "the program rounds every product to nearest in binary32, rounds every sum to nearest in
+  "the program rounds every product of an affine map to nearest in binary32, rounds every 

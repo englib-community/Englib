@@ -65,6 +65,53 @@ def net(layers=None, **k):
                           ["a", "b"], ["high", "low"], **k)
 
 
+def plain_reader(path, subject=None):
+    """A reader written from docs/stored-proofs.md alone, as another language would: without the
+    optional comparisons. Gives a guard on doubles. Raises for a file to refuse."""
+    def sha(data):
+        return hashlib.sha256(data if isinstance(data, bytes) else data.encode()).hexdigest()
+
+    def once(pairs):
+        assert len(dict(pairs)) == len(pairs)
+        return dict(pairs)
+
+    def number(v):
+        return F(v["num"], v["den"]) if isinstance(v, dict) else F(v)
+    d = json.loads(path.read_bytes(), object_pairs_hook=once)
+    fields = {"englibProof", "name", "function", "subject", "parts", "domain", "claim",
+              "arithmetic",
+              "evidence", "summary", "checker", "certificates"}
+    assert d["englibProof"] == 1 and fields <= set(d) <= fields | {"networkFile"}
+    parts, dom = d["parts"], d["domain"]
+    assert d["subject"] == sha("".join(f"{k} {parts[k]}\n" for k in sorted(parts)))
+    assert parts["domain"] == sha("".join(f"{o['low']} {o['high']} {o['name']}\n" for o in dom))
+    assert parts["claim"] == sha("".join(c + "\n" for c in (d["claim"]["text"],
+                                                            *d["claim"]["clauses"])))
+    assert parts["arithmetic"] == d["arithmetic"] and subject in (None, d["subject"])
+    assert d["certificates"]
+    for c in d["certificates"]:
+        assert Path(c["file"]).name == c["file"]
+        raw = (path.parent / c["file"]).read_bytes()
+        assert sha(raw) == c["sha256"]
+        cert = json.loads(raw, parse_float=F)
+        box = [(i["lo"], i["hi"]) for i in cert["inputs"]] if cert["kind"] == "robust" else \
+            list(zip(cert["inputLow"], cert["inputHigh"]))
+        assert len(box) == len(dom)
+        assert all(number(a) <= F(o["low"]) <= F(o["high"]) <= number(b)
+                   for (a, b), o in zip(box, dom))
+        run = cert.get("float", cert)
+        assert d["arithmetic"] == ("integers" if "integers" in cert else run.get("format", "real"))
+    for o in dom:
+        for end, double in (("low", "lowDouble"), ("high", "highDouble")):
+            n, _, m = o[end].partition("/")
+            v = float(n) / float(m or 1)
+            assert abs(o[double] - v) <= 2.0 ** -50 * abs(v)
+
+    def inside(**x):
+        return all(o["lowDouble"] <= x[o["name"]] <= o["highDouble"] for o in dom)
+    return inside
+
+
 class Case(unittest.TestCase):
     def setUp(self):
         self.dir = Path(self.enterContext(tempfile.TemporaryDirectory())) if hasattr(
@@ -487,6 +534,17 @@ class StoredProofs(Case):
                     with self.assertRaises(englib.OutsideProof, msg=str(call)):
                         guard(**x)
 
+    def test_the_page_is_enough_for_a_reader(self):
+        for c in json.loads((SAMPLES / "cases.json").read_text()):
+            if c["read"]:
+                inside = plain_reader(SAMPLES / c["file"], c.get("subject"))
+                for call in c["calls"]:
+                    x = {k: float(v) for k, v in call["inputs"].items()}
+                    self.assertEqual(inside(**x), call["inside"], call)
+            elif "optional" not in c:
+                with self.assertRaises((AssertionError, OSError, ValueError), msg=c["file"]):
+                    plain_reader(SAMPLES / c["file"], c.get("subject"))
+
     def test_modes(self):
         with self.assertRaises(englib.StaleProof):
             self.guard(mode="stored")(0.5, 0.25)
@@ -767,7 +825,7 @@ class WithChecker(Case):
     def test_network_claims(self):
         """high - low = 2 + a - 2 b, on a from 0 to 1 and b from 0 to 0.5: at least 1."""
         for real in (None, "real"):
-            g = self.guard(ensures=lambda y: y.high > y.low, arithmetic=real)
+            g = self.guard(ensures=lambda y: y.high > y.low, name=f"g{real}", arithmetic=real)
             self.assertTrue(g.prove())
             with self.assertRaises(englib.Disproved) as e:
                 self.guard(ensures=lambda y: y.high > y.low + 1.5, name="no",

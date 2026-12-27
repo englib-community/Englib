@@ -323,7 +323,8 @@ def trend(net, input: str, direction: str, *, of=None, domain: dict | None = Non
 
     def then(proof, _):
         if proof.ok:
-            proof.summary = f"shown in each of {len(certs)} boxes that cover the ranges"
+            proof.summary = f"shown in each of {len(certs)} boxes that cover the ranges" \
+                if len(certs) > 1 else "shown on the whole ranges at once"
     return submit(Proof(what, certs, value=len(certs), then=then), strict)
 
 

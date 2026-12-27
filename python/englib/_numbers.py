@@ -58,9 +58,10 @@ def exact(x) -> Fraction:
 def show(x) -> str:
     """A number for messages: 6 significant digits."""
     try:
-        return f"{float(x):.6g}"
+        s = f"{float(x):.6g}"
     except OverflowError:
         return str(x)
+    return str(int(float(s))) if "e+" in s and abs(float(s)) < 1e15 else s     # 235000000
 
 
 def text(x: Fraction) -> str:

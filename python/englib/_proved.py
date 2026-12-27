@@ -284,7 +284,7 @@ class NetworkProblem(Problem):
 
     def search(self, what: str) -> list[dict]:
         """Certificates that together claim every clause. Raises ``Disproved`` or ``NotProven``."""
-        errors = []
+        errors, missing = [], None
         for attempt in self.attempts():
             try:
                 return attempt()
@@ -303,11 +303,12 @@ class NetworkProblem(Problem):
                               f"{[float(v) for v in e.input[:6]]}, but this could not be confirmed "
                               f"for the network as it runs, in {self.arithmetic}")
             except ImportError as e:
-                raise ImportError(f"the search for this proof needs numpy: pip install numpy "
-                                  f"({e})") \
-                    from e
+                missing = e
             except ValueError as e:
                 errors.append(str(e))
+        if missing:
+            raise ImportError("no proof was found without numpy, which a wider search needs: "
+                              f"pip install numpy ({missing})") from missing
         hint = "" if self.arithmetic == "real" else (
             "; the proof includes the rounding of " + self.arithmetic)
         raise self.failed(what, f"no proof was found, and no counterexample: {errors[-1]}{hint}") \
@@ -391,20 +392,22 @@ class NetworkProblem(Problem):
                     _ec.relu_deployed_certificate, layers=net.layers, **box, integers=net.integers,
                     splits=splits, **limit))
             return
-        if net.layers and real:
-            yield functools.partial(prove, functools.partial(
-                _ec.relu_proof_certificate, layers=net.layers, **box, **limit))
-            return
-        if net.layers:
-            yield functools.partial(prove, functools.partial(
-                _ec.relu_deployed_certificate, layers=net.layers, **box, **fmt, **limit))
         if real:
+            plain = functools.partial(_ec.relu_proof_certificate, layers=net.layers, **box,
+                                      **limit)
             graph = functools.partial(_ec.net_graph_proof_certificate, nodes=net.nodes, **box,
                                       **limit)
         else:
+            plain = functools.partial(_ec.relu_deployed_certificate, layers=net.layers, **box,
+                                      **fmt, **limit)
             graph = functools.partial(_ec.net_graph_deployed_certificate, nodes=net.nodes, **box,
                                       library=net.library, **fmt, **limit)
-        yield functools.partial(prove, graph)
+        # With rounding, the check for graphs is several times faster than that for plain layers, from
+        # some ten neurons on, and its bounds of the errors are tighter. The other needs no numpy.
+        for make in ([plain, graph] if real else [graph, plain]) if net.layers else [graph]:
+            yield functools.partial(prove, make)
+        if real:
+            return
         if net.layers and net.n_inputs <= CUT_INPUTS:
             for k in CUTS:
                 yield functools.partial(prove, functools.partial(
@@ -532,7 +535,9 @@ class FormulaProblem(Problem):
             if _results.ask([self.certificate(p, p, **limit)])[0].ok:
                 shown = ", ".join(f"{m} = {show(x)}" for m, x in zip(self.domain.names, p))
                 proof.failure = Disproved(proof, dict(zip(self.domain.names, map(float, p))), v)
-                proof.error = f"at {shown} the result is {show(v)}. {proof.error or ''}".strip()
+                fix = (proof.error or "").partition("A fix that passes the check")
+                proof.error = f"at {shown} the result is {show(v)}." + \
+                    (f" {fix[1]}{fix[2]}" if fix[1] else "")
                 proof.failure.args = (f"{proof.what}: {proof.error}",)
                 return
 

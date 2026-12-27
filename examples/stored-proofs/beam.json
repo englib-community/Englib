@@ -2,11 +2,11 @@
  "englibProof": 1,
  "name": "beam",
  "function": "formula",
- "subject": "764ddc1f98e506e133614b5d8f481ec779c53e539046c445e8650d5addcf0b90",
+ "subject": "407986e81ad9408774f3ea5a2cbda5fd263ce0910f36f7f274a5faacda23bbd0",
  "parts": {
   "formula": "5c7a8c25cd4479962c873a1c57ea49bded7c561eae1c0c179e91fcdaae83f925",
   "domain": "d31668de50ed595f5c96ba1004c4e5273985203db87ecfdcea1bcd31b9ea10f1",
-  "claim": "af60fdd6c028346a4fe005a1ec6d07d9b2405541789ac556e5bc143443aa13cb",
+  "claim": "0cc2c9e8291ba210f23b2c56f5361d5d40b7e98bdd02c5119863b3741e749f5b",
   "arithmetic": "real"
  },
  "domain": [
@@ -26,7 +26,7 @@
   }
  ],
  "claim": {
-  "text": "result <= 2.35e+08",
+  "text": "result <= 235000000",
   "clauses": [
    "1*y[0] <= 235000000"
   ]

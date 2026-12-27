@@ -33,13 +33,13 @@
  },
  "arithmetic": "binary32",
  "evidence": [
-  "the program rounds every product to nearest in binary32, rounds every sum to nearest in binary32 (does not flush subnormal numbers to zero, no other intermediate format, no approximate operations), and computes max(0, x) for ReLU",
-  "the inputs are numbers the program reads exactly (rounding them is not covered)",
-  "the weights are those of the deployed network (the checker trusts them)",
+  "the program rounds every product of an affine map to nearest in binary32, rounds every partial sum of an affine map to nearest in binary32, every entry of a sum of two vectors and every product of a leaky ReLU to nearest in binary32 (does not flush subnormal numbers to zero, no other intermediate format, no approximate operations), and computes ReLU and max pooling exactly",
+  "the operations and weights are those of the deployed network (the checker trusts them)",
+  "the input box is that of the numbers the network reads: the rounding of a measurement before that is not included",
   "whether the network is an accurate model is a validation question",
-  "the input set (box and constraints) covers the inputs the network will see"
+  "the input box covers the inputs the network will see"
  ],
- "summary": "every input of the input set gives outputs that meet the claim, run in floating point, sums in binary32 in any order; 2 layers, 1 leaves, 0 lemmas",
+ "summary": "every input in the box gives, run in binary32 and with its sums in any order, an output that meets the claim; 3 operations, 1 leaves",
  "checker": {
   "englib": "0.9.4",
   "commit": null,

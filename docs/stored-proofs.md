@@ -15,7 +15,7 @@ A stored proof is one JSON file (UTF-8), with one or more certificates beside it
 ```text
 englib_proofs/
     pump.answer.json                     the stored proof
-    pump.answer.e82449a9940e.cert.json   its certificate
+    pump.answer.2b5b1d515132.cert.json   its certificate
 ```
 
 Commit both to your repository, with the program. Any `englib-check` can check the certificate again.
@@ -35,10 +35,10 @@ Commit both to your repository, with the program. Any `englib-check` can check t
  "claim": { "text": "normal > alarm", "clauses": [ "-1*y[0] + 1*y[1] < 0" ] },
  "arithmetic": "binary32",
  "evidence": [ "whether the network is an accurate model is a validation question" ],
- "summary": "every input of the input set gives outputs that meet the claim, …",
+ "summary": "every input in the box gives, run in binary32 …, an output that meets the claim; …",
  "checker": { "englib": "0.9.4", "commit": null, "lean": "4.37.1" },
- "certificates": [ { "file": "pump.answer.e82449a9940e.cert.json", "sha256": "e82449a9…",
-                     "kind": "relu-deployed" } ]
+ "certificates": [ { "file": "pump.answer.2b5b1d515132.cert.json", "sha256": "2b5b1d51…",
+                     "kind": "net-graph-deployed" } ]
 }
 ```
 

@@ -211,8 +211,8 @@ class Network:
         return "integers" if self.integers is not None else self.format
 
     def fingerprint(self, library: bool = False) -> str:
-        """The SHA-256 of the canonical text of its operations and weights; with ``library``, also of
-        the accuracy that is assumed of the smooth functions, if there are any."""
+        """The SHA-256 of the canonical text of its operations and weights; with ``library``, also
+        of the accuracy that is assumed of the smooth functions, if there are any."""
         library = library and self.library is not None
         if library not in self._prints:
             more = {}
@@ -302,8 +302,8 @@ class Network:
     def unchanged(self) -> None:
         """Raise ``StaleProof`` if the model from which this network was read has changed."""
         if self.integers != self._kept_integers:
-            raise StaleProof("the integers of the network have changed since englib.network read it: "
-                             "read it again with englib.network, and prove again")
+            raise StaleProof("the integers of the network have changed since englib.network read "
+                             "it: read it again with englib.network, and prove again")
         if self._source is None or (self._plain and self._source() == self._kept):
             return
         if not _same(self._source(), self._kept):

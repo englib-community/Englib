@@ -1,4 +1,4 @@
-"""Englib for daily use: check numpy and scipy results in one line.
+"""Englib for daily use: claims beside your code, and numpy and scipy results checked in one line.
 
     import numpy as np, englib
 
@@ -8,8 +8,12 @@
 Each check builds a certificate with exact fractions and runs the Lean checker on it. The
 numerical program is never trusted: the checker proves the claim again, or says why it cannot.
 
-Three ways to use it:
+Four ways to use it:
 
+* **A claim beside a function**, `@englib.proved(x=(0, 1), ensures=lambda y: y <= 3)`, for a
+  neural network (`englib.network`) or a design formula. The first call proves the claim, and
+  each call raises `OutsideProof` when an input is outside the ranges. `same_class`, `trend`,
+  `close_to`, `error_rate`, `few_tests` and `vnnlib` answer common questions about a model.
 * **Check functions** (`solve`, `frequencies`, `buckling`, `root`, `linprog`, `ivp`,
   `lyapunov`, `within`)
   return a `Proof`. By default they raise `NotProven` when the claim cannot be proved; pass
