@@ -1,6 +1,7 @@
 name: MATLAB toolbox and Octave package
 
-# NEVER RUN YET: written from the documentation of MATLAB and of matlab-actions, without MATLAB.
+# First run on 2026-12-27: the tests passed in R2021a and R2023b on Linux, R2023b and R2026b on
+# Windows. The build of the toolbox has not run yet.
 #
 # Tests the functions of matlab/ on several releases of MATLAB, on Linux and Windows, then builds the
 # MATLAB toolbox (.mltbx) and the Octave package as artifacts of the run. It is started by hand only,

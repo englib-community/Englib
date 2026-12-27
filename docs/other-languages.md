@@ -290,5 +290,5 @@ In MATLAB it is a line in a test function of matlab.unittest
 
 `help englib.require` and `help englib.loadProof` say more. These functions need the checker and no
 Python; the checks of ordinary results ([daily usage](daily-usage.md#matlab-and-octave)) need Python too.
-They are tested in Octave 8.4, and written for MATLAB R2016b or later, **where they have not been tested
-yet**.
+They are written for MATLAB R2016b or later, and tested in MATLAB R2021a, R2023b (Linux and Windows) and
+R2026b (Windows), and in Octave 8.4.

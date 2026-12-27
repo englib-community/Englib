@@ -36,7 +36,8 @@ the SHA-256 published with it; nothing here builds the checker.
   dependencies need it); fpm brings no program, so the checker comes from another package.
 - `matlab/`: the MATLAB toolbox `Englib-X.Y.Z.mltbx`, from `matlab/+englib` and a few examples.
   `stage_matlab.py` stages its files, `matlab/buildToolbox.m` packs them (MATLAB R2023a or later).
-  **Not tested in MATLAB yet**: `.github/workflows/matlab.yml` does this, and has never run.
+  `.github/workflows/matlab.yml`, started by hand, tests the functions in several releases of
+  MATLAB on Linux and Windows, then builds the toolbox.
 - `octave/`: the Octave package `englib-octave-X.Y.Z.tar.gz` from the same functions, and
   `englib.yaml`, its entry for the list of Octave packages. `stage_matlab.py` makes both, and
   `octave/try.sh` installs and tests the archive. These two packages hold no program (the MATLAB

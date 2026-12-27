@@ -672,7 +672,8 @@ for each function.
 These functions call `python3 -m englib`, so Python with numpy and scipy must be installed (set `ENGLIB_PYTHON` to use
 another Python). `englib.require`, for any certificate, and `englib.loadProof`, for a [stored proof](stored-proofs.md),
 need only the checker; [other languages](other-languages.md#matlab-and-octave) shows them. All are written for Octave 7 or
-later and MATLAB R2016b or later. CI runs their tests in Octave 8; MATLAB itself is not tested yet.
+later and MATLAB R2016b or later. CI runs their tests in Octave 8. The tests
+also passed in MATLAB R2021a, R2023b and R2026b.
 
 ## Mathematica
 
