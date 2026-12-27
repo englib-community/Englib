@@ -181,11 +181,10 @@ structure MonoV where
   /-- The cases. -/
   sel : List Nat
 
-/-- The slope check of a monotonicity claim on one case. -/
+/-- The slope check of a monotonicity claim on one case: the range of the derivative, or that of the
+slope between two points (which also exists for a table, `min`, `max` and `abs`), keeps one sign. -/
 def monoOk (box : Array (Interval Rat)) (k : Nat) (incr : Bool) (c : CaseV) : Bool :=
-  match Formula.encloseQ (caseBox box c.cond) (Formula.diff k c.f) with
-  | some J => if incr then decide (0 < J.lo) else decide (J.hi < 0)
-  | none => false
+  Formula.slopeSignOkQ c.f k incr (caseBox box c.cond)
 
 /-- The limits check of a case (true when it has no limits). -/
 def limitsOk (box : Array (Interval Rat)) (depth : Nat) (c : CaseV) : Bool :=
@@ -349,7 +348,9 @@ def verifyFormulaCases (c : FormulaCasesLit) : Except String VerifiedFormulaCase
           let k := m.k
           let incr := m.incr
           let cv := cases[(m.sel.find? fun i => !okAt m i).getD 0]!
-          let slope := match Formula.encloseQ (caseBox box cv.cond) (Formula.diff k cv.f) with
+          let bx := caseBox box cv.cond
+          let slope := match Formula.encloseQ bx (Formula.diff k cv.f) <|>
+              Formula.slopeQ bx k cv.f with
             | some J =>
               if incr ∧ J.hi < 0 then
                 s!"it decreases instead: its slope is from about {showShort J.lo} to \
@@ -359,7 +360,8 @@ def verifyFormulaCases (c : FormulaCasesLit) : Except String VerifiedFormulaCase
                   {showShort J.hi}"
               else s!"its slope ranges from about {showShort J.lo} to {showShort J.hi}, which \
                 includes 0 (split the case, or the slope may change sign)"
-            | none => "its slope has no range (a table, or a divisor range that contains 0)"
+            | none => "its slope has no range (a divisor range contains 0, or a square root or a logarithm \
+                has 0 in its range)"
           throw s!"{cv.name}: the formula is not shown {if incr then "increasing" else
             "decreasing"} with {names[k]!} on its region: {slope}"
       else

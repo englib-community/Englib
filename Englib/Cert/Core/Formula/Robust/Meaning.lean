@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Core.Formula.Robust
-public import Englib.Core.Formula.Pin
+public import Englib.Core.Formula.Defined
 
 /-!
 # Robust check certificates: what a verified one means
@@ -16,8 +16,8 @@ checker runs without it.
 
 ## Main statements
 
-* `Cert.VerifiedRobust.holds`.
-* `Cert.robustOk_holds`.
+* `Cert.VerifiedRobust.holds`, `Cert.VerifiedRobust.defined`.
+* `Cert.robustOk_holds`, `Cert.robustOk_defined`.
 * `Cert.RobustMargins.holds`.
 * `Cert.RobustMargins.slope`.
 -/
@@ -42,6 +42,24 @@ end Englib.Cert
 
 namespace Englib.Cert
 
+
+/-- **What `robustOk` proves about definedness**: with at least one limit, the formula is defined for
+every real input in the box (no division by 0, no square root of a negative number, no table read
+outside its points). -/
+theorem robustOk_defined {f : Formula} {low high : Option ℚ} {depth : ℕ}
+    {box : Array (Interval ℚ)} (h : robustOk f low high depth box = true)
+    (hl : low.isSome ∨ high.isSome) {x : ℕ → ℝ} (hx : Formula.InBox box x) :
+    Formula.Defined x f := by
+  simp only [robustOk, Englib.Formula.checkPinnedQ_eq, Englib.Formula.checkSplitMVQ_eq] at h
+  rcases Bool.or_eq_true_iff.1 h with h | h
+  · exact Formula.defined_of_checkPinned h hl hx
+  · exact Formula.defined_of_checkSplitMV depth h hx
+
+/-- **For every real input in its range, the formula is defined**: the claim is never about a
+value such as `1 / 0`, which Lean sets to 0. -/
+theorem VerifiedRobust.defined (V : VerifiedRobust) {x : ℕ → ℝ} (hx : Formula.InBox V.box x) :
+    Formula.Defined x V.f :=
+  robustOk_defined V.ok (by simpa using V.given) hx
 
 /-- **What `robustOk` proves**: for every real input in the box, the formula is within the
 limits. -/

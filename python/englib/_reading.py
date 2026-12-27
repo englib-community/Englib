@@ -1,24 +1,27 @@
 """Reading a function: its inputs and their ranges, and what it does with symbols in place of
 numbers.
 
-A function is read by calling it once with symbols. A comparison in it (``if``, ``max``, ``and``) is
-answered only when the answer is the same for every input in the ranges, worked out with exact
+A function is read by calling it once with symbols. ``min``, ``max`` and ``abs`` become operations of
+the formula. A comparison in it (``if``, ``and``) is answered only when the answer is the same for every input in the ranges, worked out with exact
 fractions. Everything else that cannot be read raises an error that names the line of the function.
 """
 
 from __future__ import annotations
 
+import builtins
 import copy
 import dataclasses
+import functools
 import inspect
 import linecache
 import math
 import re
+import types
 import typing
 from fractions import Fraction
 from pathlib import Path
 
-from englib_cert import Formula
+from englib_cert import Formula, maximum, minimum
 from englib_cert._common import Condition
 
 from ._network import calls
@@ -219,7 +222,8 @@ def interval(tree: dict, low, high):
     if op == "pi":
         return PI_LOW, PI_HIGH
     args = [interval(a, low, high) for a in tree.get("args", [])]
-    if None in args or op not in ("add", "sub", "mul", "div", "neg", "pow", "sqrt"):
+    if None in args or op not in ("add", "sub", "mul", "div", "neg", "pow", "sqrt", "min",
+                                    "max", "abs"):
         return None
     (a, b), (c, d) = args[0], args[-1]
     if op == "add":
@@ -228,6 +232,12 @@ def interval(tree: dict, low, high):
         return a - d, b - c
     if op == "neg":
         return -b, -a
+    if op == "min":
+        return min(a, c), min(b, d)
+    if op == "max":
+        return max(a, c), max(b, d)
+    if op == "abs":
+        return max(Fraction(0), a, -b), max(-a, b)
     if op == "sqrt":
         return (_root(a, False), _root(b, True)) if a >= 0 else None
     if op == "pow":
@@ -262,10 +272,11 @@ def words(tree: dict, names: list[str], top: bool = True) -> str:
     return s if top else f"({s})"
 
 
-def undefined(tree: dict, names, low, high) -> str | None:
-    """The first operation of a formula that may have no value on the box, in words."""
+def undefined(tree: dict, names, low, high, surely: bool = False) -> str | None:
+    """The first operation of a formula that may have no value on the box, in words. ``surely``: only
+    one that has none at any point of the box, which is then one point."""
     for a in tree.get("args", []):
-        if found := undefined(a, names, low, high):
+        if found := undefined(a, names, low, high, surely):
             return found
     op = tree.get("op")
     if op not in ("div", "sqrt", "log"):
@@ -276,12 +287,14 @@ def undefined(tree: dict, names, low, high) -> str | None:
     text = text if len(text) <= 120 else text[:117] + "..."
     if r is None:
         return None
-    if op == "div" and r[0] <= 0 <= r[1]:
-        return f"the divisor {text} may be 0"
-    if op == "sqrt" and r[0] < 0:
-        return f"the square root of {text}, which may be negative"
-    if op == "log" and r[0] <= 0:
-        return f"the logarithm of {text}, which may be 0 or negative"
+    least = r[1] if surely else r[0]            # what has to be wrong: the best case, or the worst
+    may = "is" if surely else "may be"
+    if op == "div" and (r == (0, 0) if surely else r[0] <= 0 <= r[1]):
+        return f"the divisor {text} {may} 0"
+    if op == "sqrt" and least < 0:
+        return f"the square root of {text}, which {may} negative"
+    if op == "log" and least <= 0:
+        return f"the logarithm of {text}, which {may} 0 or negative"
     return None
 
 
@@ -341,7 +354,42 @@ def _where(fn, error) -> tuple[str, str]:
 
 #: What a function may be made of, for the errors.
 ALLOWED = ("a design formula is made of + - * / **, numbers, numpy functions (np.sqrt, np.exp, "
-           "np.log, np.sin, np.minimum, np.maximum, np.abs, ...) and other such functions")
+           "np.log, np.sin, np.minimum, np.clip, np.abs, ...), min, max, abs and other such functions")
+
+
+def _chosen(usual, pick):
+    """``min`` or ``max`` for a function while it is read: an operation of the formula when one of the
+    values is a formula, and the usual function otherwise."""
+    def choose(*args, **options):
+        values = list(args[0]) if len(args) == 1 else args
+        if options or not any(isinstance(v, Formula) for v in values):
+            return usual(values if len(args) == 1 else args, **options)
+        return functools.reduce(pick, values)
+    return choose
+
+
+_CHOSEN = {"min": _chosen(builtins.min, minimum), "max": _chosen(builtins.max, maximum)}
+
+
+def _uses(code, name: str) -> bool:
+    return name in code.co_names or any(
+        _uses(c, name) for c in code.co_consts if isinstance(c, types.CodeType))
+
+
+def readable(fn):
+    """``fn`` with ``min`` and ``max`` that read formulas: a copy, for reading only. Functions that it
+    calls are not changed."""
+    own = getattr(fn, "__func__", fn)
+    if not isinstance(own, types.FunctionType):
+        return fn
+    new = {k: v for k, v in _CHOSEN.items()
+           if k not in own.__globals__ and _uses(own.__code__, k)}
+    if not new:
+        return fn
+    out = types.FunctionType(own.__code__, {**own.__globals__, **new}, own.__name__,
+                             own.__defaults__, own.__closure__)
+    out.__kwdefaults__ = own.__kwdefaults__
+    return out if own is fn else types.MethodType(out, fn.__self__)
 
 
 def trace(fn, name: str, args: list, names: list[str], low, high) -> tuple:
@@ -352,7 +400,7 @@ def trace(fn, name: str, args: list, names: list[str], low, high) -> tuple:
     calls.tracing, Condition.decide.by = True, _decider(names, low, high, taken)
     Condition.decide.refused = None
     try:
-        got = fn(*args)
+        got = readable(fn)(*args)
         if Condition.decide.refused:            # the function caught the error and went on
             raise TypeError(f"{Condition.decide.refused}, and the function goes on after this "
                             "error")
@@ -362,9 +410,7 @@ def trace(fn, name: str, args: list, names: list[str], low, high) -> tuple:
         why = str(e)
         if isinstance(e, Undecided):
             why += (". Write np.minimum(a, b) and np.maximum(a, b) in place of min and max"
-                    if re.search(r"(?<!np\.)\b(min|max)\(", line) else
-                    ". Write np.minimum(np.maximum(x, low), high) in place of np.clip"
-                    if "clip(" in line else
+                    if re.search(r"\b(a?min|a?max|sorted)\(", line) else
                     ". State one claim for each side, with ranges on which the answer stays the "
                     "same")
         elif any(w in why for w in ("Symbol", "Formula", "Condition")):

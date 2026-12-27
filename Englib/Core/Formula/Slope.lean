@@ -35,6 +35,10 @@ above 0, the formula strictly grows in input `k`, even when it reads a table: an
 
 ## Implementation notes
 
+The smaller or the greater of two values, and `|a|`, have a corner. The slope between two points on
+different sides of it is an average of the slopes of the two parts, so it lies in the range that
+spans both (`Formula.minSlope`).
+
 For `exp`, `log`, `√`, powers, `sin`, `cos`, `arctan` and `arcsin` the slope is the derivative at
 some point between (the mean value theorem), so the range of the derivative on the input range is
 used. A table uses the smallest and largest of its segment slopes; a range outside the table is
@@ -99,9 +103,10 @@ theorem tableSlopeQ_eq (pts : List (ℚ × ℚ)) (A : Interval ℚ) :
   by simp only [tableSlopeQ, tableSlope, Englib.Table.SortedQ_eq, Englib.Table.SlopesInQ_eq]
 
 /-- Slope range of a curve table on `A`: from the control values of the parts of its pieces
-that `A` meets, so it gets tight when `A` is small. -/
+that `A` meets, so it gets tight when `A` is small. The table must cover `A`. -/
 def curveSlope (pts : List Curve.Pt) (A : Interval ℚ) : Option (Interval ℚ) :=
-  if Curve.Sorted pts ∧ Curve.sLo pts A.lo A.hi ≤ Curve.sHi pts A.lo A.hi then
+  if Curve.Sorted pts ∧ Curve.covers pts A.lo A.hi = true ∧
+      Curve.sLo pts A.lo A.hi ≤ Curve.sHi pts A.lo A.hi then
     some ⟨Curve.sLo pts A.lo A.hi, Curve.sHi pts A.lo A.hi⟩
   else none
 
@@ -332,6 +337,18 @@ def slope (box : Array (Interval ℚ)) (k : ℕ) : Formula → Option (Interval 
         | none => none
       | none => none
     | _, _ => none
+  | minOf a b =>
+    match slope box k a, slope box k b, enclose box a, enclose box b with
+    | some Sa, some Sb, some A, some B => some (minSlope A B Sa Sb)
+    | _, _, _, _ => none
+  | maxOf a b =>
+    match slope box k a, slope box k b, enclose box a, enclose box b with
+    | some Sa, some Sb, some A, some B => some (minSlope A B Sb Sa)
+    | _, _, _, _ => none
+  | absOf a =>
+    match slope box k a, enclose box a with
+    | some Sa, some A => some (minSlope A (Interval.neg A) (Interval.neg Sa) Sa)
+    | _, _ => none
 
 set_option linter.unusedSimpArgs false in
 set_option linter.unusedTactic false in
@@ -478,7 +495,7 @@ lemma curve_slope_mem {pts : List Curve.Pt} {A D : Interval ℚ} (h : curveSlope
   unfold curveSlope at h
   split_ifs at h with hc
   cases h
-  obtain ⟨hs, hmM⟩ := hc
+  obtain ⟨hs, -, hmM⟩ := hc
   have hb : ∀ a b : ℝ, Interval.Mem a (toR A) → Interval.Mem b (toR A) → a ≤ b →
       ((Curve.sLo pts A.lo A.hi : ℚ) : ℝ) * (b - a) ≤ Curve.interp pts b - Curve.interp pts a ∧
         Curve.interp pts b - Curve.interp pts a ≤
@@ -721,8 +738,107 @@ lemma curve2_slope_mem {rows : Curve2.Rows} {A B Sa Sb S : Interval ℚ}
           (Curve2.interp rows as bt - Curve2.interp rows as bs) := by ring
     rw [this, ex, ey, ea, eb]; ring
 
+/-- The change of the smaller of two values is between the smaller and the greater change: it is
+an average of the two changes. -/
+lemma min_sub_min (a b a' b' : ℝ) : ∃ p q : ℝ, 0 ≤ p ∧ 0 ≤ q ∧ p + q = 1 ∧
+    min a' b' - min a b = p * (a' - a) + q * (b' - b) := by
+  have h : min a' b' - min a b ∈ segment ℝ (a' - a) (b' - b) := by
+    rw [segment_eq_uIcc, Set.mem_uIcc]
+    rcases le_total a b with h1 | h1 <;> rcases le_total a' b' with h2 | h2 <;>
+      simp only [h1, h2, min_eq_left, min_eq_right]
+    · rcases le_total (a' - a) (b' - b) with h3 | h3
+      · exact Or.inl ⟨le_rfl, h3⟩
+      · exact Or.inr ⟨h3, le_rfl⟩
+    · exact Or.inr ⟨by linarith, by linarith⟩
+    · exact Or.inl ⟨by linarith, by linarith⟩
+    · rcases le_total (a' - a) (b' - b) with h3 | h3
+      · exact Or.inl ⟨h3, le_rfl⟩
+      · exact Or.inr ⟨le_rfl, h3⟩
+  obtain ⟨p, q, hp, hq, hpq, e⟩ := h
+  exact ⟨p, q, hp, hq, hpq, by rw [← e]; simp⟩
+
+/-- The change of the greater of two values is an average of the two changes. -/
+lemma max_sub_max (a b a' b' : ℝ) : ∃ p q : ℝ, 0 ≤ p ∧ 0 ≤ q ∧ p + q = 1 ∧
+    max a' b' - max a b = p * (b' - b) + q * (a' - a) := by
+  obtain ⟨p, q, hp, hq, hpq, e⟩ := min_sub_min a b a' b'
+  refine ⟨p, q, hp, hq, hpq, ?_⟩
+  have h1 := min_add_max a b
+  have h2 := min_add_max a' b'
+  linear_combination h2 - h1 - e - (a' - a + (b' - b)) * hpq
+
+/-- A change `c` that is one of two changes `u = σ d` (`σ` in `X`) and `v = σ d` (`σ` in `Y`)
+where the ranges `A` and `B` say so, and otherwise an average of them, is `σ d` with `σ` in
+`minSlope A B X Y`. -/
+lemma minSlope_mem {A B X Y : Interval ℚ} {u v c d : ℝ}
+    (hu : ∃ σ, Interval.Mem σ (toR X) ∧ u = σ * d) (hv : ∃ σ, Interval.Mem σ (toR Y) ∧ v = σ * d)
+    (h1 : ((A.hi : ℚ) : ℝ) ≤ B.lo → c = u) (h2 : ((B.hi : ℚ) : ℝ) ≤ A.lo → c = v)
+    (h3 : ∃ p q : ℝ, 0 ≤ p ∧ 0 ≤ q ∧ p + q = 1 ∧ c = p * u + q * v) :
+    ∃ σ, Interval.Mem σ (toR (minSlope A B X Y)) ∧ c = σ * d := by
+  unfold minSlope
+  split_ifs with c1 c2
+  · rwa [h1 (by exact_mod_cast c1)]
+  · rwa [h2 (by exact_mod_cast c2)]
+  · obtain ⟨σa, ⟨a1, a2⟩, ea⟩ := hu
+    obtain ⟨σb, ⟨b1, b2⟩, eb⟩ := hv
+    obtain ⟨p, q, hp, hq, hpq, e⟩ := h3
+    refine ⟨p * σa + q * σb, ⟨?_, ?_⟩, by rw [e, ea, eb]; ring⟩ <;>
+      simp only [toR, Rat.cast_min, Rat.cast_max] at a1 a2 b1 b2 ⊢
+    · have l1 := mul_le_mul_of_nonneg_left ((min_le_left (X.lo : ℝ) (Y.lo : ℝ)).trans a1) hp
+      have l2 := mul_le_mul_of_nonneg_left ((min_le_right (X.lo : ℝ) (Y.lo : ℝ)).trans b1) hq
+      have l3 : p * min (X.lo : ℝ) Y.lo + q * min (X.lo : ℝ) Y.lo = min (X.lo : ℝ) Y.lo := by
+        rw [← add_mul, hpq, one_mul]
+      linarith
+    · have l1 := mul_le_mul_of_nonneg_left (a2.trans (le_max_left (X.hi : ℝ) (Y.hi : ℝ))) hp
+      have l2 := mul_le_mul_of_nonneg_left (b2.trans (le_max_right (X.hi : ℝ) (Y.hi : ℝ))) hq
+      have l3 : p * max (X.hi : ℝ) Y.hi + q * max (X.hi : ℝ) Y.hi = max (X.hi : ℝ) Y.hi := by
+        rw [← add_mul, hpq, one_mul]
+      linarith
+
+/-- **The smaller of two values changes by `σ (t − s)` with `σ` in `minSlope`**, when the two
+change by `σa (t − s)` and `σb (t − s)` with `σa`, `σb` in their slope ranges. -/
+lemma min_slope_mem {A B Sa Sb : Interval ℚ} {as at' bs bt d : ℝ}
+    (has : Interval.Mem as (toR A)) (hat : Interval.Mem at' (toR A))
+    (hbs : Interval.Mem bs (toR B)) (hbt : Interval.Mem bt (toR B))
+    (ha : ∃ σ, Interval.Mem σ (toR Sa) ∧ at' - as = σ * d)
+    (hb : ∃ σ, Interval.Mem σ (toR Sb) ∧ bt - bs = σ * d) :
+    ∃ σ, Interval.Mem σ (toR (minSlope A B Sa Sb)) ∧ min at' bt - min as bs = σ * d :=
+  minSlope_mem ha hb
+    (fun h => by rw [min_eq_left ((hat.2.trans h).trans hbt.1),
+      min_eq_left ((has.2.trans h).trans hbs.1)])
+    (fun h => by rw [min_eq_right ((hbt.2.trans h).trans hat.1),
+      min_eq_right ((hbs.2.trans h).trans has.1)])
+    (min_sub_min as bs at' bt)
+
+/-- **The greater of two values changes by `σ (t − s)` with `σ` in `minSlope`** (with the slope
+ranges swapped). -/
+lemma max_slope_mem {A B Sa Sb : Interval ℚ} {as at' bs bt d : ℝ}
+    (has : Interval.Mem as (toR A)) (hat : Interval.Mem at' (toR A))
+    (hbs : Interval.Mem bs (toR B)) (hbt : Interval.Mem bt (toR B))
+    (ha : ∃ σ, Interval.Mem σ (toR Sa) ∧ at' - as = σ * d)
+    (hb : ∃ σ, Interval.Mem σ (toR Sb) ∧ bt - bs = σ * d) :
+    ∃ σ, Interval.Mem σ (toR (minSlope A B Sb Sa)) ∧ max at' bt - max as bs = σ * d :=
+  minSlope_mem hb ha
+    (fun h => by rw [max_eq_right ((hat.2.trans h).trans hbt.1),
+      max_eq_right ((has.2.trans h).trans hbs.1)])
+    (fun h => by rw [max_eq_left ((hbt.2.trans h).trans hat.1),
+      max_eq_left ((hbs.2.trans h).trans has.1)])
+    (max_sub_max as bs at' bt)
+
+/-- **`|a|` changes by `σ (t − s)` with `σ` in `minSlope`**: `|a|` is the greater of `a` and
+`−a`. -/
+lemma abs_slope_mem {A Sa : Interval ℚ} {as at' d : ℝ}
+    (has : Interval.Mem as (toR A)) (hat : Interval.Mem at' (toR A))
+    (ha : ∃ σ, Interval.Mem σ (toR Sa) ∧ at' - as = σ * d) :
+    ∃ σ, Interval.Mem σ (toR (minSlope A (Interval.neg A) (Interval.neg Sa) Sa)) ∧
+      |at'| - |as| = σ * d := by
+  have hn : ∀ {y : ℝ} {I : Interval ℚ}, Interval.Mem y (toR I) →
+      Interval.Mem (-y) (toR (Interval.neg I)) := fun h => by rw [toR_neg]; exact Interval.mem_neg h
+  obtain ⟨σ, hσ, e⟩ := ha
+  exact max_slope_mem has hat (hn has) (hn hat) ⟨σ, hσ, e⟩
+    ⟨-σ, hn hσ, by linear_combination -e⟩
+
 -- One induction over all the cases: splitting it would only repeat its hypotheses.
-set_option linter.longDeclaration.maxLines 240 in
+set_option linter.longDeclaration.maxLines 260 in
 /-- **Between two points of the box, `f` changes by `σ (t − s)` with `σ` in the slope range.** -/
 theorem slope_mem {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : ℕ} {s t : ℝ}
     (hs : InBox box (Function.update x0 k s)) (ht : InBox box (Function.update x0 k t)) :
@@ -947,6 +1063,28 @@ theorem slope_mem {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : ℕ} {s t
     have h1 : ξ ≠ -1 := by intro e; rw [e] at hpos; norm_num at hpos
     have h2 : ξ ≠ 1 := by intro e; rw [e] at hpos; norm_num at hpos
     exact ⟨Real.hasDerivAt_arcsin h1 h2, mem_divI mem_one hm hD⟩
+  | minOf a b, S, h => by
+    simp only [slope] at h
+    cases ha : slope box k a <;> cases hb : slope box k b <;> cases hA : enclose box a <;>
+      cases hB : enclose box b <;> rw [ha, hb, hA, hB] at h <;>
+      simp only [reduceCtorEq, Option.some.injEq] at h
+    subst h
+    exact min_slope_mem (mem_enclose hs a hA) (mem_enclose ht a hA) (mem_enclose hs b hB)
+      (mem_enclose ht b hB) (slope_mem hs ht a ha) (slope_mem hs ht b hb)
+  | maxOf a b, S, h => by
+    simp only [slope] at h
+    cases ha : slope box k a <;> cases hb : slope box k b <;> cases hA : enclose box a <;>
+      cases hB : enclose box b <;> rw [ha, hb, hA, hB] at h <;>
+      simp only [reduceCtorEq, Option.some.injEq] at h
+    subst h
+    exact max_slope_mem (mem_enclose hs a hA) (mem_enclose ht a hA) (mem_enclose hs b hB)
+      (mem_enclose ht b hB) (slope_mem hs ht a ha) (slope_mem hs ht b hb)
+  | absOf a, S, h => by
+    simp only [slope] at h
+    cases ha : slope box k a <;> cases hA : enclose box a <;> rw [ha, hA] at h <;>
+      simp only [reduceCtorEq, Option.some.injEq] at h
+    subst h
+    exact abs_slope_mem (mem_enclose hs a hA) (mem_enclose ht a hA) (slope_mem hs ht a ha)
 
 /-- **A slope range above 0 means the formula strictly grows on `[a, b]`** in input `k`. -/
 theorem strictMonoOn_of_slope {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : ℕ} {a b : ℝ}

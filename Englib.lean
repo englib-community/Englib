@@ -1291,6 +1291,7 @@ public import Englib.Core.FlowNetwork.Defs
 public import Englib.Core.Formula
 public import Englib.Core.Formula.CaseTable
 public import Englib.Core.Formula.CaseTable.Defs
+public import Englib.Core.Formula.Defined
 public import Englib.Core.Formula.Defs
 public import Englib.Core.Formula.Derivative
 public import Englib.Core.Formula.Derivative.Defs

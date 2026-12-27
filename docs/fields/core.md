@@ -55,6 +55,7 @@
 | `Core.FlowNetwork.Balance` | P&ID and HVAC diagrams: balance, relief paths | **balance at every node**, so sources give what sinks take; **every vessel has a relief path** with no isolation valve, and enough relief capacity |
 | `Core.Formula` | formulas with uncertain inputs (`+ − × ÷`, powers, `√`, `exp`, `log`) | **every value lies in the interval the checker computes** |
 | `Core.Formula.CaseTable` | case tables: conditions are ranges of inputs with open or closed ends | **if the finite check passes, exactly one case applies at every real point of the box** (complete and disjoint) |
+| `Core.Formula.Defined` | where every operation of a formula is defined | **a check that passes shows that the formula is defined at every point of the box** |
 | `Core.Formula.Derivative` | derivatives of formulas | **the rules give the true derivative; a slope above 0 means only one root** |
 | `Core.Formula.MeanValue` | ranges of formulas from their slopes (mean-value form) | **every value on the box lies in the value at the centre plus slope ranges times distances** |
 | `Core.Formula.Pin` | fixing an input at one end of its range | **where a formula only rises in an input, its lowest value is at the low end of that input's range** |

@@ -21,8 +21,9 @@ dimension within its tolerance.
 ```
 
 A formula is `{"input": i}`, `{"const": q}`, `{"op": o, "args": [...]}` with `o` one of `add`,
-`sub`, `mul`, `div` (two arguments), `neg`, `sqrt`, `exp`, `log`, `sin`, `cos`, `atan` or `asin`
-(one; angles in radians; `asin` needs an argument range within `[−1, 1]`), or
+`sub`, `mul`, `div`, `min`, `max` (two arguments), `neg`, `abs`, `sqrt`, `exp`, `log`, `sin`,
+`cos`, `atan` or `asin` (one; angles in radians; `asin` needs an argument range within
+`[−1, 1]`), or
 `{"op": "pow", "args": [a], "n": k}`, or `{"op": "pi"}`, or
 `{"op": "table", "args": [a], "points": [[x, y], ...]}` (linear interpolation; the `x` must
 increase and cover the range of `a`), or
@@ -48,6 +49,8 @@ to `split` times deep (default 12, so at most 4096 pieces).
 
 * `Cert.VerifiedRobust.holds`: **for every real input in its range, the formula is within the
   limits**.
+* `Cert.VerifiedRobust.defined`: **the formula is defined for all of them** (no division by 0, no
+  square root of a negative number, no table read outside its points).
 
 ## Tags
 
@@ -139,39 +142,46 @@ partial def parseFormula (j : Json) : Except String Formula := do
     match args[k]? with
     | some a => parseFormula a
     | none => throw s!"formula: {op} needs more arguments"
-  match op with
-  | "add" => return .add (← arg 0) (← arg 1)
-  | "sub" => return .sub (← arg 0) (← arg 1)
-  | "mul" => return .mul (← arg 0) (← arg 1)
-  | "div" => return .div (← arg 0) (← arg 1)
-  | "neg" => return .neg (← arg 0)
-  | "sqrt" => return .sqrt (← arg 0)
-  | "exp" => return .exp (← arg 0)
-  | "log" => return .log (← arg 0)
-  | "sin" => return .sin (← arg 0)
-  | "cos" => return .cos (← arg 0)
-  | "atan" => return .atan (← arg 0)
-  | "asin" => return .asin (← arg 0)
-  | "table" => return .table (← arg 0) (← parsePoints j)
-  | "curve" => return .curve (← arg 0) (← parseCurvePointsAt "points" j)
-  | "curve2" =>
-    let rows ← j.getObjValAs? (Array Json) "rows"
-    let mut out : List (Rat × List (Rat × Rat × Rat) × List (Rat × Rat × Rat)) := []
-    for r in rows do
-      let y ← r.getObjValAs? RatLit "at"
-      if y.den = 0 then throw "formula: zero denominator in a curve table"
-      out := out ++ [(y.toRat, ← parseCurvePointsAt "points" r, ← parseCurvePointsAt "ySlopes" r)]
-    return .curve2 (← arg 0) (← arg 1) out
-  | "table2" =>
-    let rows ← j.getObjValAs? (Array Json) "rows"
-    let mut out : List (Rat × List (Rat × Rat)) := []
-    for r in rows do
-      let y ← r.getObjValAs? RatLit "at"
-      if y.den = 0 then throw "formula: zero denominator in a table"
-      out := out ++ [(y.toRat, ← parsePoints r)]
-    return .table2 (← arg 0) (← arg 1) out
-  | "pow" => return .pow (← arg 0) (← j.getObjValAs? Nat "n")
-  | o => throw s!"formula: unknown operation {o}"
+  let f : Formula ← match op with
+    | "add" => pure (.add (← arg 0) (← arg 1))
+    | "sub" => pure (.sub (← arg 0) (← arg 1))
+    | "mul" => pure (.mul (← arg 0) (← arg 1))
+    | "div" => pure (.div (← arg 0) (← arg 1))
+    | "neg" => pure (.neg (← arg 0))
+    | "sqrt" => pure (.sqrt (← arg 0))
+    | "exp" => pure (.exp (← arg 0))
+    | "log" => pure (.log (← arg 0))
+    | "sin" => pure (.sin (← arg 0))
+    | "cos" => pure (.cos (← arg 0))
+    | "atan" => pure (.atan (← arg 0))
+    | "asin" => pure (.asin (← arg 0))
+    | "min" => pure (.minOf (← arg 0) (← arg 1))
+    | "max" => pure (.maxOf (← arg 0) (← arg 1))
+    | "abs" => pure (.absOf (← arg 0))
+    | "table" => pure (.table (← arg 0) (← parsePoints j))
+    | "curve" => pure (.curve (← arg 0) (← parseCurvePointsAt "points" j))
+    | "curve2" =>
+      let rows ← j.getObjValAs? (Array Json) "rows"
+      let mut out : List (Rat × List (Rat × Rat × Rat) × List (Rat × Rat × Rat)) := []
+      for r in rows do
+        let y ← r.getObjValAs? RatLit "at"
+        if y.den = 0 then throw "formula: zero denominator in a curve table"
+        out := out ++
+          [(y.toRat, ← parseCurvePointsAt "points" r, ← parseCurvePointsAt "ySlopes" r)]
+      pure (.curve2 (← arg 0) (← arg 1) out)
+    | "table2" =>
+      let rows ← j.getObjValAs? (Array Json) "rows"
+      let mut out : List (Rat × List (Rat × Rat)) := []
+      for r in rows do
+        let y ← r.getObjValAs? RatLit "at"
+        if y.den = 0 then throw "formula: zero denominator in a table"
+        out := out ++ [(y.toRat, ← parsePoints r)]
+      pure (.table2 (← arg 0) (← arg 1) out)
+    | "pow" => pure (.pow (← arg 0) (← j.getObjValAs? Nat "n"))
+    | o => throw s!"formula: unknown operation {o}"
+  let two := ["add", "sub", "mul", "div", "min", "max", "table2", "curve2"].contains op
+  if (if two then 2 else 1) < args.size then throw s!"formula: too many arguments for {op}"
+  return f
 
 /-- Largest splitting depth a certificate may ask for (`2²⁰` pieces at most, to bound the time). -/
 def maxSplit : Nat := 20
@@ -186,6 +196,8 @@ structure VerifiedRobust where
   low : Option Rat
   /-- Highest value allowed. -/
   high : Option Rat
+  /-- **Checked**: at least one limit is given. -/
+  given : (low.isSome || high.isSome) = true
   /-- Splitting depth used. -/
   depth : Nat
   /-- Range of the formula on the whole box (for messages; `none` if not computable). -/
@@ -276,6 +288,15 @@ def testPoints (box : Array (Interval Rat)) : List (Array (Interval Rat)) :=
     else []
   centre :: corners
 
+/-- The name of input `i` in a message. -/
+def robustName (names : Array String) (i : Nat) : String :=
+  let t := names.getD i ""
+  if t.isEmpty then s!"input {i}" else t
+
+/-- A box of one point, with the names of the inputs. -/
+def robustPoint (names : Array String) (b : Array (Interval Rat)) : String :=
+  ", ".intercalate (b.toList.zipIdx.map fun (I, i) => s!"{robustName names i} = {showShort I.lo}")
+
 /-- Why a `robust` check fails, and what would make it pass: a point of the box where the
 formula is surely beyond a limit (its range at that point, computed exactly, is beyond), and the
 smallest change of one input range that would pass. Every fix
@@ -285,9 +306,8 @@ def robustFixes (f : Formula) (names : Array String) (low high : Option Rat) (de
   -- fewer cuts while searching: a check that passes with fewer cuts is still a proof
   let pass (lo hi : Option Rat) (b : Array (Interval Rat)) :=
     robustOk f lo hi (min depth fixDepth) b
-  let nm (i : Nat) := let t := names.getD i ""; if t.isEmpty then s!"input {i}" else t
-  let pointText (b : Array (Interval Rat)) := ", ".intercalate
-    (b.toList.zipIdx.map fun (I, i) => s!"{nm i} = {showShort I.lo}")
+  let nm := robustName names
+  let pointText := robustPoint names
   -- a point that surely breaks a limit
   let mut bad := ""
   let mut worst : Rat := 0
@@ -353,7 +373,7 @@ how far the result stays from each limit, how far each input range can grow at e
 the effect of each input over its range. -/
 def robustMargins (V : VerifiedRobust) (names : Array String) : RobustMargins V :=
   let pass (lo hi : Option Rat) (b : Array (Interval Rat)) := robustOk V.f lo hi V.depth b
-  let nm (i : Nat) := let t := names.getD i ""; if t.isEmpty then s!"input {i}" else t
+  let nm := robustName names
   let centre := (Formula.encloseQ (V.box.map fun I => Interval.constQ ((I.lo + I.hi) / 2)) V.f)
   let reserveHigh := match V.high, centre with
     | some u, some c =>
@@ -409,9 +429,11 @@ def verifyRobust (c : RobustLit) : Except String VerifiedRobust := do
       if d.den == 0 then throw s!"input {inp.name}: zero denominator in drift"
       unless decide (0 ≤ d.toRat ∧ d.toRat < 1) do
         throw s!"input {inp.name}: the drift must be from 0 to below 1 (a fraction: 1/50 = 2%)"
-  if c.low.isNone ∧ c.high.isNone then throw "low, high: give at least one limit"
   let low := c.low.map RatLit.toRat
   let high := c.high.map RatLit.toRat
+  if given : (low.isSome || high.isSome) = false then
+    throw "low, high: give at least one limit"
+  else
   if let some l := c.low then checkVector "low" #[l] 1
   if let some u := c.high then checkVector "high" #[u] 1
   -- the ranges over the service life (with drift)
@@ -421,13 +443,15 @@ def verifyRobust (c : RobustLit) : Except String VerifiedRobust := do
   let I := Formula.encloseQ box f
   if h : (Formula.checkPinnedQ f low high depth box || Formula.checkSplitMVQ f low high depth box) =
       true then
-    pure ⟨f, box, low, high, depth, I, h⟩
+    pure ⟨f, box, low, high, Bool.eq_true_of_not_eq_false given, depth, I, h⟩
   else
-    match I with
-    | none => throw s!"formula: an input is missing, a divisor range contains 0, a square root {
-        ""}range goes below 0, a logarithm range is not above 0, or a table is read outside its {
-        ""}points (or its x do not increase)"
-    | some _ =>
+    -- without a range on the box: is there a range at each point tried?
+    match if I.isSome then none else (testPoints box).find? fun b => (Formula.encloseQ b f).isNone
+      with
+    | some b => throw s!"formula: no value at {robustPoint (c.inputs.map (·.name)) b}: an input {
+        ""}is missing, a divisor is 0, a square root is taken of a number below 0, a logarithm {
+        ""}of one not above 0, or a table is read outside its points (or its x do not increase)"
+    | none =>
       let aged := c.inputs.any (·.drift.isSome)
       throw (robustFixes f (c.inputs.map (·.name)) low high depth box ++
         if aged then " (The ranges include each input's drift over the service life.)" else "")

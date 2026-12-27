@@ -585,6 +585,10 @@ class FormulaProblem(Problem):
                  for (a,) in self.clauses])
 
 
+def _point(names: list, p) -> str:
+    return ", ".join(f"{m} = {show(x)}" for m, x in zip(names, p))
+
+
 def explain(proof: Proof, tree: dict, names: list, lo: list, hi: list, limits: list) -> None:
     """Say why a claim about a formula was refused, and look for inputs that break it: the checker
     confirms them. ``limits``: pairs of a limit and True for a greatest value, False for a least."""
@@ -592,10 +596,6 @@ def explain(proof: Proof, tree: dict, names: list, lo: list, hi: list, limits: l
     proof.error = error.replace("allow more cuts with split", "allow more cases")
     if error.startswith("formula: ") and (op := undefined(tree, names, lo, hi)):
         proof.error = f"{op}, as far as its bounds show"
-        if op.startswith("the square root"):
-            proof.error += (". They take each place of an input by itself, so a difference such as "
-                            "a**2 - b**2 looks wider than it is: write (a - b) * (a + b), or make "
-                            "the ranges smaller")
 
     def certificate(p, low, high):
         return _ec.robust_certificate(formula=Formula(tree), inputs=list(zip(names, p, p)),
@@ -604,15 +604,21 @@ def explain(proof: Proof, tree: dict, names: list, lo: list, hi: list, limits: l
     corners = itertools.islice(itertools.product(*zip(lo, hi)), MAX_CORNERS)
     inner = ([a + (b - a) * Fraction(rng.randrange(1025), 1024) for a, b in zip(lo, hi)]
              for _ in range(RANDOM_POINTS))
-    worst = None
+    worst = missing = None
     for p in itertools.chain(corners, inner):
         try:
             v = _ec.formula_value(tree, [float(a) for a in p])
             by = max(v - float(d) if up else float(d) - v for d, up in limits)
         except (ArithmeticError, ValueError):
+            if missing is None and (op := undefined(tree, names, p, p, True)):
+                missing = (op, p)
             continue
         if by > 0 and (worst is None or by > worst[0]):
             worst = (by, list(p), v)
+    if missing is not None and names:
+        op, p = missing
+        proof.error = f"the formula has no value at {_point(names, p)}: {op} there"
+        return
     if worst is None or not names:
         return
     _, p, v = worst
@@ -622,7 +628,7 @@ def explain(proof: Proof, tree: dict, names: list, lo: list, hi: list, limits: l
             continue
         cert = certificate(p, d + by / 2, None) if up else certificate(p, None, d - by / 2)
         if _results.ask([cert])[0].ok:
-            shown = ", ".join(f"{m} = {show(x)}" for m, x in zip(names, p))
+            shown = _point(names, p)
             fix = (proof.error or "").partition("A fix that passes the check")
             proof.error = f"at {shown} the result is {show(v)}." + \
                 (f" {fix[1]}{fix[2]}" if fix[1] else "")
@@ -1041,7 +1047,7 @@ def proved(*, ensures, domain: dict | None = None, arithmetic: str | None = None
         answer(0.5, 0.2)        # the output of the network; the first call proves the claim
 
     The function returns the output of an ``englib.network``, or is a design formula written with
-    + - * / ** and numpy functions (also ``np.minimum`` and ``np.maximum``). A comparison in it,
+    + - * / **, ``min``, ``max``, ``abs`` and numpy functions. A comparison in it,
     such as ``if``, needs the same answer for all inputs in the ranges. To prove a claim once,
     without a function around it, see ``englib.prove``.
 

@@ -175,17 +175,12 @@ theorem strictMono {m : MonoV} (hm : m ∈ V.monotone) {i : ℕ} (hi : i ∈ m.s
      else StrictAntiOn (fun t => c.f.eval (Function.update x0 m.k t)) (Set.Icc a b)) := by
   obtain ⟨c, hci, h⟩ := V.mono m hm i hi
   refine ⟨c, hci, fun {x0 a b} hx => ?_⟩
-  have hc : c ∈ V.cases := List.mem_of_getElem? hci
-  obtain ⟨I, hI⟩ := Option.isSome_iff_exists.1 (V.defined c hc)
-  rw [Formula.encloseQ_eq] at hI
-  unfold monoOk at h
-  split at h
-  · rename_i J hJ
-    rw [Formula.encloseQ_eq] at hJ
-    cases hm' : m.incr <;> rw [hm'] at h <;> simp only [Bool.false_eq_true, ↓reduceIte]
-    · exact Formula.strictAntiOn_of_diff hx hI hJ (by simpa using h)
-    · exact Formula.strictMonoOn_of_diff hx hI hJ (by simpa using h)
-  · simp at h
+  rw [monoOk, Formula.slopeSignOkQ_eq] at h
+  have key : ∀ s ∈ Set.Icc a b, ∀ t ∈ Set.Icc a b, s < t → _ := fun s hs t ht hst =>
+    Formula.before_of_slopeSignOk h (hx s hs) (hx t ht) hst
+  cases hm' : m.incr <;> simp only [hm', Formula.Before, Bool.false_eq_true, ↓reduceIte] at key ⊢
+  · exact fun s hs t ht hst => key s hs t ht hst
+  · exact fun s hs t ht hst => key s hs t ht hst
 
 end Englib.Cert.VerifiedFormulaCases
 
