@@ -35,6 +35,7 @@
 | `Core.Elementary.Trig` | exact bounds for `sin`, `cos` and `π` | **`sin c` and `cos c` within a proved error, about 10⁻¹⁹; `piLo < π < piHi`** |
 | `Core.Equations.Krawczyk` | systems of equations solved by a program (Krawczyk test) | **if the test passes, the equations have exactly one solution in the box, for every value of the parameters** |
 | `Core.Equations.Root` | roots of nonlinear equations | **formulas are continuous where their range exists; a sign change means a root** |
+| `Core.Experiment` | a plan of tests with any levels and a linear model (mean, main effects, interactions, powers), the terms left out of it, and the least-squares estimates | **which effects can be estimated; how much each neglected term adds to each estimate; the variance of each estimate, the least possible; what the resolution of a two-level plan excludes** |
 | `Core.FiniteElement.Brick` | finite element error on a solid made of bricks | **the energy of the error of every exact solution is at most `η²`**, also when the slope blows up along edges |
 | `Core.FiniteElement.DivTri` | the divergence theorem on a triangle | **the flow out through the three sides equals the integral of the divergence**, for any triangle; the derivatives need only be integrable |
 | `Core.FiniteElement.ElasBrick` | error bounds for 3D linear elasticity on bricks | **the energy of the error is at most a number the checker computes exactly**, whatever the true displacement; its strains may blow up near edges and corners |

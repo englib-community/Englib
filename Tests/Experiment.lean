@@ -87,6 +87,25 @@ def f5 : Problem := plan 5 (frac 4 [[0, 1, 2, 3]]) (upTo 5 2) #[] [(1, 2), (2, 2
 #guard (plan 6 (frac 5 [[0, 1, 2, 3, 4]]) (upTo 6 2) #[] [(2, 2)] 6).check
 #guard (plan 7 (frac 6 [[0, 1, 2, 3, 4, 5]]) (upTo 7 2) #[] [(2, 2)] 7).check
 
+/- 8 factors in 32 tests, 6 = 345, 7 = 1245, 8 = 1235: the handbook (section 5.3.3.4.4) gives
+resolution IV and, of the 28 products of two, 15 confused in 7 groups (34 = 56 = 78, 35 = 46, 36 = 45,
+37 = 48, 38 = 47, 57 = 68, 58 = 67); the 13 that hold factor 1 or 2 are clear of the others. -/
+def h8 : Array (List Rat) := frac 5 [[2, 3, 4], [0, 1, 3, 4], [0, 1, 2, 4]]
+#guard (plan 8 h8 (upTo 8 1) (two 8) [(1, 2)] 4).check
+/-- The product of two factors, numbered from 1 as in the handbook. -/
+def pr (i j : Nat) : Term := (List.range 8).map fun l => if l + 1 = i ∨ l + 1 = j then 1 else 0
+def groups : List (List Term) := [[pr 3 4, pr 5 6, pr 7 8], [pr 3 5, pr 4 6], [pr 3 6, pr 4 5],
+  [pr 3 7, pr 4 8], [pr 3 8, pr 4 7], [pr 5 7, pr 6 8], [pr 5 8, pr 6 7]]
+/-- One of each group in the model, the others neglected. -/
+def h8two : Problem :=
+  let heads := (groups.filterMap (·.head?)) ++
+    (two 8).toList.filter fun t => t.getD 0 0 = 1 || t.getD 1 0 = 1
+  plan 8 h8 (upTo 8 1 ++ heads.toArray) ((two 8).filter fun t => !heads.contains t)
+#guard h8two.check && h8two.model.size == 29 && h8two.neglected.size == 8
+#guard (List.range 7).all fun g => aliasesOf h8two (9 + g) ==
+  ((h8two.neglected.toList.filter ((groups.getD g []).contains ·)).map ((1 : Rat), ·))
+#guard (List.range 13).all fun g => aliasesOf h8two (16 + g) == []
+
 /- Plackett and Burman, 11 factors in 12 tests: main effects uncorrelated, and each product of two
 adds a third of its size, with either sign, to the 9 main effects of the other factors. -/
 def pb : Array (List Rat) :=

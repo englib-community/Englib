@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 471 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 472 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -44,6 +44,7 @@ The 471 kinds, by the field of the module that checks them. Each page gives the 
 | `"controllability"` | the inputs can steer every state; the sensors can see every state | [Controllability certificates](kinds/controllability.md) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous-time Lyapunov certificates](kinds/ctlti-lyapunov.md) |
 | `"design-code"` | demand at most capacity in every check of a cited law or standard, for every input in range (the copy of the rule needs review) | [Design-code certificates](kinds/design-code.md) |
+| `"design-of-experiments"` | which effects of a linear model a plan of tests can estimate, with what variance, and which neglected interactions are confused with each | [What a plan of tests can estimate, and what it confuses](kinds/design-of-experiments.md) |
 | `"dlti-dwell-time"` | `x[k+1] = A_{s(k)} x[k]` is stable when switches are at least `τ` steps apart | [Dwell-time certificates](kinds/dlti-dwell-time.md) |
 | `"dlti-lyapunov"` | `x[k+1] = A x[k]` is exponentially stable | [Discrete-time Lyapunov certificates](kinds/dlti-lyapunov.md) |
 | `"dlti-switched-lyapunov"` | `x[k+1] = A_{s(k)} x[k]` is stable for every switching sequence | [Switched-system certificates](kinds/dlti-switched-lyapunov.md) |

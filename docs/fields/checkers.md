@@ -286,6 +286,8 @@
 | `Cert.Core.Equations.Root` | [`"root"`](../kinds/root.md) |
 | `Cert.Core.Equations.Systems.Meaning` | Certificates: systems of equations with one solution in a box: what a verified one means |
 | `Cert.Core.Equations.Systems` | [`"equations"`](../kinds/equations.md) |
+| `Cert.Core.Experiment.Meaning` | What a verified `design-of-experiments` certificate proves |
+| `Cert.Core.Experiment` | [`"design-of-experiments"`](../kinds/design-of-experiments.md) |
 | `Cert.Core.FiniteElement.BarError.Meaning` | Certificates: the error of a finite element solution on a bar: what a verified one means |
 | `Cert.Core.FiniteElement.BarError` | [`"bar-error"`](../kinds/bar-error.md) |
 | `Cert.Core.FiniteElement.BrickError.Meaning` | BrickError: what a verified one means |

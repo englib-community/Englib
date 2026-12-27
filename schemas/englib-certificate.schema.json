@@ -121,6 +121,7 @@
         "deadweight",
         "derating",
         "design-code",
+        "design-of-experiments",
         "detection-limit",
         "diafiltration",
         "diffusion-time",
@@ -2190,6 +2191,21 @@
       },
       "then": {
         "$ref": "design-code.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "design-of-experiments"
+          }
+        }
+      },
+      "then": {
+        "$ref": "design-of-experiments.schema.json"
       }
     },
     {

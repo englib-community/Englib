@@ -397,6 +397,8 @@ public import Englib.Cert.Core.Equations.Root
 public import Englib.Cert.Core.Equations.Root.Meaning
 public import Englib.Cert.Core.Equations.Systems
 public import Englib.Cert.Core.Equations.Systems.Meaning
+public import Englib.Cert.Core.Experiment
+public import Englib.Cert.Core.Experiment.Meaning
 public import Englib.Cert.Core.FiniteElement.BarError
 public import Englib.Cert.Core.FiniteElement.BarError.Meaning
 public import Englib.Cert.Core.FiniteElement.BrickError
@@ -1246,6 +1248,8 @@ public import Englib.Core.Elementary.Trig.Defs
 public import Englib.Core.Equations.Krawczyk
 public import Englib.Core.Equations.Krawczyk.Defs
 public import Englib.Core.Equations.Root
+public import Englib.Core.Experiment
+public import Englib.Core.Experiment.Defs
 public import Englib.Core.FiniteElement.Bar
 public import Englib.Core.FiniteElement.Bar.Defs
 public import Englib.Core.FiniteElement.Brick

@@ -122,6 +122,8 @@ structure VerifiedExperiment where
 
 /-! ### Reading and messages -/
 
+namespace Plans
+
 /-- A term from its list of factors. -/
 def readTerm (what : String) (names : Array String) (a : Array String) : Except String Term := do
   let mut e : Array Nat := names.map fun _ => 0
@@ -213,6 +215,10 @@ def experimentWork (n k p q : Nat) (clear : List (Nat × Nat)) (R : Nat) : Nat :
   p * n * (p + q) + (clear.map fun c => chooseNat k c.2 * n * (p + 1)).sum +
     ((List.range R).map fun r => chooseNat k (r + 1) * n).sum
 
+end Plans
+
+open Plans
+
 /-- Validate a raw `design-of-experiments` certificate. -/
 def verifyExperiment (c : ExperimentLit) : Except String VerifiedExperiment := do
   unless c.kind = "design-of-experiments" do
@@ -289,7 +295,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreExperiment
 
-open Englib.Run Englib.Cert Englib.Experiment
+open Englib.Run Englib.Cert Englib.Cert.Plans Englib.Experiment
 
 /-- The most estimates written out in the verdict; the certificate lists them all. -/
 def estimatesShown : Nat := 12

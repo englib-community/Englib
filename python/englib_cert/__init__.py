@@ -121,6 +121,7 @@ kind                                   producers
 ``deadweight``                         ``deadweight_certificate``
 ``derating``                           ``derating_certificate``
 ``design-code``                        ``design_code_certificate``
+``design-of-experiments``              ``experiment_certificate``
 ``detection-limit``                    ``detection_limit_certificate``
 ``diafiltration``                      ``diafiltration_certificate``
 ``diffusion-time``                     ``diffusion_time_certificate``
@@ -1042,6 +1043,13 @@ from .error_accumulation import (  # noqa: F401
 from .evacuation import (  # noqa: F401
     evacuation,
     evacuation_certificate,
+)
+from .experiments import (  # noqa: F401
+    ExperimentConfused,
+    estimate_effects,
+    experiment_certificate,
+    factorial_plan,
+    fractional_plan,
 )
 from .explicit_step import (  # noqa: F401
     explicit_step_certificate,
