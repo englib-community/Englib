@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Core.NeuralNetProof
-public import Englib.Core.NeuralNet.Farkas
+public import Englib.Core.NeuralNet.ReluGraph
 
 /-!
 # NeuralNetProof: what a verified one means
@@ -34,7 +34,7 @@ network (in exact arithmetic) has `objective · y ≤ bound` for each claim (`ob
 theorem VerifiedReluProof.holds (V : VerifiedReluProof) {x : List ℚ}
     (hx : InBox V.Q.lo V.Q.hi x) (hP : Farkas.InPoly V.X.A V.X.b x) :
     ∀ cd ∈ Farkas.claims V.Q V.X, dot cd.1 (eval V.Q.net x) ≤ cd.2 :=
-  Farkas.sound_all V.ok hx hP
+  ReluGraph.sound_all V.ok hx hP
 
 /-- **Every input in the input set meets at least one of the claims of `anyOf`**: for every input
 `x` of the box that meets the input constraints, with the output `y` of the network (in exact
@@ -43,7 +43,7 @@ depend on `x`. -/
 theorem VerifiedReluProof.holds_any (V : VerifiedReluProof) (ha : V.X.any ≠ []) {x : List ℚ}
     (hx : InBox V.Q.lo V.Q.hi x) (hP : Farkas.InPoly V.X.A V.X.b x) :
     ∃ v ∈ V.X.any, v.Holds x (eval V.Q.net x) :=
-  Farkas.sound_any V.ok ha hx hP
+  ReluGraph.sound_any V.ok ha hx hP
 
 /-- **No input gives a forbidden output**: when every pair of an input and an output in the set
 `Bad` breaks every claim of `anyOf` (as the counterexamples of a property break its negated atoms),

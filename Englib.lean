@@ -1369,6 +1369,8 @@ public import Englib.Core.NeuralNet.QuantGap
 public import Englib.Core.NeuralNet.QuantGap.Defs
 public import Englib.Core.NeuralNet.Quantized
 public import Englib.Core.NeuralNet.Quantized.Defs
+public import Englib.Core.NeuralNet.ReluGraph
+public import Englib.Core.NeuralNet.ReluGraph.Defs
 public import Englib.Core.NeuralNet.Requant
 public import Englib.Core.NeuralNet.Requant.Defs
 public import Englib.Core.NeuralNet.Rounded

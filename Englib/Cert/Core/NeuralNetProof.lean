@@ -7,6 +7,7 @@ module
 
 public import Englib.Cert.Core.NeuralNet
 public import Englib.Core.NeuralNet.Farkas.Defs
+public import Englib.Core.NeuralNet.ReluGraph.Defs
 
 /-!
 # Proofs of properties of ReLU networks by case splits (JSON)
@@ -202,7 +203,7 @@ structure VerifiedReluProof where
   /-- The proof tree. -/
   t : PTree
   /-- **Proof**: the check passes. -/
-  ok : check (prep Q X) t = true
+  ok : ReluGraph.check Q X t = true
 
 /-- The multipliers of a leaf or a lemma. -/
 def reluMults (what : String) (es : Array ReluMultLit) :
@@ -444,10 +445,10 @@ def verifyReluProof (cert : ReluProofLit) : Except String VerifiedReluProof := d
   let (t, k) ← reluTree cert.nodes (others.length + 1) any.length (cert.nodes.size + 1) 0
   unless k = cert.nodes.size do
     throw s!"nodes: {cert.nodes.size - k} nodes after the end of the tree"
-  let P := prep Q X
-  if h : check P t = true then
+  if h : ReluGraph.check Q X t = true then
     return ⟨Q, X, t, h⟩
   else
+    let P := prep Q X
     let os := obls P P.B0 t
     for o in os, w in reluWhere (if any.isEmpty then P.cl.size else 1) [] t do
       unless oblOk P o do throw (reluOblError P w o)

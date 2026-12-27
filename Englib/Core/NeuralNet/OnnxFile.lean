@@ -108,6 +108,16 @@ lemma mapM_spec {α β : Type} {f : α → Option β} : ∀ (l : List α) (r : L
     · simpa using hq
     · simpa using h2 j (by simpa using hj) (by simpa using hj')
 
+/-- `partsValue` gives the value of `Float.Binary.decode`. -/
+lemma decode_eq (B : Float.Binary) (bits : ℕ) :
+    (B.decodeParts bits).map partsValue = B.decode bits := by
+  unfold Float.Binary.decode
+  congr 1
+  funext ⟨neg, n, q⟩
+  cases q with
+  | ofNat k => cases neg <;> simp [partsValue, Float.pow2]
+  | negSucc k => cases neg <;> simp [partsValue, Float.pow2, Rat.mkRat_eq_div, div_eq_mul_inv]
+
 /-- **The weights read have the exact values that their bytes encode**: entry `k` is the value, in
 the binary interchange format `B` (`Float.Binary.decode`, IEEE 754-2019, clause 3.4), of the `w`
 bytes from `lo + k w` on, the least significant first. -/
@@ -118,6 +128,7 @@ theorem floats_spec {B : Float.Binary} {b : ByteArray} {lo w n : ℕ} {v : Array
       some v.toList := by
     rw [← Array.toList_mapM]
     unfold floats at h
+    simp only [decode_eq] at h
     rw [h]; rfl
   obtain ⟨h1, h2⟩ := mapM_spec _ _ h'
   simp only [Array.length_toList, Array.size_range] at h1

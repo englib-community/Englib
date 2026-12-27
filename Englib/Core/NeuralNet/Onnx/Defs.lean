@@ -76,12 +76,15 @@ def Gemm.ia (p : Gemm) (i l : Nat) : Nat := if p.tA then l * p.m + i else i * p.
 /-- The position of `B'[l, j]` in the constant. -/
 def Gemm.ib (p : Gemm) (l j : Nat) : Nat := if p.tB then j * p.k + l else l * p.n + j
 
+/-- `a · x`: `x` itself for a factor of 1, as nearly every `Gemm` has. -/
+def scaled (a x : Rat) : Rat := if a = 1 then x else a * x
+
 /-- The affine map of a `Gemm`. -/
 def Gemm.toG (s : Nat) (p : Gemm) : GOp :=
   let c := p.cs.reverse
   .affine s
     ((Array.range (p.m * p.n)).map fun r =>
-      rowOf p.k (p.ia (r / p.n)) fun l => p.al * at0 p.B (p.ib l (r % p.n)))
+      rowOf p.k (p.ia (r / p.n)) fun l => scaled p.al (at0 p.B (p.ib l (r % p.n))))
     ((Array.range (p.m * p.n)).map fun r => p.be * at0 p.C (bcastR [p.n, p.m] c r))
 
 /-! ### A factor and a term, with broadcasting -/

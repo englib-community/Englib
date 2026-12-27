@@ -97,6 +97,7 @@
 | `Core.NeuralNet.ProductLine` | planes below a product of two variables of a box, and lines below a square | **the planes lie below the product at every real point of the box, for any slopes** |
 | `Core.NeuralNet.QuantGap` | the distance between a quantised network in integer arithmetic and its reference network, at the same input, with the quantisation of the input | **every input in a box gives, through the quantised network, dequantised outputs within the propagated gaps of the reference outputs** |
 | `Core.NeuralNet.Quantized` | quantised networks in integer arithmetic: zero points, fixed-point multipliers, rounding rules, clamps | **every input in a box gives an output within the computed bounds**, and no accumulator overflows |
+| `Core.NeuralNet.ReluGraph` | proofs about dense ReLU networks checked with many backward bounds in one sweep | **the same guarantee as the check of one bound at a time**, and nothing that it accepts is refused |
 | `Core.NeuralNet.Requant` | requantisation rules of integer networks as named, versioned laws: ONNX, ONNX Runtime, LiteRT (TensorFlow Lite) and CMSIS-NN | **every law is monotone and close to its real factor**; CMSIS-NN and LiteRT agree |
 | `Core.NeuralNet.Rounded` | rounding to nearest in a binary format, sums in any order, ReLU networks run in floating point | **every input in a box gives, in floating point, an output within the computed bounds** |
 | `Core.NeuralNet.Slope` | interval bounds on the slopes of network graphs | **monotonicity and Lipschitz bounds of a network over a box of inputs** |

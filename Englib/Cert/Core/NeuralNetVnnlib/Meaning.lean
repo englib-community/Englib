@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Core.NeuralNetVnnlib
-public import Englib.Core.NeuralNet.Vnnlib
+public import Englib.Core.NeuralNet.ReluGraph
 
 /-!
 # NeuralNetVnnlib: what a verified one means
@@ -30,6 +30,6 @@ that the network gives it in exact arithmetic, meets all the assertions of the p
 `Vnnlib.Formula.Holds` says what an assertion means. -/
 theorem VerifiedVnnlib.unsat (V : VerifiedVnnlib) {x : List ℚ} (hx : x.length = V.n) :
     ¬ ∀ f ∈ V.asserts, f.Holds x (eval V.net x) :=
-  Vnnlib.unsat_sound V.ok hx
+  ReluGraph.unsat_sound V.ok hx
 
 end Englib.Cert
