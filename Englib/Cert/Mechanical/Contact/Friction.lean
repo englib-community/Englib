@@ -216,6 +216,19 @@ def checkForces (dim : Nat) (names : Array String) (P : Fin k → Patch n) (name
       and a moment {couple} about the origin are left"
   | none => throw s!"{what}: a force does not act at a corner of its contact"
 
+/-- Check the forces for each load of the list `us`, which start at entry `i` of `fs`. -/
+def checkUnits (dim : Nat) (names : Array String) (P : Fin k → Patch n) (name : Fin k → String)
+    (fs : Array (Array (Array (Array RatLit)))) : (us : List (Load n)) → (i : Nat) →
+    Except String (PLift (∀ l ∈ us, ∃ S : List (Push k), BalanceQ P [l] S))
+  | [], _ => pure ⟨by simp⟩
+  | u :: us, i => do
+    let r ← checkForces dim names P name s!"unit load {i + 1}" [u] (fs.getD i #[])
+    let ⟨h⟩ ← checkUnits dim names P name fs us (i + 1)
+    pure ⟨fun l hl => by
+      rcases List.mem_cons.1 hl with rfl | hl
+      · exact ⟨r.1, r.2⟩
+      · exact h l hl⟩
+
 /-- Read the virtual motion of one load case and check that it escapes. -/
 def checkMotion (dim : Nat) (P : Fin k → Patch n) (name : Fin k → String)
     (what : String) (loads : List (Load n)) (a : Array (Array RatLit)) :
@@ -324,17 +337,7 @@ def verifyFrictionContact (c : FrictionContactLit) : Except String VerifiedFrict
       let units := unitLoads planar b
       unless fs.size = units.length do
         throw s!"unitForces: {fs.size} sets of forces, expected {units.length} (one per unit load)"
-      let rec go : (us : List (Load n)) → (i : Nat) →
-          Except String (PLift (∀ l ∈ us, ∃ S : List (Push k), BalanceQ P [l] S))
-        | [], _ => pure ⟨by simp⟩
-        | u :: us, i => do
-          let r ← checkForces c.dim c.bodies P name s!"unit load {i + 1}" [u] (fs.getD i #[])
-          let ⟨h⟩ ← go us (i + 1)
-          pure ⟨fun l hl => by
-            rcases List.mem_cons.1 hl with rfl | hl
-            · exact ⟨r.1, r.2⟩
-            · exact h l hl⟩
-      let ⟨h⟩ ← go units 0
+      let ⟨h⟩ ← checkUnits c.dim c.bodies P name fs units 0
       pure ⟨n, k, planar, P, valid, .closure b h⟩
     else throw s!"body: {b} does not exist (there are {n}, numbered from 0)"
   | other => throw s!"claim: expected \"balance\", \"no-balance\" or \"force-closure\", got \
