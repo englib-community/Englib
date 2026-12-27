@@ -12,10 +12,12 @@ the files and the verdict.
   the road: a speed higher by at least 0.1 never gives an estimate shorter by more than 0.01. A
   property of version 2.0, on the same network used twice (``equal-to``).
 - ``stopping_coarse.onnx``, the same network with rounded weights: its estimate is within 0.1 of the
-  first one everywhere. Version 2.0, on two networks (``isomorphic-to``).
+  first one everywhere, and within 0.05. Version 2.0, on two networks (``isomorphic-to``). The
+  proofs name the nodes of the two networks as ``twins``: the checker bounds their differences.
 - false: the two estimates within 0.001. The producer finds an input that shows it.
 - refused: the first proof for images within 1/5; a file that is not the one named; a network with
-  an operator that is not supported, refused by its name; and the third proof without its splits.
+  an operator that is not supported, refused by its name; the second proof without its splits; and
+  the last proof without its ``twins``.
 
 Usage:
     python3 onnx_vnnlib_property.py            # build, check, print a summary
@@ -106,7 +108,7 @@ def build(folder: Path):
     (files / "small_cnn_selu.onnx").write_bytes(model.replace(b"Relu", b"Selu"))
     for name, text in (("small_cnn_50th", robust("0.02")), ("small_cnn_5th", robust("0.2")),
                        ("stopping_faster", FASTER), ("stopping_close", close("0.1")),
-                       ("stopping_closer", close("0.001"))):
+                       ("stopping_near", close("0.05")), ("stopping_closer", close("0.001"))):
         (files / f"{name}.vnnlib").write_text(text)
 
     def prove(nets, prop, name):
@@ -122,6 +124,7 @@ def build(folder: Path):
                    "Stopping distance, one network twice: faster is not shorter")
     both = {"exact": "stopping", "coarse": "stopping_coarse"}
     near = prove(both, "stopping_close", "Stopping distance, rounded weights: within 0.1")
+    twins = prove(both, "stopping_near", "Stopping distance, rounded weights: within 0.05")
     try:
         prove(both, "stopping_closer", "")
         cex = None
@@ -140,7 +143,7 @@ def build(folder: Path):
                          sha256=hashlib.sha256((files / file).read_bytes()).hexdigest())
 
     good = {"onnx_vnnlib_proof_cnn": cnn, "onnx_vnnlib_proof_faster": faster,
-            "onnx_vnnlib_proof_close": near}
+            "onnx_vnnlib_proof_close": near, "onnx_vnnlib_proof_twins": twins}
     bad = {
         "onnx_vnnlib_proof_cnn_wider": changed(
             cnn, "The proof for 1/50, images within 1/5",
@@ -152,8 +155,10 @@ def build(folder: Path):
             cnn, "The operator Selu", lambda c: refer(c["networks"][0], "onnx",
                                                       "small_cnn_selu.onnx")),
         "onnx_vnnlib_proof_close_no_splits": changed(
-            near, "The leaves alone", lambda c: c.update(
+            faster, "The leaves alone", lambda c: c.update(
                 proofs=[[{"ranges": True}, {"backward": [{}]}] for _ in c["proofs"]])),
+        "onnx_vnnlib_proof_twins_missing": changed(
+            twins, "Without the twins", lambda c: c.pop("twins")),
     }
     return good, bad, cex
 
