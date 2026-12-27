@@ -7,8 +7,7 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 
-from ._common import _rat
-from ._common import read_fraction as _read_fraction
+from ._common import _rat, exact_number
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
 __all__ = [
@@ -22,11 +21,6 @@ _RAD = {"rad/s": 1.0, "Hz": 2 * math.pi, "rpm": 2 * math.pi / 60}
 #: The parts of a load, and those of an output, by the derivative they multiply.
 _LOAD = ("force", "velocity", "acceleration")
 _OUTPUT = ("displacement", "velocity", "acceleration")
-
-
-def read_fraction(v) -> Fraction:
-    """An exact fraction from a number, also from one of a numpy array."""
-    return _read_fraction(v.item() if hasattr(v, "item") else v)
 
 
 def _complex_solve(A: list[list[complex]], b: list[complex]) -> list[complex]:
@@ -50,7 +44,7 @@ def _complex_solve(A: list[list[complex]], b: list[complex]) -> list[complex]:
 
 def _at(item: dict, keys, n: int, omega: float) -> list[complex]:
     """The complex amplitude of a load or an output at ``omega``."""
-    parts = [[float(read_fraction(v)) for v in item[k]] if k in item else [0.0] * n for k in keys]
+    parts = [[float(exact_number(v)) for v in item[k]] if k in item else [0.0] * n for k in keys]
     return [a + 1j * omega * b - omega * omega * c for a, b, c in zip(*parts)]
 
 
@@ -60,7 +54,7 @@ def response_amplitude(M, C, K, load: dict, output: dict, frequency, unit: str =
     ``load`` and ``output`` are written as in the certificate."""
     w = float(frequency) * _RAD[unit]
     n = len(M)
-    f = lambda X, i, j: float(read_fraction(X[i][j]))
+    f = lambda X, i, j: float(exact_number(X[i][j]))
     D = [[f(K, i, j) - w * w * f(M, i, j) + 1j * w * f(C, i, j) for j in range(n)]
          for i in range(n)]
     z = _complex_solve(D, _at(load, _LOAD, n, w))
@@ -69,7 +63,7 @@ def response_amplitude(M, C, K, load: dict, output: dict, frequency, unit: str =
 
 def _matrix(X) -> list[list]:
     """A matrix as the certificate writes it."""
-    return [[_rat(read_fraction(x)) for x in row] for row in X]
+    return [[_rat(exact_number(x)) for x in row] for row in X]
 
 
 def _item(item: dict, keys) -> dict:
@@ -77,9 +71,9 @@ def _item(item: dict, keys) -> dict:
     out = {"name": item["name"]}
     for k in keys:
         if k in item:
-            out[k] = [_rat(read_fraction(x)) for x in item[k]]
+            out[k] = [_rat(exact_number(x)) for x in item[k]]
     if "limit" in item:
-        out["limit"] = _rat(read_fraction(item["limit"]))
+        out["limit"] = _rat(exact_number(item["limit"]))
     unknown = set(item) - set(out)
     if unknown:
         raise ValueError(f"{item['name']}: unknown fields {sorted(unknown)}")
@@ -101,22 +95,22 @@ def frequency_response_certificate(M, C, K, band, loads, outputs, unit: str = "H
     samples proves nothing: only the checker's answer covers the whole band."""
     if unit not in _RAD:
         raise ValueError(f"unit: expected one of {sorted(_RAD)}, got {unit!r}")
-    lo, hi = (read_fraction(x) for x in band)
+    lo, hi = (exact_number(x) for x in band)
     if not 0 <= lo <= hi:
         raise ValueError("band: need 0 <= low <= high")
     n = len(M)
     parts = []
-    mid = {k: [[read_fraction(x) for x in row] for row in X]
+    mid = {k: [[exact_number(x) for x in row] for row in X]
            for k, X in (("M", M), ("C", C), ("K", K))}
     for u in uncertain:
-        a, b = read_fraction(u["lo"]), read_fraction(u["hi"])
+        a, b = exact_number(u["lo"]), exact_number(u["hi"])
         part = {"name": u["name"], "lo": _rat(a), "hi": _rat(b)}
         for k in "MCK":
             if k in u:
                 part[k] = _matrix(u[k])
                 for i in range(n):
                     for j in range(n):
-                        mid[k][i][j] += (a + b) / 2 * read_fraction(u[k][i][j])
+                        mid[k][i][j] += (a + b) / 2 * exact_number(u[k][i][j])
         parts.append(part)
     cert = {"kind": "frequency-response", "M": _matrix(M), "C": _matrix(C), "K": _matrix(K)}
     if parts:
@@ -131,7 +125,7 @@ def frequency_response_certificate(M, C, K, band, loads, outputs, unit: str = "H
         for x in loads:
             for y in outputs:
                 a = response_amplitude(mid["M"], mid["C"], mid["K"], x, y, f, unit)
-                limit = float(read_fraction(y["limit"]))
+                limit = float(exact_number(y["limit"]))
                 if a > limit:
                     raise ValueError(f"output {y['name']!r} under load {x['name']!r} reaches "
                                      f"{a:.6g} at {float(f):.6g} {unit}, above its limit "

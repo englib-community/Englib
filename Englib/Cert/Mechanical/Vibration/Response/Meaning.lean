@@ -73,7 +73,7 @@ variable {n : ℕ}
 
 /-- **A possible machine**: symmetric mass and stiffness, a positive mass for every motion, no
 negative stiffness, and a damping that never gives energy to a motion. -/
-structure Possible (V : LinearVibration (Fin n) ℝ) : Prop where
+structure PossibleMachine (V : LinearVibration (Fin n) ℝ) : Prop where
   /-- The mass matrix is symmetric. -/
   symM : V.Mᵀ = V.M
   /-- The stiffness matrix is symmetric. -/
@@ -161,7 +161,7 @@ lemma nonneg_of_twiceSym {A : Fin n → Fin n → ℚ} (h : psdOk (twiceSym A) =
 
 /-- **Every machine of the ranges is a possible one.** -/
 theorem VerifiedFrequencyResponse.possible (V : VerifiedFrequencyResponse) {p : List ℝ}
-    (hp : InRanges p V.ps) : Possible (V.S.at p) := by
+    (hp : InRanges p V.ps) : PossibleMachine (V.S.at p) := by
   have hb := V.hBase
   simp only [baseOk, Bool.and_eq_true] at hb
   obtain ⟨⟨⟨⟨s1, s2⟩, m⟩, c⟩, k⟩ := hb

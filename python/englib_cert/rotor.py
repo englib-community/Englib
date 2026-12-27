@@ -6,8 +6,7 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 
-from ._common import _rat
-from .frequency_response import read_fraction
+from ._common import _rat, exact_number
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
 __all__ = [
@@ -42,7 +41,7 @@ def _negatives(A: list[list[float]]) -> int:
 
 
 def _float(X) -> list[list[float]]:
-    return [[float(read_fraction(x)) for x in row] for row in X]
+    return [[float(exact_number(x)) for x in row] for row in X]
 
 
 def _combined(M, G, K, a: float, b: float, planes: str) -> list[list[float]]:
@@ -103,10 +102,10 @@ def critical_speeds(M, G, K, up_to, whirl: str = "forward", planes: str = "same"
 
 def _stiffened(K, uncertain, end: str) -> list[list[Fraction]]:
     """The stiffness with every uncertain value at one end of its range."""
-    K = [[read_fraction(x) for x in row] for row in K]
+    K = [[exact_number(x) for x in row] for row in K]
     for u in uncertain:
-        p = read_fraction(u[end])
-        K = [[x + p * read_fraction(a) for x, a in zip(r, s)] for r, s in zip(K, u["K"])]
+        p = exact_number(u[end])
+        K = [[x + p * exact_number(a) for x, a in zip(r, s)] for r, s in zip(K, u["K"])]
     return K
 
 
@@ -122,14 +121,14 @@ def critical_speeds_certificate(M, G, K, claims, planes: str = "same", unit: str
     stiffness.
 
     Raises ``ValueError`` when a range is not clear, with a critical speed in it."""
-    m = lambda X: [[_rat(read_fraction(x)) for x in row] for row in X]
+    m = lambda X: [[_rat(exact_number(x)) for x in row] for row in X]
     low, high = _stiffened(K, uncertain, "lo"), _stiffened(K, uncertain, "hi")
     out = []
     for c in claims:
         w = c["whirl"]
         at = lambda k, top: critical_speeds(M, G, k, top, w, planes, unit, multiple)
         if "clear" in c:
-            a, b = (read_fraction(x) for x in c["clear"])
+            a, b = (exact_number(x) for x in c["clear"])
             first, last = at(low, b), at(high, b)
             for x in first + last:
                 if a <= x <= b:
@@ -140,7 +139,7 @@ def critical_speeds_certificate(M, G, K, claims, planes: str = "same", unit: str
                                  "uncertain values")
             out.append({"whirl": w, "clear": [_rat(a), _rat(b)]})
             continue
-        top = read_fraction(c["upTo"])
+        top = exact_number(c["upTo"])
         first, last = at(low, top), at(high, top)
         if len(first) != len(last):
             raise ValueError(f"upTo: for some of the uncertain values, a critical speed ({w}) "
@@ -158,11 +157,11 @@ def critical_speeds_certificate(M, G, K, claims, planes: str = "same", unit: str
                     "upTo": _rat(top)})
     cert = {"kind": "critical-speeds", "planes": planes, "M": m(M), "G": m(G), "K": m(K)}
     if uncertain:
-        cert["uncertain"] = [{"name": u["name"], "lo": _rat(read_fraction(u["lo"])),
-                              "hi": _rat(read_fraction(u["hi"])), "K": m(u["K"])}
+        cert["uncertain"] = [{"name": u["name"], "lo": _rat(exact_number(u["lo"])),
+                              "hi": _rat(exact_number(u["hi"])), "K": m(u["K"])}
                              for u in uncertain]
     cert["unit"] = unit
-    if read_fraction(multiple) != 1:
-        cert["multiple"] = _rat(read_fraction(multiple))
+    if exact_number(multiple) != 1:
+        cert["multiple"] = _rat(exact_number(multiple))
     cert["claims"] = out
     return cert

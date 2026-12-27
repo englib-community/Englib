@@ -6,8 +6,7 @@ from __future__ import annotations
 
 import math
 
-from ._common import _rat
-from .frequency_response import read_fraction
+from ._common import _rat, exact_number
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
 __all__ = [
@@ -22,7 +21,7 @@ _CLOSED = 1e-10
 
 
 def _number(x) -> float:
-    return float(read_fraction(x))
+    return float(exact_number(x))
 
 
 def _solve(A: list[list[float]], b: list[float]) -> list[float]:
@@ -134,7 +133,7 @@ def _value(limit: dict, places) -> float:
 def _exact(item: dict) -> dict:
     """A copy with every number as the certificate writes it."""
     conv = lambda v: ([conv(x) for x in v] if hasattr(v, "__len__") and not isinstance(v, str) else
-                      v if isinstance(v, str) else _rat(read_fraction(v)))
+                      v if isinstance(v, str) else _rat(exact_number(v)))
     return {k: conv(v) for k, v in item.items()}
 
 
@@ -153,13 +152,13 @@ def linkage_certificate(points, links, turn=(0, 360), start_within=None, guides=
     angles. Passing them proves nothing: only the checker's answer covers every angle."""
     links = [e if isinstance(e, dict) else dict(zip(("from", "to", "length"), e)) for e in links]
     if start_within is None:
-        start_within = max(read_fraction(e["length"]) for e in links) / 10
+        start_within = max(exact_number(e["length"]) for e in links) / 10
     cert = {"kind": "linkage", "points": [_exact(p) for p in points],
             "links": [_exact(e) for e in links]}
     if guides:
         cert["guides"] = [_exact(g) for g in guides]
     cert["turn"] = _exact(dict(zip(("from", "to"), turn)))
-    cert["startWithin"] = _rat(read_fraction(start_within))
+    cert["startWithin"] = _rat(exact_number(start_within))
     if limits:
         cert["limits"] = [_exact(x) for x in limits]
     if steps:
