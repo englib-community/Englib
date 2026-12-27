@@ -32,7 +32,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 33 |
 | 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 25 |
 | 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 24 |
-| 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 40 |
+| 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 44 |
 | 4018 Nanotechnology | `Englib/Nanotechnology/` | 11 of 11 | 24 |
 | 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 47 |
 | 4099 Other engineering | `Englib/OtherEngineering/` | 4 of 4 | 28 |
@@ -294,7 +294,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401704 Mechanical engineering asset management | `Mechanical.Asset` |
 | 401705 Microelectromechanical systems (MEMS) | `Mechanical.MEMS` |
 | 401706 Numerical modelling and mechanical characterisation | `Mechanical.Numerics.Quadrature` |
-| 401707 Solid mechanics | `Mechanical.Machine.Fasteners`, `Mechanical.Machine.Fasteners.Defs`, `Mechanical.Machine.Fits`, `Mechanical.Machine.Fits.Defs`, `Mechanical.Machine.Group`, `Mechanical.Machine.Group.Defs`, `Mechanical.Machine.Parts`, `Mechanical.Machine.Spring`, `Mechanical.Machine.Spring.Defs`, `Mechanical.Machine.Tools`, `Mechanical.Machine.Tools.Defs`, `Mechanical.Pressure.ThinVessel`, `Mechanical.Pressure.ThinVessel.Defs`, `Mechanical.Statics.Wrench`, `Mechanical.Statics.Wrench.Defs`, `Mechanical.Strength.PlaneStress`, `Mechanical.Strength.Shaft`, `Mechanical.Strength.ShaftStress`, `Mechanical.Strength.ShaftStress.Defs` |
+| 401707 Solid mechanics | `Mechanical.Machine.Fasteners`, `Mechanical.Machine.Fasteners.Defs`, `Mechanical.Machine.Fits`, `Mechanical.Machine.Fits.Defs`, `Mechanical.Machine.Group`, `Mechanical.Machine.Group.Defs`, `Mechanical.Machine.Parts`, `Mechanical.Machine.Spring`, `Mechanical.Machine.Spring.Defs`, `Mechanical.Machine.Tools`, `Mechanical.Machine.Tools.Defs`, `Mechanical.Pressure.ThinVessel`, `Mechanical.Pressure.ThinVessel.Defs`, `Mechanical.Statics.Wrench`, `Mechanical.Statics.Wrench.Defs`, `Mechanical.Strength.PlaneStress`, `Mechanical.Strength.Shaft`, `Mechanical.Strength.ShaftStress`, `Mechanical.Strength.ShaftStress.Defs`, `Mechanical.Strength.StressField`, `Mechanical.Strength.StressField.Combination`, `Mechanical.Strength.StressField.Defs`, `Mechanical.Strength.StressField.Principal` |
 | 401708 Tribology | `Mechanical.Machine.Bearing`, `Mechanical.Machine.Bearing.Defs`, `Mechanical.Machine.Belt` |
 | 401799 Mechanical engineering not elsewhere classified | `Mechanical.Flywheel` |
 

@@ -23,6 +23,9 @@
 | `Mechanical.Strength.PlaneStress` | stresses at a point | **Mohr's circle**, principal stress, von Mises independent of the axes |
 | `Mechanical.Strength.Shaft` | torsion of round shafts | stresses balance the torque; largest at the surface |
 | `Mechanical.Strength.ShaftStress` | round shafts, solid or hollow, under bending, torsion and axial force | **the von Mises stress is within the allowed stress at every point of a section**, from an exact test with a lower bound of `π` |
+| `Mechanical.Strength.StressField` | stresses of a finite element result against a strength criterion | **every point and every combination of load factors in ranges**, exact test, both ways |
+| `Mechanical.Strength.StressField.Combination` | strength criteria for stresses in three dimensions | **convex, so the ends of the load factors' ranges decide**; exact tests, both ways |
+| `Mechanical.Strength.StressField.Principal` | greatest normal and shear stress in three dimensions | **exact tests without square roots or eigenvalues** |
 | `Mechanical.Thermal.Engine` | petrol engines, gas turbines | efficiency; **compression that gives the most work** |
 | `Mechanical.Thermal.Rankine` | the steam (Rankine) cycle: pump, boiler, turbine with wet outlet, condenser | **net power and efficiency at least those asked**, with IAPWS-IF97 enthalpies; the second law in the turbine and the pump; the energy balance closes |
 | `Mechanical.Thermal.Refrigeration` | refrigerators, heat pumps | **none beats Carnot** |

@@ -769,6 +769,8 @@
 | `Cert.Mechanical.Statics.Equilibrium` | [`"static-equilibrium"`](../kinds/static-equilibrium.md) |
 | `Cert.Mechanical.Strength.ShaftStress.Meaning` | Shaft strength certificates: what a verified one means |
 | `Cert.Mechanical.Strength.ShaftStress` | [`"shaft-strength"`](../kinds/shaft-strength.md) |
+| `Cert.Mechanical.Strength.StressField.Meaning` | What a verified `stress-field` certificate means |
+| `Cert.Mechanical.Strength.StressField` | [`"stress-field"`](../kinds/stress-field.md) |
 | `Cert.Mechanical.Thermal.Rankine.Meaning` | Steam cycle certificates: what a verified one means |
 | `Cert.Mechanical.Thermal.Rankine` | [`"rankine-cycle"`](../kinds/rankine-cycle.md) |
 | `Cert.Mechanical.Vibration.Decay.Meaning` | Vibration-decay certificates: what a verified one means |

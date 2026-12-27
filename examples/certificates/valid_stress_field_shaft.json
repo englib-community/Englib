@@ -1,0 +1,1 @@
+{"kind": "stress-field", "criterion": "von-mises", "limit": 200, "components": ["xx", "yy", "xy"], "cases": [{"name": "bending", "stress": [[130, 0, 0]]}, {"name": "torsion", "stress": [[0, 0, 80]], "factor": [-1, 1]}], "unit": "MPa", "name": "surface of a shaft"}

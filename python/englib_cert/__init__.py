@@ -429,6 +429,7 @@ kind                                   producers
 ``storeys``                            ``storeys_certificate``
 ``strain-gauge``                       ``strain_gauge_certificate``
 ``stream-mix``                         ``stream_mix_certificate``
+``stress-field``                       ``stress_field_certificate``
 ``stretch-resistance``                 ``stretch_resistance_certificate``
 ``sustainable-harvest``                ``sustainable_harvest_certificate``
 ``switching-power``                    ``switching_power_certificate``
@@ -1662,6 +1663,13 @@ from .state_machine import (  # noqa: F401
     NotDeterministic,
     Unreachable,
     state_machine_certificate,
+)
+from .stress_field import (  # noqa: F401
+    STRESS_COMPONENTS,
+    STRESS_CRITERIA,
+    principal_stresses,
+    stress_field_certificate,
+    stress_field_peak,
 )
 from .survey import (  # noqa: F401
     ground_sample_certificate,

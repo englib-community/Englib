@@ -387,6 +387,7 @@ public import Englib.Cert.Mechanical.NoiseExposure
 public import Englib.Cert.Mechanical.Pressure.ThinVessel
 public import Englib.Cert.Mechanical.Statics.Equilibrium
 public import Englib.Cert.Mechanical.Strength.ShaftStress
+public import Englib.Cert.Mechanical.Strength.StressField
 public import Englib.Cert.Mechanical.Thermal.Rankine
 public import Englib.Cert.Mechanical.Vibration.Decay
 public import Englib.Cert.Mechanical.Vibration.Forced
@@ -857,6 +858,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.MechanicalPressureThinVessel.kinds,
   Englib.Cert.Kinds.MechanicalStaticsEquilibrium.kinds,
   Englib.Cert.Kinds.MechanicalStrengthShaftStress.kinds,
+  Englib.Cert.Kinds.MechanicalStrengthStressField.kinds,
   Englib.Cert.Kinds.MechanicalThermalRankine.kinds,
   Englib.Cert.Kinds.MechanicalVibrationDecay.kinds,
   Englib.Cert.Kinds.MechanicalVibrationForced.kinds,

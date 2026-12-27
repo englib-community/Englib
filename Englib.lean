@@ -880,6 +880,8 @@ public import Englib.Cert.Mechanical.Statics.Equilibrium
 public import Englib.Cert.Mechanical.Statics.Equilibrium.Meaning
 public import Englib.Cert.Mechanical.Strength.ShaftStress
 public import Englib.Cert.Mechanical.Strength.ShaftStress.Meaning
+public import Englib.Cert.Mechanical.Strength.StressField
+public import Englib.Cert.Mechanical.Strength.StressField.Meaning
 public import Englib.Cert.Mechanical.Thermal.Rankine
 public import Englib.Cert.Mechanical.Thermal.Rankine.Meaning
 public import Englib.Cert.Mechanical.Vibration.Decay
@@ -1865,6 +1867,10 @@ public import Englib.Mechanical.Strength.PlaneStress
 public import Englib.Mechanical.Strength.Shaft
 public import Englib.Mechanical.Strength.ShaftStress
 public import Englib.Mechanical.Strength.ShaftStress.Defs
+public import Englib.Mechanical.Strength.StressField
+public import Englib.Mechanical.Strength.StressField.Combination
+public import Englib.Mechanical.Strength.StressField.Defs
+public import Englib.Mechanical.Strength.StressField.Principal
 public import Englib.Mechanical.Thermal.Engine
 public import Englib.Mechanical.Thermal.Rankine
 public import Englib.Mechanical.Thermal.Rankine.Defs

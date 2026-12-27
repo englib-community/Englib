@@ -429,6 +429,7 @@
         "storeys",
         "strain-gauge",
         "stream-mix",
+        "stress-field",
         "stretch-resistance",
         "sustainable-harvest",
         "switching-power",
@@ -6813,6 +6814,21 @@
       },
       "then": {
         "$ref": "stream-mix.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "stress-field"
+          }
+        }
+      },
+      "then": {
+        "$ref": "stress-field.schema.json"
       }
     },
     {

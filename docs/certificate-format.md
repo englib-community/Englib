@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 474 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 475 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -556,6 +556,7 @@ The 474 kinds, by the field of the module that checks them. Each page gives the 
 | `"shaft-strength"` | the von Mises stress of a round shaft under bending, torsion and axial force is within the allowed stress at every point of every section listed | [Shaft strength certificates](kinds/shaft-strength.md) |
 | `"spring"` | the stress of a coil spring is allowed and its coils do not touch | [Spring certificates](kinds/spring.md) |
 | `"static-equilibrium"` | applied loads and reactions balance (3D, within tolerances) | [Static-equilibrium certificates](kinds/static-equilibrium.md) |
+| `"stress-field"` | the stresses of a finite element result meet a strength criterion at every point, for every combination of the load cases' factors in their ranges | [Stress field certificates](kinds/stress-field.md) |
 | `"tools"` | a toolkit turns every fastener, with few different tools | [Toolkit certificates](kinds/tools.md) |
 | `"vessel"` | the wall of a thin tank or pipe is thick enough for its pressure | [Vessel certificates](kinds/vessel.md) |
 | `"vibration-decay"` | every free vibration decays at least like `e^{−αt}` | [Vibration-decay certificates](kinds/vibration-decay.md) |

@@ -143,6 +143,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does a shaft stay below yield for every bending and torsion stress? [`robust_vonmises.py`](../examples/python/robust_vonmises.py)
 - Is my shaft strong enough under bending and torsion together? [`shaft_strength.py`](../examples/python/shaft_strength.py)
 - Is the coil spring of a valve right? [`spring.py`](../examples/python/spring.py)
+- Is every point of my finite element result strong enough, for every load combination? [`stress_field.py`](../examples/python/stress_field.py)
 - Does a ceramic plate survive a quench? [`thermal_shock.py`](../examples/python/thermal_shock.py)
 - Is the gap between a shaft and its parts right for every tolerance? [`tolerance.py`](../examples/python/tolerance.py)
 - Does a program mix up units: kilometres and metres, degrees and radians, kW and W? [`units_motor_drive.py`](../examples/python/units_motor_drive.py)
