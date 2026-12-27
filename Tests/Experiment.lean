@@ -83,13 +83,15 @@ def f5 : Problem := plan 5 (frac 4 [[0, 1, 2, 3]]) (upTo 5 2) #[] [(1, 2), (2, 2
 #guard (plan 6 (frac 3 [[0, 1], [0, 2], [1, 2]]) (upTo 6 1) #[] [] 3).check
 #guard (plan 6 (frac 4 [[0, 1, 2], [1, 2, 3]]) (upTo 6 1) #[] [(1, 2)] 4).check
 #guard (plan 7 (frac 4 [[0, 1, 2], [1, 2, 3], [0, 2, 3]]) (upTo 7 1) #[] [(1, 2)] 4).check
-#guard (plan 8 (frac 4 [[1, 2, 3], [0, 2, 3], [0, 1, 2], [0, 1, 3]]) (upTo 8 1) #[] [(1, 2)] 4).check
+#guard (plan 8 (frac 4 [[1, 2, 3], [0, 2, 3], [0, 1, 2], [0, 1, 3]]) (upTo 8 1) #[]
+  [(1, 2)] 4).check
 #guard (plan 6 (frac 5 [[0, 1, 2, 3, 4]]) (upTo 6 2) #[] [(2, 2)] 6).check
 #guard (plan 7 (frac 6 [[0, 1, 2, 3, 4, 5]]) (upTo 7 2) #[] [(2, 2)] 7).check
 
 /- 8 factors in 32 tests, 6 = 345, 7 = 1245, 8 = 1235: the handbook (section 5.3.3.4.4) gives
-resolution IV and, of the 28 products of two, 15 confused in 7 groups (34 = 56 = 78, 35 = 46, 36 = 45,
-37 = 48, 38 = 47, 57 = 68, 58 = 67); the 13 that hold factor 1 or 2 are clear of the others. -/
+resolution IV and, of the 28 products of two, 15 confused in 7 groups (34 = 56 = 78, 35 = 46,
+36 = 45, 37 = 48, 38 = 47, 57 = 68, 58 = 67); the 13 that hold factor 1 or 2 are clear of the
+others. -/
 def h8 : Array (List Rat) := frac 5 [[2, 3, 4], [0, 1, 3, 4], [0, 1, 2, 4]]
 #guard (plan 8 h8 (upTo 8 1) (two 8) [(1, 2)] 4).check
 /-- The product of two factors, numbered from 1 as in the handbook. -/

@@ -25,8 +25,8 @@ better by more than the `efficiency` says (`Englib.Core.Experiment.Optimal`).
 
 * `model`: the terms, each a list of factors: `[]` the mean, `["x"]` a slope, `["x", "x"]` a
   curvature, `["x", "y"]` an interaction.
-* `tests`: the points, and the number of tests at each (`times`), or any positive numbers in the same
-  proportion.
+* `tests`: the points, and the number of tests at each (`times`), or any positive numbers in the
+  same proportion.
 * The domain: the box from `low` to `high` of each factor, or the list `candidates` of points.
 * `cells` (for a box): the box cut into cells for the proof, in preorder: `[factor, value]` cuts a
   cell, first the part below, then the part above; `0` is a cell. Left out, it is one cell. For a
@@ -163,8 +163,8 @@ def domainWhy (names : Array String) (P : Optimal.Problem) : String :=
       match corners.find? fun x => bound < P.spread x with
       | some x => s!"at {x}, f(x)ᵀ M⁻¹ f(x) is {exactText (P.spread x)}, above p / efficiency = \
           {exactText bound}: the claim is too high"
-      | none => notProved s!"the bound {exactText bound} on f(x)ᵀ M⁻¹ f(x) is not shown in the cell \
-          {cell}: cut it, or claim a lower efficiency"
+      | none => notProved s!"the bound {exactText bound} on f(x)ᵀ M⁻¹ f(x) is not shown in the \
+          cell {cell}: cut it, or claim a lower efficiency"
 
 end Plans
 
@@ -223,8 +223,8 @@ def verifyOptimal (c : OptimalLit) : Except String VerifiedOptimal := do
   let P := { P with inv }
   if let .box _ cs := P.domain then
     let q := P.gap
-    let work := (List.range k).foldl (fun n j => n * (q.foldl (fun m t => max m (t.2.getD j 0)) 0 + 1))
-      (cellCount cs)
+    let most (j : Nat) := q.foldl (fun m t => max m (t.2.getD j 0)) 0
+    let work := (List.range k).foldl (fun n j => n * (most j + 1)) (cellCount cs)
     if optimalWorkMax < work then
       throw s!"this certificate asks for {work} coefficients, above the limit of {optimalWorkMax}: \
         use fewer cells, or a list of candidates"
@@ -255,18 +255,19 @@ def checkOptimal : KindCheck := .json fun j => do
   let P := V.P
   let where_ := match P.domain with
     | .points l => s!"the {l.length} candidates"
-    | .box _ c => s!"the box ({cellCount c} cells)"
-  pure ("proved", s!"  (D-efficiency and G-efficiency at least {percent P.eff}, against every plan on \
-      {where_}; {P.model.size} terms, tests at {P.tests.size} points; ",
+    | .box _ c => s!"the box (cells: {cellCount c})"
+  pure ("proved", s!"  (D-efficiency and G-efficiency at least {percent P.eff}, against every plan \
+      on {where_}; {P.model.size} terms, tests at {P.tests.size} points; ",
     ["the model has all the terms that matter: " ++
       ", ".intercalate (P.model.toList.map (termText V.names)),
-      "the errors of the tests have mean 0 and the same variance everywhere, and are not correlated",
+      "the errors of the tests have mean 0 and the same variance everywhere, and are not \
+        correlated",
       "each point has its share of the tests, as given"])
 
 /-- The certificate kinds of this module, with their handlers and help lines. -/
 def kinds : List KindEntry := [
   { kind := "optimal-design", check := checkOptimal,
-    help := "  kind = optimal-design: how far a plan of tests is from the best one for a linear\n" ++
-      "    model on a domain (D- and G-efficiency)\n" }]
+    help := "  kind = optimal-design: how far a plan of tests is from the best one for a\n" ++
+      "    linear model on a domain (D- and G-efficiency)\n" }]
 
 end Englib.Cert.Kinds.CoreExperimentOptimal

@@ -70,8 +70,8 @@ def seen (j : Nat) (rows : List (Array Nat)) : Nat :=
   rows.foldl (fun m x => m ||| 2 ^ x.getD j 0) 0
 
 /-- **Look for the combinations of `t` more factors that no test has.** `fs` are the factors left
-(with their numbers of levels), `rows` the tests that have the combination `c` chosen so far. For the
-last factor the levels seen are collected in one pass. -/
+(with their numbers of levels), `rows` the tests that have the combination `c` chosen so far. For
+the last factor the levels seen are collected in one pass. -/
 def scan (cores listed : List Combo) :
     Nat → List (Nat × Nat) → List (Array Nat) → Combo → Tally → Tally
   | 0, _, rows, c, s => if rows.isEmpty then s.note cores listed c else s

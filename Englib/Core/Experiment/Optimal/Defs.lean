@@ -50,8 +50,8 @@ def collect (p : MvPoly) : MvPoly := p.foldl (fun q t => if t.1 = 0 then q else 
 /-- The greatest exponent of the first variable. -/
 def headDeg (p : MvPoly) : Nat := p.foldl (fun n t => max n (t.2.headD 0)) 0
 
-/-- **A sufficient test for `p ≥ 0` on a box** (the interval of each variable): written in the powers
-of `t` and `u = 1 - t`, the distances to the two ends of each interval, `p` has no negative
+/-- **A sufficient test for `p ≥ 0` on a box** (the interval of each variable): written in the
+powers of `t` and `u = 1 - t`, the distances to the two ends of each interval, `p` has no negative
 coefficient. -/
 def nonnegOn : List (Rat × Rat) → MvPoly → Bool
   | [], p => p.all (fun t => t.2.all (· == 0)) && decide (0 ≤ (p.map (·.1)).sum)
@@ -130,8 +130,8 @@ namespace Problem
 
 variable (P : Problem)
 
-/-- The entry `(a, b)` of the information matrix of one test on average, `Σ_i w_i f_a(x_i) f_b(x_i)`,
-from the table `X` of the terms at the tests. -/
+/-- The entry `(a, b)` of the information matrix of one test on average,
+`Σ_i w_i f_a(x_i) f_b(x_i)`, from the table `X` of the terms at the tests. -/
 def info (X : Array (Array Rat)) (a b : Fin P.model.size) : Rat :=
   MatQ.sum fun i : Fin P.tests.size => P.weights.getD i 0 * (entryQ X i a * entryQ X i b)
 

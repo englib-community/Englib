@@ -74,8 +74,8 @@ def shifted : String := pt "2" "1" ++ "," ++ pt "3" "1" ++ "," ++ pt "4" "1"
 #guard Cert.refusalOutcome (why (one "2" "4" para shifted (eff "0.99"))) == "not-proved"
 #guard passes (one "2" "4" para shifted (eff "0.6" ++ ",\"cells\":[[0,3],0,0]"))
 /- Three points only: a cubic cannot be fitted. -/
-#guard mentions (one "-1" "1" "[[],[\"x\"],[\"x\",\"x\"],[\"x\",\"x\",\"x\"]]" (three "1") (eff "0.1"))
-  "cannot fit the model"
+#guard mentions (one "-1" "1" "[[],[\"x\"],[\"x\",\"x\"],[\"x\",\"x\",\"x\"]]" (three "1")
+  (eff "0.1")) "cannot fit the model"
 /- The candidates: only the listed points count. -/
 def cands (l : String) : String := ",\"candidates\":[" ++ l ++ "]"
 #guard passes (one "0" "0" line (three "1") (eff "0.8" ++ cands "[-1],[0],[1]"))
@@ -95,8 +95,8 @@ def cands (l : String) : String := ",\"candidates\":[" ++ l ++ "]"
 /-- Two factors from -1 to 1. -/
 def two (model tests rest : String) : String :=
   "{\"kind\":\"optimal-design\",\"factors\":[{\"name\":\"x\",\"low\":-1,\"high\":1}," ++
-  "{\"name\":\"y\",\"low\":-1,\"high\":1}],\"model\":" ++ model ++ ",\"tests\":[" ++ tests ++ "]," ++
-  rest ++ "}"
+  "{\"name\":\"y\",\"low\":-1,\"high\":1}],\"model\":" ++ model ++ ",\"tests\":[" ++ tests ++
+  "]," ++ rest ++ "}"
 def grid (l : List String) (n : String → String → String) : String :=
   ",".intercalate (l.flatMap fun a => l.map fun b => pt (a ++ "," ++ b) (n a b))
 def quad : String := "[[],[\"x\"],[\"y\"],[\"x\",\"y\"],[\"x\",\"x\"],[\"y\",\"y\"]]"
@@ -113,8 +113,8 @@ def share (a b : String) : String :=
 
 /-! ### The theorem -/
 
-/-- The best plan for a line, for any other plan on `[-1, 1]`: its determinant is at most that of the
-plan with the two ends. -/
+/-- The best plan for a line, for any other plan on `[-1, 1]`: its determinant is at most that of
+the plan with the two ends. -/
 def ends : Problem where
   k := 1
   model := #[[0], [1]]

@@ -268,7 +268,7 @@ def checkCovering : KindCheck := .json fun j => do
 /-- The certificate kinds of this module, with their handlers and help lines. -/
 def kinds : List KindEntry := [
   { kind := "covering-array", check := checkCovering,
-    help := "  kind = covering-array: every combination of levels of any few factors is in some\n" ++
-      "    test, or is impossible because of the forbidden combinations\n" }]
+    help := "  kind = covering-array: every combination of levels of any few factors is in\n" ++
+      "    some test, or is impossible because of the forbidden combinations\n" }]
 
 end Englib.Cert.Kinds.CoreExperimentCovering
