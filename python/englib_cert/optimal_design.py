@@ -39,7 +39,7 @@ SHARE = 10000
 #: cells.
 GIVE_UP = (0, 1e-4, 1e-3, 1e-2, 3e-2, 0.1, 0.3)
 #: The most cells of a proof, and the most coefficients in all its cells.
-CELLS, COEFFICIENTS = 2000, 100000
+CELLS, COEFFICIENTS = 2000, 30000
 
 
 class OptimalDesignNotShown(ValueError):
