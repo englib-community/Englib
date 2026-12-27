@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 474 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 477 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -548,9 +548,12 @@ The 474 kinds, by the field of the module that checks them. Each page gives the 
 | `"bearing"` | a rolling bearing survives its mix of loads | [Bearing certificates](kinds/bearing.md) |
 | `"betz-limit"` | a power claimed for a wind rotor is not above the Betz limit | [Wind turbine power plausibility certificates](kinds/betz-limit.md) |
 | `"bolts"` | standard bolts, named as sold (M12, class 8.8), hold a pull | [Bolt certificates](kinds/bolts.md) |
+| `"critical-speeds"` | a rotor has no critical speed in a range, or all its critical speeds are located | [Critical-speeds certificates](kinds/critical-speeds.md) |
 | `"fit"` | a hole-and-shaft fit (`H7/g6`) gives the gap or overlap the design needs | [Fit certificates](kinds/fit.md) |
 | `"forced-vibration"` | the steady-state response to a harmonic load stays within amplitude limits | [Forced-vibration certificates](kinds/forced-vibration.md) |
+| `"frequency-response"` | vibrations stay within limits at every frequency of a band, not only at sampled ones | [Frequency-response certificates](kinds/frequency-response.md) |
 | `"joint-group"` | a group of bolts or welds carries its load (no standard is checked) | [Joint group certificates](kinds/joint-group.md) |
+| `"linkage"` | a planar mechanism turns without blocking, and keeps its limits at every angle of the crank | [Linkage certificates](kinds/linkage.md) |
 | `"noise-dose"` | a worker's day respects the permissible noise exposure of a chosen country | [Occupational noise dose certificates](kinds/noise-dose.md) |
 | `"rankine-cycle"` | a steam cycle gives at least a net power and an efficiency, with the water and steam values of IAPWS-IF97, and its turbine and pump obey the second law | [Steam cycle certificates](kinds/rankine-cycle.md) |
 | `"shaft-strength"` | the von Mises stress of a round shaft under bending, torsion and axial force is within the allowed stress at every point of every section listed | [Shaft strength certificates](kinds/shaft-strength.md) |

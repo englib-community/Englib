@@ -107,6 +107,7 @@ kind                                   producers
 ``crash-pulse``                        ``crash_pulse_certificate``
 ``creep-strain``                       ``creep_strain_certificate``
 ``crew-duration``                      ``crew_duration_certificate``
+``critical-speeds``                    ``critical_speeds_certificate``
 ``crystal-size``                       ``crystal_size_certificate``
 ``ctlti-bounded-real``                 ``ct_bounded_real_certificate``
 ``ctlti-h2``                           ``ct_h2_certificate``
@@ -212,6 +213,7 @@ kind                                   producers
 ``frame-ductile``                      ``frame_ductile_certificate``
 ``frame-removal``                      ``frame_removal_certificate``
 ``frequency-bands``                    ``frequency_bands_certificate``
+``frequency-response``                 ``frequency_response_certificate``
 ``froude-model``                       ``froude_model_certificate``
 ``fuel-co2``                           ``fuel_co2_certificate``
 ``fuel-range``                         ``fuel_range_certificate``
@@ -263,6 +265,7 @@ kind                                   producers
 ``line-loss``                          ``line_loss_certificate``
 ``linear-system``                      ``linear_system_certificate``
 ``link-window``                        ``link_window_certificate``
+``linkage``                            ``linkage_certificate``
 ``lithography-resolution``             ``lithography_resolution_certificate``
 ``load-power``                         ``load_power_certificate``
 ``loan``                               ``loan_certificate``
@@ -1166,6 +1169,10 @@ from .frame_plastic import (  # noqa: F401
     frame_removal_certificate,
     removal_scenario,
 )
+from .frequency_response import (  # noqa: F401
+    frequency_response_certificate,
+    response_amplitude,
+)
 from .gas import (  # noqa: F401
     NASA_GASES,
     gas_entropy_change,
@@ -1239,6 +1246,10 @@ from .link import (  # noqa: F401
     link_window_certificate,
     nyquist_rate_certificate,
     radio_link_certificate,
+)
+from .linkage import (  # noqa: F401
+    linkage_certificate,
+    linkage_positions,
 )
 from .lr1 import (  # noqa: F401
     cfg_lr1_certificate,
@@ -1588,6 +1599,11 @@ from .road_checks import (  # noqa: F401
     crash_pulse_certificate,
     regen_energy_certificate,
     rollover_threshold_certificate,
+)
+from .rotor import (  # noqa: F401
+    critical_speeds,
+    critical_speeds_certificate,
+    whirl_frequencies,
 )
 from .schematics import (  # noqa: F401
     flow_network_certificate,

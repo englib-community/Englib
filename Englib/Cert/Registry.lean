@@ -377,6 +377,7 @@ public import Englib.Cert.Materials.ThermalShock
 public import Englib.Cert.Materials.Viscoelastic
 public import Englib.Cert.Materials.WoodShrinkage
 public import Englib.Cert.Mechanical.BetzLimit
+public import Englib.Cert.Mechanical.Linkage
 public import Englib.Cert.Mechanical.Machine.Bearing
 public import Englib.Cert.Mechanical.Machine.Bolts
 public import Englib.Cert.Mechanical.Machine.Fits
@@ -385,12 +386,14 @@ public import Englib.Cert.Mechanical.Machine.Spring
 public import Englib.Cert.Mechanical.Machine.Tools
 public import Englib.Cert.Mechanical.NoiseExposure
 public import Englib.Cert.Mechanical.Pressure.ThinVessel
+public import Englib.Cert.Mechanical.Rotor.CriticalSpeed
 public import Englib.Cert.Mechanical.Statics.Equilibrium
 public import Englib.Cert.Mechanical.Strength.ShaftStress
 public import Englib.Cert.Mechanical.Thermal.Rankine
 public import Englib.Cert.Mechanical.Vibration.Decay
 public import Englib.Cert.Mechanical.Vibration.Forced
 public import Englib.Cert.Mechanical.Vibration.Frequency
+public import Englib.Cert.Mechanical.Vibration.Response
 public import Englib.Cert.Nanotechnology.AtomicLayer
 public import Englib.Cert.Nanotechnology.BoxGap
 public import Englib.Cert.Nanotechnology.Bragg
@@ -847,6 +850,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.MaterialsViscoelastic.kinds,
   Englib.Cert.Kinds.MaterialsWoodShrinkage.kinds,
   Englib.Cert.Kinds.MechanicalBetzLimit.kinds,
+  Englib.Cert.Kinds.MechanicalLinkage.kinds,
   Englib.Cert.Kinds.MechanicalMachineBearing.kinds,
   Englib.Cert.Kinds.MechanicalMachineBolts.kinds,
   Englib.Cert.Kinds.MechanicalMachineFits.kinds,
@@ -855,12 +859,14 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.MechanicalMachineTools.kinds,
   Englib.Cert.Kinds.MechanicalNoiseExposure.kinds,
   Englib.Cert.Kinds.MechanicalPressureThinVessel.kinds,
+  Englib.Cert.Kinds.MechanicalRotorCriticalSpeed.kinds,
   Englib.Cert.Kinds.MechanicalStaticsEquilibrium.kinds,
   Englib.Cert.Kinds.MechanicalStrengthShaftStress.kinds,
   Englib.Cert.Kinds.MechanicalThermalRankine.kinds,
   Englib.Cert.Kinds.MechanicalVibrationDecay.kinds,
   Englib.Cert.Kinds.MechanicalVibrationForced.kinds,
   Englib.Cert.Kinds.MechanicalVibrationFrequency.kinds,
+  Englib.Cert.Kinds.MechanicalVibrationResponse.kinds,
   Englib.Cert.Kinds.NanotechnologyAtomicLayer.kinds,
   Englib.Cert.Kinds.NanotechnologyBoxGap.kinds,
   Englib.Cert.Kinds.NanotechnologyBragg.kinds,

@@ -130,6 +130,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does a metal part survive its repeated loads? [`fatigue.py`](../examples/python/fatigue.py)
 - Does every rule of a grammar take part in some text of the language? [`grammar_useless_rules.py`](../examples/python/grammar_useless_rules.py)
 - Do four bolts carry a force that is away from their centre? [`joint_group.py`](../examples/python/joint_group.py)
+- Does a four-bar linkage, a pump or a wiper drive turn all around, within its limits? [`linkage.py`](../examples/python/linkage.py)
 - Does an axis finish a move in time? [`motion_profile.py`](../examples/python/motion_profile.py)
 - Is a cracked plate safe for every value of its uncertain inputs? [`robust.py`](../examples/python/robust.py)
 - Does a conveyor carry enough for every load area and speed? [`robust_belt.py`](../examples/python/robust_belt.py)
@@ -150,7 +151,9 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 ## Vibration
 
+- Which speeds must a fan on an overhung shaft avoid, and is one missed? [`critical_speeds.py`](../examples/python/critical_speeds.py)
 - Does a machine on an elastic foundation shake too much? [`forced_vibration.py`](../examples/python/forced_vibration.py)
+- Do the vibrations of a pump stay within limits at every speed, not only at those tried? [`frequency_response.py`](../examples/python/frequency_response.py)
 - Does a machine on springs stay clear of its running speed for every stiffness and mass? [`robust_frequency.py`](../examples/python/robust_frequency.py)
 - Does a machine stay within its vibration limit near resonance, for every speed, stiffness, mass, damping and unbalance in their ranges? [`robust_resonance.py`](../examples/python/robust_resonance.py)
 - Does a damped spring stay within 12 cm while it swings? [`trajectory_spring.py`](../examples/python/trajectory_spring.py)

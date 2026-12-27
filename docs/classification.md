@@ -32,7 +32,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 33 |
 | 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 25 |
 | 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 24 |
-| 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 40 |
+| 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 48 |
 | 4018 Nanotechnology | `Englib/Nanotechnology/` | 11 of 11 | 24 |
 | 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 47 |
 | 4099 Other engineering | `Englib/OtherEngineering/` | 4 of 4 | 28 |
@@ -289,7 +289,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 401701 Acoustics and noise control (excl. architectural acoustics) | `Mechanical.Acoustics`, `Mechanical.NoiseExposure`, `Mechanical.NoiseExposure.Defs` |
-| 401702 Dynamics, vibration and vibration control | `Mechanical.Vibration.Decay`, `Mechanical.Vibration.Decay.Defs`, `Mechanical.Vibration.Forced`, `Mechanical.Vibration.Forced.Defs`, `Mechanical.Vibration.Linear`, `Mechanical.Vibration.Linear.Defs` |
+| 401702 Dynamics, vibration and vibration control | `Mechanical.Linkage`, `Mechanical.Linkage.Defs`, `Mechanical.Linkage.Search`, `Mechanical.Rotor.CriticalSpeed`, `Mechanical.Rotor.CriticalSpeed.Defs`, `Mechanical.Vibration.Decay`, `Mechanical.Vibration.Decay.Defs`, `Mechanical.Vibration.Forced`, `Mechanical.Vibration.Forced.Defs`, `Mechanical.Vibration.Linear`, `Mechanical.Vibration.Linear.Defs`, `Mechanical.Vibration.Response`, `Mechanical.Vibration.Response.Defs`, `Mechanical.Vibration.Response.Search` |
 | 401703 Energy generation, conversion and storage (excl. chemical and electrical) | `Mechanical.Thermal.Engine`, `Mechanical.Thermal.Rankine`, `Mechanical.Thermal.Rankine.Defs`, `Mechanical.Thermal.Refrigeration`, `Mechanical.Wind.Betz` |
 | 401704 Mechanical engineering asset management | `Mechanical.Asset` |
 | 401705 Microelectromechanical systems (MEMS) | `Mechanical.MEMS` |

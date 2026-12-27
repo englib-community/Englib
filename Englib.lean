@@ -862,6 +862,8 @@ public import Englib.Cert.Materials.WoodShrinkage
 public import Englib.Cert.Materials.WoodShrinkage.Meaning
 public import Englib.Cert.Mechanical.BetzLimit
 public import Englib.Cert.Mechanical.BetzLimit.Meaning
+public import Englib.Cert.Mechanical.Linkage
+public import Englib.Cert.Mechanical.Linkage.Meaning
 public import Englib.Cert.Mechanical.Machine.Bearing
 public import Englib.Cert.Mechanical.Machine.Bearing.Meaning
 public import Englib.Cert.Mechanical.Machine.Bolts
@@ -876,6 +878,8 @@ public import Englib.Cert.Mechanical.Machine.Tools
 public import Englib.Cert.Mechanical.NoiseExposure
 public import Englib.Cert.Mechanical.Pressure.ThinVessel
 public import Englib.Cert.Mechanical.Pressure.ThinVessel.Meaning
+public import Englib.Cert.Mechanical.Rotor.CriticalSpeed
+public import Englib.Cert.Mechanical.Rotor.CriticalSpeed.Meaning
 public import Englib.Cert.Mechanical.Statics.Equilibrium
 public import Englib.Cert.Mechanical.Statics.Equilibrium.Meaning
 public import Englib.Cert.Mechanical.Strength.ShaftStress
@@ -888,6 +892,8 @@ public import Englib.Cert.Mechanical.Vibration.Forced
 public import Englib.Cert.Mechanical.Vibration.Forced.Meaning
 public import Englib.Cert.Mechanical.Vibration.Frequency
 public import Englib.Cert.Mechanical.Vibration.Frequency.Meaning
+public import Englib.Cert.Mechanical.Vibration.Response
+public import Englib.Cert.Mechanical.Vibration.Response.Meaning
 public import Englib.Cert.Nanotechnology.AtomicLayer
 public import Englib.Cert.Nanotechnology.AtomicLayer.Meaning
 public import Englib.Cert.Nanotechnology.BoxGap
@@ -1252,6 +1258,7 @@ public import Englib.Core.Elementary.Trig.Defs
 public import Englib.Core.Equations.Krawczyk
 public import Englib.Core.Equations.Krawczyk.Defs
 public import Englib.Core.Equations.Root
+public import Englib.Core.Equations.Tube
 public import Englib.Core.Experiment
 public import Englib.Core.Experiment.Covering
 public import Englib.Core.Experiment.Covering.Defs
@@ -1334,6 +1341,7 @@ public import Englib.Core.LR1
 public import Englib.Core.LR1.Defs
 public import Englib.Core.Lanes
 public import Englib.Core.Lanes.Defs
+public import Englib.Core.Linear.FloatInverse
 public import Englib.Core.Linear.Program
 public import Englib.Core.Linear.Program.Defs
 public import Englib.Core.Linear.SparseCheck
@@ -1353,6 +1361,7 @@ public import Englib.Core.Modes.Combination
 public import Englib.Core.Modes.Combination.Defs
 public import Englib.Core.Modes.Count
 public import Englib.Core.Modes.Defs
+public import Englib.Core.Modes.Pencil
 public import Englib.Core.Modes.Residual
 public import Englib.Core.Modes.Residual.Defs
 public import Englib.Core.Modes.Shape
@@ -1839,6 +1848,9 @@ public import Englib.Materials.WoodMoisture.Defs
 public import Englib.Mechanical.Acoustics
 public import Englib.Mechanical.Asset
 public import Englib.Mechanical.Flywheel
+public import Englib.Mechanical.Linkage
+public import Englib.Mechanical.Linkage.Defs
+public import Englib.Mechanical.Linkage.Search
 public import Englib.Mechanical.MEMS
 public import Englib.Mechanical.Machine.Bearing
 public import Englib.Mechanical.Machine.Bearing.Defs
@@ -1859,6 +1871,8 @@ public import Englib.Mechanical.NoiseExposure.Defs
 public import Englib.Mechanical.Numerics.Quadrature
 public import Englib.Mechanical.Pressure.ThinVessel
 public import Englib.Mechanical.Pressure.ThinVessel.Defs
+public import Englib.Mechanical.Rotor.CriticalSpeed
+public import Englib.Mechanical.Rotor.CriticalSpeed.Defs
 public import Englib.Mechanical.Statics.Wrench
 public import Englib.Mechanical.Statics.Wrench.Defs
 public import Englib.Mechanical.Strength.PlaneStress
@@ -1875,6 +1889,9 @@ public import Englib.Mechanical.Vibration.Forced
 public import Englib.Mechanical.Vibration.Forced.Defs
 public import Englib.Mechanical.Vibration.Linear
 public import Englib.Mechanical.Vibration.Linear.Defs
+public import Englib.Mechanical.Vibration.Response
+public import Englib.Mechanical.Vibration.Response.Defs
+public import Englib.Mechanical.Vibration.Response.Search
 public import Englib.Mechanical.Wind.Betz
 public import Englib.Nanotechnology.AtomicLayer
 public import Englib.Nanotechnology.AtomicLayer.Defs
