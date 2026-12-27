@@ -71,3 +71,5 @@ Anything else is refused by name. Example: `examples/python/onnx_import.py`.
 **Producer.** `graph_slopes` and `net_graph_slopes_certificate` in
 `python/englib_cert/neural_net.py`. Example: `examples/python/monotone_surrogate.py`. Schema:
 [`schemas/net-graph-slopes.schema.json`](../../schemas/net-graph-slopes.schema.json).
+
+**Inputs refused**: no claim at all.

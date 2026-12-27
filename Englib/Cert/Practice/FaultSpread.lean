@@ -149,6 +149,8 @@ def verifyFaultSpread (c : FaultSpreadLit) : Except String VerifiedFaultSpread :
       hazard := fun i => flag (·.hazard) i }
   let S : Fin n → Bool := fun i => seen.getD i false
   let hazards := (List.range n).filter (flag (·.hazard))
+  needSome "parts.start" "part where a fault starts" ((List.range n).countP (flag (·.start)))
+  needSome "parts.hazard" "hazard" hazards.length
   if h : net.Check S then
     pure ⟨n, net, S, h, ((List.range n).filter (seen.getD · false)).length, hazards.length⟩
   else throw "fault spread: the check does not close (a problem in the checker: please report)"

@@ -27,3 +27,5 @@ along the arrows and holds no hazard. The proof rests on that check, so large ne
 
 Schema: [`schemas/fault-spread.schema.json`](../../schemas/fault-spread.schema.json); definitions:
 `Englib/Practice/FaultSpread.lean`, `Englib/Cert/Practice/FaultSpread.lean`.
+
+**Inputs refused**: no part where a fault starts, or no hazard, so nothing to prove.

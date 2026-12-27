@@ -1,0 +1,110 @@
+{
+ "kind": "machines",
+ "machines": [
+  {
+   "name": "press brake PB-100",
+   "limits": [
+    {
+     "property": "length",
+     "unit": "mm",
+     "max": 0
+    },
+    {
+     "property": "length",
+     "unit": "mm",
+     "max": 3000
+    },
+    {
+     "property": "thickness",
+     "unit": "mm",
+     "min": 0.5,
+     "max": 6
+    },
+    {
+     "property": "inside bend radius",
+     "unit": "mm",
+     "min": 2
+    }
+   ]
+  },
+  {
+   "name": "press brake PB-200",
+   "limits": [
+    {
+     "property": "length",
+     "unit": "mm",
+     "max": 4000
+    },
+    {
+     "property": "thickness",
+     "unit": "mm",
+     "min": 1,
+     "max": 10
+    },
+    {
+     "property": "inside bend radius",
+     "unit": "mm",
+     "min": 3
+    }
+   ]
+  },
+  {
+   "name": "lathe L-1",
+   "limits": [
+    {
+     "property": "diameter",
+     "unit": "mm",
+     "max": 400
+    },
+    {
+     "property": "length",
+     "unit": "mm",
+     "max": 1000
+    },
+    {
+     "property": "tolerance grade",
+     "unit": "IT",
+     "min": 7
+    }
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "name": "bracket",
+   "machine": "press brake PB-100",
+   "needs": [
+    {
+     "property": "length",
+     "value": 2500
+    },
+    {
+     "property": "thickness",
+     "value": 4
+    },
+    {
+     "property": "inside bend radius",
+     "value": 4
+    }
+   ]
+  },
+  {
+   "name": "shaft",
+   "machine": "lathe L-1",
+   "needs": [
+    {
+     "property": "diameter",
+     "value": 60
+    },
+    {
+     "property": "length",
+     "value": 800
+    },
+    {
+     "property": "tolerance grade",
+     "value": 7
+    }
+   ]
+  }
+ ]
+}

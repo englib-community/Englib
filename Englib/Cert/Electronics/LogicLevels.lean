@@ -153,6 +153,7 @@ def verifyLogicLevels (c : LogicLevelsLit) : Except String VerifiedLogicLevels :
   if n = 0 then throw "links: none given"
   let m := (c.margin.map (·.toRat)).getD 0
   if (c.margin.map (·.den == 0)).getD false then throw "margin: zero denominator"
+  if m < 0 then throw "margin: must not be negative (a level could then be read wrong)"
   let mut outsA : Array LogicLevels.Output := #[]
   let mut insA : Array LogicLevels.Input := #[]
   let mut bad : Array String := #[]

@@ -28,3 +28,5 @@ the Wikipedia page "Logic level". A real part's datasheet may differ: give `vil`
 
 Schema: [`schemas/logic-levels.schema.json`](../../schemas/logic-levels.schema.json); definitions:
 `Englib/Electronics/LogicLevels.lean`, `Englib/Cert/Electronics/LogicLevels.lean`.
+
+**Inputs refused**: a negative `margin`.

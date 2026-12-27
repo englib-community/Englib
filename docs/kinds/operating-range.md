@@ -19,7 +19,8 @@ their own model.
 does not fit, and the rating needed: `U1 microcontroller (temperature): inside the box goes down
 to -20 °C, below its rated 0 °C. Fix: a part rated from -20 to 70 °C, or a milder place`.
 
-**Inputs refused**: a rating in another unit than its zone; a condition rated twice for one part.
+**Inputs refused**: places with no condition at all; a rating in another unit than its
+zone; a condition rated twice for one part.
 
 Schema: [`schemas/operating-range.schema.json`](../../schemas/operating-range.schema.json);
 definitions: `Englib/Practice/OperatingRange.lean`, `Englib/Cert/Practice/OperatingRange.lean`.

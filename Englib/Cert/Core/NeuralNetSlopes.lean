@@ -144,7 +144,7 @@ def verifySlopes (c : SlopesLit) : Except String VerifiedSlopes := do
   let n := c.inputLow.size
   unless 0 < n do throw "inputLow: at least one input"
   unless 0 < c.nodes.size do throw "nodes: at least one operation"
-  unless c.lipschitz.isSome || c.monotone.isSome do
+  unless c.lipschitz.isSome || c.monotone.any (0 < ·.size) do
     throw "lipschitz, monotone: at least one claim expected"
   checkVector "inputLow" c.inputLow n
   checkVector "inputHigh" c.inputHigh n

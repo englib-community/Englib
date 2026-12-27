@@ -158,6 +158,7 @@ def verifyOperatingRange (c : OperatingRangeLit) : Except String VerifiedOperati
     let more := if bad.size > rangeShown then s!" (and {bad.size - rangeShown} more)" else ""
     throw s!"{"; ".intercalate (bad.toList.take rangeShown)}{more}"
   let l := pairs.toList
+  needSome "zones.conditions" "condition" l.length
   if h : ∀ p ∈ l, p.2.2.1.Covers p.2.2.2 then
     pure ⟨l, h, c.parts.size, (tight.map (·.2)).getD ""⟩
   else throw "operating range: the check does not close (a problem in the checker: please report)"

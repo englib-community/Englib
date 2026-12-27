@@ -77,7 +77,7 @@ structure VerifiedFibre where
   /-- **Proof** of the check. -/
   ok : 0 < α ∧ s + m ≤ FibreLink.receivedQ P α L S
   /-- **Proof** that the inputs are possible: no amount is negative, every share is in `[0, 1]`. -/
-  possible : Possible [("length", L), ("losses", S)]
+  possible : Possible [("length", L), ("losses", S), ("margin", m)]
 
 /-- Validate a raw `fibre` certificate. -/
 def verifyFibre (c : FibreLit) : Except String VerifiedFibre := do
@@ -89,7 +89,7 @@ def verifyFibre (c : FibreLit) : Except String VerifiedFibre := do
   let S := c.losses.toRat
   let s := c.sensitivity.toRat
   let m := c.margin.toRat
-  let hs ← possible? [("length", L), ("losses", S)]
+  let hs ← possible? [("length", L), ("losses", S), ("margin", m)]
   if h : 0 < α ∧ s + m ≤ FibreLink.receivedQ P α L S then pure ⟨P, α, L, S, s, m, h, hs.down⟩
   else
     unless decide (0 < α) do throw "attenuation: must be positive"

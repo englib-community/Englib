@@ -141,6 +141,7 @@ def verifyFeatureControl (c : FeatureControlLit) : Except String VerifiedFeature
   let R : FCF.Rules :=
     { nSym := syms.size, use := fun k => uses.getD k .optional,
       maxDatums := c.rules.maxDatums.getD c.datums.size }
+  needSome "frames" "frame" c.frames.size
   let frames ← c.frames.toList.mapM fun f => do
     let what := s!"frame {f.id}" ++ (f.feature.map (s!" ({·})")).getD ""
     checkVector s!"{what}: tolerance" #[f.tolerance] 1
