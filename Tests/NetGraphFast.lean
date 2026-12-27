@@ -34,11 +34,36 @@ def some_ (b n : Nat) : List Int :=
 
 /- A sweep that would need larger lanes says so, and the wider ones take over. -/
 def big (k : Nat) : Sweep.Step :=
-  .cell { lo := #[(k - 1, 2 ^ 60)], same := true, c := 0, d := 0, e := 2 ^ 70, abs := 2 ^ 60 }
+  .cell { lo := .of #[(k - 1, 2 ^ 60)], same := true, c := 0, d := 0, e := 2 ^ 70, abs := 2 ^ 60 }
 #guard (Sweep.runWith 128 (fun k => if k = 0 then .cell { c := 1, d := -1, e := 0 } else big k) 9
   [(#[(8, 2 ^ 88)], 0)]).isNone
 #guard (Sweep.run (fun k => if k = 0 then .cell { c := 2 ^ 44, d := -2 ^ 44, e := 0 } else big k) 5
   [(#[(4, 2 ^ 88)], 0)]).isSome
+
+/-! ### Rows -/
+
+-- A row of terms, added in every lane, as terms one by one.
+#guard
+  let ts : Array (Nat × Int) := #[(0, 5), (2, -(2 ^ 70)), (2, 3), (1, 0), (3, -1)]
+  let T : Array Int := #[1, -2, 3, 2 ^ 90]
+  (Sweep.Row.of ts).terms == ts && [7, 0, -(2 ^ 65) - 1].all fun A =>
+    Sweep.addRow 0 (.of ts) A T == Sweep.addTerms 0 ts A T
+
+/-- The rows of a convolution of 2 channels on 3 entries, with a kernel of 2 weights. -/
+def conv : Array (Array (Nat × Rat)) :=
+  (Array.range 4).map fun i => #[(i % 2, 1 / 3 + i / 2), (i % 2 + 1, -5 / 4), (i % 2 + 3, 2)]
+
+-- Rows that share their parts are the rows, and entries are grouped by the place that they see.
+#guard GraphFast.frowsAt conv |>.zip conv |>.all fun p =>
+  p.1.row.terms == p.2.map (fun t =>
+    let q := t.2 * 2 ^ Sweep.fracBits
+    (t.1, q.num.tdiv q.den)) &&
+    p.1.weights.dev == (p.2.filter fun t => !GraphFast.exactQ Sweep.fracBits t.2).size
+#guard [(3 / 2 : Rat), -3 / 2, 1 / 3, -1 / 3, 0, 1 / 2 ^ 50, -1 / 2 ^ 50].map
+  (GraphFast.roundOf 1) == [(6, 0), (7, 0), (0, 1), (0, 1), (0, 0), (0, 1), (0, 1)]
+#guard GraphFast.grouped #[.affine 0 conv #[0, 0, 0, 0], .add 1 1] 2 [0, 1, 2, 3] == [0, 2, 1, 3]
+#guard (intRows (.affine 0 conv #[])).den == 12 &&
+  (intRows (.affine 0 conv #[])).row 2 == #[(0, 16), (1, -15), (3, 24)]
 
 /-! ### Ranges -/
 

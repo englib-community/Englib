@@ -98,6 +98,7 @@
 | `Core.NeuralNet.QuantGap` | the distance between a quantised network in integer arithmetic and its reference network, at the same input, with the quantisation of the input | **every input in a box gives, through the quantised network, dequantised outputs within the propagated gaps of the reference outputs** |
 | `Core.NeuralNet.QuantGapGraph` | the gap between an 8-bit integer network with convolutions and its original with real weights, with the input quantisation, requantisation, saturation and additions included | **the outputs of both are within the claimed gaps at every real input of a box**; the same class where the margin of the original is greater than the gap |
 | `Core.NeuralNet.Quantized` | quantised networks in integer arithmetic: zero points, fixed-point multipliers, rounding rules, clamps | **every input in a box gives an output within the computed bounds**, and no accumulator overflows |
+| `Core.NeuralNet.ReluGraph` | proofs about dense ReLU networks checked with many backward bounds in one sweep | **the same guarantee as the check of one bound at a time**, and nothing that it accepts is refused |
 | `Core.NeuralNet.Requant` | requantisation rules of integer networks as named, versioned laws: ONNX, ONNX Runtime, LiteRT (TensorFlow Lite) and CMSIS-NN | **every law is monotone and close to its real factor**; CMSIS-NN and LiteRT agree |
 | `Core.NeuralNet.Rounded` | rounding to nearest in a binary format, sums in any order, ReLU networks run in floating point | **every input in a box gives, in floating point, an output within the computed bounds** |
 | `Core.NeuralNet.Slope` | interval bounds on the slopes of network graphs | **monotonicity and Lipschitz bounds of a network over a box of inputs** |
@@ -123,6 +124,7 @@
 | `Core.Reliability.Redundancy` | redundancy, single failure | `k` out of `n` tolerates `f` failures exactly when `k + f ≤ n` |
 | `Core.Reliability.SinglePoint` | single points of failure in a fault tree | **an event listed causes the top event alone; with the claim, none does** |
 | `Core.Saturation` | saturation kinetics `a s / (K + s)` | bounds, monotonicity, half-saturation, inverse, double-reciprocal form |
+| `Core.Share` | a function over an array, its equal results computed and kept once | **equal to the plain map**, whatever the keys |
 | `Core.SparseModel` | sparse models fitted to data from a library of candidate terms | **no model using only excluded terms fits** (Farkas); **irreducible** and **sparsest** models, checked exactly |
 | `Core.StateMachine` | state machines with integer variables, interval guards and affine assignments | **determinism, freedom from deadlock and reachability of every state**, each from a certificate checked in linear time |
 | `Core.Statistics.Binomial` | exact binomial tails `P(X ≤ k)`, their recurrence, Mathlib's binomial distribution | **`P(X ≤ k)` decreases as the failure probability grows**, so one exact value bounds every failure probability beyond it |

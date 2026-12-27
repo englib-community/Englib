@@ -192,12 +192,12 @@ end JsonNumber
 /-- String order, as a `Bool`. -/
 def strLt (a b : String) := Decidable.decide (a < b)
 
-/-- A numeric array kept in its binary form (an array in a file beside a certificate, read by
-`Cert.Arrays`), whose elements are read one at a time: the lengths of its remaining axes, their
-strides in elements, the position of its first element, and the exact value `(num, den)` of the
-element at a position (`den` positive, the fraction in lowest terms). As JSON it is the nested
-array of its elements, an integer as a number and any other value as the string `"num/den"`
-(`Json.force`): the value the array would have if written in the certificate. -/
+/-- A numeric array kept in a compact form (an array in a file beside a certificate, read by
+`Cert.Arrays`, or an array of fractions), whose elements are read one at a time: the lengths of its
+remaining axes, their strides in elements, the position of its first element, and the exact value
+`(num, den)` of the element at a position (`den` positive). As JSON it is the nested array of its
+elements, an integer as a number and any other value as the string `"num/den"` (`Json.force`): the
+value the array would have if written in the certificate. -/
 structure Blob where
   /-- The lengths of the axes (empty: one number). -/
   shape : List Nat

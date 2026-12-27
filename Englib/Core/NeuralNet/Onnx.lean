@@ -163,10 +163,13 @@ lemma sum_range_mul' (a b : ℕ) (f : ℕ → ℝ) :
   | zero => simp
   | succ a ih => rw [Nat.succ_mul, sum_range_add, ih, sum_range_succ]
 
+lemma scaled_eq (a x : ℚ) : scaled a x = a * x := by
+  unfold scaled; split_ifs with h <;> simp [h]
+
 theorem Gemm.toG_eval (vals : Array (Array ℝ)) (s : ℕ) (p : Gemm) :
     (p.toG s).evalR vals = p.evalR (node vals s) := by
   unfold Gemm.toG Gemm.evalR
-  dsimp only
+  simp only [scaled_eq]
   rw [affine_range]
   refine range_ext fun r _ => ?_
   rw [rowOf_eval, add_comm, mul_sum]

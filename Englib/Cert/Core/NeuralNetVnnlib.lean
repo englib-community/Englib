@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Core.NeuralNetProof
+public import Englib.Core.NeuralNet.ReluGraph.Defs
 public import Englib.Core.NeuralNet.Vnnlib.Defs
 public import Std.Data.HashSet.Basic
 
@@ -327,7 +328,7 @@ structure VerifiedVnnlib where
   /-- The proof of each disjunct. -/
   proofs : List (Option PTree)
   /-- **Proof**: the check passes. -/
-  ok : unsatB net n m asserts proofs = true
+  ok : ReluGraph.unsatB net n m asserts proofs = true
 
 /-- The most disjuncts that the normal form may have: a conjunction of `or` multiplies them, so a
 short text could ask for more than any memory holds. A limit of the program, not of the method. -/
@@ -390,7 +391,7 @@ def verifyVnnlib (cert : VnnlibProofLit) : Except String VerifiedVnnlib := do
           throw s!"proofs[{i}], nodes: {nodes.size - k} nodes after the end of the tree"
         ts := ts.push (some t)
   let tl := ts.toList
-  if h : unsatB net P.n P.m fs tl = true then
+  if h : ReluGraph.unsatB net P.n P.m fs tl = true then
     return ⟨net, P.n, P.m, fs, tl, h⟩
   else
     for c in D, t in tl, i in [0:D.length] do

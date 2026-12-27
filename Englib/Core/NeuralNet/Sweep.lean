@@ -58,6 +58,56 @@ namespace Sweep
 open Lanes
 open Finset
 
+/-! ### Rows -/
+
+/-- What `encode` holds. -/
+lemma decode_encode (w : ℤ) : decode (encode w) = w := by
+  unfold decode encode
+  split_ifs <;> omega
+
+/-- The terms of a row made from terms. -/
+@[simp] lemma terms_of (ts : Array (ℕ × ℤ)) : (Row.of ts).terms = ts := by
+  refine Array.ext (by simp [Row.terms, Row.of]) fun i h1 h2 => ?_
+  simp [Row.terms, Row.of, Array.getD_eq_getD_getElem?, h2, decode_encode]
+
+@[simp] lemma terms_empty : ({} : Row).terms = #[] := by simp [Row.terms]
+
+/-- **`addRow` adds the terms of the row**, as `addTerms` does. -/
+lemma addRow_eq (s : ℕ) (r : Row) (A : ℤ) (T : Array ℤ) :
+    addRow s r A T = r.terms.toList.foldl (fun T p => T.modify (s + p.1) (· + p.2 * A)) T := by
+  have hf : ∀ (i : ℕ) (T : Array ℤ), (if r.ws.getD i 0 < 2 then T else
+      T.modify (s + r.ix.getD i 0) fun t : ℤ =>
+        if (r.ws.getD i 0 % 2 == 1) == decide (A < 0) then
+          t + ((r.ws.getD i 0 / 2 * A.natAbs : ℕ) : ℤ) else
+        t - ((r.ws.getD i 0 / 2 * A.natAbs : ℕ) : ℤ)) =
+      T.modify (s + r.ix.getD i 0) fun t => t + decode (r.ws.getD i 0) * A := by
+    intro i T
+    generalize r.ws.getD i 0 = w
+    by_cases h2 : w < 2
+    · rw [ite_eq_left h2]
+      have h0 : decode w = 0 := by unfold decode; split_ifs <;> omega
+      refine Array.ext (by simp) fun k h3 h4 => ?_
+      simp [h0, Array.getElem_modify]
+    · rw [ite_eq_right h2]
+      congr 1
+      funext t
+      unfold decode
+      rcases Nat.mod_two_eq_zero_or_one w with h | h <;> rcases lt_or_ge A 0 with hA | hA
+      · simp [h, hA, abs_of_neg hA]
+      · simp [h, not_lt.2 hA, abs_of_nonneg hA]
+      · simp [h, hA, abs_of_neg hA]
+      · simp [h, not_lt.2 hA, abs_of_nonneg hA]; ring
+  unfold addRow Row.terms
+  dsimp only
+  simp only [hf]
+  rw [Array.toList_map, Array.toList_range, List.foldl_map]
+  generalize r.ws.size = m
+  induction m with
+  | zero => simp
+  | succ m ih => rw [Nat.fold_succ, ih, List.range_succ, List.foldl_append]; rfl
+
+/-! ### Values between linear forms -/
+
 /-- `Σ w_j z_(s + j)` over the terms of a row. -/
 noncomputable def dotZ (z : ℕ → ℝ) (s : ℕ) (row : List (ℕ × ℤ)) : ℝ :=
   (row.map fun p => (p.2 : ℝ) * z (s + p.1)).sum
@@ -65,21 +115,21 @@ noncomputable def dotZ (z : ℕ → ℝ) (s : ℕ) (row : List (ℕ × ℤ)) : �
 /-- A cell for value `k` reads earlier values, and its sizes are right. -/
 structure Cell.Wf (q : Cell) (k : ℕ) : Prop where
   /-- The first form reads earlier values. -/
-  lo_lt : ∀ p ∈ q.lo.toList, q.s + p.1 < k
+  lo_lt : ∀ p ∈ q.lo.terms.toList, q.s + p.1 < k
   /-- So does the second. -/
-  ng_lt : q.same = false → ∀ p ∈ q.ng.toList, q.s + p.1 < k
+  ng_lt : q.same = false → ∀ p ∈ q.ng.terms.toList, q.s + p.1 < k
   /-- The sizes of the terms of the first form. -/
-  lo_abs : absRow q.lo ≤ q.abs
+  lo_abs : absRow q.lo.terms ≤ q.abs
   /-- The sizes of the terms of the second form. -/
-  ng_abs : q.same = false → absRow q.ng ≤ q.abs
+  ng_abs : q.same = false → absRow q.ng.terms ≤ q.abs
 
 /-- **What a cell says of value `k`**: it lies between the two forms. -/
 structure Cell.Ok (q : Cell) (k : ℕ) (z : ℕ → ℝ) : Prop where
   /-- The first form is below the value. -/
-  low : (q.c : ℝ) + dotZ z q.s q.lo.toList ≤ 2 ^ fracBits * z k
+  low : (q.c : ℝ) + dotZ z q.s q.lo.terms.toList ≤ 2 ^ fracBits * z k
   /-- The second form is below its opposite. -/
-  neg : (q.d : ℝ) + (if q.same then -dotZ z q.s q.lo.toList else dotZ z q.s q.ng.toList) ≤
-    -(2 ^ fracBits * z k)
+  neg : (q.d : ℝ) + (if q.same then -dotZ z q.s q.lo.terms.toList
+    else dotZ z q.s q.ng.terms.toList) ≤ -(2 ^ fracBits * z k)
   /-- The value is not below `−e`. -/
   err : -(2 ^ fracBits * z k) ≤ q.e
 
@@ -314,8 +364,8 @@ theorem stepBack_le {w : ℕ} {ts : List ℕ} (hw : w = fracBits) (hK : w + 1 �
     calc |c' r| ≤ |c r| + |q.c * (p r : ℤ)| + |q.d * (g r : ℤ)| := abs_add_three _ _ _
       _ ≤ _ := by rw [add_mul]; linarith
   have key : ∀ (t' : ℕ → ℕ → ℤ), (∀ r < R, ∑ k ∈ range n, (t' k r : ℝ) * z k =
-      ∑ k ∈ range n, (t k r : ℝ) * z k + p r * dotZ z q.s q.lo.toList +
-        g r * (if q.same then -dotZ z q.s q.lo.toList else dotZ z q.s q.ng.toList)) →
+      ∑ k ∈ range n, (t k r : ℝ) * z k + p r * dotZ z q.s q.lo.terms.toList +
+        g r * (if q.same then -dotZ z q.s q.lo.terms.toList else dotZ z q.s q.ng.terms.toList)) →
       ∀ r < R, q.Ok n z → ((c' r : ℤ) : ℝ) - ((loss + q.e : ℕ) : ℝ) +
         ∑ k ∈ range n, (t' k r : ℝ) * z k ≤
         c r - loss + ∑ k ∈ range (n + 1), (t k r : ℝ) * z k := by
@@ -334,7 +384,7 @@ theorem stepBack_le {w : ℕ} {ts : List ℕ} (hw : w = fracBits) (hK : w + 1 �
     intro row hrow
     rw [← absRow_eq]
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast hrow) (by positivity)
-  have hall := habs q.lo hq.lo_abs
+  have hall := habs q.lo.terms hq.lo_abs
   cases hs : q.same with
   | true =>
     have hA : (pkN K R p : ℤ) - (pkN K R g : ℕ) = pk K R fun r => (p r : ℤ) - g r := by
@@ -343,10 +393,11 @@ theorem stepBack_le {w : ℕ} {ts : List ℕ} (hw : w = fracBits) (hK : w + 1 �
       rw [pk_cast, pk_cast]; linarith
     obtain ⟨t', a1, a2, a3⟩ := addTerms_spec (K := K) (m := b)
       (α := fun r => (p r : ℤ) - g r) (fun r hr => by
-        have := hbp r hr; rw [abs_le]; constructor <;> omega) z q.s q.lo.toList T t hT' hq.lo_lt
+        have := hbp r hr; rw [abs_le]; constructor <;> omega)
+      z q.s q.lo.terms.toList T t hT' hq.lo_lt
     refine ⟨t', c', ⟨?_, fun k hk r hr => ?_, hC', hMc'⟩, ?_⟩
-    · simp only [ite_true, addTerms]
-      rw [hA, ← Array.foldl_toList]; exact a1
+    · simp only [ite_true]
+      rw [hA, addRow_eq]; exact a1
     · have h1 := a2 k hk r hr
       have h2 := hMt k (by omega) r hr
       have h3 : (0 : ℤ) ≤ q.abs * b := by positivity
@@ -357,15 +408,16 @@ theorem stepBack_le {w : ℕ} {ts : List ℕ} (hw : w = fracBits) (hK : w + 1 �
   | false =>
     obtain ⟨t1, a1, a2, a3⟩ := addTerms_spec (K := K) (m := b)
       (α := fun r => (p r : ℤ)) (fun r hr => by
-        have := hbp r hr; rw [abs_le]; constructor <;> omega) z q.s q.lo.toList T t hT' hq.lo_lt
+        have := hbp r hr; rw [abs_le]; constructor <;> omega)
+      z q.s q.lo.terms.toList T t hT' hq.lo_lt
     obtain ⟨t', b1, b2, b3⟩ := addTerms_spec (K := K) (m := b)
       (α := fun r => (g r : ℤ)) (fun r hr => by
-        have := hbp r hr; rw [abs_le]; constructor <;> omega) z q.s q.ng.toList _ t1 a1
+        have := hbp r hr; rw [abs_le]; constructor <;> omega) z q.s q.ng.terms.toList _ t1 a1
       (hq.ng_lt hs)
-    have hall2 := habs q.ng (hq.ng_abs hs)
+    have hall2 := habs q.ng.terms (hq.ng_abs hs)
     refine ⟨t', c', ⟨?_, fun k hk r hr => ?_, hC', hMc'⟩, ?_⟩
-    · simp only [Bool.false_eq_true, ite_false, addTerms]
-      simp only [pk_cast, ← Array.foldl_toList]; exact b1
+    · simp only [Bool.false_eq_true, ite_false]
+      simp only [pk_cast, addRow_eq]; exact b1
     · have h1 := a2 k hk r hr
       have h2 := hMt k (by omega) r hr
       have h3 := b2 k hk r hr

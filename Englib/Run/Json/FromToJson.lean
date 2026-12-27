@@ -39,7 +39,10 @@ class ToJson (α : Type u) where
 
 export ToJson (toJson)
 
-instance : FromJson Json := ⟨Except.ok⟩
+/-- A single number of a `blob` is given as the number or the string it stands for. -/
+instance : FromJson Json := ⟨fun j => .ok <| match j with
+  | .blob b => if b.shape.isEmpty then j.force else j
+  | j => j⟩
 instance : ToJson Json := ⟨id⟩
 
 instance : FromJson JsonNumber := ⟨Json.getNum?⟩
@@ -132,6 +135,11 @@ protected def Prod.fromJson? {α : Type u} {β : Type v} [FromJson α] [FromJson
     let ⟨a⟩ : ULift.{v} α := ← (fromJson? ja).map ULift.up
     let ⟨b⟩ : ULift.{u} β := ← (fromJson? jb).map ULift.up
     return (a, b)
+  | Json.blob b => do
+    unless b.length == 2 do throw s!"expected pair, got '{Json.blob b}'"
+    let ⟨a⟩ : ULift.{v} α := ← (fromJson? (Json.blob (b.sub 0))).map ULift.up
+    let ⟨c⟩ : ULift.{u} β := ← (fromJson? (Json.blob (b.sub 1))).map ULift.up
+    return (a, c)
   | j => throw s!"expected pair, got '{j}'"
 
 instance {α : Type u} {β : Type v} [FromJson α] [FromJson β] : FromJson (α × β) where

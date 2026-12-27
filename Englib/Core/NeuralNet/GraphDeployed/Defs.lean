@@ -115,7 +115,7 @@ def arithF (P : Prec) (L : Lib) : Arith where
     match op with
     | .affine s _ b =>
       let r := affineBounds T b (nodeB bs s).1 (nodeB bs s).2
-      let n (i : Nat) : Nat := (T.rows.getD i #[]).size
+      let n (i : Nat) : Nat := (T.row i).size
       if (List.range r.size).all fun i => rowOkA P (n i) (ofGrid (r.getD i default).2.2) then
         let e := r.mapIdx fun i q => up gridBits (rowErrA P (n i) (ofGrid q.2.2))
         some ((Array.zipWith (fun q e => ofGrid (q.1 - e)) r e,

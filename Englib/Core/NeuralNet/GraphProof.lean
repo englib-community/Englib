@@ -13,6 +13,7 @@ public import Englib.Core.NeuralNet.ProductLine
 public import Englib.Core.NeuralNet.SmoothLine
 public import Englib.Core.NeuralNet.SoftmaxLine
 public import Englib.Core.NeuralNet.Sweep
+public import Englib.Core.Share
 
 /-!
 # Properties of network graphs proved by case splits and backward bounds
@@ -279,9 +280,9 @@ lemma rowAdd_spec (d : ℤ) (row : Array (ℕ × ℤ)) {x : Array ℝ} {acc : Ar
     simp only [sdotI, List.map_cons, List.sum_cons]
     push_cast; ring
 
-lemma affineRows_spec (R : Array (Array (ℕ × ℤ))) {x : Array ℝ} : ∀ (As : List ℤ) (i : ℕ)
+lemma affineRows_spec (R : ℕ → Array (ℕ × ℤ)) {x : Array ℝ} : ∀ (As : List ℤ) (i : ℕ)
     (acc : Array ℤ), x.size ≤ acc.size → rowI (affineRows R i As acc) x = rowI acc x +
-      ∑ t ∈ range As.length, (As.getD t 0 : ℝ) * sdotI (R.getD (i + t) #[]).toList x
+      ∑ t ∈ range As.length, (As.getD t 0 : ℝ) * sdotI (R (i + t)).toList x
   | [], i, acc, _ => by simp [affineRows]
   | A :: As, i, acc, h => by
     have hs : ∀ t, i + 1 + t = i + (t + 1) := fun t => by ring
@@ -289,7 +290,7 @@ lemma affineRows_spec (R : Array (Array (ℕ × ℤ))) {x : Array ℝ} : ∀ (As
     simp only [List.getD_cons_zero, List.getD_cons_succ, Nat.add_zero]
     split_ifs with hA
     · rw [affineRows_spec R As _ _ h, hA]; simp only [hs]; push_cast; ring
-    · obtain ⟨h1, h2⟩ := rowAdd_spec A (R.getD i #[]) h
+    · obtain ⟨h1, h2⟩ := rowAdd_spec A (R i) h
       rw [affineRows_spec R As _ _ (by rwa [h1]), h2]; simp only [hs]; ring
 
 lemma affineConst_eq (b : Array ℚ) (n : ℕ) : ∀ (As : List ℚ) (i : ℕ), i + As.length ≤ n →
@@ -321,61 +322,150 @@ lemma lcm_pos_of (l : List ℚ) : ∀ D : ℕ, 0 < D → 0 < l.foldl (fun D w =>
   | nil => exact fun D h => h
   | cons a l ih => exact fun D h => ih _ (Nat.lcm_pos h a.den_pos)
 
+/-- What `sameWs` compares. -/
+lemma same_ws {a b : Array (ℕ × ℚ)} (h : sameWs a b = true) : a.map (·.2) = b.map (·.2) := by
+  obtain ⟨h1, h2⟩ := Array.isEqv_iff_rel.1 h
+  refine Array.ext (by simpa using h1) fun i h3 h4 => ?_
+  simpa using h2 i (by simpa using h3)
+
+/-- What `sameIx` compares. -/
+lemma same_ix {a b : Array (ℕ × ℚ)} (h : sameIx a b = true) : a.map (·.1) = b.map (·.1) := by
+  obtain ⟨h1, h2⟩ := Array.isEqv_iff_rel.1 h
+  refine Array.ext (by simpa using h1) fun i h3 h4 => ?_
+  simpa using h2 i (by simpa using h3)
+
+lemma lcmTo_eq (D d : ℕ) : lcmTo D d = D.lcm d := by
+  unfold lcmTo
+  split_ifs with h
+  · exact (Nat.lcm_eq_left (Nat.dvd_of_mod_eq_zero h)).symm
+  · rfl
+
 /-- The common denominator of sparse rows: above 0, and a multiple of each denominator. -/
 lemma rowsDen_spec (rows : Array (Array (ℕ × ℚ))) :
-    let D := rows.foldl (fun D row => row.foldl (fun D p => D.lcm p.2.den) D) 1
-    0 < D ∧ ∀ row ∈ rows.toList, ∀ p ∈ row.toList, p.2.den ∣ D := by
-  have inner : ∀ (ps : List (ℕ × ℚ)) (D : ℕ), (0 < D → 0 < ps.foldl (fun D p => D.lcm p.2.den) D) ∧
-      D ∣ ps.foldl (fun D p => D.lcm p.2.den) D ∧
-        ∀ p ∈ ps, p.2.den ∣ ps.foldl (fun D p => D.lcm p.2.den) D := by
-    intro ps
-    induction ps with
-    | nil => intro D; simp
-    | cons a ps ih =>
+    0 < rowsDen rows ∧ ∀ row ∈ rows.toList, ∀ p ∈ row.toList, p.2.den ∣ rowsDen rows := by
+  have hf : ∀ row : Array (ℕ × ℚ), row.foldl (fun D p => D.lcm p.2.den) 1 =
+      (row.map (·.2)).foldl (fun D w => D.lcm w.den) 1 := fun row => by rw [Array.foldl_map]
+  have h1 : rowsDen rows = (rows.toList.map fun row : Array (ℕ × ℚ) =>
+      row.foldl (fun D p => D.lcm p.2.den) 1).foldl Nat.lcm 1 := by
+    unfold rowsDen
+    simp only [show lcmTo = Nat.lcm from funext fun D => funext fun d => lcmTo_eq D d]
+    rw [Share.map_eq fun a b h => by rw [hf, hf, same_ws h],
+      ← Array.foldl_toList, Array.toList_map]
+  have inner : ∀ row : Array (ℕ × ℚ), 0 < row.foldl (fun D p => D.lcm p.2.den) 1 ∧
+      ∀ p ∈ row.toList, p.2.den ∣ row.foldl (fun D p => D.lcm p.2.den) 1 := by
+    intro row
+    rw [hf, ← Array.foldl_toList]
+    exact ⟨lcm_pos_of _ 1 one_pos, fun p hp =>
+      (Farkas.dvd_foldl_lcm (fun w : ℚ => w.den) _ 1).2 p.2
+        (by simpa using ⟨p.1, by simpa using hp⟩)⟩
+  have hl : ∀ (l : List ℕ) (D : ℕ), (0 < D → (∀ n ∈ l, 0 < n) → 0 < l.foldl Nat.lcm D) ∧
+      D ∣ l.foldl Nat.lcm D ∧ ∀ n ∈ l, n ∣ l.foldl Nat.lcm D := by
+    intro l
+    induction l with
+    | nil => simp
+    | cons n l ih =>
       intro D
-      obtain ⟨h1, h2, h3⟩ := ih (D.lcm a.2.den)
-      refine ⟨fun h => h1 (Nat.lcm_pos h a.2.den_pos), (Nat.dvd_lcm_left _ _).trans h2,
-        fun p hp => ?_⟩
-      rcases List.mem_cons.1 hp with rfl | hp
-      · exact (Nat.dvd_lcm_right _ _).trans h2
-      · exact h3 p hp
-  have outer : ∀ (rs : List (Array (ℕ × ℚ))) (D : ℕ),
-      (0 < D → 0 < rs.foldl (fun D row => row.foldl (fun D p => D.lcm p.2.den) D) D) ∧
-        D ∣ rs.foldl (fun D row => row.foldl (fun D p => D.lcm p.2.den) D) D ∧
-          ∀ row ∈ rs, ∀ p ∈ row.toList,
-            p.2.den ∣ rs.foldl (fun D row => row.foldl (fun D p => D.lcm p.2.den) D) D := by
-    intro rs
-    induction rs with
-    | nil => intro D; simp
-    | cons a rs ih =>
-      intro D
-      obtain ⟨h1, h2, h3⟩ := ih (a.foldl (fun D p => D.lcm p.2.den) D)
-      obtain ⟨g1, g2, g3⟩ := inner a.toList D
-      rw [Array.foldl_toList] at g1 g2 g3
-      refine ⟨fun h => h1 (g1 h), g2.trans h2, fun row hr p hp => ?_⟩
-      rcases List.mem_cons.1 hr with rfl | hr
-      · exact (g3 p hp).trans h2
-      · exact h3 row hr p hp
-  have := outer rows.toList 1
-  rw [Array.foldl_toList] at this
-  exact ⟨this.1 one_pos, this.2.2⟩
+      obtain ⟨i1, i2, i3⟩ := ih (D.lcm n)
+      refine ⟨fun h hn => i1 (Nat.lcm_pos h (hn n (by simp))) fun m hm => hn m (by simp [hm]),
+        (Nat.dvd_lcm_left _ _).trans i2, fun m hm => ?_⟩
+      rcases List.mem_cons.1 hm with rfl | hm
+      · exact (Nat.dvd_lcm_right _ _).trans i2
+      · exact i3 m hm
+  rw [h1]
+  refine ⟨?_, fun row hr p hp => ((inner row).2 p hp).trans
+    ((hl _ 1).2.2 _ (List.mem_map_of_mem (f := fun row : Array (ℕ × ℚ) =>
+      row.foldl (fun D p => D.lcm p.2.den) 1) hr))⟩
+  refine (hl _ 1).1 one_pos fun n hn => ?_
+  obtain ⟨row, -, rfl⟩ := List.mem_map.1 hn
+  exact (inner row).1
+
+@[simp] lemma intRows_size (s : ℕ) (rows : Array (Array (ℕ × ℚ))) (b : Array ℚ) :
+    (intRows (.affine s rows b)).size = rows.size := by
+  unfold intRows; dsimp only; split_ifs <;> rfl
+
+lemma intRows_den (s : ℕ) (rows : Array (Array (ℕ × ℚ))) (b : Array ℚ) :
+    (intRows (.affine s rows b)).den = rowsDen rows := by
+  unfold intRows; dsimp only; split_ifs <;> rfl
+
+lemma intRows_abs (s : ℕ) (rows : Array (Array (ℕ × ℚ))) (b : Array ℚ) :
+    (intRows (.affine s rows b)).abs = rowsAbs (rowsDen rows) rows := by
+  unfold intRows; dsimp only; split_ifs <;> rfl
+
+/-- A row is the same, kept or not. -/
+lemma intRows_get (s : ℕ) (rows : Array (Array (ℕ × ℚ))) (b : Array ℚ) (j : ℕ) :
+    (intRows (.affine s rows b)).row j = overRow (rowsDen rows) (rows.getD j #[]) := by
+  unfold intRows
+  dsimp only
+  split_ifs
+  · rfl
+  · by_cases h : j < rows.size <;> simp [Array.getD_eq_getD_getElem?, h, overRow]
+
+/-- `each` is a plain map, on one core or on several. -/
+lemma each_eq {α : Type} (T : IRows) (n : ℕ) (f : ℕ → α) :
+    T.each n f = (Array.range (min T.size n)).map f := by
+  unfold IRows.each
+  split_ifs
+  · rw [Par.map_eq]; apply Array.toList_inj.1; simp
+  · rfl
+
+/-- The size of a weight over `D` is at most that of the integer above it. -/
+lemma overDen_le (D : ℕ) (w : ℚ) :
+    (Farkas.overDen D w).natAbs ≤ D * (w.num.natAbs / w.den + 1) := by
+  have h1 : w.num.natAbs ≤ w.den * (w.num.natAbs / w.den + 1) :=
+    (Nat.lt_mul_div_succ _ w.den_pos).le
+  calc (Farkas.overDen D w).natAbs = w.num.natAbs * (D / w.den) := by
+        rw [Farkas.overDen, Int.natAbs_mul, Int.natAbs_natCast]
+    _ ≤ w.den * (w.num.natAbs / w.den + 1) * (D / w.den) := Nat.mul_le_mul_right _ h1
+    _ = w.den * (D / w.den) * (w.num.natAbs / w.den + 1) := by ring
+    _ ≤ D * (w.num.natAbs / w.den + 1) := Nat.mul_le_mul_right _ (Nat.mul_div_le D w.den)
+
+/-- `abs` bounds the sum of the sizes of the integers of each row. -/
+lemma absRow_le (op : GOp) (j : ℕ) : Sweep.absRow ((intRows op).row j) ≤ (intRows op).abs := by
+  cases op with
+  | affine s rows b =>
+    rw [intRows_get, intRows_abs]
+    by_cases h : j < rows.size
+    swap
+    · simp [Array.getD_eq_getD_getElem?, h, overRow, Sweep.absRow]
+    generalize rowsDen rows = D
+    have hf : ∀ row : Array (ℕ × ℚ), row.foldl (fun s p => s + (p.2.num.natAbs / p.2.den + 1)) 0 =
+        (row.map (·.2)).foldl (fun s w => s + (w.num.natAbs / w.den + 1)) 0 :=
+      fun row => by rw [Array.foldl_map]
+    have one : ∀ (ps : List (ℕ × ℚ)) (s t : ℕ), s ≤ D * t →
+        ps.foldl (fun s p => s + (Farkas.overDen D p.2).natAbs) s ≤
+          D * ps.foldl (fun s p => s + (p.2.num.natAbs / p.2.den + 1)) t := by
+      intro ps
+      induction ps with
+      | nil => exact fun s t h => h
+      | cons p ps ih => exact fun s t h => ih _ _ (by
+          rw [Nat.mul_add]; exact Nat.add_le_add h (overDen_le D p.2))
+    unfold rowsAbs
+    rw [Share.map_eq fun a b h => by rw [hf, hf, same_ws h], ← Array.foldl_toList]
+    have := (Sweep.le_foldl_max id (rows.map fun row : Array (ℕ × ℚ) => row.foldl (fun s p =>
+      s + (p.2.num.natAbs / p.2.den + 1)) 0).toList 0).2
+        (rows[j].foldl (fun s p => s + (p.2.num.natAbs / p.2.den + 1)) 0)
+        (by simpa using ⟨rows[j], by simp, rfl⟩)
+    refine le_trans ?_ (Nat.mul_le_mul_left D this)
+    rw [show rows.getD j #[] = rows[j] by simp [Array.getD_eq_getD_getElem?, h], overRow,
+      Sweep.absRow, Array.foldl_map, ← Array.foldl_toList, ← Array.foldl_toList]
+    exact one _ 0 0 (Nat.zero_le _)
+  | _ => simp [intRows, Sweep.absRow]
 
 /-- A row of integers over the common denominator. -/
 lemma intRows_row (s : ℕ) (rows : Array (Array (ℕ × ℚ))) (b : Array ℚ) (x : Array ℝ) :
-    (intRows (.affine s rows b)).rows.size = rows.size ∧ 0 < (intRows (.affine s rows b)).den ∧
+    (intRows (.affine s rows b)).size = rows.size ∧ 0 < (intRows (.affine s rows b)).den ∧
       ∀ i (hi : i < rows.size),
-        sdotI ((intRows (.affine s rows b)).rows.getD i #[]).toList x =
+        sdotI ((intRows (.affine s rows b)).row i).toList x =
           (intRows (.affine s rows b)).den * sdotR rows[i] x := by
   obtain ⟨h1, h2⟩ := rowsDen_spec rows
-  simp only [intRows]
-  set D := rows.foldl (fun D row => row.foldl (fun D p => D.lcm p.2.den) D) 1
-  refine ⟨by simp, h1, fun i hi => ?_⟩
+  refine ⟨by simp, by rwa [intRows_den], fun i hi => ?_⟩
+  rw [intRows_get, intRows_den]
+  generalize rowsDen rows = D at h1 h2 ⊢
   have hrow := h2 rows[i] (by simp)
   rw [sdotR_eq]
-  have : (rows.map fun row => row.map fun p => (p.1, Farkas.overDen D p.2)).getD i #[] =
-      rows[i].map fun p => (p.1, Farkas.overDen D p.2) := by
+  have : rows.getD i #[] = rows[i] := by
     simp [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hi]
-  rw [this, Array.toList_map]
+  rw [this, overRow, Array.toList_map]
   generalize rows[i].toList = ps at hrow
   induction ps with
   | nil => simp [sdotI]
@@ -489,10 +579,10 @@ lemma affineBounds_getD {s : ℕ} (rows : Array (Array (ℕ × ℚ))) {b l u : A
       rowBounds (intRows (.affine s rows b)).den b[j]
         (rowSums (l.map (dn gridBits)) (u.map (up gridBits))
           (Array.zipWith (fun p q : ℤ => max (-p) q) (l.map (dn gridBits)) (u.map (up gridBits)))
-          ((intRows (.affine s rows b)).rows.getD j #[])) := by
-  have hjr : j < (intRows (.affine s rows b)).rows.size := by simpa [intRows] using h1
-  simp only [affineBounds, Array.getD_eq_getD_getElem?, Array.getElem?_zipWith,
-    Array.getElem?_eq_getElem hjr, Array.getElem?_eq_getElem h2, Option.getD_some]
+          ((intRows (.affine s rows b)).row j)) := by
+  have e : at0 b j = b[j] := by rw [at0_eq, dite_eq_left_of_eq_true (eq_true h2)]
+  rw [affineBounds, each_eq, ← e]
+  simp [Array.getD_eq_getD_getElem?, h1, h2]
 
 /-- **The bounds of an affine map on the grid**: there is one entry per output, and each output lies
 between the first two numbers. -/
@@ -503,14 +593,14 @@ lemma affineBounds_mem (s : ℕ) (rows : Array (Array (ℕ × ℚ))) (b : Array 
     r.size = y.size ∧ ∀ j < y.size, ((ofGrid (r.getD j default).1 : ℚ) : ℝ) ≤ at0 y j ∧
       at0 y j ≤ ((ofGrid (r.getD j default).2.1 : ℚ) : ℝ) := by
   obtain ⟨h1, h2, h3⟩ := intRows_row s rows b x
-  refine ⟨by simp [affineBounds, h1], fun j hj => ?_⟩
+  refine ⟨by simp [affineBounds, each_eq], fun j hj => ?_⟩
   have hj' : j < rows.size ∧ j < b.size := by simpa using hj
   have hD : (0 : ℤ) < (intRows (.affine s rows b)).den := by exact_mod_cast h2
   have hD' : (0 : ℝ) < ((intRows (.affine s rows b)).den : ℤ) := by exact_mod_cast hD
   rw [affineBounds_getD rows hj'.1 hj'.2]
   obtain ⟨g1, g2, -⟩ := rowSums_spec (M := Array.zipWith (fun p q : ℤ => max (-p) q)
     (l.map (dn gridBits)) (u.map (up gridBits))) (grid_box hx)
-    ((intRows (.affine s rows b)).rows.getD j #[])
+    ((intRows (.affine s rows b)).row j)
   rw [h3 j hj'.1] at g1 g2
   rw [at0_zipWith, dite_eq_left_of_eq_true (eq_true hj'), ofGrid_cast, ofGrid_cast]
   unfold rowBounds
@@ -519,10 +609,10 @@ lemma affineBounds_mem (s : ℕ) (rows : Array (Array (ℕ × ℚ))) (b : Array 
   rw [div_le_iff₀ hp, le_div_iff₀ hp]
   have e1 := ediv_le (a := (rowSums (l.map (dn gridBits)) (u.map (up gridBits))
     (Array.zipWith (fun p q : ℤ => max (-p) q) (l.map (dn gridBits)) (u.map (up gridBits)))
-    ((intRows (.affine s rows b)).rows.getD j #[])).1) hD
+    ((intRows (.affine s rows b)).row j)).1) hD
   have e2 := le_neg_ediv (a := (rowSums (l.map (dn gridBits)) (u.map (up gridBits))
     (Array.zipWith (fun p q : ℤ => max (-p) q) (l.map (dn gridBits)) (u.map (up gridBits)))
-    ((intRows (.affine s rows b)).rows.getD j #[])).2.1) hD
+    ((intRows (.affine s rows b)).row j)).2.1) hD
   have f1 := (div_le_div_iff_of_pos_right hD').2 g1
   have f2 := (div_le_div_iff_of_pos_right hD').2 g2
   have hc : ((intRows (.affine s rows b)).den : ℝ) * sdotR rows[j] x * 2 ^ gridBits /
@@ -620,16 +710,8 @@ lemma affineBox_eq (op : GOp) (b : Array ℚ) {l u : Array ℚ} (hs : l.size = u
     affineBox (intRows op) b l u =
       ((affineBounds (intRows op) b l u).map fun q => ofGrid q.1,
         (affineBounds (intRows op) b l u).map fun q => ofGrid q.2.1) := by
-  have habs : ∀ row ∈ (intRows op).rows.toList, Sweep.absRow row ≤ (intRows op).abs := by
-    intro row hrow
-    cases op with
-    | affine s rows b =>
-      simp only [intRows] at hrow ⊢
-      rw [← Array.foldl_toList]
-      exact (Sweep.le_foldl_max Sweep.absRow _ 0).2 row hrow
-    | _ => simp [intRows] at hrow
   unfold affineBox affineBounds
-  dsimp only
+  simp only [each_eq]
   set L := l.map (dn gridBits)
   set U := u.map (up gridBits)
   generalize hX : U.foldl (fun (m : ℕ) (x : ℤ) => max m x.natAbs)
@@ -639,7 +721,7 @@ lemma affineBox_eq (op : GOp) (b : Array ℚ) {l u : Array ℚ} (hs : l.size = u
   have h2 := foldl_size U.toList (L.toList.foldl (fun m x => max m x.natAbs) 0)
   have hL : ∀ j, |at0 L j| ≤ X := at0_natAbs_le fun a ha => hX ▸ (h1.2 a ha).trans h2.1
   have hU : ∀ j, |at0 U j| ≤ X := at0_natAbs_le fun a ha => hX ▸ h2.2 a ha
-  have hrow : ∀ (row : Array (ℕ × ℤ)) (bi : ℚ), row ∈ (intRows op).rows.toList →
+  have hrow : ∀ (row : Array (ℕ × ℤ)) (bi : ℚ), Sweep.absRow row ≤ (intRows op).abs →
       (let s := unpair (Nat.log2 ((intRows op).abs * X) + 2)
         (rowPair (Array.zipWith (fun x y : ℤ => x + 2 ^ (Nat.log2 ((intRows op).abs * X) + 2) * y)
           L U) (Array.zipWith (fun x y : ℤ => y + 2 ^ (Nat.log2 ((intRows op).abs * X) + 2) * x)
@@ -655,22 +737,20 @@ lemma affineBox_eq (op : GOp) (b : Array ℚ) {l u : Array ℚ} (hs : l.size = u
     rw [e1, unpair_eq (by omega)]
     · rfl
     · refine e2.trans_lt ?_
-      have h3 : Sweep.absRow row * X ≤ (intRows op).abs * X := Nat.mul_le_mul_right _ (habs row hr)
+      have h3 : Sweep.absRow row * X ≤ (intRows op).abs * X := Nat.mul_le_mul_right _ hr
       have h4 := Nat.lt_log2_self (n := (intRows op).abs * X)
       rw [show Nat.log2 ((intRows op).abs * X) + 2 - 1 = Nat.log2 ((intRows op).abs * X) + 1 by
         omega]
       exact_mod_cast h3.trans_lt h4
   refine Prod.ext ?_ ?_
   · refine Array.ext (by simp) fun i h3 h4 => ?_
-    simp only [Array.getElem_map, Array.getElem_zipWith]
-    have h5 : i < (intRows op).rows.size ∧ i < b.size := by simpa using h3
-    have := congrArg Prod.fst (hrow (intRows op).rows[i] b[i] (Array.getElem_mem_toList h5.1))
+    simp only [Array.getElem_map, Array.getElem_range]
+    have := congrArg Prod.fst (hrow ((intRows op).row i) (at0 b i) (absRow_le op i))
     dsimp only at this
     rw [this]
   · refine Array.ext (by simp) fun i h3 h4 => ?_
-    simp only [Array.getElem_map, Array.getElem_zipWith]
-    have h5 : i < (intRows op).rows.size ∧ i < b.size := by simpa using h3
-    have := congrArg Prod.snd (hrow (intRows op).rows[i] b[i] (Array.getElem_mem_toList h5.1))
+    simp only [Array.getElem_map, Array.getElem_range]
+    have := congrArg Prod.snd (hrow ((intRows op).row i) (at0 b i) (absRow_le op i))
     dsimp only at this
     rw [this]
 
@@ -728,13 +808,13 @@ lemma affineBack_eq (s : ℕ) (rows : Array (Array (ℕ × ℚ))) (b : Array ℚ
   have hzero : rowI (Array.replicate m 0) x = 0 := by
     refine sum_eq_zero fun j _ => ?_
     rw [at0_eq]; split_ifs <;> simp
-  rw [hmap, affineRows_spec T.rows _ 0 _ (by simpa using hm), hzero, zero_add]
+  rw [hmap, affineRows_spec T.row _ 0 _ (by simpa using hm), hzero, zero_add]
   push_cast
   rw [affineConst_eq b n As 0 (by omega)]
   -- the value of the outputs
   have hA : rowV A (Array.zipWith (fun row (bi : ℚ) => (bi : ℝ) + sdotR row x) rows b) =
       ∑ t ∈ range As.length, (As.getD t 0 : ℝ) *
-        (((at0 b t : ℚ) : ℝ) + (T.den : ℝ)⁻¹ * sdotI (T.rows.getD t #[]).toList x) := by
+        (((at0 b t : ℚ) : ℝ) + (T.den : ℝ)⁻¹ * sdotI (T.row t).toList x) := by
     unfold rowV
     have hle : As.length ≤ A.size := by rw [hAs, List.length_take]; simp
     rw [← sum_subset (range_mono hle)]

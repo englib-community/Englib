@@ -1379,6 +1379,8 @@ public import Englib.Core.NeuralNet.QuantGapGraph
 public import Englib.Core.NeuralNet.QuantGapGraph.Defs
 public import Englib.Core.NeuralNet.Quantized
 public import Englib.Core.NeuralNet.Quantized.Defs
+public import Englib.Core.NeuralNet.ReluGraph
+public import Englib.Core.NeuralNet.ReluGraph.Defs
 public import Englib.Core.NeuralNet.Requant
 public import Englib.Core.NeuralNet.Requant.Defs
 public import Englib.Core.NeuralNet.Rounded
@@ -1436,6 +1438,8 @@ public import Englib.Core.Reliability.SinglePoint
 public import Englib.Core.Reliability.SinglePoint.Defs
 public import Englib.Core.Saturation
 public import Englib.Core.Saturation.Defs
+public import Englib.Core.Share
+public import Englib.Core.Share.Defs
 public import Englib.Core.SparseModel
 public import Englib.Core.SparseModel.Defs
 public import Englib.Core.StateMachine

@@ -44,5 +44,6 @@ Each module's docstring says what it proves and what it does not; the generated
 | What do a few tests show about every condition of use, given a trend or a greatest slope along each input? | `Core.Validation.FewTests`, `Core.Validation.FewTests.Groups` (dimensionless groups) | `few-tests-validation` (`Validation/FewTests`) |
 | Is a model's error, seen through one experiment, within a bound (ASME V&V 20)? | `Core.Validation.Comparison` | `validation-comparison` (`Validation`) |
 | Does a neural network keep its outputs within bounds over a box of inputs? | `Core.NeuralNet` | `relu-bounds` (`NeuralNet`) |
-| Lower bounds of many linear forms in values that a calculation without loops gives, each between two linear forms of earlier ones? | `Core.NeuralNet.Sweep`, on packed integers (`Core.Lanes`) | `net-graph-proof` (`NeuralNet/GraphFast`) |
+| Lower bounds of many linear forms in values that a calculation without loops gives, each between two linear forms of earlier ones? | `Core.NeuralNet.Sweep`, on packed integers (`Core.Lanes`) | `net-graph-proof` (`NeuralNet/GraphFast`), `relu-proof` (`NeuralNet/ReluGraph`) |
+| Something computed from each of many parts of the data, most of them equal? | `Core.Share`: a map that computes and keeps equal results once | the rows of a convolution (`NeuralNet/GraphFast`) |
 | What does a random forest or a boosted tree model do over a box of inputs (bounds, winners, trends)? | `Core.TreeEnsemble` | `tree-ensemble-proof` (`TreeEnsemble`) |

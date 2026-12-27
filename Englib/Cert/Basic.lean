@@ -68,6 +68,12 @@ def RatLit.ofString? (s : String) : Option RatLit := do
     pure ⟨if neg then -(n : Int) else n, d⟩
   | _ => none
 
+/-- The first powers of 10, built once: the denominators of the decimal numbers of certificates. -/
+def tenPowers : Array Nat := Array.ofFn (n := 32) fun i => 10 ^ i.val
+
+/-- `10 ^ k`, looked up when `k` is small. -/
+def tenPow (k : Nat) : Nat := if h : k < tenPowers.size then tenPowers[k] else 10 ^ k
+
 /-- A rational from JSON, in any of its three forms: a number (its exact decimal value, at most
 `maxDecimalPlaces` decimal places), a string `"n/d"` or `"n"`, or an object `{"num", "den"}`
 (deprecated, still read for older certificates); or an element of an array from a file
@@ -77,7 +83,7 @@ def RatLit.fromJson? (j : Json) : Except String RatLit :=
   | .num n =>
     if n.exponent > maxDecimalPlaces then
       throw s!"a number with more than {maxDecimalPlaces} decimal places"
-    else pure ⟨n.mantissa, 10 ^ n.exponent⟩
+    else pure ⟨n.mantissa, tenPow n.exponent⟩
   | .str s => match RatLit.ofString? s with
     | some r => pure r
     | none => throw s!"expected a fraction such as \"3/4\" or \"-2\", got \"{s}\""

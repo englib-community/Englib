@@ -364,6 +364,17 @@ def readOp (k : Nat) (o : GraphOpLit) (sizes : Array Nat) : Except String (GOp �
     pure (.maxpool src g, g.size)
   | other => throw s!"{name}.op: unknown operation \"{other}\""
 
+/-- Read operations `k, k + 1, …`, given the sizes of the nodes before them and the operations read
+so far (`pre` may refuse one, from its name). The list is used up on the way: each operation takes
+over the memory of the weights that it was read from. -/
+def readOps (pre : Nat → String → Except String Unit) :
+    Nat → List GraphOpLit → Array Nat → Array GOp → Except String (Array GOp × Array Nat)
+  | _, [], sizes, ops => pure (ops, sizes)
+  | k, o :: os, sizes, ops => do
+    pre k o.op
+    let (op, m) ← readOp k o sizes
+    readOps pre (k + 1) os (sizes.push m) (ops.push op)
+
 /-- Say why a cell fails: the first output bound outside the claim. -/
 def graphWhy (ops : List GOp) (c : List Rat × List Rat) (A B : List Rat) :
     Except String Unit := do
@@ -389,12 +400,10 @@ def verifyGraphNet (c : GraphNetLit) : Except String VerifiedGraphNet := do
   unless 0 < c.nodes.size do throw "nodes: at least one operation"
   checkVector "inputLow" c.inputLow n
   checkVector "inputHigh" c.inputHigh n
-  let mut sizes : Array Nat := #[n]
-  let mut ops : Array GOp := #[]
-  for o in c.nodes, k in [0:c.nodes.size] do
-    let (op, m) ← readOp k o sizes
-    ops := ops.push op
-    sizes := sizes.push m
+  let nodes := c.nodes.toList
+  -- the certificate lets go of the operations, so that `readOps` can use their memory
+  let c := { c with nodes := #[] }
+  let (ops, sizes) ← readOps (fun _ _ => pure ()) 0 nodes #[n] #[]
   let width := sizes.back!
   checkVector "outputLow" c.outputLow width
   checkVector "outputHigh" c.outputHigh width

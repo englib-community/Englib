@@ -36,10 +36,16 @@ def leNat (b : ByteArray) (off : Nat) : Nat → Nat
   | 0 => 0
   | n + 1 => byteAt b off + 256 * leNat b (off + 1) n
 
+/-- The number `± n · 2^q` of the fields `(negative, n, q)` (`Float.Binary.decodeParts`), with one
+reduction to lowest terms: networks have millions of weights. -/
+def partsValue : Bool × Nat × Int → Rat
+  | (neg, n, .ofNat k) => (if neg then -((n * 2 ^ k : Nat) : Int) else (n * 2 ^ k : Nat) : Int)
+  | (neg, n, .negSucc k) => mkRat (if neg then -(n : Int) else n) (2 ^ (k + 1))
+
 /-- The values of `n` numbers of `w` bytes each, from `lo` on, in the binary interchange format `B`
 (little-endian); `none` if one of them is an infinity or a NaN. -/
 def floats (B : Float.Binary) (b : ByteArray) (lo w n : Nat) : Option (Array Rat) :=
-  (Array.range n).mapM fun k => B.decode (leNat b (lo + k * w) w)
+  (Array.range n).mapM fun k => (B.decodeParts (leNat b (lo + k * w) w)).map partsValue
 
 /-- The integer of `w` bytes in two's complement that has the value `v` as an unsigned number. -/
 def signed (w v : Nat) : Int := if v < 2 ^ (8 * w - 1) then v else (v : Int) - 2 ^ (8 * w)

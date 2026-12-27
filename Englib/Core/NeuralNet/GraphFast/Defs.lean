@@ -38,28 +38,66 @@ def exactQ (b : Nat) (q : Rat) : Bool := (q.num * 2 ^ b) % q.den == 0
 of `2^(−b)`; `l` is the lower end of the entry. -/
 def cost (b : Nat) (q l : Rat) : Int := if exactQ b q then 0 else min 0 l.floor
 
-/-- A row of an affine map with its weights rounded down to multiples of `2^(−fracBits)`. -/
-structure FRow where
-  /-- The weights, as integers over `2^fracBits`. -/
-  row : Array (Nat × Int)
+/-- The indices of a row. -/
+structure Places where
+  /-- The indices. -/
+  ix : Array Nat
   /-- Above every index. -/
   top : Nat
+  deriving Inhabited
+
+/-- The weights of a row, rounded towards 0 to multiples of `2^(−fracBits)`. -/
+structure Weights where
+  /-- The weights, as integers over `2^fracBits` (`Sweep.encode`). -/
+  ws : Array Nat
   /-- The sum of the sizes of the integers. -/
   abs : Nat
   /-- How many weights are not exact. -/
   dev : Nat
   deriving Inhabited
 
+/-- A row of an affine map with its weights rounded to multiples of `2^(−fracBits)`. -/
+structure FRow where
+  /-- The indices. -/
+  places : Places
+  /-- The weights. -/
+  weights : Weights
+  deriving Inhabited
+
+/-- The terms of a rounded row. -/
+def FRow.row (r : FRow) : Sweep.Row := ⟨r.places.ix, r.weights.ws⟩
+
+/-- The indices of a row. -/
+def placesOf (row : Array (Nat × Rat)) : Places :=
+  { ix := row.map (·.1), top := row.foldl (fun t p => max t (p.1 + 1)) 0 }
+
+/-- `w · 2^b` rounded towards 0, as `Sweep.encode` holds it, and what that costs: 0 if it is exact,
+else 1. Weights that are nearly 0, which training leaves in large numbers, become 0. -/
+def roundOf (b : Nat) (w : Rat) : Nat × Nat :=
+  let t := w.num.natAbs * 2 ^ b
+  let q := t / w.den
+  (if w.num < 0 && 0 < q then 2 * q + 1 else 2 * q, if q * w.den = t then 0 else 1)
+
+/-- The weights of a row, rounded. -/
+def weightsOf (row : Array (Nat × Rat)) : Weights :=
+  row.foldl (fun r p =>
+    let q := roundOf fracBits p.2
+    { ws := r.ws.push q.1, abs := r.abs + q.1 / 2, dev := r.dev + q.2 })
+    { ws := Array.mkEmpty row.size, abs := 0, dev := 0 }
+
 /-- A row rounded. -/
-def frow (row : Array (Nat × Rat)) : FRow :=
-  let r := row.map fun p => (p.1, dn fracBits p.2)
-  { row := r, top := row.foldl (fun t p => max t (p.1 + 1)) 0, abs := absRow r,
-    dev := row.foldl (fun t p => if exactQ fracBits p.2 then t else t + 1) 0 }
+def frow (row : Array (Nat × Rat)) : FRow := ⟨placesOf row, weightsOf row⟩
+
+/-- The rows of an affine map, rounded. Rows with the same indices, or with the same weights, share
+them. -/
+def frowsAt (rows : Array (Array (Nat × Rat))) : Array FRow :=
+  Array.zipWith FRow.mk (Share.map sameIx ixKey placesOf rows)
+    (Share.map sameWs wsKey weightsOf rows)
 
 /-- The rounded rows of every operation (nothing for those that are not affine). -/
 def frowsOf (ops : Array GOp) : Array (Array FRow) :=
   ops.map fun
-    | .affine _ rows _ => rows.map frow
+    | .affine _ rows _ => frowsAt rows
     | _ => #[]
 
 /-! ### Planes below a multiple of an entry -/
@@ -187,7 +225,7 @@ def boxCell (l u : Rat) : Cell := { c := dn fracBits l, d := dn fracBits (-u), e
 
 /-- The cell of an entry equal to a sum of entries, with a weight 1, but for an error of `e`. -/
 def sumCell (js : Array Nat) (e l : Rat) : Cell :=
-  { lo := js.map fun j => (j, 2 ^ fracBits), same := true, c := dn fracBits (-e),
+  { lo := .of (js.map fun j => (j, 2 ^ fracBits)), same := true, c := dn fracBits (-e),
     d := dn fracBits (-e), e := below l, abs := js.size * 2 ^ fracBits }
 
 /-- The number of entry `j` of node `s`. -/
@@ -212,15 +250,16 @@ def planeCell (k : Known) (i : Nat) (l u : Rat) (p q : Plane) : Cell :=
   if readsOk k.st.bs i p && readsOk k.st.bs i q then
     let a := intPlane fracBits k.at k.lo p
     let b := intPlane fracBits k.at k.lo q
-    { lo := a.1, ng := b.1, c := a.2, d := b.2, e := below l, abs := max (absRow a.1) (absRow b.1) }
+    { lo := .of a.1, ng := .of b.1, c := a.2, d := b.2, e := below l,
+      abs := max (absRow a.1) (absRow b.1) }
   else boxCell l u
 
 /-- The cell of an entry in `[l, u]` of an affine map, from its rounded row, its bias and a bound of
 its error; the input has `m` entries from number `s`, none larger than `X`. -/
 def affineCell (s m X : Nat) (r : FRow) (b e l u : Rat) : Cell :=
-  if r.top ≤ m then
-    { s, lo := r.row, same := true, c := dn fracBits (b - e) - (r.dev * X : Nat),
-      d := dn fracBits (-b - e) - (r.dev * X : Nat), e := below l, abs := r.abs }
+  if r.places.top ≤ m then
+    { s, lo := r.row, same := true, c := dn fracBits (b - e) - (r.weights.dev * X : Nat),
+      d := dn fracBits (-b - e) - (r.weights.dev * X : Nat), e := below l, abs := r.weights.abs }
   else boxCell l u
 
 /-- At least the size of every entry of a box. -/
@@ -309,10 +348,11 @@ def Twins.at (T : Twins) (bs : Boxes) (i : Nat) : Option Nat :=
 from number `s`, for entries of size at most `X`, and those of `r` (`lessCell`). -/
 def lessTerms (r : Option (FRow × Nat × Nat × Nat)) (d : FRow) (s X : Nat) :
     Array (Nat × Int) × Nat :=
-  let a := d.row.map fun p => (s + p.1, p.2)
+  let a := d.row.terms.map fun p => (s + p.1, p.2)
   match r with
-  | none => (a, d.dev * X)
-  | some (r, o, _, X') => (a ++ r.row.map fun p => (o + p.1, p.2), d.dev * X + r.dev * X')
+  | none => (a, d.weights.dev * X)
+  | some (r, o, _, X') => (a ++ r.row.terms.map fun p => (o + p.1, p.2),
+      d.weights.dev * X + r.weights.dev * X')
 
 /-- The cell of the difference of entry `j` of two affine maps: the first map of the difference of
 their inputs (`r`, from number `o`; nothing when they read the same node), plus the difference of
@@ -320,9 +360,9 @@ the maps of the input of the second (`d`, from number `s`). `m` and `m'` are the
 `X` and `X'` bounds of their sizes; `[l, u]` is known of the difference. -/
 def lessCell (r : Option (FRow × Nat × Nat × Nat)) (d : FRow) (s m X : Nat) (b e l u : Rat) :
     Cell :=
-  if d.top ≤ m ∧ r.all (fun q => decide (q.1.top ≤ q.2.2.1)) then
+  if d.places.top ≤ m ∧ r.all (fun q => decide (q.1.places.top ≤ q.2.2.1)) then
     let t := lessTerms r d s X
-    { lo := t.1, same := true, c := dn fracBits (b - e) - (t.2 : Int),
+    { lo := .of t.1, same := true, c := dn fracBits (b - e) - (t.2 : Int),
       d := dn fracBits (-b - e) - (t.2 : Int), e := below l, abs := absRow t.1 }
   else boxCell l u
 
@@ -408,7 +448,7 @@ def lessCells (T : Twins) (ops : Array GOp) (frows : Array (Array FRow)) (k : Kn
           let du := at0 d.2 j
           let p := intPlane fracBits k.dat k.lo (lessPlane c dl du (e j) j 1)
           let q := intPlane fracBits k.dat k.lo (lessPlane c dl du (e j) j (-1))
-          { lo := p.1, ng := q.1, c := p.2, d := q.2, e := below l,
+          { lo := .of p.1, ng := .of q.1, c := p.2, d := q.2, e := below l,
             abs := max (absRow p.1) (absRow q.1) }
   | _, _ => boxes
 
@@ -476,6 +516,26 @@ def rangesOf (cells : Array Cell) (o : Nat) (slow : List Nat → List (Nat × Ra
   (onCores (fun ch => (sweepRanges cells o ch).getD (slow ch))
     (Par.chunks (Sweep.together / 2) js)).flatten
 
+/-- The first entry that entry `j` of node `i` reads, through sums (at most the given number of
+them) back to an affine map; 0 if there is none. -/
+def firstRead (ops : Array GOp) : Nat → Nat → Nat → Nat
+  | 0, _, _ => 0
+  | _, 0, _ => 0
+  | n + 1, i + 1, j => match ops.getD i default with
+    | .affine _ rows _ => ((rows.getD j #[])[0]?.map (·.1)).getD 0
+    | .add a b => max (firstRead ops n a j) (firstRead ops n b j)
+    | _ => 0
+
+/-- How many sums `firstRead` goes through. A choice of the program. -/
+def sumsRead : Nat := 4
+
+/-- **Entries of node `i` that read the same entries, side by side**: the forms of a sweep then have
+their terms in common. Those of a convolution are then grouped by their place in the image, not by
+channel, and a sweep crosses only the part of the image that they see. -/
+def grouped (ops : Array GOp) (i : Nat) (js : List Nat) : List Nat :=
+  ((js.map fun j => (firstRead ops sumsRead i j, j)).mergeSort fun p q => decide (p.1 ≤ q.1)).map
+    (·.2)
+
 /-- The entries of node `i + 1` whose difference from the twin `s` matters: those that a ReLU reads,
 unless both are on or both are off. -/
 def wantedLess (ops : Array GOp) (bs : Boxes) (i s : Nat) : List Nat :=
@@ -492,7 +552,8 @@ def narrowLess (T : Twins) (ops : Array GOp) (k : Known) (i : Nat) : Known :=
   match T.at k.st.bs (i + 1) with
   | none => k
   | some s =>
-    let rs := rangesOf k.cells (k.doff.getD (i + 1) 0) (fun _ => []) (wantedLess ops k.st.bs i s)
+    let rs := rangesOf k.cells (k.doff.getD (i + 1) 0) (fun _ => [])
+      (grouped ops (i + 1) (wantedLess ops k.st.bs i s))
     { k with dbox := rs.foldl (fun bs q => narrow bs (i + 1) q.1 q.2) k.dbox }
 
 /-- Ranges of the entries of node `i + 1` that matter. A node with a twin gets the box of the twin
@@ -501,7 +562,8 @@ def nodeRanges (ops : Array GOp) (tab : Array IRows) (T : Twins) (sl : Array (Li
     (k : Known) (i : Nat) : List (Nat × Rat × Rat) :=
   match T.at k.st.bs (i + 1) with
   | none => rangesOf k.cells (k.off.getD (i + 1) 0)
-      (·.map fun j => (j, entryRange ops tab k.st sl (i + 1) j)) (wanted ops k.st.bs (i + 1))
+      (·.map fun j => (j, entryRange ops tab k.st sl (i + 1) j))
+      (grouped ops (i + 1) (wanted ops k.st.bs (i + 1)))
   | some s =>
     let x := nodeB k.st.bs s
     let d := nodeB k.dbox (i + 1)

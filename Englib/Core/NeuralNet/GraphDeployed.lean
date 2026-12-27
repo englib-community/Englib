@@ -167,9 +167,11 @@ lemma rowA_le_mag (s : ℕ) (rows : Array (Array (ℕ × ℚ))) (b : Array ℚ) 
       ((ofGrid ((affineBounds (intRows (.affine s rows b)) b l u).getD j default).2.2 : ℚ) : ℝ) by
     exact_mod_cast h
   obtain ⟨d1, d2⟩ := rowsDen_spec rows
-  have hrow : (intRows (.affine s rows b)).rows.getD j #[] =
+  rw [← intRows_den s rows b] at d1 d2
+  have hrow : (intRows (.affine s rows b)).row j =
       rows[j].map fun p => (p.1, Farkas.overDen (intRows (.affine s rows b)).den p.2) := by
-    simp [intRows, Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem h1]
+    simp [intRows_get, intRows_den, overRow, Array.getD_eq_getD_getElem?,
+      Array.getElem?_eq_getElem h1]
   have hden : 0 < (intRows (.affine s rows b)).den := d1
   have hdvd : ∀ p ∈ rows[j].toList, p.2.den ∣ (intRows (.affine s rows b)).den :=
     d2 rows[j] (by simp)
@@ -243,13 +245,13 @@ theorem affineF_mem {P : Prec} {L : Lib} {bs : Boxes} {vals : Array (Array ℚ)}
   split_ifs at hr with hok
   obtain rfl := (Option.some.inj hr).symm
   simp only [List.all_eq_true, List.mem_range] at hok
-  have hn : ∀ j (hj : j < rows.size), ((intRows (.affine s rows b)).rows.getD j #[]).size =
+  have hn : ∀ j (hj : j < rows.size), ((intRows (.affine s rows b)).row j).size =
       rows[j].size := fun j hj => by
-    simp [intRows, Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hj]
+    simp [intRows_get, overRow, Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hj]
   -- the error of each row
   have key : ∀ j, |at0 (castA y) j - at0 ((GOp.affine s rows b).evalR (vals.map castA)) j| ≤
       ((ofGrid (at0 (q.mapIdx fun i q => up gridBits (rowErrA P
-        ((intRows (.affine s rows b)).rows.getD i #[]).size (ofGrid q.2.2))) j) : ℚ) : ℝ) := by
+        ((intRows (.affine s rows b)).row i).size (ofGrid q.2.2))) j) : ℚ) : ℝ) := by
     intro j
     simp only [GOp.evalR, node_cast]
     rw [at0_castA, at0_zipWith]
@@ -265,7 +267,7 @@ theorem affineF_mem {P : Prec} {L : Lib} {bs : Boxes} {vals : Array (Array ℚ)}
       have := neuron_errA (rowX_inBox hB.at0 rows[j].toList) (hmag j hj.1 hj.2) hokj hyj
       rw [← hnp] at this
       have hq : at0 (q.mapIdx fun i q => up gridBits (rowErrA P
-          ((intRows (.affine s rows b)).rows.getD i #[]).size (ofGrid q.2.2))) j =
+          ((intRows (.affine s rows b)).row i).size (ofGrid q.2.2))) j =
           up gridBits (rowErrA P rows[j].size (ofGrid (q.getD j default).2.2)) := by
         have hjq : j < q.size := by omega
         rw [← hn j hj.1]
@@ -292,7 +294,7 @@ theorem affineF_mem {P : Prec} {L : Lib} {bs : Boxes} {vals : Array (Array ℚ)}
     rw [dite_eq_left_of_eq_true (eq_true ⟨hj, by simpa using hj⟩),
       dite_eq_left_of_eq_true (eq_true ⟨hj, by simpa using hj⟩)]
     have e2 := at0_eq (q.mapIdx fun i q => up gridBits (rowErrA P
-      ((intRows (.affine s rows b)).rows.getD i #[]).size (ofGrid q.2.2))) j
+      ((intRows (.affine s rows b)).row i).size (ofGrid q.2.2))) j
     rw [dite_eq_left_of_eq_true (eq_true (by simpa using hj))] at e2
     rw [← e2, ofGrid_cast, ofGrid_cast]
     rw [ofGrid_cast] at b1 b2 hkj
