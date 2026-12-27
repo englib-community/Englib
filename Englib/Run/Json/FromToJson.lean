@@ -74,24 +74,34 @@ instance : ToJson String.Slice := ⟨fun s => s.copy⟩
 instance : FromJson System.FilePath := ⟨fun j => System.FilePath.mk <$> Json.getStr? j⟩
 instance : ToJson System.FilePath := ⟨fun p => p.toString⟩
 
-/-- An array, each element decoded; fails with "expected JSON array, got '…'" on anything else.
-A `blob` is decoded one element at a time, without building its JSON array. -/
-protected def Array.fromJson? [FromJson α] : Json → Except String (Array α)
-  | Json.arr a => a.mapM fromJson?
+/-! The readers and writers of arrays, lists, options, pairs and fields are compiled once for all
+element types (`@[nospecialize]`), not once for each type: hundreds of certificate kinds use them,
+and the checker must stay small. -/
+
+/-- An array, each element decoded by `f`; fails with "expected JSON array, got '…'" on anything
+else. A `blob` is decoded one element at a time, without building its JSON array. -/
+@[inline] def readArray (f : Json → Except String α) : Json → Except String (Array α)
+  | Json.arr a => a.mapM f
   | Json.blob b =>
     if b.shape.isEmpty then throw s!"expected JSON array, got '{Json.blob b}'"
     else do
       let n := b.length
       let mut out : Array α := Array.mkEmpty n
       for i in [0:n] do
-        out := out.push (← fromJson? (Json.blob (b.sub i)))
+        out := out.push (← f (Json.blob (b.sub i)))
       return out
   | j          => throw s!"expected JSON array, got '{j}'"
+
+/-- An array, each element decoded (`readArray`). -/
+@[noinline, nospecialize]
+protected def Array.fromJson? [FromJson α] (j : Json) : Except String (Array α) :=
+  readArray fromJson? j
 
 instance [FromJson α] : FromJson (Array α) where
   fromJson? := Array.fromJson?
 
 /-- An array, each element encoded. -/
+@[noinline, nospecialize]
 protected def Array.toJson [ToJson α] (a : Array α) : Json :=
   Json.arr (a.map toJson)
 
@@ -99,6 +109,7 @@ instance [ToJson α] : ToJson (Array α) where
   toJson := Array.toJson
 
 /-- A list, read as an array. -/
+@[noinline, nospecialize]
 protected def List.fromJson? [FromJson α] (j : Json) : Except String (List α) :=
   (fromJson? j (α := Array α)).map Array.toList
 
@@ -106,6 +117,7 @@ instance [FromJson α] : FromJson (List α) where
   fromJson? := List.fromJson?
 
 /-- A list, written as an array. -/
+@[noinline, nospecialize]
 protected def List.toJson [ToJson α] (a : List α) : Json :=
   toJson a.toArray
 
@@ -113,6 +125,7 @@ instance [ToJson α] : ToJson (List α) where
   toJson := List.toJson
 
 /-- `null` as `none`, anything else decoded as `some`. -/
+@[noinline, nospecialize]
 protected def Option.fromJson? [FromJson α] : Json → Except String (Option α)
   | Json.null => Except.ok none
   | j         => some <$> fromJson? j
@@ -121,6 +134,7 @@ instance [FromJson α] : FromJson (Option α) where
   fromJson? := Option.fromJson?
 
 /-- `none` as `null`, `some a` as `a`. -/
+@[noinline, nospecialize]
 protected def Option.toJson [ToJson α] : Option α → Json
   | none   => Json.null
   | some a => toJson a
@@ -129,6 +143,7 @@ instance [ToJson α] : ToJson (Option α) where
   toJson := Option.toJson
 
 /-- A pair, from an array of two elements. -/
+@[noinline, nospecialize]
 protected def Prod.fromJson? {α : Type u} {β : Type v} [FromJson α] [FromJson β] :
     Json → Except String (α × β)
   | Json.arr #[ja, jb] => do
@@ -146,6 +161,7 @@ instance {α : Type u} {β : Type v} [FromJson α] [FromJson β] : FromJson (α 
   fromJson? := Prod.fromJson?
 
 /-- A pair, as an array of two elements. -/
+@[noinline, nospecialize]
 protected def Prod.toJson [ToJson α] [ToJson β] : α × β → Json
   | (a, b) => Json.arr #[toJson a, toJson b]
 
@@ -178,6 +194,14 @@ namespace Json
 be left out). -/
 def getObjValAs? (j : Json) (α : Type u) [FromJson α] (k : String) : Except String α :=
   fromJson? <| j.getObjValD k
+
+/-- The field `k` of an object, decoded; its error starts with `pre` (the name of the structure and
+of its field). For `deriving FromJson`. -/
+@[noinline, nospecialize]
+def getField {α : Type u} [FromJson α] (j : Json) (k pre : String) : Except String α :=
+  match fromJson? (j.getObjValD k) with
+  | .ok a => .ok a
+  | .error e => .error (pre ++ e)
 
 /-- The field `k` when the value is `some`, nothing when it is `none` (for `ToJson`). -/
 def opt [ToJson α] (k : String) : Option α → List (String × Json)

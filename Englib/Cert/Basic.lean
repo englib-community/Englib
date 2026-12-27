@@ -97,6 +97,13 @@ def RatLit.fromJson? (j : Json) : Except String RatLit :=
 
 instance : FromJson RatLit := ⟨RatLit.fromJson?⟩
 
+/-- An array of rationals. Large certificates are mostly these, so they have their own compiled
+loop, where the other arrays share one (`Array.fromJson?`). -/
+def RatLit.arrayFromJson? (j : Json) : Except String (Array RatLit) :=
+  readArray RatLit.fromJson? j
+
+instance : FromJson (Array RatLit) := ⟨RatLit.arrayFromJson?⟩
+
 /-- Interpret a literal as a rational (`den = 0` is rejected by `verify`). -/
 def RatLit.toRat (r : RatLit) : Rat := mkRat r.num r.den
 

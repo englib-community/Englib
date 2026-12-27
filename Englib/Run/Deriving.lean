@@ -118,10 +118,8 @@ prefixed with the structure and field names. -/
 def mkFromJsonBodyForStruct (indName : Name) : TermElabM Term := do
   let fields := getStructureFieldsFlattened (← getEnv) indName (includeSubobjectFields := false)
   let getters ← fields.mapM (fun field => do
-    let getter ← `(Englib.Run.Json.getObjValAs? json _ $(Prod.snd <| ← mkJsonField field))
-    let getter ← `(doElem| Except.mapError (fun s =>
-      (toString $(quote indName)) ++ "." ++ (toString $(quote field)) ++ ": " ++ s) <| $getter)
-    return getter
+    let pre := s!"{indName}.{field}: "
+    `(doElem| Englib.Run.Json.getField json $(Prod.snd <| ← mkJsonField field) $(quote pre))
   )
   let fields := fields.map mkIdent
   `(do
