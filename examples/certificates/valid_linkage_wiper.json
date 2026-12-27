@@ -1,0 +1,131 @@
+{
+ "kind": "linkage",
+ "points": [
+  {
+   "name": "motor",
+   "fixed": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "left pivot",
+   "fixed": [
+    200,
+    0
+   ]
+  },
+  {
+   "name": "right pivot",
+   "fixed": [
+    560,
+    0
+   ]
+  },
+  {
+   "name": "crank",
+   "around": "motor",
+   "at": [
+    40,
+    0
+   ]
+  },
+  {
+   "name": "left lever",
+   "start": [
+    205,
+    60
+   ]
+  },
+  {
+   "name": "right lever",
+   "start": [
+    565,
+    60
+   ]
+  },
+  {
+   "name": "left tip",
+   "on": [
+    "left pivot",
+    "left lever"
+   ],
+   "at": [
+    7.5,
+    0
+   ]
+  },
+  {
+   "name": "right tip",
+   "on": [
+    "right pivot",
+    "right lever"
+   ],
+   "at": [
+    7.5,
+    0
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": "crank",
+   "to": "left lever",
+   "length": 195
+  },
+  {
+   "from": "left lever",
+   "to": "left pivot",
+   "length": 60
+  },
+  {
+   "from": "left lever",
+   "to": "right lever",
+   "length": 360
+  },
+  {
+   "from": "right lever",
+   "to": "right pivot",
+   "length": 60
+  }
+ ],
+ "turn": {
+  "from": 0,
+  "to": 360
+ },
+ "startWithin": 40,
+ "limits": [
+  {
+   "name": "transmission angle",
+   "type": "angle",
+   "min": 45,
+   "max": 135,
+   "points": [
+    "crank",
+    "left lever",
+    "left pivot"
+   ]
+  },
+  {
+   "name": "left of the window frame",
+   "type": "position",
+   "points": [
+    "left tip"
+   ],
+   "direction": [
+    1,
+    0
+   ],
+   "max": 420
+  },
+  {
+   "name": "clear of the right pivot",
+   "type": "distance",
+   "points": [
+    "left tip",
+    "right pivot"
+   ],
+   "min": 400
+  }
+ ]
+}

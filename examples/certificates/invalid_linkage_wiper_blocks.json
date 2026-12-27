@@ -1,0 +1,97 @@
+{
+ "kind": "linkage",
+ "points": [
+  {
+   "name": "motor",
+   "fixed": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "left pivot",
+   "fixed": [
+    200,
+    0
+   ]
+  },
+  {
+   "name": "right pivot",
+   "fixed": [
+    560,
+    0
+   ]
+  },
+  {
+   "name": "crank",
+   "around": "motor",
+   "at": [
+    40,
+    0
+   ]
+  },
+  {
+   "name": "left lever",
+   "start": [
+    229,
+    38
+   ]
+  },
+  {
+   "name": "right lever",
+   "start": [
+    589,
+    38
+   ]
+  },
+  {
+   "name": "left tip",
+   "on": [
+    "left pivot",
+    "left lever"
+   ],
+   "at": [
+    11.842105263157896,
+    0
+   ]
+  },
+  {
+   "name": "right tip",
+   "on": [
+    "right pivot",
+    "right lever"
+   ],
+   "at": [
+    11.842105263157896,
+    0
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": "crank",
+   "to": "left lever",
+   "length": 195
+  },
+  {
+   "from": "left lever",
+   "to": "left pivot",
+   "length": 38
+  },
+  {
+   "from": "left lever",
+   "to": "right lever",
+   "length": 360
+  },
+  {
+   "from": "right lever",
+   "to": "right pivot",
+   "length": 38
+  }
+ ],
+ "turn": {
+  "from": 0,
+  "to": 360
+ },
+ "startWithin": 40
+}
