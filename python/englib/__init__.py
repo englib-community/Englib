@@ -506,6 +506,50 @@ def lyapunov(A, P=None, *, rho=None, strict: bool = True) -> Proof:
 # Differential equations (scipy.integrate.solve_ivp)
 # ---------------------------------------------------------------------------------------------
 
+#: Steps of a path that are tried first for `ivp`: the time of the check grows with their number.
+PATH_STEPS = 100
+
+
+def _path_certificate(given: dict, t, Y, trees: list, values: list) -> dict:
+    """A trajectory certificate that the checker accepts, if one of the usual ways gives it, else
+    the first one. A path with few steps is tried as it is. Then new coordinates are used, which a
+    motion that swings needs, with cubic steps: on some of the points of the path, then on all."""
+    np = _np()
+    n = len(t) - 1
+
+    def plain():
+        return _ec.trajectory_certificate(times=list(t), states=[list(r) for r in Y], **given)
+
+    def cubic(every: int):
+        """Every so many points, with the middle of the cubic curve that has the slopes there."""
+        at = sorted({*range(0, n, every), n})
+        speed = [np.array([_ec.formula_value(f, [*Y[i], t[i], *values]) for f in trees])
+                 for i in at]
+        half = [(Y[i] + Y[j]) / 2 + (t[j] - t[i]) / 8 * (a - b)
+                for i, j, a, b in zip(at, at[1:], speed, speed[1:])]
+        return _ec.trajectory_certificate(
+            times=[t[i] for i in at], states=[list(Y[i]) for i in at],
+            mid_states=[list(h) for h in half], find_coordinates=True, **given)
+    thin = max(1, n // PATH_STEPS)
+    ways = [plain] if n <= PATH_STEPS else []
+    ways += [lambda: cubic(thin)] + ([lambda: cubic(1)] if thin > 1 else [])
+    ways += [plain] if n > PATH_STEPS else []
+    for side, sign in (("low", 1), ("high", -1)):       # the path itself breaks a limit: one try
+        for j, d in enumerate(given[side] or []):
+            if d is not None and float(np.min(sign * (Y[:, j] - float(d)))) < 0:
+                ways = ways[:1]
+    first = None
+    for way in ways:
+        try:
+            cert = way()
+        except (ArithmeticError, ValueError):       # an equation without a value at a point
+            continue
+        if _results.ask([cert])[0].ok:
+            return cert
+        first = first or cert
+    return first or plain()
+
+
 def ivp(rhs, sol, *, low=None, high=None, start_error=0, radius=None, names=None,
         strict: bool = True, **parameters) -> Proof:
     """Prove that the true solution of `y' = rhs(t, y)` stays near the computed path `sol` (a
@@ -516,8 +560,9 @@ def ivp(rhs, sol, *, low=None, high=None, start_error=0, radius=None, names=None
     and the parameters. `rhs(t, y, ...)` is written with + - * / ** and numpy functions, without
     `if`; extra arguments are parameters with ranges `name=(low, high)`. `start_error` is how far
     the true start may be from the first state; `radius` the width of the tube where the checker
-    bounds the equations (default: 1 % of the largest state). Use small steps (`max_step` in
-    solve_ivp): the proof follows the path step by step."""
+    bounds the equations (default: 1 % of the largest state). The proof follows the path step by
+    step, so it takes more time for a long path. If the path has too few points, use smaller steps
+    (`max_step` in solve_ivp)."""
     np = _np()
     if hasattr(sol, "t"):
         t, Y = np.asarray(sol.t), np.asarray(sol.y).T
@@ -553,10 +598,10 @@ def ivp(rhs, sol, *, low=None, high=None, start_error=0, radius=None, names=None
             return None
         v = list(v) if isinstance(v, (list, tuple)) else [v] * n
         return [None if a is None else _q(a) for a in v]
-    cert = _ec.trajectory_certificate(equations=eqs, state=names, times=list(t),
-                                      states=[list(r) for r in Y], start_error=_q(start_error),
-                                      radius=_q(radius), parameters=params, low=lim(low),
-                                      high=lim(high))
+    given = dict(equations=eqs, state=names, start_error=_q(start_error), radius=_q(radius),
+                 parameters=params, low=lim(low), high=lim(high))
+    cert = _path_certificate(given, t, Y, [e.tree for e in eqs],
+                             [float(p[1] + p[2]) / 2 for p in params])
     return _submit(Proof(f"path of {n} state(s) over t ∈ [{t[0]:.6g}, {t[-1]:.6g}] within "
                          "limits", [cert], value=sol, evidence=[
                              f"the equations were read with one answer to a comparison: {c} "

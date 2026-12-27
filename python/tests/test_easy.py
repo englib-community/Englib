@@ -1146,6 +1146,36 @@ class WithChecker(Case):
         self.assertTrue(englib.within(stress, w=(20e3, 25e3), L=(5.8, 6.2), high=235e6))
 
     @needs_numpy
+    def test_peak_inside(self):
+        """A limit broken only near a resonance, far from the corners and in few of the points."""
+        def amplitude(u, k, m, c, w):
+            return u * w**2 / np.sqrt((k - m * w**2)**2 + (c * w)**2)
+        ranges = dict(u=(9e-3, 11e-3), k=(950e3, 1050e3), m=(95, 105), c=(1800, 2200), w=(80, 120))
+        with self.assertRaises(englib.Disproved) as e:
+            englib.within(amplitude, high=0.60e-3, split=6, **ranges)
+        x = e.exception.counterexample
+        self.assertGreater(amplitude(**x), 0.60e-3)
+        self.assertTrue(all(a <= x[n] <= b for n, (a, b) in ranges.items()))
+
+    @needs_numpy
+    def test_swing(self):
+        """A pendulum needs other coordinates and cubic steps; ``ivp`` finds that by itself."""
+        def pendulum(t, y):
+            return [y[1], -9.81 * np.sin(y[0]) - 0.2 * y[1]]
+        t, path = np.linspace(0, 1.5, 151), [np.array([1.0, 0.0])]
+        for a, b in zip(t, t[1:]):                      # Runge and Kutta
+            h, y = b - a, path[-1]
+            k1 = np.array(pendulum(a, y), dtype=float)
+            k2 = np.array(pendulum(a, y + h / 2 * k1), dtype=float)
+            k3 = np.array(pendulum(a, y + h / 2 * k2), dtype=float)
+            k4 = np.array(pendulum(a, y + h * k3), dtype=float)
+            path.append(y + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4))
+        limits = dict(names=["angle", "speed"], high=[1.02, None])
+        self.assertTrue(englib.ivp(pendulum, (t, path), low=[-0.9, None], **limits))
+        with self.assertRaises(englib.NotProven):
+            englib.ivp(pendulum, (t, path), low=[-0.5, None], **limits)
+
+    @needs_numpy
     def test_corners(self):
         """The three stories of ``examples/python/formulas_with_limits.py``, and formulas without a
         value somewhere."""

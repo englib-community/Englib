@@ -589,6 +589,34 @@ def _point(names: list, p) -> str:
     return ", ".join(f"{m} = {show(x)}" for m, x in zip(names, p))
 
 
+#: From how many points the search for inputs that break a limit climbs, and in how many rounds.
+CLIMBS, ROUNDS = 4, 40
+
+
+def climb(excess, by: float, p: list, lo: list, hi: list) -> tuple[float, list, float]:
+    """Move one input at a time while the limit is broken by more, with shorter and shorter steps.
+    The points stay in the ranges."""
+    p, v = list(p), excess(p)[1]
+    step = [(b - a) / 8 for a, b in zip(lo, hi)]
+    for _ in range(ROUNDS):
+        moved = False
+        for j in range(len(p)):
+            for way in (step[j], -step[j]):
+                q = [*p]
+                q[j] = min(max(p[j] + way, lo[j]), hi[j]).limit_denominator(10 ** 12)
+                if not lo[j] <= q[j] <= hi[j]:
+                    continue
+                try:
+                    more, w = excess(q)
+                except (ArithmeticError, ValueError):
+                    continue
+                if more > by:
+                    by, p, v, moved = more, q, w, True
+        if not moved:
+            step = [s / 4 for s in step]
+    return by, p, v
+
+
 def explain(proof: Proof, tree: dict, names: list, lo: list, hi: list, limits: list) -> None:
     """Say why a claim about a formula was refused, and look for inputs that break it: the checker
     confirms them. ``limits``: pairs of a limit and True for a greatest value, False for a least."""
@@ -605,10 +633,17 @@ def explain(proof: Proof, tree: dict, names: list, lo: list, hi: list, limits: l
     inner = ([a + (b - a) * Fraction(rng.randrange(1025), 1024) for a, b in zip(lo, hi)]
              for _ in range(RANDOM_POINTS))
     worst = missing = None
+    best: list = []                                     # the points nearest to a limit
+
+    def excess(p) -> tuple[float, float]:
+        """By how much the formula breaks a limit at ``p`` (below 0: it does not), and its value."""
+        v = _ec.formula_value(tree, [float(a) for a in p])
+        return max(v - float(d) if up else float(d) - v for d, up in limits), v
+
     for p in itertools.chain(corners, inner):
         try:
-            v = _ec.formula_value(tree, [float(a) for a in p])
-            by = max(v - float(d) if up else float(d) - v for d, up in limits)
+            by, v = excess(p)
+            best = sorted([*best, (by, list(p))], key=lambda q: -q[0])[:CLIMBS]
         except (ArithmeticError, ValueError):
             if missing is None and (op := undefined(tree, names, p, p, True)):
                 missing = (op, p)
@@ -619,6 +654,11 @@ def explain(proof: Proof, tree: dict, names: list, lo: list, hi: list, limits: l
         op, p = missing
         proof.error = f"the formula has no value at {_point(names, p)}: {op} there"
         return
+    if names and worst is None:                         # a peak between the points tried?
+        for by, p in best:
+            by, p, v = climb(excess, by, p, lo, hi)
+            if by > 0 and (worst is None or by > worst[0]):
+                worst = (by, p, v)
     if worst is None or not names:
         return
     _, p, v = worst
