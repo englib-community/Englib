@@ -12,13 +12,13 @@ leaves out the slip of the tyres.
 
 - ``neural-loop`` with a ``period``: from any state of a first region (up to 1.5 m from the middle,
   0.4 rad, 1 m/s too fast or too slow), the state goes through six regions, then stays in the last
-  one for ever. At every instant ``|y|`` is at most 1.65 m and the speed is between 9 and 11 m/s.
+  one for ever. At every instant ``|y|`` is at most 1.5 m and the speed is between 9 and 11 m/s.
 - ``neural-loop`` with the model of a solver that goes step by step (``x + 0.05 x'``, an Euler
   step): the claim holds for this formula at each step. It says less: the error of the formula must
   be in the disturbance, and nothing is said between two steps.
 - For a wind that pushes the vehicle by 1 m/s, the claim is false: a simulation finds a state that
   leaves.
-- refused: the first proofs with this wind, and a limit of 1.4 m instead of 1.65.
+- refused: the first proofs with this wind, and a limit of 1.4 m instead of 1.5.
 
 Usage:
     python3 neural_vehicle.py            # build, check, print a summary
@@ -99,7 +99,7 @@ def limits(y):
 
 def proof(loop, name):
     regions = neural_loop_regions(start=START, max_regions=REGIONS, **loop)
-    return neural_loop_certificate(regions=regions, limits=limits(F("1.65")), **loop, name=name)
+    return neural_loop_certificate(regions=regions, limits=limits(F("1.5")), **loop, name=name)
 
 
 GOOD = {"neural_loop_vehicle": proof(INSTANT, "Vehicle in its lane, at every instant"),

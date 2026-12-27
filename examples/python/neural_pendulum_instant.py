@@ -14,7 +14,7 @@ the true one and nothing is left between the readings:
 
 - ``neural-loop``: from any state of a first region (up to 1.2 rad, 69 degrees from the vertical),
   the state goes through about 35 regions, each inside the one before, then stays in the last one
-  (less than 0.07 rad) for ever. The angle never goes beyond 1.24 rad, between two readings too.
+  (less than 0.07 rad) for ever. The angle never goes beyond 1.2 rad, between two readings too.
 - For a region 1.4 times as large it is false: a simulation finds a state that leaves.
 - refused: the same proofs with a motor error of 2 rad/s² instead of 0.1; with a reading every 50
   ms; and with a box of the change during a period that is too small.
@@ -68,7 +68,7 @@ LOOP = dict(plant=PLANT, period=PERIOD, nodes=controller(), disturbance=[0, F(1,
             basis=[[1, 1], [-4, -8]])
 #: The first region: its size along the two directions (rad).
 SIZE = [F(4, 5), F(2, 5)]
-LIMITS = [([1, 0], F("1.24")), ([-1, 0], F("1.24"))]
+LIMITS = [([1, 0], F("1.2")), ([-1, 0], F("1.2"))]
 
 
 def box(size):
