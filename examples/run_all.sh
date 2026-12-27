@@ -51,7 +51,8 @@ command -v cargo >/dev/null && helper rust bash -c \
   "cd '$HERE/rust' && cargo run -q --release --bin noise_dose \
    && cargo run -q --release --bin guarded_pump && cargo test -q --release"
 command -v node >/dev/null && helper typescript bash -c \
-  "cd '$HERE/typescript' && node noise_dose.ts"
+  "cd '$HERE/typescript' && node noise_dose.ts && node guarded_pump.ts \
+   && node --test stored_proofs.test.ts"
 rm -rf "$JBUILD"
 
 if ! skip python && command -v python3 >/dev/null; then
