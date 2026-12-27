@@ -45,6 +45,7 @@ namespace LyapunovCertQ
 variable {n : Nat}
 
 /-- `ρ P − Aᵀ P A`, with `Aᵀ P` stored (`MatQ.memo`). -/
+@[macro_inline]
 def decayMatrix {ι : Type} [Enum ι] (A P : ι → ι → Rat) (rho : Rat) : ι → ι → Rat :=
   sub (smul rho P) (mul (memo (mul (transpose A) P)) A)
 

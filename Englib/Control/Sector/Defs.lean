@@ -41,6 +41,7 @@ variable {n m : Nat}
 
 /-- The sector matrix `Lure.sectorMatrix`, with the products `AᵀP`, `BᵀP` and `Cᵀ T_ab`
 stored (`MatQ.memo`), since each of their entries is read many times. -/
+@[macro_inline]
 def sectorMatrix (G : LureQ n m) (P : Fin n → Fin n → Rat) (rho : Rat) (tau a b : Fin m → Rat) :
     Fin n ⊕ Fin m → Fin n ⊕ Fin m → Rat :=
   let AtP := memo (mul (transpose G.A) P)

@@ -48,6 +48,7 @@ namespace PassivityCertQ
 variable {n m : Nat}
 
 /-- The passivity matrix `StateSpace.pasMatrix`, with `AᵀP` and `BᵀP` stored. -/
+@[macro_inline]
 def pasMatrix (G : DLTIQ n m m) (P : Fin n → Fin n → Rat) (nu rho : Rat) :
     Fin n ⊕ Fin m → Fin n ⊕ Fin m → Rat :=
   let AtP := memo (mul (transpose G.A) P)

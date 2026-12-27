@@ -47,6 +47,7 @@ namespace BoundedRealCertQ
 variable {n m p : Nat}
 
 /-- The bounded-real matrix `StateSpace.brMatrix`, with `AᵀP` and `BᵀP` stored. -/
+@[macro_inline]
 def brMatrix (G : DLTIQ n m p) (P : Fin n → Fin n → Rat) (g2 : Rat) :
     Fin n ⊕ Fin m → Fin n ⊕ Fin m → Rat :=
   let AtP := memo (mul (transpose G.A) P)

@@ -92,12 +92,22 @@ def smul (c : Rat) (A : ι → κ → Rat) : ι → κ → Rat := fun i j => c *
 /-- Quadratic form `xᵀ P x`. -/
 def quad (P : ι → ι → Rat) (x : ι → Rat) : Rat := dot x (mulVec P x)
 
-/-- A matrix read from its stored entries: the same matrix (`MatQ.memo_eq`), but each entry is
-computed once, when `memo A` is evaluated, instead of each time it is read. -/
-def memo (A : ι → κ → Rat) : ι → κ → Rat :=
-  let t : Array (Array Rat) :=
-    (Enum.elems : List ι).toArray.map fun i => (Enum.elems : List κ).toArray.map (A i)
+/-- The entries of a matrix, each computed once. -/
+def entries (A : ι → κ → Rat) : Array (Array Rat) :=
+  (Enum.elems : List ι).toArray.map fun i => (Enum.elems : List κ).toArray.map (A i)
+
+/-- The matrix with these entries (0 where there is none). -/
+def ofEntries (t : Array (Array Rat)) : ι → κ → Rat :=
   fun i j => (t.getD (Enum.pos i) #[]).getD (Enum.pos j) 0
+
+/-- A matrix read from its stored entries: the same matrix (`MatQ.memo_eq`), but each entry is
+computed once, when `memo A` is evaluated, instead of each time it is read.
+
+The compiler gives a function that returns a matrix the two indices as arguments, and then runs
+all of its body at each read, a `memo` in it included. So `memo`, and every definition of a matrix
+that uses it, is `@[macro_inline]`: its body is put where the matrix is used, and the entries are
+stored there, once. -/
+@[macro_inline] def memo (A : ι → κ → Rat) : ι → κ → Rat := ofEntries (entries A)
 
 /-- Entry `(i, j)` of `L · diag(D) · Lᵀ`: `Σₖ Lᵢₖ Dₖ Lⱼₖ`. -/
 def ldl (L : ι → ι → Rat) (D : ι → Rat) : ι → ι → Rat :=

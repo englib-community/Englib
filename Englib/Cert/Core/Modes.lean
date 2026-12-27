@@ -77,11 +77,13 @@ def invOk {n : Nat} (Z M : Fin n → Fin n → Rat) : Bool :=
     decide (MatQ.mul Z M i j = MatQ.one i j)
 
 /-- The band matrix `K Z K − (a + b) K + a b M`, each entry computed once (`MatQ.memo`). -/
+@[macro_inline]
 def bandMat {n : Nat} (K M Z : Fin n → Fin n → Rat) (a b : Rat) : Fin n → Fin n → Rat :=
   MatQ.memo (MatQ.add (MatQ.sub (MatQ.mul (MatQ.memo (MatQ.mul K Z)) K) (MatQ.smul (a + b) K))
     (MatQ.smul (a * b) M))
 
 /-- `K − σ M`, each entry computed once (`MatQ.memo`). -/
+@[macro_inline]
 def shiftMat {n : Nat} (K M : Fin n → Fin n → Rat) (σ : Rat) : Fin n → Fin n → Rat :=
   MatQ.memo (MatQ.sub K (MatQ.smul σ M))
 

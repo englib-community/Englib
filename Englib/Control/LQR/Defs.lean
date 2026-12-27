@@ -59,6 +59,7 @@ variable {n m p : Nat}
 
 /-- The upper-bound matrix `P − (A + BF)ᵀ P (A + BF) − Q − Fᵀ R F` (`StateSpace.lqrUpperMatrix`),
 with `A + BF` and `(A + BF)ᵀ P` stored. -/
+@[macro_inline]
 def upperMatrix (G : DLTIQ n m p) (Q : Fin n → Fin n → Rat) (R : Fin m → Fin m → Rat)
     (F : Fin m → Fin n → Rat) (P : Fin n → Fin n → Rat) : Fin n → Fin n → Rat :=
   let K := memo (add G.A (mul G.B F))
@@ -67,6 +68,7 @@ def upperMatrix (G : DLTIQ n m p) (Q : Fin n → Fin n → Rat) (R : Fin m → F
 
 /-- The lower-bound matrix `[[Q + AᵀPA − P, AᵀPB], [BᵀPA, R + BᵀPB]]`
 (`StateSpace.lqrLowerMatrix`), with `AᵀP` and `BᵀP` stored. -/
+@[macro_inline]
 def lowerMatrix (G : DLTIQ n m p) (Q : Fin n → Fin n → Rat) (R : Fin m → Fin m → Rat)
     (P : Fin n → Fin n → Rat) : Fin n ⊕ Fin m → Fin n ⊕ Fin m → Rat :=
   let AtP := memo (mul (transpose G.A) P)
