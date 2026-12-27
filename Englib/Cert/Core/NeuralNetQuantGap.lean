@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Cert.Core.NeuralNetQuantGapGraph
 public import Englib.Cert.Core.NeuralNetQuantized
 public import Englib.Core.NeuralNet.QuantGap.Defs
 
@@ -38,6 +39,9 @@ the `outputZero` of the last layer and `y` the output of the reference network a
 ReLU), and each layer's `inputZero` must be the `outputZero` of the layer before (`inputZero`
 for the first). The checker also refuses an accumulator that may leave
 `2^(accumulatorBits − 1) − 1` in magnitude for any input in the range of its layer's input.
+
+A certificate with `nodes` in place of `layers` is about an integer network graph, with convolutions:
+`Englib.Cert.Core.NeuralNetQuantGapGraph`.
 
 ## Main definitions
 
@@ -270,8 +274,31 @@ namespace Englib.Cert.Kinds.CoreNeuralNetQuantGap
 
 open Englib.Run Englib.Cert
 
-/-- Checks `quantized-net-gap` certificates. -/
-def checkQuantGap : KindCheck := .json fun j => do
+/-- Checks `quantized-net-gap` certificates of an integer network graph (`nodes`). -/
+def checkQuantGapGraph (j : Json) : Except String (String × String × List String) := do
+  for f in ["rounding", "accumulatorBits", "layers", "outputScales", "splits"] do
+    if (j.getObjVal? f).toOption.isSome then
+      throw s!"{f}: a certificate with nodes has no field \"{f}\""
+  let ns ← (← j.getObjVal? "nodes").getArr?
+  checkIntOpFields ns
+  let V ← verifyQuantGapGraph (← fromJson? (α := QuantGapGraphLit) j)
+  let laws := intLawNames V.Q.ops
+  let sm := V.samples.length
+  let agree := if sm = 0 then "" else s!"; {sm} recorded outputs reproduced"
+  pure ("bounded",
+    s!"  (integer network against its original at the same real input, with the quantisation of the \
+      input, the requantisations and the saturations; {V.Q.ops.size} operations in integers, \
+      {V.Q.ref.size} in the original, {graphLeaves V.t} leaves{agree}; ",
+    ["the runtime quantises each input to clamp(inputMin, inputMax, m), with m an integer within \
+        inputError of inputZero + x / inputScale"] ++
+    (if laws.isEmpty then [] else
+      [s!"the runtime requantises as {String.intercalate ", " laws} (its reference code)"]) ++
+    ["the integers are those of the deployed network and the reference is the network that it \
+        approximates, with its value over the real numbers",
+      "whether the reference network is an accurate model is a validation question"])
+
+/-- Checks `quantized-net-gap` certificates of plain layers. -/
+def checkQuantGapLayers (j : Json) : Except String (String × String × List String) := do
   let V ← verifyQuantGapOfJson j
   pure ("bounded",
     s!"  (quantised network against its reference at the same input, requantisation and \
@@ -284,10 +311,16 @@ def checkQuantGap : KindCheck := .json fun j => do
         network it approximates (the checker trusts them)",
       "whether the reference network is an accurate model is a validation question"])
 
+/-- Checks `quantized-net-gap` certificates: with `nodes`, an integer network graph; else plain
+layers. -/
+def checkQuantGap : KindCheck := .json fun j =>
+  if (j.getObjVal? "nodes").toOption.isSome then checkQuantGapGraph j else checkQuantGapLayers j
+
 /-- The certificate kinds of this module, with their handlers and help lines. -/
 def kinds : List KindEntry := [
   { kind := "quantized-net-gap", check := checkQuantGap,
     help := "  kind = quantized-net-gap: a quantised network, dequantised, stays within the\n" ++
-      "    claimed gaps of its reference network, at every input of a box\n" }]
+      "    claimed gaps of its reference network, at every input of a box (plain layers, or\n" ++
+      "    a graph with convolutions, residual additions and pooling)\n" }]
 
 end Englib.Cert.Kinds.CoreNeuralNetQuantGap
