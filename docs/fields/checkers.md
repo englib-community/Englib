@@ -411,6 +411,8 @@
 | `Cert.Core.Uncertainty` | [`"tolerance"`](../kinds/tolerance.md) |
 | `Cert.Core.UnitCheck.Meaning` | Units of measurement in equations: what a verified certificate means |
 | `Cert.Core.UnitCheck` | [`"unit-consistency"`](../kinds/unit-consistency.md) |
+| `Cert.Core.Validation.FewTests.Meaning` | What a verified `few-tests-validation` certificate proves |
+| `Cert.Core.Validation.FewTests` | [`"few-tests-validation"`](../kinds/few-tests-validation.md) |
 | `Cert.Core.Validation.Meaning` | Validation metric certificates: what a verified one means |
 | `Cert.Core.Validation` | [`"area-metric"`](../kinds/area-metric.md), [`"paired-comparison"`](../kinds/paired-comparison.md), [`"validation-comparison"`](../kinds/validation-comparison.md) |
 | `Cert.Core.VarietyReduction.Meaning` | Variety reduction certificates: what a verified one means |

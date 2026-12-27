@@ -41,6 +41,7 @@ Each module's docstring says what it proves and what it does not; the generated
 | Does a code reach its formal order of accuracy against an exact solution? | `Core.Verification.Order` | `order-of-accuracy` (`Verification`); the checker computing the exact solution itself: `cardiac-ep-convergence` (`Biomedical/CardiacEpConvergence`) |
 | How large is the discretization error of a result (grid convergence index)? | `Core.Verification.GridConvergence` | `grid-convergence` (`Verification`) |
 | How far are a model's predictions from measured data (validation metric)? | `Core.Validation.AreaMetric` | `area-metric` (`Validation`) |
+| What do a few tests show about every condition of use, given a trend or a greatest slope along each input? | `Core.Validation.FewTests`, `Core.Validation.FewTests.Groups` (dimensionless groups) | `few-tests-validation` (`Validation/FewTests`) |
 | Is a model's error, seen through one experiment, within a bound (ASME V&V 20)? | `Core.Validation.Comparison` | `validation-comparison` (`Validation`) |
 | Does a neural network keep its outputs within bounds over a box of inputs? | `Core.NeuralNet` | `relu-bounds` (`NeuralNet`) |
 | Lower bounds of many linear forms in values that a calculation without loops gives, each between two linear forms of earlier ones? | `Core.NeuralNet.Sweep`, on packed integers (`Core.Lanes`) | `net-graph-proof` (`NeuralNet/GraphFast`) |

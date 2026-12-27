@@ -207,6 +207,7 @@ public import Englib.Cert.Core.TreeEnsemble
 public import Englib.Cert.Core.Uncertainty
 public import Englib.Cert.Core.UnitCheck
 public import Englib.Cert.Core.Validation
+public import Englib.Cert.Core.Validation.FewTests
 public import Englib.Cert.Core.VarietyReduction
 public import Englib.Cert.Core.Verification
 public import Englib.Cert.Core.Verification.Cohort
@@ -668,6 +669,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreTreeEnsemble.kinds,
   Englib.Cert.Kinds.CoreUncertainty.kinds,
   Englib.Cert.Kinds.CoreUnitCheck.kinds,
+  Englib.Cert.Kinds.CoreValidationFewTests.kinds,
   Englib.Cert.Kinds.CoreValidation.kinds,
   Englib.Cert.Kinds.CoreVarietyReduction.kinds,
   Englib.Cert.Kinds.CoreVerificationCohort.kinds,

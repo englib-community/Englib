@@ -187,6 +187,7 @@ kind                                   producers
 ``feature-control``                    ``feature_control_certificate``
 ``feedback-linearization``             ``feedback_linearization_certificate``
 ``fermenter-productivity``             ``fermenter_productivity_certificate``
+``few-tests-validation``               ``few_tests_certificate``
 ``fibre``                              ``fibre_certificate``
 ``field-capacity``                     ``field_capacity_certificate``
 ``film-thickness``                     ``film_thickness_certificate``
@@ -1081,6 +1082,15 @@ from .fermentation import (  # noqa: F401
     downstream_recovery_certificate,
     enzyme_rate_certificate,
     fermenter_productivity_certificate,
+)
+from .few_tests import (  # noqa: F401
+    FewTestsContradiction,
+    FewTestsNotShown,
+    FewTestsPlan,
+    few_tests_bounds,
+    few_tests_certificate,
+    few_tests_plan,
+    few_tests_range,
 )
 from .film_checks import (  # noqa: F401
     carrier_density_certificate,

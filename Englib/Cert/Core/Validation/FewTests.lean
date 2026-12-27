@@ -437,9 +437,27 @@ def verifyFewTests (c : FewTestsLit) : Except String VerifiedFewTests := do
         throw (sideWhy c names (P.slopes.map Slope.neg) n (P.tests.map Test.neg) (-L) p dom (-1))
     throw "internal: the check failed"
 
+/-- Refuse the fields that the entries of the list `key` do not have: a misspelt `from` or
+`predictedUncertainty` left aside would make a test say more than it does. -/
+def onlyFields (j : Json) (key : String) (known : List String) : Except String Unit := do
+  if let some a := ((j.getObjVal? key).toOption.bind (·.getArr?.toOption)) then
+    for x in a, i in [0:a.size] do
+      if let some kv := x.getObj?.toOption then
+        for (k, _) in kv.toList do
+          unless known.contains k do
+            throw s!"{key}[{i}]: unknown field \"{k}\" (known: {", ".intercalate known})"
+
+/-- Read a raw certificate, with only known fields in its lists. -/
+def readFewTests (j : Json) : Except String FewTestsLit := do
+  onlyFields j "inputs" ["name", "units", "low", "high", "minSlope", "maxSlope"]
+  onlyFields j "groups" ["name", "exponents", "minSlope", "maxSlope"]
+  onlyFields j "tests" ["name", "at", "from", "to", "measured", "uncertainty", "predicted",
+    "predictedUncertainty"]
+  fromJson? (α := FewTestsLit) j
+
 /-- `verifyFewTests` of a certificate's JSON value. -/
 def verifyFewTestsOfJson (j : Json) : Except String VerifiedFewTests := do
-  let cert ← fromJson? (α := FewTestsLit) j
+  let cert ← readFewTests j
   verifyFewTests cert
 
 /-- Parse a JSON string and `verifyFewTests` it. -/
@@ -475,7 +493,7 @@ def slopeText (name : String) (s : Slope) : String :=
 
 /-- Checks `few-tests-validation` certificates. -/
 def checkFewTests : KindCheck := .json fun j => do
-  let c ← fromJson? (α := FewTestsLit) j
+  let c ← readFewTests j
   let V ← verifyFewTests c
   let names := match c.groups with
     | none => c.inputs.map (·.name)
