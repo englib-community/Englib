@@ -234,7 +234,7 @@ def governing (S : Field) (k w : Nat) : Crit Rat :=
   | c => c
 
 /-- The point of the peak in words: its row, its number in the model if given, and the factors. -/
-def peakText (S : Field) (names : List String) (ids : Option (Array Nat)) (k w : Nat) : String :=
+def worstPointText (S : Field) (names : List String) (ids : Option (Array Nat)) (k w : Nat) : String :=
   let F := factorDen S.cases
   let x := dirs (S.cases.map (Case.toZ F S.crit.den)) w
   let ends := worstEnds S.crit.toZ (((k - 1) * F * x.1 : Nat) : Int) Stress.zero x.2
@@ -292,7 +292,7 @@ def verifyStressField (c : StressFieldLit) : Except String VerifiedStressField :
           (List.range n)
         throw s!"{critText (governing S r.1 r.2) u unit}: {showShort u} times the limit\
           {if n = 1 then "" else s!" at the worst of {over} points above it (of {n})"}: \
-          {peakText S names c.ids r.1 r.2}. \
+          {worstPointText S names c.ids r.1 r.2}. \
           Fix: a limit at least {showShort (roundSig u true)} times as high, or every load case \
           multiplied by at most {showShort (roundSig (1 / u) false)}"
   else throw "criterion, cases: a limit that is not above 0, or an empty range"
@@ -333,7 +333,7 @@ def checkStressField : KindCheck := .json fun j => do
   pure ({ name := "within-limits", bad := bad },
     s!"  ({count S.points "point"}, {count S.cases.length "load case"}, every factor in its range; \
       at most {showShort u} of the limit: {critText (governing S V.peak.1 V.peak.2) u unit}, at \
-      {peakText S V.names V.ids V.peak.1 V.peak.2}; ",
+      {worstPointText S V.names V.ids V.peak.1 V.peak.2}; ",
     ["the stresses are right: loads, supports, mesh, and what the program does at nodes and at \
       sharp corners, where a finer mesh gives ever higher values",
       "the stresses are proportional to the loads (a linear model), if a factor has a range",
