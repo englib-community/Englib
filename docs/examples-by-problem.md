@@ -362,6 +362,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 ## Reliability, risk and quality
 
 - Does every claim of a safety or assurance argument rest on evidence that passes? [`assurance_case_tank.py`](../examples/python/assurance_case_tank.py)
+- Which few configurations of a product or program show every failure of two or three options? [`covering_configurations.py`](../examples/python/covering_configurations.py)
 - How long do the people on an office floor need to reach safety, and is it fast enough? [`evacuation.py`](../examples/python/evacuation.py)
 - What failure probability do tests with few or no failures demonstrate? [`failure_probability_bound.py`](../examples/python/failure_probability_bound.py)
 - What failure rate (or MTBF) do operating hours with few or no failures demonstrate? [`failure_rate_bound.py`](../examples/python/failure_rate_bound.py)

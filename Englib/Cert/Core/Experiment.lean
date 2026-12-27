@@ -62,8 +62,8 @@ namespace Englib.Cert
 open Englib.Experiment
 
 /-- The most products of two numbers that one certificate may ask for. A limit of this library, for
-time only: some tens of seconds. -/
-def experimentWorkMax : Nat := 200000000
+time only: about a minute. -/
+def experimentWorkMax : Nat := 20000000
 
 /-- One neglected term that shifts an estimate. -/
 structure ExperimentAliasLit where

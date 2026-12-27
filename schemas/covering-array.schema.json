@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/covering-array.schema.json",
+  "title": "Englib covering-array certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "factors",
+    "strength",
+    "tests"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "covering-array"
+    },
+    "factors": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The factors, each name once.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "levels"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "levels": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            },
+            "description": "The names of its levels, each once."
+          }
+        }
+      }
+    },
+    "strength": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Every combination of levels of any this many factors is wanted."
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "description": "The level of each factor in each test, in the order of factors."
+    },
+    "forbidden": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "description": "Combinations that no test may have: a level for each of some factors, by name."
+    },
+    "impossible": {
+      "type": "array",
+      "description": "Combinations that no permitted test has although they hold no forbidden one, each following from those before it.",
+      "items": {
+        "type": "object",
+        "required": [
+          "combination",
+          "because"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "combination": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "because": {
+            "type": "string",
+            "description": "The factor that shows it: with each of its levels, the combination holds one that is forbidden or was shown impossible before."
+          }
+        }
+      }
+    },
+    "notCovered": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "description": "Combinations that the plan does not cover, and says so."
+    },
+    "atLeast": {
+      "type": "object",
+      "required": [
+        "factors",
+        "tests"
+      ],
+      "additionalProperties": false,
+      "description": "A number of tests that no plan with the same claim can go below.",
+      "properties": {
+        "factors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "As many factors as the strength."
+        },
+        "tests": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The number of different combinations of these factors in the tests."
+        }
+      }
+    }
+  }
+}

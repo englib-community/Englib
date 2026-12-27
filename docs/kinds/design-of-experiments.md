@@ -108,7 +108,7 @@ proof. Which plan has the smallest variances for a given number of tests is the 
 
 **Work.** For `n` tests, `p` effects and `q` neglected terms, about `p · n · (p + q)` products of numbers, and for
 each claim of `clear` or `resolution` one column of `n` values for every product of that many factors. With 31
-factors all products of 4 are 31,465; the checker refuses more than 200 million products of numbers and says so.
+factors all products of 4 are 31,465; the checker refuses more than 20 million products of numbers (about a minute) and says so.
 
 The Python functions are `experiment_certificate`, `factorial_plan`, `fractional_plan` and `estimate_effects`
 (the estimates from the measured values). Example:

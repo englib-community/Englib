@@ -102,6 +102,7 @@
         "cornering",
         "cost-index",
         "coulomb-blockade",
+        "covering-array",
         "crack",
         "crash-pulse",
         "creep-strain",
@@ -1906,6 +1907,21 @@
       },
       "then": {
         "$ref": "coulomb-blockade.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "covering-array"
+          }
+        }
+      },
+      "then": {
+        "$ref": "covering-array.schema.json"
       }
     },
     {

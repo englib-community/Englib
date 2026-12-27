@@ -102,6 +102,7 @@ kind                                   producers
 ``cornering``                          ``cornering_certificate``
 ``cost-index``                         ``cost_index_certificate``
 ``coulomb-blockade``                   ``coulomb_blockade_certificate``
+``covering-array``                     ``covering_certificate``
 ``crack``                              ``crack_certificate``
 ``crash-pulse``                        ``crash_pulse_certificate``
 ``creep-strain``                       ``creep_strain_certificate``
@@ -956,6 +957,11 @@ from .core import (  # noqa: F401
     water_certificate,
     wet_steam_certificate,
     wet_turbine_certificate,
+)
+from .covering import (  # noqa: F401
+    CoveringGap,
+    covering_certificate,
+    covering_plan,
 )
 from .craft_checks import (  # noqa: F401
     eclipse_battery_certificate,

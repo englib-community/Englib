@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 472 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 473 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -42,6 +42,7 @@ The 472 kinds, by the field of the module that checks them. Each page gives the 
 | `"conformal-risk-control"` | with the chosen value of a parameter, the expected loss of a new item is at most `α`, for losses that never grow with the parameter | [A parameter that keeps an expected loss within a bound](kinds/conformal-risk-control.md) |
 | `"conformal-shift-monitor"` | from the scores of a model in service, whether an alarm for a change is due and at which item, by a rule that ever raises a false alarm with probability at most `risk` | [An alarm for a change in the data of a model in service](kinds/conformal-shift-monitor.md) |
 | `"controllability"` | the inputs can steer every state; the sensors can see every state | [Controllability certificates](kinds/controllability.md) |
+| `"covering-array"` | every combination of levels of any `strength` factors is in at least one test, or is impossible because of the forbidden combinations | [Tests that hold every combination of a few options](kinds/covering-array.md) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous-time Lyapunov certificates](kinds/ctlti-lyapunov.md) |
 | `"design-code"` | demand at most capacity in every check of a cited law or standard, for every input in range (the copy of the rule needs review) | [Design-code certificates](kinds/design-code.md) |
 | `"design-of-experiments"` | which effects of a linear model a plan of tests can estimate, with what variance, and which neglected interactions are confused with each | [What a plan of tests can estimate, and what it confuses](kinds/design-of-experiments.md) |
