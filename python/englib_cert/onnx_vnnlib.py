@@ -13,6 +13,7 @@ certificate that is refused.
 from __future__ import annotations
 
 import hashlib
+import itertools
 import math
 import re
 import struct
@@ -72,10 +73,14 @@ def _tensor(b: bytes):
         vals = [struct.unpack("<f", struct.pack("<I", v << 16))[0] for v in words]
     else:
         raise ValueError(f"ONNX: tensor {name!r} has the unsupported data type {kind}")
-    if len(vals) != math.prod(dims) or not all(math.isfinite(v) for v in vals):
+    if len(vals) != math.prod(dims) or not all(map(math.isfinite, vals)):
         raise ValueError(f"ONNX: tensor {name!r}: {len(vals)} values for {dims}, or one that is "
                          "not finite")
     return name, (dims, vals)
+
+
+#: ``maxCard`` of the checker: the most entries of a tensor that it reads.
+MAX_ENTRIES = 2 ** 24
 
 
 def _bcast(out, s):
@@ -130,10 +135,14 @@ class OnnxNet:
         self.size: list = []
         self.env: dict = {}                 # name -> ("const", dims, values) or ("node", i, shape)
         gf = _fields(graph)
+        #: The name of a tensor too large for the checker, if there is one.
+        self.too_large = None
         for n, _, v in gf:
             if n == 5:
                 name, (dims, vals) = _tensor(v)
                 self.env[name] = ("const", dims, vals)
+                if math.prod(dims) > MAX_ENTRIES:
+                    self.too_large = name
         infos = [(name, dims) for name, dims in map(self._info, (v for n, _, v in gf if n == 11))
                  if name not in self.env]
         self.inputs = []
@@ -196,10 +205,13 @@ class OnnxNet:
             raise ValueError(f"ONNX {op}: only a constant is supported for {name!r}")
         return self.env[name][1:]
 
-    def _matrix(self, out, src, m, k, n, ia, ib, B, terms, shape, al=1):
-        """``y_ij = al Σ_l x[ia(i, l)] B[ib(l, j)] + terms``."""
-        cols = [[(ell, _times(al, B[ib(ell, j)])) for ell in range(k) if B[ib(ell, j)] != 0]
-                for j in range(n)]
+    def _matrix(self, out, src, m, k, n, ia, by_column, B, terms, shape, al=1):
+        """``y_ij = al Σ_l x[ia(i, l)] b_lj + terms``, with the ``k × n`` matrix ``b`` in ``B`` row
+        by row, or column by column."""
+        cols: list = [[] for _ in range(n)]
+        for e in itertools.compress(range(k * n), B):   # the entries that are not 0
+            ell, j = (e % k, e // k) if by_column else divmod(e, n)
+            cols[j].append((ell, _times(al, B[e])))
         rows = [[(ia(i, ell), w) for ell, w in col] for i in range(m) for col in cols]
         self._emit(out, ("affine", src, rows, terms), shape)
 
@@ -236,22 +248,21 @@ class OnnxNet:
                 terms = [_times(at.get("beta", 1), c[i]) for i in _bcast([m, n], cs)]
             self._matrix(out, a, m, k, n,
                          (lambda i, ell: ell * m + i) if tA else (lambda i, ell: i * k + ell),
-                         (lambda ell, j: j * k + ell) if tB else (lambda ell, j: ell * n + j),
-                         B, terms, [m, n], at.get("alpha", 1))
+                         tB != 0, B, terms, [m, n], at.get("alpha", 1))
         elif op == "MatMul":
             if self.env.get(ins[0], ("",))[0] == "const":
                 (n, k), A = self._const(ins[0], op)
                 b, sb = self._get(ins[1], op)
                 if sb not in ([k], [k, 1]):
                     raise ValueError("ONNX MatMul: a constant on the left of more than one column")
-                self._matrix(out, b, 1, k, n, lambda i, ell: ell, lambda ell, j: j * k + ell, A,
+                self._matrix(out, b, 1, k, n, lambda i, ell: ell, True, A,
                              [0] * n, [n] if len(sb) == 1 else [n, 1])
                 return
             a, sa = self._get(ins[0], op)
             sb, B = self._const(ins[1], op)
             k, n = sa[-1], sb[1] if len(sb) == 2 else 1
             m = math.prod(sa[:-1])
-            self._matrix(out, a, m, k, n, lambda i, ell: i * k + ell, lambda ell, j: ell * n + j, B,
+            self._matrix(out, a, m, k, n, lambda i, ell: i * k + ell, False, B,
                          [0] * (m * n), list(sa[:-1]) + ([n] if len(sb) == 2 else []))
         elif op in ("Add", "Sub", "Mul", "Div"):
             self._arith(op, ins, out)
@@ -703,9 +714,10 @@ def onnx_vnnlib_proof_certificate(networks, property, *, folder=None, max_leaves
 def _proofs(query: _Query, files: Mapping[str, bytes], max_leaves: int, search: str,
             hints: Sequence | None = None) -> tuple:
     """The proof of each disjunct, and the entry of ``twins`` if the networks are nearly the same."""
-    n, parts = 0, []
+    n, parts, large = 0, [], None
     for name, _, shapes, values in query.nets:
         net = OnnxNet(files[name], shapes)
+        large = large or net.too_large
         size = net.size[0]
         if values is None:
             if len(net.inputs) != 1 or len(net.outputs) != 1:
@@ -744,6 +756,17 @@ def _proofs(query: _Query, files: Mapping[str, bytes], max_leaves: int, search: 
         if hints is not None and len(hints) != len(prop.disjuncts):
             raise ValueError(f"hints: one entry for each of the {len(prop.disjuncts)} disjuncts")
         goals = [_goal(i, conj, ops, n, m) for i, conj in enumerate(prop.disjuncts)]
+        if large is not None:                   # a solution at most
+            try:
+                for i, g in enumerate(goals):
+                    if g is not None:
+                        _prove(i, g, ops, 0, search, shared)
+            except OnnxVnnlibCounterexample:
+                raise
+            except ValueError:
+                pass
+            raise ValueError(f"the tensor {large!r} has more than the {MAX_ENTRIES} entries that "
+                             "the checker reads: no proof can be checked")
         size = len(parts[0][1]) + 1             # with the choice of the inputs
         if len(parts) == 2 and len(parts[1][1]) + 1 == size and hints is None and (
                 search != "neurons"):
@@ -797,6 +820,10 @@ def _try_middle(S, any_of, test):
     test(x)
 
 
+#: Twins are used when they bound better the whole box, or its middle so many times narrower.
+PARTS = (1, 8, 64)
+
+
 def _as_twins(ops, goals, size: int, max_leaves: int, how: str, shared: dict):
     """The proofs of the disjuncts that bound the differences of two networks of ``size`` operations
     with the same shapes, or None: when these bounds are not better, or do not give a proof."""
@@ -811,7 +838,8 @@ def _as_twins(ops, goals, size: int, max_leaves: int, how: str, shared: dict):
     if not Twins.fits(S, pairs):
         return None
     T = Twins(S, pairs)
-    if least(T, some[0][2]) <= least(S, some[0][2]):
+    # near the leaves, not in the whole box: there no bound says much
+    if all(least(T, some[0][2], n) <= least(S, some[0][2], n) for n in PARTS):
         return None
     groups: dict = {}
     for i, g in enumerate(goals):
@@ -833,7 +861,7 @@ def _prove(i: int, goal, ops, max_leaves: int, how: str, shared: dict,
     """The proof steps of a disjunct (``_goal``). ``shared`` keeps the network in floating point for
     the next one."""
     from ._box_search import Boxes, prove
-    from ._graph_backward import follow, search as split_neurons
+    from ._graph_backward import follow, only_inputs, search as split_neurons
 
     lo, hi, any_of, test = goal
     free = sum(a < b for a, b in zip(lo, hi))
@@ -844,6 +872,11 @@ def _prove(i: int, goal, ops, max_leaves: int, how: str, shared: dict,
     if free == 0:
         test(lo)
     _try_middle(S, any_of, test)
+    if hints and few and only_inputs(hints):
+        steps = prove(S, any_of, max_leaves, test, hints)
+        if steps is None:
+            raise ValueError(f"disjunct {i}: no proof found from the hints")
+        return steps
     if hints:
         def rest(T, tree):
             try:

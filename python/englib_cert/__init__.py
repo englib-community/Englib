@@ -1429,6 +1429,9 @@ from .ore_checks import (  # noqa: F401
     cutoff_grade_certificate,
     oxide_reduction_certificate,
 )
+from .other_verifiers import (  # noqa: F401
+    verifier_hints,
+)
 from .otherengineering import (  # noqa: F401
     conveyor_certificate,
     irrigation_certificate,

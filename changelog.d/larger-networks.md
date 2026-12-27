@@ -6,9 +6,7 @@
   (`GraphFast.check_of_check`, `GraphFast.jobsOk_of_check`).
 - **Networks that are nearly the same** (`onnx-vnnlib-proof`, `twins`): the checker bounds the difference of each
   node from its twin in the other network, so that a query on the difference of the outputs of a network and its
-  changed copy can be proved. 14 of the 50 queries of the competition on such pairs are proved in 120 s of CPU time each;
-  before, none.
+  changed copy can be proved.
 - **Search**: `onnx_vnnlib_proof_certificate` halves the inputs by trying each of them, and shares the work between
-  disjuncts. It answers 182 of the 186 ACAS Xu queries of the 2026 competition in 120 s of CPU time each, in place
-  of 132. `net_graph_proof_certificate` and `onnx_vnnlib_proof_certificate` take the splits and slopes of another
+  disjuncts. `net_graph_proof_certificate` and `onnx_vnnlib_proof_certificate` take the splits and slopes of another
   verifier as `hints`.

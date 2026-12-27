@@ -702,8 +702,9 @@ unsat
 ```
 
 We tried 431 problems of the yearly competition, from the families with networks that are small enough, with
-two minutes of processor time to search for each. 205 were proved, for 160 a counterexample was found, and 66
-had no answer. The page of [`onnx-vnnlib-proof`](kinds/onnx-vnnlib-proof.md) has the results by family.
+two minutes of processor time to search for each. 221 were proved, for 175 a counterexample was found, and 35
+had no answer. For each answer, at most one of the 13 tools whose answers
+are published says the opposite. The page of [`onnx-vnnlib-proof`](kinds/onnx-vnnlib-proof.md) has the results by family.
 
 ## 15 Trends and sensitivity
 
@@ -1273,14 +1274,14 @@ In detail:
 ### How large
 
 This check calculates two bounds for each neuron that matters. It takes up to 256 of them back through the
-network together, in one pass, so it reaches larger networks than `relu-proof`:
+network together, in one pass, so it reaches large networks:
 
 | Network, for images of 8 × 8 pixels | Neurons | Weights | Check | Memory |
 |---|---|---|---|---|
 | plain layers, 6 × 256 | 1,536 | 0.35 million | 3 s | 150 MB |
 | convolutions, 16 channels | 3,328 | 0.3 million | 2.4 s | 120 MB |
-| plain layers, 6 × 1024 | 6,144 | 5.3 million | 55 s | 1.7 GB |
-| convolutions, 64 channels | 13,312 | 4.5 million | 140 s | 1.7 GB |
+| plain layers, 6 × 1024 | 6,144 | 5.3 million | 33 s | 0.8 GB |
+| convolutions, 64 channels | 13,312 | 4.5 million | 38 s | 0.6 GB |
 
 The times are the work of all processor cores added up. Each row is one certificate for nine claims: the
 right class beats each of the nine others. Read the table with care: for the two largest networks, each pixel
@@ -1850,8 +1851,8 @@ hard in general, even for very simple networks: it is *NP-complete*
 
 ### Measurements
 
-These are trained networks, checked with `relu-proof`. For larger ones, use `net-graph-proof`: its times are in
-section 19. "5 inputs, 2 × 50" means two hidden layers of 50 neurons. The *radius* is how
+These are trained networks, checked with an earlier version of `relu-proof`. Since then the check of the larger ones
+has become much faster: up to 40 times for 6 × 256. For still larger networks, see the times in section 19. "5 inputs, 2 × 50" means two hidden layers of 50 neurons. The *radius* is how
 far each input may move, on a scale where the inputs go from 0 to 1. The larger networks were measured on a
 shared computer, so read the times as orders of magnitude.
 
@@ -1878,7 +1879,7 @@ What the measurements show:
 - **The radius decides.** On the same network, a radius of 0.12 in place of 0.05 raised the leaves from 9 to
   2502.
 - **The width and the depth decide the cost of a check.** The checker goes back through the network for
-  each unstable neuron: `relu-proof` for one at a time, `net-graph-proof` for up to 256 together. For plain layers this grows with the cube of the width and the square of the depth.
+  each unstable neuron, today for up to 256 of them together. For plain layers this grows with the cube of the width and the square of the depth.
   In convolutions each neuron reads few others, so it is cheaper.
 - **Lines are worth the effort.** On the residual network, ranges prove none of eight images at any radius
   that we tried. Lines prove seven at the radius 0.05. The eighth claim is false, and the search returns the

@@ -105,14 +105,14 @@ blocks with random weights:
 | Network | ReLUs or products | Weights | One by one | Now | Memory now |
 |---|---|---|---|---|---|
 | residual convolutions, 16 channels | 3,328 | 0.3 million | 27 s | 2.4 s | 120 MB |
-| residual convolutions, 64 channels | 13,312 | 4.5 million | 1421 s | 140 s | 1.7 GB |
+| residual convolutions, 64 channels | 13,312 | 4.5 million | 1421 s | 38 s | 0.3 to 0.6 GB |
 | dense, 6 × 256 | 1,536 | 0.35 million | 56 s | 3.0 s | 150 MB |
-| dense, 6 × 1024 | 6,144 | 5.3 million | 1428 s | 55 s | 1.7 GB |
+| dense, 6 × 1024 | 6,144 | 5.3 million | 1428 s | 33 s | 0.7 to 0.8 GB |
 | attention, 16 items | 2,048 | – | 158 s | 1.5 s | 80 MB |
 | attention, 32 items | 8,192 | – | 2751 s | 13 s | 330 MB |
 | attention, 64 items | 32,768 | – | not tried | 134 s | 470 MB |
 
-For the large dense network half of the time goes to the reading of its weights, written as decimals (260 MB): a
+For the large dense network much of the time goes to the reading of its weights, written as decimals (260 MB): a
 network in an ONNX file is quicker to read ([`onnx-vnnlib-proof`](onnx-vnnlib-proof.md)).
 
 **Limits.** The bounds of a product, a softmax or a curve lose something like the square of the width of its
@@ -123,11 +123,15 @@ them. A refusal does not say that the claim is false.
 scipy keeps large sparse layers small). It looks for a counterexample first (`GraphCounterexample`), then
 splits ReLUs on their sign, poolings on which entry is the greatest, curves at 0 or in the middle, and
 products on the wider of their factors. With a curve, a product or a softmax and at most 8 inputs, it halves the
-input box instead, and finds the ranges again in each part. `hints` starts from the splits and slopes that
+input box instead, and finds the ranges again in each part. For a network of at most 1200 ReLUs and inputs it
+also finds the best slopes by linear programming (with scipy), where its steps of ascent are not enough: the
+multipliers of the solution are the slopes. `hints` starts from the splits and slopes that
 another verifier found: a tree of `{"split": [k, j], "below": …, "above": …}` for the sign of ReLU `j` of the
 `k`-th layer of ReLUs, `{"split": ["input", j], "value": v, "below": …, "above": …}` for a cut of an input, and
 leaves `{"slopes": [[k, [0.5, null, …]]]}`, with the slope between 0 and 1 of the line below each ReLU. Hints are
-not trusted, and the search goes on where they are not enough. `onnx_nodes` reads the operations from an ONNX
+not trusted, and the search goes on where they are not enough. `verifier_hints` makes this tree from the list
+of the cases that a verifier proved ([an example with α,β-CROWN](onnx-vnnlib-proof.md#from-another-verifier)).
+`onnx_nodes` reads the operations from an ONNX
 file. Examples: `examples/python/cnn_proof.py`, `examples/python/attention_proof.py`
 (a small attention block), `examples/python/pendulum_sine.py` (a nonlinear plant). Schema:
 [`schemas/net-graph-proof.schema.json`](../../schemas/net-graph-proof.schema.json); authoritative

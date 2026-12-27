@@ -17,6 +17,7 @@ import numpy as np
 from ._backward import (BATCH, DECAY, LONG_DECAY, LONG_STEPS, MARGIN, MOVES, RATE, STARTS, STEPS)
 from ._graph_functions import (lines as _function_lines, mul_const, planes, softmax_error,
                                square_const)
+from ._relaxed import Relaxed
 
 
 #: The names this module exports: none, it serves net_graph_proof_certificate.
@@ -27,6 +28,20 @@ _SMOOTH = ("sigmoid", "tanh", "softmax", "exp", "recip", "sin", "cos")
 
 #: With smooth functions or products and at most this many inputs, a proof halves the input box.
 FEW_INPUTS = 8
+
+#: Linear programming (``_relaxed``) is given up after LP_TRIES nodes when it proved less than the
+#: part LP_WORTH of the leaves that no hint gave: the steps of ascent are quicker where they do as
+#: well.
+LP_TRIES, LP_WORTH = 500, 0.8
+
+#: Walks through the corners of the box in search of a counterexample, and their steps: at most
+#: WALK, or the work of WALK_WORK products, and not at all below WALK_LEAST. A change is not
+#: undone for TABU steps, or up to twice as many.
+WALKS, WALK, WALK_WORK, WALK_LEAST, TABU = 4, 1000, 1e10, 50, 5
+
+#: The slope of the line below a ReLU changes where its input goes as far below 0 as above. Up to
+#: this part of its range from there it is a tie, which the rounding decides.
+TIE = 1e-5
 
 #: What a cut on a maximum is worth when its coefficient is above 0 (it is then replaced by one
 #: of its entries), relative to one below 0: a choice that gave few leaves on the networks tried.
@@ -52,6 +67,10 @@ def _matrix(rows, n):
         np.add.at(W, (np.array(i, int), np.array(j, int)), v)
         return W
     return csr_matrix((v, (i, j)), shape=(len(rows), n))
+
+
+def _count(W):
+    return W.nnz if hasattr(W, "nnz") else W.size
 
 
 def _times(A, W):
@@ -663,8 +682,11 @@ class Graph:
             rate *= decay
         return best, slopes, coefs, weights
 
-    def write(self, goal, low, up, slopes, w, digits):
-        """The ``backward`` entry of a problem and the bound that the checker finds from it."""
+    def write(self, goal, low, up, slopes, w, digits, doubt=None):
+        """The ``backward`` entry of a problem and the bound that the checker finds from it.
+        ``slopes``: None for the checker's own. ``doubt``: the entries of the ReLUs, by operation,
+        whose slopes are written in any case, since the checker's own may be others; so are those
+        of ties."""
         C, E, c = goal
         entry: dict = {}
         if w is not None:
@@ -675,9 +697,14 @@ class Graph:
 
         def slope(i, A, a, l, u):
             d = self.auto(i, A, a, l, u)
-            js = np.nonzero(np.abs(slopes[i] - d[0]) > 1e-4 * (np.abs(A[0]) + 1e-9))[0]
+            some = np.abs(slopes[i] - d[0]) > 1e-4 * (np.abs(A[0]) + 1e-9) if slopes else False
+            open_ = np.abs(l + u) < TIE * (u - l)
+            if doubt is not None:
+                open_ = open_ | doubt[i]
+            some = some | (open_ & (l < 0) & (u > 0)).reshape(-1)
+            js = np.nonzero(np.broadcast_to(some, A[0].shape))[0]
             if len(js):
-                vals = [float(f"{slopes[i][j]:.{digits}g}") for j in js]
+                vals = [float(f"{(slopes[i] if slopes else d[0])[j]:.{digits}g}") for j in js]
                 d[0][js] = vals
                 given.append({"op": i, "entries": js.tolist(), "values": vals})
             return d
@@ -779,6 +806,49 @@ class Graph:
             step = np.sign(g.get(0, 0) + E[row]) * (self.hi - self.lo) * 0.25 * 0.88 ** t
             x = np.clip(x - step, self.lo, self.hi)
         return x[:0]
+
+
+def _corners(S, C, E, c):
+    """Corners of the input box where every claim looks broken: a walk that changes one input at a
+    time, the one after which the claims lack the least in all, and not one changed lately
+    (*tabu search*). The solutions of a query on choices, such as a formula of propositional logic
+    written as a network, are often corners, and out of reach for steps along the gradient."""
+    free = np.nonzero(S.hi > S.lo)[0]
+    n, weights = len(free), sum(_count(op[2]) for op in S.ops if op[0] == "affine")
+    steps = min(WALK, int(WALK_WORK / (WALKS * n * weights + 1)))
+    if n <= FEW_INPUTS or steps < WALK_LEAST:
+        return
+
+    def lacks(x):
+        return np.maximum(c + S.run(x)[-1] @ C.T + x @ E.T, 0).sum(-1)
+
+    rng = np.random.default_rng(0)
+    # from the middle, each input to the end that is better there; then random corners
+    mid = (S.lo + S.hi) / 2
+    tries = np.repeat(mid[None], 2 * n, 0)
+    tries[np.arange(n), free], tries[n + np.arange(n), free] = S.lo[free], S.hi[free]
+    val = lacks(tries).reshape(2, n)
+    up = rng.random((WALKS, n)) < 0.5
+    up[0] = val[1] < val[0]
+    until = np.zeros((WALKS, n), int)
+    rows, best = np.arange(WALKS), np.full(WALKS, np.inf)
+    base = np.repeat(mid[None], WALKS, 0)
+    small = 1e-9 * (1 + np.abs(c).max())
+    for t in range(steps):
+        base[:, free] = np.where(up, S.hi[free], S.lo[free])
+        x = np.repeat(base[:, None], n, 1)
+        x[:, np.arange(n), free] = np.where(up, S.lo[free], S.hi[free])
+        val = lacks(x.reshape(WALKS * n, -1)).reshape(WALKS, n)
+        if val.min() <= small:
+            w, j = np.unravel_index(val.argmin(), val.shape)
+            yield x[w, j]
+            return
+        # a change made lately only if it is the best of all so far
+        held = (until > t) & (val >= best[:, None])
+        j = np.where(held, np.inf, val + 1e-9 * rng.random(val.shape)).argmin(1)
+        best = np.minimum(best, val[rows, j])
+        up[rows, j] ^= True
+        until[rows, j] = t + 1 + rng.integers(TABU, 2 * TABU, WALKS)
 
 
 def _by_input(ops, S, goals, goal, mix, max_leaves):
@@ -940,6 +1010,20 @@ def planted(S, tree, found):
     return todo, first
 
 
+def only_inputs(tree) -> bool:
+    """Whether a tree given as hints has splits of inputs only, and no slopes."""
+    stack = [tree]
+    while stack:
+        t = stack.pop()
+        if "split" in t:
+            if t["split"][0] != "input":
+                return False
+            stack += [t["below"], t["above"]]
+        elif t.get("slopes"):
+            return False
+    return True
+
+
 def follow(S, tree, prove) -> list:
     """The steps of a proof that follows the splits of the input in a tree given as hints;
     ``prove(S, tree)`` gives those of the rest, in each part of the box."""
@@ -994,7 +1078,12 @@ def search(ops, lo, hi, claims, any_of, max_leaves, test, run=None, graph=None, 
     pooled = {S.ops[i][1] for i in S.mixed + S.products} | {
         S.ops[i][2] for i in S.products if S.ops[i][0] == "mul"}
     leaves = 0
+    relaxed, tried, won, own, corners = Relaxed.of(S), 0, 0, 0, attack and mix
     while todo:
+        if found and corners:                   # the whole box is not proved at once
+            corners = False
+            for x in _corners(S, C, E, c0):
+                test(x)
         nodes, todo = todo[-BATCH:], todo[:-BATCH]
         low, up, sign = list(low0), list(up0), {}
         fixed = np.ones(len(nodes) * m, bool)
@@ -1044,6 +1133,26 @@ def search(ops, lo, hi, claims, any_of, max_leaves, test, run=None, graph=None, 
             if mix:
                 w = w.copy()
                 w[hard] = again[3]
+        gaps: dict = {}
+        if tried >= LP_TRIES and won < LP_WORTH * own:
+            relaxed = None
+        for p in np.nonzero(best <= goal)[0] if relaxed else ():
+            one = (C, E, c0) if mix else (goals[0][p], goals[1][p], goals[2][p])
+            box = ([v[p] if v.ndim == 2 else v for v in vs] for vs in (low, up))
+            got = relaxed.solve(one, *box, {i: v[p] for i, v in sign.items()})
+            if got is None:
+                continue
+            val, slopes, weights, x, gaps[p] = got
+            tried, won = tried + 1, won + (val > goal)
+            if val > best[p]:
+                best[p] = val
+                for i in ds:
+                    ds[i][p] = slopes[i]
+                if mix:
+                    w = np.array(w)
+                    w[p] = weights
+            if val <= goal and (one[2] + one[0] @ S.run(x[None])[-1][0] + one[1] @ x <= goal).all():
+                test(x)
         for n, (path, cuts, others) in enumerate(nodes):
             entries = []
             for p in range(n * m, (n + 1) * m):
@@ -1062,6 +1171,7 @@ def search(ops, lo, hi, claims, any_of, max_leaves, test, run=None, graph=None, 
             if len(entries) == m:
                 found[path] = {"backward": entries}
                 leaves += 1
+                own += path not in first
                 if leaves + len(todo) > max_leaves:
                     raise ValueError(f"more than {max_leaves} leaves needed")
                 continue
@@ -1078,6 +1188,9 @@ def search(ops, lo, hi, claims, any_of, max_leaves, test, run=None, graph=None, 
                         chord = un & ((A >= 0) != (a <= 1))
                         loss = loss + np.where(chord, np.abs(A) * abs(1 - a) * -l * u
                                                / np.maximum(u - l, 1e-300), 0.0)
+                if p in gaps:                   # where the relaxed problem's solution is wrong
+                    loss = 1e-6 * loss + np.where(un, sum(np.abs(As[i][p]) * gaps[p][i]
+                                                          for i in readers if i in As), 0.0)
                 j = int(loss.argmax())
                 if loss[j] > gain:
                     cut, gain = (s, j), loss[j]

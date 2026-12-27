@@ -563,7 +563,7 @@ phone they follow one another as cards. The typeset deck, for offline use, is
 <li>The certificate names an <strong>ONNX</strong> file and a <strong>VNN-LIB</strong> file, with their fingerprints.</li>
 <li>The checker reads both. No converter has to be trusted.</li>
 <li>One property may speak of two networks: “their answers differ by at most 0.1”.</li>
-<li>431 problems of the 2026 competition tried: 205 proved, 160 false with a counterexample, 66 without an answer.</li>
+<li>431 problems of the 2026 competition tried: 221 proved, 175 false with a counterexample, 35 without an answer.</li>
 </ul>
 <p>Check: <code>onnx-vnnlib-proof</code>. Rounding on the device is not included.</p>
   </div>
@@ -826,12 +826,12 @@ phone they follow one another as cards. The typeset deck, for offline use, is
   <div class="cols">
   <div class="small">
 <ul>
-<li>Small changes of the inputs: up to 13,000 neurons or 5 million weights, checked in one to two and a half minutes of processor time.</li>
+<li>Small changes of the inputs: up to 13,000 neurons or 5 million weights, checked in less than a minute of processor time.</li>
 <li>Many cases: one to two thousand neurons.</li>
 <li>The difficulty grows with the size of the box, more than with the network.</li>
 <li>Training <strong>for</strong> provability helps: the check of 6 × 256 fell from 12 s to 3 s.</li>
 </ul>
-<p>Measured on a shared computer: read them as orders of magnitude.</p>
+<p>The chart is of an earlier version, on a shared computer: read it as orders of magnitude.</p>
   </div>
   <div class="figs">
 <img class="fig" src="../ml-guide/effort.svg" alt="Time to search and to check, by network">
