@@ -755,6 +755,8 @@
 | `Cert.Mechanical.BetzLimit` | [`"betz-limit"`](../kinds/betz-limit.md) |
 | `Cert.Mechanical.Contact.Friction.Meaning` | Contact with dry friction: what a verified certificate means |
 | `Cert.Mechanical.Contact.Friction` | [`"friction-contact"`](../kinds/friction-contact.md) |
+| `Cert.Mechanical.Linkage.Meaning` | A planar linkage over a whole turn: what a verified certificate means |
+| `Cert.Mechanical.Linkage` | [`"linkage"`](../kinds/linkage.md) |
 | `Cert.Mechanical.Machine.Bearing.Meaning` | Bearing certificates: what a verified one means |
 | `Cert.Mechanical.Machine.Bearing` | [`"bearing"`](../kinds/bearing.md) |
 | `Cert.Mechanical.Machine.Bolts.Meaning` | Bolt certificates: what a verified one means |
@@ -769,6 +771,8 @@
 | `Cert.Mechanical.NoiseExposure` | [`"noise-dose"`](../kinds/noise-dose.md) |
 | `Cert.Mechanical.Pressure.ThinVessel.Meaning` | Pressure vessel certificates: what a verified one means |
 | `Cert.Mechanical.Pressure.ThinVessel` | [`"vessel"`](../kinds/vessel.md) |
+| `Cert.Mechanical.Rotor.CriticalSpeed.Meaning` | Critical speeds of a rotor: what a verified certificate means |
+| `Cert.Mechanical.Rotor.CriticalSpeed` | [`"critical-speeds"`](../kinds/critical-speeds.md) |
 | `Cert.Mechanical.Statics.Equilibrium.Meaning` | Static-equilibrium certificates: what a verified one means |
 | `Cert.Mechanical.Statics.Equilibrium` | [`"static-equilibrium"`](../kinds/static-equilibrium.md) |
 | `Cert.Mechanical.Strength.ShaftStress.Meaning` | Shaft strength certificates: what a verified one means |
@@ -781,6 +785,8 @@
 | `Cert.Mechanical.Vibration.Forced` | [`"forced-vibration"`](../kinds/forced-vibration.md) |
 | `Cert.Mechanical.Vibration.Frequency.Meaning` | Natural-frequency certificates: what a verified one means |
 | `Cert.Mechanical.Vibration.Frequency` | [`"vibration-frequency"`](../kinds/vibration-frequency.md) |
+| `Cert.Mechanical.Vibration.Response.Meaning` | Vibrations within limits over a band of frequencies: what a verified certificate means |
+| `Cert.Mechanical.Vibration.Response` | [`"frequency-response"`](../kinds/frequency-response.md) |
 | `Cert.Nanotechnology.AtomicLayer.Meaning` | Atomic layer deposition certificates: what a verified one means |
 | `Cert.Nanotechnology.AtomicLayer` | [`"ald"`](../kinds/ald.md) |
 | `Cert.Nanotechnology.BoxGap.Meaning` | Quantum confinement gap certificates: what a verified one means |

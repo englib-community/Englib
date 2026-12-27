@@ -107,6 +107,7 @@
         "crash-pulse",
         "creep-strain",
         "crew-duration",
+        "critical-speeds",
         "crystal-size",
         "ctlti-bounded-real",
         "ctlti-h2",
@@ -212,6 +213,7 @@
         "frame-ductile",
         "frame-removal",
         "frequency-bands",
+        "frequency-response",
         "friction-contact",
         "froude-model",
         "fuel-co2",
@@ -264,6 +266,7 @@
         "line-loss",
         "linear-system",
         "link-window",
+        "linkage",
         "lithography-resolution",
         "load-power",
         "loan",
@@ -1994,6 +1997,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "critical-speeds"
+          }
+        }
+      },
+      "then": {
+        "$ref": "critical-speeds.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "crystal-size"
           }
         }
@@ -3569,6 +3587,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "frequency-response"
+          }
+        }
+      },
+      "then": {
+        "$ref": "frequency-response.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "friction-contact"
           }
         }
@@ -4340,6 +4373,21 @@
       },
       "then": {
         "$ref": "link-window.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "linkage"
+          }
+        }
+      },
+      "then": {
+        "$ref": "linkage.schema.json"
       }
     },
     {

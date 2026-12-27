@@ -1,0 +1,40 @@
+{
+ "kind": "frequency-response",
+ "M": [
+  [
+   2
+  ]
+ ],
+ "C": [
+  [
+   4
+  ]
+ ],
+ "K": [
+  [
+   100
+  ]
+ ],
+ "band": [
+  0,
+  20
+ ],
+ "unit": "rad/s",
+ "loads": [
+  {
+   "name": "push",
+   "force": [
+    2.8
+   ]
+  }
+ ],
+ "outputs": [
+  {
+   "name": "displacement",
+   "displacement": [
+    1
+   ],
+   "limit": 0.101
+  }
+ ]
+}

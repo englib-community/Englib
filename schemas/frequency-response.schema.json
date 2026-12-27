@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/frequency-response.schema.json",
+  "title": "Englib frequency-response certificate",
+  "description": "Vibrations within limits at every frequency of a band. Structural shape only: englib-check searches and checks the proof itself; see docs/kinds/frequency-response.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "M",
+    "C",
+    "K",
+    "band",
+    "unit",
+    "loads",
+    "outputs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "frequency-response"
+    },
+    "M": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "mass matrix (symmetric, positive definite)"
+    },
+    "C": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "damping matrix (its symmetric part positive semidefinite)"
+    },
+    "K": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "stiffness matrix (symmetric, positive semidefinite)"
+    },
+    "uncertain": {
+      "type": "array",
+      "description": "Values known only within a range. A value p adds p times the given matrices.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "lo",
+          "hi"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lo": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "lowest value"
+          },
+          "hi": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "highest value"
+          },
+          "M": {
+            "$ref": "common.schema.json#/$defs/matrix",
+            "description": "added mass per unit"
+          },
+          "C": {
+            "$ref": "common.schema.json#/$defs/matrix",
+            "description": "added damping per unit"
+          },
+          "K": {
+            "$ref": "common.schema.json#/$defs/matrix",
+            "description": "added stiffness per unit"
+          }
+        }
+      }
+    },
+    "band": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "lowest and highest frequency"
+    },
+    "unit": {
+      "enum": [
+        "rad/s",
+        "Hz",
+        "rpm"
+      ],
+      "description": "unit of the band"
+    },
+    "loads": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Harmonic loads, each acting alone. With s(t) = cos(omega t), the load is force s + velocity s' + acceleration s''.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "force": {
+            "$ref": "common.schema.json#/$defs/vector",
+            "description": "load per unit of s"
+          },
+          "velocity": {
+            "$ref": "common.schema.json#/$defs/vector",
+            "description": "load per unit of s' (a base that moves, through dampers)"
+          },
+          "acceleration": {
+            "$ref": "common.schema.json#/$defs/vector",
+            "description": "load per unit of s'' (an unbalance: mass times radius)"
+          }
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Each output is displacement x + velocity x' + acceleration x''; its amplitude must not exceed limit.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "limit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "displacement": {
+            "$ref": "common.schema.json#/$defs/vector",
+            "description": "factors of the displacements"
+          },
+          "velocity": {
+            "$ref": "common.schema.json#/$defs/vector",
+            "description": "factors of the velocities"
+          },
+          "acceleration": {
+            "$ref": "common.schema.json#/$defs/vector",
+            "description": "factors of the accelerations"
+          },
+          "limit": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "largest amplitude allowed, above 0"
+          }
+        }
+      }
+    },
+    "pieces": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "the checker may cut the band (and the uncertain ranges) into at most this many boxes"
+    }
+  }
+}

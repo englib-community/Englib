@@ -1,0 +1,75 @@
+{
+ "kind": "linkage",
+ "points": [
+  {
+   "name": "A",
+   "fixed": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "D",
+   "fixed": [
+    7,
+    0
+   ]
+  },
+  {
+   "name": "B",
+   "around": "A",
+   "at": [
+    1,
+    0
+   ]
+  },
+  {
+   "name": "C",
+   "start": [
+    4,
+    4
+   ]
+  },
+  {
+   "name": "P",
+   "on": [
+    "B",
+    "C"
+   ],
+   "at": [
+    0.5,
+    0
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": "B",
+   "to": "C",
+   "length": 5
+  },
+  {
+   "from": "C",
+   "to": "D",
+   "length": 5
+  }
+ ],
+ "turn": {
+  "from": 0,
+  "to": 360
+ },
+ "startWithin": 0.001,
+ "limits": [
+  {
+   "name": "transmission angle",
+   "type": "angle",
+   "points": [
+    "B",
+    "C",
+    "D"
+   ],
+   "min": 73,
+   "max": 107
+  }
+ ]
+}

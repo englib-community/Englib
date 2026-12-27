@@ -57,13 +57,10 @@ lemma isUnit_cfac (h : Stability.LDLCert M L D) : IsUnit (cfac L D).det := by
   exact isUnit_iff_ne_zero.2 (Finset.prod_ne_zero_iff.2 fun i _ =>
     (Real.sqrt_pos.2 (hD i)).ne')
 
-/-- **A full set of vibration modes exists** when `K` is symmetric and `M = L D Lᵀ` with `D > 0`.
--/
-theorem exists_modeBasis (hK : Kᵀ = K) (h : Stability.LDLCert M L D) :
-    Nonempty (ModeBasis K M) := by
-  set C := cfac L D
-  have hC := isUnit_cfac h
-  have hCC := cfac_mul h
+/-- **A full set of vibration modes exists** when `K` is symmetric and `M = C Cᵀ` with `C`
+invertible. -/
+theorem exists_modeBasis_of_factor {C : Matrix (Fin n) (Fin n) ℝ} (hK : Kᵀ = K)
+    (hC : IsUnit C.det) (hCC : C * Cᵀ = M) : Nonempty (ModeBasis K M) := by
   set Ci := C⁻¹
   have hCiC : Ci * C = 1 := Matrix.nonsing_inv_mul C hC
   have hCCi : C * Ci = 1 := Matrix.mul_nonsing_inv C hC
@@ -94,6 +91,12 @@ theorem exists_modeBasis (hK : Kᵀ = K) (h : Stability.LDLCert M L D) :
       rw [← hCC, Matrix.mulVec_mulVec, Matrix.mul_assoc, hT, Matrix.mul_one]
     rw [hMv, Matrix.dotProduct_mulVec, Matrix.mulVec_transpose, Matrix.vecMul_vecMul, hCiC,
       Matrix.vecMul_one, hinner]
+
+/-- **A full set of vibration modes exists** when `K` is symmetric and `M = L D Lᵀ` with `D > 0`.
+-/
+theorem exists_modeBasis (hK : Kᵀ = K) (h : Stability.LDLCert M L D) :
+    Nonempty (ModeBasis K M) :=
+  exists_modeBasis_of_factor hK (isUnit_cfac h) (cfac_mul h)
 
 end ModeCount
 

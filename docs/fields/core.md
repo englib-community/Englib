@@ -35,6 +35,7 @@
 | `Core.Elementary.Trig` | exact bounds for `sin`, `cos` and `π` | **`sin c` and `cos c` within a proved error, about 10⁻¹⁹; `piLo < π < piHi`** |
 | `Core.Equations.Krawczyk` | systems of equations solved by a program (Krawczyk test) | **if the test passes, the equations have exactly one solution in the box, for every value of the parameters** |
 | `Core.Equations.Root` | roots of nonlinear equations | **formulas are continuous where their range exists; a sign change means a root** |
+| `Core.Equations.Tube` | a system of equations near an approximate solution | **exactly one solution in a tube**, its distance from the approximate one, and no singular point in the tube |
 | `Core.Experiment` | a plan of tests with any levels and a linear model (mean, main effects, interactions, powers), the terms left out of it, and the least-squares estimates | **which effects can be estimated; how much each neglected term adds to each estimate; the variance of each estimate, the least possible; what the resolution of a two-level plan excludes** |
 | `Core.Experiment.Covering` | a plan of tests of factors with any numbers of levels, with forbidden combinations | **every combination of `t` levels is in a test, or proved impossible, or listed; a lower bound on the number of tests of any such plan** |
 | `Core.Experiment.Optimal` | a plan of tests (points and shares) for a linear model with polynomial terms, on a list of points or on a box | **a lower bound on its D-efficiency and G-efficiency against every plan on the domain, from the greatest variance of the fitted value** |
@@ -74,6 +75,7 @@
 | `Core.Interval` | interval arithmetic over any ordered field | **`+ − × ÷` keep every value inside the result** |
 | `Core.LR1` | LR(1) items and automata, shift-reduce parsing, conflicts | **an LR(1) (or LALR(1)) automaton without conflicts proves a grammar unambiguous** |
 | `Core.Lanes` | many small integers side by side in one large integer, added, scaled and split together | **each operation does what it says in every lane**, for lanes within their bounds |
+| `Core.Linear.FloatInverse` | approximate inverses in floating point, for searches that are checked afterwards | none (untrusted search) |
 | `Core.Linear.Program` | linear programs and their prices (duality) | **every plan costs at least `b ⬝ y`**; a small gap proves a plan nearly optimal |
 | `Core.Linear.SparseCheck`, `Core.Linear.SparseSolve` | error bounds for large sparse symmetric models, from a rounded Cholesky factor | **`K` is at least `μ` stiff; every entry of `u − v` is at most `|r| / μ`**; the solution exists |
 | `Core.Linear.VerifiedSolve` | error bounds for approximate solutions of `K u = f` | **every entry of `u − v` is at most `ρ / (1 − q)`**; `K` is invertible |
@@ -83,6 +85,7 @@
 | `Core.Modes` | natural frequencies kept out of bands (resonance) | **if `M` and `K Z K − (a + b) K + a b M` are positive definite, no mode has `λ` in `[a, b]`** |
 | `Core.Modes.Combination` | combining modal peaks: SRSS, CQC with Der Kiureghian's correlation | `0 ≤ ρ ≤ 1`, `ρ(1) = 1`, symmetric in `β` and `1/β`; **exact bounds of the combined value** from rational bounds of each `ρ` |
 | `Core.Modes.Count`, `Core.Modes.Basis`, `Core.Modes.Shape` | counting natural frequencies below a value; a full set of modes exists; how close a computed shape is | **exactly as many frequencies lie below `σ` as `K − σ M = L D Lᵀ` has negative pivots** |
+| `Core.Modes.Pencil` | critical values of `K − s N`, for every stiffness between two matrices | **no critical value in a whole range**, or one in it, from the signs of two exact factorisations |
 | `Core.Modes.Residual` | natural frequencies enclosed from computed mode shapes and their residuals, for sparse models with lumped masses | **some mode has `(λ − μ)² vᵀ M v ≤ rᵀ M⁻¹ r`** |
 | `Core.NeuralNet` | feed-forward ReLU networks, interval bound propagation, input splitting | **every input in a box gives an output within the computed bounds** |
 | `Core.NeuralNet.Deployed` | claims on a network as deployed, from claims on the exact network and the gaps between | **a claim proved with a margin of `Σ |c_k| G_k` holds for every output within the gaps `G` of the exact one** |

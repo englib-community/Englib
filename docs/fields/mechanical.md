@@ -8,6 +8,7 @@
 | `Mechanical.Asset` | overall equipment effectiveness | **OEE is good parts times ideal cycle over planned time** |
 | `Mechanical.Contact.Friction` | rigid bodies in contact with dry friction, in the plane and in space | **contact forces exist for every load in a polytope and every greater friction coefficient**, or **no contact forces exist** (a virtual motion proves it); force closure |
 | `Mechanical.Flywheel` | sizing a flywheel | **energy swing = I ωm² Cs**; the inertia found absorbs the swing asked |
+| `Mechanical.Linkage` | planar mechanisms moved by a crank: four-bar linkages, slider-cranks, several loops | **the loops close for every angle of a full turn**, on one continuous branch without a singular position; distances and angles within limits all along |
 | `Mechanical.MEMS` | electrostatic micro-actuators | **pull-in: no balance above `8 k g³ / (27 ε A)`**, which is reached at a third of the gap |
 | `Mechanical.Machine.Bearing` | rolling bearings | life; one load that damages as much as many |
 | `Mechanical.Machine.Belt` | belts around a drum | **pull grows exponentially** |
@@ -20,6 +21,7 @@
 | `Mechanical.NoiseExposure` | permissible noise exposure, country as data; US: 29 CFR 1910.95, Table G-16 | compliance of a day's exposure through the combined dose, read conservatively |
 | `Mechanical.Numerics.Quadrature` | numerical integration | **Simpson's rule is exact for cubics**; the trapezoid rule errs by `c (b − a)³ / 6` |
 | `Mechanical.Pressure.ThinVessel` | thin cylinder under pressure | force balance; **thick vessels are refused** |
+| `Mechanical.Rotor.CriticalSpeed` | whirl of a rotor with gyroscopic discs, and its critical speeds | **no critical speed in a whole range of speeds**, or one in it, from the critical values of a fixed pair of matrices; forward and backward whirl apart |
 | `Mechanical.Statics.Wrench` | 3D wrench systems (force and moment at a point) | moment balance about **any** point from balance about the origin, with tolerance propagation |
 | `Mechanical.Strength.PlaneStress` | stresses at a point | **Mohr's circle**, principal stress, von Mises independent of the axes |
 | `Mechanical.Strength.Shaft` | torsion of round shafts | stresses balance the torque; largest at the surface |
@@ -30,4 +32,5 @@
 | `Mechanical.Vibration.Decay` | first-order form `ż = A z` of a damped system | **exponential decay** of every free vibration at a certified rate `α` |
 | `Mechanical.Vibration.Forced` | harmonic load `F cos Ωt` | exact **steady-state response** solves the equation of motion; **amplitude bounds** `\|xᵢ(t)\| ≤ Aᵢ` for all `t` |
 | `Mechanical.Vibration.Linear` | `M ẍ + C ẋ + K x = 0` | **energy never increases** (dissipative damping), conserved without damping; **natural-frequency certificates** `ω² ≥ λ`, Rayleigh upper bounds (two-sided period bounds) |
+| `Mechanical.Vibration.Response` | harmonic response over a whole band of frequencies, with uncertain values | **amplitudes within limits for every frequency of a band**, not at samples only; the steady motion exists and is unique |
 | `Mechanical.Wind.Betz` | ideal wind turbine | **at most 16/27 of the wind power** |

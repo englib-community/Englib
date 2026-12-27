@@ -53,3 +53,6 @@ Each module's docstring says what it proves and what it does not; the generated
 | What does a random forest or a boosted tree model do over a box of inputs (bounds, winners, trends)? | `Core.TreeEnsemble` | `tree-ensemble-proof` (`TreeEnsemble`) |
 | Can contact forces with dry friction hold rigid bodies at rest under a range of loads, or can none? | `Mechanical.Contact.Friction` | `friction-contact` (`Mechanical/Contact/Friction`) |
 | Does a ductile structure settle into an elastic answer under loads that vary again and again? | `Core.Structure.Shakedown` | `shakedown` (`Structure/Shakedown`) |
+| Does a vibration stay within limits at every frequency of a band, not only at sampled ones? | `Mechanical.Vibration.Response` | `frequency-response` (`Mechanical/Vibration/Response`) |
+| Where can a pair of matrices `K φ = λ N φ` have critical values, with none missed, also for a range of `K`? | `Core.Modes.Pencil` | `critical-speeds` (`Mechanical/Rotor/CriticalSpeed`) |
+| How does the solution of equations move with a parameter: one continuous branch, never singular? | `Core.Equations.Tube` | `linkage` (`Mechanical/Linkage`) |
