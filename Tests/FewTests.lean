@@ -9,10 +9,10 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Tests: `few-tests-validation`, a bound over a whole domain from a few tests
 
-Slopes with and without limits, on both sides; the claim at its exact limit and just beyond it; tests that
-contradict the slopes; uncertain inputs; model errors; dimensionless groups; malformed certificates; and
-the theorems used on a real function. Checked when `Tests` is built: `#guard` fails the build if its
-Boolean is `false`.
+Slopes with and without limits, on both sides; the claim at its exact limit and just beyond it;
+tests that contradict the slopes; uncertain inputs; model errors; dimensionless groups; malformed
+certificates; and the theorems used on a real function. Checked when `Tests` is built: `#guard`
+fails the build if its Boolean is `false`.
 -/
 
 open Englib FewTests
@@ -29,8 +29,8 @@ namespace Englib.Tests.FewTests
 
 /-- A certificate with one input from 0 to 10. -/
 def cert (slopes tests rest : String) : String :=
-  "{\"kind\":\"few-tests-validation\",\"inputs\":[{\"name\":\"x\",\"low\":0,\"high\":10" ++ slopes ++
-  "}],\"tests\":[" ++ tests ++ "]," ++ rest ++ "}"
+  "{\"kind\":\"few-tests-validation\",\"inputs\":[{\"name\":\"x\",\"low\":0,\"high\":10" ++
+  slopes ++ "}],\"tests\":[" ++ tests ++ "]," ++ rest ++ "}"
 /-- A test at `x` that measures `v` within 1. -/
 def at_ (x v : String) (more : String := "") : String :=
   "{\"at\":[" ++ x ++ "],\"measured\":" ++ v ++ ",\"uncertainty\":1" ++ more ++ "}"
@@ -55,7 +55,8 @@ def slope2 : String := ",\"minSlope\":-2,\"maxSlope\":2"
 /- A greatest slope: 2 tests at 2.5 and 7.5, the bound is 1 + 2 * 2.5. -/
 def two : String := at_ "2.5" "0" ++ "," ++ at_ "7.5" "0"
 #guard passes (cert slope2 two "\"high\":6,\"highProof\":[[0,5],0,1]")
-#guard passes (cert slope2 two "\"high\":6,\"highProof\":[[0,5],0,1],\"low\":-6,\"lowProof\":[[0,5],0,1]")
+#guard passes (cert slope2 two
+  "\"high\":6,\"highProof\":[[0,5],0,1],\"low\":-6,\"lowProof\":[[0,5],0,1]")
 #guard mentions (cert slope2 two "\"high\":6,\"highProof\":[[0,5],1,0]") "x from 0 to 5, test 1"
 #guard mentions (cert slope2 two "\"high\":5.9,\"highProof\":[[0,5],0,1]") "only at most 6"
 #guard mentions (cert slope2 two "\"high\":6,\"highProof\":[[0,5.1],0,1]") "x from 0 to 5.1"
@@ -64,17 +65,19 @@ def two : String := at_ "2.5" "0" ++ "," ++ at_ "7.5" "0"
 #guard !passes (cert slope2 two "\"high\":6,\"highProof\":[[0,20],0,1]")
 #guard passes (cert slope2 two "\"high\":36,\"highProof\":[[0,20],0,1]")
 
+/-- A claim that is easy to meet. -/
+def big : String := "\"high\":99,\"highProof\":[0]"
 /- Tests that contradict the slopes are refused, whatever the claim. -/
 #guard passes (cert trend (at_ "0" "5" ++ "," ++ at_ "10" "3") "\"high\":4,\"highProof\":[1]")
 #guard mentions (cert trend (at_ "0" "5" ++ "," ++ at_ "10" "2.9") "\"high\":4,\"highProof\":[1]")
   "contradict"
-#guard mentions (cert slope2 (at_ "2" "0" ++ "," ++ at_ "3" "4.1") "\"high\":99,\"highProof\":[0]")
+#guard mentions (cert slope2 (at_ "2" "0" ++ "," ++ at_ "3" "4.1") big)
   "contradict"
 /- With uncertain inputs the tests may agree at other inputs than those in `at`. -/
 def wide : String := ",\"from\":[1.5],\"to\":[2.5]"
-#guard mentions (cert slope2 (at_ "2" "0" wide ++ "," ++ at_ "3" "4.1") "\"high\":99,\"highProof\":[0]")
+#guard mentions (cert slope2 (at_ "2" "0" wide ++ "," ++ at_ "3" "4.1") big)
   "give those in `at`"
-#guard passes (cert slope2 (at_ "1.9" "0" wide ++ "," ++ at_ "3" "4.1") "\"high\":99,\"highProof\":[0]")
+#guard passes (cert slope2 (at_ "1.9" "0" wide ++ "," ++ at_ "3" "4.1") big)
 /- Uncertain inputs widen the bound on both sides: 1 + 2 * (10 - 1.5). -/
 #guard passes (cert slope2 (at_ "2" "0" wide) "\"high\":18,\"highProof\":[0]")
 #guard !passes (cert slope2 (at_ "2" "0" wide) "\"high\":17.9,\"highProof\":[0]")
@@ -105,7 +108,8 @@ def both (E : String) : String := "\"maxError\":" ++ E ++ ",\"highProof\":[0],\"
 #guard mentions (cert trend (at_ "10" "5" ",\"form\":[9]") "\"high\":6,\"highProof\":[0]")
   "unknown field \"form\""
 #guard mentions (cert ",\"minslope\":0" (at_ "10" "5") "\"high\":6,\"highProof\":[0]") "minslope"
-#guard mentions (cert ",\"minSlope\":1,\"maxSlope\":0" (at_ "10" "5") "\"high\":6,\"highProof\":[0]")
+#guard mentions (cert ",\"minSlope\":1,\"maxSlope\":0" (at_ "10" "5")
+  "\"high\":6,\"highProof\":[0]")
   "no slope is allowed"
 #guard mentions (cert trend "{\"at\":[10],\"measured\":5,\"uncertainty\":-1}"
   "\"high\":6,\"highProof\":[0]") "at least 0"
