@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 234" width="440" height="234" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>Four bars fold, one more bar makes them stiff</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="234" fill="#ffffff"/><text x="95.0" y="18.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">4 bars: it folds</text>
+<line x1="14.0" y1="186.0" x2="178.0" y2="186.0" stroke="#191919" stroke-width="2"/>
+<line x1="18.0" y1="186.0" x2="12.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="29.0" y1="186.0" x2="23.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="40.0" y1="186.0" x2="34.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="51.0" y1="186.0" x2="45.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="62.0" y1="186.0" x2="56.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="73.0" y1="186.0" x2="67.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="84.0" y1="186.0" x2="78.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="95.0" y1="186.0" x2="89.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="106.0" y1="186.0" x2="100.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="117.0" y1="186.0" x2="111.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="128.0" y1="186.0" x2="122.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="139.0" y1="186.0" x2="133.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="150.0" y1="186.0" x2="144.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="161.0" y1="186.0" x2="155.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="172.0" y1="186.0" x2="166.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<text x="325.0" y="18.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">5 bars: it holds</text>
+<line x1="244.0" y1="186.0" x2="408.0" y2="186.0" stroke="#191919" stroke-width="2"/>
+<line x1="248.0" y1="186.0" x2="242.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="259.0" y1="186.0" x2="253.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="270.0" y1="186.0" x2="264.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="281.0" y1="186.0" x2="275.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="292.0" y1="186.0" x2="286.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="303.0" y1="186.0" x2="297.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="314.0" y1="186.0" x2="308.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="325.0" y1="186.0" x2="319.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="336.0" y1="186.0" x2="330.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="347.0" y1="186.0" x2="341.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="358.0" y1="186.0" x2="352.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="369.0" y1="186.0" x2="363.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="380.0" y1="186.0" x2="374.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="391.0" y1="186.0" x2="385.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<line x1="402.0" y1="186.0" x2="396.0" y2="193.0" stroke="#555555" stroke-width="1"/>
+<path d="M30.0 172.0 L30.0 50.0 L152.0 50.0 L152.0 172.0 Z" fill="none" stroke="#555555" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M30.0 172.0 L66.0 56.0 L188.0 56.0 L152.0 172.0 Z" fill="none" stroke="#d9702b" stroke-width="4"/>
+<line x1="2.0" y1="40.0" x2="44.0" y2="40.0" stroke="#191919" stroke-width="2" marker-end="url(#a)"/>
+<path d="M260.0 172.0 L260.0 50.0 L382.0 50.0 L382.0 172.0 Z" fill="none" stroke="#1f5fa8" stroke-width="4"/>
+<line x1="260.0" y1="172.0" x2="382.0" y2="50.0" stroke="#1f5fa8" stroke-width="4"/>
+<line x1="218.0" y1="40.0" x2="256.0" y2="40.0" stroke="#191919" stroke-width="2" marker-end="url(#a)"/>
+<circle cx="30.0" cy="172.0" r="5" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<circle cx="66.0" cy="56.0" r="5" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<circle cx="188.0" cy="56.0" r="5" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<circle cx="152.0" cy="172.0" r="5" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<circle cx="260.0" cy="172.0" r="5" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<circle cx="260.0" cy="50.0" r="5" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<circle cx="382.0" cy="50.0" r="5" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<circle cx="382.0" cy="172.0" r="5" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<path d="M30.0 172.0 L21.0 186.0 L39.0 186.0 Z" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<path d="M152.0 172.0 L143.0 186.0 L161.0 186.0 Z" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<circle cx="147.0" cy="190.0" r="3" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<circle cx="157.0" cy="190.0" r="3" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<path d="M260.0 172.0 L251.0 186.0 L269.0 186.0 Z" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<path d="M382.0 172.0 L373.0 186.0 L391.0 186.0 Z" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<circle cx="377.0" cy="190.0" r="3" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<circle cx="387.0" cy="190.0" r="3" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="220.0" y="220.0" font-size="13" text-anchor="middle" fill="#555555">All joints are pins: the bars can turn there.</text></svg>
