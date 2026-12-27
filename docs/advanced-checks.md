@@ -1,45 +1,59 @@
 # Advanced checks
 
-Basic checks test one formula with fixed numbers. The checks below are closer to real practice:
+A simple check tests one formula with fixed numbers. The checks on this page answer harder questions: *every* value in a
+range, *every* combination of loads, the *true* solution of an equation. They are general, so each serves many fields.
 
-- **`robust`**: a formula holds for *every* value of its inputs within their ranges (a strength
-  between its low and high value, a dimension within its tolerance).
-- **`combinations`**: a structure holds under *every* combination of its loads, not just the
-  ones someone tried.
-- **`linear-system`** and **`potential-network`**: the answer of a real solver, computed with
-  rounding errors, is within a proved distance of the exact answer, and within its limits.
-- **`buckling`**: a structure is stable up to a load factor, and not stable above another one;
-  each of its first buckling factors lies in a given range, and a computed buckled shape is
-  close to the true one.
-  Optionally, its sway under a side load or an initial crookedness is checked at a load level
-  (second-order analysis).
-- **`plastic-collapse`**: the load a ductile frame can carry is bracketed from both sides.
-- **`lp-optimal`**: a plan (a mix, a schedule, a dispatch) is the cheapest, within a gap.
-- **`equations`**: several equations solved together (a pipe network, a power grid) have exactly
-  one solution in a box around the program's answer, for every value of the parameters.
-- **`fault-tree`**: the probability of a system failure is at most a limit.
-- **`design-code`**: every check of a cited law or standard holds for every input in range.
-  The copy of the rule must be reviewed.
-- **`bar-error`**: a finite element solution on a bar is within a bound of every exact
-  solution, at every point.
-- **`plate-error`**: the energy of the error of a finite element solution on a rectangle, and a
-  guaranteed range for one number from it, such as an average over a region.
-- **`mode-frequencies`**: each natural frequency, by its number, lies in a given range; a
-  computed mode shape matches the true one (MAC at least a given value).
-- **`frequency-bands`**: no natural frequency of a structure lies in a band where something
-  shakes it, and all are above a limit.
-- **`root`**: an equation with no formula for its answer (a friction factor, a rate of return)
-  has a solution in a given range, for every value of the other inputs, and optionally only one.
+First find your question. Then see [an example from your field](#by-field), and read [the limits](#limits) of the check.
+For the most usual of them, [daily usage](daily-usage.md) has one line of Python. The others are written as a certificate:
+the example programs show how.
 
-Each check comes with a proof in Lean, so the checker never trusts the program that made the
-numbers. Each check still needs evidence that the model fits the real system (listed in its
-result). A check never shows that a real structure or device is safe.
+## Which check do I need?
+
+**A formula or an equation**
+
+| Your question | Check |
+|---|---|
+| Does a formula stay within a limit for *every* value of its inputs in their ranges? | [`robust`](kinds/robust.md), or `englib.proved` |
+| An equation has no formula for its answer (a friction factor, a rate of return). Is my answer right? Is it the only one? | [`root`](kinds/root.md) |
+| Several equations are solved together (pipes, a power grid). Is there exactly one solution near my program's answer? | [`equations`](kinds/equations.md) |
+| Does the true solution of a differential equation stay near my simulation, and within limits? | [`trajectory`](kinds/trajectory.md) |
+
+**A structure or a network**
+
+| Your question | Check |
+|---|---|
+| Is the solver's answer to `K u = f` close to the exact one, and within limits? | [`linear-system`](kinds/linear-system.md); for a network of pipes, heat or current, [`potential-network`](kinds/potential-network.md) |
+| Does it hold under *every* combination of its loads, not only those that somebody tried? | [`combinations`](kinds/combinations.md) |
+| Is it stable up to a load factor? How far does it sway when it is a little crooked? | [`buckling`](kinds/buckling.md) |
+| How much can a ductile frame carry before it falls? | [`plastic-collapse`](kinds/plastic-collapse.md) |
+| Is every natural frequency away from a machine? | [`frequency-bands`](kinds/frequency-bands.md) |
+| Where is each natural frequency, by its number? Does a mode shape match? | [`mode-frequencies`](kinds/mode-frequencies.md) |
+
+**A finite element result**
+
+| Your question | Check |
+|---|---|
+| How far is it from *every* exact solution, at every point of a bar? | [`bar-error`](kinds/bar-error.md) |
+| The same for a plate: the energy of the error, and a range for one number, such as an average | [`plate-error`](kinds/plate-error.md), [`tri-error`](kinds/tri-error.md) |
+| The same for a solid | [`brick-error`](kinds/brick-error.md) |
+
+**A decision**
+
+| Your question | Check |
+|---|---|
+| Is this plan (a mix, a schedule, a set of power plants) the cheapest? | [`lp-optimal`](kinds/lp-optimal.md) |
+| Is the probability of a failure below a limit? | [`fault-tree`](kinds/fault-tree.md) |
+| Does every check of a cited law or standard hold, for every input in range? The copy of the rule must be reviewed. | [`design-code`](kinds/design-code.md) |
+
+The checker never trusts the program that made the numbers, and its rules are proved in Lean. Each check still needs
+evidence that the model fits the real system: its answer lists what is needed. **A check never shows that a real structure
+or device is safe.**
 
 ## By field
 
-Every example builds a certificate that passes and one that fails, except in
-`new_checks_by_field.py`, where only three of the examples have a failing case. All data are
-invented.
+Every program has a case that passes and one that fails. (In `new_checks_by_field.py`, only three of the examples have a
+failing case.) All data are invented. There are more, for other checks, in
+[examples by problem](examples-by-problem.md).
 
 | Field | Question | Check | Example |
 |---|---|---|---|
@@ -199,39 +213,44 @@ Run one with `python3 examples/python/NAME.py`.
 
 ## Limits
 
-- `robust` can give a range wider than the true one when an input appears more than once in the
-  formula. The checker then also uses the slopes (the mean-value form), and cuts the input ranges
-  in half, again and again, up to 4096 pieces (`split` sets this). With slopes, each halving cuts
-  the excess by about four instead of two, so far fewer pieces are needed. Where the formula only
-  rises (or only falls) in an input, that input is fixed at the end of its range where the
-  formula is lowest (or highest), so it never needs cutting. For a positive formula the checker
-  also reads the slope of its logarithm, where products become sums, so a peak inside the ranges
-  (resonance, the best point of a solar panel) is found in seconds. A formula whose highest or
-  lowest point sits exactly at the end of a range with a slope of exactly 0 there, or whose parts
-  cancel each other in ways the logarithm does not undo, can still need many pieces.
-- `robust` handles `+ − × ÷`, whole powers, square roots, `exp`, `log`, `sin`, `cos`, `atan`,
-  `asin`, `π`, and tables of one or two inputs read on straight lines or on smooth curves (in
-  Python also `tan` and `acos`). A curve's ranges and slopes come from the control values of the
-  part being read, so they get tight on small ranges. A table is never read outside its points.
-  Tables have no derivative formula: checks that need one (such as `root` proving a root is the
-  only one) use slope ranges instead, which can be wider.
-- `buckling` uses the energy criterion for loads that keep their direction. Its second-order
-  check is linear: it takes imperfections as equivalent loads, and ignores yielding, cracking,
-  large rotations and what happens after buckling.
-- `trajectory` lets errors shrink when the system settles: by itself for cooling, draining and
-  mixing, and with new `coordinates` for systems that swing (springs, control loops). The checker
-  can find these coordinates itself (`findCoordinates`), and finds them again along the way: when
-  the system slowly changes (a tank that drains), and when it changes within each swing (a rubber
-  mount that gets much stiffer when pressed far). Each change of coordinates costs a little, so
-  such errors still grow slowly over many swings. A system that does not settle (an undamped
-  swing, growth) still has errors that grow, so only short runs of it pass. Paths are cubic curves, and each step's miss is bounded on
-  up to 16 pieces. Curves of higher degree are not checked: the rough part of the miss bound,
-  not the path, is now usually what limits the error.
-- `plastic-collapse` assumes ductile members (they yield and keep their strength) and ignores
-  buckling. This is the plastic theory itself, not a gap: for brittle members (cast iron, glass,
-  unreinforced masonry in tension), check the elastic forces instead, with `linear-system` for the
-  analysis and `robust` or `combinations` for the strength.
-- `root` with `"unique": true` proves the root is the only one *in the range*. It needs the
-  slope to stay above 0 (or below 0). When the slope range on the whole box is too wide, the
-  checker cuts the box into up to 4096 pieces (`split`) and checks each piece. A root that is
-  only barely unique (a slope very close to 0) can still be refused.
+**`robust`**
+
+- It reads `+ − × ÷`, whole powers, square roots, `exp`, `log`, `sin`, `cos`, `atan`, `asin`, `π`, and tables of one or two
+  inputs, read on straight lines or on smooth curves. In Python also `tan` and `acos`. From release 0.9.5 also `min`, `max`
+  and `abs`.
+- When an input appears more than once in the formula, the first range that the checker finds can be too wide. It then
+  looks at the slopes, and cuts the ranges of the inputs in half, again and again, up to 4096 pieces (`split` sets this).
+  With slopes, each cut makes the excess about four times smaller.
+- Where the formula only rises (or only falls) with an input, this input needs no cuts: its worst value is at an end.
+- A peak inside the ranges (resonance, the best point of a solar panel) is found in seconds: for a positive formula, the
+  checker also reads the slope of the logarithm, where products become sums.
+- Two cases can still need many pieces: a highest or lowest point exactly at the end of a range, with a slope of exactly 0
+  there; and parts that cancel each other in a way that the logarithm does not undo.
+- A table is never read outside its points. Tables have no formula for their slope: checks that need one, such as `root`
+  with `"unique": true`, use ranges of slopes, which can be wider.
+
+**`root`**
+
+- With `"unique": true` it proves that the solution is the only one *in the range*. For this, the slope must stay above 0,
+  or below 0. The checker cuts the range into up to 4096 pieces (`split`) and looks at each. A solution that is only just
+  unique (a slope very close to 0) can still be refused.
+
+**`buckling`**
+
+- It covers loads that keep their direction.
+- Its second-order check is linear: it takes a crooked shape as an extra load. It ignores yielding, cracks, large rotations,
+  and what happens after buckling.
+
+**`plastic-collapse`**
+
+- The members must be ductile: they yield and keep their strength. Buckling is not covered. This is the plastic theory
+  itself, not a gap. For brittle members (cast iron, glass, unreinforced masonry in tension), check the elastic forces: with
+  `linear-system` for the analysis, and `robust` or `combinations` for the strength.
+
+**`trajectory`**
+
+- When a system settles (cooling, draining, mixing), errors shrink by themselves. For systems that swing (springs, control
+  loops), this needs other `coordinates`. The checker can find them itself (`findCoordinates`), and finds them again on the
+  way when the system changes. Each change costs a little, so errors still grow slowly over many swings.
+- For a system that does not settle (a swing without damping, growth), errors grow. Only short runs of it pass.
+- Paths are cubic curves, and what each step misses is bounded on up to 16 pieces.

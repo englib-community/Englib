@@ -1,9 +1,193 @@
 # Certificate formats
 
-Englib reads many kinds of certificates, told apart by the `kind` field; they are listed below,
-each with a page of its own in [`kinds/`](kinds/).
+A **certificate** is a JSON file with a claim, and the numbers that show why it is true. Your program writes it, in any
+language. The checker, `englib-check`, reads it and calculates again.
 
-**Schemas.** Every kind has a JSON Schema, published on the website at
+This page is for people who write such files, or programs that write them. It has the rules for all certificates. Each
+**kind** of certificate has a page of its own, with its fields, its meaning and its limits: see [the kinds](#the-kinds).
+
+[A small example](#a-small-example) · [Numbers](#numbers) · [Arrays in files](#arrays-in-files) ·
+[Advice](#advice-margins-sensitivity-and-fixes) · [Bad news](#bad-news) · [The report](#the-report) ·
+[Schemas](#schemas) · [Versioning](#versioning) · [The kinds](#the-kinds)
+
+**You work in Python?** Then you rarely write these files yourself: see [daily usage](daily-usage.md).
+
+## A small example
+
+A person works 4 hours at 90 dBA, and 5/3 hours at 94.5 dBA. Does the day respect the noise limit of the United States?
+
+![The parts of a certificate: the kind, the rule, and the numbers](figures/certificate.svg)
+
+```bash
+englib-check day.json
+```
+
+```text
+OK   day.json  (dose 0.916666; evidence still needed: [the levels measured as the regulation requires (A-weighting, slow response), impulsive noise and the hearing conservation programme are other duties])
+```
+
+The field `kind` says which check to use. The other fields belong to this kind, and its page describes them
+([`noise-dose`](kinds/noise-dose.md)). The answer also says what the checker cannot know.
+
+| Exit status of `englib-check` | Meaning |
+|---|---|
+| 0 | every certificate is proved |
+| 1 | at least one was refused; with `--strict`, also if one proves [bad news](#bad-news) |
+| 2 | a wrong command, or a file that cannot be read |
+
+For a program, `--json` gives one JSON line for each certificate, and `--report` adds a [record](#the-report). The
+[examples](../examples/README.md) have a small helper for each language that writes and checks certificates.
+
+## Numbers
+
+Wherever a certificate gives an exact fraction (`rat` in the schemas), it may be
+written in any of three forms, read alike:
+
+- a JSON number, such as `0.1`, `-2.5e3` or `7`: its exact decimal value as written (`0.1` is
+  1/10). Nothing is rounded, and a floating-point number written by a program is read as the
+  decimal it wrote (Python, for instance, writes the shortest decimal that gives back the same
+  double). At most 100000 decimal places;
+- a string `"n/d"` or `"n"`, such as `"3/4"` or `"-7"`, for fractions that have no finite
+  decimal form;
+- an object `{"num": n, "den": d}`, the original form: **deprecated**. It is still read, and
+  will stay readable, so that certificates written before stay checkable; new certificates
+  use the two forms above (the schemas mark it `deprecated`).
+
+Integers may be arbitrarily large, and fractions need not be in lowest terms.
+
+Every theorem is about these exact values: a certificate from a program that computes in
+floating point says what it wrote, and a check of an equality (equilibrium, a residual) needs
+numbers that satisfy it exactly. Where they cannot, a kind can prove a bound on the error
+instead, as `linear-system` and `sparse-system` do for the answer of a linear solver. The Python
+package reads every form (`read_fraction`) and writes the short ones (`fraction_text`; `compact`
+turns a certificate written with objects into the short forms).
+
+## Arrays in files
+
+Wherever a certificate gives an array of numbers, it may give instead a reference to a file
+beside it (`arrayFile` in `common.schema.json`):
+
+```json
+"weights": {"file": "arrays/w0.npy", "sha256": "c6b32c1c…"}
+```
+
+- The file is a NumPy `.npy` file (versions 1 to 3, little- or big-endian, C or Fortran order),
+  or raw little-endian data with `"dtype"` and `"shape"` given in the reference.
+- Element types: `float16`, `float32`, `float64`; `bfloat16`, `float8_e5m2` and
+  `float8_e4m3fn`, named as in the Python package `ml_dtypes`, the 8-bit ones from the OCP 8-bit
+  Floating Point Specification (OFP8), Revision 1.0; and the integers `int8` to `int64`, `uint8`
+  to `uint64`. `ml_dtypes` saves its types in NumPy files as raw bytes (a void type), so the
+  reference must then give `"dtype"`.
+- Floating-point values are read exactly, as the binary interchange formats of IEEE 754-2019,
+  clause 3.4, define them (`Englib.Float.Binary.decode`). A value of `float32` is the fraction
+  it stands for, not a decimal near it. Infinities and NaNs are refused.
+- A model (`.onnx`) or a property (`.vnnlib`) needs neither `"dtype"` nor `"shape"`: the reference
+  stands for the list of the file's bytes, and the kinds that take such files
+  ([`onnx-vnnlib-proof`](kinds/onnx-vnnlib-proof.md)) decode them.
+- The path is relative to the certificate's folder, without `..`. The checker refuses the file
+  unless its SHA-256 is the one given, then checks the certificate as if the array had been
+  written in place of the reference. The meaning of every kind is unchanged, and the schemas
+  describe the certificate after this replacement.
+- The SHA-256 in the report (`--report`) is that of the certificate's text. That text holds the
+  hash of every file it refers to, so the report binds the files too.
+
+Such files are smaller and quicker to write than decimal text, and nothing is lost in a
+conversion to decimals. A 1000 × 1000 matrix of `float32` takes 4 MB as a `.npy` file, against
+20 MB as exact fractions in JSON. The checker never turns the array into text: it keeps the
+file's bytes, looks at each element once to refuse infinities and NaNs, and decodes each one
+when the kind reads it, straight into the exact number the kind keeps. Most kinds read the
+arrays so; a few read the certificate's text, and for those the arrays are written out as JSON
+text first.
+
+In Python, `array_file(folder, name, values, dtype)` writes a `.npy` file (NumPy is not needed)
+and returns the reference; `check(..., base=folder)` checks certificates given as dicts whose
+files are in `folder`, and `resolve` reads the arrays as the checker does. For any kind,
+`with_array_files(cert, folder)` moves every array of at least 1000 numbers to a file, when a
+binary file holds its numbers exactly (integers; fractions that are exactly binary64 numbers, as
+a solver's doubles are); other arrays, such as decimals like `0.1` (read as 1/10), stay in the
+certificate.
+
+The helpers of the other languages write `.npy` files too, for `float64` and `int64` arrays of
+one or two dimensions, and return the reference: `array_file` and `int_array_file` in C++
+(`englib.hpp`) and Rust, `arrayFile` in Java and TypeScript, the generic `array_file` in Fortran
+(`englib.f90`); each also has `check_files` (`checkFiles`) to check certificates already written
+to a folder, so that their files are found. `examples/*/noise_dose` writes and checks one
+certificate with its arrays in files in each language.
+
+The schemas of the kinds describe the certificate after the replacement: validate a certificate
+with file references after `resolve`, or against `common.schema.json#/$defs/arrayFile` where it
+refers to a file.
+
+## Advice: margins, sensitivity and fixes
+
+Some checks compare one value with a limit: a stopping distance, a stress, a settlement. For
+these, the checker also gives advice.
+
+- **When the check passes**, it says how much room is left. Example: `stopping distance 40.6,
+  limit 45 (9.77% to spare)`. Then, for each input alone, how far it can move before the
+  limit is reached: `speed +7.15% (to 15)`. Then how much 1% more of each input changes the
+  value: `speed +1.49%`. Inputs with a small effect matter less, so their tolerance can be
+  relaxed.
+- **When the check fails**, it gives the smallest change of one input that meets the limit:
+  `Fix: speed at most 14.9 (-46.8%)`.
+
+Each number is found by search, then computed again exactly at the value shown. It is advice,
+not a proof: it holds at that value, with the other inputs unchanged. The engineer decides.
+
+**Drift and ageing (`robust`).** An input may give a `drift`: how far its value may move over
+the service life, either way, as a fraction (`1/50` = 2%). The checker widens that input's
+range by it, so the proof covers the part when old as well as when new. The report names the
+inputs with drift.
+
+Kinds with room, sensitivity and fixes: `beam`, `braking`, `cable`, `deadweight`, `footing`,
+`grade`, `pipe-loss`, `risk`, `scaffold`, `spring`, `sprayer`, `stall`, `thermal-shock`,
+`torsion-box`. Kinds with a fix on failure: `bill`, `dosing`, `fatigue`, `hazard`, `landauer`,
+`motion-profile`, `recycling`, `runoff`, `storeys` (and room left on a pass),
+`weight-balance`. For `robust`, see its own margins, which are proved for whole input
+ranges.
+
+## Bad news
+
+A certificate can be right and prove that something is wrong, or that the question is not decided: a
+structure that can move (`mechanism`), a change in the data of a model in service (`ALARM`). The checker
+accepts it, since what it claims is proved, and says that it is bad news:
+
+* the text line starts with `WARN`, not `OK`, and gives the reason;
+* the JSON line has `"ok": true` and the field `badNews`, the reason in a few words. Without bad news
+  there is no such field;
+* the exit status stays 0, and a last line on standard error counts these certificates. With
+  `--strict` the exit status is 1: use it in scripts and tests.
+
+[`verdicts.json`](verdicts.json) classes every verdict of the checker. Four kinds have a verdict that is bad
+news in some cases only, and set `badNews` then: `design-of-experiments` when an effect of the model cannot
+be estimated, `covering-array` when a combination that can occur is in no test, `cash-flow` when the net
+present value is negative, and `single-points` when there is a single point of failure. A `requirements` or
+`assurance-case` certificate whose evidence passes and is bad news has `badNews` too. The GitHub Action
+fails on bad news unless its input `fail-on-bad-news` is `false`.
+
+## The report
+
+`englib-check --report FILE...` prints one JSON line per certificate, as `--json` does, with
+these fields added, so that a record of the check (for example a signed one) names exactly what
+was checked and by what:
+
+| Field | Meaning |
+|---|---|
+| `sha256` | the SHA-256 digest of the file's bytes (FIPS 180-4), 64 hexadecimal digits |
+| `englib` | the version of Englib (from `lakefile.toml`) |
+| `commit` | the environment variable `ENGLIB_COMMIT`: `scripts/englib-check` sets it to the git commit of the checkout, followed by `-modified` when the Lean sources differ from it; the container image holds the commit it was built from; `null` when unknown |
+| `lean` | the Lean version |
+| `verifier` | the Lean function that checked the certificate, for example `Englib.Cert.verifyDTSOSJson` |
+| `guarantee` | the type that function returns on success, for example `Englib.Cert.VerifiedDTSOS`: its proof fields are the theorems the verdict rests on |
+| `customBuild` | only in a [custom build](custom-checker.md): the certificate kinds that build has |
+
+The digest identifies the file; it is not part of any proof. `verifier` and `guarantee` come from
+a table generated by `scripts/schemas.py` (`Englib/Cert/Fields.lean`), and `Tests/CheckerReport.lean`
+checks that each function exists and returns that type.
+
+## Schemas
+
+Every kind has a JSON Schema, published on the website at
 `https://englib-community.github.io/Englib/schemas/<kind>.schema.json` (the file names are in
 [`schemas/`](../schemas/)). One combined schema covers every kind:
 [`englib-certificate.schema.json`](../schemas/englib-certificate.schema.json). It reads `kind` and
@@ -15,6 +199,14 @@ polynomial `poly`) are written once, in
 [`common.schema.json`](../schemas/common.schema.json), and referred to as
 `common.schema.json#/$defs/<name>`; a validator resolves these references like the combined
 schema's.
+
+## Versioning
+
+Breaking changes to the formats will bump the minor version (pre-1.0) and add
+a `"format"` field; current certificates have none. Equilibrium certificates
+written for v0.1 (no `kind` field) remain valid.
+
+## The kinds
 
 <!-- kinds:begin -->
 
@@ -622,156 +814,3 @@ The 474 kinds, by the field of the module that checks them. Each page gives the 
 A certificate without `kind` is a `truss-equilibrium` one. Any other `kind` is rejected.
 
 <!-- kinds:end -->
-
-## Numbers
-
-Wherever a certificate gives an exact fraction (`rat` in the schemas), it may be
-written in any of three forms, read alike:
-
-- a JSON number, such as `0.1`, `-2.5e3` or `7`: its exact decimal value as written (`0.1` is
-  1/10). Nothing is rounded, and a floating-point number written by a program is read as the
-  decimal it wrote (Python, for instance, writes the shortest decimal that gives back the same
-  double). At most 100000 decimal places;
-- a string `"n/d"` or `"n"`, such as `"3/4"` or `"-7"`, for fractions that have no finite
-  decimal form;
-- an object `{"num": n, "den": d}`, the original form: **deprecated**. It is still read, and
-  will stay readable, so that certificates written before stay checkable; new certificates
-  use the two forms above (the schemas mark it `deprecated`).
-
-Integers may be arbitrarily large, and fractions need not be in lowest terms.
-
-Every theorem is about these exact values: a certificate from a program that computes in
-floating point says what it wrote, and a check of an equality (equilibrium, a residual) needs
-numbers that satisfy it exactly. Where they cannot, a kind can prove a bound on the error
-instead, as `linear-system` and `sparse-system` do for the answer of a linear solver. The Python
-package reads every form (`read_fraction`) and writes the short ones (`fraction_text`; `compact`
-turns a certificate written with objects into the short forms).
-
-## Arrays in files
-
-Wherever a certificate gives an array of numbers, it may give instead a reference to a file
-beside it (`arrayFile` in `common.schema.json`):
-
-```json
-"weights": {"file": "arrays/w0.npy", "sha256": "c6b32c1c…"}
-```
-
-- The file is a NumPy `.npy` file (versions 1 to 3, little- or big-endian, C or Fortran order),
-  or raw little-endian data with `"dtype"` and `"shape"` given in the reference.
-- Element types: `float16`, `float32`, `float64`; `bfloat16`, `float8_e5m2` and
-  `float8_e4m3fn`, named as in the Python package `ml_dtypes`, the 8-bit ones from the OCP 8-bit
-  Floating Point Specification (OFP8), Revision 1.0; and the integers `int8` to `int64`, `uint8`
-  to `uint64`. `ml_dtypes` saves its types in NumPy files as raw bytes (a void type), so the
-  reference must then give `"dtype"`.
-- Floating-point values are read exactly, as the binary interchange formats of IEEE 754-2019,
-  clause 3.4, define them (`Englib.Float.Binary.decode`). A value of `float32` is the fraction
-  it stands for, not a decimal near it. Infinities and NaNs are refused.
-- A model (`.onnx`) or a property (`.vnnlib`) needs neither `"dtype"` nor `"shape"`: the reference
-  stands for the list of the file's bytes, and the kinds that take such files
-  ([`onnx-vnnlib-proof`](kinds/onnx-vnnlib-proof.md)) decode them.
-- The path is relative to the certificate's folder, without `..`. The checker refuses the file
-  unless its SHA-256 is the one given, then checks the certificate as if the array had been
-  written in place of the reference. The meaning of every kind is unchanged, and the schemas
-  describe the certificate after this replacement.
-- The SHA-256 in the report (`--report`) is that of the certificate's text. That text holds the
-  hash of every file it refers to, so the report binds the files too.
-
-Such files are smaller and quicker to write than decimal text, and nothing is lost in a
-conversion to decimals. A 1000 × 1000 matrix of `float32` takes 4 MB as a `.npy` file, against
-20 MB as exact fractions in JSON. The checker never turns the array into text: it keeps the
-file's bytes, looks at each element once to refuse infinities and NaNs, and decodes each one
-when the kind reads it, straight into the exact number the kind keeps. Most kinds read the
-arrays so; a few read the certificate's text, and for those the arrays are written out as JSON
-text first.
-
-In Python, `array_file(folder, name, values, dtype)` writes a `.npy` file (NumPy is not needed)
-and returns the reference; `check(..., base=folder)` checks certificates given as dicts whose
-files are in `folder`, and `resolve` reads the arrays as the checker does. For any kind,
-`with_array_files(cert, folder)` moves every array of at least 1000 numbers to a file, when a
-binary file holds its numbers exactly (integers; fractions that are exactly binary64 numbers, as
-a solver's doubles are); other arrays, such as decimals like `0.1` (read as 1/10), stay in the
-certificate.
-
-The helpers of the other languages write `.npy` files too, for `float64` and `int64` arrays of
-one or two dimensions, and return the reference: `array_file` and `int_array_file` in C++
-(`englib.hpp`) and Rust, `arrayFile` in Java and TypeScript, the generic `array_file` in Fortran
-(`englib.f90`); each also has `check_files` (`checkFiles`) to check certificates already written
-to a folder, so that their files are found. `examples/*/noise_dose` writes and checks one
-certificate with its arrays in files in each language.
-
-The schemas of the kinds describe the certificate after the replacement: validate a certificate
-with file references after `resolve`, or against `common.schema.json#/$defs/arrayFile` where it
-refers to a file.
-
-## Advice: margins, sensitivity and fixes
-
-Some checks compare one value with a limit: a stopping distance, a stress, a settlement. For
-these, the checker also gives advice.
-
-- **When the check passes**, it says how much room is left. Example: `stopping distance 40.6,
-  limit 45 (9.77% to spare)`. Then, for each input alone, how far it can move before the
-  limit is reached: `speed +7.15% (to 15)`. Then how much 1% more of each input changes the
-  value: `speed +1.49%`. Inputs with a small effect matter less, so their tolerance can be
-  relaxed.
-- **When the check fails**, it gives the smallest change of one input that meets the limit:
-  `Fix: speed at most 14.9 (-46.8%)`.
-
-Each number is found by search, then computed again exactly at the value shown. It is advice,
-not a proof: it holds at that value, with the other inputs unchanged. The engineer decides.
-
-**Drift and ageing (`robust`).** An input may give a `drift`: how far its value may move over
-the service life, either way, as a fraction (`1/50` = 2%). The checker widens that input's
-range by it, so the proof covers the part when old as well as when new. The report names the
-inputs with drift.
-
-Kinds with room, sensitivity and fixes: `beam`, `braking`, `cable`, `deadweight`, `footing`,
-`grade`, `pipe-loss`, `risk`, `scaffold`, `spring`, `sprayer`, `stall`, `thermal-shock`,
-`torsion-box`. Kinds with a fix on failure: `bill`, `dosing`, `fatigue`, `hazard`, `landauer`,
-`motion-profile`, `recycling`, `runoff`, `storeys` (and room left on a pass),
-`weight-balance`. For `robust`, see its own margins, which are proved for whole input
-ranges.
-
-## Bad news
-
-A certificate can be right and prove that something is wrong, or that the question is not decided: a
-structure that can move (`mechanism`), a change in the data of a model in service (`ALARM`). The checker
-accepts it, since what it claims is proved, and says that it is bad news:
-
-* the text line starts with `WARN`, not `OK`, and gives the reason;
-* the JSON line has `"ok": true` and the field `badNews`, the reason in a few words. Without bad news
-  there is no such field;
-* the exit status stays 0, and a last line on standard error counts these certificates. With
-  `--strict` the exit status is 1: use it in scripts and tests.
-
-[`verdicts.json`](verdicts.json) classes every verdict of the checker. Four kinds have a verdict that is bad
-news in some cases only, and set `badNews` then: `design-of-experiments` when an effect of the model cannot
-be estimated, `covering-array` when a combination that can occur is in no test, `cash-flow` when the net
-present value is negative, and `single-points` when there is a single point of failure. A `requirements` or
-`assurance-case` certificate whose evidence passes and is bad news has `badNews` too. The GitHub Action
-fails on bad news unless its input `fail-on-bad-news` is `false`.
-
-## The report
-
-`englib-check --report FILE...` prints one JSON line per certificate, as `--json` does, with
-these fields added, so that a record of the check (for example a signed one) names exactly what
-was checked and by what:
-
-| Field | Meaning |
-|---|---|
-| `sha256` | the SHA-256 digest of the file's bytes (FIPS 180-4), 64 hexadecimal digits |
-| `englib` | the version of Englib (from `lakefile.toml`) |
-| `commit` | the environment variable `ENGLIB_COMMIT`: `scripts/englib-check` sets it to the git commit of the checkout, followed by `-modified` when the Lean sources differ from it; the container image holds the commit it was built from; `null` when unknown |
-| `lean` | the Lean version |
-| `verifier` | the Lean function that checked the certificate, for example `Englib.Cert.verifyDTSOSJson` |
-| `guarantee` | the type that function returns on success, for example `Englib.Cert.VerifiedDTSOS`: its proof fields are the theorems the verdict rests on |
-| `customBuild` | only in a [custom build](custom-checker.md): the certificate kinds that build has |
-
-The digest identifies the file; it is not part of any proof. `verifier` and `guarantee` come from
-a table generated by `scripts/schemas.py` (`Englib/Cert/Fields.lean`), and `Tests/CheckerReport.lean`
-checks that each function exists and returns that type.
-
-## Versioning
-
-Breaking changes to the formats will bump the minor version (pre-1.0) and add
-a `"format"` field; current certificates have none. Equilibrium certificates
-written for v0.1 (no `kind` field) remain valid.

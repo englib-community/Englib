@@ -120,7 +120,8 @@ def guard() -> Svg:
 def pump_head() -> Svg:
     s = Svg(348, "The head lost in the pipe, and the head that the pump gives")
     fx, fy = axes(s, (44, 34, 424, 268), (0.8, 2.2), (0, 12),
-                  (0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 2.2), range(0, 13, 2), "speed of the water (m/s)", "Head (m)", (1, 0))
+                  (0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 2.2), range(0, 13, 2),
+                  "speed of the water (m/s)", "Head (m)", (1, 0))
 
     def head(lam, v):
         return lam * 500 / 0.2 * v**2 / (2 * 9.81)
@@ -218,7 +219,8 @@ def dispatch() -> Svg:
 
 
 def switching() -> Svg:
-    s = Svg(330, "The state stays inside ellipses that shrink at every step, whatever the switching")
+    s = Svg(330, "The state stays inside ellipses that shrink at every step, "
+                 "whatever the switching")
     modes = (((0.6, 0.5), (-0.3, 0.7)), ((0.7, -0.2), (0.6, 0.5)))
     # P and rho as englib.lyapunov(modes) gives them, rounded. The claim is checked again here.
     p, rho = (889.336, -147.638, 794.911), 0.7917
@@ -354,7 +356,7 @@ def certificate() -> Svg:
         s.text(298, y, a, 14, bold=True)
         s.text(298, y + 17, b, 13, fill=SOFT)
     s.line(140, 222, 140, 246, arrow=True)
-    s.box(8, 248, 424, 50, ["OK   complies", "or FAIL, with the reason"])
+    s.box(8, 248, 424, 50, ["OK: the day complies", "or FAIL, with the reason"])
     return s
 
 

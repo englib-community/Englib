@@ -1,7 +1,8 @@
 # A checker with only the kinds you need
 
 The published `englib-check` checks every certificate kind. For an embedded device, a small
-container or a web service that needs a few kinds, build a smaller one from the same code:
+container or a web service that needs a few kinds, build a smaller one from the same code. The full
+one has about 23 MB, and most users need nothing smaller. The script comes with release 0.9.5.
 
 ```bash
 python3 scripts/build_checker.py --list                       # the kinds of each field
