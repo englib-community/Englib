@@ -29,6 +29,7 @@
 | `Civil.Hydraulic.HeadLossLaw` | head-loss laws by name and version: quadratic, Hazen–Williams (`r Q \|Q\|^0.852`) | **the head drop is within the tolerance of the true loss**, checked with fractions on each side of the power; the loss never gives energy back |
 | `Civil.Hydraulic.OpenChannel` | water with a free surface | least energy at the critical depth; **water can only jump up** |
 | `Civil.Hydraulic.PipeNetwork` | water distribution networks: reservoirs, demands, a named head-loss law | **mass balance**, **power balance**, dissipation bound, certified flow direction, for states with an explicit energy tolerance |
+| `Civil.Hydraulic.PipeNetwork.SteadyState` | the exact steady state of a water network, over the reals; limits on the pressure at the nodes | **it exists and is unique**; **the certified heads are within (junctions × tolerance) of it**, so pressure limits proved with that margin hold in it |
 | `Civil.Hydrology.Reservoir` | reservoirs and floods | **never raises the peak of a flood** |
 | `Civil.Materials.ConcreteMix` | proportions of a concrete mix | scaling a mix keeps the water–cement ratio and scales the volume |
 | `Civil.Pavement` | road damage from axle loads (power law) | **two axles of half the load do less damage than one heavy axle** |

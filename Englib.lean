@@ -1082,6 +1082,7 @@ public import Englib.Civil.Hydraulic.HeadLossLaw.Defs
 public import Englib.Civil.Hydraulic.OpenChannel
 public import Englib.Civil.Hydraulic.PipeNetwork
 public import Englib.Civil.Hydraulic.PipeNetwork.Defs
+public import Englib.Civil.Hydraulic.PipeNetwork.SteadyState
 public import Englib.Civil.Hydrology.Reservoir
 public import Englib.Civil.Materials.ConcreteMix
 public import Englib.Civil.Pavement

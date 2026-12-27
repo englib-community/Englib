@@ -75,6 +75,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does a field get enough water this month? [`irrigation.py`](../examples/python/irrigation.py)
 - How much head does a pipe lose with turbulent flow? [`pipe_loss.py`](../examples/python/pipe_loss.py)
 - Do the flows and heads of a water network balance? [`pipe_network.py`](../examples/python/pipe_network.py)
+- Is there enough pressure at every point of a water network? [`pipe_pressure.py`](../examples/python/pipe_pressure.py)
 - Does a pump suit its pipes, and a heat exchanger its duty? [`pump_exchanger.py`](../examples/python/pump_exchanger.py)
 - Does an orifice pass enough water for every pressure and discharge coefficient? [`robust_orifice.py`](../examples/python/robust_orifice.py)
 - Does the pressure drop of a pipe stay below the pump head for every flow? [`robust_pipe.py`](../examples/python/robust_pipe.py)

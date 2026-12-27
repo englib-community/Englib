@@ -73,6 +73,67 @@ def balancedB (S : N.State) : Bool :=
 
 end State
 
+/-- The number of junctions: the nodes that are not reservoirs. -/
+def junctions : Nat := (List.finRange n).countP fun i => !N.reservoir i
+
+/-- **Every junction is linked to a reservoir**, in one pass over the nodes. `feed` gives for each
+junction a pipe that joins it to a node of lower `rank`, so that following these pipes ends at a
+reservoir. Both come from an untrusted search; `E` holds the pipes. What it proves: `Fed`
+(`PipeNetworkQ.fed_of_fedB`). -/
+def fedB (E : Array (Edge n)) (rank feed : Array Nat) : Bool :=
+  (List.finRange n).all fun i => N.reservoir i ||
+    match E[feed.getD i E.size]? with
+    | some e =>
+      (decide (e.u = i) && decide (rank.getD e.v 0 < rank.getD i 0)) ||
+        (decide (e.v = i) && decide (rank.getD e.u 0 < rank.getD i 0))
+    | none => false
+
+end PipeNetworkQ
+
+/-- What the pressure must be at the nodes. The pressure head at a node is its hydraulic head
+minus its elevation, `H i − z i`: the height of water that the pressure can hold up. Same length
+unit as the heads. -/
+structure PressureLimits (n : Nat) where
+  /-- Elevation of each node, from the same level as the heads. -/
+  elevation : Fin n → Rat
+  /-- The least pressure head allowed at each node; `none`: no lower limit there. -/
+  low : Fin n → Option Rat
+  /-- The largest pressure head allowed at each node; `none`: no upper limit there. -/
+  high : Fin n → Option Rat
+
+namespace PressureLimits
+
+variable {n : Nat} (P : PressureLimits n)
+
+/-- The node has a limit, low or high. -/
+def limited (i : Fin n) : Bool := (P.low i).isSome || (P.high i).isSome
+
+/-- The pressure head at node `i`, for the heads `H`, keeps the limits there with `margin` to
+spare. -/
+def nodeOk (H : Fin n → Rat) (margin : Rat) (i : Fin n) : Bool :=
+  (match P.low i with
+    | some p => decide (p + margin ≤ H i - P.elevation i)
+    | none => true) &&
+  match P.high i with
+    | some p => decide (H i - P.elevation i + margin ≤ p)
+    | none => true
+
+end PressureLimits
+
+namespace PipeNetworkQ
+
+variable {n : Nat} {N : PipeNetworkQ n}
+
+/-- **The pressure check**: the tolerance is not negative, every junction is linked to a
+reservoir, some node has a limit, and every limit is kept with `junctions × tol` to spare. That
+margin covers the distance from the certified heads to the exact ones
+(`PipeNetwork.SteadyState.head_dist_le`). -/
+def State.pressureB (S : N.State) (tol : Rat) (P : PressureLimits n) (rank feed : Array Nat) :
+    Bool :=
+  let margin := (N.junctions : Rat) * tol
+  decide (0 ≤ tol) && N.fedB N.graph.edges.toArray rank feed &&
+    (List.finRange n).any P.limited && (List.finRange n).all (P.nodeOk S.head margin)
+
 end PipeNetworkQ
 
 end Englib

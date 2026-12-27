@@ -85,7 +85,7 @@ With `--json`, one JSON object per certificate is printed per line:
 `"mechanism"`; Lyapunov certificates report `"verdict": "exponentially-stable"`,
 `"states"` and `"rho"` (discrete time) or `"alpha"` (continuous time); designs report
 `"verdict": "design-ok"`, `"nodes"`, `"elements"`, `"bucklingFactor"` and `"bucklingLaw"`; pipe
-networks report `"verdict": "steady-state"`, `"nodes"`, `"pipes"`,
+networks report `"verdict": "steady-state"` or `"pressure-ok"`, `"nodes"`, `"pipes"`,
 `"tolerance"` and `"supply"`; DC power flows report `"verdict": "secure"` or `"n-1-secure"`,
 `"buses"`, `"lines"` and `"slackInjection"`; frequency certificates report
 `"verdict": "frequency-bound"`, `"dofs"`, `"lambda"` and, with a trial vector,

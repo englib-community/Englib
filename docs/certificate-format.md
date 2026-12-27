@@ -262,7 +262,7 @@ The 474 kinds, by the field of the module that checks them. Each page gives the 
 | `"frame-removal"` | a plane frame stands without each listed member (a column lost in an accident), by the static theorem | [Frame removal (alternate load path) certificates](kinds/frame-removal.md) |
 | `"joists"` | each floor joist bends less than its limit | [Joist certificates](kinds/joists.md) |
 | `"lifts"` | each crane lift is within the crane's load chart | [Lift certificates](kinds/lifts.md) |
-| `"pipe-network"` | a water network state satisfies continuity exactly and energy within a tolerance | [Pipe network certificates](kinds/pipe-network.md) |
+| `"pipe-network"` | a water network state satisfies continuity exactly and energy within a tolerance; with elevations, the pressure at the nodes stays within limits in the exact steady state | [Pipe network certificates](kinds/pipe-network.md) |
 | `"rc-interaction"` | planes of strain of a reinforced concrete section, each within the strain limits, give exactly the claimed axial force and moment (points of its interaction diagram; no code rule) | [Reinforced concrete interaction certificates](kinds/rc-interaction.md) |
 | `"retaining-wall"` | a gravity retaining wall neither slides nor tips over | [Retaining wall certificates](kinds/retaining-wall.md) |
 | `"space-frame"` | a frame in three dimensions is in equilibrium (six components at every member and node) and every member is strong enough in its own axes (axial force, two shears, torque, two bending moments) | [Space frame certificates](kinds/space-frame.md) |

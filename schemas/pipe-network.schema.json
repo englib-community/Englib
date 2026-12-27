@@ -100,6 +100,60 @@
           "minimum": 0
         }
       }
+    },
+    "elevations": {
+      "$ref": "common.schema.json#/$defs/vector",
+      "description": "Elevation of each node (n entries), from the same level as the heads. Needed by the limits of the pressure, and refused without one."
+    },
+    "minPressureHead": {
+      "description": "Least pressure head H - z allowed. One number: at every junction. A list: one entry per node, null where there is no limit.",
+      "oneOf": [
+        {
+          "$ref": "common.schema.json#/$defs/rat"
+        },
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "common.schema.json#/$defs/rat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "maxPressureHead": {
+      "description": "Largest pressure head H - z allowed. One number: at every junction. A list: one entry per node, null where there is no limit.",
+      "oneOf": [
+        {
+          "$ref": "common.schema.json#/$defs/rat"
+        },
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "common.schema.json#/$defs/rat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      ]
     }
+  },
+  "dependentRequired": {
+    "minPressureHead": [
+      "elevations"
+    ],
+    "maxPressureHead": [
+      "elevations"
+    ]
   }
 }
