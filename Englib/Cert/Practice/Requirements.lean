@@ -182,3 +182,31 @@ def verifyRequirements (c : RequirementsLit) (certs : String → Option String) 
   else throw "requirements: the tracing does not close (a problem in the checker: please report)"
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.PracticeRequirements
+
+open Englib.Run Englib.Cert
+
+/-- Checks `requirements` certificates: the certificates they point to first, then the tracing. -/
+def checkRequirements : KindCheck := .referring fun contents =>
+  let lit := Json.parse contents >>= fromJson? (α := RequirementsLit)
+  ((lit.toOption.map requirementCertificates).getD [], fun certs report => do
+    match lit >>= fun c => verifyRequirements c certs with
+    | .ok V =>
+      let ev := V.unchecked
+      report true [("kind", "requirements"), ("verdict", "traced"), ("evidenceNeeded", toJson ev)]
+        s!"  ({V.n} requirements, each shown or split; Englib certificates checked: \
+          {V.certificates}; evidence still needed: {ev})"
+    | .error e =>
+      report false [("kind", "requirements"), ("error", e)] s!": {e}")
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "requirements", check := checkRequirements }]
+
+end Englib.Cert.Kinds.PracticeRequirements

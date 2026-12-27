@@ -98,6 +98,7 @@ public import Englib.Cert.Civil.Hydraulic.PipeNetwork
 public import Englib.Cert.Civil.Seismic.Storeys
 public import Englib.Cert.Civil.Timber.Joist
 public import Englib.Cert.Civil.Truss.Design
+public import Englib.Cert.Civil.Truss.Equilibrium
 public import Englib.Cert.Civil.Truss.Stability
 public import Englib.Cert.Communications.AlohaThroughput
 public import Englib.Cert.Communications.DiffusionTime
@@ -417,6 +418,7 @@ public import Englib.Cert.OtherEngineering.Sprayer
 public import Englib.Cert.OtherEngineering.StrainGauge
 public import Englib.Cert.OtherEngineering.Wheatstone
 public import Englib.Cert.Practice.Assembly
+public import Englib.Cert.Practice.AssuranceCase
 public import Englib.Cert.Practice.Availability
 public import Englib.Cert.Practice.Budget
 public import Englib.Cert.Practice.CalibrationChain
@@ -429,6 +431,7 @@ public import Englib.Cert.Practice.FaultSpread
 public import Englib.Cert.Practice.Margin
 public import Englib.Cert.Practice.MixUps
 public import Englib.Cert.Practice.OperatingRange
+public import Englib.Cert.Practice.Requirements
 public import Englib.Cert.Practice.Risk
 public import Englib.Cert.Practice.SinglePoints
 public import Englib.Cert.Practice.SpannerSwing
@@ -467,8 +470,9 @@ not edit by hand.
 
 namespace Englib.Cert
 
-/-- Every certificate kind of every checker module, with its handler and help lines. -/
-def allKinds : List KindEntry := List.flatten [
+/-- Every certificate kind of every checker module, with its handler and help lines: one list per
+module (they are not joined, which would cost time at every start). -/
+def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.AerospaceEclipseBattery.kinds,
   Englib.Cert.Kinds.AerospaceEscape.kinds,
   Englib.Cert.Kinds.AerospaceGlideReach.kinds,
@@ -561,6 +565,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CivilSeismicStoreys.kinds,
   Englib.Cert.Kinds.CivilTimberJoist.kinds,
   Englib.Cert.Kinds.CivilTrussDesign.kinds,
+  Englib.Cert.Kinds.CivilTrussEquilibrium.kinds,
   Englib.Cert.Kinds.CivilTrussStability.kinds,
   Englib.Cert.Kinds.CommunicationsAlohaThroughput.kinds,
   Englib.Cert.Kinds.CommunicationsDiffusionTime.kinds,
@@ -880,6 +885,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.OtherEngineeringStrainGauge.kinds,
   Englib.Cert.Kinds.OtherEngineeringWheatstone.kinds,
   Englib.Cert.Kinds.PracticeAssembly.kinds,
+  Englib.Cert.Kinds.PracticeAssuranceCase.kinds,
   Englib.Cert.Kinds.PracticeAvailability.kinds,
   Englib.Cert.Kinds.PracticeBudget.kinds,
   Englib.Cert.Kinds.PracticeCalibrationChain.kinds,
@@ -892,6 +898,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.PracticeMargin.kinds,
   Englib.Cert.Kinds.PracticeMixUps.kinds,
   Englib.Cert.Kinds.PracticeOperatingRange.kinds,
+  Englib.Cert.Kinds.PracticeRequirements.kinds,
   Englib.Cert.Kinds.PracticeRisk.kinds,
   Englib.Cert.Kinds.PracticeSinglePoints.kinds,
   Englib.Cert.Kinds.PracticeSpannerSwing.kinds,

@@ -42,6 +42,12 @@ program of a few megabytes; `scripts/check_layers.py` refuses a run-time module 
 Mathlib, and CI checks that the program has no Mathlib code and gives the interpreter's answers
 (`scripts/check_light.py`).
 
+A table that a checker reads (a catalog, a law's coefficients) is computed when the program starts,
+even if no certificate needs it, because Lean initialises every constant that has no argument.
+When that takes more than a few microseconds, write `@[macro_inline] def table : ... := ...`: the
+compiler then puts the table where it is used and computes it once, on first use. Proofs see the
+same definition.
+
 `scripts/lightify.py CHECKER...` does the split as far as it goes alone, and Lean decides: a
 definition that does not compile without Mathlib stays in the model, a checker theorem that does
 not moves to `Meaning`. A definition over any field gets a copy over `Rat` (`∑` as a sum of

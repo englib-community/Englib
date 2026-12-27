@@ -63,8 +63,9 @@ not edit by hand.
 
 namespace Englib.Cert
 
-/-- Every certificate kind of every checker module, with its handler and help lines. -/
-def allKinds : List KindEntry := List.flatten [
+/-- Every certificate kind of every checker module, with its handler and help lines: one list per
+module (they are not joined, which would cost time at every start). -/
+def allKinds : List (List KindEntry) := [
 """
 
 

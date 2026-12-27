@@ -40,3 +40,21 @@ run_cmd do
       unless env.contains g.toName do throwError "{kind}: no type {g}"
       unless c.type.getUsedConstants.contains g.toName do
         throwError "{kind}: {f} does not return {g}"
+
+/-! ## Custom builds of the checker -/
+
+open Englib.Cert Englib.Cert.Driver in
+/-- A build with one kind, for the tests below. -/
+def oneKind : List (List KindEntry) := only ["beam"] allKinds
+
+open Englib.Cert Englib.Cert.Driver in
+#guard kindNames oneKind = ["beam"]
+
+/- The full checker has exactly the kinds of the schemas, each once. -/
+open Englib.Cert Englib.Cert.Driver in
+#guard (kindNames allKinds).mergeSort = knownFields.map (·.1) && (kindNames allKinds).Nodup
+
+/- A kind left out of a custom build is told from a misspelt one, and from the build's own. -/
+open Englib.Cert Englib.Cert.Driver in
+#guard (notInBuild oneKind true "pump").isSome && (notInBuild oneKind true "beam").isNone &&
+  (notInBuild oneKind true "baem").isNone && (notInBuild oneKind false "pump").isNone

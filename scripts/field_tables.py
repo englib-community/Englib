@@ -28,7 +28,6 @@ import re
 import sys
 from pathlib import Path
 
-from kinds_index import BUILT_IN
 
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "Englib"
@@ -115,7 +114,6 @@ def checker_rows() -> list[str]:
     rows = []
     for f in sorted((LIB / "Cert").rglob("*.lean")):
         kinds = re.findall(r'kind := "([a-z0-9-]+)"', f.read_text(encoding="utf-8"))
-        kinds += [k for k, m in BUILT_IN.items() if m == module_name(f)]
         if kinds:
             reads = ", ".join(f'[`"{k}"`](../kinds/{where[k]})' if k in where else f'`"{k}"`'
                               for k in kinds)

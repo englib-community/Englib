@@ -467,6 +467,10 @@ inductive KindCheck where
   | json (f : Json → SimpleResult)
   /-- Its own report. -/
   | custom (f : String → String → Report → IO Unit)
+  /-- A certificate that points to other certificates. From its text: their files (relative to its
+  own folder), and its own report given the result of checking each file (`none` if it passes, the
+  reason otherwise). -/
+  | referring (f : String → List String × ((String → Option String) → Report → IO Unit))
 
 /-- One certificate kind of the command-line checker: its name, its handler and its lines in the
 help text (empty for none). Each field lists its kinds in `Englib.Cert.<Field>.kinds`. -/

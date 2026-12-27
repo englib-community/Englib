@@ -127,6 +127,8 @@ jobs:
         run: |
           lake build englib-check
           python3 scripts/check_light.py
+      - name: Custom builds of the checker (the same answers, the other kinds refused)
+        run: python3 scripts/check_custom.py
 
   action:
     name: Reusable GitHub Action (englib-check)

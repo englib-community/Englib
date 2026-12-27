@@ -176,3 +176,29 @@ def checkJson (s : String) : Bool := (verifyJson s).toBool
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CivilTrussEquilibrium
+
+open Englib.Run Englib.Cert
+
+/-- Checks `truss-equilibrium` certificates (the kind of a certificate without `kind`). -/
+def checkTrussEquilibrium : KindCheck := .custom fun _ contents report => do
+  match verifyJson contents with
+  | .ok V =>
+    report true [("kind", "truss-equilibrium"), ("nodes", V.n), ("dim", V.d),
+      ("elements", V.mesh.numElements)]
+      s!"  (nodes = {V.n}, dim = {V.d}, elements = {V.mesh.numElements})"
+  | .error e =>
+    report false [("kind", "truss-equilibrium"), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "truss-equilibrium", check := checkTrussEquilibrium,
+    help := "  kind = truss-equilibrium (default): nodal equilibrium of a claimed solution\n" }]
+
+end Englib.Cert.Kinds.CivilTrussEquilibrium

@@ -33,6 +33,7 @@ PAGES = {  # source -> (output, navigation title or None)
     "docs/machine-learning.md": ("machine-learning.html", "Machine learning"),
     "docs/organization.md": ("organization.html", "Organisation"),
     "docs/certificate-format.md": ("certificate-format.html", "Certificates"),
+    "docs/custom-checker.md": ("custom-checker.html", None),
     "docs/architecture.md": ("architecture.html", "Architecture"),
     "docs/roadmap.md": ("roadmap.html", "Roadmap"),
     "docs/state-of-the-art.md": ("state-of-the-art.html", None),

@@ -23,8 +23,7 @@ It also writes the table of docs/certificate-kinds.md (everything from the line 
 on): each kind, its claim, and the Python examples that call one of its producers (the functions
 of python/englib_cert whose code names the kind, see scripts/py_exports.py).
 
-Rules checked: every kind that a checker module lists (or Check.lean reads itself, `BUILT_IN`)
-has exactly one row, every row names such a kind, and a page is named after the first kind of its table.
+Rules checked: every kind that a checker module lists has exactly one row, every row names such a kind, and a page is named after the first kind of its table.
 """
 
 from __future__ import annotations
@@ -43,16 +42,12 @@ EVERY_LANGUAGE = "truss-equilibrium"
 KINDS = ROOT / "docs" / "kinds"
 CERT = ROOT / "Englib" / "Cert"
 BEGIN, END = "<!-- kinds:begin -->", "<!-- kinds:end -->"
-#: Kinds that Englib/Cert/Check.lean reads itself, with the checker module behind them.
-BUILT_IN = {"truss-equilibrium": "Cert.Civil.Truss.Equilibrium",
-            "requirements": "Cert.Practice.Requirements",
-            "assurance-case": "Cert.Practice.AssuranceCase"}
 ROW = re.compile(r'^\| `"([a-z0-9-]+)"` \| (.+) \|$')
 
 
 def handlers() -> dict[str, str]:
     """Each kind a checker module lists, and the folder (group) of that module."""
-    out = {k: m.split(".")[1] for k, m in BUILT_IN.items()}
+    out = {}
     for f in sorted(CERT.rglob("*.lean")):
         for m in re.finditer(r'kind := "([a-z0-9-]+)"', f.read_text(encoding="utf-8")):
             rel = f.relative_to(CERT).parts

@@ -40,10 +40,7 @@ FIELDS_LEAN = ROOT / "Englib" / "Cert" / "Fields.lean"
 # Kinds read with more than one Lean structure (the others match one structure exactly).
 READERS = {"truss-design": ["Englib.Cert.TrussCert", "Englib.Cert.DesignLit"],
            "quantized-net-gap": ["Englib.Cert.QuantGapLit", "Englib.Cert.QuantGapGraphLit"]}
-CHECK_LEAN = ROOT / "Englib" / "Cert" / "Check.lean"
 LAKEFILE = ROOT / "lakefile.toml"
-# The function that checks the default kind (Check.lean has no `kind == "..."` test for it).
-DEFAULT_VERIFIER = "verifyJson"
 VERIFIER = re.compile(r"\bverify[A-Z]\w*")
 
 
@@ -54,19 +51,12 @@ def version() -> str:
 
 def guarantees() -> dict[str, tuple[str, str]]:
     """Each kind, the function of Englib.Cert that checks it (the first `verify...` in the
-    handler that its checker module lists for it, or after the kind's test in
-    Check.lean) and the type of what that function returns on success, whose
-    proof fields are the theorems the verdict rests on. Tests/CheckerReport.lean checks both names
-    against the compiled library."""
-    src = CHECK_LEAN.read_text()
+    handler that its checker module lists for it) and the type of what that function returns on
+    success, whose proof fields are the theorems the verdict rests on. Tests/CheckerReport.lean
+    checks both names against the compiled library."""
     defs = "\n".join(f.read_text() for f in sorted((ROOT / "Englib" / "Cert").rglob("*.lean")))
-    found = {DEFAULT_KIND: DEFAULT_VERIFIER}
-    for m in re.finditer(r'kind == "([a-z0-9-]+)"', src):
-        found.setdefault(m.group(1), VERIFIER.search(src, m.end()).group(0))
-    for k, v in kind_handlers().items():
-        found.setdefault(k, v)
     out = {}
-    for k, f in found.items():
+    for k, f in kind_handlers().items():
         d = re.search(r"\bdef " + f + r"\b(.*?):=", defs, re.S)
         ty = d.group(1).split("Except String")[-1].strip() if d else "?"
         ty = re.sub(r"^\((.*)\)$", r"\1", ty)
@@ -244,9 +234,7 @@ def main() -> int:
                                 f"{best}: only in Lean {sorted(sets[best] - p)}, only in the "
                                 f"schema {sorted(p - sets[best])}")
     # 3. Every kind the checker accepts has a schema.
-    src = (ROOT / "Englib" / "Cert" / "Check.lean").read_text()
-    accepted = set(re.findall(r'kind == "([a-z0-9-]+)"', src)) | set(kind_handlers())
-    for k in sorted(accepted - set(kinds)):
+    for k in sorted(set(kind_handlers()) - set(kinds)):
         problems.append(f"kind {k}: no schema in schemas/")
     # 4. Example certificates match their schemas.
     try:
