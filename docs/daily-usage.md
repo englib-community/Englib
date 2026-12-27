@@ -282,7 +282,7 @@ for q in (0.05, 0.06):                                      # inflow, m³/s
 ```
 
 ```text
-PROVED  path of 1 state(s) over t ∈ [0, 600] within limits: every true solution stays within 0.000002658 of the path in every value, from 0.000000 to 600.000000, and within the limits
+PROVED  path of 1 state(s) over t ∈ [0, 600] within limits: every true solution stays within 0.000002658 of the path in every value (errors measured in the new coordinates), from 0.000000 to 600.000000, and within the limits
 NOT PROVED  path of 1 state(s) over t ∈ [0, 600] within limits: h may go up to 1.503477 on step 49 (from 163.256121 to 168.803628), above the limit 1.500000
 ```
 
