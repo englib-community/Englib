@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Englib for civil engineers: calculations that are proved (slides)</title>
+<meta name="description" content="Englib slides for civil engineers: a floor beam, a column, a truss,
+a frame, a footing and a water network, each with its proof. The text version of
+civil-engineering.pdf.">
+<!--
+  The HTML version of docs/slides/civil-engineering.tex. No outside fonts, scripts
+  or styles; the figures are those of docs/civil-guide (the style and script are those of index.html). Keep the <h2> titles equal to the
+  frame titles of the .tex, in order: scripts/check_slides.py checks it in CI.
+-->
+<style>
+:root {
+  --blue: #1f4e79; --green: #2e7d32; --red: #b23b3b; --grey: #5f6b76;
+  --light: #edf2f7; --page: #dfe5ea; --card: #ffffff; --fg: #1d2329;
+  --codebg: #f4f6f8; --border: #c9d3dc; --head-fg: #ffffff; --okbg: #e8f3e9; --nobg: #f8eaea;
+  --mono: ui-monospace, "DejaVu Sans Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono",
+    monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", "Noto Sans", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --blue: #9cc3ea; --green: #7cc982; --red: #ff8a7a; --grey: #a7b3bf;
+    --light: #1d2a38; --page: #0b0f14; --card: #121820; --fg: #e6ebf0;
+    --codebg: #18212b; --border: #33414f; --head-fg: #0b0f14; --okbg: #17301b; --nobg: #3a1f1f;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--sans); color: var(--fg); background: var(--page);
+  line-height: 1.45; }
+a { color: var(--blue); }
+.slide a { overflow-wrap: anywhere; }
+a:focus-visible, button:focus-visible, pre:focus-visible {
+  outline: 3px solid var(--green); outline-offset: 2px; }
+code, pre { font-family: var(--mono); }
+code { font-size: 0.92em; }
+.alert { color: var(--red); font-weight: 600; }
+.muted { color: var(--grey); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; z-index: 20; background: var(--card); padding: 6px 10px; }
+
+/* header of the page */
+.topbar { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center;
+  justify-content: space-between; padding: 10px 16px; background: var(--blue);
+  color: var(--head-fg); }
+.topbar a { color: var(--head-fg); font-weight: 600; }
+.topbar .brand { font-weight: 700; font-size: 18px; }
+.topbar nav { display: flex; gap: 14px; flex-wrap: wrap; font-size: 15px; }
+.note { font-size: 14px; color: var(--grey); margin: 10px 16px 0; }
+
+/* slides */
+.slide { background: var(--card); position: relative; }
+.slide > header { background: var(--blue); color: var(--head-fg); padding: 12px 18px;
+  border-bottom: 3px solid var(--green); }
+.slide h2 { margin: 0; font-size: 1.2em; line-height: 1.25; }
+.slide .body { padding: 14px 18px 12px; }
+.slide .slidenum { display: block; text-align: right; padding: 0 12px 6px; font-size: 13px;
+  color: var(--grey); }
+.slide ul { margin: 0.3em 0 0.6em; padding-left: 1.2em; }
+.slide li { margin: 0.18em 0; }
+.slide h3 { margin: 0.1em 0 0.3em; font-size: 1em; color: var(--blue); }
+.slide p { margin: 0.35em 0; }
+.box { background: var(--light); border-left: 4px solid var(--blue); border-radius: 4px;
+  padding: 0.5em 0.8em; margin: 0 0 0.6em; }
+.box.ok { border-left-color: var(--green); }
+.box.warn { border-left-color: var(--red); }
+.box h3 { margin-top: 0; }
+.cols, .three { display: grid; grid-template-columns: 1fr; gap: 0.6em 1.4em; }
+.cols > *, .three > * { min-width: 0; }
+.small { font-size: 0.9em; }
+.smaller { font-size: 0.82em; }
+
+pre { background: var(--codebg); border: 1px solid var(--border); border-radius: 3px;
+  padding: 8px 10px; margin: 0.3em 0 0.6em; overflow-x: auto; font-size: 13px;
+  line-height: 1.35; }
+pre.ok { background: var(--okbg); }
+pre.no { background: var(--nobg); }
+pre .k { color: var(--blue); font-weight: 700; }
+pre .c { color: var(--grey); font-style: italic; }
+pre .s { color: var(--green); }
+.okw { color: var(--green); font-weight: 700; }
+.now { color: var(--red); font-weight: 700; }
+
+table { border-collapse: collapse; width: 100%; font-size: 0.88em; }
+th, td { text-align: left; vertical-align: top; padding: 4px 6px;
+  border-bottom: 1px solid var(--border); }
+thead th { border-bottom: 2px solid var(--blue); }
+
+/* a row of boxes with arrows (the chain of libraries, the flow of a check) */
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 0.3em 0 0.7em; }
+.flow .step { flex: 1 1 150px; background: var(--light); border: 1.5px solid var(--blue);
+  border-radius: 5px; padding: 0.45em 0.6em; text-align: center; }
+.flow .step.ok { border-color: var(--green); }
+.flow .step b { display: block; }
+.flow .arrow { align-self: center; color: var(--blue); font-size: 1.4em; }
+
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; text-align: center;
+  margin: 0.4em 0 0.8em; }
+.stats .n { display: block; font-size: 2.2em; font-weight: 700; color: var(--blue);
+  line-height: 1.1; }
+.taxo { columns: 1; column-gap: 2em; margin: 0.3em 0 0.6em; padding-left: 1.2em; }
+.taxo li { break-inside: avoid; }
+
+.titleslide .band { background: var(--blue); color: var(--head-fg); padding: 28px 22px 18px;
+  border-bottom: 4px solid var(--green); }
+.titleslide h1 { margin: 0; font-size: 52px; line-height: 1; }
+.titleslide .tag { color: var(--blue); font-size: 1.25em; padding: 18px 22px 4px; margin: 0; }
+.titleslide .meta { color: var(--grey); padding: 4px 22px 22px; margin: 0; }
+
+/* narrow screens: a column of cards */
+.deck { max-width: 980px; margin: 0 auto; padding: 12px 10px 40px; }
+.deck .slide { margin: 0 0 18px; border-radius: 6px; overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.18); font-size: 17px; }
+.controls { display: none; }
+@media (min-width: 640px) {
+  .cols { grid-template-columns: 1fr 1fr; }
+  .three { grid-template-columns: 1fr 1fr 1fr; }
+  .stats { grid-template-columns: 1fr 1fr 1fr; }
+  .taxo { columns: 3; }
+}
+
+/* wide screens: one 16:9 slide at a time */
+@media (min-width: 900px) and (orientation: landscape) {
+  html.present, html.present body { height: 100%; overflow: hidden; background: #0d1218; }
+  html.present .topbar, html.present .note { display: none; }
+  html.present .deck { position: fixed; inset: 0; max-width: none; margin: 0; padding: 0; }
+  html.present .deck .slide {
+    display: none; position: absolute; left: 50%; top: calc(50% - 22px); width: 1280px;
+    height: 720px; margin: 0; transform: translate(-50%, -50%) scale(var(--scale, 1));
+    transform-origin: center center; border-radius: 0; box-shadow: none; font-size: 29px;
+    overflow: auto; }
+  html.present .deck .slide.active { display: block; }
+  html.present .slide > header { padding: 14px 34px; }
+  html.present .slide h2 { font-size: 36px; }
+  html.present .slide .body { padding: 16px 34px 40px; }
+  html.present .cols { grid-template-columns: 1fr 1fr; }
+  html.present .cols.wr { grid-template-columns: 0.75fr 1.25fr; }
+  html.present .cols.wl { grid-template-columns: 1.4fr 0.6fr; }
+  html.present .cols.wc { grid-template-columns: 1.1fr 0.9fr; }
+  html.present .taxo { font-size: 20px; }
+  html.present .three { grid-template-columns: 1fr 1fr 1fr; }
+  html.present pre { font-size: 21px; white-space: pre; }
+  html.present pre.tight { font-size: 17.5px; }
+  html.present .small { font-size: 25px; }
+  html.present .smaller { font-size: 23px; }
+  html.present table { font-size: 26px; }
+  html.present .slide .slidenum { position: absolute; padding: 0; font-size: 14px; right: 18px;
+    bottom: 10px; }
+  html.present .titleslide .band { padding: 130px 70px 34px; }
+  html.present .titleslide h1 { font-size: 110px; }
+  html.present .titleslide .tag { font-size: 34px; padding: 40px 70px 10px; }
+  html.present .titleslide .meta { font-size: 22px; padding: 10px 70px; }
+  html.present .controls { display: flex; position: fixed; left: 0; right: 0; bottom: 0;
+    height: 44px; padding: 0 14px; gap: 10px; align-items: center; justify-content: flex-end;
+    z-index: 10; font-size: 15px; color: #e9eef3; background: #0d1218; }
+  html.present .controls button, html.present .controls a { background: #24313f;
+    color: #e9eef3; border: 1px solid #3c4d5e; border-radius: 4px; padding: 5px 11px;
+    font-size: 14px; cursor: pointer; text-decoration: none; }
+  html.present .controls button:disabled { opacity: 0.4; cursor: default; }
+}
+
+/* print: one slide per page */
+@media print {
+  @page { size: 297mm 167mm; margin: 0; }
+  html, body { background: #fff !important; height: auto !important;
+    overflow: visible !important; }
+  .topbar, .note, .controls, .skip { display: none !important; }
+  .deck { max-width: none; margin: 0; padding: 0; position: static !important; }
+  .deck .slide, html.present .deck .slide { display: block !important;
+    position: relative !important; left: auto !important; top: auto !important;
+    transform: none !important; width: auto !important; height: auto !important;
+    min-height: 160mm; margin: 0 !important; box-shadow: none !important;
+    border-radius: 0 !important; overflow: visible !important; font-size: 13pt;
+    break-after: page; page-break-after: always; break-inside: avoid; }
+  .cols { grid-template-columns: 1fr 1fr !important; }
+  .three, .stats { grid-template-columns: 1fr 1fr 1fr !important; }
+  pre { white-space: pre-wrap !important; font-size: 8.5pt !important; }
+  .slide .slidenum { position: static !important; }
+  .slide > header, .titleslide .band { -webkit-print-color-adjust: exact;
+    print-color-adjust: exact; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* the figures of the guide, always on white */
+.figs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.fig { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto;
+  background: #fff; border-radius: 4px; }
+@media (min-width: 900px) and (orientation: landscape) {
+  html.present .cols { align-items: center; }
+  html.present .fig { width: auto; max-width: 100%; height: 560px; object-fit: contain; }
+  html.present .titleslide .band { padding: 40px 70px 24px; }
+  html.present .titleslide h1 { font-size: 72px; }
+  html.present .titleslide .fig { height: 500px; }
+  html.present .cols.two { grid-template-columns: 0.62fr 1.38fr; }
+  html.present .cols.two .fig { width: 49%; height: 480px; }
+  html.present .cols.two .figs { flex-wrap: nowrap; }
+}
+@media print { .fig { max-height: 125mm; width: auto; max-width: 100%; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#2">Skip to the slides</a>
+<div class="topbar" role="banner">
+  <span class="brand">Englib slides: machine learning</span>
+  <nav aria-label="Links">
+    <a href="civil-engineering.pdf">PDF (for offline use)</a>
+    <a href="./">General slides</a>
+    <a href="research-vv.html">Research V&amp;V slides</a>
+    <a href="../">Website</a>
+  </nav>
+</div>
+<p class="note">On a wide screen the slides show one at a time (arrow keys, space or swipe). On a
+phone they follow one another as cards. The typeset deck, for offline use, is
+<a href="civil-engineering.pdf">civil-engineering.pdf</a>.</p>
+
+<main class="deck" id="deck">
+
+<!-- 1 title -->
+<section class="slide titleslide" id="1" aria-label="Slide 1">
+  <div class="band"><h1>Englib for civil engineers</h1></div>
+  <div class="cols wc">
+  <div>
+  <p class="tag">Calculations that are proved, from a floor beam to a whole hall</p>
+  <p class="meta">An open library of checked engineering models. Free and open source (Apache 2.0).<br>
+  <a href="../civil-engineering.html">The guide</a> · <a href="civil-engineering.pdf">These slides as PDF</a></p>
+  </div>
+  <img class="fig" src="../civil-guide/hall.svg" alt="The hall of this guide, and the section that checks each part">
+  </div>
+</section>
+
+<section class="slide" id="2" aria-label="Slide 2">
+  <header><h2>Is it fine for every load, or for the few that you tried?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>A floor beam carries 20 to 25 kN/m. Its span is 5.8 to 6.2 m.</p>
+<ul>
+<li><strong>Nine cases</strong> calculated: nine dots. What about the points between them?</li>
+<li><strong>One proof</strong>: every load and every span in the blue rectangle.</li>
+</ul>
+<p>For one beam you know the worst case. For a frame with twenty load cases, you may not.</p>
+<div class="box ok"><p>Englib proves the claim for the whole range, as a theorem in mathematics.</p></div>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/points-or-all.svg" alt="A few cases, or every load and span in the ranges">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="3" aria-label="Slide 3">
+  <header><h2>What is proved, and what stays your task</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li><strong>Proved</strong>: the calculation, and the result of your program.</li>
+<li><strong>Your task</strong>: does the model fit? Is the real structure safe?</li>
+</ul>
+<div class="box ok"><p>Englib checks the calculation, so that you have more time for the questions that only an engineer can answer.</p></div>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/claims.svg" alt="What is proved, and what stays the engineer&#x27;s task">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="4" aria-label="Slide 4">
+  <header><h2>Say the claim beside the formula</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<pre class="tight" tabindex="0">@englib.proved(w=(20e3, 25e3),
+               L=(5.8, 6.2),
+        ensures=lambda s: s &lt;= 235e6)
+def stress(w, L):
+    return w * L**2 / 8 / W</pre>
+<ul>
+<li>The function works as before.</li>
+<li>The claim is true: <strong>nothing happens</strong>.</li>
+<li>A span of 6.5 m: the call <strong>stops</strong>, because nothing was proved there.</li>
+</ul>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/beam.svg" alt="A floor beam: the load, the bending moment and the stress in the section">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="5" aria-label="Slide 5">
+  <header><h2>When the claim is false, you see where</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>Does the beam sag by at most span / 250?</p>
+<pre class="tight" tabindex="0">Disproved: at w = 25000, L = 6.2
+the result is 0.00442.
+A fix that passes the check:
+keep w at 22610 or less.</pre>
+<ul>
+<li><strong>Disproved</strong>: false, with the values that break it.</li>
+<li><strong>NotProven</strong>: no proof was found. It may be true.</li>
+</ul>
+<p>Both stop your program. You cannot miss them.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/too-much-sag.svg" alt="The claim on the deflection is false in one corner of the ranges">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="6" aria-label="Slide 6">
+  <header><h2>Why you can trust the answer</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li>Your program is <strong>not trusted</strong>. Its result is checked again, with exact fractions.</li>
+<li>The rules of the checker are <strong>proved</strong> in Lean, a program that verifies mathematical proofs.</li>
+<li>A mistake in your program can cause a refusal. It cannot cause a false “proved”.</li>
+</ul>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/pipeline.svg" alt="From your calculation to a proved answer">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="7" aria-label="Slide 7">
+  <header><h2>A small hall, part by part</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>The guide follows one building. Each part asks a question:</p>
+<ul>
+<li>the beam: too much stress? too much sag?</li>
+<li>the column: does it buckle?</li>
+<li>the truss: does it hold its shape? is each bar strong enough?</li>
+<li>the frame: when does it fall?</li>
+<li>the footing and the wall: does the ground hold?</li>
+</ul>
+<p>All data are invented.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/hall.svg" alt="The hall of this guide, and the section that checks each part">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="8" aria-label="Slide 8">
+  <header><h2>Which combination of loads is the worst?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>Own weight, people, wind, snow: each has a factor in a range. With 4 loads there are already 16 corners.</p>
+<ul>
+<li>Englib proves that <strong>every</strong> combination holds.</li>
+<li>If not, it names the place and what it needs: “the worst combination gives 189.75; the capacity is 170”.</li>
+</ul>
+<div class="box ok"><p>Which factors to use is your decision, or that of your design code.</p></div>
+<p>Check: <code>combinations</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/combinations.svg" alt="Each load adds its worst part to the moment at the foot of the column">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="9" aria-label="Slide 9">
+  <header><h2>The column: far enough from buckling?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>A thin column under a load can bend out suddenly.</p>
+<ul>
+<li>The Euler load falls with the <strong>square</strong> of the height.</li>
+<li>Blue bar: all our loads and heights. It stays below the dashed line.</li>
+<li>Proved: at least 2.5 times the load, for heights from 3.0 to 3.5 m.</li>
+</ul>
+<div class="box ok"><p>A real column is never perfectly straight. The design code asks for more.</p></div>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/buckling.svg" alt="A column buckles when its load reaches the Euler load">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="10" aria-label="Slide 10">
+  <header><h2>Does the truss hold its shape?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li>Four bars with pins fold like a cardboard box: a <strong>mechanism</strong>.</li>
+<li>One more bar makes them stiff.</li>
+<li>Englib proves one or the other. For a mechanism, it verifies the movement itself.</li>
+</ul>
+<p>Check: <code>truss-stability</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/mechanism.svg" alt="Four bars fold, one more bar makes them stiff">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="11" aria-label="Slide 11">
+  <header><h2>Is each bar of the roof strong enough?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li>A <strong>pulled</strong> bar must not be stretched too much.</li>
+<li>A <strong>pushed</strong> bar must also not buckle.</li>
+<li>Safety factor 2 against buckling: all 15 bars are fine.</li>
+<li>Safety factor 3: refused. The first diagonal, pushed with 141 kN, would fail.</li>
+</ul>
+<p>Check: <code>truss-design</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/truss.svg" alt="Forces in the roof truss: pushed members may buckle">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="12" aria-label="Slide 12">
+  <header><h2>When does the frame really fall?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>Steel bends a lot before it breaks. The frame falls when enough <strong>plastic hinges</strong> let a part of it move.</p>
+<ul>
+<li>Forces in balance show: <em>at least</em> this load.</li>
+<li>A movement shows: <em>at most</em> this load.</li>
+<li>Both are proved, and they meet: 1.99 times the loads.</li>
+</ul>
+<p>Check: <code>frame-collapse</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/collapse.svg" alt="The collapse load is caught between two numbers">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="13" aria-label="Slide 13">
+  <header><h2>Concrete: more steel is not always better</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>Steel that yields first gives a warning: the beam bends and cracks. Crushed concrete gives none.</p>
+<ul>
+<li>1200 mm² of steel: carries 200 kNm. <strong>Proved</strong>.</li>
+<li>The same, with 220 kNm: refused.</li>
+<li>4500 mm² of steel: refused, because <strong>the concrete fails first</strong>.</li>
+</ul>
+<p>Check: <code>concrete-section</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/concrete.svg" alt="Forces in a reinforced concrete section in bending">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="14" aria-label="Slide 14">
+  <header><h2>The footing: a load that is not in the middle</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li>The load presses more on one side: 225 kPa, and the limit is 250. <strong>Proved</strong>.</li>
+<li>With 900 kN: refused, with two ways to correct it: 2.32 m wide, or 2.40 m long.</li>
+<li>The settlement is checked too.</li>
+</ul>
+<p>Check: <code>footing</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/footing.svg" alt="A load with a moment presses more on one side of the footing">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="15" aria-label="Slide 15">
+  <header><h2>The wall: does it slide, does it tip over?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li>The soil pushes with 27 kN. With the safety factor of 1.5: 40.5 kN.</li>
+<li>A wall of 120 kN holds.</li>
+<li>A wall of 70 kN <strong>slides</strong>: its base holds only 35 kN.</li>
+</ul>
+<div class="box ok"><p>Water behind the wall pushes much more. It is not in this model.</p></div>
+<p>Check: <code>retaining-wall</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/wall.svg" alt="The soil pushes the wall, the weight holds it">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="16" aria-label="Slide 16">
+  <header><h2>Is the answer of my program right?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<pre class="tight" tabindex="0">u = np.linalg.solve(K, f)
+englib.solve(K, f, u, limit=9/500)</pre>
+<ul>
+<li>Silent: every floor moves by less than 18 mm. <strong>Proved</strong>.</li>
+<li>It works for the <code>K</code>, <code>f</code> and <code>u</code> of <em>any</em> finite element program.</li>
+<li>Englib does not solve again. It bounds the error of <code>u</code>.</li>
+</ul>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/sway.svg" alt="How far each floor moves in the wind">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="17" aria-label="Slide 17">
+  <header><h2>Will the building shake with the fan?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<pre class="tight" tabindex="0">englib.frequencies(K, M,
+                   avoid=[(4.5, 5.5)])</pre>
+<ul>
+<li>Each natural frequency is caught between two close numbers.</li>
+<li>They are <strong>counted</strong>: none is missing.</li>
+<li>Fan A is fine. Fan B hits the second frequency: refused.</li>
+</ul>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/frequencies.svg" alt="Natural frequencies of the building, and the frequencies of two machines">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="18" aria-label="Slide 18">
+  <header><h2>A water network with loops</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>Two rules must hold:</p>
+<ul>
+<li>at each point, what comes in goes out;</li>
+<li>along each pipe, the head falls by <code>r Q²</code>.</li>
+</ul>
+<p>Englib verifies the calculated state of the network, exactly or within a stated tolerance.</p>
+<p>Check: <code>pipe-network</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/water.svg" alt="A water network with two loops: flows in litres per second">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="19" aria-label="Slide 19">
+  <header><h2>Three load tests: what can I claim?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>With three tests, statistics say almost nothing. So use some physics: the error of the model changes slowly.</p>
+<ul>
+<li>Each test then speaks for the loads around it.</li>
+<li>Proved: at most 3 mm wrong, for <strong>every</strong> load from 100 to 600 kN.</li>
+<li>Not enough tests? Englib says where to make the next one.</li>
+</ul>
+<div class="box ok"><p>How slowly it changes is your assumption. The tests cannot prove it.</p></div>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/load-tests.svg" alt="What three load tests say about the error of a settlement model">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="20" aria-label="Slide 20">
+  <header><h2>Is the mesh fine enough?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<ul>
+<li>Calculate on three meshes, each twice as fine.</li>
+<li>The checker verifies the published rule: order 1.89, exact value about 17.57 mm, uncertainty 0.06 mm.</li>
+<li>This is an <em>estimate</em>. For some elements there are <strong>proved</strong> limits of the error.</li>
+</ul>
+<p>Checks: <code>grid-convergence</code>, <code>elastic-tri-error</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/meshes.svg" alt="Three meshes show how far the result still is from the exact one">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="21" aria-label="Slide 21">
+  <header><h2>Get started</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<pre class="tight" tabindex="0">pip install "englib-cert[numpy,check]"</pre>
+<ul>
+<li>The <strong>guide</strong> goes through every example of these slides, step by step. Also as a PDF.</li>
+<li>The newest functions need the next release, or the development version.</li>
+<li>Free and open source. It runs on your computer: no data leave it.</li>
+<li>It does not replace a design code, or the engineer who signs.</li>
+</ul>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/chooser.svg" alt="Your question, the check, and the section that explains it">
+  </div>
+  </div>
+  </div>
+</section>
+
+</main>
+
+<div class="controls" role="navigation" aria-label="Slide navigation">
+  <button type="button" id="prev" aria-label="Previous slide">‹ Prev</button>
+  <span id="counter" aria-live="polite">1 / 21</span>
+  <button type="button" id="next" aria-label="Next slide">Next ›</button>
+  <a href="civil-engineering.pdf">PDF</a>
+  <a href="./">General slides</a>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var slides = Array.prototype.slice.call(document.querySelectorAll("section.slide"));
+  var n = slides.length, cur = 0;
+  var wide = window.matchMedia("(min-width: 900px) and (orientation: landscape)");
+  var root = document.documentElement;
+  var counter = document.getElementById("counter");
+  var prev = document.getElementById("prev"), next = document.getElementById("next");
+
+  slides.forEach(function (s, i) {
+    s.id = String(i + 1);
+    var h = s.querySelector("h1, h2");
+    s.setAttribute("aria-label", "Slide " + (i + 1) + ": " + (h ? h.textContent.trim() : ""));
+    var num = document.createElement("span");
+    num.className = "slidenum";
+    num.textContent = (i + 1) + " / " + n;
+    num.setAttribute("aria-hidden", "true");
+    s.appendChild(num);
+  });
+
+  function fromHash() {
+    var k = parseInt((location.hash || "").replace("#", ""), 10);
+    return (k >= 1 && k <= n) ? k - 1 : 0;
+  }
+  function fit() {
+    var scale = Math.min(window.innerWidth / 1280, (window.innerHeight - 44) / 720);
+    root.style.setProperty("--scale", String(scale));
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(n - 1, i));
+    slides.forEach(function (s, j) { s.classList.toggle("active", j === cur); });
+    counter.textContent = (cur + 1) + " / " + n;
+    prev.disabled = cur === 0;
+    next.disabled = cur === n - 1;
+    if (location.hash !== "#" + (cur + 1)) {
+      history.replaceState(null, "", "#" + (cur + 1));
+    }
+  }
+  function mode() {
+    if (wide.matches) {
+      root.classList.add("present");
+      fit();
+      show(fromHash());
+    } else {
+      root.classList.remove("present");
+      slides.forEach(function (s) { s.classList.remove("active"); });
+    }
+  }
+
+  window.addEventListener("resize", function () { if (wide.matches) { fit(); } });
+  if (wide.addEventListener) { wide.addEventListener("change", mode); }
+  else { wide.addListener(mode); }
+  window.addEventListener("hashchange", function () { if (wide.matches) { show(fromHash()); } });
+  prev.addEventListener("click", function () { show(cur - 1); });
+  next.addEventListener("click", function () { show(cur + 1); });
+
+  document.addEventListener("keydown", function (e) {
+    if (!wide.matches || e.altKey || e.ctrlKey || e.metaKey) { return; }
+    var k = e.key;
+    if (k === "ArrowRight" || k === "ArrowDown" || k === "PageDown" || (k === " " && !e.shiftKey)) {
+      e.preventDefault(); show(cur + 1);
+    } else if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp" || (k === " " && e.shiftKey)) {
+      e.preventDefault(); show(cur - 1);
+    } else if (k === "Home") {
+      e.preventDefault(); show(0);
+    } else if (k === "End") {
+      e.preventDefault(); show(n - 1);
+    }
+  });
+
+  var x0 = null, y0 = null;
+  document.addEventListener("touchstart", function (e) {
+    if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }
+  }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (!wide.matches || x0 === null) { return; }
+    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) { show(cur + (dx < 0 ? 1 : -1)); }
+  }, { passive: true });
+
+  // In the column of cards, the address follows the card being read.
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      if (wide.matches) { return; }
+      entries.forEach(function (en) {
+        if (en.isIntersecting && location.hash !== "#" + en.target.id) {
+          history.replaceState(null, "", "#" + en.target.id);
+        }
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    slides.forEach(function (s) { io.observe(s); });
+  }
+
+  window.addEventListener("beforeprint", function () { root.classList.remove("present"); });
+  window.addEventListener("afterprint", mode);
+
+  mode();
+})();
+</script>
+</body>
+</html>

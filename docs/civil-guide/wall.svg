@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 314" width="440" height="314" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>The soil pushes the wall, the weight holds it</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="314" fill="#ffffff"/><rect x="236.0" y="40.0" width="196.0" height="176.0" rx="0" fill="url(#h)" stroke="none" stroke-width="0"/>
+<path d="M146.0 216.0 L180.0 40.0 L236.0 40.0 L236.0 216.0 Z" fill="#ffffff" stroke="#191919" stroke-width="2"/>
+<line x1="20.0" y1="216.0" x2="432.0" y2="216.0" stroke="#191919" stroke-width="2"/>
+<line x1="24.0" y1="216.0" x2="18.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="35.0" y1="216.0" x2="29.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="46.0" y1="216.0" x2="40.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="57.0" y1="216.0" x2="51.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="68.0" y1="216.0" x2="62.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="79.0" y1="216.0" x2="73.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="90.0" y1="216.0" x2="84.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="101.0" y1="216.0" x2="95.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="112.0" y1="216.0" x2="106.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="123.0" y1="216.0" x2="117.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="134.0" y1="216.0" x2="128.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="145.0" y1="216.0" x2="139.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="156.0" y1="216.0" x2="150.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="167.0" y1="216.0" x2="161.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="178.0" y1="216.0" x2="172.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="189.0" y1="216.0" x2="183.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="200.0" y1="216.0" x2="194.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="211.0" y1="216.0" x2="205.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="222.0" y1="216.0" x2="216.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="233.0" y1="216.0" x2="227.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="244.0" y1="216.0" x2="238.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="255.0" y1="216.0" x2="249.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="266.0" y1="216.0" x2="260.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="277.0" y1="216.0" x2="271.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="288.0" y1="216.0" x2="282.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="299.0" y1="216.0" x2="293.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="310.0" y1="216.0" x2="304.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="321.0" y1="216.0" x2="315.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="332.0" y1="216.0" x2="326.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="343.0" y1="216.0" x2="337.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="354.0" y1="216.0" x2="348.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="365.0" y1="216.0" x2="359.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="376.0" y1="216.0" x2="370.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="387.0" y1="216.0" x2="381.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="398.0" y1="216.0" x2="392.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="409.0" y1="216.0" x2="403.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="420.0" y1="216.0" x2="414.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="431.0" y1="216.0" x2="425.0" y2="223.0" stroke="#555555" stroke-width="1"/>
+<line x1="236.0" y1="40.0" x2="432.0" y2="40.0" stroke="#191919" stroke-width="2"/>
+<rect x="240.0" y="148.0" width="100.0" height="18.0" rx="2" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<line x1="334.0" y1="157.0" x2="240.0" y2="157.0" stroke="#d9702b" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="256.0" y="98.0" width="164.0" height="40.0" rx="3" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="262.0" y="114.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">soil: 27 kN</text>
+<text x="262.0" y="131.0" font-size="13" text-anchor="start" fill="#191919">at a third of the height</text>
+<line x1="206.0" y1="84.0" x2="206.0" y2="190.0" stroke="#191919" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="160.0" y="92.0" font-size="14" text-anchor="end" fill="#191919" font-weight="700">weight</text>
+<text x="160.0" y="109.0" font-size="13" text-anchor="end" fill="#191919">120 kN</text>
+<line x1="150.0" y1="234.0" x2="232.0" y2="234.0" stroke="#1f5fa8" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="190.0" y="258.0" font-size="14" text-anchor="middle" fill="#191919">friction holds up to 60 kN</text>
+<circle cx="146.0" cy="216.0" r="6" fill="#d9702b" stroke="#ffffff" stroke-width="1.5"/>
+<text x="134.0" y="206.0" font-size="13" text-anchor="end" fill="#191919">it would tip</text>
+<text x="134.0" y="190.0" font-size="13" text-anchor="end" fill="#191919">over here</text>
+<text x="8.0" y="284.0" font-size="13" text-anchor="start" fill="#555555">Two questions: does it slide, does it tip over?</text></svg>

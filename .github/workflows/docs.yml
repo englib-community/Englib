@@ -55,7 +55,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      # The figures of the machine-learning slides are those of its guide, turned into PDF files.
+      # The figures of the machine-learning and civil slides are those of their guides, as PDF files.
       - name: Make the figures of the slides
         run: |
           sudo apt-get update
@@ -70,6 +70,7 @@ jobs:
             englib-slides.tex
             research-vv.tex
             ml-validation.tex
+            civil-engineering.tex
           working_directory: docs/slides
           latexmk_use_lualatex: true
 
@@ -81,12 +82,13 @@ jobs:
           python3 -m pip install --quiet markdown
           python3 scripts/build_site.py --out site
 
-      # The guide as a PDF for a reMarkable 2 (Chrome is on the runner).
-      - name: Build the PDF of the machine-learning guide
+      # The guides as PDFs for a reMarkable 2 (Chrome is on the runner).
+      - name: Build the PDFs of the guides
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends fonts-dejavu
           python3 scripts/build_guide_pdf.py --out site/machine-learning.pdf
+          python3 scripts/build_guide_pdf.py --guide civil-engineering --out site/civil-engineering.pdf
 
       # Runs doc-gen4 (API reference into site/docs) and deploys site/.
       - uses: leanprover-community/docgen-action@main

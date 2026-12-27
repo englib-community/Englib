@@ -24,6 +24,7 @@ DECKS = [
     (SLIDES / "englib-slides.tex", SLIDES / "index.html"),
     (SLIDES / "research-vv.tex", SLIDES / "research-vv.html"),
     (SLIDES / "ml-validation.tex", SLIDES / "ml-validation.html"),
+    (SLIDES / "civil-engineering.tex", SLIDES / "civil-engineering.html"),
 ]
 
 

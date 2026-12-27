@@ -1,0 +1,480 @@
+% Englib slides for civil engineers: from a floor beam to a whole hall.
+% Build, in this folder: ../../scripts/slide_figures.sh (the figures, from docs/civil-guide), then
+% latexmk -lualatex -outdir=build civil-engineering.tex
+% The text version, docs/slides/civil-engineering.html, keeps the same frame titles
+% (scripts/check_slides.py). The figures and the numbers are those of docs/civil-engineering.md,
+% whose code and output are checked by scripts/check_ml_guide.py.
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
+\usepackage{fontspec}
+\setsansfont{FiraSans}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-SemiBold,
+  ItalicFont=*-Italic, BoldItalicFont=*-SemiBoldItalic]
+\setmonofont{DejaVuSansMono}[Extension=.ttf, BoldFont=*-Bold, Scale=0.88]
+\usepackage{fancyvrb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\usepackage{qrcode}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage[document]{ragged2e}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+\definecolor{elblue}{HTML}{1F4E79}
+\definecolor{elgreen}{HTML}{2E7D32}
+\definecolor{elred}{HTML}{B23B3B}
+\definecolor{elgray}{HTML}{6B6B6B}
+\definecolor{codebg}{HTML}{F4F6F8}
+\setbeamercolor{frametitle}{bg=elblue}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{progress bar}{fg=elgreen}
+\setbeamercolor{alerted text}{fg=elred}
+
+% Code: Verbatim, with § « » as command characters (code needs \ { }).
+\newcommand{\cm}[1]{\textcolor{elgray}{#1}}
+\newcommand{\kw}[1]{\textcolor{elblue}{\textbf{#1}}}
+\newcommand{\ok}[1]{\textcolor{elgreen}{\textbf{#1}}}
+\newcommand{\no}[1]{\textcolor{elred}{\textbf{#1}}}
+\newtcolorbox{code}[1][]{halign=left, colback=codebg, colframe=codebg, boxrule=0pt, arc=2pt,
+  left=4pt, right=4pt, top=2pt, bottom=2pt, #1}
+\newtcolorbox{idea}[1][]{halign=left, colback=elblue!6, colframe=elblue, boxrule=0.6pt, arc=2pt,
+  left=5pt, right=5pt, top=3pt, bottom=3pt, fonttitle=\bfseries, #1}
+% A figure of the guide, made by scripts/slide_figures.sh: \fig{name}{share of the line}.
+\newcommand{\fig}[2]{\includegraphics[width=#2\linewidth, height=0.78\textheight,
+  keepaspectratio]{build/figures/#1.pdf}}
+\newcommand{\site}{https://englib-community.github.io/Englib/}
+
+\title{Englib for civil engineers}
+\subtitle{Calculations that are proved, from a floor beam to a whole hall}
+\author{An open library of checked engineering models}
+\date{Free and open source (Apache 2.0)\\\url{englib-community.github.io/Englib}}
+
+\begin{document}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[plain]
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      {\Large\textbf{\inserttitle}\par}
+      \vspace{6pt}{\color{elgreen}\rule{\linewidth}{1pt}\par}\vspace{6pt}
+      \insertsubtitle\par\vspace{14pt}
+      {\footnotesize\insertauthor\par\vspace{4pt}\insertdate\par}
+      \vspace{12pt}\qrcode[height=1.8cm]{\site slides/civil-engineering.html}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering\fig{civil/hall}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Is it fine for every load, or for the few that you tried?}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}\small
+      A floor beam carries 20 to 25 kN/m. Its span is 5.8 to 6.2 m.\par\vspace{3pt}
+      \begin{itemize}
+        \item \textbf{Nine cases} calculated: nine dots. What about the points between them?
+        \item \textbf{One proof}: every load and every span in the blue rectangle.
+      \end{itemize}
+      For one beam you know the worst case. For a frame with twenty load cases, you may not.\par\vspace{3pt}
+      \begin{idea}
+      Englib proves the claim for the whole range, as a theorem in mathematics.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.47\textwidth}\centering
+      \fig{civil/points-or-all}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{What is proved, and what stays your task}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}\small
+      \begin{itemize}
+        \item \textbf{Proved}: the calculation, and the result of your program.
+        \item \textbf{Your task}: does the model fit? Is the real structure safe?
+      \end{itemize}
+      \begin{idea}
+      Englib checks the calculation, so that you have more time for the questions that only an
+      engineer can answer.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.49\textwidth}\centering
+      \fig{civil/claims}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Say the claim beside the formula}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+\begin{code}
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+@englib.proved(w=(20e3, 25e3),
+               L=(5.8, 6.2),
+        ensures=lambda s: s <= 235e6)
+def stress(w, L):
+    return w * L**2 / 8 / W
+\end{Verbatim}
+\end{code}
+      \begin{itemize}
+        \item The function works as before.
+        \item The claim is true: \textbf{nothing happens}.
+        \item A span of 6.5 m: the call \textbf{stops}, because nothing was proved there.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{civil/beam}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{When the claim is false, you see where}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}\small
+      Does the beam sag by at most span / 250?\par\vspace{3pt}
+\begin{code}
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+Disproved: at w = 25000, L = 6.2
+the result is 0.00442.
+A fix that passes the check:
+keep w at 22610 or less.
+\end{Verbatim}
+\end{code}
+      \begin{itemize}
+        \item \textbf{Disproved}: false, with the values that break it.
+        \item \textbf{NotProven}: no proof was found. It may be true.
+      \end{itemize}
+      Both stop your program. You cannot miss them.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.47\textwidth}\centering
+      \fig{civil/too-much-sag}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Why you can trust the answer}
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}\small
+      \begin{itemize}
+        \item Your program is \textbf{not trusted}. Its result is checked again, with exact
+        fractions.
+        \item The rules of the checker are \textbf{proved} in Lean, a program that verifies
+        mathematical proofs.
+        \item A mistake in your program can cause a refusal. It cannot cause a false “proved”.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.43\textwidth}\centering
+      \fig{civil/pipeline}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{A small hall, part by part}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}\small
+      The guide follows one building. Each part asks a question:\par\vspace{3pt}
+      \begin{itemize}
+        \item the beam: too much stress? too much sag?
+        \item the column: does it buckle?
+        \item the truss: does it hold its shape? is each bar strong enough?
+        \item the frame: when does it fall?
+        \item the footing and the wall: does the ground hold?
+      \end{itemize}
+      All data are invented.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.47\textwidth}\centering
+      \fig{civil/hall}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Which combination of loads is the worst?}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      Own weight, people, wind, snow: each has a factor in a range. With 4 loads there are
+      already 16 corners.\par\vspace{3pt}
+      \begin{itemize}
+        \item Englib proves that \textbf{every} combination holds.
+        \item If not, it names the place and what it needs: “the worst combination gives
+        189.75; the capacity is 170”.
+      \end{itemize}
+      \begin{idea}
+      Which factors to use is your decision, or that of your design code.
+      \end{idea}
+      Check: \mbox{\texttt{combinations}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{civil/combinations}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{The column: far enough from buckling?}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      A thin column under a load can bend out suddenly.\par\vspace{3pt}
+      \begin{itemize}
+        \item The Euler load falls with the \textbf{square} of the height.
+        \item Blue bar: all our loads and heights. It stays below the dashed line.
+        \item Proved: at least 2.5 times the load, for heights from 3.0 to 3.5 m.
+      \end{itemize}
+      \begin{idea}
+      A real column is never perfectly straight. The design code asks for more.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{civil/buckling}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Does the truss hold its shape?}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}\small
+      \begin{itemize}
+        \item Four bars with pins fold like a cardboard box: a \textbf{mechanism}.
+        \item One more bar makes them stiff.
+        \item Englib proves one or the other. For a mechanism, it verifies the movement
+        itself.
+      \end{itemize}
+      Check: \mbox{\texttt{truss-stability}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.50\textwidth}\centering
+      \fig{civil/mechanism}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Is each bar of the roof strong enough?}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}\small
+      \begin{itemize}
+        \item A \textbf{pulled} bar must not be stretched too much.
+        \item A \textbf{pushed} bar must also not buckle.
+        \item Safety factor 2 against buckling: all 15 bars are fine.
+        \item Safety factor 3: refused. The first diagonal, pushed with 141 kN, would fail.
+      \end{itemize}
+      Check: \mbox{\texttt{truss-design}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.50\textwidth}\centering
+      \fig{civil/truss}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{When does the frame really fall?}
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}\small
+      Steel bends a lot before it breaks. The frame falls when enough \textbf{plastic hinges}
+      let a part of it move.\par\vspace{3pt}
+      \begin{itemize}
+        \item Forces in balance show: \emph{at least} this load.
+        \item A movement shows: \emph{at most} this load.
+        \item Both are proved, and they meet: 1.99 times the loads.
+      \end{itemize}
+      Check: \mbox{\texttt{frame-collapse}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.45\textwidth}\centering
+      \fig{civil/collapse}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Concrete: more steel is not always better}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}\small
+      Steel that yields first gives a warning: the beam bends and cracks. Crushed concrete
+      gives none.\par\vspace{3pt}
+      \begin{itemize}
+        \item 1200 mm² of steel: carries 200 kNm. \textbf{Proved}.
+        \item The same, with 220 kNm: refused.
+        \item 4500 mm² of steel: refused, because \textbf{the concrete fails first}.
+      \end{itemize}
+      Check: \mbox{\texttt{concrete-section}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.46\textwidth}\centering
+      \fig{civil/concrete}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{The footing: a load that is not in the middle}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      \begin{itemize}
+        \item The load presses more on one side: 225 kPa, and the limit is 250.
+        \textbf{Proved}.
+        \item With 900 kN: refused, with two ways to correct it: 2.32 m wide, or 2.40 m long.
+        \item The settlement is checked too.
+      \end{itemize}
+      Check: \mbox{\texttt{footing}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{civil/footing}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{The wall: does it slide, does it tip over?}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      \begin{itemize}
+        \item The soil pushes with 27 kN. With the safety factor of 1.5: 40.5 kN.
+        \item A wall of 120 kN holds.
+        \item A wall of 70 kN \textbf{slides}: its base holds only 35 kN.
+      \end{itemize}
+      \begin{idea}
+      Water behind the wall pushes much more. It is not in this model.
+      \end{idea}
+      Check: \mbox{\texttt{retaining-wall}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{civil/wall}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Is the answer of my program right?}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}\small
+\begin{code}
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+u = np.linalg.solve(K, f)
+englib.solve(K, f, u, limit=9/500)
+\end{Verbatim}
+\end{code}
+      \begin{itemize}
+        \item Silent: every floor moves by less than 18 mm. \textbf{Proved}.
+        \item It works for the \mbox{\texttt{K}}, \mbox{\texttt{f}} and \mbox{\texttt{u}} of
+        \emph{any} finite element program.
+        \item Englib does not solve again. It bounds the error of \mbox{\texttt{u}}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}\centering
+      \fig{civil/sway}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Will the building shake with the fan?}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}\small
+\begin{code}
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+englib.frequencies(K, M,
+                   avoid=[(4.5, 5.5)])
+\end{Verbatim}
+\end{code}
+      \begin{itemize}
+        \item Each natural frequency is caught between two close numbers.
+        \item They are \textbf{counted}: none is missing.
+        \item Fan A is fine. Fan B hits the second frequency: refused.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.50\textwidth}\centering
+      \fig{civil/frequencies}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{A water network with loops}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}\small
+      Two rules must hold:\par\vspace{3pt}
+      \begin{itemize}
+        \item at each point, what comes in goes out;
+        \item along each pipe, the head falls by \mbox{\texttt{r Q²}}.
+      \end{itemize}
+      Englib verifies the calculated state of the network, exactly or within a stated
+      tolerance.\par\vspace{3pt}
+      Check: \mbox{\texttt{pipe-network}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.49\textwidth}\centering
+      \fig{civil/water}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Three load tests: what can I claim?}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      With three tests, statistics say almost nothing. So use some physics: the error of the
+      model changes slowly.\par\vspace{3pt}
+      \begin{itemize}
+        \item Each test then speaks for the loads around it.
+        \item Proved: at most 3 mm wrong, for \textbf{every} load from 100 to 600 kN.
+        \item Not enough tests? Englib says where to make the next one.
+      \end{itemize}
+      \begin{idea}
+      How slowly it changes is your assumption. The tests cannot prove it.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{civil/load-tests}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Is the mesh fine enough?}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      \begin{itemize}
+        \item Calculate on three meshes, each twice as fine.
+        \item The checker verifies the published rule: order 1.89, exact value about 17.57 mm,
+        uncertainty 0.06 mm.
+        \item This is an \emph{estimate}. For some elements there are \textbf{proved} limits
+        of the error.
+      \end{itemize}
+      Checks: \mbox{\texttt{grid-convergence}}, \mbox{\texttt{elastic-tri-error}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{civil/meshes}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Get started}
+  \begin{columns}[c]
+    \begin{column}{0.57\textwidth}\small
+\begin{code}
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+pip install "englib-cert[numpy,check]"
+\end{Verbatim}
+\end{code}
+      \begin{itemize}
+        \item The \textbf{guide} goes through every example of these slides, step by step.
+        Also as a PDF.
+        \item The newest functions need the next release, or the development version.
+        \item Free and open source. It runs on your computer: no data leave it.
+        \item It does not replace a design code, or the engineer who signs.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.40\textwidth}\centering
+      \fig{civil/chooser}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}
