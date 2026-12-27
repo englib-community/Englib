@@ -97,6 +97,8 @@ def stepBack (m : Masks) (q : Cell) (k : Nat) : Sw → Sw
     let X := T.getD k 0
     if X = 0 then ⟨T, C, loss, M, Mc⟩
     else
+      -- its place is not read again: the memory is that of a few nodes, not of the network
+      let T := T.setIfInBounds k 0
       let (P, N) := split m X
       let b := capOf (P ||| N) (M >>> m.w + 1) m.caps
       let T := if q.same then addTerms q.s q.lo ((P : Int) - (N : Int)) T
@@ -123,6 +125,7 @@ def stepOwn (m : Masks) (R : Nat) (idx : Array Nat) (f : Nat → Int → Array I
     let X := T.getD k 0
     if X = 0 then ⟨T, C, loss, M, Mc⟩
     else
+      let T := T.setIfInBounds k 0
       let rs := (lanes m R X).mapIdx f
       ⟨(List.range idx.size).foldl (fun T p =>
           T.modify (idx.getD p 0) (· + join m.K (rs.map fun r => r.1.getD p 0))) T,

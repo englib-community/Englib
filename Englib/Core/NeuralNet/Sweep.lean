@@ -118,6 +118,13 @@ lemma getD_modify (T : Array ℤ) (i k : ℕ) (f : ℤ → ℤ) (hi : i < T.size
   · subst h; simp [hi]
   · simp [h, show ¬ k = i from fun h' => h h'.symm]
 
+/-- A value that is not read again may be cleared. -/
+lemma Holds.clear {T : Array ℤ} {t : ℕ → ℕ → ℤ} (h : Holds K R n T t) :
+    Holds K R n (T.setIfInBounds n 0) t := by
+  refine ⟨by simpa using h.1, fun k hk => ?_⟩
+  rw [← h.2 k hk]
+  simp [Array.getD_eq_getD_getElem?, show ¬ n = k by omega]
+
 /-- **Terms added in every lane.** -/
 lemma addTerms_spec {α : ℕ → ℤ} {m : ℕ} (hα : ∀ r < R, |α r| ≤ m) (z : ℕ → ℝ) (s : ℕ) :
     ∀ (row : List (ℕ × ℤ)) (T : Array ℤ) (t : ℕ → ℕ → ℤ), Holds K R n T t →
@@ -244,6 +251,8 @@ theorem stepBack_le {w : ℕ} {ts : List ℕ} (hw : w = fracBits) (hK : w + 1 �
     rw [sum_range_succ, hz r hr]; simp
   rw [ite_eq_right h0, split_spec hK hbig]
   dsimp only
+  replace hT' := hT'.clear
+  generalize T.setIfInBounds n 0 = T at hT' ⊢
   set p : ℕ → ℕ := fun r => (t n r / 2 ^ w).toNat with hp
   set g : ℕ → ℕ := fun r => (-(t n r / 2 ^ w)).toNat with hg
   -- a bound of the parts
@@ -439,6 +448,8 @@ theorem stepOwn_le {w : ℕ} {ts : List ℕ} (hK : 0 < K) {idx : Array ℕ} {f :
     unfold val
     rw [sum_range_succ, hz r hr]; simp
   rw [ite_eq_right h0, lanes_spec hK hbig]
+  replace hT' := hT'.clear
+  generalize T.setIfInBounds n 0 = T at hT' ⊢
   set rs := ((List.range R).map (t n)).mapIdx f with hrs
   have hlen : rs.length = R := by simp [hrs]
   have hget : ∀ r < R, rs[r]? = some (f r (t n r)) := fun r hr => by
