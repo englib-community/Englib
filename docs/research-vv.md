@@ -30,7 +30,8 @@ checked again at every change of the code.
 ## A study from start to end
 
 A program calculates the pressure drop of a flow through a bend, in kPa. Install Englib as in
-[daily usage](daily-usage.md#install).
+[daily usage](daily-usage.md#install). (`englib.require` comes with release 0.9.5. In 0.9.4, write
+`print(check([certificate])[0])`, with `check` from `englib_cert`.)
 
 **1. Does the program solve its equations correctly?** Take a problem with a known exact solution, and run it on finer and
 finer meshes. The method has *order 2*: with a mesh twice as fine, the error should become four times smaller.

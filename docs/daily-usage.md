@@ -39,9 +39,10 @@ pip install "englib-cert[numpy,check]"
 You need Python 3.10 or later. This installs two Python packages, `englib` and `englib_cert`, with numpy, scipy and the
 checker, a program of a few megabytes. Nothing leaves your computer.
 
-**Which version?** `englib.proved`, `englib.prove`, `englib.few_tests`, the checks of neural networks, the command
-`englib` and stored proofs come with release 0.9.5. Until then, take the
-[development version](tutorial.md#1-install). Everything else on this page works in release 0.9.4 too.
+**Which version?** Release 0.9.4 has `englib.solve`, `frequencies`, `buckling`, `root`, `linprog`, `ivp`, `lyapunov`,
+`within`, `robust` and `checks`. The rest of this page comes with release 0.9.5: `englib.proved`, `prove`, `few_tests`,
+`require` and `report`, the checks of neural networks, stored proofs, and the command `englib`. Until then, take the
+[development version](tutorial.md#1-install).
 
 ## A claim beside your function
 
