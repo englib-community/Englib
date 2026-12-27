@@ -739,6 +739,8 @@
 | `Cert.Materials.Fracture` | [`"crack"`](../kinds/crack.md) |
 | `Cert.Materials.HallPetch.Meaning` | Hall–Petch yield strength certificates: what a verified one means |
 | `Cert.Materials.HallPetch` | [`"hall-petch"`](../kinds/hall-petch.md) |
+| `Cert.Materials.Laminate.Meaning` | What a verified `laminate` certificate means |
+| `Cert.Materials.Laminate` | [`"laminate"`](../kinds/laminate.md) |
 | `Cert.Materials.LatticeMatch.Meaning` | Lattice match certificates: what a verified one means |
 | `Cert.Materials.LatticeMatch` | [`"lattice-match"`](../kinds/lattice-match.md) |
 | `Cert.Materials.PiezoStroke.Meaning` | Piezoelectric stack certificates: what a verified one means |

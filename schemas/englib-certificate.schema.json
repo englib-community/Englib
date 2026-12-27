@@ -251,6 +251,7 @@
         "k-eff-validation",
         "lagoon-outflow",
         "lake-balance",
+        "laminate",
         "landauer",
         "landfill-life",
         "langmuir-uptake",
@@ -4146,6 +4147,21 @@
       },
       "then": {
         "$ref": "lake-balance.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "laminate"
+          }
+        }
+      },
+      "then": {
+        "$ref": "laminate.schema.json"
       }
     },
     {

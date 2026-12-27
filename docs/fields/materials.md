@@ -12,6 +12,7 @@
 | `Materials.FatigueHistory` | fatigue damage of an irregular load history (rainflow, S–N curve, Miner's rule) | **the damage bounded for every load factor in a range**; it grows with the load |
 | `Materials.Fracture` | cracks | exact check bounds the stress intensity |
 | `Materials.GrainSize` | stronger metals with smaller grains | **smaller grains, stronger metal**; a quarter of the size doubles the gain |
+| `Materials.Laminate` | laminates of thin plies under forces and moments (classical laminate theory) | **first ply failure excluded at every height, for every load in ranges** |
 | `Materials.Piezo` | piezoelectric sensors | charge proportional to force; **a stack of `n` layers moves `n` times further** |
 | `Materials.Rainflow` | the cycles of an irregular load history (four-point rainflow count) | **every turning point counted exactly once**; same count in every unit |
 | `Materials.Semiconductor` | semiconductors | number of carriers |

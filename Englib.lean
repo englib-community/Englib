@@ -850,6 +850,8 @@ public import Englib.Cert.Materials.Fracture
 public import Englib.Cert.Materials.Fracture.Meaning
 public import Englib.Cert.Materials.HallPetch
 public import Englib.Cert.Materials.HallPetch.Meaning
+public import Englib.Cert.Materials.Laminate
+public import Englib.Cert.Materials.Laminate.Meaning
 public import Englib.Cert.Materials.LatticeMatch
 public import Englib.Cert.Materials.LatticeMatch.Meaning
 public import Englib.Cert.Materials.PiezoStroke
@@ -1832,6 +1834,8 @@ public import Englib.Materials.FatigueHistory.Defs
 public import Englib.Materials.Fracture
 public import Englib.Materials.Fracture.Defs
 public import Englib.Materials.GrainSize
+public import Englib.Materials.Laminate
+public import Englib.Materials.Laminate.Defs
 public import Englib.Materials.Piezo
 public import Englib.Materials.Piezo.Defs
 public import Englib.Materials.Rainflow

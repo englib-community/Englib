@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/laminate.schema.json",
+  "title": "Englib laminate certificate",
+  "description": "Structural shape only; see docs/kinds/laminate.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "criterion",
+    "materials",
+    "plies",
+    "forces",
+    "moments"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "laminate"
+    },
+    "criterion": {
+      "enum": [
+        "max-stress",
+        "tsai-wu"
+      ],
+      "description": "The criterion for the first failure of a ply."
+    },
+    "materials": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "e1",
+          "e2",
+          "g12",
+          "nu12",
+          "xt",
+          "xc",
+          "yt",
+          "yc",
+          "s"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "e1": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Modulus along the fibres."
+          },
+          "e2": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Modulus across the fibres."
+          },
+          "g12": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Shear modulus."
+          },
+          "nu12": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Contraction across the fibres for a pull along them."
+          },
+          "xt": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Strength along the fibres in tension."
+          },
+          "xc": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Strength along the fibres in compression, above 0."
+          },
+          "yt": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Strength across the fibres in tension."
+          },
+          "yc": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Strength across the fibres in compression, above 0."
+          },
+          "s": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Strength in shear."
+          },
+          "f12": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "tsai-wu: the interaction F12 (0 for none)."
+          }
+        }
+      }
+    },
+    "plies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "material",
+          "thickness",
+          "direction"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "material": {
+            "type": "string"
+          },
+          "thickness": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "direction": {
+            "$ref": "common.schema.json#/$defs/vector",
+            "description": "The cosine and the sine of the angle of the fibres with the axis x; the sum of their squares is exactly 1."
+          }
+        }
+      },
+      "description": "The plies, from the lower face up."
+    },
+    "forces": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "The least and the greatest value of Nx, Ny and Nxy, for a unit of width."
+    },
+    "moments": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "The least and the greatest value of Mx, My and Mxy, for a unit of width."
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}

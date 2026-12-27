@@ -371,6 +371,7 @@ public import Englib.Cert.Materials.Fatigue
 public import Englib.Cert.Materials.FatigueHistory
 public import Englib.Cert.Materials.Fracture
 public import Englib.Cert.Materials.HallPetch
+public import Englib.Cert.Materials.Laminate
 public import Englib.Cert.Materials.LatticeMatch
 public import Englib.Cert.Materials.PiezoStroke
 public import Englib.Cert.Materials.SpaceCharge
@@ -844,6 +845,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.MaterialsFatigueHistory.kinds,
   Englib.Cert.Kinds.MaterialsFracture.kinds,
   Englib.Cert.Kinds.MaterialsHallPetch.kinds,
+  Englib.Cert.Kinds.MaterialsLaminate.kinds,
   Englib.Cert.Kinds.MaterialsLatticeMatch.kinds,
   Englib.Cert.Kinds.MaterialsPiezoStroke.kinds,
   Englib.Cert.Kinds.MaterialsSpaceCharge.kinds,

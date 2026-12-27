@@ -251,6 +251,7 @@ kind                                   producers
 ``k-eff-validation``                   ``k_eff_validation_certificate``
 ``lagoon-outflow``                     ``lagoon_outflow_certificate``
 ``lake-balance``                       ``lake_balance_certificate``
+``laminate``                           ``laminate_certificate``
 ``landauer``                           ``landauer_certificate``
 ``landfill-life``                      ``landfill_life_certificate``
 ``langmuir-uptake``                    ``langmuir_uptake_certificate``
@@ -1246,6 +1247,13 @@ from .int_range import (  # noqa: F401
     integer_cases_certificate,
     integer_ranges_certificate,
     integer_type_range,
+)
+from .laminate import (  # noqa: F401
+    LAMINATE_CRITERIA,
+    laminate_certificate,
+    laminate_peak,
+    laminate_stiffness,
+    ply_direction,
 )
 from .link import (  # noqa: F401
     link_window_certificate,

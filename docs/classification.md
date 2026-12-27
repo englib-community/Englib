@@ -31,7 +31,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 25 |
 | 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 33 |
 | 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 25 |
-| 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 30 |
+| 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 32 |
 | 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 44 |
 | 4018 Nanotechnology | `Englib/Nanotechnology/` | 11 of 11 | 24 |
 | 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 47 |
@@ -272,7 +272,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 401601 Ceramics | `Materials.Ceramics` |
-| 401602 Composite and hybrid materials | `Materials.Composites`, `Materials.Composites.Defs` |
+| 401602 Composite and hybrid materials | `Materials.Composites`, `Materials.Composites.Defs`, `Materials.Laminate`, `Materials.Laminate.Defs` |
 | 401603 Compound semiconductors | `Materials.Vegard`, `Materials.Vegard.Defs` |
 | 401604 Elemental semiconductors | `Materials.Semiconductor` |
 | 401605 Functional materials | `Materials.Piezo`, `Materials.Piezo.Defs` |

@@ -132,6 +132,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does my part survive an irregular load that repeats? [`fatigue_history.py`](../examples/python/fatigue_history.py)
 - Does every rule of a grammar take part in some text of the language? [`grammar_useless_rules.py`](../examples/python/grammar_useless_rules.py)
 - Do four bolts carry a force that is away from their centre? [`joint_group.py`](../examples/python/joint_group.py)
+- Does any ply of my composite laminate fail under these loads? [`laminate.py`](../examples/python/laminate.py)
 - Does an axis finish a move in time? [`motion_profile.py`](../examples/python/motion_profile.py)
 - Is a cracked plate safe for every value of its uncertain inputs? [`robust.py`](../examples/python/robust.py)
 - Does a conveyor carry enough for every load area and speed? [`robust_belt.py`](../examples/python/robust_belt.py)
