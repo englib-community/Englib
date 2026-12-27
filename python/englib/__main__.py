@@ -24,7 +24,6 @@ import json
 import sys
 
 import englib
-from englib import _proved, _stored
 
 
 def _plain(v):
@@ -43,23 +42,6 @@ def _pairs(v):
     return tuple(v) if isinstance(v, list) and len(v) == 2 else v
 
 
-def _refute(p, text: str, ranges: dict, low, high) -> None:
-    """Look for inputs that break the limits of ``within``, as ``englib.proved`` does."""
-    names = list(ranges)
-    ends = [r if isinstance(r, tuple) else (r, r) for r in map(_pairs, ranges.values())]
-
-    def limits(y):
-        if low is None:
-            return y <= englib._q(high)
-        return y >= englib._q(low) if high is None else \
-            (y >= englib._q(low)) & (y <= englib._q(high))
-    problem = _proved.FormulaProblem(englib.formula(text, names), names, dict(zip(names, ends)),
-                                     limits, None, _proved.CASES)
-    # the ranges as given, not widened to doubles: the counterexample must be inside
-    problem.domain = _stored.Domain(names, *([englib._q(e[k]) for e in ends] for k in (0, 1)))
-    problem.refused(p)
-
-
 def run(req: dict) -> dict:
     """Do one check; return the answer as a dictionary."""
     check, args = req["check"], dict(req.get("args", {}))
@@ -76,11 +58,6 @@ def run(req: dict) -> dict:
         if check == "within":
             fn = args.pop("formula")
             p = englib.within(fn, **args)
-            if not p.ok:
-                try:
-                    _refute(p, fn, ranges, args.get("low"), args.get("high"))
-                except (ValueError, ArithmeticError):
-                    pass                        # no counterexample: the claim is not proved
         else:
             fn, x = args.pop("formula"), args.pop("x")
             p = englib.root(fn, _pairs(x), **args)
