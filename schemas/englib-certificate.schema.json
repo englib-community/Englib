@@ -395,6 +395,7 @@
         "servo-tracking",
         "settling-capture",
         "shaft-strength",
+        "shakedown",
         "silo-pressure",
         "similitude",
         "single-points",
@@ -6304,6 +6305,21 @@
       },
       "then": {
         "$ref": "shaft-strength.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "shakedown"
+          }
+        }
+      },
+      "then": {
+        "$ref": "shakedown.schema.json"
       }
     },
     {

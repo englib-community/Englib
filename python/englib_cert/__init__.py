@@ -395,6 +395,7 @@ kind                                   producers
 ``servo-tracking``                     ``servo_certificate``
 ``settling-capture``                   ``settling_capture_certificate``
 ``shaft-strength``                     ``shaft_strength_certificate``
+``shakedown``                          ``shakedown_certificate``
 ``silo-pressure``                      ``silo_pressure_certificate``
 ``similitude``                         ``similitude_certificate``
 ``single-points``                      ``single_points_certificate``
@@ -1622,6 +1623,14 @@ from .servo import (  # noqa: F401
 )
 from .shaft import (  # noqa: F401
     shaft_strength_certificate,
+)
+from .shakedown import (  # noqa: F401
+    ShakedownCorner,
+    ShakedownPart,
+    frame_parts,
+    shakedown_certificate,
+    shakedown_factor,
+    truss_parts,
 )
 from .ship import (  # noqa: F401
     hull_girder_certificate,

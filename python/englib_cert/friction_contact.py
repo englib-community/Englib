@@ -20,16 +20,15 @@ from ._common import _rat, read_fraction
 __all__ = ["BodyLoad", "Contact", "force_closure_certificate", "friction_contact_certificate",
            "friction_limits"]
 
-#: Edges of the pyramid that stands for a friction cone in the search, in space.
-CONE_EDGES = 32
+#: Edges of the pyramid that stands for a friction cone in the search, in space: the second number
+#: is for loads between the two pyramids of the first.
+CONE_EDGES = (32, 256)
 #: Denominator to which the edges of a pyramid are rounded.
 EDGE_DENOMINATOR = 10**6
 #: Relative size below which a value of the linear program is taken as 0.
 LP_ZERO = 1e-9
 #: Forces away from the limits of the cones may cost this many times the least cost.
 INSIDE_COST = 2
-#: Steps of the search for forces that use as little of the friction as possible.
-SPARE_STEPS = 6
 
 
 @dataclass(frozen=True)
@@ -213,7 +212,7 @@ class _Problem:
                                   [_vec(p) for p in c.points]))
         self.index = index
         self.dofs = [0, 1, 5] if self.dim == 2 else [0, 1, 2, 3, 4, 5]
-        self.edges = CONE_EDGES
+        self.edges = CONE_EDGES[0]
 
     def short(self, v):
         return [_rat(x) for x in v[:self.dim]]
@@ -235,12 +234,12 @@ class _Problem:
                 t[b][k] += v
         return t
 
-    def generators(self, scale, outside):
+    def generators(self, outside):
         """``(contact, corner, force)`` for every edge of every pyramid at every corner."""
         out = []
         for j, (_, _, _, normal, mu, corners) in enumerate(self.contacts):
-            rs = (_plane_slopes(normal, mu * scale, outside) if self.dim == 2 else
-                  _slopes(normal, mu * scale, outside, self.edges))
+            rs = (_plane_slopes(normal, mu, outside) if self.dim == 2 else
+                  _slopes(normal, mu, outside, self.edges))
             fs = [[a + b for a, b in zip(normal, r)] for r in rs]
             out += [(j, c, f) for c in range(len(corners)) for f in fs]
         return out
@@ -270,14 +269,14 @@ class _Problem:
                 v.append(float(x))
         return csc_matrix((np.array(v), (r, c)), shape=(len(at), len(columns)))
 
-    def forces(self, loads, scale=Fraction(1)):
-        """Contact forces per contact and corner that balance the loads, or ``None``. ``scale``
-        multiplies the friction coefficients that the search may use."""
+    def forces(self, loads):
+        """Contact forces per contact and corner that balance the loads and press as little as
+        possible, or ``None``."""
         import numpy as np
         from scipy.optimize import linprog
         total = self.total(loads)
         rhs = [-total[d // 6][d % 6] for d in self.rows()]
-        gens = self.generators(scale, False)
+        gens = self.generators(False)
         cols = [self.column(g) for g in gens]
         size = max([abs(float(x)) for x in rhs], default=0) or 1.0
         lengths = [math.sqrt(_dot(self.contacts[g[0]][3], self.contacts[g[0]][3])) for g in gens]
@@ -330,20 +329,15 @@ class _Problem:
             return None
         return res.x[:n] + res.x[-1]
 
-    def spare_forces(self, loads):
-        """``forces`` with as little of the friction as a short search finds."""
-        best = self.forces(loads)
-        if best is None:
-            return None
-        low, high = Fraction(0), Fraction(1)
-        for _ in range(SPARE_STEPS):
-            mid = (low + high) / 2
-            got = self.forces(loads, mid)
-            if got is None:
-                low = mid
-            else:
-                best, high = got, mid
-        return best
+    def decide(self, loads):
+        """``(forces, None)`` or ``(None, motion)`` for the loads, or ``None`` when neither is
+        found."""
+        for self.edges in CONE_EDGES[:1 if self.dim == 2 else None]:
+            f = self.forces(loads)
+            m = self.motion(loads) if f is None else None
+            if f is not None or m is not None:
+                return f, m
+        return None
 
     def opens(self, motion) -> bool:
         for _, b, o, normal, mu, corners in self.contacts:
@@ -371,7 +365,7 @@ class _Problem:
         power = {i: total[d // 6][d % 6] for i, d in enumerate(rows) if total[d // 6][d % 6]}
         if not power:
             return None
-        cols = [self.column(g) for g in self.generators(Fraction(1), True)]
+        cols = [self.column(g) for g in self.generators(True)]
         A = self.matrix(cols).T                       # one row per generator: its work
         n = len(rows)
         size = max(abs(float(x)) for x in power.values())
@@ -447,7 +441,7 @@ def _undecided(what):
     return ValueError(
         f"{what}: the search found neither contact forces nor a motion that rules them out. The "
         "loads are at the limit of what friction can hold, within the pyramid that the search uses "
-        "for the cone: change the friction coefficient or the loads by about 1%")
+        "for the cone: change the friction coefficient or the loads by about 0.1%")
 
 
 def friction_contact_certificate(bodies: Sequence[str], contacts: Sequence[Contact],
@@ -470,14 +464,14 @@ def friction_contact_certificate(bodies: Sequence[str], contacts: Sequence[Conta
     held, lost = [], []
     for name, loads in cases.items():
         loads = pb.loads(loads)
-        f = pb.spare_forces(loads)
+        found = pb.decide(loads)
+        if found is None:
+            raise _undecided(f"case {name}")
+        f, m = found
         if f is not None:
             held.append((name, loads, f))
-            continue
-        m = pb.motion(loads)
-        if m is None:
-            raise _undecided(f"case {name}")
-        lost.append((name, loads, m))
+        else:
+            lost.append((name, loads, m))
     if claim == "balance" and lost:
         raise ValueError(f"case {lost[0][0]}: no contact forces balance the loads")
     if claim == "no-balance" and held:
@@ -513,12 +507,12 @@ def force_closure_certificate(bodies: Sequence[str], contacts: Sequence[Contact]
     names = {0: "force x", 1: "force y", 2: "force z", 3: "couple x", 4: "couple y", 5: "couple z"}
     out = []
     for k, sign, loads in units:
-        f = pb.forces(loads)
+        name = f"{'+' if sign > 0 else '-'}{names[k]}"
+        found = pb.decide(loads)
+        if found is None:
+            raise _undecided(f"unit load {name}")
+        f, m = found
         if f is None:
-            m = pb.motion(loads)
-            name = f"{'+' if sign > 0 else '-'}{names[k]}"
-            if m is None:
-                raise _undecided(f"unit load {name}")
             return {**pb.json("no-balance"), "cases": [
                 {"name": name, "loads": pb.loads_json(loads), "motion": pb.motion_json(m)}]}
         out.append(pb.forces_json(f))

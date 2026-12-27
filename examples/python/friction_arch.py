@@ -34,12 +34,11 @@ from englib_cert import (ENGLIB_HOME, Contact, check, friction_contact_certifica
                          friction_limits)
 
 
-def circle_point(i, n):
-    """A point of the unit circle with rational coordinates, near the angle ``π i / n``."""
-    if i == n:
-        return F(-1), F(0)
-    u = F(math.tan(math.pi * i / n / 2)).limit_denominator(1000)
-    return (1 - u * u) / (1 + u * u), 2 * u / (1 + u * u)
+def corner(radius, i, n):
+    """The point at the angle ``π i / n`` on a circle, to 6 decimals. Decimals with one common
+    denominator keep the exact forces short along the chain of stones."""
+    angle = math.pi * i / n
+    return tuple(F(round(float(radius) * f(angle) * 10**6), 10**6) for f in (math.cos, math.sin))
 
 
 def centroid(corners):
@@ -54,20 +53,19 @@ def centroid(corners):
 def arch(stones, thickness, mu, extra=0):
     """A semicircular arch. ``extra`` is a load on the crown, in weights of the arch."""
     inner, outer = 1 - F(thickness) / 2, 1 + F(thickness) / 2
-    cuts = [circle_point(i, stones) for i in range(stones + 1)]
+    cuts = [(corner(inner, i, stones), corner(outer, i, stones)) for i in range(stones + 1)]
     names = [f"stone {i + 1}" for i in range(stones)]
     joints, weights, total = [], [], F(0)
-    for i, (c, s) in enumerate(cuts):
-        edge = [(inner * c, inner * s), (outer * c, outer * s)]
+    for i, (p, q) in enumerate(cuts):
+        across = (p[1] - q[1], q[0] - p[0])                 # at right angles to the joint
         if i < stones:                                      # the normal points into stone i
-            joints.append(Contact(f"joint {i}", names[i], (-s, c), mu, edge,
+            joints.append(Contact(f"joint {i}", names[i], across, mu, [p, q],
                                   other=names[i - 1] if i else None))
         else:
-            joints.append(Contact(f"joint {i}", names[-1], (s, -c), mu, edge))
+            joints.append(Contact(f"joint {i}", names[-1], (-across[0], -across[1]), mu, [p, q]))
     for i in range(stones):
-        (c0, s0), (c1, s1) = cuts[i], cuts[i + 1]
-        area, middle = centroid([(inner * c0, inner * s0), (outer * c0, outer * s0),
-                                 (outer * c1, outer * s1), (inner * c1, inner * s1)])
+        (p, q), (r, s) = cuts[i], cuts[i + 1]
+        area, middle = centroid([p, q, s, r])
         weights.append((names[i], middle, (0, -area)))
         total += area
     cases = {"own weight": weights}

@@ -41,23 +41,28 @@ move in another way.
   [Várkonyi and Or, 2016](https://arxiv.org/abs/1603.09672) study this for a body on two contacts:
   the equilibrium is unstable when a motion is also consistent with the same loads.
 
-So use `can-balance` as a necessary condition, and as an answer when the contact forces are known by
-other means: a clamp of known force (give it as a load), or a contact with a single possible force.
+So use `can-balance` as a necessary condition. It says more when the forces that squeeze the bodies are
+known by other means, such as a clamp of known force: give this force as a load, as the fixture example
+does.
 [Haas-Heger and Ciocarlie, 2020](https://arxiv.org/abs/1905.00134) explain the same point for robot
 hands: force closure needs fingers that press as the load asks, and passive contacts may not.
 
 **Masonry.** With stones that do not break and joints that do not slide, forces in balance are the
 classical safe theorem: a line of thrust inside the arch shows that it stands. The certificate also
-checks the friction at every joint. Where friction is needed near its limit, the second point above
-applies, so look at the share of the friction that the checker reports.
+checks the friction at every joint. When joints may slide, the second point above applies: try the
+same question with less friction (`friction_limits`). If the balance needs all the friction there is,
+do not rely on it.
+
+**The contact forces in the certificate are one possible set, not a prediction.** The block between two
+walls balances with a squeeze of 200 N and with one of 2000 N. Do not read a safety margin from them.
 
 ## What is exact
 
 - **The friction cone is the round one.** With a normal `N` of any length, a force `F` is in the cone
   when `F · N ≥ 0` and `|N|² |F|² ≤ (1 + μ²) (F · N)²`. This needs no square root and no unit
   vectors, so it is decided with fractions (`DryContact.coneQ_iff`). No polygon replaces the cone in
-  the theorems. The Python search uses a pyramid of 32 edges in space; it can miss an answer very
-  close to the limit, never give a wrong one.
+  the theorems. The Python search uses a pyramid of up to 256 edges in space; it can miss an answer
+  very close to the limit, never give a wrong one.
 - **Every load in the range.** The loads that can be balanced form a convex cone
   (`DryContact.canHold_sum`). The forces at the corners of the range therefore cover every average of
   the load cases (`Cert.VerifiedFrictionContact.canHold_polytope`), and every sum of them with factors

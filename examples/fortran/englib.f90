@@ -864,7 +864,7 @@ contains
       end if
       select case (rs(i)%verdict)
       case ('ALARM', 'ambiguous', 'k-bounded', 'mechanism', 'passive-with-shortage', &
-            'cannot-balance', 'supercritical', 'unsat-over-reals')
+            'cannot-balance', 'no-shakedown', 'supercritical', 'unsat-over-reals')
         call finish(englib_not_proven, what // ' (' // rs(i)%kind // ') is right, and its ' // &
                     'verdict is "' // rs(i)%verdict // '" (if you expect this, add verdict="' // &
                     rs(i)%verdict // '")', stat, errmsg)

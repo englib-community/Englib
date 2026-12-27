@@ -566,7 +566,8 @@ namespace detail {
 /// Verdicts of accepted certificates that are bad news: the certificate is right, and what it shows
 /// is that something is wrong, or not decided. Those of docs/verdicts.json.
 inline const std::set<std::string> badNews = {"ALARM", "ambiguous", "k-bounded", "mechanism",
-                                              "passive-with-shortage", "cannot-balance", "supercritical",
+                                              "passive-with-shortage", "cannot-balance",
+                                              "no-shakedown", "supercritical",
                                               "unsat-over-reals"};
 
 /// Throws NotProven unless the certificate is accepted, with the verdict expected, or without one

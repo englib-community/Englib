@@ -51,6 +51,8 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - How much margin does a beam have, and which input matters most? [`robust_margins_beam.py`](../examples/python/robust_margins_beam.py)
 - Does a silo wall carry the grain pressure for every friction and density? [`robust_silo.py`](../examples/python/robust_silo.py)
 - Does a restrained bar stay below yield for every temperature rise? [`robust_thermal_stress.py`](../examples/python/robust_thermal_stress.py)
+- Does a ductile part that yields once a cycle settle, or does it stretch a little more each time? [`shakedown_bars.py`](../examples/python/shakedown_bars.py)
+- A crane frame carries each of its loads once without collapse: does it also survive them coming back in any order, for years? [`shakedown_portal.py`](../examples/python/shakedown_portal.py)
 - Is a two-storey frame in three dimensions in balance, and is every member strong enough? [`space_frame.py`](../examples/python/space_frame.py)
 - How far does a building move when it is pushed sideways? [`storeys.py`](../examples/python/storeys.py)
 - Does a water tower stay within its sway limit while its tank drains? [`trajectory_tower.py`](../examples/python/trajectory_tower.py)

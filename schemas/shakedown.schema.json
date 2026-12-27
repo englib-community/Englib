@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/shakedown.schema.json",
+  "title": "Englib shakedown certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "equations",
+    "parts",
+    "corners",
+    "required"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "shakedown"
+    },
+    "equations": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Number of equations of equilibrium (free directions of the nodes)."
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "equilibrium",
+          "flexibility",
+          "limits"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "equilibrium": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "equation",
+                  "value"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "equation": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "value": {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  }
+                }
+              }
+            },
+            "description": "Per internal force, what a unit of it adds to the equations."
+          },
+          "flexibility": {
+            "$ref": "common.schema.json#/$defs/matrix",
+            "description": "Elastic strains per internal force: symmetric and positive definite."
+          },
+          "limits": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "normal",
+                "limit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "normal": {
+                  "$ref": "common.schema.json#/$defs/vector"
+                },
+                "limit": {
+                  "$ref": "common.schema.json#/$defs/rat",
+                  "description": "Above 0."
+                }
+              }
+            },
+            "description": "The strength: normal · forces at most limit."
+          }
+        }
+      }
+    },
+    "corners": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "load",
+          "forces",
+          "displacement"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "load": {
+            "$ref": "common.schema.json#/$defs/vector",
+            "description": "The load of each equation."
+          },
+          "imposed": {
+            "$ref": "common.schema.json#/$defs/matrix",
+            "description": "Strains imposed on the parts, per part and internal force (heating); left out: 0."
+          },
+          "forces": {
+            "$ref": "common.schema.json#/$defs/matrix",
+            "description": "The elastic internal forces, per part."
+          },
+          "displacement": {
+            "$ref": "common.schema.json#/$defs/vector",
+            "description": "The elastic displacement, one per equation."
+          }
+        }
+      },
+      "description": "The corners of the range of loads, with their elastic answers."
+    },
+    "required": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The load factor of the claim, above 0."
+    },
+    "factor": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The load factor of the residual forces, above required."
+    },
+    "residual": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "Self-balanced internal forces, per part."
+    },
+    "mechanism": {
+      "type": "object",
+      "required": [
+        "displacement",
+        "multipliers"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "displacement": {
+          "$ref": "common.schema.json#/$defs/vector",
+          "description": "What the plastic strains of a cycle add up to."
+        },
+        "multipliers": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/matrix"
+          },
+          "description": "Per corner and part, a multiplier for each limit, at least 0."
+        }
+      },
+      "description": "A mechanism of a load cycle: an upper bound of the load factor."
+    }
+  }
+}

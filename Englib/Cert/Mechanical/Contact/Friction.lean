@@ -142,8 +142,6 @@ structure VerifiedFrictionContact where
   valid : ∀ j, (P j).Valid
   /-- What was shown. -/
   result : FrictionContactResult P planar
-  /-- For the message only: the largest share of the friction used by the forces given. -/
-  used : String
 
 section Parse
 
@@ -273,17 +271,6 @@ def contactPatch (dim n : Nat) (c : ContactPatchLit) :
     throw s!"{nm}: the normal must not be 0"
   else throw s!"{nm}: body {c.body} does not exist (there are {n}, numbered from 0)"
 
-/-- The largest share of the available friction that the forces use, rounded up, for messages. -/
-def frictionUsed (P : Fin k → Patch n) (name : Fin k → String) (S : List (Push k)) :
-    Option (Rat × String) :=
-  S.foldl (init := none) fun best s =>
-    let p := P s.patch
-    if p.mu = 0 then best else
-    let q := slopeSq p.normal s.force / (p.mu * p.mu)
-    match best with
-    | none => some (q, name s.patch)
-    | some (b, _) => if b < q then some (q, name s.patch) else best
-
 /-- Validate a raw `friction-contact` certificate. -/
 def verifyFrictionContact (c : FrictionContactLit) : Except String VerifiedFrictionContact := do
   unless c.kind = "friction-contact" do
@@ -300,10 +287,6 @@ def verifyFrictionContact (c : FrictionContactLit) : Except String VerifiedFrict
   let valid : ∀ j, (P j).Valid := fun j => ps[j].2
   let name : Fin k → String := fun j => (c.contacts[j.val]?.map (·.name)).getD ""
   let planar := c.dim = 2
-  let usedText : Option (Rat × String) → String
-    | none => ""
-    | some (q, nm) => s!"; the forces given use up to \
-        {showShort (min 100 (rootThousandths q * 100))}% of the friction, at contact \"{nm}\""
   let cases : Except String (List ContactCaseLit) := do
     let l := (c.cases.getD #[]).toList
     if l.isEmpty then throw "cases: no load case is given"
@@ -319,12 +302,8 @@ def verifyFrictionContact (c : FrictionContactLit) : Except String VerifiedFrict
       let some f := d.forces | throw s!"{what}: forces: missing"
       let loads ← contactLoads c.dim n what d.loads
       let r ← checkForces c.dim c.bodies P name what loads f
-      pure ((⟨loads, r.1, r.2⟩ : {l : List (Load n) // ∃ S : List (Push k), BalanceQ P l S}),
-        frictionUsed P name r.1)
-    if h : out.map (·.1) ≠ [] then
-      let used := (out.filterMap (·.2)).foldl (init := none) fun (b : Option (Rat × String)) x =>
-        match b with | none => some x | some y => if y.1 < x.1 then some x else b
-      pure ⟨n, k, planar, P, valid, .balance (out.map (·.1)) h, usedText used⟩
+      pure (⟨loads, r.1, r.2⟩ : {l : List (Load n) // ∃ S : List (Push k), BalanceQ P l S})
+    if h : out ≠ [] then pure ⟨n, k, planar, P, valid, .balance out h⟩
     else throw "cases: no load case is given"
   | "no-balance" =>
     let out ← (← cases).mapM fun d => do
@@ -334,7 +313,7 @@ def verifyFrictionContact (c : FrictionContactLit) : Except String VerifiedFrict
       let loads ← contactLoads c.dim n what d.loads
       let r ← checkMotion c.dim P name what loads a
       pure (⟨loads, r.1, r.2⟩ : {l : List (Load n) // ∃ m : Fin n → Pair, EscapeQ P l m})
-    if h : out ≠ [] then pure ⟨n, k, planar, P, valid, .escape out h, ""⟩
+    if h : out ≠ [] then pure ⟨n, k, planar, P, valid, .escape out h⟩
     else throw "cases: no load case is given"
   | "force-closure" =>
     if c.cases.isSome then throw "cases: not for the claim \"force-closure\""
@@ -356,7 +335,7 @@ def verifyFrictionContact (c : FrictionContactLit) : Except String VerifiedFrict
             · exact ⟨r.1, r.2⟩
             · exact h l hl⟩
       let ⟨h⟩ ← go units 0
-      pure ⟨n, k, planar, P, valid, .closure b h, ""⟩
+      pure ⟨n, k, planar, P, valid, .closure b h⟩
     else throw s!"body: {b} does not exist (there are {n}, numbered from 0)"
   | other => throw s!"claim: expected \"balance\", \"no-balance\" or \"force-closure\", got \
       \"{other}\""
@@ -393,14 +372,14 @@ def checkFrictionContact : KindCheck := .json fun j => do
   | .balance cases _ =>
     pure ("can-balance", s!"  (contact forces exist for {cases.length} load \
       {if cases.length = 1 then "case" else "cases"}, every combination of them and every greater \
-      friction coefficient; {size}{V.used}; ",
+      friction coefficient; {size}; ",
       ["friction coefficients at least those given",
         "that the bodies stay at rest: statics shows that they can, not that they do",
         "strength of the bodies"])
   | .escape cases _ =>
-    pure ("cannot-balance", s!"  (no contact forces balance the loads, in {cases.length} load \
-      {if cases.length = 1 then "case" else "cases"}, for these friction coefficients or smaller \
-      ones: the bodies cannot stay at rest; {size}; ",
+    pure ("cannot-balance", s!"  ({cases.length} load \
+      {if cases.length = 1 then "case" else "cases"}, for these friction coefficients and all \
+      smaller ones; {size}; ",
       ["friction coefficients at most those given"])
   | .closure b _ =>
     pure ("force-closure", s!"  (contact forces exist for every force and couple on body {b}, and \

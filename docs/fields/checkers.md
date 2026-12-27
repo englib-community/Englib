@@ -413,6 +413,8 @@
 | `Cert.Core.Structure.PlasticCollapse` | [`"plastic-collapse"`](../kinds/plastic-collapse.md) |
 | `Cert.Core.Structure.PolygonSection.Meaning` | Cross-section certificates: what a verified one means |
 | `Cert.Core.Structure.PolygonSection` | [`"polygon-section"`](../kinds/polygon-section.md) |
+| `Cert.Core.Structure.Shakedown.Meaning` | Shakedown certificates: what a verified one means |
+| `Cert.Core.Structure.Shakedown` | [`"shakedown"`](../kinds/shakedown.md) |
 | `Cert.Core.TreeEnsemble.Meaning` | What a verified `tree-ensemble-proof` certificate proves |
 | `Cert.Core.TreeEnsemble` | [`"tree-ensemble-proof"`](../kinds/tree-ensemble-proof.md) |
 | `Cert.Core.Uncertainty.Meaning` | Tolerance certificates: what a verified one means |

@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 475 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 476 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -106,6 +106,7 @@ The 475 kinds, by the field of the module that checks them. Each page gives the 
 | `"risk-informed-credibility"` | a credibility plan or assessment is consistent with its model risk: the risk follows from the grades, every level below the commensurate one has a rationale, and every assessed level reaches its goal | [Risk-informed credibility (FDA 2023 guidance)](kinds/risk-informed-credibility.md) |
 | `"robust"` | a design formula stays within limits for every value of its inputs in their ranges | [Robust check certificates](kinds/robust.md) |
 | `"root"` | an equation has a solution in a given range, for every value of the other inputs | [Root certificates](kinds/root.md) |
+| `"shakedown"` | a ductile structure settles into an elastic answer under loads that vary again and again in a range, with a bound of its total plastic work; or it never stops yielding | [Shakedown certificates](kinds/shakedown.md) |
 | `"similitude"` | the model and the prototype have the same value of every matched group, and the prediction gives the prototype the model's value of the group that holds the measured quantity | [Scale models: similitude and the prediction for the prototype](kinds/similitude.md) |
 | `"smoothing-radius"` | at a confidence `1 − risk`, the most frequent answer of a classifier to noisy copies of an input stays the same for every input within a radius | [A classifier of any size keeps its answer within a radius, at a confidence](kinds/smoothing-radius.md) |
 | `"sos-lyapunov"` | a polynomial system `ẋ = f(x)` has a polynomial Lyapunov function: every state bounded, or decaying | [Sum-of-squares certificates for polynomial systems](kinds/sos-lyapunov.md) |

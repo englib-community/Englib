@@ -1,0 +1,139 @@
+{
+ "kind": "shakedown",
+ "equations": 1,
+ "parts": [
+  {
+   "name": "stiff",
+   "equilibrium": [
+    [
+     {
+      "equation": 0,
+      "value": 1
+     }
+    ]
+   ],
+   "flexibility": [
+    [
+     "1/3"
+    ]
+   ],
+   "limits": [
+    {
+     "normal": [
+      1
+     ],
+     "limit": 10
+    },
+    {
+     "normal": [
+      -1
+     ],
+     "limit": 10
+    }
+   ]
+  },
+  {
+   "name": "soft",
+   "equilibrium": [
+    [
+     {
+      "equation": 0,
+      "value": 1
+     }
+    ]
+   ],
+   "flexibility": [
+    [
+     1
+    ]
+   ],
+   "limits": [
+    {
+     "normal": [
+      1
+     ],
+     "limit": 10
+    },
+    {
+     "normal": [
+      -1
+     ],
+     "limit": 10
+    }
+   ]
+  }
+ ],
+ "corners": [
+  {
+   "name": "pull",
+   "load": [
+    12
+   ],
+   "forces": [
+    [
+     9
+    ],
+    [
+     3
+    ]
+   ],
+   "displacement": [
+    3
+   ]
+  },
+  {
+   "name": "push",
+   "load": [
+    -12
+   ],
+   "forces": [
+    [
+     -9
+    ],
+    [
+     -3
+    ]
+   ],
+   "displacement": [
+    -3
+   ]
+  }
+ ],
+ "required": 1,
+ "factor": "10/9",
+ "residual": [
+  [
+   0
+  ],
+  [
+   0
+  ]
+ ],
+ "mechanism": {
+  "displacement": [
+   0
+  ],
+  "multipliers": [
+   [
+    [
+     "1/18",
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   [
+    [
+     0,
+     "1/18"
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  ]
+ }
+}
