@@ -128,7 +128,7 @@ leaves a line in the report of the program:
 print(englib.report())      # proved, not proved, skipped, assumed
 ```
 
-Every example so far is in [`examples/python/claims_beside_code.py`](../examples/python/claims_beside_code.py). The
+Most examples so far are in [`examples/python/claims_beside_code.py`](../examples/python/claims_beside_code.py). The
 rest of this page is about results that you computed with another tool. Its examples are in
 [`examples/python/daily_usage.py`](../examples/python/daily_usage.py), with their real output.
 

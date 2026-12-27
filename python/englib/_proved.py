@@ -402,8 +402,9 @@ class NetworkProblem(Problem):
                                       **fmt, **limit)
             graph = functools.partial(_ec.net_graph_deployed_certificate, nodes=net.nodes, **box,
                                       library=net.library, **fmt, **limit)
-        # With rounding, the check for graphs is several times faster than that for plain layers, from
-        # some ten neurons on, and its bounds of the errors are tighter. The other needs no numpy.
+        # With rounding, the check for graphs is several times faster than that for plain layers,
+        # from some ten neurons on, and its bounds of the errors are tighter. The other needs no
+        # numpy.
         for make in ([plain, graph] if real else [graph, plain]) if net.layers else [graph]:
             yield functools.partial(prove, make)
         if real:
@@ -601,7 +602,8 @@ class Guarded:
         _results.guards.append((weakref.ref(self, _forget), self.name))
 
     def __repr__(self) -> str:
-        return f"<englib.proved {self.name}: {self.proof or 'not proved yet'}>"
+        state = "not proved yet" if self.proof is None else self.proof
+        return f"<englib.proved {self.name}: {state}>"
 
     def __get__(self, obj, owner=None):
         raise TypeError("englib.proved is for functions, not for methods: decorate a function "
