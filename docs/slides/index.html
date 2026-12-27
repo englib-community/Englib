@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Englib: engineering calculations you can trust (slides)</title>
+<title>Englib: engineering calculations that are proved (slides)</title>
 <meta name="description" content="Englib slides for engineers new to Lean. The text version of englib-slides.pdf.">
 <!--
   The HTML version of docs/slides/englib-slides.tex. Self-contained: no outside fonts, scripts
@@ -184,6 +184,21 @@ thead th { border-bottom: 2px solid var(--blue); }
     print-color-adjust: exact; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* the figures, always on white */
+.figs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.fig { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto;
+  background: #fff; border-radius: 4px; }
+@media (min-width: 900px) and (orientation: landscape) {
+  html.present .cols { align-items: center; }
+  html.present .fig { width: auto; max-width: 100%; height: 560px; object-fit: contain; }
+  html.present .titleslide .band { padding: 40px 70px 24px; }
+  html.present .titleslide h1 { font-size: 72px; }
+  html.present .titleslide .fig { height: 500px; }
+  html.present .cols.two { grid-template-columns: 0.62fr 1.38fr; }
+  html.present .cols.two .fig { width: 49%; height: 480px; }
+  html.present .cols.two .figs { flex-wrap: nowrap; }
+}
+@media print { .fig { max-height: 125mm; width: auto; max-width: 100%; } }
 </style>
 </head>
 <body>
@@ -208,567 +223,334 @@ phone they follow one another as cards. The typeset deck, for offline use, is
 <!-- 1 title -->
 <section class="slide titleslide" id="1">
   <div class="band"><h1>Englib</h1></div>
-  <p class="tag">Engineering calculations you can trust</p>
-  <p class="meta">An open library of checked engineering models, rules and checkers<br>
-  Free and open source (Apache 2.0) ·
+  <p class="tag">Engineering calculations that are proved</p>
+  <p class="meta">An open library of checked engineering models. Free and open source (Apache 2.0) ·
   <a href="https://englib-community.github.io/Englib/">englib-community.github.io/Englib</a></p>
+  <img class="fig" src="../figures/every-case.svg" alt="Every load and span in the ranges is proved; a longer span breaks the claim">
 </section>
 
 <!-- 2 -->
 <section class="slide" id="2">
-  <header><h2>Engineers sign numbers they cannot re-check</h2></header>
+  <header><h2>Is it right for every case, or for the few that you tried?</h2></header>
   <div class="body cols">
     <div>
-      <p>A design rests on numbers from many places:</p>
-      <ul>
-        <li>a finite element solver, a spreadsheet, a script;</li>
-        <li>a formula used outside the tests it came from;</li>
-        <li>a rule copied from the wrong edition of a standard;</li>
-        <li>a value rounded, a unit mixed up, a sign flipped;</li>
-        <li>more and more: code or calculations written by AI.</li>
-      </ul>
+<p>A floor beam carries 20 to 25 kN/m. Its span is 5.8 to 6.2 m.</p>
+<ul>
+  <li><strong>Nine cases</strong> calculated: nine dots. What about the points between
+    them?</li>
+  <li><strong>One proof</strong>: every load and every span in the blue area.</li>
+</ul>
+<p>For one beam you know the worst case. For a network, a controller or a formula with ten
+  inputs, you may not.</p>
+<div class="box"><p>Englib proves the claim for the whole range, as a theorem is proved in
+  mathematics.</p></div>
     </div>
-    <div>
-      <div class="box"><h3>The usual answer</h3>
-        <p>Review, experience, a second calculation. Slow, costly, and it still trusts the
-        tools.</p></div>
-      <div class="box ok"><h3>The question of this talk</h3>
-        <p>Can a computer <strong>prove</strong> that a result is right, without trusting the
-        program that produced it?</p></div>
-    </div>
+    <div><img class="fig" src="../civil-guide/points-or-all.svg" alt="A few cases, or every load and span in the ranges"></div>
   </div>
 </section>
 
 <!-- 3 -->
 <section class="slide" id="3">
-  <header><h2>Trust by design: check the answer, not the solver</h2></header>
+  <header><h2>Check the answer, not the program</h2></header>
   <div class="body cols">
     <div>
-      <p><strong>Checking is much easier than solving.</strong></p>
-      <ul>
-        <li>Solving <i>K u = f</i> for a million unknowns takes a solver. Checking a given
-          <i>u</i> is a multiplication.</li>
-        <li>Finding the worst load case takes a search. Checking that no case is worse needs a
-          proof once.</li>
-      </ul>
-      <p>So the solver writes its answer and the evidence (a <strong>certificate</strong>). A
-      small, trusted <strong>checker</strong> accepts it, or says what is wrong.</p>
+<ul>
+  <li><strong>Your program calculates.</strong> Any language, any method. Nobody has to trust
+    it.</li>
+  <li><strong>It writes a certificate</strong>: the claim, and the numbers that show why it is
+    true.</li>
+  <li><strong>The checker calculates again</strong>, with exact fractions.</li>
+</ul>
+<div class="box"><p>To solve is hard. To check an answer is much easier: a wrong answer is
+  refused, it cannot become a false “proved”.</p></div>
     </div>
-    <div>
-      <div class="box"><h3>Trust by design</h3>
-        <ul>
-          <li>The solver is <span class="alert">never trusted</span>: any language, any method,
-            floats, AI.</li>
-          <li>The checker works with <strong>exact fractions</strong>: no rounding.</li>
-          <li>The checker itself is <strong>proved correct</strong>, in Lean.</li>
-        </ul></div>
-      <p class="small muted">Computer science calls this <em>certifying algorithms</em> or
-      <em>proof-carrying code</em>. Englib brings it to engineering.</p>
-    </div>
+    <div><img class="fig" src="../figures/how-it-works.svg" alt="Your program calculates, Englib checks, and the model stays your task"></div>
   </div>
 </section>
 
 <!-- 4 -->
 <section class="slide" id="4">
-  <header><h2>Lean in one slide</h2></header>
+  <header><h2>Say the claim beside the formula</h2></header>
   <div class="body cols">
     <div>
-      <p><strong>Lean</strong> is an open-source programming language that also checks
-      proofs.</p>
-      <ul>
-        <li>You write a statement and its proof as code.</li>
-        <li>A small <strong>kernel</strong> checks every step.</li>
-        <li>If the file compiles, the statement is proved: no reviewer has to trust the
-          author.</li>
-        <li>A wrong statement does not compile.</li>
-      </ul>
-      <p>Mathematicians already use it at scale: <strong>Mathlib</strong>, a library of formal
-      mathematics with hundreds of contributors.</p>
+<pre>@englib.proved(w=(20e3, 25e3),
+               L=(5.8, 6.2),
+               ensures=lambda s: s &lt;= 235e6)
+def stress(w, L):
+    return w * L**2 / 8 / 557e-6</pre>
+<ul>
+  <li>The function works as before.</li>
+  <li>If the claim is true, <strong>nothing else happens</strong>.</li>
+  <li>A span of 6.5 m: the call <strong>stops</strong>, because nothing was proved there.</li>
+</ul>
+<p class="smaller muted"><code>englib.proved</code> comes with release 0.9.5. Release 0.9.4 has
+  <code>englib.robust</code>.</p>
     </div>
-    <div>
-      <p class="small"><strong>A rod: 1000 N on 20 mm², allowed 60 MPa</strong></p>
-<pre><span class="k">example</span> : (1000 : ℚ) / 20 ≤ 60 := <span class="k">by</span>
-  norm_num
-<span class="c">-- accepted: 50 ≤ 60</span>
-
-<span class="k">example</span> : (1000 : ℚ) / 10 ≤ 60 := <span class="k">by</span>
-  norm_num
-<span class="c">-- <span class="now">refused</span>: 100 ≤ 60 is false</span></pre>
-      <p class="small">ℚ: exact fractions. <code>norm_num</code>: a tactic that does the
-      arithmetic, checked by the kernel.</p>
-    </div>
+    <div><img class="fig" src="../figures/guard.svg" alt="Prove once, then guard each call"></div>
   </div>
 </section>
 
 <!-- 5 -->
 <section class="slide" id="5">
-  <header><h2>Mathlib for mathematics, Englib for engineering</h2></header>
-  <div class="body">
-    <div class="flow">
-      <div class="step"><b>Mathlib</b>numbers, algebra, analysis, matrices, graphs: proved</div>
-      <div class="arrow" aria-hidden="true">→</div>
-      <div class="step"><b>Physlib</b>physics: units and dimensions, constants</div>
-      <div class="arrow" aria-hidden="true">→</div>
-      <div class="step ok"><b>Englib</b>engineering models, rules of standards and laws,
-        checkers</div>
+  <header><h2>When the claim is false, you see where</h2></header>
+  <div class="body cols">
+    <div>
+<p>The same beam, but the span can reach 6.6 m:</p>
+<pre class="no">at w = 25000, L = 6.6 the result is
+244390000. A fix that passes the check:
+keep L at 6.471 or less (now up to 6.6).</pre>
+<p>Three answers are possible:</p>
+<ul>
+  <li><strong>proved</strong>: true for every value in the ranges;</li>
+  <li><strong>false</strong>: and you get the values that break it;</li>
+  <li><strong>not proved</strong>: no proof was found; the claim may be true or false.</li>
+</ul>
     </div>
-    <div class="cols">
-      <p><strong>The goal</strong>: one shared, reviewed library of engineering knowledge that
-      a computer can check, as Mathlib is for mathematics.</p>
-      <p><strong>Today</strong>: a young library (version 0.8) that already covers every field
-      of engineering. The rest is for the community to build.</p>
-    </div>
+    <div><img class="fig" src="../figures/every-case.svg" alt="Every load and span in the ranges is proved; a longer span breaks the claim"></div>
   </div>
 </section>
 
 <!-- 6 -->
 <section class="slide" id="6">
-  <header><h2>Englib today (release 0.9.3)</h2></header>
-  <div class="body">
-    <div class="stats">
-      <div><span class="n">229</span>fields of engineering, each with a model</div>
-      <div><span class="n">423</span>kinds of certificate a checker accepts</div>
-      <div><span class="n">4 700+</span>theorems and lemmas</div>
-      <div><span class="n">6</span>languages with example producers</div>
-      <div><span class="n">0</span>unproved steps (no <code>sorry</code>)</div>
-      <div><span class="n">3</span>standard axioms only, checked on 51 000+ declarations</div>
+  <header><h2>The result of a solver, checked in one line</h2></header>
+  <div class="body cols">
+    <div>
+<p>A frame of three storeys in the wind. Your program solves <code>K u = f</code>.</p>
+<pre>u = np.linalg.solve(K, f)
+englib.solve(K, f, u, limit=0.018)</pre>
+<ul>
+  <li>Englib proves how far <code>u</code> can be from the exact solution, and compares with the
+    limit.</li>
+  <li>18 mm is proved. 15 mm is refused, because the top moves by 17.5 mm.</li>
+  <li><code>K</code> can come from a finite element program.</li>
+</ul>
     </div>
-    <p class="small muted" style="text-align:center">Every change to the code runs the whole
-    build, the tests, the linters and the axiom audit on GitHub Actions.</p>
+    <div><img class="fig" src="../figures/storeys.svg" alt="A frame of three storeys in the wind: how far each floor moves"></div>
   </div>
 </section>
 
 <!-- 7 -->
 <section class="slide" id="7">
-  <header><h2>A map of engineering: the taxonomy</h2></header>
-  <div class="body">
-    <p class="smaller">Every model has a 6-digit field of the <strong>ANZSRC 2020</strong>
-    research classification (Australian Bureau of Statistics and Stats NZ, CC BY 4.0). One
-    folder per group:</p>
-    <ul class="taxo smaller">
-      <li>4001 Aerospace</li><li>4002 Automotive</li><li>4003 Biomedical</li>
-      <li>4004 Chemical</li><li>4005 Civil</li><li>4006 Communications</li>
-      <li>4007 Control, mechatronics, robotics</li><li>4008 Electrical</li>
-      <li>4009 Electronics, sensors, digital hardware</li>
-      <li>4010 Engineering practice and education</li><li>4011 Environmental</li>
-      <li>4012 Fluid mechanics and thermal</li><li>4013 Geomatic</li>
-      <li>4014 Manufacturing</li><li>4015 Maritime</li><li>4016 Materials</li>
-      <li>4017 Mechanical</li><li>4018 Nanotechnology</li>
-      <li>4019 Resources, extractive metallurgy</li><li>4099 Other engineering</li>
-      <li>and neighbours: 3106 Industrial biotechnology, 3302 Building, 3502 Banking and
-        finance, 4103 Environmental biotechnology</li>
-    </ul>
-    <div class="box small"><strong>All 229 fields have at least one model.</strong> The thin
-    ones are the best places to start contributing.</div>
+  <header><h2>One line for each tool that you already use</h2></header>
+  <div class="body cols">
+    <div>
+<ul>
+  <li><strong>a differential equation</strong> (<code>solve_ivp</code>): the true solution stays
+    below the limit;</li>
+  <li><strong>natural frequencies</strong> (<code>eigh</code>): none lies in the band of a
+    machine;</li>
+  <li><strong>the best plan</strong> (<code>linprog</code>): no plan is cheaper;</li>
+  <li><strong>an equation</strong> (<code>brentq</code>): this is a solution, and the only one
+    near;</li>
+  <li><strong>a neural network</strong>: a claim for every input in the ranges.</li>
+</ul>
+<div class="box"><p>The drawing: a tank must not overflow. The proof is about the true
+  level.</p></div>
+    </div>
+    <div><img class="fig" src="../figures/tank.svg" alt="The level in the tank over ten minutes, for two inflows"></div>
   </div>
 </section>
 
 <!-- 8 -->
 <section class="slide" id="8">
-  <header><h2>How a check works</h2></header>
-  <div class="body">
-    <div class="flow">
-      <div class="step"><b>Your solver</b>any language, floats, FEM, AI,
-        <span class="alert">untrusted</span></div>
-      <div class="arrow" aria-hidden="true">→</div>
-      <div class="step"><b>Certificate</b>JSON with exact fractions: data, claim, evidence</div>
-      <div class="arrow" aria-hidden="true">→</div>
-      <div class="step ok"><b>Checker</b>Lean, proved correct, exact arithmetic</div>
-      <div class="arrow" aria-hidden="true">→</div>
-      <div class="step"><b><span class="okw">proved</span></b>or <span class="now">not
-        proved</span> with the reason, often a fix</div>
+  <header><h2>A rule of a law, with its source</h2></header>
+  <div class="body cols">
+    <div>
+<p>The noise limit at work in the United States: 29 CFR 1910.95, Table G-16.</p>
+<pre>cert = noise_dose_certificate(
+    country="US", law="29-cfr-1910-95",
+    periods=[(90, 4), (96, 2)])   # dBA, h</pre>
+<pre class="no">the combined dose is 1.166666, more than 1</pre>
+<ul>
+  <li>The rule is <strong>data</strong>: issuer, edition, clause, country.</li>
+  <li>A copied rule needs the review of an expert. This one is <strong>not yet reviewed by a
+    lawyer</strong>.</li>
+</ul>
     </div>
-    <div class="cols">
-      <ul>
-        <li>The certificate is a small file: archive it with the design, and anyone can check
-          it again, years later.</li>
-        <li>The checker never computes <em>your</em> result: it only checks it.</li>
-      </ul>
-      <ul>
-        <li>Behind each “proved” is a <strong>theorem</strong>: what the check guarantees,
-          stated in Lean.</li>
-        <li>The report lists the <strong>evidence still needed</strong> (data, measurements,
-          that the model fits).</li>
-      </ul>
-    </div>
+    <div><img class="fig" src="../figures/noise-dose.svg" alt="Two working days and the noise limit of the law"></div>
   </div>
 </section>
 
 <!-- 9 -->
 <section class="slide" id="9">
-  <header><h2>Three independent parts: use only what you need</h2></header>
-  <div class="body">
-    <div class="three">
-      <div class="box"><h3>Python library</h3><p><code style="font-size:0.8em">pip install englib-cert</code></p>
-        <p class="small">Builds certificates and calls a checker. Standard library only:
-        <strong>no Lean needed</strong>.</p></div>
-      <div class="box ok"><h3>Checker</h3><p class="small">A program:
-        <code>englib-check</code>. Runs from a container image, a GitHub Action or a local
-        build. Reads JSON from <strong>any language</strong>.</p></div>
-      <div class="box"><h3>Lean library</h3><p class="small">The models and their proofs. For
-        those who write new checks or want the guarantee as a Lean theorem.</p></div>
+  <header><h2>A formula that knows where it was tested</h2></header>
+  <div class="body cols">
+    <div>
+<p>Many formulas come from tests. Outside the tests, they are a guess.</p>
+<ul>
+  <li>A model from tests carries its <strong>range</strong>, calculated from these tests.</li>
+  <li>Outside the range, the checker <strong>refuses</strong>.</li>
+  <li>Example: the pressure in a reactor building, from tests in a building ten times smaller. A
+    large building is refused.</li>
+</ul>
+<div class="box"><p>A refusal says “not proved”. It does not say “unsafe”.</p></div>
     </div>
-    <p class="small"><strong>Check certificates without installing Lean</strong></p>
-<pre>pip install englib-cert                     <span class="c"># producers, for Python</span>
-docker run --rm -v "$PWD:/work" \
-  ghcr.io/englib-community/englib-check:0.9.3 certificates/*.json
-<span class="c"># exit status 0: every certificate proved; 1: one was refused, with the reason</span></pre>
+    <div><img class="fig" src="../figures/valid-range.svg" alt="A formula fitted to tests is used only where there were tests"></div>
   </div>
 </section>
 
 <!-- 10 -->
 <section class="slide" id="10">
-  <header><h2>Example 1: the engineering check and its Lean version</h2></header>
-  <div class="body cols wr">
-    <div class="small">
-      <p><strong>A rod holds a weight.</strong></p>
-      <ul>
-        <li>Data: largest load <i>F</i>, area <i>A</i>, allowed stress <i>σ<sub>a</sub></i>.</li>
-        <li><strong>Rule</strong>: <i>A</i> &gt; 0 and <i>F</i> ≤ <i>σ<sub>a</sub> A</i>.</li>
-        <li><strong>Promise</strong>: every weight <i>W</i> ≤ <i>F</i> gives a stress
-          <i>W/A</i> ≤ <i>σ<sub>a</sub></i> (for all real <i>W</i>, not a few samples).</li>
-        <li><strong>Not covered</strong>: bending, holes, rust, repeated loads. Said in the
-          docstring.</li>
-      </ul>
-      <p class="muted">From the beginners' guide (comments shortened).</p>
+  <header><h2>Any language can write a certificate</h2></header>
+  <div class="body cols">
+    <div>
+<p>A certificate is a small text file (JSON). Numbers are read exactly: 0.1 is 1/10.</p>
+<ul>
+  <li><strong>Ready helpers</strong> for Python, C++, Rust, Java, TypeScript and Fortran;
+    functions for MATLAB and Octave.</li>
+  <li><strong>A stored proof</strong> can guard a function in your program: outside the proved
+    ranges it does not run (from release 0.9.5).</li>
+  <li><strong>Keep the file</strong> with the design. Anyone can check it again, also in many
+    years.</li>
+</ul>
     </div>
-<pre class="tight"><span class="k">structure</span> Rod <span class="k">where</span>
-  load : ℚ        <span class="c">-- largest weight</span>
-  area : ℚ        <span class="c">-- area of the cut across the rod</span>
-  allowed : ℚ     <span class="c">-- largest allowed stress</span>
-
-<span class="c">-- the rule</span>
-<span class="k">def</span> Rod.Check (r : Rod) : Prop :=
-  0 &lt; r.area ∧ r.load ≤ r.allowed * r.area
-
-<span class="c">-- the promise, for every real weight up to the largest</span>
-<span class="k">theorem</span> Rod.stress_le {r : Rod} (h : r.Check) {weight : ℝ}
-    (hw : weight ≤ r.load) : weight / r.area ≤ r.allowed := <span class="k">by</span>
-  <span class="k">have</span> area_pos : (0 : ℝ) &lt; r.area := <span class="k">by</span> exact_mod_cast h.1
-  <span class="k">have</span> strong : (r.load : ℝ) ≤ r.allowed * r.area := <span class="k">by</span>
-    exact_mod_cast h.2
-  rw [div_le_iff₀ area_pos]
-  exact hw.trans strong
-
-<span class="c">-- a good rod is accepted, a thinner one is refused</span>
-<span class="k">example</span> : (⟨1000, 20, 60⟩ : Rod).Check ∧
-    ¬ (⟨1000, 10, 60⟩ : Rod).Check := <span class="k">by</span> decide +kernel</pre>
+    <div><img class="fig" src="../figures/certificate.svg" alt="The parts of a certificate: the kind, the rule, and the numbers"></div>
   </div>
 </section>
 
 <!-- 11 -->
 <section class="slide" id="11">
-  <header><h2>Example 2: your Python formula, proved for every case in a range</h2></header>
-  <div class="body">
-    <p class="small">A simply supported IPE 300 beam: load 20 to 25 kN/m, span 5.8 to 6.2 m,
-    steel limit 235 MPa. Write the formula as usual and add the ranges:</p>
-<pre><span class="k">import</span> englib
-
-@englib.robust(w=(20e3, 25e3), L=(5.8, 6.2), high=235e6)
-<span class="k">def</span> stress(w, L):
-    <span class="c">"""Bending stress (Pa): w L² / 8 / W, with W = 557 cm³."""</span>
-    <span class="k">return</span> w * L**2 / 8 / 557e-6
-
-stress.check()     <span class="c"># every load and span in the ranges, not a few samples</span></pre>
-<pre class="ok"><span class="okw">PROVED</span>      stress at most 235 MPa: 151 to 216 MPa over all loads and spans</pre>
-    <p class="small">If the span can reach 6.6 m, you get the worst case and a fix:</p>
-<pre class="no"><span class="now">NOT PROVED</span>  at w = 25000, L = 6.6 it is 244000000 or more.
-            A fix that passes the check: keep L at 6.471 or less (now up to 6.6).</pre>
+  <header><h2>For researchers: from reality to a number</h2></header>
+  <div class="body cols">
+    <div>
+<p>Each arrow in the drawing is a question that a reader of your paper will ask.</p>
+<ul>
+  <li><strong>The mesh</strong>: is the order of the method reached? How large is the numerical
+    error?</li>
+  <li><strong>The experiment</strong>: how wrong can the model be, with all uncertainties?</li>
+  <li><strong>Few tests</strong>: what do they show, and which test comes next?</li>
+</ul>
+<div class="box"><p>Give the certificate with the paper: readers check the result without your
+  program.</p></div>
+    </div>
+    <div><img class="fig" src="../figures/simulation.svg" alt="From reality to the number of a simulation, and the question at each step"></div>
   </div>
 </section>
 
 <!-- 12 -->
 <section class="slide" id="12">
-  <header><h2>Example 3: compliance with a law, in Python</h2></header>
-  <div class="body">
-    <p class="small">US occupational noise, 29 CFR 1910.95, Table G-16: hours permitted at each
-    level; a mixed day passes if Σ C<sub>i</sub>/T<sub>i</sub> ≤ 1. The rule is
-    <strong>data</strong> with its citation (issuer, edition, clause); the country is a
-    parameter.</p>
-<pre><span class="k">from</span> englib_cert <span class="k">import</span> check, noise_dose_certificate
-
-cert = noise_dose_certificate(country=<span class="s">"US"</span>, law=<span class="s">"29-cfr-1910-95"</span>,
-                              periods=[(90, 4), (95, 2)])     <span class="c"># (dBA, hours)</span>
-[result] = check([cert], image=<span class="s">"ghcr.io/englib-community/englib-check:0.9.3"</span>)
-print(result.ok, result.verdict)                              <span class="c"># True complies</span></pre>
-    <p class="small">Two hours at 96 dBA instead of 95:</p>
-<pre class="no tight"><span class="now">REJECTED</span>: Table G-16 and its footnote 1: the combined dose is 1.166666, more than 1
-          (levels between rows read at the next row up, see the kind's page)</pre>
-    <p class="small">Also transcribed: EU air quality (Directive 2024/2881), EU drinking water
-    (Directive 2020/2184). Each says it is <strong>not yet reviewed by a lawyer</strong>: that
-    is a job for the community.</p>
+  <header><h2>What is proved, and what stays your task</h2></header>
+  <div class="body cols">
+    <div>
+<ul>
+  <li><strong>Proved</strong>: the calculation, and the result of your program.</li>
+  <li><strong>Your task</strong>: does the model fit? Is the real thing safe?</li>
+</ul>
+<p>Each answer lists what it takes for granted.</p>
+<div class="box"><p>Englib never says that a real structure or device is safe. It does not
+  replace a design code or a qualified engineer.</p></div>
+    </div>
+    <div><img class="fig" src="../civil-guide/claims.svg" alt="What is proved, and what stays the engineer&#x27;s task"></div>
   </div>
 </section>
 
 <!-- 13 -->
 <section class="slide" id="13">
-  <header><h2>Example 4: the same certificate from C++, Rust or any language</h2></header>
-  <div class="body cols wc">
+  <header><h2>Why trust the checker?</h2></header>
+  <div class="body cols">
     <div>
-      <p class="small"><strong>C++</strong>: one header, no dependencies</p>
-<pre class="tight"><span class="k">#include</span> "englib.hpp"
-<span class="c">// 90, 0.5 and q(1, 3) = 1/3: read exactly</span>
-
-englib::Json day = {
-  {"kind", "noise-dose"}, {"country", "US"},
-  {"law", "29-cfr-1910-95"},
-  {"periods", {{{"level", 90}, {"hours", 4}},
-               {{"level", 95}, {"hours", 2}}}}};
-
-<span class="k">auto</span> result = englib::check(day);
-std::cout &lt;&lt; result.verdict;   <span class="c">// complies</span></pre>
+<p>Its rules are theorems. <strong>Lean</strong>, an open program, verifies each step of their
+  proofs. Mathematicians use it for a large library, Mathlib.</p>
+<pre>theorem Rod.stress_le (h : r.Check)
+    (hw : weight ≤ r.load) :
+    weight / r.area ≤ r.allowed</pre>
+<p>In words (the code is shortened): <em>if the rod passes the check, every weight up to the
+  largest one gives an allowed stress.</em></p>
+<ul>
+  <li>You need no Lean to use Englib.</li>
+  <li>If you know Lean, you can read what each answer means.</li>
+</ul>
     </div>
-    <div>
-      <p class="small"><strong>Rust</strong>: one module, a <code>json!</code> macro</p>
-<pre class="tight"><span class="k">let</span> day = json!({
-  "kind": "noise-dose", "country": "US",
-  "law": "29-cfr-1910-95",
-  "periods": [
-    {"level": 90, "hours": 4},
-    {"level": 95, "hours": 2}]});
-<span class="k">let</span> result = englib::check(&amp;day)?;</pre>
-      <ul class="smaller">
-        <li>The same small helper in Java (<code>obj(…)</code>), TypeScript, Fortran: build,
-          check, read the verdict.</li>
-        <li>Plain JSON, every number read exactly as written: <code>0.1</code> is 1/10,
-          <code>"1/3"</code> is 1/3.</li>
-        <li>The same certificate as the Python producer writes.</li>
-      </ul>
-    </div>
+    <div><img class="fig" src="../figures/rod.svg" alt="A rod that holds a weight: the force, the area of the cut and the rule"></div>
   </div>
 </section>
 
 <!-- 14 -->
 <section class="slide" id="14">
-  <header><h2>Example 5: whole structures and controllers</h2></header>
-  <div class="body">
-    <div class="cols">
-      <div>
-        <p><strong>Structures.</strong> Compute the stiffness matrix <i>K</i> and the geometric
-        matrix <i>K<sub>G</sub></i> as usual, then</p>
-<pre>englib.buckling(K, KG, factor=2.5)</pre>
-        <p>proves the structure stays stable for <strong>every</strong> load factor up to 2.5.
-        Also: linear systems, natural frequencies, truss equilibrium and stability.</p>
-      </div>
-      <div>
-        <p><strong>Control.</strong> A controller designed in floating point:</p>
-        <ul class="small">
-          <li>stability: a Lyapunov matrix, factorised exactly;</li>
-          <li>H<sub>∞</sub> performance: a Riccati solution rounded to fractions, then checked
-            exactly (bounded-real lemma).</li>
-        </ul>
-        <p class="small">The floats are never trusted: only the rounded certificate is checked.
-        Python, C++, Java, Rust and TypeScript write byte-identical truss certificates.</p>
-      </div>
+  <header><h2>Whoever makes the result, the same checker decides</h2></header>
+  <div class="body cols">
+    <div>
+<p>An AI writes calculations and programs quickly. They look right, and sometimes they are
+  wrong.</p>
+<ul>
+  <li>Ask it for the <strong>certificate</strong> too. A wrong result is refused.</li>
+  <li>The same holds for a person, a spreadsheet or a new version of a solver.</li>
+</ul>
+<div class="box"><p>The engineer decides the model, the limits and the rules, and has more time
+  for them.</p></div>
     </div>
-    <div class="box">Also in the library: pipe networks, heat exchangers, circuits, digital
-    logic, signal processing, reactor physics benchmarks, finance, … 423 kinds in all.</div>
+    <div><img class="fig" src="../figures/gate.svg" alt="Whoever makes a result, the same checker decides"></div>
   </div>
 </section>
 
 <!-- 15 -->
 <section class="slide" id="15">
-  <header><h2>Example 6: models that know their limits</h2></header>
+  <header><h2>What is in the library today</h2></header>
   <div class="body cols">
     <div>
-      <p>An empirical formula is only good inside the tests it came from.</p>
-      <ul>
-        <li>A validated model carries its <strong>range of validity</strong>, computed from the
-          published tests.</li>
-        <li>The Lean statement of a prediction <strong>needs a proof</strong> that the case is
-          in range: outside, there is nothing to call.</li>
-        <li>So the checker <span class="alert">refuses</span>: “outside the tested
-          range”.</li>
-      </ul>
+<p>Release 0.9.4, of December 2026:</p>
+<ul>
+  <li><strong>441</strong> kinds of certificate;</li>
+  <li><strong>229</strong> fields of engineering, each with at least one model;</li>
+  <li>more than <strong>5 100</strong> theorems, with no unfinished proof;</li>
+  <li>more than <strong>360</strong> questions, each answered by an example program.</li>
+</ul>
+<p>Many fields have only a few models. They are good places to begin.</p>
     </div>
-    <div>
-      <p><strong>Seen in Englib</strong></p>
-      <ul class="small">
-        <li>Containment pressure: tests in a building ten times smaller than a large reactor
-          building, so large ones are refused.</li>
-        <li>Criticality benchmarks: refused when the table gives no parameter to define a
-          range.</li>
-        <li>Noise above 115 dBA: not in the regulation's table, so refused.</li>
-      </ul>
-      <p class="small muted">A refusal is honest: it says “not proved”, not “unsafe”.</p>
-    </div>
+    <div><img class="fig" src="../figures/layers.svg" alt="The parts of Englib, and which part uses which"></div>
   </div>
 </section>
 
 <!-- 16 -->
 <section class="slide" id="16">
-  <header><h2>The engineering side: what Englib takes seriously</h2></header>
-  <div class="body three smaller">
+  <header><h2>Begin in a minute</h2></header>
+  <div class="body cols">
     <div>
-      <div class="box"><h3>Robustness</h3>Prove for every value in a range, not for a few
-        samples.</div>
-      <div class="box"><h3>Sensitivity</h3>Bounds on how much a result moves when one input
-        moves (proved derivatives).</div>
-      <div class="box"><h3>Uncertainty</h3>Propagation as in the GUM (JCGM 100:2008), cited
-        by clause.</div>
+<p><strong>In Python</strong>, with the checker:</p>
+<pre>pip install "englib-cert[numpy,check]"</pre>
+<p><strong>On GitHub</strong>, at every change of your files:</p>
+<pre>- uses: englib-community/Englib@v0.9.4
+  with:
+    certificates: certificates/*.json</pre>
+<p>Then read <a href="../daily-usage.html">daily usage</a>, or the guide of your field: <a
+  href="../civil-engineering.html">civil engineering</a>, <a
+  href="../machine-learning.html">machine learning</a>.</p>
     </div>
-    <div>
-      <div class="box"><h3>Law and standards</h3>A rule is versioned data: issuer, edition,
-        clause, country. A released rule never changes: it gets a new version.</div>
-      <div class="box"><h3>Validity ranges</h3>Empirical models refuse cases outside their
-        tests.</div>
-      <div class="box"><h3>Units and constants</h3>Physical dimensions from Physlib; exact SI
-        constants.</div>
-    </div>
-    <div>
-      <div class="box"><h3>Exact numbers</h3>Every number read exactly as written (<code>0.1</code>
-        is 1/10): a check never depends on rounding.</div>
-      <div class="box"><h3>Catalogs</h3>Steel profiles, screws, resistor values: versioned,
-        with their source; a fix proposes parts that exist.</div>
-      <div class="box warn"><h3>Honesty</h3>Every model says what it does not cover. Englib
-        never claims that a real object is safe.</div>
-    </div>
+    <div><img class="fig" src="../figures/pump-head.svg" alt="The head lost in the pipe, and the head that the pump gives"></div>
   </div>
 </section>
 
 <!-- 17 -->
 <section class="slide" id="17">
-  <header><h2>What a proof says, and what it does not</h2></header>
-  <div class="body">
-    <p>Englib keeps three kinds of claim apart, and never turns one into another without a
-    theorem:</p>
-    <table>
-      <thead><tr><th>Claim</th><th>Example</th><th>It rests on</th></tr></thead>
-      <tbody>
-        <tr><td>mathematical</td><td>a balanced flow conserves mass</td><td>Lean</td></tr>
-        <tr><td>about a model</td><td>the force is below Euler's buckling load</td>
-          <td>Lean, and the model being suitable</td></tr>
-        <tr><td>compliance</td><td>the case meets clause X of law Y, edition Z</td>
-          <td>Lean, a faithful transcription, true data, evidence</td></tr>
-      </tbody>
-    </table>
-    <div class="box" style="margin-top:0.8em">The checker proves the mathematics. The engineer
-    still answers for the model, the data and the evidence, and the report lists exactly which
-    of them are still needed.</div>
+  <header><h2>How you can help</h2></header>
+  <div class="body cols">
+    <div>
+<p>Most of this needs <strong>no Lean</strong>:</p>
+<ul>
+  <li><strong>Review a rule</strong> that was copied from a law or a standard.</li>
+  <li><strong>Look at a model</strong> from your field: its assumptions, and what it leaves
+    out.</li>
+  <li><strong>Propose</strong> a model, or bring data from tests.</li>
+  <li><strong>Find a mistake</strong>: one of the most useful things of all.</li>
+</ul>
+    </div>
+    <div><img class="fig" src="../figures/contribution.svg" alt="The way of a contribution, from an idea to the library"></div>
   </div>
 </section>
 
 <!-- 18 -->
 <section class="slide" id="18">
-  <header><h2>Why it matters, even without AI</h2></header>
-  <div class="body cols">
-    <ul>
-      <li><strong>Reviews</strong> focus on the model and the assumptions, not on redoing the
-        arithmetic.</li>
-      <li><strong>Audits and regulators</strong> get a file they can check themselves, with the
-        clause it rests on.</li>
-      <li><strong>Long-lived records</strong>: a certificate archived with the design can be
-        checked again in 30 years, by anyone.</li>
-    </ul>
-    <ul>
-      <li><strong>Tool independence</strong>: change solver, language or vendor; the check
-        stays the same.</li>
-      <li><strong>Shared knowledge</strong>: a model proved once, with its limits written down,
-        serves every user.</li>
-      <li><strong>Teaching</strong>: the rule, its range and what it ignores are explicit.</li>
-    </ul>
-  </div>
-</section>
-
-<!-- 19 -->
-<section class="slide" id="19">
-  <header><h2>Why it matters even more with AI</h2></header>
-  <div class="body cols">
-    <div>
-      <p><strong>AI writes calculations and code fast.</strong></p>
-      <ul>
-        <li>Its answers look right, and are sometimes wrong.</li>
-        <li>Reading every line again costs what it saved.</li>
-      </ul>
-      <p><strong>With a checker</strong>, the AI must also produce the certificate. A wrong
-      answer is refused, whoever wrote it.</p>
-    </div>
-    <div>
-      <div class="box"><h3>A division of labour</h3>
-        <ul>
-          <li><strong>AI</strong>: proposes designs, writes producers, even drafts Lean
-            proofs.</li>
-          <li><strong>Lean</strong>: accepts only what is proved.</li>
-          <li><strong>Engineers</strong>: decide the rules, the models, the limits, and review
-            them.</li>
-        </ul></div>
-      <p class="small muted">The Lean kernel does not care who wrote the proof: it only checks
-      it.</p>
-    </div>
-  </div>
-</section>
-
-<!-- 20 -->
-<section class="slide" id="20">
-  <header><h2>A community to build and to validate</h2></header>
-  <div class="body">
-    <p class="small">Mathlib became what it is through its community. Englib needs engineers
-    from <strong>every field</strong>, and most contributions need <strong>no Lean</strong>:</p>
-    <div class="cols">
-      <ul>
-        <li><strong>Review a rule</strong>: is our reading of a law or standard right? (Every
-          transcribed rule waits for an expert.)</li>
-        <li><strong>Check a model</strong>: its assumptions, its range, what it ignores.</li>
-        <li><strong>Bring test data</strong>: published tests give the ranges of
-          validity.</li>
-      </ul>
-      <ul>
-        <li><strong>Write a producer</strong> in your language or for your tool.</li>
-        <li><strong>Propose a model</strong> from your field; someone can help with the
-          Lean.</li>
-        <li><strong>Find a mistake</strong>: one of the most useful contributions of all.</li>
-      </ul>
-    </div>
-    <div class="box">Guides for every level on the website: a beginners' guide (no Lean
-    needed), a tutorial, daily usage, how to add a certificate kind.</div>
-  </div>
-</section>
-
-<!-- 21 -->
-<section class="slide" id="21">
-  <header><h2>Get started</h2></header>
-  <div class="body cols">
-    <div>
-      <p class="small"><strong>Python (PyPI)</strong></p>
-<pre>pip install englib-cert</pre>
-      <p class="small"><strong>Checker, no install (container)</strong></p>
-<pre class="tight">docker run --rm -v "$PWD:/work" \
-  ghcr.io/englib-community/englib-check:0.9.3 \
-  certificates/*.json</pre>
-    </div>
-    <div>
-      <p class="small"><strong>Lean (Reservoir): <code>lakefile.toml</code></strong></p>
-<pre>[[require]]
-name = "englib"
-scope = "englib-community"
-rev = "v0.9.3"</pre>
-      <p class="small"><strong>Continuous integration (GitHub Action)</strong></p>
-<pre>- uses: englib-community/Englib@v0.9.3
-  with:
-    certificates: certificates/*.json</pre>
-    </div>
-  </div>
-</section>
-
-<!-- 22 -->
-<section class="slide" id="22">
   <header><h2>Free, open, and waiting for you</h2></header>
   <div class="body">
     <ul>
-      <li><strong>Free</strong>, under the permissive <strong>Apache License 2.0</strong>: use
-        it in commercial work, change it, ship it.</li>
-      <li>On <a href="https://pypi.org/project/englib-cert/"><strong>PyPI</strong></a>
-        (<code>englib-cert</code>),
-        <a href="https://reservoir.lean-lang.org/@englib-community/englib"><strong>Reservoir</strong></a>,
-        the Lean package index (<code>englib-community/englib</code>), and as a container
-        image.</li>
-      <li>Code and issues:
-        <a href="https://github.com/englib-community/Englib">github.com/englib-community/Englib</a></li>
-      <li>Guides, API, these slides:
+      <li><strong>Free</strong>, also for commercial work (Apache License 2.0).</li>
+      <li><strong>Guides, examples and these slides</strong>:
         <a href="https://englib-community.github.io/Englib/">englib-community.github.io/Englib</a></li>
+      <li><strong>Code and questions</strong>:
+        <a href="https://github.com/englib-community/Englib">github.com/englib-community/Englib</a></li>
     </ul>
-    <div class="box ok"><strong>Join us</strong>: pick a field you know, read one model, and
-    tell us what is wrong or missing.</div>
+    <div class="box ok"><p>Take one formula that you use often. Write its limits beside it. See what
+      happens.</p></div>
   </div>
 </section>
 

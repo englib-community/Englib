@@ -304,7 +304,8 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
 \end{Verbatim}
 \end{code}
   \footnotesize Proved: every input in the box gives outputs in the bounds (\texttt{eval\_mem\_of\_cells}).
-  Not covered: float rounding at inference (leave a margin), other activations.
+  Not covered by this kind: rounding at inference, other activations. Newer kinds do: see the
+  slides on machine learning.
 \end{frame}
 
 % ---------------------------------------------------------------------------------------------
@@ -685,10 +686,10 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
     \item \textbf{Cardiac}: the results of the benchmarks of Niederer et al.\ (2011) and Land
       et al.\ (2015), once their data are found; validation data of cells and tissue.
     \item \textbf{CFD and multiphysics}: a least-squares GCI over more meshes;
-      exact-solution tests such as the Sedov blast wave; manufactured solutions for coupled
-      problems.
-    \item \textbf{Machine learning}: more activations, tighter bounds (linear relaxations),
-      error bounds of surrogates against their reference model.
+      exact-solution tests such as the Sedov blast wave. Manufactured solutions of linear
+      equations come with release 0.9.5; coupled problems are next.
+    \item \textbf{Few tests}: a bound on the model error in a whole range, plans of tests, and
+      more checks of networks: also with release 0.9.5.
     \item \textbf{Credibility}: ASME V\&V~40 itself, cited clause by clause (the standard is
       still needed).
   \end{itemize}
