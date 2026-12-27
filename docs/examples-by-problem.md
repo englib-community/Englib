@@ -141,6 +141,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Do four bolts carry a force that is away from their centre? [`joint_group.py`](../examples/python/joint_group.py)
 - Does any ply of my composite laminate fail under these loads? [`laminate.py`](../examples/python/laminate.py)
 - Does a four-bar linkage, a pump or a wiper drive turn all around, within its limits? [`linkage.py`](../examples/python/linkage.py)
+- What must the crank pin and the motor of a compressor bear, and is a peak missed? [`linkage_forces.py`](../examples/python/linkage_forces.py)
 - Does an axis finish a move in time? [`motion_profile.py`](../examples/python/motion_profile.py)
 - Is a cracked plate safe for every value of its uncertain inputs? [`robust.py`](../examples/python/robust.py)
 - Does a conveyor carry enough for every load area and speed? [`robust_belt.py`](../examples/python/robust_belt.py)

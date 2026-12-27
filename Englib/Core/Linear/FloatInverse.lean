@@ -48,6 +48,13 @@ def toRat (k : Int) (x : Float) : Rat :=
 def places (bits : Nat) (top : Float) : Int :=
   if top > 0 && top.isFinite then (bits : Int) - top.log2.ceil.toInt64.toInt else bits
 
+/-- `x` times `2ᵏ`, the given unit, rounded to a whole number. -/
+def toInt (unit : Int) (x : Float) : Int :=
+  let y := x.scaleB unit.natAbs.log2
+  -- Numbers above 2⁶² are cut to 62 binary digits first.
+  let e : Int := if y.abs < 1e18 then 0 else y.abs.log2.ceil.toInt64.toInt - 60
+  (y.scaleB (-e)).round.toInt64.toInt * 2 ^ e.toNat
+
 /-- The largest absolute value. -/
 def top (a : FloatArray) : Float := a.foldl (fun m x => max m x.abs) 0
 

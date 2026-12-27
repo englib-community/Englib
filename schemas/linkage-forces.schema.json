@@ -1,0 +1,467 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/linkage-forces.schema.json",
+  "title": "Englib linkage-forces certificate",
+  "description": "Pin forces, guide forces and motor torque of a planar mechanism at every angle of its crank, at a constant speed. The mechanism as in a linkage certificate, over a full turn, in m, kg and s. Structural shape only; see docs/kinds/linkage-forces.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "points",
+    "links",
+    "turn",
+    "startWithin",
+    "speed",
+    "unit",
+    "bodies",
+    "forceLimits"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "linkage-forces"
+    },
+    "points": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Each point after the points that it names.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fixed": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "coordinates of a point that does not move"
+          },
+          "around": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the fixed point around which it turns with the crank"
+          },
+          "start": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "a moving joint: its approximate position at the first angle"
+          },
+          "on": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "the two points P, Q of the body that carries it"
+          },
+          "at": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "with around: its place seen from the centre when the crank is at 0 degrees; with on: [a, b] for P + a (Q - P) + b (Q - P turned by 90 degrees)"
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "fixed"
+            ]
+          },
+          {
+            "required": [
+              "around",
+              "at"
+            ]
+          },
+          {
+            "required": [
+              "start"
+            ]
+          },
+          {
+            "required": [
+              "on",
+              "at"
+            ]
+          }
+        ]
+      }
+    },
+    "links": {
+      "type": "array",
+      "description": "Rigid links. Links and guides together: two for each moving joint.",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "length"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "length": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "distance of the two points"
+          }
+        }
+      }
+    },
+    "guides": {
+      "type": "array",
+      "description": "Lines on which a point slides.",
+      "items": {
+        "type": "object",
+        "required": [
+          "point",
+          "through",
+          "direction"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "point": {
+            "type": "string",
+            "minLength": 1
+          },
+          "through": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "a point of the line"
+          },
+          "direction": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "the direction of the line"
+          }
+        }
+      }
+    },
+    "turn": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "description": "angles of the crank in degrees; a full turn when to = from + 360",
+      "properties": {
+        "from": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "first angle, at least 0 and below 360"
+        },
+        "to": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "last angle"
+        }
+      }
+    },
+    "startWithin": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "at the first angle, each coordinate of each joint lies within this of its start"
+    },
+    "limits": {
+      "type": "array",
+      "description": "What must hold at every angle.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "points"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "enum": [
+              "distance",
+              "position",
+              "angle"
+            ]
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "description": "two for a distance, one for a position, three for an angle (the second is its vertex)"
+          },
+          "direction": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "for a position: the direction along which it is measured (the scalar product with it)"
+          },
+          "min": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "lowest value allowed (degrees for an angle)"
+          },
+          "max": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "highest value allowed (degrees for an angle)"
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "min"
+            ]
+          },
+          {
+            "required": [
+              "max"
+            ]
+          }
+        ]
+      }
+    },
+    "speed": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "lowest and highest speed of the crank, which turns counter-clockwise"
+    },
+    "unit": {
+      "enum": [
+        "rad/s",
+        "Hz",
+        "rpm"
+      ],
+      "description": "unit of the speed"
+    },
+    "gravity": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "acceleration of gravity (m/s2); none when left out"
+    },
+    "bodies": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The rigid bodies: one is the crank, and every link and guide belongs to one.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 2,
+            "description": "the points of the body: for the crank its centre and its pins, for a rod the ends of a link first"
+          },
+          "slides": {
+            "type": "string",
+            "minLength": 1,
+            "description": "for a body that does not turn: its point on a guide"
+          },
+          "mass": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "mass (kg), above 0; a body without mass when left out"
+          },
+          "centre": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "centre of mass: for the crank its place at 0 degrees seen from the centre; for a rod [a, b] stands for P + a (Q - P) + b (Q - P turned by 90 degrees); for a sliding body its place seen from the sliding point"
+          },
+          "inertia": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "moment of inertia about the centre of mass (kg m2), above 0"
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "points"
+            ]
+          },
+          {
+            "required": [
+              "slides"
+            ]
+          }
+        ]
+      }
+    },
+    "loads": {
+      "type": "array",
+      "description": "Known forces and couples.",
+      "items": {
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1
+          },
+          "at": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the point of the body where a force acts; its centre of mass when left out"
+          },
+          "force": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "a force (N)"
+          },
+          "moment": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "a couple (N m), counter-clockwise"
+          },
+          "table": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "an angle of the crank in degrees and a factor"
+            },
+            "description": "factors of the load by the angle of the crank, from 0 to 360 degrees, linear between them; an angle given twice is a jump"
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "force"
+            ]
+          },
+          {
+            "required": [
+              "moment"
+            ]
+          }
+        ]
+      }
+    },
+    "forceLimits": {
+      "type": "array",
+      "minItems": 1,
+      "description": "What must hold at every angle and every speed.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "type"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "enum": [
+              "pin-force",
+              "guide-force",
+              "guide-moment",
+              "torque",
+              "speed",
+              "acceleration",
+              "turning-speed",
+              "turning-acceleration"
+            ]
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1
+          },
+          "point": {
+            "type": "string",
+            "minLength": 1
+          },
+          "min": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "lowest value allowed (torque and guide-moment)"
+          },
+          "max": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "highest value allowed"
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "min"
+            ]
+          },
+          {
+            "required": [
+              "max"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

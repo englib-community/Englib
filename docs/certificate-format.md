@@ -221,7 +221,7 @@ written for v0.1 (no `kind` field) remain valid.
 
 <!-- kinds:begin -->
 
-The 483 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 484 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -762,6 +762,7 @@ The 483 kinds, by the field of the module that checks them. Each page gives the 
 | `"friction-contact"` | contact forces with dry friction can balance rigid bodies under every load in a range, or no such forces exist; force closure of a grasp or a fixture | [Contact with dry friction certificates](kinds/friction-contact.md) |
 | `"joint-group"` | a group of bolts or welds carries its load (no standard is checked) | [Joint group certificates](kinds/joint-group.md) |
 | `"linkage"` | a planar mechanism turns without blocking, and keeps its limits at every angle of the crank | [Linkage certificates](kinds/linkage.md) |
+| `"linkage-forces"` | the pin forces and the motor torque of a planar mechanism stay within limits at every angle | [Linkage-forces certificates](kinds/linkage-forces.md) |
 | `"noise-dose"` | a worker's day respects the permissible noise exposure of a chosen country | [Occupational noise dose certificates](kinds/noise-dose.md) |
 | `"rankine-cycle"` | a steam cycle gives at least a net power and an efficiency, with the water and steam values of IAPWS-IF97, and its turbine and pump obey the second law | [Steam cycle certificates](kinds/rankine-cycle.md) |
 | `"shaft-strength"` | the von Mises stress of a round shaft under bending, torsion and axial force is within the allowed stress at every point of every section listed | [Shaft strength certificates](kinds/shaft-strength.md) |

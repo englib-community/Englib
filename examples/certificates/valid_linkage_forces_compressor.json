@@ -1,0 +1,192 @@
+{
+ "kind": "linkage-forces",
+ "points": [
+  {
+   "name": "O",
+   "fixed": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "A",
+   "around": "O",
+   "at": [
+    0.02,
+    0
+   ]
+  },
+  {
+   "name": "B",
+   "start": [
+    0.1,
+    0
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": "A",
+   "to": "B",
+   "length": 0.08
+  }
+ ],
+ "guides": [
+  {
+   "point": "B",
+   "through": [
+    0,
+    0
+   ],
+   "direction": [
+    1,
+    0
+   ]
+  }
+ ],
+ "turn": {
+  "from": 0,
+  "to": 360
+ },
+ "startWithin": 0.001,
+ "speed": [
+  1400,
+  1500
+ ],
+ "unit": "rpm",
+ "gravity": [
+  0,
+  -9.81
+ ],
+ "bodies": [
+  {
+   "name": "crank",
+   "points": [
+    "O",
+    "A"
+   ],
+   "mass": 0.6,
+   "centre": [
+    -0.004,
+    0
+   ],
+   "inertia": 0.0004
+  },
+  {
+   "name": "rod",
+   "points": [
+    "A",
+    "B"
+   ],
+   "mass": 0.16,
+   "centre": [
+    0.3,
+    0
+   ],
+   "inertia": 0.00015
+  },
+  {
+   "name": "piston",
+   "slides": "B",
+   "mass": 0.25
+  }
+ ],
+ "loads": [
+  {
+   "body": "piston",
+   "force": [
+    -1,
+    0
+   ],
+   "table": [
+    [
+     0,
+     1700
+    ],
+    [
+     8,
+     1100
+    ],
+    [
+     16,
+     400
+    ],
+    [
+     25,
+     0
+    ],
+    [
+     180,
+     0
+    ],
+    [
+     240,
+     120
+    ],
+    [
+     270,
+     330
+    ],
+    [
+     290,
+     640
+    ],
+    [
+     305,
+     1060
+    ],
+    [
+     315,
+     1450
+    ],
+    [
+     320,
+     1720
+    ],
+    [
+     322.5,
+     2250
+    ],
+    [
+     325,
+     1800
+    ],
+    [
+     340,
+     1700
+    ],
+    [
+     360,
+     1700
+    ]
+   ]
+  }
+ ],
+ "forceLimits": [
+  {
+   "name": "crank pin",
+   "type": "pin-force",
+   "body": "rod",
+   "point": "A",
+   "max": 2200
+  },
+  {
+   "name": "cylinder wall",
+   "type": "guide-force",
+   "body": "piston",
+   "max": 400
+  },
+  {
+   "name": "motor",
+   "type": "torque",
+   "min": -5,
+   "max": 40
+  },
+  {
+   "name": "piston speed",
+   "type": "speed",
+   "point": "B",
+   "max": 3.3
+  }
+ ]
+}

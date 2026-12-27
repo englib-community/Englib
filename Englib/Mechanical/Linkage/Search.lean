@@ -178,8 +178,9 @@ def maxPieces : Nat := 4000
 /-- A piece is not made narrower than this. -/
 def narrowest : Rat := 1 / 2 ^ 20
 
-/-- **Follow the motion** from `t` in the half-turn number `k` to `tEnd` in the half-turn `kEnd`. -/
-def march (S : System n) (Ls : List (Limit n)) (kEnd : Nat) (tEnd : Rat) :
+/-- **Follow the motion** from `t` in the half-turn number `k` to `tEnd` in the half-turn `kEnd`, in
+pieces of half width at most `wide`. -/
+def march (S : System n) (Ls : List (Limit n)) (wide : Rat) (kEnd : Nat) (tEnd : Rat) :
     (fuel k : Nat) → (t h : Rat) → (x : FloatArray) → (prev : Option (Piece n)) →
       Array (Piece n) → Except Stop (Array (Piece n))
   | 0, k, t, _, _, _, _ => .error (.stuck (k % 2 == 1) t)
@@ -187,12 +188,12 @@ def march (S : System n) (Ls : List (Limit n)) (kEnd : Nat) (tEnd : Rat) :
     let odd := k % 2 == 1
     let stop := if k = kEnd then tEnd else 1
     if t ≥ stop then
-      if k ≥ kEnd then .ok out else march S Ls kEnd tEnd fuel (k + 1) (-1) h x prev out
+      if k ≥ kEnd then .ok out else march S Ls wide kEnd tEnd fuel (k + 1) (-1) h x prev out
     else
       let h := min h ((stop - t) / 2)
       let shorter := fun (why : Stop) =>
         if h ≤ narrowest then .error why
-        else march S Ls kEnd tEnd fuel k t (h / 2) x prev out
+        else march S Ls wide kEnd tEnd fuel k t (h / 2) x prev out
       match pieceAt S odd (t + h) h x with
       | none => shorter (.stuck odd t)
       | some p =>
@@ -206,7 +207,7 @@ def march (S : System n) (Ls : List (Limit n)) (kEnd : Nat) (tEnd : Rat) :
               | some v => .error (.broken odd p.t₀ i v)
               | none => shorter (.tight odd t i)
             | none => shorter (.tight odd t i)
-          | none => march S Ls kEnd tEnd fuel k (t + 2 * h) (min (2 * h) widest) p.endF (some p)
+          | none => march S Ls wide kEnd tEnd fuel k (t + 2 * h) (min (2 * h) wide) p.endF (some p)
               (out.push p)
 
 end Linkage

@@ -374,7 +374,7 @@ def knownLength {n : Nat} (S : System n) (links : List (MechPoint n × MechPoint
   (root :: lengths).find? fun L => lengthOk S links P Q L
 
 /-- Validate a raw `linkage` certificate. -/
-def verifyLinkage (c : LinkageLit) : Except String VerifiedLinkage := do
+def verifyLinkage (c : LinkageLit) (wide : Rat := widest) : Except String VerifiedLinkage := do
   unless c.kind = "linkage" do throw s!"kind: expected \"linkage\", got \"{c.kind}\""
   let n := 2 * (c.points.toList.countP fun p => p.start.isSome)
   if n = 0 then throw "points: at least one moving joint (with \"start\") is needed"
@@ -448,7 +448,7 @@ def verifyLinkage (c : LinkageLit) : Except String VerifiedLinkage := do
   let (kEnd, te) := if b = a + 360 then (k + 2, ts) else splitAngle b true
   let Ls := limits.map LinkageLimit.limit
   let x₀ := Approx.tab n fun i => TrigBounds.toFloat (st.getD i 0)
-  let ps ← match march S Ls kEnd te maxPieces k ts firstHalf x₀ none #[] with
+  let ps ← match march S Ls wide kEnd te maxPieces k ts (min firstHalf wide) x₀ none #[] with
     | .ok ps => pure ps.toList
     | .error (.stuck odd t) =>
       throw s!"no motion was found past the crank angle {showF (degreesF odd t)}°: the loops do \

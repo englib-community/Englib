@@ -78,13 +78,16 @@ def _errors(cert: dict, places) -> list[float]:
     return out
 
 
-def _joints(cert: dict, angle: float, x: list[float]) -> list[float]:
-    """Newton's method for the joints at one angle, from ``x``."""
+def _joints(cert: dict, angle: float, x: list[float], tight: bool = False) -> list[float]:
+    """Newton's method for the joints at one angle, from ``x``; two more steps when ``tight``."""
+    left = 2 if tight else 0
     size = max(1e-300, max(_number(e["length"]) for e in cert["links"]) if cert["links"] else 1.0)
     for _ in range(_NEWTON):
         F = _errors(cert, _places(cert, angle, x))
         if max(map(abs, F)) <= _CLOSED * size * size:
-            return x
+            if left == 0:
+                return x
+            left -= 1
         h = 1e-6 * size
         cols = []
         for j in range(len(x)):

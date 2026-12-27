@@ -1,0 +1,87 @@
+{
+ "kind": "linkage-forces",
+ "points": [
+  {
+   "name": "O",
+   "fixed": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "A",
+   "around": "O",
+   "at": [
+    0.05,
+    0
+   ]
+  },
+  {
+   "name": "B",
+   "start": [
+    0.25,
+    0
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": "A",
+   "to": "B",
+   "length": 0.2
+  }
+ ],
+ "guides": [
+  {
+   "point": "B",
+   "through": [
+    0,
+    0
+   ],
+   "direction": [
+    1,
+    0
+   ]
+  }
+ ],
+ "turn": {
+  "from": 0,
+  "to": 360
+ },
+ "startWithin": 0.001,
+ "speed": [
+  100,
+  100
+ ],
+ "unit": "rad/s",
+ "bodies": [
+  {
+   "name": "crank",
+   "points": [
+    "O",
+    "A"
+   ]
+  },
+  {
+   "name": "rod",
+   "points": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "name": "piston",
+   "slides": "B",
+   "mass": 2
+  }
+ ],
+ "forceLimits": [
+  {
+   "name": "crank pin",
+   "type": "pin-force",
+   "body": "rod",
+   "point": "A",
+   "max": 1249
+  }
+ ]
+}

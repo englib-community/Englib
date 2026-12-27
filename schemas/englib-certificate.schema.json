@@ -270,6 +270,7 @@
         "linear-system",
         "link-window",
         "linkage",
+        "linkage-forces",
         "lithography-resolution",
         "load-power",
         "loan",
@@ -4437,6 +4438,21 @@
       },
       "then": {
         "$ref": "linkage.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "linkage-forces"
+          }
+        }
+      },
+      "then": {
+        "$ref": "linkage-forces.schema.json"
       }
     },
     {
