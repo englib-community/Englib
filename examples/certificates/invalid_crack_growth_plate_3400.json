@@ -1,0 +1,1 @@
+{"kind": "crack-growth", "geometry": {"const": 1}, "stressRange": [950, 950], "constant": [1e-11, 1e-11], "exponent": [3, 3], "firstSize": [0.0001, 0.0001], "criticalSize": 0.0025, "cycles": 3400}

@@ -729,14 +729,20 @@
 | `Cert.Materials.Ceramics` | [`"weibull-survival"`](../kinds/weibull-survival.md) |
 | `Cert.Materials.Composites.Meaning` | Composite stiffness certificates: what a verified one means |
 | `Cert.Materials.Composites` | [`"composite-modulus"`](../kinds/composite-modulus.md) |
+| `Cert.Materials.CrackGrowth.Meaning` | What a verified `crack-growth` certificate means |
+| `Cert.Materials.CrackGrowth` | [`"crack-growth"`](../kinds/crack-growth.md) |
 | `Cert.Materials.ElasticStrain.Meaning` | Elastic strain certificates: what a verified one means |
 | `Cert.Materials.ElasticStrain` | [`"elastic-strain"`](../kinds/elastic-strain.md) |
 | `Cert.Materials.Fatigue.Meaning` | Fatigue certificates: what a verified one means |
 | `Cert.Materials.Fatigue` | [`"fatigue"`](../kinds/fatigue.md) |
+| `Cert.Materials.FatigueHistory.Meaning` | What a verified `fatigue-history` certificate means |
+| `Cert.Materials.FatigueHistory` | [`"fatigue-history"`](../kinds/fatigue-history.md) |
 | `Cert.Materials.Fracture.Meaning` | Crack certificates: what a verified one means |
 | `Cert.Materials.Fracture` | [`"crack"`](../kinds/crack.md) |
 | `Cert.Materials.HallPetch.Meaning` | Hall–Petch yield strength certificates: what a verified one means |
 | `Cert.Materials.HallPetch` | [`"hall-petch"`](../kinds/hall-petch.md) |
+| `Cert.Materials.Laminate.Meaning` | What a verified `laminate` certificate means |
+| `Cert.Materials.Laminate` | [`"laminate"`](../kinds/laminate.md) |
 | `Cert.Materials.LatticeMatch.Meaning` | Lattice match certificates: what a verified one means |
 | `Cert.Materials.LatticeMatch` | [`"lattice-match"`](../kinds/lattice-match.md) |
 | `Cert.Materials.PiezoStroke.Meaning` | Piezoelectric stack certificates: what a verified one means |
@@ -777,6 +783,8 @@
 | `Cert.Mechanical.Statics.Equilibrium` | [`"static-equilibrium"`](../kinds/static-equilibrium.md) |
 | `Cert.Mechanical.Strength.ShaftStress.Meaning` | Shaft strength certificates: what a verified one means |
 | `Cert.Mechanical.Strength.ShaftStress` | [`"shaft-strength"`](../kinds/shaft-strength.md) |
+| `Cert.Mechanical.Strength.StressField.Meaning` | What a verified `stress-field` certificate means |
+| `Cert.Mechanical.Strength.StressField` | [`"stress-field"`](../kinds/stress-field.md) |
 | `Cert.Mechanical.Thermal.Rankine.Meaning` | Steam cycle certificates: what a verified one means |
 | `Cert.Mechanical.Thermal.Rankine` | [`"rankine-cycle"`](../kinds/rankine-cycle.md) |
 | `Cert.Mechanical.Vibration.Decay.Meaning` | Vibration-decay certificates: what a verified one means |

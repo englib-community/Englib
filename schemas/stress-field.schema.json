@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/stress-field.schema.json",
+  "title": "Englib stress-field certificate",
+  "description": "Structural shape only; see docs/kinds/stress-field.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "criterion",
+    "components",
+    "cases"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "stress-field"
+    },
+    "criterion": {
+      "enum": [
+        "von-mises",
+        "tresca",
+        "principal",
+        "drucker-prager"
+      ],
+      "description": "The strength criterion."
+    },
+    "limit": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "von-mises, tresca: the largest von Mises or Tresca stress allowed; drucker-prager: k. Above 0."
+    },
+    "tension": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "principal: the largest principal stress allowed (tension is positive). Above 0."
+    },
+    "compression": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "principal: the largest compression allowed, as a number above 0."
+    },
+    "alpha": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "drucker-prager: the factor of the sum of the normal stresses, not below 0."
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "xx",
+          "yy",
+          "zz",
+          "xy",
+          "yz",
+          "xz"
+        ]
+      },
+      "minItems": 3,
+      "maxItems": 6,
+      "description": "The component in each column: all six in any order; or xx, yy, zz, xy; or xx, yy, xy (plane stress)."
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "stress"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "stress": {
+            "$ref": "common.schema.json#/$defs/matrix",
+            "description": "One row per point, one column per component. Shear components are stresses, not engineering strains."
+          },
+          "factor": {
+            "$ref": "common.schema.json#/$defs/vector",
+            "description": "The least and the greatest factor of the load case (1 and 1 if left out)."
+          }
+        }
+      },
+      "description": "The load cases; a combination is their sum, each times its factor."
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "description": "The number of each point in the finite element model, for the messages (a node may appear several times)."
+    },
+    "unit": {
+      "type": "string",
+      "description": "The unit of the stresses, for the messages."
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}

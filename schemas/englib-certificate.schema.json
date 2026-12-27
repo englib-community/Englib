@@ -104,6 +104,7 @@
         "coulomb-blockade",
         "covering-array",
         "crack",
+        "crack-growth",
         "crash-pulse",
         "creep-strain",
         "crew-duration",
@@ -185,6 +186,7 @@
         "failure-tolerance",
         "far-field",
         "fatigue",
+        "fatigue-history",
         "fault-spread",
         "fault-tree",
         "feature-control",
@@ -252,6 +254,7 @@
         "k-eff-validation",
         "lagoon-outflow",
         "lake-balance",
+        "laminate",
         "landauer",
         "landfill-life",
         "langmuir-uptake",
@@ -434,6 +437,7 @@
         "storeys",
         "strain-gauge",
         "stream-mix",
+        "stress-field",
         "stretch-resistance",
         "sustainable-harvest",
         "switching-power",
@@ -1952,6 +1956,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "crack-growth"
+          }
+        }
+      },
+      "then": {
+        "$ref": "crack-growth.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "crash-pulse"
           }
         }
@@ -3167,6 +3186,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "fatigue-history"
+          }
+        }
+      },
+      "then": {
+        "$ref": "fatigue-history.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "fault-spread"
           }
         }
@@ -4163,6 +4197,21 @@
       },
       "then": {
         "$ref": "lake-balance.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "laminate"
+          }
+        }
+      },
+      "then": {
+        "$ref": "laminate.schema.json"
       }
     },
     {
@@ -6893,6 +6942,21 @@
       },
       "then": {
         "$ref": "stream-mix.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "stress-field"
+          }
+        }
+      },
+      "then": {
+        "$ref": "stress-field.schema.json"
       }
     },
     {

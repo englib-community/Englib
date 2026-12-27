@@ -221,7 +221,7 @@ written for v0.1 (no `kind` field) remain valid.
 
 <!-- kinds:begin -->
 
-The 479 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 483 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -733,10 +733,13 @@ The 479 kinds, by the field of the module that checks them. Each page gives the 
 | `"carrier-density"` | every equilibrium of a doped semiconductor has at least a density of electrons | [Doped semiconductor carrier certificates](kinds/carrier-density.md) |
 | `"composite-modulus"` | the Reuss estimate of a composite's modulus is at least a value (and the Voigt estimate at most another) | [Composite stiffness certificates](kinds/composite-modulus.md) |
 | `"crack"` | a crack is too small to grow suddenly (fracture mechanics) | [Crack certificates](kinds/crack.md) |
+| `"crack-growth"` | a crack that grows by Paris' law does not pass a critical size within a number of cycles, for every value of the inputs in their ranges | [Crack growth certificates](kinds/crack-growth.md) |
 | `"creep-strain"` | a plastic part under a constant stress creeps at most to a given strain by a given time (Kelvin–Voigt) | [Creep certificates](kinds/creep-strain.md) |
 | `"elastic-strain"` | a linear elastic material under three principal stresses strains at most a value in each direction, and stores no negative energy | [Elastic strain certificates](kinds/elastic-strain.md) |
 | `"fatigue"` | the damage of repeated loads is within a limit, inside the range of the tests | [Fatigue certificates](kinds/fatigue.md) |
+| `"fatigue-history"` | the fatigue damage of an irregular load history, by the rainflow count and Miner's rule, is within a limit, for every stress per unit of load in a range | [Fatigue history certificates](kinds/fatigue-history.md) |
 | `"hall-petch"` | a metal with a grain size yields at least at a stress, and so does any finer-grained one | [Hall–Petch yield strength certificates](kinds/hall-petch.md) |
+| `"laminate"` | no ply of a composite laminate fails at any height, for every combination of forces and moments in their ranges (classical laminate theory) | [Laminate certificates](kinds/laminate.md) |
 | `"lattice-match"` | an alloy of two compound semiconductors with a composition matches the lattice of the substrate within a tolerance | [Lattice match certificates](kinds/lattice-match.md) |
 | `"piezo-stroke"` | a stack of piezoelectric layers moves at least a distance at a voltage, and so does any stack with more layers | [Piezoelectric stack certificates](kinds/piezo-stroke.md) |
 | `"space-charge"` | a film carries at least a current density when the current is limited by its own space charge | [Space-charge-limited current certificates](kinds/space-charge.md) |
@@ -764,6 +767,7 @@ The 479 kinds, by the field of the module that checks them. Each page gives the 
 | `"shaft-strength"` | the von Mises stress of a round shaft under bending, torsion and axial force is within the allowed stress at every point of every section listed | [Shaft strength certificates](kinds/shaft-strength.md) |
 | `"spring"` | the stress of a coil spring is allowed and its coils do not touch | [Spring certificates](kinds/spring.md) |
 | `"static-equilibrium"` | applied loads and reactions balance (3D, within tolerances) | [Static-equilibrium certificates](kinds/static-equilibrium.md) |
+| `"stress-field"` | the stresses of a finite element result meet a strength criterion at every point, for every combination of the load cases' factors in their ranges | [Stress field certificates](kinds/stress-field.md) |
 | `"tools"` | a toolkit turns every fastener, with few different tools | [Toolkit certificates](kinds/tools.md) |
 | `"vessel"` | the wall of a thin tank or pipe is thick enough for its pressure | [Vessel certificates](kinds/vessel.md) |
 | `"vibration-decay"` | every free vibration decays at least like `e^{−αt}` | [Vibration-decay certificates](kinds/vibration-decay.md) |

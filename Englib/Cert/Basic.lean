@@ -164,6 +164,16 @@ def showShort (q : Rat) : String :=
     let sign := if q < 0 then "-" else ""
     return s!"{sign}{trim (showDec m 4)}e-{e}"
 
+/-- `showShort` rounded up, for a value given as an upper bound ("at most 0.580278"). -/
+def showShortUp (q : Rat) : String :=
+  if 0 < q ∧ q < 1 / 1000 then Id.run do
+    -- `showShort` keeps five digits of such a number
+    let mut s : Rat := 10 ^ 7
+    for _ in [0:400] do
+      if q * s < 10000 then s := s * 10
+    return showShort ((q * s).ceil / s)
+  else showShort ((q * 1000000).ceil / 1000000)
+
 /-- Read the field `k` of a JSON object, or `d` when it is missing or `null`. A derived
 `FromJson` ignores the defaults of a structure's fields, so readers of fields that may be left
 out use this. -/

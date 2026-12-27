@@ -31,8 +31,8 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 25 |
 | 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 33 |
 | 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 25 |
-| 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 24 |
-| 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 50 |
+| 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 32 |
+| 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 54 |
 | 4018 Nanotechnology | `Englib/Nanotechnology/` | 11 of 11 | 24 |
 | 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 47 |
 | 4099 Other engineering | `Englib/OtherEngineering/` | 4 of 4 | 28 |
@@ -272,7 +272,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 401601 Ceramics | `Materials.Ceramics` |
-| 401602 Composite and hybrid materials | `Materials.Composites`, `Materials.Composites.Defs` |
+| 401602 Composite and hybrid materials | `Materials.Composites`, `Materials.Composites.Defs`, `Materials.Laminate`, `Materials.Laminate.Defs` |
 | 401603 Compound semiconductors | `Materials.Vegard`, `Materials.Vegard.Defs` |
 | 401604 Elemental semiconductors | `Materials.Semiconductor` |
 | 401605 Functional materials | `Materials.Piezo`, `Materials.Piezo.Defs` |
@@ -282,7 +282,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401609 Polymers and plastics | `Materials.Viscoelastic` |
 | 401610 Timber, pulp and paper | `Materials.WoodMoisture`, `Materials.WoodMoisture.Defs` |
 | 401611 Wearable materials | `Materials.Stretchable`, `Materials.Stretchable.Defs` |
-| 401699 Materials engineering not elsewhere classified | `Materials.Elasticity`, `Materials.Elasticity.Defs`, `Materials.Fatigue`, `Materials.Fatigue.Defs`, `Materials.Fracture`, `Materials.Fracture.Defs` |
+| 401699 Materials engineering not elsewhere classified | `Materials.CrackGrowth`, `Materials.CrackGrowth.Defs`, `Materials.Elasticity`, `Materials.Elasticity.Defs`, `Materials.Fatigue`, `Materials.Fatigue.Defs`, `Materials.FatigueHistory`, `Materials.FatigueHistory.Defs`, `Materials.Fracture`, `Materials.Fracture.Defs`, `Materials.Rainflow`, `Materials.Rainflow.Defs` |
 
 ## 4017 Mechanical engineering
 
@@ -294,7 +294,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401704 Mechanical engineering asset management | `Mechanical.Asset` |
 | 401705 Microelectromechanical systems (MEMS) | `Mechanical.MEMS` |
 | 401706 Numerical modelling and mechanical characterisation | `Mechanical.Numerics.Quadrature` |
-| 401707 Solid mechanics | `Mechanical.Contact.Friction`, `Mechanical.Contact.Friction.Defs`, `Mechanical.Machine.Fasteners`, `Mechanical.Machine.Fasteners.Defs`, `Mechanical.Machine.Fits`, `Mechanical.Machine.Fits.Defs`, `Mechanical.Machine.Group`, `Mechanical.Machine.Group.Defs`, `Mechanical.Machine.Parts`, `Mechanical.Machine.Spring`, `Mechanical.Machine.Spring.Defs`, `Mechanical.Machine.Tools`, `Mechanical.Machine.Tools.Defs`, `Mechanical.Pressure.ThinVessel`, `Mechanical.Pressure.ThinVessel.Defs`, `Mechanical.Statics.Wrench`, `Mechanical.Statics.Wrench.Defs`, `Mechanical.Strength.PlaneStress`, `Mechanical.Strength.Shaft`, `Mechanical.Strength.ShaftStress`, `Mechanical.Strength.ShaftStress.Defs` |
+| 401707 Solid mechanics | `Mechanical.Contact.Friction`, `Mechanical.Contact.Friction.Defs`, `Mechanical.Machine.Fasteners`, `Mechanical.Machine.Fasteners.Defs`, `Mechanical.Machine.Fits`, `Mechanical.Machine.Fits.Defs`, `Mechanical.Machine.Group`, `Mechanical.Machine.Group.Defs`, `Mechanical.Machine.Parts`, `Mechanical.Machine.Spring`, `Mechanical.Machine.Spring.Defs`, `Mechanical.Machine.Tools`, `Mechanical.Machine.Tools.Defs`, `Mechanical.Pressure.ThinVessel`, `Mechanical.Pressure.ThinVessel.Defs`, `Mechanical.Statics.Wrench`, `Mechanical.Statics.Wrench.Defs`, `Mechanical.Strength.PlaneStress`, `Mechanical.Strength.Shaft`, `Mechanical.Strength.ShaftStress`, `Mechanical.Strength.ShaftStress.Defs`, `Mechanical.Strength.StressField`, `Mechanical.Strength.StressField.Combination`, `Mechanical.Strength.StressField.Defs`, `Mechanical.Strength.StressField.Principal` |
 | 401708 Tribology | `Mechanical.Machine.Bearing`, `Mechanical.Machine.Bearing.Defs`, `Mechanical.Machine.Belt` |
 | 401799 Mechanical engineering not elsewhere classified | `Mechanical.Flywheel` |
 

@@ -104,6 +104,7 @@ kind                                   producers
 ``coulomb-blockade``                   ``coulomb_blockade_certificate``
 ``covering-array``                     ``covering_certificate``
 ``crack``                              ``crack_certificate``
+``crack-growth``                       ``crack_growth_certificate``
 ``crash-pulse``                        ``crash_pulse_certificate``
 ``creep-strain``                       ``creep_strain_certificate``
 ``crew-duration``                      ``crew_duration_certificate``
@@ -185,6 +186,7 @@ kind                                   producers
 ``failure-tolerance``                  ``failure_tolerance_certificate``
 ``far-field``                          ``far_field_certificate``
 ``fatigue``                            ``fatigue_certificate``
+``fatigue-history``                    ``fatigue_history_certificate``
 ``fault-spread``                       ``fault_spread_certificate``
 ``fault-tree``                         ``fault_tree_certificate``
 ``feature-control``                    ``feature_control_certificate``
@@ -252,6 +254,7 @@ kind                                   producers
 ``k-eff-validation``                   ``k_eff_validation_certificate``
 ``lagoon-outflow``                     ``lagoon_outflow_certificate``
 ``lake-balance``                       ``lake_balance_certificate``
+``laminate``                           ``laminate_certificate``
 ``landauer``                           ``landauer_certificate``
 ``landfill-life``                      ``landfill_life_certificate``
 ``langmuir-uptake``                    ``langmuir_uptake_certificate``
@@ -434,6 +437,7 @@ kind                                   producers
 ``storeys``                            ``storeys_certificate``
 ``strain-gauge``                       ``strain_gauge_certificate``
 ``stream-mix``                         ``stream_mix_certificate``
+``stress-field``                       ``stress_field_certificate``
 ``stretch-resistance``                 ``stretch_resistance_certificate``
 ``sustainable-harvest``                ``sustainable_harvest_certificate``
 ``switching-power``                    ``switching_power_certificate``
@@ -972,6 +976,10 @@ from .covering import (  # noqa: F401
     covering_certificate,
     covering_plan,
 )
+from .crack_growth import (  # noqa: F401
+    crack_growth_certificate,
+    crack_growth_cycles,
+)
 from .craft_checks import (  # noqa: F401
     eclipse_battery_certificate,
     light_tie_certificate,
@@ -1097,6 +1105,11 @@ from .farm_checks import (  # noqa: F401
     field_capacity_certificate,
     rtd_temperature_certificate,
     strain_gauge_certificate,
+)
+from .fatigue_history import (  # noqa: F401
+    fatigue_history_certificate,
+    fatigue_history_damage,
+    rainflow_cycles,
 )
 from .feedback_lin import (  # noqa: F401
     feedback_linearization_certificate,
@@ -1250,6 +1263,13 @@ from .int_range import (  # noqa: F401
     integer_cases_certificate,
     integer_ranges_certificate,
     integer_type_range,
+)
+from .laminate import (  # noqa: F401
+    LAMINATE_CRITERIA,
+    laminate_certificate,
+    laminate_peak,
+    laminate_stiffness,
+    ply_direction,
 )
 from .link import (  # noqa: F401
     link_window_certificate,
@@ -1695,6 +1715,13 @@ from .state_machine import (  # noqa: F401
     NotDeterministic,
     Unreachable,
     state_machine_certificate,
+)
+from .stress_field import (  # noqa: F401
+    STRESS_COMPONENTS,
+    STRESS_CRITERIA,
+    principal_stresses,
+    stress_field_certificate,
+    stress_field_peak,
 )
 from .survey import (  # noqa: F401
     ground_sample_certificate,

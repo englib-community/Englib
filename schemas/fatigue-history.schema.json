@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/fatigue-history.schema.json",
+  "title": "Englib fatigue-history certificate",
+  "description": "Structural shape only; see docs/kinds/fatigue-history.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "loads",
+    "curve",
+    "belowCurve",
+    "meanStress",
+    "limit"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "fatigue-history"
+    },
+    "loads": {
+      "$ref": "common.schema.json#/$defs/vector",
+      "description": "The loads in order: peaks and valleys, or every sample of a record."
+    },
+    "repeats": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "How many times the history repeats, end to start. Left out: it happens once."
+    },
+    "scale": {
+      "$ref": "common.schema.json#/$defs/vector",
+      "description": "The least and the greatest stress for one unit of load (1 and 1 if left out), above 0."
+    },
+    "curve": {
+      "type": "object",
+      "required": [
+        "stress"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "stress": {
+          "enum": [
+            "range",
+            "amplitude"
+          ],
+          "description": "What the curve is drawn against: the stress range of a cycle, or half of it."
+        },
+        "constant": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "C of the life C / S^m."
+        },
+        "slope": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "m of the life C / S^m."
+        },
+        "range": {
+          "$ref": "common.schema.json#/$defs/vector",
+          "description": "The least and the greatest stress of the power law."
+        },
+        "points": {
+          "$ref": "common.schema.json#/$defs/matrix",
+          "description": "Pairs [stress, life] with rising stress, joined by straight lines in logarithmic scales."
+        }
+      },
+      "description": "The curve of cycles to failure: constant, slope and range, or points."
+    },
+    "belowCurve": {
+      "enum": [
+        "as-least",
+        "no-damage"
+      ],
+      "description": "Cycles below the least stress of the curve: the damage of the least stress, or none (an endurance limit)."
+    },
+    "meanStress": {
+      "enum": [
+        "none",
+        "goodman"
+      ],
+      "description": "The correction for the mean stress."
+    },
+    "strength": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "goodman: the stress where the line reaches 0, usually the tensile strength."
+    },
+    "limit": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The largest damage allowed (Miner's sum)."
+    },
+    "unit": {
+      "type": "string",
+      "description": "The unit of the stresses, for the messages."
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}

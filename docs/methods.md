@@ -56,3 +56,6 @@ Each module's docstring says what it proves and what it does not; the generated
 | Does a vibration stay within limits at every frequency of a band, not only at sampled ones? | `Mechanical.Vibration.Response` | `frequency-response` (`Mechanical/Vibration/Response`) |
 | Where can a pair of matrices `K φ = λ N φ` have critical values, with none missed, also for a range of `K`? | `Core.Modes.Pencil` | `critical-speeds` (`Mechanical/Rotor/CriticalSpeed`) |
 | How does the solution of equations move with a parameter: one continuous branch, never singular? | `Core.Equations.Tube` | `linkage` (`Mechanical/Linkage`) |
+| Do the stresses of a finite element result meet a strength criterion, for every combination of the load cases? | `Mechanical.Strength.StressField` | `stress-field` (`Mechanical/Strength/StressField`) |
+| How much damage does a measured history of loads do (rainflow count, S–N curve)? | `Materials.Rainflow`, `Materials.FatigueHistory` | `fatigue-history` (`Materials/FatigueHistory`) |
+| How long does something that grows by a rate law need to pass a limit, for every value of its inputs? | `Materials.CrackGrowth` | `crack-growth` (`Materials/CrackGrowth`) |

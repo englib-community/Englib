@@ -366,10 +366,13 @@ public import Englib.Cert.Maritime.WaveSpeed
 public import Englib.Cert.Materials.CarrierDensity
 public import Englib.Cert.Materials.Ceramics
 public import Englib.Cert.Materials.Composites
+public import Englib.Cert.Materials.CrackGrowth
 public import Englib.Cert.Materials.ElasticStrain
 public import Englib.Cert.Materials.Fatigue
+public import Englib.Cert.Materials.FatigueHistory
 public import Englib.Cert.Materials.Fracture
 public import Englib.Cert.Materials.HallPetch
+public import Englib.Cert.Materials.Laminate
 public import Englib.Cert.Materials.LatticeMatch
 public import Englib.Cert.Materials.PiezoStroke
 public import Englib.Cert.Materials.SpaceCharge
@@ -391,6 +394,7 @@ public import Englib.Cert.Mechanical.Pressure.ThinVessel
 public import Englib.Cert.Mechanical.Rotor.CriticalSpeed
 public import Englib.Cert.Mechanical.Statics.Equilibrium
 public import Englib.Cert.Mechanical.Strength.ShaftStress
+public import Englib.Cert.Mechanical.Strength.StressField
 public import Englib.Cert.Mechanical.Thermal.Rankine
 public import Englib.Cert.Mechanical.Vibration.Decay
 public import Englib.Cert.Mechanical.Vibration.Forced
@@ -841,10 +845,13 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.MaterialsCarrierDensity.kinds,
   Englib.Cert.Kinds.MaterialsCeramics.kinds,
   Englib.Cert.Kinds.MaterialsComposites.kinds,
+  Englib.Cert.Kinds.MaterialsCrackGrowth.kinds,
   Englib.Cert.Kinds.MaterialsElasticStrain.kinds,
   Englib.Cert.Kinds.MaterialsFatigue.kinds,
+  Englib.Cert.Kinds.MaterialsFatigueHistory.kinds,
   Englib.Cert.Kinds.MaterialsFracture.kinds,
   Englib.Cert.Kinds.MaterialsHallPetch.kinds,
+  Englib.Cert.Kinds.MaterialsLaminate.kinds,
   Englib.Cert.Kinds.MaterialsLatticeMatch.kinds,
   Englib.Cert.Kinds.MaterialsPiezoStroke.kinds,
   Englib.Cert.Kinds.MaterialsSpaceCharge.kinds,
@@ -866,6 +873,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.MechanicalRotorCriticalSpeed.kinds,
   Englib.Cert.Kinds.MechanicalStaticsEquilibrium.kinds,
   Englib.Cert.Kinds.MechanicalStrengthShaftStress.kinds,
+  Englib.Cert.Kinds.MechanicalStrengthStressField.kinds,
   Englib.Cert.Kinds.MechanicalThermalRankine.kinds,
   Englib.Cert.Kinds.MechanicalVibrationDecay.kinds,
   Englib.Cert.Kinds.MechanicalVibrationForced.kinds,
