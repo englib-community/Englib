@@ -11,6 +11,7 @@ public import Englib.Core.NeuralNet.ProductLine.Defs
 public import Englib.Core.NeuralNet.SmoothLine.Defs
 public import Englib.Core.NeuralNet.SoftmaxLine.Defs
 public import Englib.Core.NeuralNet.Sweep.Defs
+public import Englib.Core.Share.Defs
 
 /-!
 # Properties of network graphs proved by case splits and backward bounds: definitions
@@ -77,23 +78,76 @@ def pick (a A l u : Rat) (j : Nat) : List (Nat × Rat) → Rat × List (Nat × R
 /-- `x` with `v` added to entry `j` (unchanged if there is none). -/
 def bump (x : Array Rat) (j : Nat) (v : Rat) : Array Rat := x.modify j (· + v)
 
+/-! ### Weights shared by rows
+
+The rows of a convolution have the same few lists of weights, moved along the image, and those of
+all its channels read the same entries. What is computed from them is then computed and kept
+once. -/
+
+/-- Whether two rows have the same indices. -/
+def sameIx (a b : Array (Nat × Rat)) : Bool := a.isEqv b fun p q => p.1 == q.1
+
+/-- Whether two rows have the same weights. -/
+def sameWs (a b : Array (Nat × Rat)) : Bool := a.isEqv b fun p q => p.2 == q.2
+
+/-- A number for the indices of a row, to find rows with the same ones. -/
+def ixKey (a : Array (Nat × Rat)) : UInt64 :=
+  let at_ (i : Nat) : UInt64 := hash (a[i]?.map (·.1))
+  mixHash (hash a.size) (mixHash (at_ 0) (at_ (a.size - 1)))
+
+/-- A number for the weights of a row, to find rows with the same ones. -/
+def wsKey (a : Array (Nat × Rat)) : UInt64 :=
+  let at_ (i : Nat) : UInt64 := hash (a[i]?.map fun p => (p.2.num, p.2.den))
+  mixHash (hash a.size) (mixHash (at_ 0) (mixHash (at_ (a.size / 2)) (at_ (a.size - 1))))
+
 /-- An affine map with its weights as integers over a common denominator: sums of integers are
 quicker than those of fractions. -/
 structure IRows where
   /-- The common denominator. -/
   den : Nat := 1
-  /-- The rows, as integers over it. -/
-  rows : Array (Array (Nat × Int)) := #[]
+  /-- The number of rows. -/
+  size : Nat := 0
+  /-- A row, as integers over the denominator (empty after the last one). -/
+  row : Nat → Array (Nat × Int) := fun _ => #[]
   /-- At least the sum of the sizes of the integers of each row. -/
   abs : Nat := 0
+  /-- Whether the rows are long to go through, so that several cores help. -/
+  large : Bool := false
   deriving Inhabited
+
+/-- An affine map with more weights than this has its integer rows computed each time that they are
+read: kept, they are most of the memory of the checker, and few checks read them more than twice. A
+choice of the program. -/
+def keptWeights : Nat := 2 ^ 17
+
+/-- A row as integers over `D`. -/
+def overRow (D : Nat) (row : Array (Nat × Rat)) : Array (Nat × Int) :=
+  row.map fun p => (p.1, Farkas.overDen D p.2)
+
+/-- The least common multiple, at once when `d` divides `D`, as it mostly does here. -/
+def lcmTo (D d : Nat) : Nat := if D % d = 0 then D else D.lcm d
+
+/-- A common denominator of the weights. -/
+def rowsDen (rows : Array (Array (Nat × Rat))) : Nat :=
+  (Share.map sameWs wsKey (fun row => row.foldl (fun D p => lcmTo D p.2.den) 1) rows).foldl
+    lcmTo 1
+
+/-- At least the sum of the sizes of the weights of each row, as integers over `D`: each weight
+counts as the integer above it. -/
+def rowsAbs (D : Nat) (rows : Array (Array (Nat × Rat))) : Nat :=
+  D * (Share.map sameWs wsKey (fun row => row.foldl (fun s p =>
+    s + (p.2.num.natAbs / p.2.den + 1)) 0) rows).foldl max 0
 
 /-- The rows of an affine map over a common denominator (nothing for the other operations). -/
 def intRows : GOp → IRows
   | .affine _ rows _ =>
-    let D := rows.foldl (fun D row => row.foldl (fun D p => D.lcm p.2.den) D) 1
-    let R := rows.map fun row => row.map fun p => (p.1, Farkas.overDen D p.2)
-    ⟨D, R, R.foldl (fun m row => max m (Sweep.absRow row)) 0⟩
+    let D := rowsDen rows
+    let abs := rowsAbs D rows
+    let large := decide (keptWeights < rows.foldl (fun s row => s + row.size) 0)
+    if large then ⟨D, rows.size, fun j => overRow D (rows.getD j #[]), abs, large⟩
+    else
+      let R := rows.map (overRow D)
+      ⟨D, rows.size, fun j => R.getD j #[], abs, large⟩
   | _ => {}
 
 /-- The integer rows of every operation. -/
@@ -129,13 +183,21 @@ def rowBounds (D : Nat) (bi : Rat) (s : Int × Int × Int) : Int × Int × Int :
   (s.1 / (D : Int) + dn gridBits bi, -((-s.2.1) / (D : Int)) + up gridBits bi,
     -((-s.2.2) / (D : Int)) + up gridBits (Float.qabs bi))
 
+/-- How many rows of a large map each task goes through. A choice of the program. -/
+def rowChunk : Nat := 32
+
+/-- `f j` for each row `j`, below `n`; on several cores for a large map. -/
+def IRows.each {α : Type} (T : IRows) (n : Nat) (f : Nat → α) : Array α :=
+  if T.large then (Par.map rowChunk f (List.range (min T.size n))).toArray
+  else (Array.range (min T.size n)).map f
+
 /-- For each row of an affine map over the box `[l, u]`, on the grid: a lower and an upper bound of
 the output, and a bound of `|b| + Σ |w_j x_j|`. -/
 def affineBounds (T : IRows) (b l u : Array Rat) : Array (Int × Int × Int) :=
   let L := l.map (dn gridBits)
   let U := u.map (up gridBits)
   let M := Array.zipWith (fun p q : Int => max (-p) q) L U
-  Array.zipWith (fun row bi => rowBounds T.den bi (rowSums L U M row)) T.rows b
+  T.each b.size fun j => rowBounds T.den (at0 b j) (rowSums L U M (T.row j))
 
 /-- The least and the greatest value of a row over a box, as `rowSums` finds them, side by side in
 one integer, `K` bits apart: entry `j` of `P` holds the lower end of input `j` and then the upper
@@ -158,9 +220,9 @@ def affineBox (T : IRows) (b l u : Array Rat) : Array Rat × Array Rat :=
   let K := Nat.log2 (T.abs * U.foldl size (L.foldl size 0)) + 2
   let P := Array.zipWith (fun x y : Int => x + 2 ^ K * y) L U
   let N := Array.zipWith (fun x y : Int => y + 2 ^ K * x) L U
-  let r := Array.zipWith (fun row bi =>
-    let s := unpair K (rowPair P N row)
-    rowBounds T.den bi (s.1, s.2, 0)) T.rows b
+  let r := T.each b.size fun j =>
+    let s := unpair K (rowPair P N (T.row j))
+    rowBounds T.den (at0 b j) (s.1, s.2, 0)
   (r.map fun q => ofGrid q.1, r.map fun q => ofGrid q.2.1)
 
 /-- Bounds on the errors of the operations, on the grid: entry `j` of the output of operation `i` is
@@ -230,9 +292,9 @@ def rowAdd (d : Int) (row : Array (Nat × Int)) (acc : Array Int) : Array Int :=
 
 /-- The part of `Σ A_i y_i` from output `i` that comes from the inputs of an affine map, the `A_i`
 integers. -/
-def affineRows (R : Array (Array (Nat × Int))) : Nat → List Int → Array Int → Array Int
+def affineRows (R : Nat → Array (Nat × Int)) : Nat → List Int → Array Int → Array Int
   | _, [], acc => acc
-  | i, A :: As, acc => affineRows R (i + 1) As (if A = 0 then acc else rowAdd A (R.getD i #[]) acc)
+  | i, A :: As, acc => affineRows R (i + 1) As (if A = 0 then acc else rowAdd A (R i) acc)
 
 /-- `Σ A_i b_i` from output `i`, over the outputs that exist (`n` rows). -/
 def affineConst (b : Array Rat) (n : Nat) : Nat → List Rat → Rat
@@ -243,12 +305,12 @@ def affineConst (b : Array Rat) (n : Nat) : Nat → List Rat → Rat
 entries. -/
 def affineBack (T : IRows) (b : Array Rat) (A : Array Rat) (c : Rat) (m : Nat) :
     Rat × Array Rat :=
-  let n := min T.rows.size b.size
+  let n := min T.size b.size
   let As := A.toList.take n
   let q := As.foldl (fun D w => D.lcm w.den) 1
   let u : Rat := 1 / (q * T.den : Nat)
   (c + affineConst b n 0 As,
-    (affineRows T.rows 0 (As.map (Farkas.overDen q)) (Array.replicate m 0)).map
+    (affineRows T.row 0 (As.map (Farkas.overDen q)) (Array.replicate m 0)).map
       fun a : Int => if a = 0 then 0 else (a : Rat) * u)
 
 /-- A slope that needs no constant, where the function is linear over `[l, u]`: `A` rounded down

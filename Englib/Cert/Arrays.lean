@@ -311,20 +311,20 @@ partial def expand (dir : System.FilePath) (j : Json) : IO (Except String Json) 
     return .ok (.obj o)
   | _ => return .ok j
 
-/-- Whether the bytes from `i` on hold `"sha256"` (the bytes `22 73 68 61 32 35 36 22`). -/
-def shaAt (b : ByteArray) (i : Nat) : Bool :=
-  b[i + 1]! == 0x73 && b[i + 2]! == 0x68 && b[i + 3]! == 0x61 && b[i + 4]! == 0x32 &&
-    b[i + 5]! == 0x35 && b[i + 6]! == 0x36 && b[i + 7]! == 0x22
+/-- The key `"sha256"`, as bytes. -/
+def shaKey : List UInt8 := [0x22, 0x73, 0x68, 0x61, 0x32, 0x35, 0x36, 0x22]
 
-/-- Whether the bytes from `i` on hold the key `"sha256"`. -/
-def findSha (b : ByteArray) (i : Nat) : Bool :=
-  if h : i + 8 ≤ b.size then
-    if b[i] == 0x22 && shaAt b i then true else findSha b (i + 1)
+/-- Whether the bytes of the text from position `i` on hold the key `"sha256"`. -/
+def findSha (s : String) (i : Nat) : Bool :=
+  if h : i < s.utf8ByteSize then
+    if Scan.byte s i h == 0x22 && shaKey.zipIdx.all fun p => Scan.byteAt s (i + p.2) == p.1 then
+      true
+    else findSha s (i + 1)
   else false
-termination_by b.size - i
+termination_by s.utf8ByteSize - i
 
 /-- Whether the text holds the key `"sha256"`. -/
-def mentionsSha (s : String) : Bool := findSha s.toUTF8 0
+def mentionsSha (s : String) : Bool := findSha s 0
 
 /-- **A certificate's JSON value with every file reference replaced by its array** (files
 relative to `dir`), each array kept in its binary form (`Json.blob`): its elements are read when

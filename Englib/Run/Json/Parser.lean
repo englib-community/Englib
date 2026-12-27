@@ -7,6 +7,7 @@ Authors: Gabriel Ebner, Marc Huisinga
 module
 
 public import Englib.Run.Json.Basic
+public import Englib.Run.Json.Scan
 public import Std.Internal.Parsec
 
 set_option autoImplicit true
@@ -18,6 +19,8 @@ open Std.Internal.Parsec
 open Std.Internal.Parsec.String
 
 namespace Englib.Run.Json.Parser
+
+open Scan (byteAt)
 
 /-- One hexadecimal digit. -/
 def hexChar : Parser UInt16 := do
@@ -244,6 +247,78 @@ previous element of an array is shared rather than kept twice. -/
   | .str a, .str b => if a == b then h else v
   | _, _ => v
 
+/-! ### Arrays of fractions
+
+A certificate with a large network holds millions of fractions as strings, `"3/4"`. An array of
+them is read straight into numbers and kept as a `Json.blob`, without a string for each. Only
+fractions and integers written as `Json.ofFraction` writes them are read so: the value stands for
+the text that was there. Any other array is read as usual, from its start. -/
+
+/-- How many digits are joined at a time: the number is then below `2^63`, which Lean keeps in
+place. -/
+def digitBlock : UInt64 := 18
+
+/-- The digits from position `i` on: the number, after `acc` and the `k` digits of `c`, and the
+position after them. -/
+partial def digits (s : String) (i acc : Nat) (c k : UInt64) : Nat × Nat :=
+  let b := byteAt s i
+  if 48 ≤ b && b ≤ 57 then
+    let d := (b - 48).toUInt64
+    if k == digitBlock then digits s (i + 1) (acc * 10 ^ digitBlock.toNat + c.toNat) d 1
+    else digits s (i + 1) acc (10 * c + d) (k + 1)
+  else (if acc == 0 then c.toNat else acc * 10 ^ k.toNat + c.toNat, i)
+
+/-- A natural number written without a needless 0 before it, from position `i` on. -/
+def plainNat (s : String) (i : Nat) : Option (Nat × Nat) :=
+  let r := digits s i 0 0 0
+  if r.2 == i || (byteAt s i == 48 && r.2 != i + 1) then none else some r
+
+/-- The position after the white space from `i` on. -/
+partial def skipBlank (s : String) (i : Nat) : Nat :=
+  let b := byteAt s i
+  if b == 32 || b == 10 || b == 13 || b == 9 then skipBlank s (i + 1) else i
+
+/-- The rest of an array of fractions and integers, from the element at position `i` on: twice the
+sizes of the numerators, plus 1 for those below 0, the denominators, and the position after the
+array; `none` if there is anything else. -/
+partial def fractions (s : String) (i : Nat) (ns ds : Array Nat) :
+    Option (Array Nat × Array Nat × Nat) := do
+  let quoted := byteAt s i == 34
+  let i := if quoted then i + 1 else i
+  let neg := byteAt s i == 45
+  let (n, i) ← plainNat s (if neg then i + 1 else i)
+  -- `-0` is written `0`
+  if neg && n == 0 then none
+  let (d, i) ← if quoted then do
+      unless byteAt s i == 47 do none
+      let (d, i) ← plainNat s (i + 1)
+      -- a fraction over 1 is written as an integer
+      unless d ≥ 2 && byteAt s i == 34 do none
+      pure (d, i + 1)
+    else pure (1, i)
+  let ns := ns.push (2 * n + if neg then 1 else 0)
+  let ds := ds.push d
+  let i := skipBlank s i
+  let b := byteAt s i
+  if b == 44 then fractions s (skipBlank s (i + 1)) ns ds
+  else if b == 93 then return (ns, ds, i + 1)
+  else none
+
+/-- An array whose first element is a string, just after its opening bracket and the white space
+there, if it is an array of fractions and integers (`fractions`). -/
+def fractionArray? : Parser (Option Json) := fun it =>
+  let start := it.2.offset.byteIdx
+  match fractions it.1 start #[] #[] with
+  | none => .success it none
+  | some (ns, ds, e) =>
+    match it.1.pos? ⟨skipBlank it.1 e⟩ with
+    | none => .success it none
+    | some p => .success ⟨it.1, p⟩ <| some <| .blob
+        { shape := [ns.size], strides := [1], base := 0,
+          get := fun i =>
+            let n := ns.getD i 0
+            (if n % 2 == 1 then -((n / 2 : Nat) : Int) else (n / 2 : Nat), ds.getD i 1) }
+
 /-! The parser takes a *hint*: the value at the same place in the previous element of the
 enclosing array (`null` when there is none). Each key, number and string equal to the one of the
 hint is shared with it, so that a long array of objects of the same shape keeps one copy of each
@@ -306,6 +381,8 @@ mutual
         let first := match hint with
           | .arr h => h[0]?.getD .null
           | _ => .null
+        if c == '"' then
+          if let some j ← fractionArray? then return j
         let a ← arrayCore (depth - 1) (Array.mkEmpty 4) first
         return Json.arr a
     else if c == '{' then

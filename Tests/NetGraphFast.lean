@@ -34,7 +34,7 @@ def some_ (b n : Nat) : List Int :=
 
 /- A sweep that would need larger lanes says so, and the wider ones take over. -/
 def big (k : Nat) : Sweep.Step :=
-  .cell { lo := #[(k - 1, 2 ^ 60)], same := true, c := 0, d := 0, e := 2 ^ 70, abs := 2 ^ 60 }
+  .cell { lo := .of #[(k - 1, 2 ^ 60)], same := true, c := 0, d := 0, e := 2 ^ 70, abs := 2 ^ 60 }
 #guard (Sweep.runWith 128 (fun k => if k = 0 then .cell { c := 1, d := -1, e := 0 } else big k) 9
   [(#[(8, 2 ^ 88)], 0)]).isNone
 #guard (Sweep.run (fun k => if k = 0 then .cell { c := 2 ^ 44, d := -2 ^ 44, e := 0 } else big k) 5

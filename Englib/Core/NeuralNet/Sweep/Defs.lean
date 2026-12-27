@@ -46,6 +46,34 @@ def sizeBits : List Nat := [2, 5, 9, 14, 21, 30].map (fracBits + ·)
 numbers. -/
 def together : Nat := 256
 
+/-! ### Rows of terms
+
+A large network has millions of weights, so a row keeps no object for each: an index and a weight
+are two short numbers in two arrays. Rows that read the same entries share the first array, and rows
+with the same weights, such as those of a convolution, the second. -/
+
+/-- An integer as a natural number: twice its size, plus 1 if it is below 0. Lean keeps a natural
+number below `2^63` in place, and an integer only below `2^31`. -/
+def encode (w : Int) : Nat := 2 * w.natAbs + if w < 0 then 1 else 0
+
+/-- The integer that `encode` made a natural number of. -/
+def decode (n : Nat) : Int := if n % 2 = 0 then (n / 2 : Nat) else -((n / 2 : Nat) : Int)
+
+/-- Terms `w · z_i`: the indices `i`, and the weights `w` (`encode`). -/
+structure Row where
+  /-- The indices. -/
+  ix : Array Nat := #[]
+  /-- The weights. -/
+  ws : Array Nat := #[]
+  deriving Inhabited
+
+/-- The terms of a row, as pairs. -/
+def Row.terms (r : Row) : Array (Nat × Int) :=
+  (Array.range r.ws.size).map fun i => (r.ix.getD i 0, decode (r.ws.getD i 0))
+
+/-- The row with the given terms. -/
+def Row.of (ts : Array (Nat × Int)) : Row := ⟨ts.map (·.1), ts.map fun p => encode p.2⟩
+
 /-! ### Values between linear forms -/
 
 /-- **A value between two linear forms of earlier values**, in integers over `2^fracBits`: value
@@ -54,9 +82,9 @@ structure Cell where
   /-- Added to the indices of the terms. -/
   s : Nat := 0
   /-- The terms of the form below the value. -/
-  lo : Array (Nat × Int) := #[]
+  lo : Row := {}
   /-- The terms of the form below its opposite. -/
-  ng : Array (Nat × Int) := #[]
+  ng : Row := {}
   /-- Whether the second form has the terms of the first with the other sign (`ng` is then not
   used). -/
   same : Bool := false
@@ -90,6 +118,15 @@ structure Sw where
 def addTerms (s : Nat) (row : Array (Nat × Int)) (A : Int) (T : Array Int) : Array Int :=
   row.foldl (fun T p => T.modify (s + p.1) (· + p.2 * A)) T
 
+/-- `A · r` added to the coefficients, `A` with a number per lane: `addTerms` for a `Row`. -/
+def addRow (s : Nat) (r : Row) (A : Int) (T : Array Int) : Array Int :=
+  let B := A.natAbs
+  let neg := decide (A < 0)
+  r.ws.size.fold (fun i _ T =>
+    let w := r.ws.getD i 0
+    let x : Int := (w / 2 * B : Nat)
+    T.modify (s + r.ix.getD i 0) fun t => if (w % 2 == 1) == neg then t + x else t - x) T
+
 /-- **One value back**: its coefficients, rounded down, go to the terms of its two forms, the
 positive ones to the form below it and the negative ones to the form below its opposite. -/
 def stepBack (m : Masks) (q : Cell) (k : Nat) : Sw → Sw
@@ -101,8 +138,8 @@ def stepBack (m : Masks) (q : Cell) (k : Nat) : Sw → Sw
       let T := T.setIfInBounds k 0
       let (P, N) := split m X
       let b := capOf (P ||| N) (M >>> m.w + 1) m.caps
-      let T := if q.same then addTerms q.s q.lo ((P : Int) - (N : Int)) T
-        else addTerms q.s q.ng N (addTerms q.s q.lo P T)
+      let T := if q.same then addRow q.s q.lo ((P : Int) - (N : Int)) T
+        else addRow q.s q.ng N (addRow q.s q.lo P T)
       ⟨T, C + q.c * P + q.d * N, loss + q.e, M + 2 * q.abs * b,
         Mc + (q.c.natAbs + q.d.natAbs) * b⟩
 

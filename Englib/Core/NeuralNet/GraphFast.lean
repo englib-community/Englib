@@ -279,8 +279,9 @@ lemma boxCell_ok {l u : ℚ} (h : (l : ℝ) ≤ z n ∧ z n ≤ u) :
   have h4 := mul_le_mul_of_nonneg_right h.2 hp
   refine ⟨⟨by simp [boxCell], by simp [boxCell], by simp [boxCell, absRow],
     by simp [boxCell, absRow]⟩, ⟨?_, ?_, below_ok h.1⟩⟩
-  · simp only [boxCell, List.toList_toArray, dotZ_nil]; linarith
-  · simp only [boxCell, List.toList_toArray, dotZ_nil, Bool.false_eq_true, ite_false]
+  · simp only [boxCell, Sweep.terms_empty, List.toList_toArray, dotZ_nil]; linarith
+  · simp only [boxCell, Sweep.terms_empty, List.toList_toArray, dotZ_nil, Bool.false_eq_true,
+      ite_false]
     push_cast at h2; linarith
 
 /-- The terms of a sum with the same weight. -/
@@ -302,18 +303,20 @@ lemma sumCell_ok {js : Array ℕ} {e l : ℚ} (hj : ∀ j ∈ js.toList, j < n) 
     (sumCell js e l).Wf n ∧ (sumCell js e l).Ok n z := by
   have h1 := dn_le fracBits (-e)
   push_cast at h1
-  have hlo : (sumCell js e l).lo.toList = js.toList.map fun j => (j, (2 ^ fracBits : ℤ)) := by
-    simp only [sumCell, Array.toList_map]
-  have hd : dotZ z 0 (sumCell js e l).lo.toList = 2 ^ fracBits * (js.toList.map z).sum := by
+  have hlo : (sumCell js e l).lo.terms.toList =
+      js.toList.map fun j => (j, (2 ^ fracBits : ℤ)) := by
+    simp only [sumCell, Sweep.terms_of, Array.toList_map]
+  have hd : dotZ z 0 (sumCell js e l).lo.terms.toList = 2 ^ fracBits * (js.toList.map z).sum := by
     rw [hlo, (same_terms _ _ z).1]; push_cast; rfl
-  have ha : absRow (sumCell js e l).lo = (sumCell js e l).abs := by
+  have ha : absRow (sumCell js e l).lo.terms = (sumCell js e l).abs := by
     rw [Sweep.absRow_eq, hlo, (same_terms _ _ z).2, Int.natAbs_pow]
     rfl
   obtain ⟨h2, h3⟩ := abs_le.1 h
   have hp : (0 : ℝ) < 2 ^ fracBits := by positivity
   refine ⟨⟨fun p hp => ?_, fun h => absurd h (by simp [sumCell]), ha.le,
     fun h => absurd h (by simp [sumCell])⟩, ⟨?_, ?_, below_ok hl⟩⟩
-  · simp only [sumCell, Array.toList_map, List.mem_map] at hp ⊢
+  · rw [hlo, List.mem_map] at hp
+    simp only [sumCell]
     obtain ⟨j, hj', rfl⟩ := hp
     simpa using hj j hj'
   · rw [show (sumCell js e l).s = 0 from rfl, hd]
@@ -505,12 +508,11 @@ lemma planeCell_ok (h : KOk T ops vals m d k) (hi : i < m) {l u : ℚ} {p q : Pl
     have c1 := mul_le_mul_of_nonneg_left hp hw
     have c2 := mul_le_mul_of_nonneg_left hq hw
     unfold planeV at c1 c2
-    refine ⟨⟨fun t ht => ?_, fun _ t ht => ?_, le_max_left _ _, fun _ => le_max_right _ _⟩,
-      ⟨?_, ?_, below_ok hb.1⟩⟩
-    · have := a1 t ht; dsimp only; omega
-    · have := b1 t ht; dsimp only; omega
-    · dsimp only; linarith
-    · simp only [Bool.false_eq_true, ite_false]; linarith
+    refine ⟨⟨fun t ht => ?_, fun _ t ht => ?_, by simp, by simp⟩, ⟨?_, ?_, below_ok hb.1⟩⟩
+    · have := a1 t (by simpa using ht); dsimp only; omega
+    · have := b1 t (by simpa using ht); dsimp only; omega
+    · dsimp only; rw [Sweep.terms_of]; linarith
+    · simp only [Bool.false_eq_true, ite_false, Sweep.terms_of]; linarith
   · exact boxCell_ok hb
 
 /-! ### The planes of each operation -/
@@ -869,12 +871,117 @@ lemma foldl_dev (row : List (ℕ × ℚ)) : ∀ t : ℕ,
     rw [List.foldl_cons, ih, List.map_cons, List.sum_cons]
     split_ifs <;> omega
 
+/-- One division gives both the weight rounded down and whether it is exact. -/
+lemma roundOf_eq (k : ℕ) (w : ℚ) : roundOf k w =
+    (Sweep.encode (dn k w), if exactQ k w then 0 else 1) := by
+  have hd : 0 < w.den := w.den_pos
+  unfold roundOf dn exactQ Sweep.encode
+  dsimp only
+  generalize w.den = d at hd
+  generalize w.num = m
+  have hdz : (d : ℤ) ≠ 0 := by exact_mod_cast hd.ne'
+  have h1 := Nat.div_add_mod (m.natAbs * 2 ^ k) d
+  have h2 := Nat.mod_lt (m.natAbs * 2 ^ k) hd
+  generalize m.natAbs * 2 ^ k / d = q at h1 ⊢
+  generalize m.natAbs * 2 ^ k % d = r at h1 h2
+  have hiff : q * d = m.natAbs * 2 ^ k ↔ r = 0 := by
+    rw [← h1, Nat.mul_comm]; omega
+  have hm : (m.natAbs * 2 ^ k : ℕ) = (d * q + r : ℕ) := h1.symm
+  rcases lt_or_ge m 0 with h | h
+  · have e : m * 2 ^ k = -((d * q + r : ℕ) : ℤ) := by
+      rw [← hm]; push_cast; rw [abs_of_neg h]; ring
+    rw [e]
+    by_cases hr : r = 0
+    · have e1 : -((d * q + r : ℕ) : ℤ) / (d : ℤ) = -(q : ℤ) := by
+        rw [hr]; push_cast
+        rw [show -((d : ℤ) * q + 0) = d * (-q) by ring, Int.mul_ediv_cancel_left _ hdz]
+      have e2 : -((d * q + r : ℕ) : ℤ) % (d : ℤ) = 0 := by
+        rw [hr]; push_cast
+        rw [show -((d : ℤ) * q + 0) = d * (-q) by ring, Int.mul_emod_right]
+      rw [e1, e2, ite_eq_left (hiff.2 hr)]
+      simp only [h, ite_true, beq_self_eq_true, Nat.add_zero, Prod.mk.injEq, and_true]
+      split_ifs <;> omega
+    · have e3 : -((d * q + r : ℕ) : ℤ) = (d : ℤ) * (-(q : ℤ) - 1) + (d - r : ℤ) := by
+        push_cast; ring
+      have e1 : -((d * q + r : ℕ) : ℤ) / (d : ℤ) = -(q : ℤ) - 1 := by
+        rw [e3, Int.mul_add_ediv_left _ _ hdz, Int.ediv_eq_zero_of_lt (by omega) (by omega)]
+        ring
+      have e2 : -((d * q + r : ℕ) : ℤ) % (d : ℤ) = d - r := by
+        rw [e3, Int.mul_add_emod_self_left, Int.emod_eq_of_lt (by omega) (by omega)]
+      rw [e1, e2, ite_eq_right (fun h => hr (hiff.1 h))]
+      have e4 : ((d : ℤ) - r == 0) = false := by simp; omega
+      have e5 : (-(q : ℤ) - 1).natAbs = q + 1 := by clear * -; omega
+      have e6 : -(q : ℤ) - 1 < 0 := by clear * -; omega
+      simp [h, e4, e5, e6]
+  · have e : m * 2 ^ k = ((d * q + r : ℕ) : ℤ) := by
+      rw [← hm]; push_cast; rw [abs_of_nonneg h]
+    rw [e]
+    have e1 : ((d * q + r : ℕ) : ℤ) / (d : ℤ) = q := by
+      have : (d * q + r) / d = q := by
+        rw [Nat.mul_add_div hd, Nat.div_eq_of_lt h2, Nat.add_zero]
+      exact_mod_cast this
+    have e2 : ((d * q + r : ℕ) : ℤ) % (d : ℤ) = r := by
+      have : (d * q + r) % d = r := by rw [Nat.mul_add_mod, Nat.mod_eq_of_lt h2]
+      exact_mod_cast this
+    rw [e1, e2]
+    simp only [not_lt.2 h, ite_false, Int.natAbs_natCast, not_lt.2 (Int.natCast_nonneg q),
+      Nat.add_zero, Prod.mk.injEq]
+    by_cases hr : r = 0
+    · simp [hiff.2 hr, hr]
+    · simp [show ¬ q * d = m.natAbs * 2 ^ k from fun h => hr (hiff.1 h), hr]
+
+/-- The parts of the weights of a row. -/
+lemma weightsOf_eq (row : Array (ℕ × ℚ)) : weightsOf row =
+    { ws := row.map fun p => Sweep.encode (dn fracBits p.2),
+      abs := (row.map fun p => Sweep.encode (dn fracBits p.2)).foldl (fun s w => s + w / 2) 0,
+      dev := row.foldl (fun t p => if exactQ fracBits p.2 then t else t + 1) 0 } := by
+  have h : ∀ (t : ℕ) (p : ℕ × ℚ), (t + if exactQ fracBits p.2 = true then 0 else 1) =
+      if exactQ fracBits p.2 = true then t else t + 1 := fun t p => by split_ifs <;> rfl
+  simp only [weightsOf, roundOf_eq, Array.map_map, Function.comp_def, ← Array.foldl_toList,
+    Array.toList_map, List.foldl_map, h]
+
+/-- The terms of a rounded row. -/
+lemma frow_terms (row : Array (ℕ × ℚ)) :
+    (frow row).row.terms = row.map fun p => (p.1, dn fracBits p.2) := by
+  refine Array.ext (by simp [Sweep.Row.terms, FRow.row, frow, weightsOf_eq]) fun i h1 h2 => ?_
+  have h3 : i < row.size := by simpa using h2
+  simp [Sweep.Row.terms, FRow.row, frow, weightsOf_eq, placesOf, Array.getD_eq_getD_getElem?, h3,
+    Sweep.decode_encode]
+
+/-- The sum of the sizes of the integers of a rounded row. -/
+lemma frow_abs (row : Array (ℕ × ℚ)) : absRow (frow row).row.terms = (frow row).weights.abs := by
+  have h : ∀ w : ℤ, Sweep.encode w / 2 = w.natAbs := fun w => by
+    unfold Sweep.encode; split_ifs <;> omega
+  rw [frow_terms]
+  simp only [absRow, frow, weightsOf_eq, ← Array.foldl_toList, Array.toList_map, List.foldl_map, h]
+
+/-- **Rows that share their parts are the rows, rounded.** -/
+lemma frowsAt_eq (rows : Array (Array (ℕ × ℚ))) : frowsAt rows = rows.map frow := by
+  have h1 : ∀ row : Array (ℕ × ℚ), placesOf row = (fun ix : Array ℕ =>
+      ({ ix, top := ix.foldl (fun t j => max t (j + 1)) 0 } : Places)) (row.map (·.1)) := by
+    intro row; simp only [placesOf, ← Array.foldl_toList, Array.toList_map, List.foldl_map]
+  have h2 : ∀ row : Array (ℕ × ℚ), weightsOf row = (fun q : Array ℚ =>
+      ({ ws := q.map fun w => Sweep.encode (dn fracBits w),
+         abs := (q.map fun w => Sweep.encode (dn fracBits w)).foldl (fun s w => s + w / 2) 0,
+         dev := q.foldl (fun t w => if exactQ fracBits w then t else t + 1) 0 } : Weights))
+        (row.map (·.2)) := by
+    intro row
+    simp only [weightsOf_eq, ← Array.foldl_toList, Array.toList_map, List.foldl_map, Array.map_map]
+    rfl
+  unfold frowsAt
+  rw [Share.map_eq fun a b h => by rw [h1, h1, same_ix h],
+    Share.map_eq fun a b h => by rw [h2, h2, same_ws h]]
+  refine Array.ext (by simp) fun i _ _ => ?_
+  simp [frow]
+
 /-- **A rounded row is near the row**: by at most `X` for each weight that is not exact. -/
 lemma frow_near {row : Array (ℕ × ℚ)} {s X : ℕ} {x : Array ℝ} (hx : ∀ j, |at0 x j| ≤ X)
-    (hz : ∀ j < (frow row).top, z (s + j) = at0 x j) :
-    |dotZ z s (frow row).row.toList - 2 ^ fracBits * sdotR row x| ≤ ((frow row).dev * X : ℕ) := by
+    (hz : ∀ j < (frow row).places.top, z (s + j) = at0 x j) :
+    |dotZ z s (frow row).row.terms.toList - 2 ^ fracBits * sdotR row x| ≤
+      ((frow row).weights.dev * X : ℕ) := by
   have ht := (foldl_top row.toList 0).2
-  simp only [frow, ← Array.foldl_toList] at hz ⊢
+  rw [frow_terms]
+  simp only [frow, placesOf, weightsOf_eq, ← Array.foldl_toList] at hz ⊢
   rw [foldl_dev, sdotR_eq, Array.toList_map, Nat.zero_add]
   generalize List.foldl (fun t p => max t (p.1 + 1)) 0 row.toList = top at ht hz
   generalize row.toList = l at ht
@@ -926,10 +1033,11 @@ lemma affineCell_ok {s : ℕ} {row : Array (ℕ × ℚ)} {b e l u : ℚ} {x : Ar
   have hp : (0 : ℝ) < 2 ^ fracBits := by positivity
   have a5 := mul_le_mul_of_nonneg_left a3 hp.le
   have a6 := mul_le_mul_of_nonneg_left a4 hp.le
-  refine ⟨⟨fun p hp => ?_, fun h => absurd h (by simp), le_rfl, fun h => absurd h (by simp)⟩,
-    ⟨?_, ?_, below_ok hb.1⟩⟩
+  refine ⟨⟨fun p hp => ?_, fun h => absurd h (by simp), (frow_abs row).le,
+    fun h => absurd h (by simp)⟩, ⟨?_, ?_, below_ok hb.1⟩⟩
   · have ht' := (foldl_top row.toList 0).2
-    simp only [frow, Array.toList_map, List.mem_map, ← Array.foldl_toList] at hp ht ⊢
+    rw [frow_terms] at hp
+    simp only [frow, placesOf, Array.toList_map, List.mem_map, ← Array.foldl_toList] at hp ht ⊢
     obtain ⟨q, hq, rfl⟩ := hp
     exact hn _ ((ht' q hq).trans_le ht)
   · push_cast; nlinarith
@@ -941,7 +1049,7 @@ lemma frowsOf_affine (hi : i < ops.size) : ∀ s rows b, ops.getD i default = .a
   have : ops[i]? = some (.affine s rows b) := by
     rw [Array.getElem?_eq_getElem hi]
     simpa [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hi] using hop
-  simp [frowsOf, Array.getD_eq_getD_getElem?, this]
+  simp [frowsOf, frowsAt_eq, Array.getD_eq_getD_getElem?, this]
 
 /-- An output of an affine map. -/
 lemma affine_at {s j : ℕ} {rows : Array (Array (ℕ × ℚ))} {b : Array ℚ} (h1 : j < rows.size)
@@ -1226,10 +1334,12 @@ lemma shift_dot (s : ℕ) (l : List (ℕ × ℤ)) :
     dotZ z 0 (l.map fun p => (s + p.1, p.2)) = dotZ z s l := by
   simp [dotZ, List.map_map, Function.comp_def]
 
-lemma frow_top (row : Array (ℕ × ℚ)) : ∀ p ∈ (frow row).row.toList, p.1 < (frow row).top := by
+lemma frow_top (row : Array (ℕ × ℚ)) : ∀ p ∈ (frow row).row.terms.toList,
+    p.1 < (frow row).places.top := by
   intro p hp
   have ht := (foldl_top row.toList 0).2
-  simp only [frow, Array.toList_map, List.mem_map, ← Array.foldl_toList] at hp ⊢
+  rw [frow_terms] at hp
+  simp only [frow, placesOf, Array.toList_map, List.mem_map, ← Array.foldl_toList] at hp ⊢
   obtain ⟨q, hq, rfl⟩ := hp
   exact ht q hq
 
@@ -1254,7 +1364,7 @@ lemma lessCell_ok {s m X : ℕ} {dr : Array (ℕ × ℚ)} {b e l u t : ℚ} {x :
   have key : ∃ (row : Array (ℕ × ℤ)) (loss : ℕ), lessTerms r (frow dr) s X = (row, loss) ∧
       (∀ p ∈ row.toList, p.1 < n) ∧
       |dotZ z 0 row.toList - 2 ^ fracBits * (sdotR dr x + tv)| ≤ (loss : ℕ) := by
-    have m1 : ∀ p ∈ ((frow dr).row.map fun p => (s + p.1, p.2)).toList, p.1 < n := by
+    have m1 : ∀ p ∈ ((frow dr).row.terms.map fun p => (s + p.1, p.2)).toList, p.1 < n := by
       intro p hp
       rw [Array.toList_map, List.mem_map] at hp
       obtain ⟨q, hq, rfl⟩ := hp
@@ -1276,15 +1386,15 @@ lemma lessCell_ok {s m X : ℕ} {dr : Array (ℕ × ℚ)} {b e l u t : ℚ} {x :
         · rw [Array.toList_map, List.mem_map] at hp
           obtain ⟨q, hq, rfl⟩ := hp
           exact hn' _ ((frow_top row q hq).trans_le ht2)
-      · have e1 : dotZ z 0 (((frow dr).row.map fun p => (s + p.1, p.2)) ++
-            (frow row).row.map fun p => (o + p.1, p.2)).toList =
-            dotZ z s (frow dr).row.toList + dotZ z o (frow row).row.toList := by
+      · have e1 : dotZ z 0 (((frow dr).row.terms.map fun p => (s + p.1, p.2)) ++
+            (frow row).row.terms.map fun p => (o + p.1, p.2)).toList =
+            dotZ z s (frow dr).row.terms.toList + dotZ z o (frow row).row.terms.toList := by
           rw [Array.toList_append, Array.toList_map, Array.toList_map, ← shift_dot (z := z) s,
             ← shift_dot (z := z) o]
           simp [dotZ]
         rw [e1, hv]
-        have h3 := abs_add_le (dotZ z s (frow dr).row.toList - 2 ^ fracBits * sdotR dr x)
-          (dotZ z o (frow row).row.toList - 2 ^ fracBits * sdotR row v)
+        have h3 := abs_add_le (dotZ z s (frow dr).row.terms.toList - 2 ^ fracBits * sdotR dr x)
+          (dotZ z o (frow row).row.terms.toList - 2 ^ fracBits * sdotR row v)
         push_cast at h1 h2 ⊢
         refine le_trans (le_of_eq ?_) (h3.trans (add_le_add h1 h2))
         congr 1; ring
@@ -1299,11 +1409,11 @@ lemma lessCell_ok {s m X : ℕ} {dr : Array (ℕ × ℚ)} {b e l u t : ℚ} {x :
   have hp : (0 : ℝ) < 2 ^ fracBits := by positivity
   have a5 := mul_le_mul_of_nonneg_left a3 hp.le
   have a6 := mul_le_mul_of_nonneg_left a4 hp.le
-  refine ⟨⟨fun p hp => ?_, fun h => absurd h (by simp), le_rfl, fun h => absurd h (by simp)⟩,
-    ⟨?_, ?_, below_ok hb.1⟩⟩
-  · dsimp only; rw [Nat.zero_add]; exact hlt p hp
-  · dsimp only; push_cast; nlinarith
-  · simp only [ite_true]; push_cast; nlinarith
+  refine ⟨⟨fun p hp => ?_, fun h => absurd h (by simp), by simp,
+    fun h => absurd h (by simp)⟩, ⟨?_, ?_, below_ok hb.1⟩⟩
+  · dsimp only; rw [Nat.zero_add]; exact hlt p (by simpa using hp)
+  · dsimp only; rw [Sweep.terms_of]; push_cast; nlinarith
+  · simp only [ite_true, Sweep.terms_of]; push_cast; nlinarith
 
 lemma relu_less (x y : ℝ) : -leakyRR 0 (-(x - y)) ≤ max 0 x - max 0 y ∧
     max 0 x - max 0 y ≤ leakyRR 0 (x - y) := by
@@ -1442,7 +1552,7 @@ lemma lessRelu_ok (h : KOk T ops vals (i + 1) 0 k) {c c' j : ℕ} (hc : c ≤ i)
           (lessPlane c (at0 (nodeB k.dbox c).1 j) (at0 (nodeB k.dbox c).2 j) e j 1)
         let q := intPlane fracBits k.dat k.lo
           (lessPlane c (at0 (nodeB k.dbox c).1 j) (at0 (nodeB k.dbox c).2 j) e j (-1))
-        { lo := p.1, ng := q.1, c := p.2, d := q.2, e := below l,
+        { lo := .of p.1, ng := .of q.1, c := p.2, d := q.2, e := below l,
           abs := max (absRow p.1) (absRow q.1) }) := by
   have hB := h.st.box
   have hcs := (atV_some hcc).2
@@ -1486,12 +1596,11 @@ lemma lessRelu_ok (h : KOk T ops vals (i + 1) 0 k) {c c' j : ℕ} (hc : c ≤ i)
     have hw : (0 : ℝ) ≤ 2 ^ fracBits := by positivity
     have c1 := mul_le_mul_of_nonneg_left p1 hw
     have c2 := mul_le_mul_of_nonneg_left p2 hw
-    refine ⟨⟨fun t ht => ?_, fun _ t ht => ?_, le_max_left _ _, fun _ => le_max_right _ _⟩,
-      ⟨?_, ?_, below_ok hb.1⟩⟩
-    · have := a1 t ht; dsimp only; omega
-    · have := b1 t ht; dsimp only; omega
-    · dsimp only; linarith
-    · simp only [Bool.false_eq_true, ite_false]; linarith
+    refine ⟨⟨fun t ht => ?_, fun _ t ht => ?_, by simp, by simp⟩, ⟨?_, ?_, below_ok hb.1⟩⟩
+    · have := a1 t (by simpa using ht); dsimp only; omega
+    · have := b1 t (by simpa using ht); dsimp only; omega
+    · dsimp only; rw [Sweep.terms_of]; linarith
+    · simp only [Bool.false_eq_true, ite_false, Sweep.terms_of]; linarith
 
 /-- **The cells of a difference hold.** -/
 lemma lessCells_ok (hT : RowsOk T ops) (h : KOk T ops vals (i + 1) 0 k) (hO : OpOk ops vals)
@@ -1870,6 +1979,13 @@ lemma wanted_lt {bs : Boxes} {i : ℕ} : ∀ j ∈ wanted ops bs i, j < (nodeB b
   · exact List.mem_range.1 (List.mem_of_mem_filter hj)
   · simp at hj
 
+/-- `grouped` only changes the order. -/
+lemma mem_grouped {i j : ℕ} {js : List ℕ} (h : j ∈ grouped ops i js) : j ∈ js := by
+  unfold grouped at h
+  obtain ⟨p, hp, rfl⟩ := List.mem_map.1 h
+  obtain ⟨j, hj, rfl⟩ := List.mem_map.1 (List.mem_mergeSort.1 hp)
+  exact hj
+
 /-- The box of a difference narrowed. -/
 lemma narrowLess_ok (h : KOk T ops vals (i + 1) 1 k) :
     KOk T ops vals (i + 1) 1 (narrowLess T ops k i) := by
@@ -1883,8 +1999,10 @@ lemma narrowLess_ok (h : KOk T ops vals (i + 1) 1 k) :
     have hnode : node (dvals T vals (i + 1 + 1)) (i + 1) = dif vals (i + 1) s := by
       rw [dvals_node (Nat.lt_succ_self _)]; simp [dval, hs]
     have hrs := rangesOf_mem h (o := k.doff.getD (i + 1) 0)
-      (w := fun j => at0 (dif vals (i + 1) s) j) (js := wantedLess ops k.st.bs i s)
+      (w := fun j => at0 (dif vals (i + 1) s) j)
+      (js := grouped ops (i + 1) (wantedLess ops k.st.bs i s))
       (slow := fun _ => []) (fun j hj => by
+        replace hj := mem_grouped hj
         have hj' : j < (node vals (i + 1)).size := by
           unfold wantedLess at hj
           dsimp only at hj
@@ -1913,10 +2031,11 @@ lemma nodeRanges_mem {ar : Arith} (hR : Run ar ops vals) (h : KOk T ops vals (i 
   cases hs : atV T vals (i + 1) with
   | none =>
     exact rangesOf_mem h (o := k.off.getD (i + 1) 0)
-      (w := fun j => at0 (node vals (i + 1)) j) (js := wanted ops k.st.bs (i + 1))
+      (w := fun j => at0 (node vals (i + 1)) j)
+      (js := grouped ops (i + 1) (wanted ops k.st.bs (i + 1)))
       (slow := (·.map fun j => (j, entryRange ops (tabOf ops) k.st sl (i + 1) j)))
       (fun j hj => (h.at_ok (show i + 1 < i + 2 by omega)
-        (h.sizeB (i + 1) ▸ wanted_lt j hj)).2) (fun ch q hq => by
+        (h.sizeB (i + 1) ▸ wanted_lt j (mem_grouped hj))).2) (fun ch q hq => by
           obtain ⟨j, _, rfl⟩ := List.mem_map.1 hq
           exact entryRange_mem hR h.st sl hi j)
   | some s =>
