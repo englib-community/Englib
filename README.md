@@ -16,21 +16,22 @@ You need no Lean to use it. It is free, and it runs on your machine.
 
 ## One example
 
-Is this steel beam strong enough, for every load from 20 to 25 kN/m and every span from 5.8 to 6.2 m?
+Is this steel beam (IPE 300, section modulus 557 cm³) strong enough, for every load from 20 to 25 kN/m and every span from 5.8 to 6.2 m?
 
 ```python
 import englib
 
-@englib.proved(w=(20e3, 25e3), L=(5.8, 6.2), ensures=lambda s: s <= 235e6)
+@englib.proved(w=(20e3, 25e3), L=(5.8, 6.2),
+               ensures=lambda s: s <= 235e6)
 def stress(w, L):
-    """Bending stress (Pa) of a steel beam, IPE 300: load w (N/m), span L (m)."""
+    """Bending stress in Pa: load w in N/m, span L in m."""
     return w * L**2 / 8 / 557e-6
 
-print(round(stress(22e3, 6.0) / 1e6, 1), "MPa")
+print(round(stress(22e3, 6.0) / 1e6), "MPa")
 ```
 
 ```text
-177.7 MPa
+178 MPa
 ```
 
 The claim is true, so nothing else happens: the function gives its result, as always. But it was **proved for the
@@ -43,7 +44,8 @@ What if the span can reach 6.6 m? Then the claim is false, and you see where, wi
 
 ```python
 try:
-    englib.prove(stress, lambda s: s <= 235e6, w=(20e3, 25e3), L=(5.8, 6.6))
+    englib.prove(stress, lambda s: s <= 235e6,
+                 w=(20e3, 25e3), L=(5.8, 6.6))
 except englib.Disproved as e:
     print(e.counterexample)
     print(str(e).split(". ")[1])

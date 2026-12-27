@@ -50,9 +50,10 @@ Say what must be true, above the function that calculates it:
 ```python
 import englib
 
-@englib.proved(w=(20e3, 25e3), L=(5.8, 6.2), ensures=lambda s: s <= 235e6)
+@englib.proved(w=(20e3, 25e3), L=(5.8, 6.2),
+               ensures=lambda s: s <= 235e6)
 def stress(w, L):
-    """Bending stress (Pa) of a beam: w L² / 8 / W, with W = 557 cm³."""
+    """Bending stress in Pa: w L² / 8 / W."""
     return w * L**2 / 8 / 557e-6
 
 print(round(stress(22e3, 6.0) / 1e6, 1), "MPa")
