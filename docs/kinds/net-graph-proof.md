@@ -123,11 +123,15 @@ them. A refusal does not say that the claim is false.
 scipy keeps large sparse layers small). It looks for a counterexample first (`GraphCounterexample`), then
 splits ReLUs on their sign, poolings on which entry is the greatest, curves at 0 or in the middle, and
 products on the wider of their factors. With a curve, a product or a softmax and at most 8 inputs, it halves the
-input box instead, and finds the ranges again in each part. `hints` starts from the splits and slopes that
+input box instead, and finds the ranges again in each part. For a network of at most 1200 ReLUs and inputs it
+also finds the best slopes by linear programming (with scipy), where its steps of ascent are not enough: the
+multipliers of the solution are the slopes. `hints` starts from the splits and slopes that
 another verifier found: a tree of `{"split": [k, j], "below": …, "above": …}` for the sign of ReLU `j` of the
 `k`-th layer of ReLUs, `{"split": ["input", j], "value": v, "below": …, "above": …}` for a cut of an input, and
 leaves `{"slopes": [[k, [0.5, null, …]]]}`, with the slope between 0 and 1 of the line below each ReLU. Hints are
-not trusted, and the search goes on where they are not enough. `onnx_nodes` reads the operations from an ONNX
+not trusted, and the search goes on where they are not enough. `verifier_hints` makes this tree from the list
+of the cases that a verifier proved ([an example with α,β-CROWN](onnx-vnnlib-proof.md#from-another-verifier)).
+`onnx_nodes` reads the operations from an ONNX
 file. Examples: `examples/python/cnn_proof.py`, `examples/python/attention_proof.py`
 (a small attention block), `examples/python/pendulum_sine.py` (a nonlinear plant). Schema:
 [`schemas/net-graph-proof.schema.json`](../../schemas/net-graph-proof.schema.json); authoritative

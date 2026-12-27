@@ -158,7 +158,7 @@ def net_graph_proof_certificate(*, nodes: Sequence[dict], input_low: Sequence,
     layer of (leaky) ReLUs, ``{"split": ["input", j], "value": v, "below": tree, "above": tree}``
     for a cut of input ``j`` (such cuts come first), and leaves ``{"slopes": [[k, values], …]}``,
     with the slope between 0 and 1 of the line below each ReLU of layer ``k``, or ``None``; ``{}``
-    is a leaf without any."""
+    is a leaf without any. ``verifier_hints`` makes this tree from a list of leaves."""
     return _prove({"kind": "net-graph-proof"}, nodes, input_low, input_high, objective, bound,
                   claims, any_of, max_leaves, name, [(lambda x: graph_eval(nodes, x), "")],
                   hints=hints)

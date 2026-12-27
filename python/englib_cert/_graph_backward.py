@@ -30,13 +30,18 @@ _SMOOTH = ("sigmoid", "tanh", "softmax", "exp", "recip", "sin", "cos")
 FEW_INPUTS = 8
 
 #: Linear programming (``_relaxed``) is given up after LP_TRIES nodes when it proved less than the
-#: part LP_WORTH of the leaves: the steps of ascent are quicker where they do as well.
+#: part LP_WORTH of the leaves that no hint gave: the steps of ascent are quicker where they do as
+#: well.
 LP_TRIES, LP_WORTH = 500, 0.8
 
 #: Walks through the corners of the box in search of a counterexample, and their steps: at most
 #: WALK, or the work of WALK_WORK products, and not at all below WALK_LEAST. A change is not
 #: undone for TABU steps, or up to twice as many.
 WALKS, WALK, WALK_WORK, WALK_LEAST, TABU = 4, 1000, 1e10, 50, 5
+
+#: The slope of the line below a ReLU changes where its input goes as far below 0 as above. Up to
+#: this part of its range from there it is a tie, which the rounding decides.
+TIE = 1e-5
 
 #: What a cut on a maximum is worth when its coefficient is above 0 (it is then replaced by one
 #: of its entries), relative to one below 0: a choice that gave few leaves on the networks tried.
@@ -677,8 +682,11 @@ class Graph:
             rate *= decay
         return best, slopes, coefs, weights
 
-    def write(self, goal, low, up, slopes, w, digits):
-        """The ``backward`` entry of a problem and the bound that the checker finds from it."""
+    def write(self, goal, low, up, slopes, w, digits, doubt=None):
+        """The ``backward`` entry of a problem and the bound that the checker finds from it.
+        ``slopes``: None for the checker's own. ``doubt``: the entries of the ReLUs, by operation,
+        whose slopes are written in any case, since the checker's own may be others; so are those
+        of ties."""
         C, E, c = goal
         entry: dict = {}
         if w is not None:
@@ -689,9 +697,14 @@ class Graph:
 
         def slope(i, A, a, l, u):
             d = self.auto(i, A, a, l, u)
-            js = np.nonzero(np.abs(slopes[i] - d[0]) > 1e-4 * (np.abs(A[0]) + 1e-9))[0]
+            some = np.abs(slopes[i] - d[0]) > 1e-4 * (np.abs(A[0]) + 1e-9) if slopes else False
+            open_ = np.abs(l + u) < TIE * (u - l)
+            if doubt is not None:
+                open_ = open_ | doubt[i]
+            some = some | (open_ & (l < 0) & (u > 0)).reshape(-1)
+            js = np.nonzero(np.broadcast_to(some, A[0].shape))[0]
             if len(js):
-                vals = [float(f"{slopes[i][j]:.{digits}g}") for j in js]
+                vals = [float(f"{(slopes[i] if slopes else d[0])[j]:.{digits}g}") for j in js]
                 d[0][js] = vals
                 given.append({"op": i, "entries": js.tolist(), "values": vals})
             return d
@@ -1065,7 +1078,7 @@ def search(ops, lo, hi, claims, any_of, max_leaves, test, run=None, graph=None, 
     pooled = {S.ops[i][1] for i in S.mixed + S.products} | {
         S.ops[i][2] for i in S.products if S.ops[i][0] == "mul"}
     leaves = 0
-    relaxed, tried, won, corners = Relaxed.of(S), 0, 0, attack and mix
+    relaxed, tried, won, own, corners = Relaxed.of(S), 0, 0, 0, attack and mix
     while todo:
         if found and corners:                   # the whole box is not proved at once
             corners = False
@@ -1121,7 +1134,7 @@ def search(ops, lo, hi, claims, any_of, max_leaves, test, run=None, graph=None, 
                 w = w.copy()
                 w[hard] = again[3]
         gaps: dict = {}
-        if tried >= LP_TRIES and won < LP_WORTH * leaves:
+        if tried >= LP_TRIES and won < LP_WORTH * own:
             relaxed = None
         for p in np.nonzero(best <= goal)[0] if relaxed else ():
             one = (C, E, c0) if mix else (goals[0][p], goals[1][p], goals[2][p])
@@ -1158,6 +1171,7 @@ def search(ops, lo, hi, claims, any_of, max_leaves, test, run=None, graph=None, 
             if len(entries) == m:
                 found[path] = {"backward": entries}
                 leaves += 1
+                own += path not in first
                 if leaves + len(todo) > max_leaves:
                     raise ValueError(f"more than {max_leaves} leaves needed")
                 continue

@@ -11,9 +11,11 @@ resist. Nothing here is trusted.
 
 from __future__ import annotations
 
+import copy
+
 import numpy as np
 
-from ._graph_backward import DENSE, SMALL, Graph, _times
+from ._graph_backward import DENSE, SMALL, TIE, Graph, _times
 
 #: The names this module exports: none, it serves onnx_vnnlib_proof_certificate.
 __all__ = []
@@ -46,6 +48,10 @@ SAMPLES, ELITE, NEARBY, LOOKS, CHUNK = 50000, 64, 32, 8, 2e6
 #: A bound must exceed 0 by this, relative to the size of the claims in the box, to be kept: more
 #: than the rounding of the search, in single precision for the ranges.
 EDGE = 2e-6
+#: The choices tried for ties, by the number of the ReLU: all low, all high, then two mixed ones.
+TIES = np.ones((4, 97))
+TIES[0] = -1
+TIES[2:] = np.random.default_rng(0).choice([-1, 1], (2, 97))
 #: Operations spent first in each of the two parts of this search, about a second.
 ATTACK = 2e9
 #: Numbers in the ranges kept for the halves of the boxes, of 8 bytes: some hundred MB.
@@ -75,10 +81,6 @@ def _thin(W):
     return W
 
 
-def _single(lines):
-    return tuple(np.asarray(v, np.float32) for v in lines)
-
-
 def _plus(A, B):
     """The sum, where ``A`` may be missing."""
     if A is None:
@@ -94,6 +96,41 @@ class Boxes(Graph):
     def __init__(self, *args):
         super().__init__(*args)
         self.join()
+
+    #: The slope of the line below a ReLU changes where its input goes as far below 0 as above. Near
+    #: that, the rounding decides: ``tie`` moves the change a little, by one of the ``TIES``.
+    tie: int | None = None
+
+    def tied(self, low, up):
+        """The boxes with a ReLU near that change."""
+        out = np.zeros(len(low[0]), bool)
+        for i in self.bent or [i for i, op in enumerate(self.ops) if op[0] == "leaky"]:
+            l, u = low[self.ops[i][1]], up[self.ops[i][1]]
+            out |= ((l < 0) & (u > 0) & (np.abs(l + u) < TIE * (u - l))).any(1)
+        return out
+
+    def with_tie(self, tie):
+        """The same graph with this choice near a tie, in double precision."""
+        S = copy.copy(self)
+        S.short, S.single, S.tie = self.maps, False, tie
+        return S
+
+    def sure_ranges(self, lo, hi):
+        """The ranges in double precision, the widest ones for the choices ``TIES``; and the entries
+        of the nodes that differ, or are ties."""
+        found = [self.with_tie(t).ranges_of(lo, hi) for t in range(len(TIES))]
+        out: tuple = ([], [], [])
+        for ls, us in zip(*(zip(*side) for side in zip(*found))):
+            l, u = np.min(ls, 0), np.max(us, 0)
+            wide = TIE * (u - l)
+            out[0].append(l)
+            out[1].append(u)
+            out[2].append((np.max(ls, 0) - l > wide) | (u - np.min(us, 0) > wide)
+                          | (np.abs(l + u) <= wide))
+        return out
+
+    #: Whether the lines are kept in single precision.
+    single = True
 
     def join(self):
         """Prepares ``down``: consecutive affine maps as one where that has fewer entries, by the
@@ -134,9 +171,11 @@ class Boxes(Graph):
             l, u = self._box(op, low, up)
             low[i + 1], up[i + 1] = np.maximum(low[i + 1], l), np.minimum(up[i + 1], u)
             if op[0] == "leaky":
-                lines[i] = _single(self._lines(op[2], low[op[1]], up[op[1]]))
+                lines[i] = self._lines(op[2], low[op[1]], up[op[1]])
             elif op[0] == "less":
-                lines[i] = _single(self._less_lines(op, low, up))
+                lines[i] = self._less_lines(op, low, up)
+            if lines[i] is not None and self.single:
+                lines[i] = tuple(np.asarray(v, np.float32) for v in lines[i])
             if op[0] not in ("affine", "add") or (op[0] == "affine" and op[1] == 0):
                 continue
             if len(op) > 3 and op[0] == "add":  # a node with a twin: from the twin's box
@@ -203,14 +242,14 @@ class Boxes(Graph):
             u.append(b)
         return l, u
 
-    @staticmethod
-    def _lines(a, l, u):
+    def _lines(self, a, l, u):
         """What replaces a leaky ReLU of slope ``a <= 1``, with the checker's own slopes: that for a
         coefficient at least 0, then that for one below 0, then the constant for each of the two in
         the other order."""
         un = (l < 0) & (u > 0)
         chord = (u - a * l) / np.where(un, u - l, 1.0)
-        one, top = np.where(-l < u, 1.0, a), np.where(un, chord, np.where(l >= 0, 1.0, a))
+        move = 0.0 if self.tie is None else TIE * TIES[self.tie][np.arange(l.shape[-1]) % 97]
+        one, top = np.where(-l < u + move * (u - l), 1.0, a), np.where(un, chord, np.where(l >= 0, 1.0, a))
         return np.where(un, one, top), top, np.where(un, (a - top) * l, 0.0), 0.0
 
     def down(self, top, C, E, c, low, up, lines, b):
@@ -427,10 +466,10 @@ class _Halving:
         #: The boxes where neurons were tried, and those proved so.
         self.tried = self.won = 0
 
-    def claims(self, L, U, low, up, weights=None):
+    def claims(self, L, U, low, up, weights=None, S=None):
         """For each box and each claim (or each weighting of the claims, one for each box), the
         constant and the coefficients of the inputs in a linear lower bound."""
-        S, n, k = self.S, len(L), len(self.c0)
+        S, n, k = S or self.S, len(L), len(self.c0)
         if weights is None:
             C, E, c = np.tile(self.C, (n, 1)), np.tile(self.E, (n, 1)), np.tile(self.c0, n)
         else:
@@ -474,13 +513,14 @@ class _Halving:
         top = np.maximum(np.abs(low[-1]), np.abs(up[-1]))
         return EDGE * (1 + np.abs(self.c0) + top @ np.abs(self.C).T).max(1)
 
-    def broken(self, x, d):
-        """What the claims of a disjunct lack to be all broken at the inputs ``x``: nothing when it
-        is below 0."""
-        p, out = self.parts[d], []
+    def broken(self, x):
+        """What the claims of each disjunct lack to be all broken at the inputs ``x``: nothing when
+        it is below 0."""
+        out = []
         for k in range(0, len(x), self.chunk):
             y = x[k:k + self.chunk]
-            out.append((self.c0[p] + self.plain.run(y)[-1] @ self.C[p].T + y @ self.E[p].T).max(1))
+            v = self.c0 + self.plain.run(y)[-1] @ self.C.T + y @ self.E.T
+            out.append(np.stack([v[:, p].max(1) for p in self.parts], 1))
         return np.concatenate(out)
 
     def refine(self, d, x, val, scale, rounds):
@@ -493,7 +533,7 @@ class _Halving:
             z = np.repeat(x, NEARBY, 0)
             z = z + scale * rng.standard_normal(z.shape) * (rng.random(z.shape) < 0.5)
             z = np.clip(z, lo, hi)
-            all_, vals = np.concatenate([x, z]), np.concatenate([val, self.broken(z, d)])
+            all_, vals = np.concatenate([x, z]), np.concatenate([val, self.broken(z)[:, d]])
             best = np.argsort(vals, kind="stable")[:len(x)]
             x, val, scale = all_[best], vals[best], 0.7 * scale
             if (val < 0).sum() >= min(len(x), 4):
@@ -506,24 +546,22 @@ class _Halving:
         S = self.S
         n = int(min(SAMPLES, ATTACK / self.effort))
         x = S.lo + (S.hi - S.lo) * self.rng.random((max(n, ELITE), len(S.lo)))
-        for d in range(len(self.parts)):
-            val = self.broken(x, d)
+        for d, val in enumerate(self.broken(x).T):
             best = np.argsort(val, kind="stable")[:ELITE]
             rounds = int(min(16, ATTACK / self.effort / (ELITE * NEARBY)))
             self.refine(d, x[best], val[best], 0.1 * (S.hi - S.lo), rounds)
 
     def look(self, L, U, A, val, todo):
-        """Looks for solutions around the middles and the worst corners of the boxes where the
-        claims of a disjunct, the one that lacks the most, are nearest to be broken."""
+        """Looks for a solution around the middles and the worst corners of the boxes, for the
+        disjunct whose claims are nearest to be broken at one of them."""
         at = np.arange(len(L))
         g = np.where(todo, val, np.inf).argmin(1)
-        worst = np.where(A[at, g] >= 0, L, U)
-        for d in np.unique(g):
-            on = g == d
-            x, wide = np.concatenate([(L + U)[on] / 2, worst[on]]), np.tile((U - L)[on], (2, 1))
-            v = self.broken(x, d)
-            best = np.argsort(v, kind="stable")[:LOOKS]
-            self.refine(d, x[best], v[best], np.repeat(wide[best], NEARBY, 0).max(0), 4)
+        x = np.concatenate([(L + U) / 2, np.where(A[at, g] >= 0, L, U)])
+        v = np.where(np.tile(todo, (2, 1)), self.broken(x), np.inf)
+        d = int(v.min(0).argmin())
+        best = np.argsort(v[:, d], kind="stable")[:LOOKS]
+        best = best[np.isfinite(v[best, d])]
+        self.refine(d, x[best], v[best, d], (U - L)[best % len(L)].max(0), 4)
 
     def bounds(self, L, U):
         """The ranges of boxes, their linear bounds and those of the claims."""
@@ -581,20 +619,22 @@ class _Halving:
                                    one)
                 val[some, d] = b[:, 0] + np.minimum(B[:, 0] * L[some], B[:, 0] * U[some]).sum(-1)
                 ok[some, d] = val[some, d] > goal[some]
+        if self.root is None:
+            self.root = float(val[0].min())
+        entries, doubt = self.settle(L, U, low, up, goal, val, w, todo, ok)
         for n, d in zip(*np.nonzero(ok)):
             p = self.parts[d]
             weights = {} if p.stop - p.start == 1 else {"weights": w[n, p].tolist()}
-            self.leaf(paths[n], d, [{"ranges": True}, {"backward": [weights]}])
+            self.leaf(paths[n], d, [{"ranges": True},
+                                    {"backward": [entries.get((n, d), weights)]}])
         todo = todo & ~ok
         hard = np.nonzero(todo.any(1))[0]
         if not len(hard):
             return []
         forms_of = np.stack([np.einsum("nk,nkd->nd", w[:, p], A[:, p]) for p in self.parts], 1)
         self.look(L[hard], U[hard], forms_of[hard], val[hard], todo[hard])
-        if self.root is None:
-            self.root = float(val[0].min())
         if len(self.parts) == 1 and S.bent:
-            done = self.neurons(hard, val[:, 0], low, up, goal)
+            done = self.neurons(hard, val[:, 0], low, up, goal, doubt)
             for n, steps in done.items():
                 self.leaf(paths[n], 0, steps)
             hard = np.array([n for n in hard if n not in done], int)
@@ -614,6 +654,38 @@ class _Halving:
             cuts = self.choose(paths, np.array(rest), L, U, low, up, forms, val, todo, A, goal)
             more += [(paths[n], L[n], U[n], todo[n], *cut) for n, cut in zip(rest, cuts)]
         return more
+
+    def settle(self, L, U, low, up, goal, val, weights, todo, ok):
+        """Where the rounding decides a slope (``tie``), finds the ranges again in double precision, for
+        several choices, and keeps a proof in ``ok`` only if it holds for all. Returns the entries of
+        the proofs that then name the slopes in doubt, by box and disjunct, and these slopes, by
+        box."""
+        S, entries, doubt = self.S, {}, {}
+        near = ok | (todo & (val > CLOSE * min(self.root, 0.0)))
+        at = np.nonzero(near.any(1) & S.tied(low, up))[0]
+        if not len(at):
+            return entries, doubt
+        l, u, loose = S.sure_ranges(L[at], U[at])
+        for k in range(len(low)):
+            low[k][at], up[k][at] = l[k], u[k]
+        for q, n in enumerate(at if S.bent else ()):
+            doubt[n] = {i: loose[S.ops[i][1]][q] for i in S.bent}
+            box = [v[q] for v in l], [v[q] for v in u]
+            for d in np.nonzero(ok[n])[0]:
+                p = self.parts[d]
+                one = p.stop - p.start == 1
+                claims = [v[p.start] if one else v[p] for v in (self.C, self.E, self.c0)]
+                entries[n, d], v = S.write(claims, *box, None, None if one else weights[n, p], 17,
+                                           doubt[n])
+                ok[n, d] = v > goal[n]
+        for d, p in enumerate(() if S.bent else self.parts):
+            one = np.zeros((len(at), len(self.c0)))
+            one[:, p] = weights[at, p]
+            for tie in range(len(TIES)):
+                c, A = self.claims(L[at], U[at], l, u, one, S.with_tie(tie))
+                v = c[:, 0] + np.minimum(A[:, 0] * L[at], A[:, 0] * U[at]).sum(-1)
+                ok[at, d] &= v > goal[at]
+        return entries, doubt
 
     def leaf(self, path, d, steps):
         self.found[path, d] = steps
@@ -676,7 +748,7 @@ class _Halving:
                 best[b], known[b] = large[b], (None, None)
         return [(int(self.free[i]), float(cut[b, i]), known[b]) for b, i in enumerate(best)]
 
-    def neurons(self, hard, val, low, up, goal):
+    def neurons(self, hard, val, low, up, goal, doubt):
         """The boxes proved by better slopes, those that are near also by splits on the signs of a
         few neurons: their numbers, with the steps of their proofs."""
         S, goals = self.S, (self.C, self.E, self.c0)
@@ -728,7 +800,7 @@ class _Halving:
                     continue
                 if best[p] > goal[n]:
                     entry, v = S.write(goals, [v[p] for v in l], [v[p] for v in u],
-                                       {i: d[p] for i, d in ds.items()}, w[p], 6)
+                                       {i: d[p] for i, d in ds.items()}, w[p], 6, doubt.get(n))
                     if v > goal[n] / 2:
                         found[n][path] = {"backward": [entry]}
                         continue
