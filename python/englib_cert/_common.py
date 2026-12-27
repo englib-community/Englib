@@ -135,6 +135,7 @@ __all__ = [
     "axial_forces",
     "buckling_brackets",
     "buckling_shapes",
+    "clip",
     "clyap_exact",
     "common_lyapunov_search",
     "cos",
@@ -165,7 +166,9 @@ __all__ = [
     "ldl",
     "line_flows",
     "log",
+    "maximum",
     "member_utilisation",
+    "minimum",
     "mode_brackets",
     "mode_shapes",
     "monotone_slopes",
@@ -1924,7 +1927,7 @@ def _parameters(d) -> list:
 class Formula:
     """A formula for ``robust`` certificates: build it with ``inp(i)``, numbers, + - * / ** -,
     ``sqrt``, ``exp``, ``log``, ``sin``, ``cos``, ``tan``, ``atan``, ``asin``, ``acos`` (radians),
-    ``PI``, ``table`` and ``table2``."""
+    ``abs``, ``minimum``, ``maximum``, ``clip``, ``PI``, ``table`` and ``table2``."""
 
     def __init__(self, tree: dict) -> None:
         self.tree = tree
@@ -1974,7 +1977,11 @@ class Formula:
         return self
 
     def __abs__(self) -> "Formula":
-        return sqrt(self ** 2)
+        return self._op("abs", self)
+
+    def clip(self, min=None, max=None, out=None, **_) -> "Formula":
+        """``np.clip(f, low, high)`` calls this."""
+        return clip(self, min, max)
 
     # A comparison has an answer only where the program that reads the formula can give it
     # (``Condition.decide``); there is no default answer, also not for ``==``.
@@ -2010,9 +2017,7 @@ class Formula:
         two = {"add": lambda a, b: a + b, "subtract": lambda a, b: a - b,
                "multiply": lambda a, b: a * b, "true_divide": lambda a, b: a / b,
                "divide": lambda a, b: a / b, "power": lambda a, b: a ** b,
-               # exact: the greater of two numbers is their mean and half of their distance
-               "maximum": lambda a, b: (a + b + abs(a - b)) / 2,
-               "minimum": lambda a, b: (a + b - abs(a - b)) / 2,
+               "maximum": maximum, "minimum": minimum, "fmax": maximum, "fmin": minimum,
                "hypot": lambda a, b: sqrt(a ** 2 + b ** 2),
                "less": lambda a, b: a < b, "less_equal": lambda a, b: a <= b,
                "greater": lambda a, b: a > b, "greater_equal": lambda a, b: a >= b,
@@ -2027,6 +2032,8 @@ class Formula:
             if ufunc.__name__ == "power" and not isinstance(b, Formula):
                 return Formula._w(a) ** b
             return two[ufunc.__name__](Formula._w(a), Formula._w(b))
+        if ufunc.__name__ == "clip" and len(args) == 3:
+            return clip(*args)
         raise TypeError(f"numpy.{ufunc.__name__} is not available in an Englib formula")
 
 
@@ -2069,6 +2076,25 @@ def exp(f) -> Formula:
 def log(f) -> Formula:
     """Natural logarithm in a ``robust`` formula."""
     return Formula({"op": "log", "args": [Formula._w(f).tree]})
+
+
+def minimum(f, g) -> Formula:
+    """The smaller of two values in a ``robust`` formula (``np.minimum``)."""
+    return Formula({"op": "min", "args": [Formula._w(f).tree, Formula._w(g).tree]})
+
+
+def maximum(f, g) -> Formula:
+    """The greater of two values in a ``robust`` formula (``np.maximum``)."""
+    return Formula({"op": "max", "args": [Formula._w(f).tree, Formula._w(g).tree]})
+
+
+def clip(f, low=None, high=None) -> Formula:
+    """``f`` kept between ``low`` and ``high`` in a ``robust`` formula (``np.clip``): the smaller of
+    ``high`` and the greater of ``f`` and ``low``. Either limit may be missing."""
+    f = Formula._w(f)
+    if low is not None:
+        f = maximum(f, low)
+    return f if high is None else minimum(f, high)
 
 
 def sin(f) -> Formula:

@@ -54,6 +54,9 @@ def subst (σ : Nat → Formula) : Formula → Formula
   | curve2 a b rows => curve2 (subst σ a) (subst σ b) rows
   | atan a => atan (subst σ a)
   | asin a => asin (subst σ a)
+  | minOf a b => minOf (subst σ a) (subst σ b)
+  | maxOf a b => maxOf (subst σ a) (subst σ b)
+  | absOf a => absOf (subst σ a)
 
 /-- The formula `c₀ g₀ + … + cₙ₋₁ gₙ₋₁`. -/
 def combo {n : Nat} (c : Fin n → Rat) (gs : Fin n → Formula) : Formula :=

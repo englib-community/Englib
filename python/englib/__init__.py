@@ -40,7 +40,8 @@ import warnings
 from fractions import Fraction
 
 import englib_cert as _ec
-from englib_cert import PI, Formula, acos, asin, atan, cos, exp, inp, log, sin, sqrt, tan
+from englib_cert import (PI, Formula, acos, asin, atan, clip, cos, exp, inp, log, maximum, minimum,
+                         sin, sqrt, tan)
 
 from ._network import Network, Output, network
 from ._numbers import written as _q
@@ -55,7 +56,7 @@ from ._shortcuts import (close_to, error_rate, few_tests, load, require, same_cl
 
 __all__ = ["Proof", "NotProven", "checks", "solve", "frequencies", "buckling", "root",
            "linprog", "ivp", "lyapunov", "within", "robust", "formula", "PI", "sqrt", "exp", "log",
-           "sin", "cos", "tan", "atan", "asin", "acos",
+           "sin", "cos", "tan", "atan", "asin", "acos", "minimum", "maximum", "clip",
            # machine learning, claims beside the code, stored proofs
            "network", "Network", "Output", "proved", "prove", "Range", "around", "same_class",
                "close_to", "trend",
@@ -223,7 +224,11 @@ def buckling(K, KG, *, factor=None, count: int = 1, shapes: bool = False, requir
 
 _FUNCS = {"sqrt": sqrt, "exp": exp, "log": log, "ln": log, "sin": sin, "cos": cos, "tan": tan,
           "atan": atan, "asin": asin, "acos": acos, "arctan": atan, "arcsin": asin,
-          "arccos": acos, "log10": lambda a: log(a) / log(Formula._w(10))}
+          "arccos": acos, "abs": abs, "log10": lambda a: log(a) / log(Formula._w(10))}
+
+
+#: Functions of two values in a text formula; more values are taken one after the other.
+_FUNCS2 = {"min": minimum, "max": maximum, "minimum": minimum, "maximum": maximum}
 
 
 def _const(n):
@@ -245,7 +250,7 @@ def _const(n):
 def formula(text: str, names) -> Formula:
     """A formula from text, such as ``"P*L/(4*W)"``, with the given input names in order.
     Allowed: numbers, the names, + - * / ** ^ (also MATLAB's .* ./ .^), parentheses, pi, and
-    sqrt, exp, log (ln), log10, sin, cos, tan, atan, asin, acos."""
+    sqrt, exp, log (ln), log10, sin, cos, tan, atan, asin, acos, abs, min, max."""
     names = list(names)
     src = text.replace(".^", "**").replace(".*", "*").replace("./", "/").replace("^", "**")
 
@@ -275,6 +280,9 @@ def formula(text: str, names) -> Formula:
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in _FUNCS \
                 and len(n.args) == 1:
             return _FUNCS[n.func.id](go(n.args[0]))
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in _FUNCS2 \
+                and len(n.args) >= 2 and not n.keywords:
+            return functools.reduce(_FUNCS2[n.func.id], map(go, n.args))
         raise ValueError(f"not allowed in a formula: {ast.unparse(n)!r}")
     return go(ast.parse(src, mode="eval"))
 
@@ -302,8 +310,9 @@ def within(fn, *, low=None, high=None, split=None, strict: bool = True, **ranges
     """Prove that `fn` stays at least `low` and at most `high` for every value of its inputs in
     the given ranges: ``within(lambda P, L: P*L/4, P=(9e3, 11e3), L=(5.9, 6.1), high=2e4)``.
 
-    `fn` is a plain Python function of numbers written with + - * / ** and numpy (np.sqrt,
-    np.exp, ...) or englib functions, without `if`; or a text formula. Each input needs a range
+    `fn` is a plain Python function of numbers written with + - * / **, min, max, abs and numpy
+    (np.sqrt, np.clip, ...) or englib functions; or a text formula. An `if` in it needs the same
+    answer on the whole ranges. Each input needs a range
     `(lowest, highest)`, or a single value."""
     if low is None and high is None:
         raise ValueError("give low, high or both")

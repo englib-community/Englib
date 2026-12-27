@@ -1,0 +1,60 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "min",
+  "args": [
+   {
+    "op": "max",
+    "args": [
+     {
+      "op": "sub",
+      "args": [
+       {
+        "op": "mul",
+        "args": [
+         {
+          "const": 3
+         },
+         {
+          "input": 0
+         }
+        ]
+       },
+       {
+        "op": "div",
+        "args": [
+         {
+          "input": 1
+         },
+         {
+          "const": 2
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "const": -2
+     }
+    ]
+   },
+   {
+    "const": 2
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "error",
+   "lo": -5,
+   "hi": 5
+  },
+  {
+   "name": "speed",
+   "lo": -10,
+   "hi": 10
+  }
+ ],
+ "low": -2,
+ "high": 2
+}

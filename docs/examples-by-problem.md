@@ -16,6 +16,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 - Can my program refuse an input for which nothing was proved? [`claims_beside_code.py`](../examples/python/claims_beside_code.py)
 - Everyday checks in a few lines each: a beam, a column, a pipe, a frame, a tank, power plants [`daily_usage.py`](../examples/python/daily_usage.py)
+- Does my column hold its load at every height, also when the formula has min and max? [`formulas_with_limits.py`](../examples/python/formulas_with_limits.py)
 - Is a Warren truss in balance? From a solver to a checked certificate, in Python, C++, Fortran, Java, Rust and TypeScript [`warren_truss.py`](../examples/python/warren_truss.py)
 
 ## Beams, columns, frames and trusses
@@ -44,6 +45,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - What is the torsion constant of a steel angle, within a guaranteed range? [`plate_torsion_angle.py`](../examples/python/plate_torsion_angle.py)
 - What are the area, centroid and second moments of these cross-sections, exactly? [`polygon_section.py`](../examples/python/polygon_section.py)
 - Which axial forces and moments does a reinforced concrete column section give at its limits? [`rc_interaction.py`](../examples/python/rc_interaction.py)
+- Do formulas with min, max and square roots stay within their limits? [`robust_corners.py`](../examples/python/robust_corners.py)
 - Does a steel tie still carry its load when it gets hot in a fire? [`robust_fire_steel.py`](../examples/python/robust_fire_steel.py)
 - How much margin does a beam have, and which input matters most? [`robust_margins_beam.py`](../examples/python/robust_margins_beam.py)
 - Does a silo wall carry the grain pressure for every friction and density? [`robust_silo.py`](../examples/python/robust_silo.py)

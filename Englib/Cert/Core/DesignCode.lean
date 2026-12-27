@@ -152,12 +152,12 @@ def verifyDesignCheck (box : Array (Interval Rat)) (depth : Nat) (c : DesignChec
   let I := Formula.encloseQ box f
   if h : (Formula.checkPinnedQ f (some 0) none depth box ||
       Formula.checkSplitMVQ f (some 0) none depth box) = true then
-    pure ⟨c.name, c.clause, dem, cap, ⟨f, box, some 0, none, depth, I, h⟩, rfl, rfl, rfl⟩
+    pure ⟨c.name, c.clause, dem, cap, ⟨f, box, some 0, none, rfl, depth, I, h⟩, rfl, rfl, rfl⟩
   else
     match I with
     | none => throw s!"check \"{c.name}\": a formula cannot be computed on the input ranges \
         (an input is missing, a divisor range contains 0, or a function is used outside its \
-        domain)"
+        domain), and cutting the ranges did not show that the demand stays within the capacity"
     | some I => throw s!"check \"{c.name}\" ({c.clause}): capacity minus demand ranges over \
         [{showDec I.lo 6}, {showDecUp I.hi 6}], so the demand may exceed the capacity"
 

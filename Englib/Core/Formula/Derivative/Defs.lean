@@ -20,7 +20,8 @@ namespace Englib
 
 namespace Formula
 
-/-- The derivative of a formula with respect to input `k`. -/
+/-- The derivative of a formula with respect to input `k`. A table, the smaller or the greater of
+two values and `|a|` have corners, so they get `1 / 0`, which has no range. -/
 def diff (k : Nat) : Formula → Formula
   | var i => const (if i = k then 1 else 0)
   | const _ => const 0
@@ -43,6 +44,9 @@ def diff (k : Nat) : Formula → Formula
   | curve2 _ _ _ => div (const 1) (const 0)
   | atan a => mul (div (const 1) (add (const 1) (pow a 2))) (diff k a)
   | asin a => mul (div (const 1) (sqrt (sub (const 1) (pow a 2)))) (diff k a)
+  | minOf _ _ => div (const 1) (const 0)
+  | maxOf _ _ => div (const 1) (const 0)
+  | absOf _ => div (const 1) (const 0)
 
 end Formula
 

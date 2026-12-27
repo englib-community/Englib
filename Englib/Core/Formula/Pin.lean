@@ -140,6 +140,16 @@ theorem eval_logOf {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox bo
       simp only [logOf, eval, ea, Real.log_sqrt pa.le]
       push_cast
       ring
+  | minOf a b iha ihb =>
+    intro I h
+    simp only [logOf, enclose] at h
+    cases ha : enclose box (logOf a) <;> cases hb : enclose box (logOf b) <;>
+      rw [ha, hb] at h <;> simp only [reduceCtorEq] at h
+    obtain ⟨pa, ea⟩ := iha ha
+    obtain ⟨pb, eb⟩ := ihb hb
+    refine ⟨lt_min pa pb, ?_⟩
+    simp only [logOf, eval, ea, eb]
+    exact (Real.strictMonoOn_log.monotoneOn.map_min pa pb).symm
   | _ => exact fun h => log_base hx rfl h
 
 /-- Input `k` moves `f` only up (`up`) or only down on the box: by the sign of the slope range

@@ -1,0 +1,96 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "const": 8000
+   },
+   {
+    "op": "mul",
+    "args": [
+     {
+      "op": "sub",
+      "args": [
+       {
+        "const": 642.5
+       },
+       {
+        "op": "mul",
+        "args": [
+         {
+          "const": 72.9
+         },
+         {
+          "op": "min",
+          "args": [
+           {
+            "op": "max",
+            "args": [
+             {
+              "op": "div",
+              "args": [
+               {
+                "op": "sub",
+                "args": [
+                 {
+                  "op": "div",
+                  "args": [
+                   {
+                    "input": 0
+                   },
+                   {
+                    "input": 1
+                   }
+                  ]
+                 },
+                 {
+                  "const": 10
+                 }
+                ]
+               },
+               {
+                "const": 4
+               }
+              ]
+             },
+             {
+              "const": 0
+             }
+            ]
+           },
+           {
+            "const": 1
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "input": 2
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "width in mm",
+   "lo": 80,
+   "hi": 100
+  },
+  {
+   "name": "thickness in mm",
+   "lo": 6,
+   "hi": 10
+  },
+  {
+   "name": "stress in kN/cm2",
+   "lo": 18,
+   "hi": 22
+  }
+ ],
+ "high": 1
+}

@@ -1,0 +1,25 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "min",
+  "args": [
+   {
+    "input": 0
+   },
+   {
+    "const": "1"
+   },
+   {
+    "const": "2"
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "x",
+   "lo": -1,
+   "hi": 2
+  }
+ ],
+ "high": 1
+}

@@ -1215,7 +1215,8 @@ def formula_value(f, x) -> float:
         return math.pi
     a = [formula_value(g, x) for g in t.get("args", [])]
     unary = {"neg": lambda u: -u, "sqrt": math.sqrt, "exp": math.exp, "log": math.log,
-             "sin": math.sin, "cos": math.cos, "atan": math.atan, "asin": math.asin}
+             "sin": math.sin, "cos": math.cos, "atan": math.atan, "asin": math.asin,
+             "abs": abs}
     if op in unary:
         return unary[op](a[0])
     if op == "add":
@@ -1226,6 +1227,8 @@ def formula_value(f, x) -> float:
         return a[0] * a[1]
     if op == "div":
         return a[0] / a[1]
+    if op in ("min", "max"):
+        return min(a) if op == "min" else max(a)
     if op == "pow":
         return a[0] ** t["n"]
     if op == "table":

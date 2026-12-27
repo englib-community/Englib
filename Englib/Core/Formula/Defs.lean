@@ -69,6 +69,12 @@ inductive Formula where
   | atan (a : Formula)
   /-- Arcsine (radians), for an argument in `[−1, 1]`. -/
   | asin (a : Formula)
+  /-- The smaller of two values. -/
+  | minOf (a b : Formula)
+  /-- The greater of two values. -/
+  | maxOf (a b : Formula)
+  /-- Size without sign, `|a|`. -/
+  | absOf (a : Formula)
   deriving Repr, Inhabited
 
 namespace Formula
@@ -111,6 +117,15 @@ def hsin (r : Rat) : Interval Rat := ⟨-r, r⟩
 
 /-- The overlap of two intervals. -/
 def meet (I J : Interval Rat) : Interval Rat := ⟨max I.lo J.lo, min I.hi J.hi⟩
+
+/-- Interval of the smaller of two values: the smaller of the low ends and of the high ends. -/
+def minI (I J : Interval Rat) : Interval Rat := ⟨min I.lo J.lo, min I.hi J.hi⟩
+
+/-- Interval of the greater of two values: the greater of the low ends and of the high ends. -/
+def maxI (I J : Interval Rat) : Interval Rat := ⟨max I.lo J.lo, max I.hi J.hi⟩
+
+/-- Interval of `|y|` for `y` in `I`: never below 0. -/
+def absI (I : Interval Rat) : Interval Rat := ⟨max 0 (max I.lo (-I.hi)), max (-I.lo) I.hi⟩
 
 /-- The range `I` is within the limits. -/
 def Within (low high : Option Rat) (I : Interval Rat) : Prop :=
@@ -323,6 +338,18 @@ def encloseQ (box : Array (Interval Rat)) : Formula → Option (Interval Rat)
     match encloseQ box a with
     | some I => asinIQ I
     | none => none
+  | minOf a b =>
+    match encloseQ box a, encloseQ box b with
+    | some I, some J => some (minI I J)
+    | _, _ => none
+  | maxOf a b =>
+    match encloseQ box a, encloseQ box b with
+    | some I, some J => some (maxI I J)
+    | _, _ => none
+  | absOf a =>
+    match encloseQ box a with
+    | some I => some (absI I)
+    | none => none
 
 /-- The range of `f` on the box is within the limits.
 Over `Rat`, the model's `encloseOk` (`encloseOkQ_eq`). -/
@@ -349,18 +376,43 @@ def splitScoreQ (f : Formula) (box : Array (Interval Rat)) (i : Nat) : Option Ra
     else none
   | none => none
 
-/-- The input to cut: the one whose cut narrows the formula range most (the widest range when no
-cut gives a range). Any choice is sound; this one keeps the number of pieces small.
-Over `Rat`, the model's `splitIndex` (`splitIndexQ_eq`). -/
-def splitIndexQ (f : Formula) (box : Array (Interval Rat)) : Nat :=
-  let best := (List.range box.size).foldl (fun (best : Option (Nat × Rat)) i =>
+/-- The input whose cut narrows the range of `f` most, with its score (`none` when no cut gives
+a range). Over `Rat`, the model's `bestCut` (`bestCutQ_eq`). -/
+def bestCutQ (f : Formula) (box : Array (Interval Rat)) : Option (Nat × Rat) :=
+  (List.range box.size).foldl (fun (best : Option (Nat × Rat)) i =>
     match splitScoreQ f box i, best with
     | some s, some (_, b) => if s < b then some (i, s) else best
     | some s, none => some (i, s)
     | none, _ => best) none
-  match best with
+
+/-- For a formula without a range on the box: the part to narrow first. It is the argument (the
+divisor, for a quotient) of the innermost operation that is not defined on its whole range, such
+as `a` in `√a` when the range of `a` goes below 0. Only the choice of cuts depends on it.
+Over `Rat`, the model's `blocker` (`blockerQ_eq`). -/
+def blockerQ (box : Array (Interval Rat)) : Formula → Formula
+  | add a b | sub a b | mul a b | div a b | minOf a b | maxOf a b =>
+    if (encloseQ box a).isNone then blockerQ box a else
+    if (encloseQ box b).isNone then blockerQ box b else b
+  | table2 a b _ | curve2 a b _ =>
+    if (encloseQ box a).isNone then blockerQ box a else
+    if (encloseQ box b).isNone then blockerQ box b else add a b
+  | neg a | pow a _ | sqrt a | exp a | log a | sin a | cos a | table a _ | curve a _ | atan a
+  | asin a | absOf a => if (encloseQ box a).isNone then blockerQ box a else a
+  | var i => var i
+  | const q => const q
+  | pi => pi
+
+/-- The input to cut: the one whose cut narrows the formula range most. When no cut gives a
+range, the one whose cut narrows most the part that has to be narrowed first (`blocker`); the
+widest range if there is none either. Any choice is sound; this one keeps the number of pieces
+small. Over `Rat`, the model's `splitIndex` (`splitIndexQ_eq`). -/
+def splitIndexQ (f : Formula) (box : Array (Interval Rat)) : Nat :=
+  match bestCutQ f box with
   | some (i, _) => i
-  | none => widest box
+  | none =>
+    match bestCutQ (blockerQ box f) box with
+    | some (i, _) => i
+    | none => widest box
 
 /-- Check the limits on the box; if that fails, split the best range and check both halves,
 up to `d` levels deep (at most `2ᵈ` pieces).

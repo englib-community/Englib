@@ -5,7 +5,7 @@ function r = within(formula, ranges, varargin)
 %
 %   formula  an anonymous function, @(w, L) w*L^2/8/557e-6, or its text, 'w*L^2/8/557e-6'. It may
 %            use + - * / ^ (also .* ./ .^), parentheses, pi, sqrt, exp, log, log10, sin, cos, tan,
-%            atan, asin and acos.
+%            atan, asin, acos, abs, min(a, b) and max(a, b).
 %   ranges   a struct with a field for each input: [lowest highest], or one value. The variables
 %            that an anonymous function has kept from the workspace count as values.
 %

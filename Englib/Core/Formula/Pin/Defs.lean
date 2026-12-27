@@ -26,7 +26,8 @@ falling formula. -/
 def pinVal (toMin up : Bool) (I : Interval Rat) : Rat := if toMin = up then I.lo else I.hi
 
 /-- The logarithm of a formula, with products turned into sums: `log (a b) = log a + log b`,
-`log (a / b) = log a − log b`, `log (aⁿ) = n log a`, `log (exp a) = a`, `log √a = (log a) / 2`.
+`log (a / b) = log a − log b`, `log (aⁿ) = n log a`, `log (exp a) = a`, `log √a = (log a) / 2`,
+`log (min a b) = min (log a) (log b)`.
 Any other part `g` becomes `log g`. Where its range exists, every logarithm in it has a positive
 argument, so the formula is positive and this is its logarithm (`eval_logOf`). -/
 def logOf : Formula → Formula
@@ -35,6 +36,7 @@ def logOf : Formula → Formula
   | pow a n => mul (const n) (logOf a)
   | exp a => a
   | sqrt a => div (logOf a) (const 2)
+  | minOf a b => minOf (logOf a) (logOf b)
   | f => log f
 
 end Formula

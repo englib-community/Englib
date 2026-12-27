@@ -98,6 +98,9 @@ noncomputable def eval (x : ℕ → ℝ) : Formula → ℝ
   | curve2 a b rows => Curve2.interp rows (eval x a) (eval x b)
   | atan a => Real.arctan (eval x a)
   | asin a => Real.arcsin (eval x a)
+  | minOf a b => min (eval x a) (eval x b)
+  | maxOf a b => max (eval x a) (eval x b)
+  | absOf a => |eval x a|
 
 /-- A rational interval seen in `ℝ`. -/
 def toR (I : Interval ℚ) : Interval ℝ := ⟨I.lo, I.hi⟩
@@ -363,6 +366,18 @@ def enclose (box : Array (Interval ℚ)) : Formula → Option (Interval ℚ)
   | asin a =>
     match enclose box a with
     | some I => asinI I
+    | none => none
+  | minOf a b =>
+    match enclose box a, enclose box b with
+    | some I, some J => some (minI I J)
+    | _, _ => none
+  | maxOf a b =>
+    match enclose box a, enclose box b with
+    | some I, some J => some (maxI I J)
+    | _, _ => none
+  | absOf a =>
+    match enclose box a with
+    | some I => some (absI I)
     | none => none
 
 set_option linter.unusedSimpArgs false in
@@ -733,6 +748,29 @@ lemma mem_curveI {y : ℝ} {pts : List (ℚ × ℚ × ℚ)} {I K : Interval ℚ}
     rw [Curve.cast_rangeHi]
     exact hr.2
 
+/-- The smaller of two values stays in `minI`. -/
+lemma mem_minI {u v : ℝ} {I J : Interval ℚ} (hu : Interval.Mem u (toR I))
+    (hv : Interval.Mem v (toR J)) : Interval.Mem (min u v) (toR (minI I J)) := by
+  constructor <;> simp only [toR, minI, Rat.cast_min]
+  exacts [min_le_min hu.1 hv.1, min_le_min hu.2 hv.2]
+
+/-- The greater of two values stays in `maxI`. -/
+lemma mem_maxI {u v : ℝ} {I J : Interval ℚ} (hu : Interval.Mem u (toR I))
+    (hv : Interval.Mem v (toR J)) : Interval.Mem (max u v) (toR (maxI I J)) := by
+  constructor <;> simp only [toR, maxI, Rat.cast_max]
+  exacts [max_le_max hu.1 hv.1, max_le_max hu.2 hv.2]
+
+/-- `|y|` stays in `absI`. -/
+lemma mem_absI {y : ℝ} {I : Interval ℚ} (hy : Interval.Mem y (toR I)) :
+    Interval.Mem |y| (toR (absI I)) := by
+  have h1 : ((I.lo : ℚ) : ℝ) ≤ y := hy.1
+  have h2 : y ≤ ((I.hi : ℚ) : ℝ) := hy.2
+  constructor <;> simp only [toR, absI, Rat.cast_max, Rat.cast_neg, Rat.cast_zero]
+  · exact max_le (abs_nonneg y) (max_le (h1.trans (le_abs_self y))
+      ((neg_le_neg h2).trans (neg_le_abs y)))
+  · exact abs_le.2 ⟨by linarith [le_max_left (-((I.lo : ℚ) : ℝ)) ((I.hi : ℚ) : ℝ)],
+      h2.trans (le_max_right _ _)⟩
+
 /-- **Every value lies in the enclosure.** -/
 theorem mem_enclose {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox box x) :
     ∀ (f : Formula) {I : Interval ℚ}, enclose box f = some I → Interval.Mem (eval x f) (toR I)
@@ -842,6 +880,23 @@ theorem mem_enclose {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox b
     simp only [enclose] at h
     cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq] at h
     exact mem_asinI (mem_enclose hx a ha) h
+  | minOf a b, I, h => by
+    simp only [enclose] at h
+    cases ha : enclose box a <;> cases hb : enclose box b <;> rw [ha, hb] at h <;>
+      simp only [reduceCtorEq, Option.some.injEq] at h
+    subst h
+    exact mem_minI (mem_enclose hx a ha) (mem_enclose hx b hb)
+  | maxOf a b, I, h => by
+    simp only [enclose] at h
+    cases ha : enclose box a <;> cases hb : enclose box b <;> rw [ha, hb] at h <;>
+      simp only [reduceCtorEq, Option.some.injEq] at h
+    subst h
+    exact mem_maxI (mem_enclose hx a ha) (mem_enclose hx b hb)
+  | absOf a, I, h => by
+    simp only [enclose] at h
+    cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq, Option.some.injEq] at h
+    subst h
+    exact mem_absI (mem_enclose hx a ha)
 
 /-- **The upper end of the enclosure bounds every value.** -/
 theorem le_of_enclose {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox box x) {f : Formula}
@@ -892,22 +947,57 @@ theorem splitScoreQ_eq (f : Formula) (box : Array (Interval ℚ)) (i : ℕ) :
     splitScoreQ f box i = splitScore f box i :=
   by simp only [splitScoreQ, splitScore, widthOnQ_eq]; rfl
 
-/-- The input to cut: the one whose cut narrows the formula range most (the widest range when no
-cut gives a range). Any choice is sound; this one keeps the number of pieces small. -/
-def splitIndex (f : Formula) (box : Array (Interval ℚ)) : ℕ :=
-  let best := (List.range box.size).foldl (fun (best : Option (ℕ × ℚ)) i =>
+/-- The input whose cut narrows the range of `f` most, with its score (`none` when no cut gives
+a range). -/
+def bestCut (f : Formula) (box : Array (Interval ℚ)) : Option (ℕ × ℚ) :=
+  (List.range box.size).foldl (fun (best : Option (ℕ × ℚ)) i =>
     match splitScore f box i, best with
     | some s, some (_, b) => if s < b then some (i, s) else best
     | some s, none => some (i, s)
     | none, _ => best) none
-  match best with
+
+/-- The checker's `bestCutQ` (over `ℚ`, in `Defs`) is `bestCut`. -/
+theorem bestCutQ_eq (f : Formula) (box : Array (Interval ℚ)) :
+    bestCutQ f box = bestCut f box :=
+  by simp only [bestCutQ, bestCut, splitScoreQ_eq]; rfl
+
+/-- For a formula without a range on the box: the part to narrow first. It is the argument (the
+divisor, for a quotient) of the innermost operation that is not defined on its whole range, such
+as `a` in `√a` when the range of `a` goes below 0. Only the choice of cuts depends on it. -/
+def blocker (box : Array (Interval ℚ)) : Formula → Formula
+  | add a b | sub a b | mul a b | div a b | minOf a b | maxOf a b =>
+    if (enclose box a).isNone then blocker box a else
+    if (enclose box b).isNone then blocker box b else b
+  | table2 a b _ | curve2 a b _ =>
+    if (enclose box a).isNone then blocker box a else
+    if (enclose box b).isNone then blocker box b else add a b
+  | neg a | pow a _ | sqrt a | exp a | log a | sin a | cos a | table a _ | curve a _ | atan a
+  | asin a | absOf a => if (enclose box a).isNone then blocker box a else a
+  | var i => var i
+  | const q => const q
+  | pi => pi
+
+/-- The checker's `blockerQ` (over `ℚ`, in `Defs`) is `blocker`. -/
+theorem blockerQ_eq (box : Array (Interval ℚ)) (f : Formula) :
+    blockerQ box f = blocker box f := by
+  induction f <;> simp only [blockerQ, blocker, encloseQ_eq, *]
+
+/-- The input to cut: the one whose cut narrows the formula range most. When no cut gives a
+range, the one whose cut narrows most the part that has to be narrowed first (`blocker`); the
+widest range if there is none either. Any choice is sound; this one keeps the number of pieces
+small. -/
+def splitIndex (f : Formula) (box : Array (Interval ℚ)) : ℕ :=
+  match bestCut f box with
   | some (i, _) => i
-  | none => widest box
+  | none =>
+    match bestCut (blocker box f) box with
+    | some (i, _) => i
+    | none => widest box
 
 /-- The checker's `splitIndexQ` (over `ℚ`, in `Defs`) is `splitIndex`. -/
 theorem splitIndexQ_eq (f : Formula) (box : Array (Interval ℚ)) :
     splitIndexQ f box = splitIndex f box :=
-  by simp only [splitIndexQ, splitIndex, splitScoreQ_eq]; rfl
+  by simp only [splitIndexQ, splitIndex, bestCutQ_eq, blockerQ_eq]; rfl
 
 /-- Check the limits on the box; if that fails, split the best range and check both halves,
 up to `d` levels deep (at most `2ᵈ` pieces). -/

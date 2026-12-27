@@ -40,8 +40,9 @@ slope bounds how much the result changes when one input changes (a sensitivity).
 ## Implementation notes
 
 A table (read on straight lines or on curves, of one or two inputs) has no derivative formula
-here, so its derivative is written `1 / 0`, which has no range. The checks that use derivatives
-then fall back on slope ranges (`Englib.Core.Formula.Slope`), which do handle every kind of table.
+here, and the smaller or the greater of two values and `|a|` have none at their corners. So their
+derivative is written `1 / 0`, which has no range. The checks that use derivatives then fall back
+on slope ranges (`Englib.Core.Formula.Slope`), which handle all of these.
 
 The range of the derivative exists only where every step is defined: no divisor range contains 0,
 and the argument of a square root or a logarithm is not 0. That is exactly where the rules hold.
@@ -189,6 +190,12 @@ theorem hasDerivAt_eval {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : ℕ
   | curve a pts, J, h => by
     simp [diff, enclose, divI, Interval.const] at h
   | curve2 a b rows, J, h => by
+    simp [diff, enclose, divI, Interval.const] at h
+  | minOf a b, J, h => by
+    simp [diff, enclose, divI, Interval.const] at h
+  | maxOf a b, J, h => by
+    simp [diff, enclose, divI, Interval.const] at h
+  | absOf a, J, h => by
     simp [diff, enclose, divI, Interval.const] at h
   | atan a, J, h => by
     obtain ⟨_, Q, -, hQ⟩ := mul_parts h

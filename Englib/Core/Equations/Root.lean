@@ -166,6 +166,20 @@ theorem continuousOn_eval {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : �
     simp only [enclose] at h
     cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq] at h
     exact Real.continuous_arcsin.comp_continuousOn (continuousOn_eval hx a ha)
+  | minOf a b, I, h => by
+    simp only [enclose] at h
+    cases ha : enclose box a <;> cases hb : enclose box b <;> rw [ha, hb] at h <;>
+      simp only [reduceCtorEq] at h
+    exact (continuousOn_eval hx a ha).inf (continuousOn_eval hx b hb)
+  | maxOf a b, I, h => by
+    simp only [enclose] at h
+    cases ha : enclose box a <;> cases hb : enclose box b <;> rw [ha, hb] at h <;>
+      simp only [reduceCtorEq] at h
+    exact (continuousOn_eval hx a ha).sup (continuousOn_eval hx b hb)
+  | absOf a, I, h => by
+    simp only [enclose] at h
+    cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq] at h
+    exact (continuousOn_eval hx a ha).abs
 
 /-- **A root between two points of opposite sign**: if the formula is at most 0 at `a` and at
 least 0 at `b` (or the other way round) and its enclosure exists on `[a, b]`, it is 0 at some `t`

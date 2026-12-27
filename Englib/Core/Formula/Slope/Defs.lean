@@ -33,6 +33,14 @@ def slopeMax : List (Rat × Rat) → Rat
   | p :: q :: rest => max (Table.sl p q) (slopeMax (q :: rest))
   | _ => 0
 
+/-- Slope range of the smaller of two values with ranges `A` and `B` and slope ranges `Sa` and `Sb`:
+that of the first when it is the smaller one on the whole box, that of the second when it is, and
+otherwise the range that spans both (the slope between two points on different sides of the
+corner is an average of the two). For the greater of two values, swap `Sa` and `Sb`. -/
+def minSlope (A B Sa Sb : Interval Rat) : Interval Rat :=
+  if A.hi ≤ B.lo then Sa else if B.hi ≤ A.lo then Sb
+  else ⟨min Sa.lo Sb.lo, max Sa.hi Sb.hi⟩
+
 /-- The range `S` is above 0 (`up`) or below 0 (not `up`). -/
 def signOk (up : Bool) (S : Interval Rat) : Bool :=
   if up then decide (0 < S.lo) else decide (S.hi < 0)
@@ -76,10 +84,11 @@ def tableSlopeQ (pts : List (Rat × Rat)) (A : Interval Rat) : Option (Interval 
   else none
 
 /-- Slope range of a curve table on `A`: from the control values of the parts of its pieces
-that `A` meets, so it gets tight when `A` is small.
+that `A` meets, so it gets tight when `A` is small. The table must cover `A`.
 Over `Rat`, the model's `curveSlope` (`curveSlopeQ_eq`). -/
 def curveSlopeQ (pts : List Curve.Pt) (A : Interval Rat) : Option (Interval Rat) :=
-  if Curve.SortedQ pts ∧ Curve.sLoQ pts A.lo A.hi ≤ Curve.sHiQ pts A.lo A.hi then
+  if Curve.SortedQ pts ∧ Curve.covers pts A.lo A.hi = true ∧
+      Curve.sLoQ pts A.lo A.hi ≤ Curve.sHiQ pts A.lo A.hi then
     some ⟨Curve.sLoQ pts A.lo A.hi, Curve.sHiQ pts A.lo A.hi⟩
   else none
 
@@ -243,6 +252,18 @@ def slopeQ (box : Array (Interval Rat)) (k : Nat) : Formula → Option (Interval
         | some D => some (Interval.mulQ D Sa)
         | none => none
       | none => none
+    | _, _ => none
+  | minOf a b =>
+    match slopeQ box k a, slopeQ box k b, encloseQ box a, encloseQ box b with
+    | some Sa, some Sb, some A, some B => some (minSlope A B Sa Sb)
+    | _, _, _, _ => none
+  | maxOf a b =>
+    match slopeQ box k a, slopeQ box k b, encloseQ box a, encloseQ box b with
+    | some Sa, some Sb, some A, some B => some (minSlope A B Sb Sa)
+    | _, _, _, _ => none
+  | absOf a =>
+    match slopeQ box k a, encloseQ box a with
+    | some Sa, some A => some (minSlope A (Interval.negQ A) (Interval.negQ Sa) Sa)
     | _, _ => none
 
 /-- On the box, the slope range or the derivative range keeps one sign: above 0 (`up`) or below 0
