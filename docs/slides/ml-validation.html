@@ -717,6 +717,27 @@ phone they follow one another as cards. The typeset deck, for offline use, is
 </section>
 
 <section class="slide" id="26" aria-label="Slide 26">
+  <header><h2>When there are only a few tests</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>A test may cost weeks. Use the <strong>physics</strong> too.</p>
+<ul>
+<li>Assume a greatest <strong>slope</strong>, or a <strong>trend</strong>: each test then speaks for the points around it.</li>
+<li>Two tests here: the model is wrong by at most 1.2 kPa at <strong>every</strong> flow.</li>
+<li>If the claim is not shown, the program says where to test next.</li>
+</ul>
+<div class="box ok"><p>The slope is your assumption. Tests can contradict it, never prove it.</p></div>
+<p>Check: <code>few-tests-validation</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../ml-guide/few-tests.svg" alt="What two tests and a greatest slope show about the error at every flow">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="27" aria-label="Slide 27">
   <header><h2>Knowing when not to answer</h2></header>
   <div class="body">
   <div class="cols">
@@ -737,7 +758,7 @@ phone they follow one another as cards. The typeset deck, for offline use, is
   </div>
 </section>
 
-<section class="slide" id="27" aria-label="Slide 27">
+<section class="slide" id="28" aria-label="Slide 28">
   <header><h2>A promise for each group, and for the average loss</h2></header>
   <div class="body">
   <div class="cols">
@@ -757,7 +778,7 @@ phone they follow one another as cards. The typeset deck, for offline use, is
   </div>
 </section>
 
-<section class="slide" id="28" aria-label="Slide 28">
+<section class="slide" id="29" aria-label="Slide 29">
   <header><h2>Have the data changed?</h2></header>
   <div class="body">
   <div class="cols">
@@ -778,7 +799,7 @@ phone they follow one another as cards. The typeset deck, for offline use, is
   </div>
 </section>
 
-<section class="slide" id="29" aria-label="Slide 29">
+<section class="slide" id="30" aria-label="Slide 30">
   <header><h2>Networks too large to prove</h2></header>
   <div class="body">
   <div class="cols">
@@ -799,7 +820,7 @@ phone they follow one another as cards. The typeset deck, for offline use, is
   </div>
 </section>
 
-<section class="slide" id="30" aria-label="Slide 30">
+<section class="slide" id="31" aria-label="Slide 31">
   <header><h2>How large, and how long</h2></header>
   <div class="body">
   <div class="cols">
@@ -819,7 +840,7 @@ phone they follow one another as cards. The typeset deck, for offline use, is
   </div>
 </section>
 
-<section class="slide" id="31" aria-label="Slide 31">
+<section class="slide" id="32" aria-label="Slide 32">
   <header><h2>What is covered today</h2></header>
   <div class="body">
   <div class="cols">
@@ -838,7 +859,7 @@ phone they follow one another as cards. The typeset deck, for offline use, is
   </div>
 </section>
 
-<section class="slide" id="32" aria-label="Slide 32">
+<section class="slide" id="33" aria-label="Slide 33">
   <header><h2>Twenty-five checks</h2></header>
   <div class="body">
   <div class="cols">
@@ -856,7 +877,7 @@ phone they follow one another as cards. The typeset deck, for offline use, is
   </div>
 </section>
 
-<section class="slide" id="33" aria-label="Slide 33">
+<section class="slide" id="34" aria-label="Slide 34">
   <header><h2>Where Englib stands, and what comes next</h2></header>
   <div class="body">
   <div class="cols">
@@ -864,8 +885,8 @@ phone they follow one another as cards. The typeset deck, for offline use, is
 <p>In the 2026 verification competition, eight programs gave a wrong answer, or one without its counterexample. They reach millions of weights. Englib is smaller, but <strong>certain</strong>.</p>
 <p>Next, in this order:</p>
 <ul>
-<li>validation with few tests;</li>
-<li>networks that model physics;</li>
+<li>networks that model physics, with a proved error;</li>
+<li>closer bounds for integer networks;</li>
 <li>longer attention networks;</li>
 <li>evidence for standards and safety cases;</li>
 <li>still larger networks, with proofs found on graphics cards.</li>
@@ -878,7 +899,7 @@ phone they follow one another as cards. The typeset deck, for offline use, is
   </div>
 </section>
 
-<section class="slide" id="34" aria-label="Slide 34">
+<section class="slide" id="35" aria-label="Slide 35">
   <header><h2>Get started</h2></header>
   <div class="body">
   <div class="cols">
@@ -902,7 +923,7 @@ phone they follow one another as cards. The typeset deck, for offline use, is
 
 <div class="controls" role="navigation" aria-label="Slide navigation">
   <button type="button" id="prev" aria-label="Previous slide">‹ Prev</button>
-  <span id="counter" aria-live="polite">1 / 34</span>
+  <span id="counter" aria-live="polite">1 / 35</span>
   <button type="button" id="next" aria-label="Next slide">Next ›</button>
   <a href="ml-validation.pdf">PDF</a>
   <a href="./">General slides</a>

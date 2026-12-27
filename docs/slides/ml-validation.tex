@@ -571,6 +571,28 @@ proof = relu_proof_certificate(
 \end{frame}
 
 % ---------------------------------------------------------------------------------------------
+\begin{frame}{When there are only a few tests}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}\small
+      A test may cost weeks. Use the \textbf{physics} too.\par\vspace{3pt}
+      \begin{itemize}
+        \item Assume a greatest \textbf{slope}, or a \textbf{trend}: each test then speaks for
+        the points around it.
+        \item Two tests here: the model is wrong by at most 1.2 kPa at \textbf{every} flow.
+        \item If the claim is not shown, the program says where to test next.
+      \end{itemize}
+      \begin{idea}
+      The slope is your assumption. Tests can contradict it, never prove it.
+      \end{idea}
+      Check: \mbox{\texttt{few-tests-validation}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.47\textwidth}\centering
+      \fig{few-tests}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
 \begin{frame}{Knowing when not to answer}
   \begin{columns}[c]
     \begin{column}{0.49\textwidth}\small
@@ -717,8 +739,8 @@ proof = relu_proof_certificate(
       \textbf{certain}.\par\vspace{3pt}
       Next, in this order:\par\vspace{3pt}
       \begin{itemize}
-        \item validation with few tests;
-        \item networks that model physics;
+        \item networks that model physics, with a proved error;
+        \item closer bounds for integer networks;
         \item longer attention networks;
         \item evidence for standards and safety cases;
         \item still larger networks, with proofs found on graphics cards.

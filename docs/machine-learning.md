@@ -913,6 +913,50 @@ checker calculates it with exact fractions.
 **A useful rule.** With no error at all in `n` readings, the limit at 95 % confidence is about `3 / n`. To
 show an error rate below 1 in 1000, you need about 3000 readings without any error.
 
+### When there are only a few tests
+
+In engineering, a test may cost weeks. Then 500 readings are out of reach, and statistics say little. Another way
+is to use what you know of the **physics**: between two tests, how fast can the value change?
+
+Take a model of the pressure drop of a filter. We want to know how wrong it can be, at any flow from 2 to 10
+L/s. We assume that its error changes by at most 0.25 kPa for each L/s. This is the greatest **slope**. Then
+each test also says something about the flows around it:
+
+```python
+from englib_cert import FewTestsNotShown, few_tests_certificate
+
+flow = [{"name": "flow", "units": "L/s", "low": 2, "high": 10,
+         "minSlope": F(-1, 4), "maxSlope": F(1, 4)}]
+def test(at, measured, predicted):
+    return {"at": [at], "measured": F(measured), "predicted": F(predicted),
+            "uncertainty": F(1, 5)}
+tests = [test(4, "2.55", "2.93")]
+try:
+    few_tests_certificate(flow, tests, max_error=F(6, 5))
+except FewTestsNotShown as e:
+    print("make the next test at a flow of", float(e.point[0]))
+tests.append(test(10, "12.5", "12.6"))
+ask(few_tests_certificate(flow, tests, max_error=F(6, 5)))
+```
+
+```text
+make the next test at a flow of 10.0
+ACCEPTED proved
+```
+
+**Read the answer.** With one test, the claim "the model is wrong by at most 1.2 kPa" is not shown, and the program
+says where the next test helps most. With the second test, the claim holds at *every* flow of the range:
+
+![Possible errors between two tests, inside the claimed limits](ml-guide/few-tests.svg)
+
+Sometimes you know more: a temperature only rises when the power rises. This is a **trend**. With a trend for each input,
+one test at the worst corner is enough for an upper limit, whatever the number of inputs. With slopes only, the
+number of tests grows very fast: up to 2 tests with one input, 16 with two and 216 with three, in the example of
+the page [`few-tests-validation`](kinds/few-tests-validation.md).
+
+**What you must justify.** The slope or the trend is an assumption about reality. The tests can contradict it,
+and then the checker refuses. They can never prove it.
+
 ## 18 Knowing when not to answer
 
 Near the limit between *normal* and *alarm*, the network is unsure. It would be better to say so, and to let
@@ -2356,13 +2400,11 @@ Products of two results were a missing building block. Now they are there, and t
 
 In the order in which we think it helps most; the [roadmap](roadmap.md#machine-learning) has the details:
 
-1. **Validation with few tests**: a limit for the whole range of use, from a few measurements and what is known
-   of the physics.
-2. **Networks that model physics**, with a proved error from the equations themselves.
-3. **Longer attention networks**, and products in ONNX files.
-4. **Closer bounds for integer networks** with many convolutions or maximum poolings.
-5. **Evidence for assurance**: which objective of a standard each certificate supports.
-6. **Still larger networks**: proofs found by verifiers on graphics cards.
+1. **Networks that model physics**, with a proved error from the equations themselves, so that fewer tests are needed.
+2. **Longer attention networks**, and products in ONNX files.
+3. **Closer bounds for integer networks** with many convolutions or maximum poolings.
+4. **Evidence for assurance**: which objective of a standard each certificate supports.
+5. **Still larger networks**: proofs found by verifiers on graphics cards.
 
 ### Projects to try
 

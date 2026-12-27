@@ -1082,6 +1082,38 @@ def wealth() -> Svg:
     return s
 
 
+def few_tests() -> Svg:
+    """What the two tests of the guide show about the error at every flow."""
+    s = Svg(338, "What two tests and a greatest slope show about the error at every flow")
+    tests, slope, claim = ((4, 0.38), (10, 0.10)), 0.25, 1.2
+    x0, x1, y0, y1 = 52, 424, 40, 256
+    px = lambda q: x0 + (x1 - x0) * (q - 2) / 8        # noqa: E731
+    py = lambda v: y0 + (y1 - y0) * (1.5 - v) / 3      # noqa: E731
+    flows = [2 + i / 40 for i in range(321)]
+    high = [min(e + 0.2 + slope * abs(q - t) for t, e in tests) for q in flows]
+    low = [max(e - 0.2 - slope * abs(q - t) for t, e in tests) for q in flows]
+    s.text(8, 18, "Error of the model (kPa)", 14, bold=True)
+    for v in (-1, 0, 1):
+        s.line(x0, py(v), x1, py(v), GRID, 1)
+        s.text(x0 - 8, py(v) + 5, num(v, 0), 13, "end", SOFT)
+    s.path([(px(q), py(v)) for q, v in zip(flows, high)]
+           + [(px(q), py(v)) for q, v in reversed(list(zip(flows, low)))], BLUE, 2, PALE,
+           close=True)
+    for v in (claim, -claim):
+        s.line(x0, py(v), x1, py(v), ORANGE, 2, "6 4")
+    s.text(x0 + 4, py(claim) - 7, "claim: at most 1.2", 13)
+    s.text(px(7.2), py(0.12), "possible errors", 13, "middle")
+    for (t, e), name, side in zip(tests, ("test 1", "test 2"), ("start", "end")):
+        s.line(px(t), py(e - 0.2), px(t), py(e + 0.2), INK, 2.5)
+        s.dot(px(t), py(e), 5, INK)
+        s.text(px(t) + (8 if side == "start" else -10), py(e) + 5, name, 13, side, bold=True)
+    for q in (2, 4, 6, 8, 10):
+        s.text(px(q), y1 + 18, str(q), 13, "middle", SOFT)
+    s.text((x0 + x1) / 2, y1 + 37, "flow (L/s)", 13, "middle", SOFT)
+    s.text(8, 318, "Far from a test, more errors are possible.", 13, fill=SOFT)
+    return s
+
+
 FIGURES = {"pipeline": pipeline, "claims": layers_of_claims, "pump-map": pump_map,
            "toy-net": toy_net, "triangle": triangle, "toy-bounds": toy_bounds, "tree": tree,
            "splits": splits, "budget": budget, "slopes": slopes, "error-rate": error_rate,
@@ -1093,7 +1125,7 @@ FIGURES = {"pipeline": pipeline, "claims": layers_of_claims, "pump-map": pump_ma
            "quantise": quantise, "answer-sets": answer_sets, "noise": noise, "chain": chain,
            "cnn": cnn, "chord": chord, "family": family, "coverage": coverage,
            "effort": effort, "workflow": workflow, "next-steps": next_steps, "trees": trees,
-           "wealth": wealth}
+           "wealth": wealth, "few-tests": few_tests}
 
 
 def main() -> int:
