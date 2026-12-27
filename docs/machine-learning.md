@@ -610,9 +610,9 @@ print(check([two], base=folder)[0].verdict)
 unsat
 ```
 
-We tried 418 problems of the yearly competition that are small enough, with two minutes of search for each.
-149 were proved, for 149 a
-counterexample was found, and 120 had no answer. None of the answers contradicts those of most other tools.
+We tried 431 problems of the yearly competition, from the families with networks that are small enough, with
+two minutes of processor time to search for each. 205 were proved, for 160 a counterexample was found, and 66
+had no answer. The page of [`onnx-vnnlib-proof`](kinds/onnx-vnnlib-proof.md) has the results by family.
 
 ## 15 Trends and sensitivity
 
@@ -1115,6 +1115,22 @@ In detail:
 | `net-graph-slopes` | yes | yes | not softmax | |
 | `net-graph-float-bounds` | yes | yes | if you state the accuracy of the library | |
 
+### How large
+
+This check calculates two bounds for each neuron that matters. It takes up to 256 of them back through the
+network together, in one pass, so it reaches larger networks than `relu-proof`:
+
+| Network, for images of 8 × 8 pixels | Neurons | Weights | Check | Memory |
+|---|---|---|---|---|
+| plain layers, 6 × 256 | 1,536 | 0.35 million | 3 s | 150 MB |
+| convolutions, 16 channels | 3,328 | 0.3 million | 2.4 s | 120 MB |
+| plain layers, 6 × 1024 | 6,144 | 5.3 million | 55 s | 1.7 GB |
+| convolutions, 64 channels | 13,312 | 4.5 million | 140 s | 1.7 GB |
+
+The times are the work of all processor cores added up. Each row is one certificate for nine claims: the
+right class beats each of the nine others. Read the table with care: for the two largest networks, each pixel
+moved by 0.02 and 0.04 only, and no neuron had to be split. With larger changes, the number of cases grows quickly.
+
 ## 20 Networks too large to prove
 
 The methods above look at every neuron. They do not reach the largest networks. **Randomized smoothing**
@@ -1616,7 +1632,8 @@ hard in general, even for very simple networks: it is *NP-complete*
 
 ### Measurements
 
-These are trained networks. "5 inputs, 2 × 50" means two hidden layers of 50 neurons. The *radius* is how
+These are trained networks, checked with `relu-proof`. For larger ones, use `net-graph-proof`: its times are in
+section 19. "5 inputs, 2 × 50" means two hidden layers of 50 neurons. The *radius* is how
 far each input may move, on a scale where the inputs go from 0 to 1. The larger networks were measured on a
 shared computer, so read the times as orders of magnitude.
 
@@ -1630,7 +1647,7 @@ shared computer, so read the times as orders of magnitude.
 | digits, 4 × 50 | 0.12 | 2502 | 21 s | 9 s | 1.1 MB |
 | digits, 4 × 200 | 0.05 | 9 | 3 s | 3 s | 0.6 kB |
 | digits, 6 × 256 | 0.03 | 9 | 8 s | 12 s | 0.6 kB |
-| digits, residual convolutions, 1,792 neurons | 0.05 | 1 | 4 s | 9 s | 0.1 kB |
+| digits, residual convolutions, 1,792 neurons (`net-graph-proof`, first version) | 0.05 | 1 | 4 s | 9 s | 0.1 kB |
 
 For the digits, one property is nine claims: the right class beats each of the nine others. With one proof for
 each claim, 9 leaves mean that no neuron had to be split. For the convolutions, one proof covers the nine
@@ -1642,8 +1659,8 @@ What the measurements show:
 
 - **The radius decides.** On the same network, a radius of 0.12 in place of 0.05 raised the leaves from 9 to
   2502.
-- **The width and the depth decide the cost of a check.** The checker goes back through the network once for
-  each unstable neuron. For plain layers this grows with the cube of the width and the square of the depth.
+- **The width and the depth decide the cost of a check.** The checker goes back through the network for
+  each unstable neuron: `relu-proof` for one at a time, `net-graph-proof` for up to 256 together. For plain layers this grows with the cube of the width and the square of the depth.
   In convolutions each neuron reads few others, so it is cheaper.
 - **Lines are worth the effort.** On the residual network, ranges prove none of eight images at any radius
   that we tried. Lines prove seven at the radius 0.05. The eighth claim is false, and the search returns the
@@ -2090,8 +2107,9 @@ whether the sentence says what you *mean*. For this, read the definitions that i
 
 ## 37 Limits
 
-**Size.** Proofs with lines and cases reach one to two thousand neurons, or three thousand if the network
-was trained for it. Ranges go further. Image networks of industrial size are out of reach for proofs; for
+**Size.** Proofs with lines and cases reach about ten thousand neurons and five million weights, for small
+changes of the inputs. When many cases are needed, the limit is lower: one to two thousand neurons. Ranges go
+further. Image networks of industrial size are out of reach for proofs; for
 them there is only randomized smoothing. Large language models are out of reach.
 
 **Kinds of models.** Attention is proved for small blocks only, not for whole transformers. There are no
@@ -2254,7 +2272,7 @@ certain.
 
 | Topic | Elsewhere | Englib today |
 |---|---|---|
-| Size | millions of weights, on graphics cards | one to three thousand neurons |
+| Size | millions of weights, on graphics cards | about ten thousand neurons and five million weights, for small changes of the inputs |
 | Certainty of the answer | mostly programs with rounding, not proved | exact, and proved in Lean |
 | Rounding of the device | mostly ignored; proved for one kind of robustness ([arXiv:2603.13334](https://arxiv.org/abs/2603.13334)) | several formats, any order of the sums |
 | Integers | some tools | plain layers and convolutions, by the named rounding rules of the common libraries |
@@ -2280,13 +2298,13 @@ Products of two results were a missing building block. Now they are there, and t
 
 In the order in which we think it helps most; the [roadmap](roadmap.md#machine-learning) has the details:
 
-1. **Larger networks**: ranges only for the neurons that matter, and evidence found by verifiers on graphics
-   cards.
-2. **Integer networks with convolutions**: the gap to the original network, and a comparison with the real
+1. **Integer networks with convolutions**: the gap to the original network, and a comparison with the real
    libraries on devices.
-3. **Machines that are not linear**, for all time, and networks that model physics, with a proved error.
-4. **Longer attention networks**, and products in ONNX files.
-5. **Evidence for assurance**: which objective of a standard each certificate supports.
+2. **Machines that are not linear**, for all time, and networks that model physics, with a proved error.
+3. **Longer attention networks**, and products in ONNX files.
+4. **Evidence for assurance**: which objective of a standard each certificate supports.
+5. **Still larger networks**: proofs found by verifiers on graphics cards. The checker can already use their
+   splits and slopes, but we have not tried it with a real one.
 
 ### Projects to try
 

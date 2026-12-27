@@ -416,8 +416,8 @@ proof = relu_proof_certificate(
         their fingerprints.
         \item The checker reads both. No converter has to be trusted.
         \item One property may speak of two networks: “their answers differ by at most 0.1”.
-        \item 418 problems of the 2026 competition tried: 149 proved, 149 false with a
-        counterexample, 120 without an answer.
+        \item 431 problems of the 2026 competition tried: 205 proved, 160 false with a
+        counterexample, 66 without an answer.
       \end{itemize}
       Check: \mbox{\texttt{onnx-vnnlib-proof}}. Rounding on the device is not included.\par\vspace{3pt}
     \end{column}
@@ -652,8 +652,9 @@ proof = relu_proof_certificate(
   \begin{columns}[c]
     \begin{column}{0.51\textwidth}\small
       \begin{itemize}
-        \item One to two thousand neurons today, three thousand if trained for it.
-        \item The evidence is small: 0.1 to 0.6 kB in these examples.
+        \item Small changes of the inputs: up to 13,000 neurons or 5 million weights, checked
+        in one to two and a half minutes of processor time.
+        \item Many cases: one to two thousand neurons.
         \item The difficulty grows with the size of the box, more than with the network.
         \item Training \textbf{for} provability helps: the check of 6 $\times$ 256 fell from
         12 s to 3 s.
@@ -711,11 +712,11 @@ proof = relu_proof_certificate(
       \textbf{certain}.\par\vspace{3pt}
       Next, in this order:\par\vspace{3pt}
       \begin{itemize}
-        \item larger networks;
         \item the gap between an integer network and its original;
         \item nonlinear machines, for all time;
         \item longer attention networks;
-        \item evidence for standards and safety cases.
+        \item evidence for standards and safety cases;
+        \item still larger networks, with proofs found on graphics cards.
       \end{itemize}
     \end{column}
     \begin{column}{0.45\textwidth}\centering

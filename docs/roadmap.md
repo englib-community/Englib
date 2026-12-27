@@ -524,15 +524,18 @@ arXiv:2611.24114, and the works cited below), Englib is ahead in certainty (exac
 proved checker, rounding in any order, claims on data) and behind in size. Done on 2026-12-26: tree
 ensembles (`tree-ensemble-proof`), integer networks with convolutions and the named rounding rules
 of the common runtimes (`quantized-graph-proof`), ONNX files and VNN-LIB 1 and 2.0 read by the
-checker (`onnx-vnnlib-proof`; 298 of 418 competition instances of a suitable size answered),
+checker (`onnx-vnnlib-proof`; 365 of 431 competition instances of a suitable size answered),
 products of two variables with lines, and with them the softmax, exponentials, reciprocals, sines
 and small attention blocks (in the graph kinds), and monitoring in service
-(`conformal-shift-monitor`, `conformal-alarm`, `conformal-groups`, `conformal-risk-control`). Next:
+(`conformal-shift-monitor`, `conformal-alarm`, `conformal-groups`, `conformal-risk-control`). Done on
+2026-12-27: networks about ten times larger, with up to 256 backward bounds in one sweep on packed
+integers (`Core.NeuralNet.GraphFast`; 13,000 ReLUs, 5 million weights, attention with 32,000
+products), and bounds of the difference of two networks that are nearly the same. Next:
 
-1. **Size**: ranges recomputed only for the neurons that matter (one backward pass for each entry
-   is what limits attention blocks and wide layers), slopes and splits written by the verifiers that
-   run on graphics cards, and a pass back through a convolution that keeps its structure. Goal: ten
-   to a hundred times more neurons, and the 120 competition instances without an answer.
+1. **Size**: a trial of `hints` with a real verifier on a graphics card; a pass back through a
+   convolution that keeps its structure (now the greatest cost); less memory on the largest networks
+   (1.7 GB); the packed sweep for `relu-proof`, `vnnlib-proof` and the integer networks; and the 66
+   competition instances without an answer, 36 of them pairs of nearly equal networks.
 2. **Integer networks**: the gap to the original network for graphs, table lookups, the optimised
    kernels, and a comparison with the real runtimes.
 3. **Closed loops with nonlinear plants** (arXiv:2609.16298), now that products and sines have lines;
