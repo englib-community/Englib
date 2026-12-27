@@ -29,5 +29,14 @@ check = ["englib-check==0.9.4"]
 Homepage = "https://englib-community.github.io/Englib/"
 Source = "https://github.com/englib-community/Englib"
 
+[project.scripts]
+# englib prove | check | status: the stored proofs of a project (docs/daily-usage.md)
+englib = "englib._command:main"
+
+[project.entry-points.pytest11]
+# pytest --englib: a test for each claim. The module imports englib only when it is used.
+englib = "englib_pytest"
+
 [tool.setuptools]
 packages = ["englib_cert", "englib"]
+py-modules = ["englib_pytest"]

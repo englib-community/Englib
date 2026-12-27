@@ -1,0 +1,15 @@
+Name: englib
+Version: 0.0.0
+Date: 0000-00-00
+Title: Calculations with a proof
+Author: Alter Ego Engineering and the Englib contributors
+Maintainer: The Englib contributors <https://github.com/englib-community/Englib/issues>
+Description: Checks engineering calculations with proofs that the Lean theorem prover verifies.
+ A certificate from any program is accepted or refused (englib.require), a stored proof
+ guards the calls of a function (englib.loadProof), and ordinary results of linear systems,
+ vibration, design formulas, linear programs and differential equations are checked in one
+ line. Run englib.setup once to download the checker.
+Categories: Verification
+Depends: octave (>= 7.0.0)
+License: Apache-2.0
+Url: https://englib-community.github.io/Englib/

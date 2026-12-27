@@ -416,8 +416,8 @@ proof = relu_proof_certificate(
         their fingerprints.
         \item The checker reads both. No converter has to be trusted.
         \item One property may speak of two networks: “their answers differ by at most 0.1”.
-        \item 431 problems of the 2026 competition tried: 205 proved, 160 false with a
-        counterexample, 66 without an answer.
+        \item 431 problems of the 2026 competition tried: 221 proved, 175 false with a
+        counterexample, 35 without an answer.
       \end{itemize}
       Check: \mbox{\texttt{onnx-vnnlib-proof}}. Rounding on the device is not included.\par\vspace{3pt}
     \end{column}
@@ -680,13 +680,14 @@ proof = relu_proof_certificate(
     \begin{column}{0.51\textwidth}\small
       \begin{itemize}
         \item Small changes of the inputs: up to 13,000 neurons or 5 million weights, checked
-        in one to two and a half minutes of processor time.
+        in less than a minute of processor time.
         \item Many cases: one to two thousand neurons.
         \item The difficulty grows with the size of the box, more than with the network.
         \item Training \textbf{for} provability helps: the check of 6 $\times$ 256 fell from
         12 s to 3 s.
       \end{itemize}
-      Measured on a shared computer: read them as orders of magnitude.\par\vspace{3pt}
+      The chart is of an earlier version, on a shared computer: read it as orders of
+      magnitude.\par\vspace{3pt}
     \end{column}
     \begin{column}{0.46\textwidth}\centering
       \fig{effort}{1}

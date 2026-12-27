@@ -148,7 +148,7 @@ def stage_npm(version: str, archives: Path, out: Path) -> None:
 RUST_EDITS = [
     ("/// `q!(n)` is the fraction n/1, `q!(n, d)` is n/d.\n#[allow(unused_macros)]\nmacro_rules! q {",
      "/// `q!(n)` is the fraction n/1, `q!(n, d)` is n/d.\n#[macro_export]\nmacro_rules! q {"),
-    ("/// expression goes in parentheses.\nmacro_rules! json {",
+    ("/// expression goes in parentheses.\n#[allow(unused_macros)]\nmacro_rules! json {",
      "/// expression goes in parentheses.\n#[macro_export]\nmacro_rules! json {"),
     ("pub(crate) use {json, q};", "pub use crate::{json, q};"),
 ]

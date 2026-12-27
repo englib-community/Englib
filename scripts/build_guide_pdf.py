@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build the PDF of the machine-learning guide, with Chrome or Chromium.
+"""Build the PDF of a guide, with Chrome or Chromium.
 
     pip install markdown
-    python3 scripts/build_guide_pdf.py [--out site/machine-learning.pdf]
+    python3 scripts/build_guide_pdf.py [--guide civil-engineering] [--out site/civil-engineering.pdf]
 
 The pages have the size of the screen of a reMarkable 2 (1404 x 1872 pixels at 226 per inch), so
 that the text needs no zoom there; the PDF also has an outline. Black text, no coloured text: the
@@ -21,7 +21,8 @@ from pathlib import Path
 
 from build_site import ROOT, render
 
-SOURCE = "docs/machine-learning.md"
+#: Each guide and the folder of its figures.
+GUIDES = {"machine-learning": "ml-guide", "civil-engineering": "civil-guide"}
 SITE = "https://englib-community.github.io/Englib/"
 BROWSERS = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser")
 CSS = """
@@ -56,16 +57,19 @@ img { display: block; width: 94mm; max-width: 100%; max-height: 160mm; margin: 6
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="site/machine-learning.pdf")
-    out = (ROOT / ap.parse_args().out).resolve()
+    ap.add_argument("--guide", choices=sorted(GUIDES), default="machine-learning")
+    ap.add_argument("--out")
+    args = ap.parse_args()
+    folder = GUIDES[args.guide]
+    out = (ROOT / (args.out or f"site/{args.guide}.pdf")).resolve()
     browser = next((b for b in BROWSERS if shutil.which(b)), None)
     if browser is None:
         print("guide pdf: no Chrome or Chromium found")
         return 1
-    title, body = render(SOURCE)
+    title, body = render(f"docs/{args.guide}.md")
     # Links to other pages go to the website; the figures are read here.
     body = re.sub(r'href="(?!#|[a-z]+:)', f'href="{SITE}', body)
-    body = body.replace('src="ml-guide/', f'src="{(ROOT / "docs" / "ml-guide").as_uri()}/')
+    body = body.replace(f'src="{folder}/', f'src="{(ROOT / "docs" / folder).as_uri()}/')
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="guide-") as tmp:
         page = Path(tmp) / "guide.html"

@@ -1,0 +1,219 @@
+[
+ {
+  "file": "pump.json",
+  "read": true,
+  "why": "a network in binary32, two inputs",
+  "calls": [
+   {
+    "inputs": {
+     "flow": 0.5,
+     "vibration": 0.2
+    },
+    "inside": true
+   },
+   {
+    "inputs": {
+     "flow": 0,
+     "vibration": 0
+    },
+    "inside": true
+   },
+   {
+    "inputs": {
+     "flow": 1,
+     "vibration": 0.3
+    },
+    "inside": true
+   },
+   {
+    "inputs": {
+     "flow": 1,
+     "vibration": 0.30000001192092896
+    },
+    "inside": true,
+    "why": "the range was widened to hold 0.3 as binary32 stores it"
+   },
+   {
+    "inputs": {
+     "flow": 1,
+     "vibration": 0.300000011920929
+    },
+    "inside": false,
+    "why": "the next double"
+   },
+   {
+    "inputs": {
+     "flow": -5e-324,
+     "vibration": 0.2
+    },
+    "inside": false,
+    "why": "the greatest double below 0"
+   },
+   {
+    "inputs": {
+     "flow": 0.5,
+     "vibration": 0.4
+    },
+    "inside": false
+   },
+   {
+    "inputs": {
+     "flow": "NaN",
+     "vibration": 0.2
+    },
+    "inside": false
+   },
+   {
+    "inputs": {
+     "flow": "Infinity",
+     "vibration": 0.2
+    },
+    "inside": false
+   },
+   {
+    "inputs": {
+     "flow": 0.5,
+     "vibration": "-Infinity"
+    },
+    "inside": false
+   }
+  ]
+ },
+ {
+  "file": "pump.json",
+  "subject": "9480302238f0315f71c955e906e11966de4e54da7bc1238868dae532e9200bb8",
+  "read": true,
+  "why": "the program expects this subject",
+  "calls": []
+ },
+ {
+  "file": "pump.json",
+  "subject": "0000000000000000000000000000000000000000000000000000000000000000",
+  "read": false,
+  "why": "stale: the program expects another subject"
+ },
+ {
+  "file": "beam.json",
+  "read": true,
+  "why": "a design formula",
+  "calls": [
+   {
+    "inputs": {
+     "w": 22000,
+     "L": 6.0
+    },
+    "inside": true
+   },
+   {
+    "inputs": {
+     "w": 25000,
+     "L": 6.2
+    },
+    "inside": true
+   },
+   {
+    "inputs": {
+     "w": 25000,
+     "L": 6.200000000000001
+    },
+    "inside": false
+   },
+   {
+    "inputs": {
+     "w": 20000,
+     "L": 5.8
+    },
+    "inside": true
+   },
+   {
+    "inputs": {
+     "w": 20000,
+     "L": 5.799999999999999
+    },
+    "inside": false
+   }
+  ]
+ },
+ {
+  "file": "refuse_domain_edited.json",
+  "read": false,
+  "why": "the domain was edited"
+ },
+ {
+  "file": "refuse_domain_wider.json",
+  "read": false,
+  "why": "the domain is wider than that of the certificate, with hashes that agree: only reading the certificate shows it"
+ },
+ {
+  "file": "refuse_doubles_edited.json",
+  "read": false,
+  "why": "the ends for doubles are not those of the domain"
+ },
+ {
+  "file": "refuse_certificate_changed.json",
+  "read": false,
+  "why": "the certificate was changed after the proof"
+ },
+ {
+  "file": "refuse_certificate_missing.json",
+  "read": false,
+  "why": "the certificate is missing"
+ },
+ {
+  "file": "refuse_certificate_outside.json",
+  "read": false,
+  "why": "the certificate is not a file beside the stored proof"
+ },
+ {
+  "file": "refuse_no_certificate.json",
+  "read": false,
+  "why": "there is no certificate"
+ },
+ {
+  "file": "refuse_subject.json",
+  "read": false,
+  "why": "the subject does not agree with the parts"
+ },
+ {
+  "file": "refuse_other_network.json",
+  "read": false,
+  "why": "the certificate is about another network, with hashes that agree",
+  "optional": true
+ },
+ {
+  "file": "refuse_claim_edited.json",
+  "read": false,
+  "why": "the claim was edited"
+ },
+ {
+  "file": "refuse_claim_stronger.json",
+  "read": false,
+  "why": "the certificate claims less, with hashes that agree",
+  "optional": true
+ },
+ {
+  "file": "refuse_arithmetic.json",
+  "read": false,
+  "why": "the arithmetic was edited"
+ },
+ {
+  "file": "refuse_version.json",
+  "read": false,
+  "why": "a later version of the format"
+ },
+ {
+  "file": "refuse_unknown_field.json",
+  "read": false,
+  "why": "a field that the format does not have"
+ },
+ {
+  "file": "refuse_damaged.json",
+  "read": false,
+  "why": "the end of the file is missing"
+ },
+ {
+  "file": "not_there.json",
+  "read": false,
+  "why": "there is no such file"
+ }
+]

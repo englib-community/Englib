@@ -46,8 +46,8 @@ through the layers from the claim to the inputs. At a neuron it replaces `A · m
 - `{"ranges": true}`, followed by its subtree, narrows the intervals of all the hidden neurons that
   way, layer by layer;
 - `{"backward": [{...}]}` is a leaf, with one entry per claim (one entry with `anyOf`). An entry may
-  be empty; it may give slopes better than the checker's own, `neurons` (for each hidden layer, some
-  of its neurons, in increasing order) and `slopes` (theirs), and the multipliers of the input
+  be empty; it may give slopes better than the checker's own, `neurons` (for each hidden layer,
+  some of its neurons, in increasing order) and `slopes` (theirs), and the multipliers of the input
   constraints, `constraints`, and of the claims of `anyOf`, `weights` (1 each by default).
 
 Optional: `inputConstraints`, a list of `{"a": [...], "b": r}` (each `a · x ≤ b`); `claims`, a

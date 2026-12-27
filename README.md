@@ -225,6 +225,9 @@ Details: [docs/architecture.md](docs/architecture.md), [DISCLAIMER.md](DISCLAIME
 
 * [Beginner's guide](docs/beginners-guide.md): your first contribution, from zero
 * [Tutorial](docs/tutorial.md): first certificate, first theorem
+* [Civil engineering: the guide](docs/civil-engineering.md): a small hall part by part, from a floor beam
+  to the footing, with drawings; also for researchers
+  ([PDF](https://englib-community.github.io/Englib/civil-engineering.pdf))
 * [Machine learning: the complete guide](docs/machine-learning.md): what can be proved about a trained
   network, with examples, theory, limits and questions ([PDF](https://englib-community.github.io/Englib/machine-learning.pdf))
 * [Daily usage](docs/daily-usage.md): check beams, columns, pipes, frames and tanks in a few lines

@@ -2,14 +2,20 @@
 
     python3 -m englib REQUEST.json        (or the request on standard input)
 
+``python3 -m englib prove | check | status`` is another thing: the command ``englib``, for the
+stored proofs of a project (`englib._command`).
+
 The request is ``{"check": NAME, "args": {...}}`` with NAME one of solve, frequencies,
 buckling, within, root, linprog and ivp, and the arguments of the function of that name in
 `englib`. Numbers may be JSON numbers or text: "0.1", "1/3" and "2.5e-3" are read exactly.
 Formulas are text, such as "w*L^2/8/557e-6".
 
 The answer, on standard output, is one JSON object: ``ok``, ``what``, ``summary``, ``error``,
-``evidence`` and ``value``. The exit status is 0 when the claim is proved, 1 when it is not,
-and 2 when the request itself is wrong.
+``evidence``, ``value``, ``failure`` and ``counterexample``. ``failure`` is null when the claim is
+proved, else ``"NotProven"``, ``"Disproved"``, ``"CheckerMissing"`` or ``"Request"`` (the request
+itself is wrong). A formula of ``within`` that breaks its limit is ``"Disproved"``, and
+``counterexample`` gives the inputs, confirmed by the checker. The exit status is 0 when the claim
+is proved, 1 when it is not, and 2 when the request itself is wrong or the checker gave no answer.
 """
 
 from __future__ import annotations
@@ -46,7 +52,8 @@ def run(req: dict) -> dict:
     if "rel" in args:
         args["rel"] = float(englib._q(args["rel"]))
     if check in ("within", "root"):
-        for k, v in list(args.pop("ranges", {}).items()):
+        ranges = args.pop("ranges", {})
+        for k, v in ranges.items():
             args[k] = _pairs(v)
         if check == "within":
             fn = args.pop("formula")
@@ -70,16 +77,23 @@ def run(req: dict) -> dict:
         raise ValueError(f"unknown check {check!r}: use solve, frequencies, buckling, within, "
                          "root, linprog or ivp")
     return {"ok": bool(p.ok), "what": p.what, "summary": p.summary, "error": p.error,
-            "evidence": p.evidence, "value": _plain(p.value)}
+            "evidence": p.evidence, "value": _plain(p.value),
+            "failure": None if p.ok else type(p.failure).__name__ if p.failure else "NotProven",
+            "counterexample": getattr(p.failure, "counterexample", None)}
 
 
 def main(argv: list[str]) -> int:
+    if len(argv) > 1 and argv[1] in ("prove", "check", "status", "-h", "--help"):
+        from englib._command import main as command
+        return command(argv[1:])
     try:
         text = open(argv[1]).read() if len(argv) > 1 else sys.stdin.read()
         ans = run(json.loads(text))
     except Exception as e:                     # a wrong request: say what is wrong
         print(json.dumps({"ok": False, "what": "request", "summary": "",
-                          "error": f"{type(e).__name__}: {e}", "evidence": [], "value": None}))
+                          "error": f"{type(e).__name__}: {e}", "evidence": [], "value": None,
+                          "failure": "CheckerMissing" if isinstance(e, englib.CheckerMissing)
+                          else "Request", "counterexample": None}))
         return 2
     print(json.dumps(ans))
     return 0 if ans["ok"] else 1

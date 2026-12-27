@@ -14,7 +14,28 @@ FetchContent_MakeAvailable(englib)
 target_link_libraries(app PRIVATE englib::cert)            # C++17
 target_link_libraries(solver PRIVATE englib::cert_fortran) # if the project enables Fortran
 add_test(NAME certificates COMMAND englib::check results/cert.json)
+englib_test_proofs(englib_proofs)                          # the stored proofs of a folder
 ```
+
+In a program, `require` checks a certificate and fails unless it is proved, and a stored proof guards
+a function, so that it only runs inside the proved ranges:
+
+```cpp
+#include "englib.hpp"
+
+const auto pump = englib::load_proof("englib_proofs/pump.json");
+const auto answer = pump.guard({"flow", "vibration"}, network);   // your function of two numbers
+answer(0.5f, 0.2f);                                               // else englib::OutsideProof
+```
+
+`englib::check` as a test passes for every right certificate, also for one that proves bad news, such as
+the verdict `mechanism`. `englib::require` in a program fails for it, unless you say that you expect it.
+
+The proof assumes one rounding for each product and one for each sum, so compile the function with
+`-ffp-contract=off`.
+
+[Other languages](https://englib-community.github.io/Englib/other-languages.html) tells the whole
+story, for Fortran too.
 
 When the project is configured, the checker of the build machine (Linux x86_64 or aarch64,
 macOS arm64, Windows x86_64) is downloaded from the release and checked against the SHA-256

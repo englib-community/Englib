@@ -26,6 +26,7 @@ on:
       - "docs/kinds/**"
       - "docs/fields/**"
       - "docs/classification.*"
+      - "docs/verdicts.json"
       - "docs/certificate-format.md"
       - "docs/certificate-kinds.md"
       - "docs/examples-by-problem.md"
@@ -55,6 +56,7 @@ on:
       - "docs/kinds/**"
       - "docs/fields/**"
       - "docs/classification.*"
+      - "docs/verdicts.json"
       - "docs/certificate-format.md"
       - "docs/certificate-kinds.md"
       - "docs/examples-by-problem.md"
@@ -173,7 +175,7 @@ jobs:
           sudo apt-get install -y gfortran octave
       - name: Certificate corpus and all language examples
         run: examples/run_all.sh
-      - name: Run the code of the machine-learning guide
+      - name: Run the code of the guides
         run: python3 scripts/check_ml_guide.py --run
 
   notebook:

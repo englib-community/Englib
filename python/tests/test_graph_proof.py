@@ -117,8 +117,9 @@ class GraphProof(unittest.TestCase):
                 net_graph_proof_certificate(**box, hints=bad)
 
     def test_many_boxes(self):
-        """The bounds of many boxes at once are those of each box."""
+        """The bounds of many boxes at once are those of each box, but for single precision."""
         from englib_cert._box_search import Boxes
+        near = dict(rtol=1e-5, atol=1e-5)
         gen = np.random.default_rng(3)
         for seed in range(12):
             nodes = random_graph(random.Random(seed), smooth=seed % 4 == 0)
@@ -132,10 +133,35 @@ class GraphProof(unittest.TestCase):
                 T = S.on(lo[n], hi[n])
                 l, u = T.ranges()
                 for a, b, c, d in zip(low, l, up, u):
-                    self.assertTrue(np.allclose(a[n], b) and np.allclose(c[n], d))
+                    self.assertTrue(np.allclose(a[n], b, **near) and np.allclose(c[n], d, **near))
                 v = T.back(T.top, C[n:n + 1], 0.0, 0.0, l, u, T.auto)[0]
-                self.assertAlmostEqual(val[n], v[0])
-                self.assertTrue(np.allclose(last[n], T.last))
+                self.assertTrue(np.allclose(val[n], v[0], **near))
+                self.assertTrue(np.allclose(last[n], T.last, **near))
+
+    def test_ties(self):
+        """Where a ReLU's input goes as far below 0 as above, the rounding of the checker decides a
+        slope: the ranges are then those of several choices, and the proofs name the slopes."""
+        from englib_cert._box_search import Boxes
+        # |x| + |y - 1/2| + |x + y - 1/2|, each size as two ReLUs, then twice the same difference
+        W = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]]
+        nodes = [{"op": "dense", "weights": W, "bias": [0, 0, F(-1, 2), F(1, 2), F(-1, 2), F(1, 2)]},
+                 {"op": "relu"},
+                 {"op": "dense", "weights": [[1, 1, -1, -1, 0, 0], [-1, -1, 1, 1, 0, 0],
+                                            [0, 0, 1, 1, -1, -1]], "bias": [0, 0, 0]},
+                 {"op": "relu"}, {"op": "dense", "weights": [[1, 1, 1]], "bias": [0]}]
+        S = Boxes(_expand(nodes, 2), [-1, 0], [1, 1])
+        lo, hi = np.array([[-1.0, 0.0]]), np.array([[1.0, 1.0]])
+        low, up = S.ranges_of(lo, hi)
+        self.assertTrue(S.tied(low, up)[0])
+        l, u, doubt = S.sure_ranges(lo, hi)
+        self.assertTrue(doubt[1][0, :4].all())
+        for a, b, c, d in zip(l, low, up, u):
+            self.assertTrue((a <= b + 1e-6).all() and (c <= d + 1e-6).all())
+        box = [v[0] for v in l], [v[0] for v in u]
+        entry, _ = S.write((np.array([1.0]), np.zeros(2), 5.0), *box, None, None, 17,
+                           {i: doubt[S.ops[i][1]][0] for i in S.bent})
+        self.assertTrue({0, 1, 2, 3} <= {j for t in entry["slopes"] if t["op"] == 1
+                                         for j in t["entries"]})
 
     def test_bounds_hold(self):
         """The ranges and the backward bounds hold at random inputs, whatever the slopes."""

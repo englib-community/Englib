@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 338" width="440" height="338" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>A floor beam: the load, the bending moment and the stress in the section</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="338" fill="#ffffff"/><text x="8.0" y="18.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">load w</text>
+<line x1="40.0" y1="28.0" x2="40.0" y2="60.0" stroke="#1f5fa8" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="65.0" y1="28.0" x2="65.0" y2="60.0" stroke="#1f5fa8" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="90.0" y1="28.0" x2="90.0" y2="60.0" stroke="#1f5fa8" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="115.0" y1="28.0" x2="115.0" y2="60.0" stroke="#1f5fa8" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="140.0" y1="28.0" x2="140.0" y2="60.0" stroke="#1f5fa8" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="165.0" y1="28.0" x2="165.0" y2="60.0" stroke="#1f5fa8" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="190.0" y1="28.0" x2="190.0" y2="60.0" stroke="#1f5fa8" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="215.0" y1="28.0" x2="215.0" y2="60.0" stroke="#1f5fa8" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="240.0" y1="28.0" x2="240.0" y2="60.0" stroke="#1f5fa8" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="265.0" y1="28.0" x2="265.0" y2="60.0" stroke="#1f5fa8" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="290.0" y1="28.0" x2="290.0" y2="60.0" stroke="#1f5fa8" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="40.0" y1="28.0" x2="290.0" y2="28.0" stroke="#1f5fa8" stroke-width="1.5"/>
+<rect x="36.0" y="62.0" width="258.0" height="14.0" rx="0" fill="#e8f0f9" stroke="#191919" stroke-width="1.5"/>
+<path d="M40.0 76.0 L31.0 90.0 L49.0 90.0 Z" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<path d="M290.0 76.0 L281.0 90.0 L299.0 90.0 Z" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<circle cx="285.0" cy="94.0" r="3" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<circle cx="295.0" cy="94.0" r="3" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<line x1="40.0" y1="112.0" x2="290.0" y2="112.0" stroke="#555555" stroke-width="1"/>
+<text x="165.0" y="130.0" font-size="14" text-anchor="middle" fill="#191919">span L</text>
+<text x="8.0" y="164.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">bending moment</text>
+<path d="M40.0 176.0 L46.2 184.2 L52.5 192.0 L58.8 199.3 L65.0 206.2 L71.2 212.8 L77.5 218.8 L83.8 224.5 L90.0 229.8 L96.2 234.6 L102.5 239.0 L108.8 243.0 L115.0 246.6 L121.2 249.7 L127.5 252.4 L133.8 254.8 L140.0 256.6 L146.2 258.1 L152.5 259.2 L158.8 259.8 L165.0 260.0 L171.2 259.8 L177.5 259.2 L183.8 258.1 L190.0 256.6 L196.2 254.8 L202.5 252.4 L208.8 249.7 L215.0 246.6 L221.2 243.0 L227.5 239.0 L233.8 234.6 L240.0 229.8 L246.2 224.5 L252.5 218.8 L258.8 212.8 L265.0 206.2 L271.2 199.3 L277.5 192.0 L283.8 184.2 L290.0 176.0 L40.0 176.0 Z" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="2"/>
+<line x1="165.0" y1="178.0" x2="165.0" y2="256.0" stroke="#191919" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="165.0" y="282.0" font-size="14" text-anchor="middle" fill="#191919">largest in the middle: w L² / 8</text>
+<text x="332.0" y="18.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">section</text>
+<rect x="336.0" y="36.0" width="60.0" height="8.0" rx="0" fill="#e8f0f9" stroke="#191919" stroke-width="1.5"/>
+<rect x="362.0" y="44.0" width="8.0" height="72.0" rx="0" fill="#e8f0f9" stroke="#191919" stroke-width="1.5"/>
+<rect x="336.0" y="116.0" width="60.0" height="8.0" rx="0" fill="#e8f0f9" stroke="#191919" stroke-width="1.5"/>
+<line x1="326.0" y1="80.0" x2="432.0" y2="80.0" stroke="#555555" stroke-width="1" stroke-dasharray="4 3"/>
+<path d="M416.0 80.0 L432.0 36.0 L416.0 36.0 Z" fill="url(#h)" stroke="#d9702b" stroke-width="1.5"/>
+<path d="M416.0 80.0 L400.0 124.0 L416.0 124.0 Z" fill="url(#h)" stroke="#d9702b" stroke-width="1.5"/>
+<text x="332.0" y="146.0" font-size="13" text-anchor="start" fill="#191919">The stress is</text>
+<text x="332.0" y="163.0" font-size="13" text-anchor="start" fill="#191919">largest at the</text>
+<text x="332.0" y="180.0" font-size="13" text-anchor="start" fill="#191919">top and the</text>
+<text x="332.0" y="197.0" font-size="13" text-anchor="start" fill="#191919">bottom.</text>
+<text x="8.0" y="318.0" font-size="13" text-anchor="start" fill="#555555">The largest stress is the moment divided by the section modulus W.</text></svg>

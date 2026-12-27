@@ -28,8 +28,11 @@ REPO = "https://github.com/englib-community/Englib"
 PAGES = {  # source -> (output, navigation title or None)
     "README.md": ("index.html", "Home"),
     "docs/daily-usage.md": ("daily-usage.html", "Daily usage"),
+    "docs/other-languages.md": ("other-languages.html", "Other languages"),
+    "docs/stored-proofs.md": ("stored-proofs.html", None),
     "docs/tutorial.md": ("tutorial.html", "Tutorial"),
     "docs/beginners-guide.md": ("beginners-guide.html", "Beginner's guide"),
+    "docs/civil-engineering.md": ("civil-engineering.html", "Civil engineering"),
     "docs/machine-learning.md": ("machine-learning.html", "Machine learning"),
     "docs/organization.md": ("organization.html", "Organisation"),
     "docs/certificate-format.md": ("certificate-format.html", "Certificates"),
@@ -44,8 +47,8 @@ PAGES = {  # source -> (output, navigation title or None)
     "docs/certificate-kinds.md": ("certificate-kinds.html", None),
     "docs/examples-by-problem.md": ("examples-by-problem.html", "Examples"),
 }
-#: The figures of the machine-learning guide (made by docs/ml-guide/figures.py).
-FIGURES = "docs/ml-guide/"
+#: The figures of the guides (made by figures.py in each folder).
+FIGURES = ("docs/ml-guide/", "docs/civil-guide/")
 # One page per field (docs/fields/*.md), linked from the overview on the home page.
 PAGES.update({f"docs/fields/{p.name}": (f"field-{p.stem}.html", None)
               for p in sorted((ROOT / "docs" / "fields").glob("*.md"))})
@@ -142,16 +145,19 @@ def main() -> int:
     pdf = ROOT / "docs" / "paper" / "englib.pdf"
     if pdf.exists():
         shutil.copy(pdf, out / "englib.pdf")
-    (out / "ml-guide").mkdir(exist_ok=True)
-    for figure in sorted((ROOT / FIGURES).glob("*.svg")):
-        shutil.copy(figure, out / "ml-guide" / figure.name)
+    for folder in FIGURES:
+        target = out / Path(folder).name
+        target.mkdir(exist_ok=True)
+        for figure in sorted((ROOT / folder).glob("*.svg")):
+            shutil.copy(figure, target / figure.name)
     # The slides: each deck's text version and its PDF, when built (the Docs workflow builds
     # them in docs/slides/; latexmk -outdir=build locally). The general deck's text version is
     # slides/index.html; its first address, englib-slides.html, sends to it.
     slides = ROOT / "docs" / "slides"
     (out / "slides").mkdir(exist_ok=True)
     for deck, html in (("englib-slides", "index.html"), ("research-vv", "research-vv.html"),
-                       ("ml-validation", "ml-validation.html")):
+                       ("ml-validation", "ml-validation.html"),
+                       ("civil-engineering", "civil-engineering.html")):
         shutil.copy(slides / html, out / "slides" / html)
         for pdf in (slides / f"{deck}.pdf", slides / "build" / f"{deck}.pdf"):
             if pdf.exists():

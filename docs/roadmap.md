@@ -233,7 +233,9 @@ built on one cites its edition and clause from the official text, never from mem
   `area-metric`, `calibration-line`, `calibration-chain`, validity ranges
   (`Core.Validity`), and a bound over the whole domain from a few tests with assumed trends or
   greatest slopes, in physical inputs or dimensionless groups (`few-tests-validation`, done on
-  2026-12-27). Next, to need few real tests: the error of a model of physics from the residual of
+  2026-12-27). Plans of tests (done on 2026-12-27): what a plan estimates and what it confuses
+  (`design-of-experiments`), every combination of a few options in some test (`covering-array`),
+  how far a plan is from the best (`optimal-design`). Next, to need few real tests: the error of a model of physics from the residual of
   its equations (arXiv:2210.03426, arXiv:2502.20336); the greatest probability of failure that is
   compatible with the tests (arXiv:1009.0679); then the validation hierarchy as a checked structure (unit problems,
   benchmarks, subsystems, the system; each level's evidence named, coverage of the
@@ -528,7 +530,7 @@ arXiv:2611.24114, and the works cited below), Englib is ahead in certainty (exac
 proved checker, rounding in any order, claims on data) and behind in size. Done on 2026-12-26: tree
 ensembles (`tree-ensemble-proof`), integer networks with convolutions and the named rounding rules
 of the common runtimes (`quantized-graph-proof`), ONNX files and VNN-LIB 1 and 2.0 read by the
-checker (`onnx-vnnlib-proof`; 365 of 431 competition instances of a suitable size answered),
+checker (`onnx-vnnlib-proof`; 396 of 431 competition instances of a suitable size answered),
 products of two variables with lines, and with them the softmax, exponentials, reciprocals, sines
 and small attention blocks (in the graph kinds), and monitoring in service
 (`conformal-shift-monitor`, `conformal-alarm`, `conformal-groups`, `conformal-risk-control`). Done on
@@ -536,10 +538,12 @@ and small attention blocks (in the graph kinds), and monitoring in service
 integers (`Core.NeuralNet.GraphFast`; 13,000 ReLUs, 5 million weights, attention with 32,000
 products), and bounds of the difference of two networks that are nearly the same. Next:
 
-1. **Size**: a trial of `hints` with a real verifier on a graphics card; a pass back through a
-   convolution that keeps its structure (now the greatest cost); less memory on the largest networks
-   (1.7 GB); the packed sweep for `relu-proof`, `vnnlib-proof` and the integer networks; and the 66
-   competition instances without an answer, 36 of them pairs of nearly equal networks.
+1. **Size**: exact fractions of a network kept packed (they are now most of the memory of dense
+   networks); exact bounds of the difference of two ReLUs of opposite known signs, for the 27 pairs
+   of nearly equal networks without an answer; tensors of more than 2²⁴ entries that are nearly all
+   0; proofs of propositional problems. `hints` of a verifier (α,β-CROWN on a processor, done on
+   2026-12-27) bring nothing at the present sizes: to be tried again on a graphics card with larger
+   networks.
 2. **Integer networks** (done on 2026-12-27: the gap to the original for graphs in
    `quantized-net-gap`, and the comparison of the laws with ONNX Runtime, LiteRT and CMSIS-NN on
    x86-64, `scripts/compare_runtimes.py`): closer gaps for deep networks and for max pooling (linear

@@ -30,7 +30,8 @@ record corpus "$corpus_ok"
 
 # 2. Language examples (each exits 0 iff original verified and tampered rejected).
 # The one-file helpers of each language (englib.hpp, englib.f90, englib/Englib.java, englib.rs,
-# englib.ts) on the same noise-dose certificate: one day complies, a louder one is refused.
+# englib.ts) on the same noise-dose certificate: one day complies, a louder one is refused. Then
+# a guarded function, and the tests of the stored proofs (stored-proofs/cases.json).
 helper() {  # helper LANGUAGE COMMAND...
   if skip "$1"; then record "$1-helper" SKIPPED; return; fi
   local lang=$1; shift
@@ -38,16 +39,22 @@ helper() {  # helper LANGUAGE COMMAND...
 }
 JBUILD="$(mktemp -d)"
 command -v "${CXX:-g++}" >/dev/null && helper cpp bash -c \
-  "cd '$HERE/cpp' && make -s noise_dose && ./noise_dose"
+  "cd '$HERE/cpp' && make -s noise_dose guarded_pump stored_proofs_test && ./noise_dose \
+   && ./guarded_pump && ./stored_proofs_test"
 command -v "${FC:-gfortran}" >/dev/null && helper fortran bash -c \
-  "cd '$HERE/fortran' && make -s FC='${FC:-gfortran}' noise_dose && ./noise_dose"
+  "cd '$HERE/fortran' && make -s FC='${FC:-gfortran}' noise_dose guarded_pump stored_proofs_test \
+   stored_proofs_fast && ./noise_dose && ./guarded_pump && ./stored_proofs_test \
+   && ./stored_proofs_fast"
 command -v javac >/dev/null && helper java bash -c \
   "cd '$HERE/java' && javac -Xlint:all -Werror -d '$JBUILD' englib/Englib.java NoiseDose.java \
-   && java -cp '$JBUILD' NoiseDose"
+      GuardedPump.java StoredProofsTest.java && java -cp '$JBUILD' NoiseDose \
+   && java -cp '$JBUILD' GuardedPump && java -cp '$JBUILD' StoredProofsTest"
 command -v cargo >/dev/null && helper rust bash -c \
-  "cd '$HERE/rust' && cargo run -q --release --bin noise_dose"
+  "cd '$HERE/rust' && cargo run -q --release --bin noise_dose \
+   && cargo run -q --release --bin guarded_pump && cargo test -q --release"
 command -v node >/dev/null && helper typescript bash -c \
-  "cd '$HERE/typescript' && node noise_dose.ts"
+  "cd '$HERE/typescript' && node noise_dose.ts && node guarded_pump.ts \
+   && node --test stored_proofs.test.ts"
 rm -rf "$JBUILD"
 
 if ! skip python && command -v python3 >/dev/null; then
@@ -88,6 +95,7 @@ if ! skip python && command -v python3 >/dev/null; then
   (cd "$HERE/python" && python3 equilibrium.py >/dev/null) && record python-equilibrium PASS || record python-equilibrium FAIL
   (cd "$HERE/python" && python3 digital_controller.py >/dev/null) && record python-digital_controller PASS || record python-digital_controller FAIL
   (cd "$HERE/python" && python3 daily_usage.py >/dev/null) && record python-daily-usage PASS || record python-daily-usage FAIL
+  (cd "$HERE/python" && python3 claims_beside_code.py >/dev/null) && record python-claims PASS || record python-claims FAIL
   (cd "$HERE/python" && python3 plate_torsion_angle.py >/dev/null) && record python-torsion-angle PASS || record python-torsion-angle FAIL
   (cd "$HERE/python" && python3 plate_rod_channel.py >/dev/null) && record python-rod-channel PASS || record python-rod-channel FAIL
   (cd "$HERE/python" && python3 brick_source_block.py >/dev/null) && record python-brick-block PASS || record python-brick-block FAIL
@@ -109,6 +117,9 @@ else record python-lyapunov SKIPPED; fi
 
 if ! skip octave && command -v octave >/dev/null; then
   (cd "$HERE/matlab" && octave --no-gui --quiet daily_usage.m) && record octave PASS || record octave FAIL
+  (cd "$HERE/matlab" && octave --no-gui --quiet --eval guarded_pump >/dev/null \
+   && octave --no-gui --quiet --eval englib_test && octave --no-gui --quiet --eval "englib_test('python')") \
+   && record octave-tests PASS || record octave-tests FAIL
 else record octave SKIPPED; fi
 
 if ! skip cpp && command -v "${CXX:-g++}" >/dev/null; then

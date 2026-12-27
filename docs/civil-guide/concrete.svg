@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300" width="440" height="300" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>Forces in a reinforced concrete section in bending</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="300" fill="#ffffff"/><text x="90.0" y="18.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">section</text>
+<rect x="36.0" y="34.0" width="108.0" height="182.0" rx="0" fill="#ffffff" stroke="#191919" stroke-width="2"/>
+<rect x="36.0" y="34.0" width="108.0" height="44.0" rx="0" fill="url(#h)" stroke="#d9702b" stroke-width="1.5"/>
+<circle cx="56.0" cy="192.0" r="7" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="90.0" cy="192.0" r="7" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="124.0" cy="192.0" r="7" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<text x="90.0" y="238.0" font-size="13" text-anchor="middle" fill="#191919">300 mm wide</text>
+<text x="90.0" y="256.0" font-size="13" text-anchor="middle" fill="#191919">bars 450 mm deep</text>
+<text x="306.0" y="18.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">forces</text>
+<line x1="230.0" y1="34.0" x2="230.0" y2="216.0" stroke="#191919" stroke-width="2"/>
+<rect x="230.0" y="34.0" width="56.0" height="44.0" rx="0" fill="url(#h)" stroke="#d9702b" stroke-width="1.5"/>
+<line x1="400.0" y1="56.0" x2="290.0" y2="56.0" stroke="#d9702b" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="300.0" y="44.0" font-size="13" text-anchor="start" fill="#191919">concrete, pushed</text>
+<line x1="230.0" y1="192.0" x2="346.0" y2="192.0" stroke="#1f5fa8" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="238.0" y="182.0" font-size="13" text-anchor="start" fill="#191919">steel, pulled</text>
+<line x1="370.0" y1="66.0" x2="370.0" y2="186.0" stroke="#555555" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="370.0" y1="186.0" x2="370.0" y2="66.0" stroke="#555555" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="378.0" y="130.0" font-size="13" text-anchor="start" fill="#191919">lever</text>
+<text x="378.0" y="147.0" font-size="13" text-anchor="start" fill="#191919">arm</text>
+<text x="8.0" y="284.0" font-size="13" text-anchor="start" fill="#555555">The two forces are equal. Force times lever arm is the moment.</text></svg>

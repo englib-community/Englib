@@ -10,6 +10,7 @@
 #   target_link_libraries(app PRIVATE englib::cert)           # C++
 #   target_link_libraries(app PRIVATE englib::cert_fortran)   # Fortran, if the project enables it
 #   add_test(NAME certificates COMMAND englib::check cert.json)
+#   englib_test_proofs(englib_proofs)     # a test: the checker proves the stored proofs again
 #
 # At configure time the archive of the checker for the build machine is downloaded from the
 # release of the same version and checked against the SHA-256 written in checksums.cmake (the
@@ -106,6 +107,21 @@ if(_englib_check)
   add_executable(englib::check IMPORTED GLOBAL)
   set_target_properties(englib::check PROPERTIES IMPORTED_LOCATION "${_englib_check}")
 endif()
+
+# englib_test_proofs(FOLDER): adds the CTest test FOLDER, which runs the checker on the
+# certificates of the stored proofs in a folder (docs/stored-proofs.md in the repository). That
+# the proofs agree with these certificates is checked when a program loads them.
+function(englib_test_proofs folder)
+  if(NOT TARGET englib::check)
+    message(FATAL_ERROR "englib_test_proofs: there is no checker for this machine")
+  endif()
+  get_filename_component(_folder "${folder}" ABSOLUTE)
+  file(GLOB _certificates CONFIGURE_DEPENDS "${_folder}/*.cert.json")
+  if(NOT _certificates)
+    message(FATAL_ERROR "englib_test_proofs: no stored proof in ${_folder}")
+  endif()
+  add_test(NAME "${folder}" COMMAND englib::check ${_certificates})
+endfunction()
 
 # C++: the header, with the checker as the default program of englib::check().
 add_library(englib_cert INTERFACE)

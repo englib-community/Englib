@@ -1,0 +1,6 @@
+englib >> Calculations with a proof
+Start here
+ englib.setup englib.require englib.check englib.loadProof englib.Proof
+Checks of ordinary results
+ englib.solve englib.frequencies englib.buckling englib.within
+ englib.root englib.linprog englib.ivp

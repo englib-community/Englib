@@ -14,6 +14,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 ## Start here
 
+- Can my program refuse an input for which nothing was proved? [`claims_beside_code.py`](../examples/python/claims_beside_code.py)
 - Everyday checks in a few lines each: a beam, a column, a pipe, a frame, a tank, power plants [`daily_usage.py`](../examples/python/daily_usage.py)
 - Is a Warren truss in balance? From a solver to a checked certificate, in Python, C++, Fortran, Java, Rust and TypeScript [`warren_truss.py`](../examples/python/warren_truss.py)
 
@@ -362,6 +363,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 ## Reliability, risk and quality
 
 - Does every claim of a safety or assurance argument rest on evidence that passes? [`assurance_case_tank.py`](../examples/python/assurance_case_tank.py)
+- Which few configurations show every failure caused by two or three options? [`covering_configurations.py`](../examples/python/covering_configurations.py)
 - How long do the people on an office floor need to reach safety, and is it fast enough? [`evacuation.py`](../examples/python/evacuation.py)
 - What failure probability do tests with few or no failures demonstrate? [`failure_probability_bound.py`](../examples/python/failure_probability_bound.py)
 - What failure rate (or MTBF) do operating hours with few or no failures demonstrate? [`failure_rate_bound.py`](../examples/python/failure_rate_bound.py)
@@ -464,6 +466,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does a neural surrogate respect the trends its physics demands? [`monotone_surrogate.py`](../examples/python/monotone_surrogate.py)
 - Can I check a network exported to ONNX without trusting the exporter? [`onnx_import.py`](../examples/python/onnx_import.py)
 - Can a property of the network in an ONNX file be proved without trusting any tool? [`onnx_vnnlib_property.py`](../examples/python/onnx_vnnlib_property.py)
+- Where should I test to fit a curved model, and how much does a usual plan lose? [`optimal_design.py`](../examples/python/optimal_design.py)
 - How wrong can a finite element solution be? [`plate_error_heat.py`](../examples/python/plate_error_heat.py)
 - Do the outputs of an int8 neural network stay within bounds for every input? [`quantized_net.py`](../examples/python/quantized_net.py)
 - How far can an int8 quantised network be from the float network it was made from? [`quantized_net_gap.py`](../examples/python/quantized_net_gap.py)
@@ -473,6 +476,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does the output of a neural network meet several linear claims for every input of a [`relu_proof_polytope.py`](../examples/python/relu_proof_polytope.py)
 - Can a small change of an image change the class a network gives it? [`residual_cnn.py`](../examples/python/residual_cnn.py)
 - Do bounds proved in exact arithmetic hold for a residual network run in binary16? [`residual_graph_float.py`](../examples/python/residual_graph_float.py)
+- Which of many factors matter, from few tests, and which effects does the plan confuse? [`screening_plan.py`](../examples/python/screening_plan.py)
 - Has the data of my model in service changed since I validated it? [`shift_monitor.py`](../examples/python/shift_monitor.py)
 - How far may an input move before a large classifier changes its answer? [`smoothed_classifier.py`](../examples/python/smoothed_classifier.py)
 - Can a measurement error change the class a neural network gives? [`softmax_classifier.py`](../examples/python/softmax_classifier.py)
@@ -484,6 +488,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is this mesh fine enough? [`tri_angle_torsion.py`](../examples/python/tri_angle_torsion.py)
 - How good is a Zienkiewicz–Zhu error estimate? [`tri_zz_effectivity.py`](../examples/python/tri_zz_effectivity.py)
 - Is a model's error, seen through one experiment, within what the use allows? [`validation_comparison.py`](../examples/python/validation_comparison.py)
+- Can a proof found by a fast verifier be checked without trusting that verifier? [`verifier_hints.py`](../examples/python/verifier_hints.py)
 - Can a VNN-LIB property of a neural network be proved without trusting the verifier? [`vnnlib_property.py`](../examples/python/vnnlib_property.py)
 
 ## Several fields at once

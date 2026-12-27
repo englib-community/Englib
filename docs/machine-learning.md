@@ -26,8 +26,8 @@ There is a [PDF of this guide](https://englib-community.github.io/Englib/machine
 the size of a reMarkable 2. All the data are invented. The Python code is run by the project's tests, and
 the results shown are its real output.
 
-*State of the project: 27 December 2026, development version after 0.9.4. Release 0.9.4 has three of the twenty-five checks: `relu-bounds`, `relu-proof` (one claim on a box) and `relu-float-bounds`. The others need
-the development version until the next release.*
+*State of the project: 27 December 2026, development version after 0.9.4. Release 0.9.4 has three of the twenty-five checks: `relu-bounds`, `relu-proof` (one claim on a box) and `relu-float-bounds`. The others, and the short way of part C,
+need the development version until the next release.*
 
 ## Contents
 
@@ -306,6 +306,13 @@ questions:
 | How often is it wrong? | 17 |
 | When should it leave the decision to a person? | 18 |
 
+**Two ways to write each example.** The package `englib` is the short way, for daily work: you write the claim
+beside your code, and an exception tells you when it is not proved. The package `englib_cert` is the long way: you
+write the certificate yourself, and see what is inside. We use the short way where only the answer matters, and
+the long way where a section explains what a certificate holds. The text always says which one it is. The short way
+covers networks, design formulas, error rates and few tests. For the other checks of this guide, there is only the
+long way.
+
 ## 11 Install and load a network
 
 You need two programs: a Python package that *writes* certificates, and the checker that *verifies* them.
@@ -331,9 +338,12 @@ last one.
 The numbers are fractions (`F` in the code). So `0.1` is exactly 1/10, and not the nearest number that the
 computer can store. The weights below were trained by [`pump.py`](ml-guide/pump.py).
 
+The function `englib.network` makes a network that Englib can **run** and **prove things about**. We also give
+names to the inputs and the outputs, in their order:
+
 ```python
 from fractions import Fraction as F
-from englib_cert import check, relu_eval
+import englib
 
 RAW = [  # (weights, biases) of each layer
     ([["2.41", "-0.7"], ["-0.4", "1.42"],
@@ -349,33 +359,36 @@ RAW = [  # (weights, biases) of each layer
      ["0.57", "-0.37"])]
 NET = [([[F(w) for w in row] for row in W], [F(v) for v in b])
        for W, b in RAW]
+NAMES = dict(inputs=["flow", "vibration"], outputs=["normal", "alarm"])
+monitor = englib.network(NET, **NAMES)
 
-def ask(*certificates):
-    """Check certificates and print one line for each."""
-    for r in check(list(certificates)):
-        print("ACCEPTED" if r.ok else "REFUSED ", r.verdict if r.ok
-              else r.error)
-
-normal, alarm = relu_eval(NET, [F("0.5"), F("0.2")])
-print(f"normal {float(normal):.2f}, alarm {float(alarm):.2f}")
+y = monitor(0.5, 0.2)
+print(f"normal {y.normal:.2f}, alarm {y.alarm:.2f}")
+print("answer:", y.largest)
 ```
 
 ```text
 normal 2.29, alarm -2.09
+answer: normal
 ```
 
-At a flow of 0.5 and a vibration of 2 mm/s, *normal* has the larger score, with a margin of 4.38. The
-function `ask` is a small helper for this guide: it sends certificates to the checker, and prints the
-answers.
+At a flow of 0.5 and a vibration of 2 mm/s, *normal* has the larger score, with a margin of 4.38.
 
-**With PyTorch**, take the weights as they are. A number stored by the computer is a fraction too, so
-nothing is rounded:
+**Which arithmetic is this?** The call runs the network with the usual numbers of Python, in a format called
+**binary64** (section 16). So the weights are first rounded to this format. Englib runs the network itself, one
+rounded operation after the other, because the proofs below are about exactly this calculation.
+
+**With PyTorch**, give the model itself (a `Sequential` of usual layers), or the path of an ONNX file. A number
+stored by the computer is a fraction too, so nothing is rounded: the format is then that of the model, and binary32 for
+an ONNX file.
 
 <!-- not run -->
 ```python
-NET = [(m.weight.tolist(), m.bias.tolist())
-       for m in model if isinstance(m, torch.nn.Linear)]
+monitor = englib.network(model.eval(), **NAMES)
+monitor = englib.network("pump.onnx", **NAMES)
 ```
+
+If you train the model again, call `englib.network` again: a call of the old one raises an exception.
 
 If your program scales the inputs before the network, that scaling belongs to the calculation. Either
 include it in the first layer, or give the box in scaled units, as we do here.
@@ -387,6 +400,63 @@ include it in the first layer, or give the box in scaled units, as we do here.
 **Claim.** For every flow from 0 to 1 and every vibration from 0 to 0.3, the margin "normal − alarm" is at
 least 0.
 
+### The short way
+
+Write the claim above the function that uses the network:
+
+```python
+@englib.proved(flow=(0, 1), vibration=(0, 0.3),
+               ensures=lambda y: y.normal >= y.alarm)
+def answer(flow, vibration):
+    return monitor(flow, vibration)
+
+print(answer(0.5, 0.2).largest)
+try:
+    answer(0.5, 0.4)
+except englib.OutsideProof as e:
+    print(e)
+```
+
+```text
+normal
+vibration = 0.4 is outside the proved range, 0 to 0.3: nothing is proved for this call
+```
+
+**Read it line by line.**
+
+- `flow=(0, 1)` and `vibration=(0, 0.3)` are the ranges of the inputs: the box.
+- `ensures` states the claim. `y` stands for the output of the function.
+- The **first call** searches a proof and lets the checker verify it. If the claim is not proved, the call raises
+  an exception. If it is proved, nothing special happens: you get the answer of the network.
+- The proof is stored in a file, in the folder `englib_proofs`. Keep it with your program. The next time, it is
+  found there, and nothing is searched.
+- **Each call** checks that the inputs are in the box. A vibration of 0.4 is not, so nothing is proved for it, and
+  the call raises `OutsideProof`. A proof is only about its box, and this check keeps you inside.
+- You can also give **columns** of numbers, from numpy or pandas. Then every row is calculated, and the exception
+  names the first row that is outside.
+
+The function must return the output of the network as it is. What you do with the answer, for example to stop the
+pump, comes after the call.
+
+**What the short way hides.** Englib chose the check by itself, and the proof includes the rounding of the
+computer. What it still takes for granted is in the report:
+
+```python
+for line in englib.report().assumed[:4]:
+    print("-", line)
+```
+
+```text
+- the program rounds every product of an affine map to nearest in binary64, rounds every partial sum of an affine map to nearest in binary64, every entry of a sum of two vectors and every product of a leaky ReLU to nearest in binary64 (does not flush subnormal numbers to zero, no other intermediate format, no approximate operations), and computes ReLU and max pooling exactly
+- the operations and weights are those of the deployed network (the checker trusts them)
+- the input box is that of the numbers the network reads: the rounding of a measurement before that is not included
+- whether the network is an accurate model is a validation question
+```
+
+Now we look inside, with the long way.
+
+### The same with certificates
+
 **Prepare.** The margin is a single number, so we make a network that gives it directly: in the last layer,
 we subtract the row of *alarm* from the row of *normal*. This is better than two separate ranges for the two
 scores, because these would forget that the scores move together.
@@ -395,8 +465,18 @@ scores, because these would forget that the scores move together.
 method of section 6. We try it with more and more cells: `[8, 4]` means 8 parts along the flow and 4 along
 the vibration.
 
+The function `ask` is a small helper for this guide: it sends certificates to the checker, and prints the
+answers.
+
 ```python
-from englib_cert import relu_bounds, relu_bounds_certificate
+from englib_cert import (check, relu_bounds,
+                         relu_bounds_certificate)
+
+def ask(*certificates):
+    """Check certificates and print one line for each."""
+    for r in check(list(certificates)):
+        print("ACCEPTED" if r.ok else "REFUSED ", r.verdict if r.ok
+              else r.error)
 
 last_w, last_b = NET[-1]
 MARGIN = NET[:-1] + [([[n - a for n, a in zip(*last_w)]],
@@ -448,8 +528,9 @@ This looks at one input at a time. It does not detect an unusual *combination* o
 
 ## 13 A stronger proof, with cases
 
-Now the same question with the second and third methods, lines and cases. The function
-`relu_proof_certificate` searches for a proof tree.
+Now the same question with the second and third methods, lines and cases. In the short way you write only a
+stronger claim, `ensures=lambda y: y.normal - y.alarm >= 0.8`, and Englib takes these methods by itself. Here we
+use the long way, to see the certificate. The function `relu_proof_certificate` searches for a proof tree.
 
 **How to write the claim.** This check writes every claim in one form: *a weighted sum of the outputs is at
 most a bound*. The outputs are *(normal, alarm)*. We want "normal − alarm is at least 0.8". Multiplied by
@@ -482,21 +563,21 @@ in practice.
 
 ### When the claim is false
 
-If the search finds an input for which the claim is false, it raises an exception with this input. We use
-that to look for the highest vibration without a false alarm:
+If the search finds an input for which the claim is false, it raises an exception with this input. In the short way
+this is `englib.Disproved`. Englib first runs the network at this input, to be sure. We use that to look for the
+highest vibration without a false alarm. There is no function to guard here, only a question. So we ask it once, with
+`englib.prove`:
 
 ```python
-from englib_cert import ReluCounterexample
-
-for top in ("0.32", "0.33", "0.34"):
+for top in (0.32, 0.33, 0.34):
     try:
-        relu_proof_certificate(layers=NET, input_low=[0, 0],
-            input_high=[1, F(top)], objective=[-1, 1], bound=0)
+        englib.prove(monitor, lambda y: y.normal >= y.alarm,
+                     flow=(0, 1), vibration=(0, top))
         print(top, "proved: no alarm")
-    except ReluCounterexample as e:
-        flow, vibration = map(float, e.input)
-        print(top, f"false alarm at flow {flow:.2f},"
-                   f" vibration {vibration:.2f}")
+    except englib.Disproved as e:
+        x = e.counterexample
+        print(top, f"false alarm at flow {x['flow']:.2f},"
+                   f" vibration {x['vibration']:.2f}")
 ```
 
 ```text
@@ -508,29 +589,39 @@ for top in ("0.32", "0.33", "0.34"):
 So the monitor is silent for certain up to 3.3 mm/s, and not up to 3.4 mm/s. This number can go into a
 design review: it can be compared with the requirement.
 
+`englib.prove` stores nothing and guards no calls. For a function in a program, use `@englib.proved`.
+
+There is a second exception, `englib.NotProven`: no proof was found, and no such input either. Then you do not know:
+the claim may be true or false (section 2).
+
 ### Richer questions
 
-The same function also takes other sets of inputs and other claims:
+The same functions also take other claims. In the short way, `y` is the output, and an input is named as a second
+parameter:
 
-| You want | Give |
-|---|---|
-| a set of inputs that is not a box, by conditions `a · x ≤ b` | `input_constraints=[(a, b), …]` |
-| several claims at once, for example that one class beats all the others | `claims=[(objective, bound), …]` |
-| at least one of several claims, at each input | `any_of=[…]` |
+| You want | The short way, in `ensures` | `relu_proof_certificate` |
+|---|---|---|
+| several claims at once | `(…) & (…)`, or a list of claims | `claims=[(objective, bound), …]` |
+| one output beats all the others | `y.wins("normal")` | the same, one claim for each other output |
+| at least one of several claims, at each input | the same with a vertical bar, see below | `any_of=[…]` |
+| a set of inputs that is not a box, by conditions `a · x ≤ b` | not available | `input_constraints=[(a, b), …]` |
 
-The last one lets you say *if … then …*. Take this sentence: "**if** there is an alarm, **then** the
+Write each comparison in parentheses, and use `&` and `|`, not `and` and `or`. Python cannot pass these two words
+to Englib, so they raise an exception.
+
+The third line lets you say *if … then …*. Take this sentence: "**if** there is an alarm, **then** the
 vibration is at least 0.3". It means the same as "at every input, there is no alarm **or** the vibration is
 at least 0.3":
 
 ```python
-ask(relu_proof_certificate(
-    layers=NET, input_low=[0, 0], input_high=[1, 1],
-    any_of=[{"objective": [-1, 1], "bound": 0},        # no alarm
-            {"inputs": [0, -1], "bound": "-3/10"}]))   # vibration >= 0.3
+p = englib.prove(monitor, lambda y, vibration:
+                     (y.normal >= y.alarm) | (vibration >= 0.3),
+                 flow=(0, 1), vibration=(0, 1))
+print("proved:", p.ok)
 ```
 
 ```text
-ACCEPTED proved
+proved: True
 ```
 
 This holds on the whole range of the inputs. The page [`relu-proof`](kinds/relu-proof.md) describes all the
@@ -549,9 +640,6 @@ If something fits, the answer is `sat`.
 In this file, `X_0` and `X_1` are the inputs, `Y_0` and `Y_1` the outputs:
 
 ```python
-from englib_cert.vnnlib import (VnnlibCounterexample,
-                                vnnlib_proof_certificate)
-
 PROPERTY = """
 (declare-const X_0 Real)   ; flow
 (declare-const X_1 Real)   ; vibration
@@ -561,23 +649,25 @@ PROPERTY = """
 (assert (>= X_1 0.0)) (assert (<= X_1 0.3))
 (assert (>= Y_1 Y_0))      ; what must not happen: an alarm
 """
-ask(vnnlib_proof_certificate(PROPERTY, NET))
+print(englib.vnnlib(monitor, PROPERTY).verdicts[0])
 
 try:
-    vnnlib_proof_certificate(PROPERTY.replace("0.3)", "0.4)"), NET)
-except VnnlibCounterexample as e:
-    print("sat: flow %.3f, vibration %.3f" % tuple(map(float, e.input)))
+    englib.vnnlib(monitor, PROPERTY.replace("0.3)", "0.4)"))
+except englib.Disproved as e:
+    print("sat: flow {X_0:.3f}, vibration {X_1:.3f}".format(
+        **e.counterexample))
 ```
 
 ```text
-ACCEPTED unsat
+unsat
 sat: flow 0.544, vibration 0.374
 ```
 
 With a vibration up to 0.3, the property is proved. With 0.4, the search finds a false alarm.
 
-Two warnings:
+Three warnings:
 
+- the property is about the network **in exact arithmetic**, without rounding (section 16);
 - some files describe the *wanted* outputs instead. The text cannot tell you which it is, so read it;
 - Englib accepts a part of the language, described on the page [VNN-LIB properties](vnnlib.md).
 
@@ -593,17 +683,16 @@ It also reads the newer version 2.0 of the language, in which one property may s
 this example,
 two small networks predict the stopping distance of a vehicle. The second one has rounded weights. The
 property says that
-their answers never differ by more than 0.1:
+their answers never differ by more than 0.1. In the short way, give the paths of the files:
 
 ```python
-from englib_cert import ENGLIB_HOME, onnx_vnnlib_proof_certificate
+from englib_cert import ENGLIB_HOME
 
-folder = ENGLIB_HOME / "examples/certificates"
-two = onnx_vnnlib_proof_certificate(
-    {"exact": folder / "onnx/stopping.onnx",
-     "coarse": folder / "onnx/stopping_coarse.onnx"},
-    folder / "onnx/stopping_close.vnnlib", folder=folder)
-print(check([two], base=folder)[0].verdict)
+folder = ENGLIB_HOME / "examples/certificates/onnx"
+two = englib.vnnlib({"exact": folder / "stopping.onnx",
+                     "coarse": folder / "stopping_coarse.onnx"},
+                    folder / "stopping_close.vnnlib")
+print(two.verdicts[0])
 ```
 
 ```text
@@ -611,8 +700,9 @@ unsat
 ```
 
 We tried 431 problems of the yearly competition, from the families with networks that are small enough, with
-two minutes of processor time to search for each. 205 were proved, for 160 a counterexample was found, and 66
-had no answer. The page of [`onnx-vnnlib-proof`](kinds/onnx-vnnlib-proof.md) has the results by family.
+two minutes of processor time to search for each. 221 were proved, for 175 a counterexample was found, and 35
+had no answer. For each answer, at most one of the 13 tools whose answers
+are published says the opposite. The page of [`onnx-vnnlib-proof`](kinds/onnx-vnnlib-proof.md) has the results by family.
 
 ## 15 Trends and sensitivity
 
@@ -624,48 +714,42 @@ would be hard to defend.
 the vibration is below 0 everywhere, the trend is proved. As before, the check calculates a range, here a
 range of slopes.
 
-This check reads the network as a list of operations, called **nodes**. That is the more general form, and
-we use it again in section 19.
+In the short way, name the input, the direction, and the quantity:
+
+```python
+fall = englib.trend(monitor, "vibration", "falls",
+                    of=lambda y: y.normal - y.alarm,
+                    flow=(0, 1), vibration=(0, 1))
+print(fall.ok, "-", fall.summary)
+```
+
+```text
+True - shown in each of 16 boxes that cover the ranges
+```
+
+**Read the answer.** On the whole range at once, the proved range of the slope goes from −34.6 to 3.0. It still
+contains positive values, so the trend is not shown. Englib then cuts the box into smaller ones, until the trend is
+shown in each of them. Twelve equal boxes are enough too:
+
+![Greatest slope on each of the twelve boxes](ml-guide/slopes.svg)
+
+The last step, from the boxes to the whole range, is not in the certificates, and it is short. Fix the flow, and
+raise the
+vibration from box to box. The margin falls in each box, so it falls all the way.
+
+The trend is proved for the network in exact arithmetic. On a device, two results that are very close may come in
+the wrong order, because of rounding (section 16).
+
+**Sensitivity.** The same check tells how far the output can move when an input is a little wrong. For this we
+use the long way. The check reads the network as a list of operations, called **nodes**. That is the more general
+form, and we use it again in section 19. We add one more operation, which calculates the margin, and ask near the
+usual working point:
 
 ```python
 from englib_cert import net_graph_slopes_certificate
 
-nodes = []                       # the same network, as operations
-for i, (W, b) in enumerate(MARGIN):
-    nodes += [{"op": "relu"}] * (i > 0)
-    nodes += [{"op": "dense", "weights": W, "bias": b}]
-
-def falls_with_vibration(low, high):
-    return net_graph_slopes_certificate(
-        nodes=nodes, input_low=low, input_high=high,
-        monotone=[{"output": 0, "input": 1,
-                   "direction": "decreasing"}])
-
-ask(falls_with_vibration([0, 0], [1, 1]))
-
-boxes = [([F(i, 3), F(j, 4)], [F(i + 1, 3), F(j + 1, 4)])
-         for i in range(3) for j in range(4)]
-results = check([falls_with_vibration(*b) for b in boxes])
-print(sum(r.ok for r in results), "of", len(results), "boxes accepted")
-```
-
-```text
-REFUSED  monotone: the slopes of output 0 with respect to input 1 lie in [-34.57205, 3.011712], which does not show it decreasing; a smaller box may
-12 of 12 boxes accepted
-```
-
-**Read the answer.** On the whole range at once, the proved range of the slope still contains positive
-values, so the trend is not shown. Cut into twelve boxes, it is shown in each of them:
-
-![Greatest slope on each of the twelve boxes](ml-guide/slopes.svg)
-
-The last step, from twelve boxes to the whole range, is ours, and it is short. Fix the flow, and raise the
-vibration from box to box. The margin falls in each box, so it falls all the way.
-
-**Sensitivity.** The same check tells how far the output can move when an input is a little wrong. We ask
-near the usual working point:
-
-```python
+nodes = [*monitor.nodes,
+         {"op": "dense", "weights": [[1, -1]], "bias": [0]}]
 c = net_graph_slopes_certificate(
     nodes=nodes, input_low=[F("0.4"), F("0.1")],
     input_high=[F("0.6"), F("0.3")], lipschitz=True)
@@ -744,6 +828,11 @@ bfloat16, sums in 32     0.32275   holds
 pruned below 0.1         0.04160   holds
 weights to 1 decimal     1.74199   not shown
 ```
+
+This is the long way, because we wanted the numbers. To *claim* a gap in the short way, write for example
+`englib.close_to(monitor, "binary16", by=0.2, flow=(0, 1), vibration=(0, 0.3))`. In place of the format, you can
+give another network of the same shape, such as a pruned one. (With a format, `close_to` also rounds the weights to
+it, and adds that part of the gap. In the table, the weights are those of `NET`.)
 
 "Not shown" is about the worst case, in which all the rounding errors push in the same direction. At a
 typical input the difference is usually much smaller.
@@ -826,31 +915,37 @@ What we learn for this network:
 
 ### One certificate for the device
 
-The budget is a good way to think. For a report, one certificate that says it all is better. The check
-[`relu-deployed`](kinds/relu-deployed.md) is about the scores **as the device calculates them**. It takes
-the gap into account by itself:
+The budget is a good way to think. For a report, one proof that says it all is better. In the short way, tell
+`englib.network` **how the network runs**. The claim is then about the scores **as the device calculates them**:
 
 ```python
-from englib_cert import DeployedMarginError, relu_deployed_certificate
-
-claim = dict(layers=NET, input_low=LOW, input_high=HIGH,
-             objective=[-1, 1], bound=0, splits=[32, 4])
 int8 = dict(layers=layers, output_scales=scales,
             input_scale=F(1, 255), input_min=-128, input_max=127,
             rounding="tiesAway")
-ask(relu_deployed_certificate(**claim, fmt="binary16"),
-    relu_deployed_certificate(**claim, integers=int8))
-try:
-    relu_deployed_certificate(**claim, fmt="bfloat16")
-except DeployedMarginError:
-    print("bfloat16: not enough margin")
+for name, how in [("binary16", dict(format="binary16")),
+                  ("int8", dict(integers=int8)),
+                  ("bfloat16", dict(format="bfloat16"))]:
+    device = englib.network(NET, **NAMES, **how)
+    p = englib.prove(device, lambda y: y.normal >= y.alarm,
+                     flow=(0, 1), vibration=(0, 0.3), strict=False)
+    print(name, "proved" if p.ok else "not enough margin")
 ```
 
 ```text
-ACCEPTED proved
-ACCEPTED proved
-bfloat16: not enough margin
+binary16 proved
+int8 proved
+bfloat16 not enough margin
 ```
+
+With `strict=False`, a claim that is not proved gives a result that is not `ok`, in place of an exception. For bfloat16,
+no proof was found, and no input with a false alarm either. The errors *could* add up to more than
+the margin. That they do is not shown. A mixture of formats, such as "bfloat16, sums in 32", is possible only in the
+long way, with `relu_deployed_certificate`.
+
+Behind this are the checks [`net-graph-deployed`](kinds/net-graph-deployed.md) and
+[`relu-deployed`](kinds/relu-deployed.md), which take the gap into account by themselves. In all the
+examples with `englib.proved` and `englib.prove` above, the claim was already about the network as it runs in binary64. To leave the
+rounding out, you must write it: `arithmetic="real"`.
 
 You can now write in a report: *for every flow, and every vibration up to 3 mm/s, the scores calculated in
 half precision, with the sums in any order, never raise an alarm.*
@@ -867,7 +962,6 @@ that we need data: readings for which we know the right answer, and that were no
 
 ```python
 import math, random
-from englib_cert import error_rate_bound_certificate
 
 def items(seed, n):
     """Invented readings: (flow, vibration, is it an alarm?)."""
@@ -879,27 +973,25 @@ def items(seed, n):
         out.append((q, v, int(v > limit)))
     return out
 
-def probabilities(q, v):
-    """Softmax of the two scores."""
-    n, a = map(float, relu_eval(NET, [F(q), F(v)]))
-    p = 1 / (1 + math.exp(n - a))
-    return 1 - p, p
-
-wrong = [int((probabilities(q, v)[1] > 0.5) != bool(y))
+wrong = [(monitor(q, v).largest == "alarm") != bool(y)
          for q, v, y in items(7, 500)]
-c = error_rate_bound_certificate(risk=F(1, 20), outcomes=wrong)
-print(sum(wrong), "errors in", len(wrong), "- bound", c["bound"])
-ask(c)
+print(sum(wrong), "errors in", len(wrong))
+rate = englib.error_rate(wrong, confidence=0.95)
+print("bound", rate.value)
 ```
 
 ```text
-17 errors in 500 - bound 0.0506
-ACCEPTED bounded
+17 errors in 500
+bound 0.0506
 ```
 
 **Read the answer.** The network was wrong 17 times in 500, that is 3.4 %. With other readings it could have
-been 15 or 20. So we do not claim 3.4 %. We claim an upper limit, 5.06 %, with a **confidence** of 95 %
-(`risk` in the code is the rest, 1/20).
+been 15 or 20. So we do not claim 3.4 %. We claim an upper limit, 5.06 %, with a **confidence** of 95 %.
+If you need a given limit, write for example
+`englib.error_rate(wrong, below=0.05)`. Here this raises `NotProven`, because 17 errors are too many for it.
+
+Englib cannot see where the readings come from. They must be a fair sample of what the monitor will meet, and none
+of them may have been used for training. The report says so (`englib.report()`), but only you can check it.
 
 **Where does 5.06 % come from?** Suppose that the true error rate were 5.06 %. How likely would it be to see
 at most 17 errors in 500? The answer is 5 %. For any higher rate it is even less likely. So we reject all
@@ -923,26 +1015,23 @@ L/s. We assume that its error changes by at most 0.25 kPa for each L/s. This is 
 each test also says something about the flows around it:
 
 ```python
-from englib_cert import FewTestsNotShown, few_tests_certificate
-
-flow = [{"name": "flow", "units": "L/s", "low": 2, "high": 10,
-         "minSlope": F(-1, 4), "maxSlope": F(1, 4)}]
-def test(at, measured, predicted):
-    return {"at": [at], "measured": F(measured), "predicted": F(predicted),
-            "uncertainty": F(1, 5)}
-tests = [test(4, "2.55", "2.93")]
+claim = dict(flow=(2, 10), slopes={"flow": 0.25},
+             uncertainty=0.2, max_error=1.2)
+tests = [dict(flow=4, measured=2.55, predicted=2.93)]
 try:
-    few_tests_certificate(flow, tests, max_error=F(6, 5))
-except FewTestsNotShown as e:
-    print("make the next test at a flow of", float(e.point[0]))
-tests.append(test(10, "12.5", "12.6"))
-ask(few_tests_certificate(flow, tests, max_error=F(6, 5)))
+    englib.few_tests(tests, **claim)
+except englib.NotProven as e:
+    print("make the next test at", e.next_test)
+tests.append(dict(flow=10, measured=12.5, predicted=12.6))
+print("proved:", englib.few_tests(tests, **claim).ok)
 ```
 
 ```text
-make the next test at a flow of 10.0
-ACCEPTED proved
+make the next test at {'flow': 10.0}
+proved: True
 ```
+
+`slopes` is what we assume, `uncertainty` is that of each measured value, and `max_error` is the claim.
 
 **Read the answer.** With one test, the claim "the model is wrong by at most 1.2 kPa" is not shown, and the program
 says where the next test helps most. With the second test, the claim holds at *every* flow of the range:
@@ -976,11 +1065,17 @@ that the true answer is inside with a probability that you fix in advance, such 
 
 ![Sorted calibration scores and the threshold](ml-guide/conformal.svg)
 
-In code, for a risk of 5 % and for one of 1 %:
+In code, for a risk of 5 % and for one of 1 %. This is the long way; there is no short one yet:
 
 ```python
 from englib_cert import (conformal_coverage_certificate,
                          conformal_threshold, prediction_set)
+
+def probabilities(q, v):
+    """Softmax of the two scores."""
+    n, a = monitor(q, v)
+    p = 1 / (1 + math.exp(n - a))
+    return 1 - p, p
 
 # Calibration: how badly does the true answer score? (0 is perfect)
 scores = [round(1 - probabilities(q, v)[y], 4)
@@ -1041,8 +1136,8 @@ networks use this.
 
 ### First with ranges
 
-Networks are often exchanged in files of the ONNX format. `onnx_nodes` reads such a file. Then we take one
-image, find its class, and ask: **does the class stay the same if every pixel changes by up to 0.02?** The
+Networks are often exchanged in files of the ONNX format. We begin with the long way, to see the operations.
+`onnx_nodes` reads such a file. Then we take one image, find its class, and ask: **does the class stay the same if every pixel changes by up to 0.02?** The
 box is the set of all these changed images. The margin is "score of the best class − score of the second".
 
 ```python
@@ -1077,37 +1172,35 @@ The margin stays above 0.269, so the second class never wins.
 ### Then with lines and cases
 
 If each pixel may change by 0.15, ranges are not enough any more. The check
-[`net-graph-proof`](kinds/net-graph-proof.md) uses lines and cases, as in sections 7 and 8, now on a graph:
+[`net-graph-proof`](kinds/net-graph-proof.md) uses lines and cases, as in sections 7 and 8, now on a graph. This
+question is so common that it has a function of its own in the short way:
 
 ```python
-from englib_cert import GraphCounterexample, net_graph_proof_certificate
+wide = [[max(F(0), p - F("0.15")) for p in image],
+        [min(F(1), p + F("0.15")) for p in image]]
+print(f"intervals: margin at least"
+      f" {float(graph_bounds(margin, *wide)[0][0]):.2f}")
 
-def images(eps):
-    return dict(input_low=[max(F(0), p - eps) for p in image],
-                input_high=[min(F(1), p + eps) for p in image])
-
-wide = images(F("0.15"))
-lowest = graph_bounds(margin, wide["input_low"], wide["input_high"])[0][0]
-print(f"intervals: margin at least {float(lowest):.2f}")
-others = [k for k in range(3) if k != best]
-claims = [([int(j == k) - int(j == best) for j in range(3)], 0)
-          for k in others]                      # no other class wins
-ask(net_graph_proof_certificate(nodes=net, claims=claims, **wide))
+cnn = englib.network(ENGLIB_HOME / "examples/models/small_cnn.onnx")
+same = englib.same_class(cnn, image, 0.15, low=0, high=1)
+print("proved: always class", same.value)
 try:
-    net_graph_proof_certificate(nodes=net, claims=claims, **images(F("0.5")))
-except GraphCounterexample as e:
-    y = graph_eval(net, e.input)
-    print("change of 0.5: an image becomes class", y.index(max(y)))
+    englib.same_class(cnn, image, 0.5, low=0, high=1)
+except englib.Disproved as e:
+    print("change of 0.5: an image becomes class",
+          e.output.index(max(e.output)))
 ```
 
 ```text
 intervals: margin at least -0.44
-ACCEPTED proved
+proved: always class 2
 change of 0.5: an image becomes class 0
 ```
 
-With ranges, the lowest margin was −0.44, so nothing was shown. With lines, the claim is proved. For a
-change of 0.5 it is false, and the search returns an image that changes class.
+The third argument is the greatest change of each pixel, and `low` and `high` keep the brightness between 0 and 1.
+
+With ranges, the lowest margin was −0.44, so nothing was shown. With lines, the claim is proved, here for the
+network as it runs in the format of its file, binary32. For a change of 0.5 it is false, and the search returns an image that changes class.
 
 Going back from the output helps especially at residual connections. There, the same value arrives along two
 paths. Ranges treat the two paths as independent. Coefficients know that they belong together:
@@ -1116,25 +1209,26 @@ paths. Ranges treat the two paths as independent. Coefficients know that they be
 
 ### And on the device
 
-The check [`net-graph-deployed`](kinds/net-graph-deployed.md) proves the same claim for the scores as
-calculated in half precision:
+On another device, the same network may run in half precision. We tell it to `englib.network`, and ask again. The
+check behind this is [`net-graph-deployed`](kinds/net-graph-deployed.md):
 
 ```python
-from englib_cert import net_graph_deployed_certificate
-
-half = net_graph_deployed_certificate(nodes=net, claims=claims, fmt="binary16",
-                                      **images(F("0.12")))
-ask(half)
-ask(dict(half, format="bfloat16"))              # a coarser format: the proof does not hold
+for fmt in ("binary16", "bfloat16"):
+    device = englib.network(cnn, format=fmt)
+    try:
+        englib.same_class(device, image, 0.12, low=0, high=1)
+        print(fmt, "proved")
+    except englib.NotProven as e:
+        print(fmt, "not proved:", type(e).__name__)
 ```
 
 ```text
-ACCEPTED proved
-REFUSED  not proved: claim 0 at the leaf at the root: the backward bound leaves room for -0.390928, which must be at least 0; split more or give better slopes
+binary16 proved
+bfloat16 not proved: NotProven
 ```
 
-In binary16 the claim holds. In the last line we change only the name of the format, to the coarser
-bfloat16. The same evidence is then not enough, and the checker refuses.
+In binary16 the claim holds. In the coarser bfloat16, no proof was found, and no counterexample either (that would be
+`Disproved`): the rounding errors may be larger than the margin.
 
 **One thing to verify yourself.** The function that reads ONNX files is ordinary Python, and it is not
 proved. The certificate is about the nodes that it returns. So compare a few outputs with those of your own
@@ -1173,14 +1267,14 @@ In detail:
 ### How large
 
 This check calculates two bounds for each neuron that matters. It takes up to 256 of them back through the
-network together, in one pass, so it reaches larger networks than `relu-proof`:
+network together, in one pass, so it reaches large networks:
 
 | Network, for images of 8 × 8 pixels | Neurons | Weights | Check | Memory |
 |---|---|---|---|---|
 | plain layers, 6 × 256 | 1,536 | 0.35 million | 3 s | 150 MB |
 | convolutions, 16 channels | 3,328 | 0.3 million | 2.4 s | 120 MB |
-| plain layers, 6 × 1024 | 6,144 | 5.3 million | 55 s | 1.7 GB |
-| convolutions, 64 channels | 13,312 | 4.5 million | 140 s | 1.7 GB |
+| plain layers, 6 × 1024 | 6,144 | 5.3 million | 33 s | 0.8 GB |
+| convolutions, 64 channels | 13,312 | 4.5 million | 38 s | 0.6 GB |
 
 The times are the work of all processor cores added up. Each row is one certificate for nine claims: the
 right class beats each of the nine others. Read the table with care: for the two largest networks, each pixel
@@ -1259,7 +1353,8 @@ in a larger region, use a chain: each region leads into the next one, and the la
 The network is a single tanh, whose command is always between −1 and 1:
 
 ```python
-from englib_cert import neural_loop_certificate, neural_loop_regions
+from englib_cert import (GraphCounterexample, neural_loop_certificate,
+                         neural_loop_regions)
 
 plant = dict(A=[[F(3, 2)]], B=[[1]], disturbance=[F(1, 20)], measurement_error=[F(1, 50)],
              nodes=[{"op": "tanh"}, {"op": "dense", "weights": [[-1]], "bias": [0]}])
@@ -1536,8 +1631,24 @@ through a loop.
 
 ![Certificates in a project](ml-guide/workflow.svg)
 
-Keep the certificates next to the model, and let your continuous integration check them at
-each change. `check(certificates, report=True)` returns a report with the version of Englib, the name of the
+**The short way does this for you.** `englib.proved` stores each proof beside your program, in `englib_proofs`:
+one file that says what was proved, and its certificate. Commit them. The environment variable `ENGLIB_MODE` says
+what happens where the program runs:
+
+| Where | `ENGLIB_MODE` | What happens at the first call |
+|---|---|---|
+| on your machine | `auto` (or not set) | the stored proof is used if network, claim and ranges are the same; otherwise a new one is searched |
+| in continuous integration | `check` | nothing is searched; the checker verifies the stored certificate again |
+| in service | `stored` | nothing is searched, and the checker is not needed; the stored file is trusted |
+
+In the last two, a proof that is missing or no longer fits the network raises `StaleProof`. So if somebody trains the
+network again and forgets the proof, the tests that call the function fail. The command `englib check .` does this for all the functions of a
+project, without any test, and `pytest --englib` makes a test of each one ([daily usage](daily-usage.md)). The page
+[stored proofs](stored-proofs.md) describes the files, also for other languages.
+
+**With certificates of any kind**, keep them next to the model, and let your continuous integration check them at
+each change. `englib.require(certificate)` raises an exception unless the checker accepts it.
+`check(certificates, report=True)` returns a report with the version of Englib, the name of the
 Lean theorem, and a fingerprint (SHA-256) of each certificate, so that you can show later exactly what was
 checked.
 
@@ -1734,8 +1845,8 @@ hard in general, even for very simple networks: it is *NP-complete*
 
 ### Measurements
 
-These are trained networks, checked with `relu-proof`. For larger ones, use `net-graph-proof`: its times are in
-section 19. "5 inputs, 2 × 50" means two hidden layers of 50 neurons. The *radius* is how
+These are trained networks, checked with an earlier version of `relu-proof`. Since then the check of the larger ones
+has become much faster: up to 40 times for 6 × 256. For still larger networks, see the times in section 19. "5 inputs, 2 × 50" means two hidden layers of 50 neurons. The *radius* is how
 far each input may move, on a scale where the inputs go from 0 to 1. The larger networks were measured on a
 shared computer, so read the times as orders of magnitude.
 
@@ -1762,7 +1873,7 @@ What the measurements show:
 - **The radius decides.** On the same network, a radius of 0.12 in place of 0.05 raised the leaves from 9 to
   2502.
 - **The width and the depth decide the cost of a check.** The checker goes back through the network for
-  each unstable neuron: `relu-proof` for one at a time, `net-graph-proof` for up to 256 together. For plain layers this grows with the cube of the width and the square of the depth.
+  each unstable neuron, today for up to 256 of them together. For plain layers this grows with the cube of the width and the square of the depth.
   In convolutions each neuron reads few others, so it is cheaper.
 - **Lines are worth the effort.** On the residual network, ranges prove none of eight images at any radius
   that we tried. Lines prove seven at the radius 0.05. The eighth claim is false, and the search returns the
@@ -2348,6 +2459,10 @@ No. The checker is a program of its own for Linux, macOS and Windows, with packa
 **Can a certificate be part of a safety case?**
 Yes, as evidence for one precise claim. It does not replace the argument around it. The check
 [`assurance-case`](kinds/assurance-case.md) helps to structure one.
+
+**What happens if the network is trained again?**
+With `englib.proved`, the stored proof no longer fits, because it holds a fingerprint of the weights. On your
+machine a new proof is searched. In continuous integration and in service, the program raises `StaleProof`.
 
 **How do I know that the device has the same weights as the certificate?**
 The report contains a fingerprint (SHA-256) of the certificate. Comparing the weights with the device is a

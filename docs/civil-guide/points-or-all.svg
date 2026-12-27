@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 364" width="440" height="364" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>A few cases, or every load and span in the ranges</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="364" fill="#ffffff"/><text x="8.0" y="18.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Load (kN/m)</text>
+<line x1="62.0" y1="268.0" x2="424.0" y2="268.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="54.0" y="273.0" font-size="13" text-anchor="end" fill="#555555">18</text>
+<line x1="62.0" y1="221.2" x2="424.0" y2="221.2" stroke="#d9d9d9" stroke-width="1"/>
+<text x="54.0" y="226.2" font-size="13" text-anchor="end" fill="#555555">20</text>
+<line x1="62.0" y1="174.4" x2="424.0" y2="174.4" stroke="#d9d9d9" stroke-width="1"/>
+<text x="54.0" y="179.4" font-size="13" text-anchor="end" fill="#555555">22</text>
+<line x1="62.0" y1="127.6" x2="424.0" y2="127.6" stroke="#d9d9d9" stroke-width="1"/>
+<text x="54.0" y="132.6" font-size="13" text-anchor="end" fill="#555555">24</text>
+<line x1="62.0" y1="80.8" x2="424.0" y2="80.8" stroke="#d9d9d9" stroke-width="1"/>
+<text x="54.0" y="85.8" font-size="13" text-anchor="end" fill="#555555">26</text>
+<line x1="62.0" y1="34.0" x2="424.0" y2="34.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="54.0" y="39.0" font-size="13" text-anchor="end" fill="#555555">28</text>
+<path d="M218.9 35.0 L221.9 37.1 L224.9 39.2 L227.9 41.3 L230.9 43.4 L234.0 45.5 L237.0 47.6 L240.0 49.7 L243.0 51.8 L246.0 53.8 L249.0 55.8 L252.1 57.9 L255.1 59.9 L258.1 61.9 L261.1 63.9 L264.1 65.9 L267.1 67.9 L270.2 69.9 L273.2 71.8 L276.2 73.8 L279.2 75.7 L282.2 77.7 L285.2 79.6 L288.2 81.5 L291.3 83.4 L294.3 85.3 L297.3 87.2 L300.3 89.1 L303.3 91.0 L306.4 92.8 L309.4 94.7 L312.4 96.5 L315.4 98.4 L318.4 100.2 L321.4 102.0 L324.5 103.8 L327.5 105.6 L330.5 107.4 L333.5 109.2 L336.5 111.0 L339.5 112.8 L342.6 114.6 L345.6 116.3 L348.6 118.1 L351.6 119.8 L354.6 121.5 L357.6 123.3 L360.7 125.0 L363.7 126.7 L366.7 128.4 L369.7 130.1 L372.7 131.8 L375.7 133.4 L378.8 135.1 L381.8 136.8 L384.8 138.4 L387.8 140.1 L390.8 141.7 L393.8 143.3 L396.9 145.0 L399.9 146.6 L402.9 148.2 L405.9 149.8 L408.9 151.4 L411.9 153.0 L414.9 154.6 L418.0 156.1 L421.0 157.7 L424.0 159.3 L424.0 34.0 L218.9 34.0 Z" fill="url(#h)" stroke="none" stroke-width="0"/>
+<path d="M218.9 35.0 L221.9 37.1 L224.9 39.2 L227.9 41.3 L230.9 43.4 L234.0 45.5 L237.0 47.6 L240.0 49.7 L243.0 51.8 L246.0 53.8 L249.0 55.8 L252.1 57.9 L255.1 59.9 L258.1 61.9 L261.1 63.9 L264.1 65.9 L267.1 67.9 L270.2 69.9 L273.2 71.8 L276.2 73.8 L279.2 75.7 L282.2 77.7 L285.2 79.6 L288.2 81.5 L291.3 83.4 L294.3 85.3 L297.3 87.2 L300.3 89.1 L303.3 91.0 L306.4 92.8 L309.4 94.7 L312.4 96.5 L315.4 98.4 L318.4 100.2 L321.4 102.0 L324.5 103.8 L327.5 105.6 L330.5 107.4 L333.5 109.2 L336.5 111.0 L339.5 112.8 L342.6 114.6 L345.6 116.3 L348.6 118.1 L351.6 119.8 L354.6 121.5 L357.6 123.3 L360.7 125.0 L363.7 126.7 L366.7 128.4 L369.7 130.1 L372.7 131.8 L375.7 133.4 L378.8 135.1 L381.8 136.8 L384.8 138.4 L387.8 140.1 L390.8 141.7 L393.8 143.3 L396.9 145.0 L399.9 146.6 L402.9 148.2 L405.9 149.8 L408.9 151.4 L411.9 153.0 L414.9 154.6 L418.0 156.1 L421.0 157.7 L424.0 159.3" fill="none" stroke="#d9702b" stroke-width="2.5"/>
+<rect x="122.3" y="104.2" width="120.7" height="117.0" rx="0" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="2.5"/>
+<circle cx="122.3" cy="221.2" r="4" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="122.3" cy="162.7" r="4" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="122.3" cy="104.2" r="4" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="182.7" cy="221.2" r="4" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="182.7" cy="162.7" r="4" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="182.7" cy="104.2" r="4" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="243.0" cy="221.2" r="4" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="243.0" cy="162.7" r="4" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="243.0" cy="104.2" r="4" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<rect x="309.4" y="48.0" width="106.0" height="24.0" rx="3" fill="#ffffff" stroke="#d9702b" stroke-width="1"/>
+<text x="362.4" y="65.0" font-size="13" text-anchor="middle" fill="#191919">stress too high</text>
+<text x="182.7" y="200.5" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">all proved</text>
+<text x="62.0" y="286.0" font-size="13" text-anchor="middle" fill="#555555">5.6</text>
+<text x="122.3" y="286.0" font-size="13" text-anchor="middle" fill="#555555">5.8</text>
+<text x="182.7" y="286.0" font-size="13" text-anchor="middle" fill="#555555">6.0</text>
+<text x="243.0" y="286.0" font-size="13" text-anchor="middle" fill="#555555">6.2</text>
+<text x="303.3" y="286.0" font-size="13" text-anchor="middle" fill="#555555">6.4</text>
+<text x="363.7" y="286.0" font-size="13" text-anchor="middle" fill="#555555">6.6</text>
+<text x="424.0" y="286.0" font-size="13" text-anchor="middle" fill="#555555">6.8</text>
+<text x="243.0" y="305.0" font-size="13" text-anchor="middle" fill="#555555">span (m)</text>
+<circle cx="14.0" cy="331.0" r="4" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<text x="24.0" y="336.0" font-size="13" text-anchor="start" fill="#191919">nine cases, calculated one by one</text>
+<rect x="248.0" y="324.0" width="18.0" height="14.0" rx="0" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="2"/>
+<text x="272.0" y="336.0" font-size="13" text-anchor="start" fill="#191919">all cases, one proof</text></svg>

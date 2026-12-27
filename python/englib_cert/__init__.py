@@ -102,6 +102,7 @@ kind                                   producers
 ``cornering``                          ``cornering_certificate``
 ``cost-index``                         ``cost_index_certificate``
 ``coulomb-blockade``                   ``coulomb_blockade_certificate``
+``covering-array``                     ``covering_certificate``
 ``crack``                              ``crack_certificate``
 ``crash-pulse``                        ``crash_pulse_certificate``
 ``creep-strain``                       ``creep_strain_certificate``
@@ -121,6 +122,7 @@ kind                                   producers
 ``deadweight``                         ``deadweight_certificate``
 ``derating``                           ``derating_certificate``
 ``design-code``                        ``design_code_certificate``
+``design-of-experiments``              ``experiment_certificate``
 ``detection-limit``                    ``detection_limit_certificate``
 ``diafiltration``                      ``diafiltration_certificate``
 ``diffusion-time``                     ``diffusion_time_certificate``
@@ -306,6 +308,7 @@ kind                                   producers
 ``nyquist-rate``                       ``nyquist_rate_certificate``
 ``onnx-vnnlib-proof``                  ``onnx_vnnlib_proof_certificate``
 ``operating-range``                    ``operating_range_certificate``
+``optimal-design``                     ``optimal_design_certificate``
 ``orbit-period``                       ``orbit_period_certificate``
 ``orbit-transfer``                     ``orbit_transfer_certificate``
 ``order-cost``                         ``order_cost_certificate``
@@ -956,6 +959,11 @@ from .core import (  # noqa: F401
     wet_steam_certificate,
     wet_turbine_certificate,
 )
+from .covering import (  # noqa: F401
+    CoveringGap,
+    covering_certificate,
+    covering_plan,
+)
 from .craft_checks import (  # noqa: F401
     eclipse_battery_certificate,
     light_tie_certificate,
@@ -1042,6 +1050,13 @@ from .error_accumulation import (  # noqa: F401
 from .evacuation import (  # noqa: F401
     evacuation,
     evacuation_certificate,
+)
+from .experiments import (  # noqa: F401
+    ExperimentConfused,
+    estimate_effects,
+    experiment_certificate,
+    factorial_plan,
+    fractional_plan,
 )
 from .explicit_step import (  # noqa: F401
     explicit_step_certificate,
@@ -1425,9 +1440,19 @@ from .optimal import (  # noqa: F401
     lqr_cost_bounds,
     lqr_gain,
 )
+from .optimal_design import (  # noqa: F401
+    OptimalDesignNotShown,
+    optimal_design_certificate,
+    optimal_plan,
+    quadratic_model,
+    relative_efficiency,
+)
 from .ore_checks import (  # noqa: F401
     cutoff_grade_certificate,
     oxide_reduction_certificate,
+)
+from .other_verifiers import (  # noqa: F401
+    verifier_hints,
 )
 from .otherengineering import (  # noqa: F401
     conveyor_certificate,

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 324" width="440" height="324" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>Three meshes show how far the result still is from the exact one</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="324" fill="#ffffff"/><rect x="14.0" y="26.0" width="108.0" height="54.0" rx="0" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<line x1="32.0" y1="26.0" x2="32.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="50.0" y1="26.0" x2="50.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="68.0" y1="26.0" x2="68.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="86.0" y1="26.0" x2="86.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="104.0" y1="26.0" x2="104.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="14.0" y1="44.0" x2="122.0" y2="44.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="14.0" y1="62.0" x2="122.0" y2="62.0" stroke="#555555" stroke-width="0.7"/>
+<text x="68.0" y="18.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">coarse</text>
+<rect x="160.0" y="26.0" width="108.0" height="54.0" rx="0" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<line x1="169.0" y1="26.0" x2="169.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="178.0" y1="26.0" x2="178.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="187.0" y1="26.0" x2="187.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="196.0" y1="26.0" x2="196.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="205.0" y1="26.0" x2="205.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="214.0" y1="26.0" x2="214.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="223.0" y1="26.0" x2="223.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="232.0" y1="26.0" x2="232.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="241.0" y1="26.0" x2="241.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="250.0" y1="26.0" x2="250.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="259.0" y1="26.0" x2="259.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="160.0" y1="35.0" x2="268.0" y2="35.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="160.0" y1="44.0" x2="268.0" y2="44.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="160.0" y1="53.0" x2="268.0" y2="53.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="160.0" y1="62.0" x2="268.0" y2="62.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="160.0" y1="71.0" x2="268.0" y2="71.0" stroke="#555555" stroke-width="0.7"/>
+<text x="214.0" y="18.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">medium</text>
+<rect x="306.0" y="26.0" width="108.0" height="54.0" rx="0" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<line x1="310.5" y1="26.0" x2="310.5" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="315.0" y1="26.0" x2="315.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="319.5" y1="26.0" x2="319.5" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="324.0" y1="26.0" x2="324.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="328.5" y1="26.0" x2="328.5" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="333.0" y1="26.0" x2="333.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="337.5" y1="26.0" x2="337.5" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="342.0" y1="26.0" x2="342.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="346.5" y1="26.0" x2="346.5" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="351.0" y1="26.0" x2="351.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="355.5" y1="26.0" x2="355.5" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="360.0" y1="26.0" x2="360.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="364.5" y1="26.0" x2="364.5" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="369.0" y1="26.0" x2="369.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="373.5" y1="26.0" x2="373.5" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="378.0" y1="26.0" x2="378.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="382.5" y1="26.0" x2="382.5" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="387.0" y1="26.0" x2="387.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="391.5" y1="26.0" x2="391.5" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="396.0" y1="26.0" x2="396.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="400.5" y1="26.0" x2="400.5" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="405.0" y1="26.0" x2="405.0" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="409.5" y1="26.0" x2="409.5" y2="80.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="306.0" y1="30.5" x2="414.0" y2="30.5" stroke="#555555" stroke-width="0.7"/>
+<line x1="306.0" y1="35.0" x2="414.0" y2="35.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="306.0" y1="39.5" x2="414.0" y2="39.5" stroke="#555555" stroke-width="0.7"/>
+<line x1="306.0" y1="44.0" x2="414.0" y2="44.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="306.0" y1="48.5" x2="414.0" y2="48.5" stroke="#555555" stroke-width="0.7"/>
+<line x1="306.0" y1="53.0" x2="414.0" y2="53.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="306.0" y1="57.5" x2="414.0" y2="57.5" stroke="#555555" stroke-width="0.7"/>
+<line x1="306.0" y1="62.0" x2="414.0" y2="62.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="306.0" y1="66.5" x2="414.0" y2="66.5" stroke="#555555" stroke-width="0.7"/>
+<line x1="306.0" y1="71.0" x2="414.0" y2="71.0" stroke="#555555" stroke-width="0.7"/>
+<line x1="306.0" y1="75.5" x2="414.0" y2="75.5" stroke="#555555" stroke-width="0.7"/>
+<text x="360.0" y="18.0" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">fine</text>
+<line x1="20.0" y1="150.3" x2="430.0" y2="150.3" stroke="#d9702b" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="24.0" y="142.3" font-size="13" text-anchor="start" fill="#191919">estimate of the exact value: 17.57 mm</text>
+<path d="M68.0 242.2 L214.0 174.6 L360.0 156.4" fill="none" stroke="#1f5fa8" stroke-width="1.5"/>
+<circle cx="68.0" cy="242.2" r="6" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<text x="68.0" y="266.2" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">16.86</text>
+<circle cx="214.0" cy="174.6" r="6" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<text x="214.0" y="198.6" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">17.38</text>
+<circle cx="360.0" cy="156.4" r="6" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<text x="360.0" y="180.4" font-size="14" text-anchor="middle" fill="#191919" font-weight="700">17.52</text>
+<text x="8.0" y="304.0" font-size="13" text-anchor="start" fill="#555555">Deflection in mm. Each mesh has cells half as large as the last.</text></svg>
