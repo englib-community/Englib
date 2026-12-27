@@ -300,7 +300,8 @@ def full : Array GraphStepLit :=
     "(assert (== U[0,0] V[0,0]))(assert (< Q[0,0] (- P[0,0] 0.01)))") #[#[ranges, leaf]] t ==
   "unsat 1") == [false, true]
 -- twins that do not exist
-#guard ["give [first", "must exist", "must exist"] == [#[1, 5], #[5, 1, 4], #[1, 5, 90]].map fun t =>
+#guard ["give [first", "must exist", "must exist"] ==
+  [#[1, 5], #[5, 1, 4], #[1, 5, 90]].map fun t =>
   let e := verdict (two clip) (twice "equal-to" "(assert (< Q[0,0] P[0,0]))") #[full] (some #[t])
   if has e "give [first" then "give [first" else if has e "must exist" then "must exist" else e
 -- the inner tensor: P = R[0,0] - R[0,1]

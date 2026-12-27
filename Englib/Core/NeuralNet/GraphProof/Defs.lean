@@ -138,8 +138,8 @@ def affineBounds (T : IRows) (b l u : Array Rat) : Array (Int × Int × Int) :=
   Array.zipWith (fun row bi => rowBounds T.den bi (rowSums L U M row)) T.rows b
 
 /-- The least and the greatest value of a row over a box, as `rowSums` finds them, side by side in
-one integer, `K` bits apart: entry `j` of `P` holds the lower end of input `j` and then the upper one,
-entry `j` of `N` the same two the other way round. One product serves both. -/
+one integer, `K` bits apart: entry `j` of `P` holds the lower end of input `j` and then the upper
+one, entry `j` of `N` the same two the other way round. One product serves both. -/
 def rowPair (P N : Array Int) (row : Array (Nat × Int)) : Int :=
   row.foldl (fun s p => s + p.2 * (if 0 ≤ p.2 then at0 P p.1 else at0 N p.1)) 0
 
