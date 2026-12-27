@@ -6,9 +6,131 @@ check it. Englib works the claim out again with exact fractions and a proof in L
 
 You need Python 3 with numpy and scipy, and the checker: either the compiled one,
 `pip install "englib-cert[numpy,check]"` (nothing else to install), or Englib built once
-(`lake exe cache get && lake build`). Every example below is in
-[`examples/python/daily_usage.py`](../examples/python/daily_usage.py), with its real output.
-The data are invented but typical.
+(`lake exe cache get && lake build`). The data on this page are invented but typical.
+
+## A claim beside your function
+
+The shortest useful example: say what must be true, above the function that computes it.
+
+```python
+import englib
+
+@englib.proved(w=(20e3, 25e3), L=(5.8, 6.2), ensures=lambda s: s <= 235e6)
+def stress(w, L):
+    """Bending stress (Pa) of a beam: w L² / 8 / W, with W = 557 cm³."""
+    return w * L**2 / 8 / 557e-6
+
+stress(22e3, 6.0)       # 177.7e6: the result, as before
+stress(22e3, 6.5)       # raises englib.OutsideProof
+```
+
+```text
+OutsideProof: L = 6.5 is outside the proved range, 5.8 to 6.2: nothing is proved for this call
+```
+
+`w` and `L` have a range each, and `ensures` is the claim about the result `s`. The **first call** proves the claim
+for every load and every span in the ranges, and stores the proof in the folder `englib_proofs`. **Nothing else
+happens when it is proved.** Each later call only checks that its inputs are in the ranges.
+
+If the claim is false, you get the inputs that break it. Here the spans go up to 6.6 m:
+
+```text
+Disproved: claims_beside_code.longer: result <= 235000000, for w from 20000 to 25000, L from 5.8 to 6.6: at w = 25000,
+L = 6.6 the result is 244390000. A fix that passes the check: keep L at 6.471 or less (now up to 6.6).
+```
+
+### The same for a neural network
+
+`englib.network` takes the layers (weights and biases, with a ReLU between them), the path of an ONNX file, or a
+PyTorch `Sequential`. This one watches a pump:
+
+```python
+monitor = englib.network(layers, inputs=["flow", "vibration"], outputs=["normal", "alarm"])
+
+@englib.proved(flow=(0, 1), vibration=(0, 0.3), ensures=lambda y: y.normal > y.alarm)
+def answer(flow, vibration):
+    return monitor(flow, vibration)
+
+answer(0.5, 0.2).largest        # "normal"
+```
+
+The claim is about the network **as it runs**, with the rounding of its number format. If you train it again, the old
+proof is not used: the call raises `StaleProof` until you read the network again and prove the claim again.
+
+The function must return the output of the network as it is. The network must get the inputs as they are. Anything
+else would not be what was proved, and raises an exception.
+
+### Claims
+
+| You want | Write |
+|---|---|
+| one limit, or two | `lambda s: s <= 235e6`, `lambda s: abs(s) <= 235e6` |
+| both of two claims | `lambda y: (y.a > 0) & (y.b < 1)`, or a list `[y.a > 0, y.b < 1]` |
+| at least one of two claims | the same with a vertical bar in place of `&` |
+| the greatest output | `lambda y: y.wins("normal")`, `y.wins("normal", by=0.5)` |
+| a claim that names an input | `lambda y, vibration: y.alarm <= 10 * vibration` |
+
+Put each comparison in parentheses. Python cannot pass `and`, `or`, `not`, `if` and `0 < y.a < 1` to Englib. They
+raise an exception; they are never read in another way. For a design formula, the claim is one or more limits of the
+result.
+
+### What can go wrong
+
+| Exception | What it means |
+|---|---|
+| `Disproved` | the claim is false; `.counterexample` has the inputs, and `.output` the result there |
+| `NotProven` | no proof was found, and no counterexample. The claim may be true. (`Disproved` is a `NotProven` too) |
+| `OutsideProof` | nothing is proved for this call: an input is outside its range, or is not a number |
+| `StaleProof` | the stored proof is missing, damaged, or about another network, formula, claim or range |
+| `CheckerMissing` | the checker is not installed or gave no clear answer; nothing was decided |
+
+`englib.EnglibError` stands for all of them.
+
+### On your machine, in tests, in service
+
+Commit the folder `englib_proofs` with your program. The environment variable `ENGLIB_MODE`, or the argument `mode`,
+says what the first call does:
+
+- `auto` (the default): it uses the stored proof if it is about the same function, claim and ranges. Otherwise it
+  searches a new one and stores it;
+- `check`, for tests and continuous integration: it never searches. The checker verifies the stored certificate again;
+- `stored`, for a program in service: it never searches and does not need the checker. **The stored file is then
+  trusted**, so let your tests run with `check`.
+
+`stress.prove()` proves the claim now, without a call. The page [stored proofs](stored-proofs.md) describes the files
+and what a reader checks, for all languages.
+
+### Common questions about a model
+
+Each of these gives a `Proof`, or raises:
+
+```python
+englib.same_class(monitor, reading, 0.1)              # same answer when each input changes by 0.1?
+englib.trend(monitor, "vibration", "rises", of=lambda y: y.alarm, flow=(0, 1), vibration=(0, 0.3))
+englib.close_to(monitor, "binary16", by=0.02, flow=(0, 1), vibration=(0, 0.3))     # or a pruned network
+englib.error_rate(wrong, below=0.01, confidence=0.95)         # wrong: True or False for each test item
+englib.few_tests(tests, flow=(2, 10), slopes={"flow": 0.25}, uncertainty=0.2, max_error=1.2)
+englib.vnnlib("network.onnx", "property.vnnlib")
+englib.require(certificate)                           # any certificate, from any program
+```
+
+When `few_tests` cannot show the claim, the exception says where the next test helps most (`.next_test`). Its
+`slopes` are what you assume about reality: Englib cannot check them. `trend`, `vnnlib` and `close_to` with another
+network are about exact arithmetic, without rounding. The [machine-learning guide](machine-learning.md) explains all
+of this.
+
+### What was assumed
+
+A proof takes some things for granted, for example that the formula is the right model. A success is silent, but it
+leaves a line in the report of the program:
+
+```python
+print(englib.report())      # proved, not proved, skipped, assumed
+```
+
+Most examples so far are in [`examples/python/claims_beside_code.py`](../examples/python/claims_beside_code.py). The
+rest of this page is about results that you computed with another tool. Its examples are in
+[`examples/python/daily_usage.py`](../examples/python/daily_usage.py), with their real output.
 
 ## Is this steel beam strong enough, and stiff enough?
 
@@ -30,6 +152,8 @@ stress.check()       # checks every load and span in the ranges, not just a few
 ```text
 PROVED      stress at most 235 MPa: 151 to 216 MPa over all loads and spans
 ```
+
+`robust` proves only when you call `.check()`, and does not guard the calls; `proved`, above, does both.
 
 If the span can reach 6.6 m, the answer gives the worst case and a fix:
 
@@ -200,7 +324,7 @@ problem. Pass `strict=False` to get the `Proof` back instead.
 ```python
 with englib.checks() as block:
     englib.solve(K, f, u, limit=0.018)
-    stress.check()
+    stress.check()                  # with proved: answer.prove()
 print(block)        # one line per check; raises at the end if one failed
 ```
 
@@ -222,6 +346,7 @@ an `int` is exact. So the check is about the numbers you see.
 | `scipy.optimize.brentq` | `englib.root(g, x, unique=True, **other_inputs)` | the equation has a solution within 1e-6 of `x`, and only one there |
 | `scipy.optimize.linprog` | `englib.linprog(c, A_ub, b_ub, A_eq, b_eq)` | the plan meets every limit and no plan is cheaper |
 | `scipy.integrate.solve_ivp` | `englib.ivp(rhs, sol, high=[1.5], q=0.05)` | the true solution stays near the computed path, and below 1.5 |
+| a neural network | `@englib.proved(...)`, `englib.same_class(...)`, … | the claim holds for **every** input in the ranges |
 | an LMI solver (cvxpy, MATLAB, scipy) | `englib.lyapunov([A1, A2], P)` | `V(x) = xᵀPx` shrinks by `ρ < 1` at every step, whatever the mode |
 
 ## MATLAB and Octave
@@ -285,8 +410,8 @@ and the producers in `python/englib_cert`.
 [Examples by problem](examples-by-problem.md) lists about 240 examples by topic, each with the
 question it answers.
 
-* [`examples/python/daily_usage.py`](../examples/python/daily_usage.py): every problem on this
-  page, each with a case that is proved and a case that is refused.
+* [`examples/python/daily_usage.py`](../examples/python/daily_usage.py): every problem of this
+  page after its first section, each with a case that is proved and a case that is refused.
 * [`examples/python/Englib_daily_usage.ipynb`](../examples/python/Englib_daily_usage.ipynb) (a
   notebook) and [`examples/matlab/daily_usage.m`](../examples/matlab/daily_usage.m) (MATLAB or
   Octave): the frame, the beam's stress, the friction factor, the dispatch and the tank.

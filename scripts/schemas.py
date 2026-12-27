@@ -35,6 +35,8 @@ SCHEMAS = ROOT / "schemas"
 BASE = "https://englib-community.github.io/Englib/schemas/"
 COMBINED = "englib-certificate.schema.json"
 COMMON = "common.schema.json"               # shared definitions, not a kind
+#: The file of a stored proof (docs/stored-proofs.md), which is not a certificate.
+STORED = "stored-proof.schema.json"
 DEFAULT_KIND = "truss-equilibrium"          # certificates without "kind"
 FIELDS_LEAN = ROOT / "Englib" / "Cert" / "Fields.lean"
 # Kinds read with more than one Lean structure (the others match one structure exactly).
@@ -158,7 +160,7 @@ def kind_files() -> dict[str, str]:
     """Each certificate kind and the file of its schema."""
     out = {}
     for f in sorted(SCHEMAS.glob("*.schema.json")):
-        if f.name in (COMBINED, COMMON):
+        if f.name in (COMBINED, COMMON, STORED):
             continue
         k = json.loads(f.read_text())["properties"]["kind"]["const"]
         out[k] = f.name

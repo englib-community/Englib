@@ -1,0 +1,55 @@
+{
+ "englibProof": 1,
+ "name": "pump",
+ "function": "network",
+ "subject": "9480302238f0315f71c955e906e11966de4e54da7bc1238868dae532e9200bb8",
+ "parts": {
+  "network": "ab1bd4d3d70e5432476237368fb9bc7fd30318c20798a0472d78ce98fd955775",
+  "domain": "c1a07b68f9b5e019dc47ad420b4eec678c805d6b37cdc59efbfb729f5865e348",
+  "claim": "3aed0ed4b73f3ab0051cf91538d8773bef5523a1e09afcd695ba742dbbb9669b",
+  "arithmetic": "binary32"
+ },
+ "domain": [
+  {
+   "name": "flow",
+   "low": "0",
+   "high": "1",
+   "lowDouble": 0.0,
+   "highDouble": 1.0
+  },
+  {
+   "name": "vibration",
+   "low": "0",
+   "high": "5033165/16777216",
+   "lowDouble": 0.0,
+   "highDouble": 0.5
+  }
+ ],
+ "claim": {
+  "text": "normal > alarm",
+  "clauses": [
+   "-1*y[0] + 1*y[1] < 0"
+  ]
+ },
+ "arithmetic": "binary32",
+ "evidence": [
+  "the program rounds every product of an affine map to nearest in binary32, rounds every partial sum of an affine map to nearest in binary32, every entry of a sum of two vectors and every product of a leaky ReLU to nearest in binary32 (does not flush subnormal numbers to zero, no other intermediate format, no approximate operations), and computes ReLU and max pooling exactly",
+  "the operations and weights are those of the deployed network (the checker trusts them)",
+  "the input box is that of the numbers the network reads: the rounding of a measurement before that is not included",
+  "whether the network is an accurate model is a validation question",
+  "the input box covers the inputs the network will see"
+ ],
+ "summary": "every input in the box gives, run in binary32 and with its sums in any order, an output that meets the claim; 3 operations, 1 leaves",
+ "checker": {
+  "englib": "0.9.4",
+  "commit": null,
+  "lean": "4.37.1"
+ },
+ "certificates": [
+  {
+   "file": "pump.2b5b1d515132.cert.json",
+   "sha256": "2b5b1d5151326a84991fd4b336f6d41a04a680eab2643016527d7c6dec9351da",
+   "kind": "net-graph-deployed"
+  }
+ ]
+}

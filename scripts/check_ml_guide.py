@@ -23,6 +23,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -74,6 +75,8 @@ def run(text: str, checker: str | None, write: bool) -> list[str]:
     if checker:
         from englib_cert import core
         core._installed_checker = lambda: Path(checker)
+    proofs = tempfile.TemporaryDirectory(prefix="englib-guide-")    # of englib.proved
+    os.environ.update(ENGLIB_PROOFS=proofs.name, ENGLIB_MODE="auto")
     names: dict = {"__name__": "guide"}
     bad, out, last = [], [], 0
     pattern = re.compile(r"(<!-- not run -->\n)?^```python\n(.*?)^```$(?:\n\n```text\n(.*?)^```$)?",

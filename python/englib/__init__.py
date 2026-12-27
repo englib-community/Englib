@@ -1,4 +1,4 @@
-"""Englib for daily use: check numpy and scipy results in one line.
+"""Englib for daily use: claims beside your code, and numpy and scipy results checked in one line.
 
     import numpy as np, englib
 
@@ -8,8 +8,12 @@
 Each check builds a certificate with exact fractions and runs the Lean checker on it. The
 numerical program is never trusted: the checker proves the claim again, or says why it cannot.
 
-Three ways to use it:
+Four ways to use it:
 
+* **A claim beside a function**, `@englib.proved(x=(0, 1), ensures=lambda y: y <= 3)`, for a
+  neural network (`englib.network`) or a design formula. The first call proves the claim, and
+  each call raises `OutsideProof` when an input is outside the ranges. `same_class`, `trend`,
+  `close_to`, `error_rate`, `few_tests` and `vnnlib` answer common questions about a model.
 * **Check functions** (`solve`, `frequencies`, `buckling`, `root`, `linprog`, `ivp`,
   `lyapunov`, `within`)
   return a `Proof`. By default they raise `NotProven` when the claim cannot be proved; pass
@@ -32,177 +36,32 @@ from __future__ import annotations
 import ast
 import functools
 import inspect
-import json
-from dataclasses import dataclass, field
 from fractions import Fraction
 
 import englib_cert as _ec
 from englib_cert import PI, Formula, acos, asin, atan, cos, exp, inp, log, sin, sqrt, tan
 
+from ._network import Network, Output, network
+from ._numbers import written as _q
+from ._proved import around, proved
+from ._results import (CheckerMissing, Disproved, EnglibError, NotProven, OutsideProof, Proof,
+                       StaleProof, checks, report)
+from ._results import submit as _submit
+from ._shortcuts import (close_to, error_rate, few_tests, load, require, same_class, trend,
+                         vnnlib)
+
 __all__ = ["Proof", "NotProven", "checks", "solve", "frequencies", "buckling", "root",
-           "linprog", "ivp", "lyapunov", "within", "robust", "formula", "PI", "sqrt", "exp", "log", "sin",
-           "cos", "tan", "atan", "asin", "acos"]
-
-
-# ---------------------------------------------------------------------------------------------
-# Results
-# ---------------------------------------------------------------------------------------------
-
-class NotProven(Exception):
-    """The checker could not prove the claim. `.proof` holds the details."""
-
-    def __init__(self, proof: "Proof") -> None:
-        self.proof = proof
-        super().__init__(f"{proof.what}: {proof.error or proof.summary}")
-
-
-@dataclass
-class Proof:
-    """The outcome of one check.
-
-    `ok` is True when the claim is proved, False when not, and None while it waits inside a
-    `with englib.checks()` block. `summary` says what was proved, `error` why not, `evidence`
-    what the proof assumes and must be checked by other means. `value` is the numerical result
-    (the solution, the frequencies, ...). `certificates` are the JSON certificates checked."""
-
-    what: str
-    certificates: list = field(repr=False)
-    value: object = field(default=None, repr=False)
-    ok: bool | None = None
-    summary: str = ""
-    error: str | None = None
-    evidence: list = field(default_factory=list, repr=False)
-
-    def __bool__(self) -> bool:
-        if self.ok is None:
-            raise RuntimeError("not checked yet: the result comes at the end of the "
-                               "`with englib.checks()` block")
-        return self.ok
-
-    def raise_if_failed(self) -> "Proof":
-        """Raise `NotProven` unless the claim is proved; return the proof."""
-        if not self.ok:
-            raise NotProven(self)
-        return self
-
-    def save(self, path) -> None:
-        """Write the certificate(s) as JSON, to keep with the calculation file."""
-        data = self.certificates[0] if len(self.certificates) == 1 else self.certificates
-        with open(path, "w") as fh:
-            json.dump(data, fh, indent=1)
-
-    def __str__(self) -> str:
-        if self.ok is None:
-            return f"… {self.what}: waiting for the end of the checks() block"
-        return f"{'PROVED' if self.ok else 'NOT PROVED'}  {self.what}: " + \
-            (self.summary if self.ok else (self.error or self.summary))
-
-    def _repr_markdown_(self) -> str:
-        if self.ok is None:
-            return f"⏳ **{self.what}**: waiting for the end of the `checks()` block"
-        head = f"{'✅ **Proved**' if self.ok else '❌ **Not proved**'}: {self.what}"
-        body = self.summary if self.ok else (self.error or self.summary)
-        ev = "".join(f"\n- {e}" for e in self.evidence) if self.ok and self.evidence else ""
-        return f"{head}\n\n{body}" + (f"\n\nStill to check by other means:{ev}" if ev else "")
-
-
-_pending: list[list[Proof]] = []
-
-
-def _run(proofs: list[Proof]) -> None:
-    """Check every certificate of `proofs` in one run of the checker."""
-    certs = [c for p in proofs for c in p.certificates]
-    if not certs:
-        return
-    results = iter(_ec.check(certs))
-    for p in proofs:
-        rs = [next(results) for _ in p.certificates]
-        p.ok = all(r.ok for r in rs)
-        p.summary = "; ".join(_clean(r.summary or "") for r in rs if r.ok)
-        p.error = "; ".join(r.error or "" for r in rs if not r.ok) or None
-        p.evidence = list(dict.fromkeys(e for r in rs for e in (r.evidence_needed or [])))
-
-
-def _clean(s: str) -> str:
-    """The checker's summary without its trailing list of evidence."""
-    s = s.split("; evidence still needed")[0].split("evidence still needed")[0]
-    return s.strip().rstrip(";").rstrip(")").strip()
-
-
-def _submit(proof: Proof, strict: bool) -> Proof:
-    if _pending:
-        _pending[-1].append(proof)
-        return proof
-    _run([proof])
-    if strict and not proof.ok:
-        raise NotProven(proof)
-    return proof
-
-
-class checks:
-    """Run many checks with one call of the checker.
-
-        with englib.checks() as c:
-            englib.solve(K, f, x)
-            stress.check()
-        print(c)          # one line per check
-
-    At the end of the block every proof is filled in. With `strict=True` (the default) the
-    block raises `NotProven` if any check failed."""
-
-    def __init__(self, strict: bool = True) -> None:
-        self.strict = strict
-        self.proofs: list[Proof] = []
-
-    def __enter__(self) -> "checks":
-        _pending.append(self.proofs)
-        return self
-
-    def __exit__(self, et, ev, tb) -> bool:
-        _pending.pop()
-        if et is not None:
-            return False
-        _run(self.proofs)
-        bad = [p for p in self.proofs if not p.ok]
-        if self.strict and bad:
-            raise NotProven(bad[0]) if len(bad) == 1 else NotProven(Proof(
-                f"{len(bad)} of {len(self.proofs)} checks", [], ok=False,
-                error=" | ".join(str(p) for p in bad)))
-        return False
-
-    def __iter__(self):
-        return iter(self.proofs)
-
-    def __str__(self) -> str:
-        return "\n".join(str(p) for p in self.proofs)
-
-    def _repr_markdown_(self) -> str:
-        return "\n\n".join(p._repr_markdown_() for p in self.proofs)
+           "linprog", "ivp", "lyapunov", "within", "robust", "formula", "PI", "sqrt", "exp", "log",
+           "sin", "cos", "tan", "atan", "asin", "acos",
+           # machine learning, claims beside the code, stored proofs
+           "network", "Network", "Output", "proved", "around", "same_class", "close_to", "trend",
+           "error_rate", "few_tests", "vnnlib", "require", "load", "report",
+           "EnglibError", "Disproved", "OutsideProof", "StaleProof", "CheckerMissing"]
 
 
 # ---------------------------------------------------------------------------------------------
 # Numbers
 # ---------------------------------------------------------------------------------------------
-
-def _q(x) -> Fraction:
-    """A number as an exact fraction: a float is read as the decimal it prints as."""
-    if isinstance(x, Fraction):
-        return x
-    if isinstance(x, bool):
-        return Fraction(int(x))
-    if isinstance(x, int):
-        return Fraction(x)
-    if isinstance(x, str):
-        return Fraction(x)
-    if hasattr(x, "item"):          # numpy scalar
-        x = x.item()
-    if isinstance(x, int):
-        return Fraction(x)
-    x = float(x)
-    if x != x or x in (float("inf"), float("-inf")):
-        raise ValueError("a number is NaN or infinite")
-    return Fraction(repr(x))
-
 
 def _show(x) -> str:
     """A number for messages: 6 significant digits."""
@@ -606,10 +465,10 @@ def ivp(rhs, sol, *, low=None, high=None, start_error=0, radius=None, names=None
     within the limits `low` / `high` (one number per state, None for no limit).
 
     `rhs` can also be a list of text formulas, one per state, in the names of the states, `t`
-    and the parameters. `rhs(t, y, ...)` is written with + - * / ** and numpy functions, without `if`; extra
-    arguments are parameters with ranges `name=(low, high)`. `start_error` is how far the true
-    start may be from the first state; `radius` the width of the tube where the checker bounds
-    the equations (default: 1 % of the largest state). Use small steps (`max_step` in
+    and the parameters. `rhs(t, y, ...)` is written with + - * / ** and numpy functions, without
+    `if`; extra arguments are parameters with ranges `name=(low, high)`. `start_error` is how far
+    the true start may be from the first state; `radius` the width of the tube where the checker
+    bounds the equations (default: 1 % of the largest state). Use small steps (`max_step` in
     solve_ivp): the proof follows the path step by step."""
     np = _np()
     if hasattr(sol, "t"):
