@@ -27,6 +27,7 @@ def half : Int := 2 ^ 30
 /- The factor 1/2 at −3, −1, 1, 3, 5: ties to even for ONNX, ties up for one high product. -/
 #guard runs (.onnxQLinear10 (1 / 2)) [-3, -1, 1, 3, 5] = [-2, 0, 0, 2, 2]
 #guard runs (.ortFloat32v1_20 (1 / 2)) [-3, -1, 1, 3, 5] = [-2, 0, 0, 2, 2]
+#guard runs (.xnnpackFloat32v2_18 (1 / 2)) [-3, -1, 1, 3, 5] = [-2, 0, 0, 2, 2]
 #guard runs (.litertDouble2_18 half 0) [-3, -1, 1, 3, 5] = [-1, 0, 1, 2, 3]
 #guard runs (.litertSingle2_18 half 0) [-3, -1, 1, 3, 5] = [-1, 0, 1, 2, 3]
 /- The factor 1/4 at −2, −1, 1, 2, 6: two roundings give 1 for 1/4 (first 1/2, up to 1; then 1/2,
@@ -46,6 +47,7 @@ away from zero to 1), and −1 for −1/2, where one rounding gives 0. -/
 
 /-- One law of each kind, with factors near 1/3 or 1/100. -/
 def laws : List Law := [.onnxQLinear10 (1 / 3), .ortFloat32v1_20 (11184811 / 2 ^ 25),
+  .xnnpackFloat32v2_18 (11184811 / 2 ^ 25),
   .litertDouble2_18 1431655765 (-1), .litertSingle2_18 1431655765 (-1),
   .cmsisDouble7_0 1374389535 (-6), .cmsisSingle7_0 1374389535 (-6), .litertAverage2_18 9]
 

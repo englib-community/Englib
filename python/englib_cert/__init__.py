@@ -341,7 +341,7 @@ kind                                   producers
 ``quantise-error``                     ``quantise_error_certificate``
 ``quantized-graph-proof``              ``quantized_graph_proof_certificate``
 ``quantized-net-bounds``               ``quantized_net_bounds_certificate``
-``quantized-net-gap``                  ``quantized_net_gap_certificate``
+``quantized-net-gap``                  ``quantized_graph_gap_certificate``, ``quantized_net_gap_certificate``
 ``queue``                              ``queue_certificate``
 ``queue-delay``                        ``queue_delay_certificate``
 ``radiation-loss``                     ``radiation_loss_certificate``
@@ -1396,6 +1396,8 @@ from .neural_net_int_graph import (  # noqa: F401
 from .neural_net_quant_gap import (  # noqa: F401
     dequantized_eval,
     quantize_input,
+    quantized_graph_gap,
+    quantized_graph_gap_certificate,
     quantized_net_gap,
     quantized_net_gap_certificate,
 )

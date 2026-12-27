@@ -9,6 +9,9 @@ network before quantisation. A property proved of the reference ([`relu-bounds`]
 [`relu-proof`](relu-proof.md)) holds for the deployed network only up to the distance between
 the two at the same input. A `quantized-net-gap` certificate bounds that distance.
 
+There are two forms: plain layers (`layers`), below, and an integer network graph (`nodes`), with
+[convolutions, residual additions and pooling](#integer-networks-with-convolutions).
+
 It has the quantised network of a [`quantized-net-bounds`](quantized-net-bounds.md) certificate
 (`rounding`, `accumulatorBits`, `layers`), the quantisation of the input, the scale of the output
 of each layer, the reference network (the `layers` of `relu-bounds`, as `reference`), the input
@@ -101,3 +104,104 @@ validation question.
 `quantized_net_gap_certificate` in `python/englib_cert/neural_net_quant_gap.py`; the layers
 from `quantize_layer`. Example: `examples/python/quantized_net_gap.py`. Schema:
 [`schemas/quantized-net-gap.schema.json`](../../schemas/quantized-net-gap.schema.json).
+
+## Integer networks with convolutions
+
+With `nodes`, the certificate is about an integer network graph and the network with real weights that it
+was made from:
+
+```json
+{ "kind": "quantized-net-gap",
+  "inputScale": "1/255", "inputZero": -128, "inputMin": -128, "inputMax": 127,
+  "nodes": [ { "op": "conv2d", ... }, { "op": "requantize", ... }, { "op": "clamp", ... }, ... ],
+  "reference": [ { "op": "conv2d", ... }, { "op": "relu" }, { "op": "dense", ... } ],
+  "tensors": [ { "reference": 2, "node": 3, "scale": 0.0105, "zero": -128 },
+               { "reference": 3, "node": 6, "scale": 0.0922, "zero": 21 } ],
+  "inputLow": [...], "inputHigh": [...],
+  "gap": [0.36, 0.31, ...],
+  "margins": [ { "class": 2, "other": 0, "bound": 0.42 }, ... ] }
+```
+
+- `nodes` are those of [`quantized-graph-proof`](quantized-graph-proof.md), with the rounding rule of a named
+  runtime, and `reference` those of [`net-graph-bounds`](net-graph-bounds.md). In both, node 0 is the input and
+  node `k + 1` the output of operation `k`;
+- `tensors` say which nodes are the same tensor: node `reference` of the original is near
+  `scale · (q − zero)`, with `q` the integers of node `node`. These are the scales and zero points of the
+  runtime. Every tensor that a convolution, a dense layer or a pooling reads must be there. The last one is the
+  output of both networks, and its scale and zero point are part of the claim. The others only help to find
+  close bounds: wrong ones make them weaker, not false;
+- `gap[k]` bounds the distance of output `k`; `margins` bound what an output `other` gains on `class` from the
+  original to the integer network. One of the two may be left out;
+- `inputError` (default 1/2), `samples` and `proof` are optional.
+
+**What it claims.** Let `x` be any real input of the box, and `q` integers with
+`q = clamp(inputMin, inputMax, m)` for some integer `m` within `inputError` of `inputZero + x / inputScale`.
+With 1/2, this is any rounding to nearest of the exact quotient. A runtime that divides in floating point may
+need a little more. Then `|scale · (y_k − zero) − ref_k(x)| ≤ gap[k]`, with `y` the integer outputs for `q`, and
+`(u_other − u_class) − (ref_other − ref_class) ≤ bound`, with `u = scale · (y − zero)`. All is counted: the
+rounding of the input, of the weights and biases, of each requantisation, the saturation of each clamp, average
+pooling, and additions with different scales.
+
+**The same class.** Where the original prefers `class` to `other` by more than `bound`, the integer network
+prefers it too. A [`net-graph-proof`](net-graph-proof.md) certificate for the `reference`, with the claim
+`ref_other − ref_class ≤ −bound − δ` for some `δ > 0`, proves that margin on the whole box. The two certificates together prove
+the class of the integer network. The bound of a margin is usually well below the sum of two gaps.
+
+**What the checker computes.** It puts both networks into one graph over the real numbers. An integer node is
+there as the real numbers `s (q − z)` that it stands for: a requantisation is an affine map with an error that its
+law bounds, and a clamp is a sum of ReLUs. Each integer node is the *twin* of the node of the original that it
+stands for: the checker bounds the difference of the two by linear forms carried back to the input, as in
+`net-graph-proof`, and not each network alone. It makes the graph itself, and checks that each of its nodes
+means what it should (`QuantGapGraph.make_near`).
+
+**What it proves** (`Englib/Cert/Core/NeuralNetQuantGapGraph/Meaning.lean`):
+
+- `VerifiedQuantGapGraph.near`: **every real input of the box gives outputs within the gaps**;
+- `VerifiedQuantGapGraph.same_class_of_margin`, `same_class`: **where the original prefers a class by more than
+  the bound (by more than the sum of the two gaps), so does the integer network**;
+- `VerifiedQuantGapGraph.fits`: no 32-bit number of the integer network overflows;
+  `samples_eq`: it gives the recorded outputs.
+
+**What it does not prove**: that the runtime computes this integer network and this law (`samples` test it; see
+[what was compared](quantized-graph-proof.md#compared-with-the-runtimes)), or that it quantises the input within
+`inputError`; the rounding of the original when it runs in floating point (its value here is the exact real one).
+
+**How close the bound is.** The next table compares it with the largest gap found by a search, for small
+networks trained on the invented digits of `examples/models/make_digits_cnn.py` (images of 8 × 8 pixels), under the rule of
+LiteRT with one rounding. Each number is a mean over 10 images; the ratios are medians. The bounds are those of the
+producer, which agree with the checker's; the search tries random images of the box, then changes that help. The
+largest gap that exists is somewhere between the two.
+
+| Network | Step of the output | Change of a pixel | Bound | Found | Ratio |
+|---|---|---|---|---|---|
+| 1 convolution, dense | 0.23 | 1/255 | 1.00 | 0.54 | 1.8 |
+| | | 8/255 | 1.66 | 0.78 | 2.0 |
+| 2 convolutions, dense | 0.40 | 1/255 | 2.78 | 1.06 | 2.6 |
+| | | 8/255 | 3.73 | 1.41 | 3.1 |
+| 3 convolutions with a residual addition, average pooling, dense | 0.50 | 1/255 | 11.2 | 1.52 | 7.4 |
+| | | 8/255 | 15.4 | 2.73 | 8.6 |
+| `digits_cnn.json`: 4 convolutions, ReLU6, residual, average pooling, dense | 0.21 | 1/255 | 8.4 | 0.86 | 9.7 |
+| | | 8/255 | 13.3 | 1.04 | 13.8 |
+| 1 convolution, max pooling, dense | 0.18 | 1/255 | 2.94 | 0.38 | 7.7 |
+| | | 8/255 | 15.3 | 0.69 | 43 |
+
+The bound of the margins, at a change of 8/255, was below the lead of the best class at the image itself for 10, 9, 7, 1 and 0 of
+the 10 images. So the kind is of use for networks with a few layers, and for deeper ones only where the lead is large.
+
+A dense network 2-32-32-1 on its whole box (`examples/python/quantized_net_gap.py`), with the box cut in 4 × 4 parts: 0.130, where the form
+with `layers` gives 0.253 and the search finds 0.023; with 32 × 32 parts, 0.089.
+
+CPU time of the checker for a residual network with random weights (3 convolutions, an addition, an average pooling, a dense layer),
+pixels within 1/255: 1.7 s and 113 MB with 1,536 neurons, 11 s and 375 MB with 6,144, 64 s and 1.2 GB with 12,288.
+It grows faster than the size of the network.
+
+**Limits.** The bound takes every rounding at its worst at the same time, so it is above the gaps that occur, more
+so for deep and wide networks. It grows with the box, as more ReLUs may be on or off: cut the box (`splits` in the
+producer, for few inputs) or take a smaller one. The difference of two max poolings is bounded entry by entry,
+not by linear forms. The additions of ONNX Runtime and of XNNPACK are not among the laws. A refusal does not say that the claim is false.
+
+**Producer.** `quantize_graph` makes the integers, the `reference` and the `tensors` from a small floating-point
+network; `quantized_graph_gap_certificate` finds the gaps and the margins (it needs numpy; scipy keeps large sparse
+layers small), and `quantized_graph_gap` gives them as numbers. Example: `examples/python/integer_cnn_gap.py`.
+Authoritative definitions: `Englib/Core/NeuralNet/QuantGapGraph/Defs.lean`,
+`Englib/Cert/Core/NeuralNetQuantGapGraph.lean`.

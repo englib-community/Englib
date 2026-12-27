@@ -30,6 +30,11 @@ integers, and `Law.fits` says when the 32-bit integers of the runtime hold every
   rounded to nearest, ties to even. (It clamps before it rounds; as the limits are integers, this
   gives the same as clamping after.) Its factor is `X_scale * W_scale / Y_scale` in `binary32`
   (`qlinearconv.cc`): the certificate states the result.
+- `litert-xnnpack-float32-2.18`: the `fp32` kernels of XNNPACK at the commit that TensorFlow 2.18.0
+  fetches (`6b83f69d`, `tensorflow/workspace2.bzl`), such as
+  `src/qs8-qc8w-gemm/gen/qs8-qc8w-gemm-1x2-minmax-fp32-scalar-lrintf.c`: the accumulator converted
+  to `binary32`, times a `binary32` factor, clamped, and rounded by `lrintf` (to nearest, ties to
+  even). It is what the default interpreter of LiteRT runs for 8-bit convolutions and dense layers.
 - `litert-double-rounding-2.18`, `litert-single-rounding-2.18`: `MultiplyByQuantizedMultiplier`
   for 32-bit integers in `tensorflow/lite/kernels/internal/common.cc` of TensorFlow 2.18.0, with
   `SaturatingRoundingDoublingHighMul` and `RoundingDivideByPOT` of gemmlowp
@@ -42,7 +47,9 @@ integers, and `Law.fits` says when the 32-bit integers of the runtime hold every
   `arm_avgpool_s8.c` of CMSIS-NN 7.0.0 has the same formula.
 
 The laws describe the reference (portable) code. Whether an optimised kernel of a device gives the
-same bits is a claim of its vendor, not of this module.
+same bits is a claim of its vendor, not of this module. The laws were compared with runtimes on one
+kind of processor (x86-64 with AVX2): `docs/kinds/quantized-graph-proof.md` says which, and where
+they differ. That is a test, not a proof.
 
 ## Main definitions
 
@@ -270,7 +277,7 @@ theorem Law.run_mono {L : Law} (hv : L.valid = true) {x y : ℤ} (h : x ≤ y) :
   | onnxQLinear10 m =>
     have hm : 0 ≤ m := by simpa [Law.valid] using hv
     exact rne_mono (mul_le_mul_of_nonneg_left hq hm)
-  | ortFloat32v1_20 m =>
+  | ortFloat32v1_20 m | xnnpackFloat32v2_18 m =>
     have hm : 0 ≤ m := by
       simp only [Law.valid, Bool.and_eq_true, decide_eq_true_eq] at hv; exact hv.1.1
     exact rne_mono (round32_mono (mul_le_mul_of_nonneg_right (round32_mono hq) hm))
@@ -287,6 +294,7 @@ lemma Law.slope_pos {L : Law} (hv : L.valid = true) : 0 < L.slope.2 := by
   cases L <;> simp only [Law.slope]
   case onnxQLinear10 m => exact m.den_pos
   case ortFloat32v1_20 m => exact m.den_pos
+  case xnnpackFloat32v2_18 m => exact m.den_pos
   case litertAverage2_18 n => simpa [Law.valid] using hv
   all_goals positivity
 
@@ -331,7 +339,7 @@ theorem Law.near {L : Law} (hv : L.valid = true) {B x : ℤ} (hx : |x| ≤ B) :
     rw [show (m.den : ℚ) * (1 / 2) = ((m.den : ℕ) : ℚ) / ((2 : ℕ) : ℚ) by push_cast; ring,
       Rat.floor_natCast_div_natCast]
     simp
-  | ortFloat32v1_20 m =>
+  | ortFloat32v1_20 m | xnnpackFloat32v2_18 m =>
     have hm : 0 ≤ m := by
       simp only [Law.valid, Bool.and_eq_true, decide_eq_true_eq] at hv; exact hv.1.1
     have hxB : |(x : ℚ)| ≤ B := by exact_mod_cast hx

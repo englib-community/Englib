@@ -60,6 +60,7 @@ names the rule and its version; a released law never changes. The sources are li
 |---|---|---|
 | `onnx-qlinear-10` | the exact product by the factor, to nearest, ties to even: the formula of the ONNX specification | `multiplier`: the exact factor |
 | `onnxruntime-float32-1.20` | the portable kernel of ONNX Runtime: conversion to `binary32`, product in `binary32`, to nearest, ties to even | `multiplier`: a `binary32` number |
+| `litert-xnnpack-float32-2.18` | the kernels of XNNPACK, which LiteRT uses by default on phones and computers for convolutions and dense layers: the same computation | `multiplier`: a `binary32` number |
 | `litert-double-rounding-2.18` | `MultiplyByQuantizedMultiplier`: the high half of the doubled product, rounded, then a rounding shift | `multiplier` `M` (of `M / 2^31`), `shift` |
 | `litert-single-rounding-2.18` | the same built with `TFLITE_SINGLE_ROUNDING`, the default of LiteRT for Microcontrollers in December 2026 | the same |
 | `cmsis-nn-double-rounding-7.0` | `arm_nn_requantize` of CMSIS-NN 7.0.0 | the same |
@@ -68,6 +69,41 @@ names the rule and its version; a released law never changes. The sources are li
 
 The rules of CMSIS-NN and LiteRT are different programs; `Requant.cmsisDouble_eq` and `cmsisSingle_eq` prove that they
 give the same integers. One rounding and two do not: the factor 1/4 makes −1 of −2 with two, and 0 with one.
+
+### Compared with the runtimes
+
+In December 2026 the laws were compared with the runtimes, output by output, on an x86-64 processor (AMD EPYC 7B13,
+AVX2, no VNNI), with zero points and scales at random, a scale per channel, and sums near ties, beyond the range and
+below 0. This is a test on one kind of processor, not a proof. `scripts/compare_runtimes.py` repeats the first four
+rows where the runtimes are installed.
+
+| Runtime and kernels | Operations | Law | Same outputs |
+|---|---|---|---|
+| ONNX Runtime 1.20.1 | `QLinearConv` (int8, uint8), `QLinearMatMul` (int8) | `onnxruntime-float32-1.20` | all of 122,880 |
+| TensorFlow Lite 2.18.0, LiteRT 1.2.0: reference kernels | convolution, depthwise, dense; `ADD` | `litert-double-rounding-2.18` | all of 92,160; all of 786,432 (each runtime) |
+| the same, default interpreter (XNNPACK) | convolution, depthwise, dense | `litert-xnnpack-float32-2.18` | all of 92,160 (each runtime) |
+| the same, with all kinds of kernels | `AVERAGE_POOL_2D` | `litert-average-2.18` | all of 12,288 (each runtime and kind) |
+| CMSIS-NN 7.0.0: `arm_nn_requantize`, compiled for x86-64 | – | `cmsis-nn-double-rounding-7.0`, `cmsis-nn-single-rounding-7.0`, by the build flag | all of 400,000 each |
+
+What does **not** agree:
+
+- **The default interpreter of LiteRT does not round as its reference kernels do**: about one output in ten differed by 1
+  on these inputs, chosen near ties. Its law is `litert-xnnpack-float32-2.18`. Its `ADD` has an algorithm of its own, which is
+  not among the laws: 7 of 786,432 outputs differed from `litert-single-rounding-2.18`.
+- **The optimised kernels of LiteRT without XNNPACK** follow neither rule of LiteRT: their outputs were those of two
+  roundings, the second with ties up, not away from zero. There is no law for them.
+- `litert-single-rounding-2.18` is the rule of LiteRT for Microcontrollers, which was not run. It gives the integers
+  of CMSIS-NN with one rounding (`Requant.cmsisSingle_eq`), which was.
+- **`onnx-qlinear-10` is the formula of the specification, not what ONNX Runtime computes**: 1.5% of the outputs differed
+  by 1, at ties and for sums above 2^24, which `binary32` does not hold exactly. `QLinearAdd` differed from the formula
+  with one rounding on 7% of the inputs tried.
+- **`QLinearMatMul` with uint8 inputs and weights beyond 7 bits**: 13% of the outputs differed, by more than 1. Its kernel for
+  processors with AVX2 and without VNNI adds products in 16 bits that saturate, so the sums are not the exact ones.
+  With weights up to 64 in size all 30,720 outputs agreed.
+- **The factor**: LiteRT takes the product of the input and weight scales in `binary64` for convolutions, and in `binary32`
+  for dense layers with one scale. Take the multipliers from the runtime, or compute them the same way.
+
+`samples` in a certificate make this comparison for your own network and device.
 
 **The claims.** Each one is `objective · y ≤ bound` with integers, or `anyOf`, a list of which every input must meet at
 least one. "The class `c` stays the same" is `y_k − y_c ≤ −1` for each other class `k`.
@@ -113,11 +149,12 @@ Everything is in integers, with coefficients in units of `2^(−64)`. As the out
 
 - that the runtime computes these operations and this law: an optimised kernel of a device may differ from the
   reference code. The samples test it;
-- anything about the floating-point network that the integers come from, or how far it is;
+- anything about the floating-point network that the integers come from:
+  [`quantized-net-gap`](quantized-net-gap.md#integer-networks-with-convolutions) bounds how far it is;
 - whether the network is an accurate model.
 
 **Limits.** No softmax and no table of values. Each convolution is expanded to its sums, so memory grows with the
-number of products. The addition of ONNX Runtime (`QLinearAdd` in `binary32`) is not one of the laws. A refusal does not
+number of products. The additions of ONNX Runtime (`QLinearAdd` in `binary32`) and of XNNPACK are not among the laws. A refusal does not
 say that the claim is false.
 
 **Producer.** `quantized_graph_proof_certificate` in `python/englib_cert/neural_net_int_graph.py` (it needs numpy; scipy

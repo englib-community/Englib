@@ -38,7 +38,8 @@ COMMON = "common.schema.json"               # shared definitions, not a kind
 DEFAULT_KIND = "truss-equilibrium"          # certificates without "kind"
 FIELDS_LEAN = ROOT / "Englib" / "Cert" / "Fields.lean"
 # Kinds read with more than one Lean structure (the others match one structure exactly).
-READERS = {"truss-design": ["Englib.Cert.TrussCert", "Englib.Cert.DesignLit"]}
+READERS = {"truss-design": ["Englib.Cert.TrussCert", "Englib.Cert.DesignLit"],
+           "quantized-net-gap": ["Englib.Cert.QuantGapLit", "Englib.Cert.QuantGapGraphLit"]}
 CHECK_LEAN = ROOT / "Englib" / "Cert" / "Check.lean"
 LAKEFILE = ROOT / "lakefile.toml"
 # The function that checks the default kind (Check.lean has no `kind == "..."` test for it).

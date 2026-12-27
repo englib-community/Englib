@@ -14,6 +14,8 @@ from fractions import Fraction
 
 import numpy as np
 
+from .neural_net_int_graph import FLOAT32_LAWS
+
 #: The names this module exports: none, it serves quantized_graph_proof_certificate.
 __all__ = []
 
@@ -79,7 +81,7 @@ class _Law:
 
     def run(self, x):
         """The results for accumulators ``x`` (floats that hold integers)."""
-        if self.law == "onnxruntime-float32-1.20":
+        if self.law in FLOAT32_LAWS:
             return np.rint(x.astype(np.float32) * self.mu.astype(np.float32)).astype(float)
         if self.law == "onnx-qlinear-10":
             t = np.vectorize(int, otypes=[object])(x) * self.p + self.q
@@ -97,7 +99,7 @@ class _Law:
 
     def err(self, size):
         """A bound on ``|run(x) − mu x|`` for ``|x| ≤ size``."""
-        if self.law == "onnxruntime-float32-1.20":
+        if self.law in FLOAT32_LAWS:
             return self.fixed_err + self.mu * size * 2.0 ** -23 * (1 + 2.0 ** -20)
         return self.fixed_err
 
