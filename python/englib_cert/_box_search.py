@@ -2,29 +2,34 @@
 (needs numpy): the search behind ``onnx-vnnlib-proof``, on the bounds of ``_graph_backward``.
 
 A box is a leaf when backward bounds from its own ranges prove one of the claims, with the checker's
-own slopes; else the signs of a few neurons are split, as long as that works; else the box is halved,
-in the input whose halves lack the least. Finding the ranges of a box is what costs most in the
-checker, so a good choice of the input is worth several bounds here. Nothing here is trusted.
+own slopes, or a mix of them, with better slopes; else the signs of a few neurons are split, if that
+is not too long; else the box is halved, in the input whose halves lack the least. Finding the ranges
+of a box is what costs most in the checker, so a good choice of the input is worth several bounds
+here. Nothing here is trusted.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-from ._graph_backward import MARGIN, Graph, search
+from ._graph_backward import MARGIN, Graph, _times, search
 
 #: The names this module exports: none, it serves onnx_vnnlib_proof_certificate.
 __all__ = []
 
 #: Boxes bounded together.
 BOXES = 64
+#: Better slopes are looked for when the bound of a box lacks less than this part of what the whole
+#: box lacks, in this many steps.
+CLOSE, CLIMB = 0.5, 20
 #: Leaves of the splits on neurons that may replace a halving.
 NEURON_LEAVES = 40
-#: These splits are tried when the bound of a box lacks less than this part of what the whole box
-#: lacks: a choice that worked on the networks tried.
+#: These splits are tried when the best bound lacks less than this part of what the whole box lacks:
+#: a choice that worked on the networks tried.
 NEAR = 0.15
-#: After this many failures in a row, they wait until as many boxes again have been treated.
-FAILURES = 2
+#: They may take as much work as the bounds of the boxes, a step of ascent counting as STEP boxes,
+#: and that of START boxes more: about the times on small networks.
+STEP, START = 1.5, 500
 #: A halving is chosen by trying every input, when the best one brings the bounds of the two halves
 #: nearer to 0 by this part of the bound of the box; else by the coefficients of the inputs.
 HELPS = 0.3
@@ -42,9 +47,12 @@ class Boxes(Graph):
             l, u = self._box(op, low, up)
             low.append(l)
             up.append(u)
+        lines: list = [None] * len(self.ops)
         for i, op in enumerate(self.ops):
             l, u = self._box(op, low, up)
             low[i + 1], up[i + 1] = np.maximum(low[i + 1], l), np.minimum(up[i + 1], u)
+            if op[0] == "leaky":
+                lines[i] = self._lines(op[2], low[op[1]], up[op[1]])
             if op[0] not in ("affine", "add") or (op[0] == "affine" and op[1] == 0):
                 continue
             readers = {o[0] for o in self.ops if o[1] == i + 1 and o[0] not in ("affine", "add")}
@@ -57,13 +65,51 @@ class Boxes(Graph):
             for k in range(0, len(js), ROWS):
                 b, j = box[k:k + ROWS], js[k:k + ROWS]
                 at = np.arange(len(j))
-                L, U = [v[b] for v in low], [v[b] for v in up]
                 for sign, side, best in ((1.0, low, np.maximum), (-1.0, up, np.minimum)):
                     unit = np.zeros((len(j), self.size[i + 1]))
                     unit[at, j] = sign
-                    v = sign * self.back(i + 1, unit, 0.0, 0.0, L, U, self.auto)[0]
+                    v = sign * self.down(i + 1, unit, 0.0, 0.0, low, up, lines, b)[0]
                     side[i + 1][b, j] = best(side[i + 1][b, j], v)
         return low, up
+
+    @staticmethod
+    def _lines(a, l, u):
+        """What replaces a leaky ReLU of slope ``a <= 1``, with the checker's own slopes: that for a
+        coefficient at least 0, then the slope and the constant for one below 0."""
+        un = (l < 0) & (u > 0)
+        chord = (u - a * l) / np.where(un, u - l, 1.0)
+        one, top = np.where(-l < u, 1.0, a), np.where(un, chord, np.where(l >= 0, 1.0, a))
+        return np.where(un, one, top), top, np.where(un, (a - top) * l, 0.0)
+
+    def down(self, top, C, E, c, low, up, lines, b):
+        """``back`` with the checker's own slopes for rows in the boxes ``b``: quicker, for affine
+        maps, sums and leaky ReLUs of slope at most 1. The bounds, the coefficients of the inputs
+        and the inputs that give the bounds."""
+        if any(op[0] not in ("affine", "add") and (op[0] != "leaky" or op[2] > 1)
+               for op in self.ops[:top]):
+            val, x = self.back(top, C, E, c, [v[b] for v in low[:top + 1]],
+                               [v[b] for v in up[:top + 1]], self.auto)
+            return val, self.last, x
+        form = {top: C}
+        for i in range(top - 1, -1, -1):
+            A = form.pop(i + 1, None)
+            if A is None:
+                continue
+            op = self.ops[i]
+            if op[0] == "affine":
+                c, B = c + A @ op[3], _times(A, op[2])
+            elif op[0] == "add":
+                form[op[2]] = form.get(op[2], 0) + A
+                B = A
+            else:
+                line = lines[i] or self._lines(op[2], low[op[1]], up[op[1]])
+                N = np.minimum(A, 0.0)
+                c = c + np.einsum("ij,ij->i", N, line[2][b])
+                B = (A - N) * line[0][b] + N * line[1][b]
+            form[op[1]] = form.get(op[1], 0) + B
+        A = form.get(0, 0) + E
+        x = np.where(A >= 0, low[0][b], up[0][b])
+        return c + (A * x).sum(-1), A, x
 
     def _box(self, op, low, up):
         kind, l, u = op[0], low[op[1]], up[op[1]]
@@ -91,21 +137,22 @@ class _Halving:
         #: The inputs that are not fixed.
         self.free = np.nonzero(S.hi > S.lo)[0]
         self.goal = 0.0
-        #: Boxes treated, failures of neurons in a row, and the count of boxes to wait for.
-        self.seen = self.failed = self.wait = 0
+        #: The work done on boxes and on neurons, in boxes.
+        self.boxes = self.ascents = 0.0
 
     def bound(self, L, U):
         """For the boxes ``L[n], U[n]``: the best bound of one claim, with the checker's own slopes;
         this claim; and the sizes of the coefficients of the inputs in it."""
         S, n, k = self.S, len(L), len(self.c0)
+        self.boxes += n
         low, up = S.ranges_of(L, U)
         if not self.goal:
             top = np.maximum(np.abs(low[-1]), np.abs(up[-1]))[0]
             self.goal = MARGIN * float((1 + np.abs(self.c0) + np.abs(self.C) @ top).max())
-        low, up = ([np.repeat(v, k, 0) for v in side] for side in (low, up))
         C, E, c = np.tile(self.C, (n, 1)), np.tile(self.E, (n, 1)), np.tile(self.c0, n)
-        vals, xs = S.back(S.top, C, E, c, low, up, S.auto)
-        vals, last = vals.reshape(n, k), np.abs(S.last).reshape(n, k, -1)
+        vals, last, xs = S.down(S.top, C, E, c, low, up, [None] * len(S.ops),
+                                np.repeat(np.arange(n), k))
+        vals, last = vals.reshape(n, k), np.abs(last).reshape(n, k, -1)
         best = vals.argmax(1)
         self.look(np.concatenate([(L + U) / 2, xs.reshape(n, k, -1)[np.arange(n), best]]))
         return vals.max(1), best, last[np.arange(n), best]
@@ -126,19 +173,40 @@ class _Halving:
 
     def neurons(self, l, u, val, root):
         """The steps of a proof of a box that splits on the signs of a few neurons, or None."""
-        if not self.S.bent or val <= NEAR * min(root, 0.0) or self.seen < self.wait:
+        if not self.S.bent or val <= NEAR * min(root, 0.0) or self.ascents > self.boxes + START:
             return None
+        T = self.S.on(l, u)
         try:
             steps = search(None, l, u, [], self.any_of, NEURON_LEAVES, self.test,
-                           graph=self.S.on(l, u))
+                           graph=T, attack=False)
         except ValueError as err:
             if hasattr(err, "disjunct"):        # a solution of the query
                 raise
             steps = None
-        self.failed = self.failed + 1 if steps is None else 0
-        if self.failed >= FAILURES:
-            self.wait = 2 * self.seen
+        self.ascents += STEP * T.steps
         return steps
+
+    def climb(self, boxes, root):
+        """For the boxes that are close: the steps that prove them with better slopes, or None, and
+        their best bounds."""
+        S, out = self.S, [(None, b[3]) for b in boxes]
+        close = [n for n, b in enumerate(boxes) if b[3] > CLOSE * min(root, 0.0)]
+        if not close or not S.bent:
+            return out
+        self.boxes += len(close)
+        low, up = S.ranges_of(*(np.array([boxes[n][i] for n in close]) for i in (1, 2)))
+        sign = {i: np.zeros((len(close), S.size[S.ops[i][1]])) for i in S.bent}
+        goals = self.C, self.E, self.c0
+        best, ds, _, w = S.ascend(goals, low, up, sign, self.goal, True, CLIMB)
+        for p, n in enumerate(close):
+            steps = None
+            if best[p] > self.goal:
+                one = [[v[p] for v in side] for side in (low, up)]
+                entry, val = S.write(goals, *one, {i: d[p] for i, d in ds.items()}, w[p], 6)
+                if val > self.goal / 2:
+                    steps = [{"ranges": True}, {"backward": [entry]}]
+            out[n] = steps, max(float(best[p]), boxes[n][3])
+        return out
 
     def leaf(self, claim):
         """The steps that prove a box by one claim."""
@@ -157,10 +225,13 @@ class _Halving:
         while todo:
             # the deepest boxes first, so that the list stays short
             part, todo, hard = todo[-BOXES:], todo[:-BOXES], []
-            for box in part:
-                path, l, u, val, claim, _ = box
-                self.seen += 1
-                steps = self.leaf(claim) if val > self.goal else self.neurons(l, u, val, root)
+            for path, _, _, _, claim, _ in (b for b in part if b[3] > self.goal):
+                found[path] = self.leaf(claim)
+                leaves += 1
+            part = [b for b in part if b[3] <= self.goal]
+            for box, (steps, val) in zip(part, self.climb(part, root)):
+                path, l, u = box[:3]
+                steps = steps or self.neurons(l, u, val, root)
                 if steps is None:
                     hard.append(box)
                 else:

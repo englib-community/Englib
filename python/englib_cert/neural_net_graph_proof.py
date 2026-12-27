@@ -48,11 +48,12 @@ def _dot(c, v):
 
 
 def _prove(head, nodes, input_low, input_high, objective, bound, claims, any_of, max_leaves, name,
-           runs, boxes=None):
+           runs, boxes=None, hints=None):
     """A certificate that starts with ``head``. ``runs``: pairs of a function that evaluates the
     network and of what to say of it, to test inputs that look like counterexamples. ``boxes`` of
-    the expanded operations and the input box: the ``run`` of ``_graph_backward.search``."""
-    from ._graph_backward import search
+    the expanded operations and the input box: the ``run`` of ``_graph_backward.search``. ``hints``:
+    those of ``net_graph_proof_certificate``."""
+    from ._graph_backward import Graph, follow, search
 
     if (objective is None) != (bound is None):
         raise ValueError("objective, bound: give both or neither")
@@ -93,7 +94,16 @@ def _prove(head, nodes, input_low, input_high, objective, bound, claims, any_of,
                        f"objective · output = {float(v)} > {float(d)}"
                        + (f" (claim {i})" if len(cls) > 1 else ""))
 
-    proof = search(ops, lo, hi, cls, anys, max_leaves, test, boxes and boxes(ops, lo, hi))
+    if hints is None:
+        proof = search(ops, lo, hi, cls, anys, max_leaves, test, boxes and boxes(ops, lo, hi))
+    else:
+        def rest(S, tree):
+            steps = search(ops, S.lo, S.hi, cls, anys, max_leaves, test, graph=S, hints=tree)
+            if steps is None:
+                raise ValueError("no proof found from the hints")
+            return steps
+
+        proof = follow(Graph(ops, lo, hi), hints, rest)
     if proof is None:
         raise ValueError("no proof found: the claim may hold by almost nothing, or the input "
                          "box may be too wide for the smooth functions and the products")
@@ -127,7 +137,7 @@ def net_graph_proof_certificate(*, nodes: Sequence[dict], input_low: Sequence,
                                 input_high: Sequence, objective: Sequence | None = None,
                                 bound=None, claims: Sequence | None = None,
                                 any_of: Sequence | None = None, max_leaves: int = 4096,
-                                name: str | None = None) -> dict:
+                                hints: dict | None = None, name: str | None = None) -> dict:
     """A ``net-graph-proof`` certificate: every input in the box gives an output ``y`` of the
     network graph ``nodes`` (as in ``net_graph_bounds_certificate``) with ``objective · y ≤ bound``.
 
@@ -138,9 +148,17 @@ def net_graph_proof_certificate(*, nodes: Sequence[dict], input_low: Sequence,
     The proof splits (leaky) ReLUs on the sign of their input and bounds each case by going back
     through the operations. Smooth functions, products of two nodes and softmaxes are bounded by
     lines and planes, and split too; with at most 8 inputs, the input box is halved instead. Needs
-    numpy; scipy keeps large sparse layers small. Raises
-    ``GraphCounterexample`` when the claim is false and an input
-    that shows it is found, and ``ValueError`` when no proof is found within ``max_leaves``
-    leaves."""
+    numpy; scipy keeps large sparse layers small. Raises ``GraphCounterexample`` when the claim is
+    false and an input that shows it is found, and ``ValueError`` when no proof is found within
+    ``max_leaves`` leaves.
+
+    ``hints``: the splits and the slopes that another verifier found, to start from; they are not
+    trusted, and the search goes on where they are not enough. A tree of dictionaries:
+    ``{"split": [k, j], "below": tree, "above": tree}`` for the sign of ReLU ``j`` of the ``k``-th
+    layer of (leaky) ReLUs, ``{"split": ["input", j], "value": v, "below": tree, "above": tree}``
+    for a cut of input ``j`` (such cuts come first), and leaves ``{"slopes": [[k, values], …]}``,
+    with the slope between 0 and 1 of the line below each ReLU of layer ``k``, or ``None``; ``{}``
+    is a leaf without any."""
     return _prove({"kind": "net-graph-proof"}, nodes, input_low, input_high, objective, bound,
-                  claims, any_of, max_leaves, name, [(lambda x: graph_eval(nodes, x), "")])
+                  claims, any_of, max_leaves, name, [(lambda x: graph_eval(nodes, x), "")],
+                  hints=hints)

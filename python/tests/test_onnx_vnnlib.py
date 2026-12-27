@@ -142,9 +142,17 @@ class Proofs(unittest.TestCase):
                                              folder=FILES.parent)
         self.assertEqual(cert["networks"][1]["onnx"]["file"], "onnx/stopping.onnx")
         self.assertEqual(len(cert["proofs"]), 1)
-        self.assertIn("split", cert["proofs"][0][0])
+        self.assertTrue(cert["proofs"][0])
         self.assertEqual(bytes(resolve(cert, FILES.parent)["property"]),
                          (FILES / "stopping_faster.vnnlib").read_bytes())
+
+    def test_hints(self):
+        nets = {"slow": FILES / "stopping.onnx", "fast": FILES / "stopping.onnx"}
+        cut = {"split": ["input", 0], "value": 0.5, "below": {}, "above": {}}
+        cert = onnx_vnnlib_proof_certificate(nets, FILES / "stopping_faster.vnnlib", hints=[cut])
+        self.assertEqual(cert["proofs"][0][0], {"split": [0, 0], "value": 0.5})
+        with self.assertRaises(ValueError):
+            onnx_vnnlib_proof_certificate(nets, FILES / "stopping_faster.vnnlib", hints=[])
 
     def test_solution(self):
         """The solution of a false query gives each of two equal inputs its value."""

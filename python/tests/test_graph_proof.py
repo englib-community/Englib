@@ -97,6 +97,46 @@ class GraphProof(unittest.TestCase):
             any_of=[{"objective": [1], "bound": F(3, 2)}, {"inputs": [-1, 0], "bound": F(-2, 5)}])
         self.assertEqual(len(c["anyOf"]), 2)
 
+    def test_hints(self):
+        """Splits and slopes of another verifier: followed, completed where they are not enough,
+        and refused when they name what is not there."""
+        box = dict(nodes=TOY, input_low=[-1, -1], input_high=[1, 1], objective=[1],
+                   bound=F(201, 100))
+        halves = {"split": [0, 0], "below": {}, "above": {"slopes": [[0, [None, 0.5]]]}}
+        proof = net_graph_proof_certificate(**box, hints=halves)["proof"]
+        self.assertEqual(proof[:2], [{"ranges": True}, {"split": [1, 0]}])
+        self.assertEqual(sum("backward" in n for n in proof), 3)
+        tree = {"split": ["input", 1], "value": 0.25, "below": halves, "above": {}}
+        proof = net_graph_proof_certificate(**box, hints=tree)["proof"]
+        self.assertEqual(proof[0], {"split": [0, 1], "value": 0.25})
+        self.assertEqual(sum("ranges" in n for n in proof), 2)
+        for bad in ({"split": [1, 0], "below": {}, "above": {}}, {"slopes": [[0, [1]]]},
+                    {"split": ["input", 0], "value": 1, "below": {}, "above": {}},
+                    {"split": [0, 0], "below": tree, "above": {}}):
+            with self.assertRaises(ValueError):
+                net_graph_proof_certificate(**box, hints=bad)
+
+    def test_many_boxes(self):
+        """The bounds of many boxes at once are those of each box."""
+        from englib_cert._box_search import Boxes
+        gen = np.random.default_rng(3)
+        for seed in range(12):
+            nodes = random_graph(random.Random(seed), smooth=seed % 4 == 0)
+            lo = gen.uniform(0, 0.5, (3, 16))
+            hi = lo + gen.uniform(0, 0.5, (3, 16))
+            S = Boxes(_expand(nodes, 16), lo[0], hi[0])
+            low, up = S.ranges_of(lo, hi)
+            C = gen.normal(size=(3, 2))
+            val, last, _ = S.down(S.top, C, 0.0, 0.0, low, up, [None] * S.top, np.arange(3))
+            for n in range(3):
+                T = S.on(lo[n], hi[n])
+                l, u = T.ranges()
+                for a, b, c, d in zip(low, l, up, u):
+                    self.assertTrue(np.allclose(a[n], b) and np.allclose(c[n], d))
+                v = T.back(T.top, C[n:n + 1], 0.0, 0.0, l, u, T.auto)[0]
+                self.assertAlmostEqual(val[n], v[0])
+                self.assertTrue(np.allclose(last[n], T.last))
+
     def test_bounds_hold(self):
         """The ranges and the backward bounds hold at random inputs, whatever the slopes."""
         gen = np.random.default_rng(2)

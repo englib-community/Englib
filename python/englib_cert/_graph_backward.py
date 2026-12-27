@@ -175,13 +175,15 @@ class Graph:
         self.extra: dict = {}
         #: The ranges found, by box: the disjuncts of a property often have the same one.
         self._found: dict = {}
+        #: Steps of ascent done.
+        self.steps = 0
 
     def on(self, lo, hi):
         """The same graph on another box of its input (its boxes are not those of ``run``)."""
         S = copy.copy(self)
         S.lo, S.hi = (np.array([float(v) for v in side]) for side in (lo, hi))
         S.boxes, S.err, S._memo, S.softs = None, [None] * len(self.ops), {}, self._softs
-        S.mixed = S.pools + S.curves + S.softs
+        S.mixed, S.steps = S.pools + S.curves + S.softs, 0
         return S
 
     def _more(self, e, M):
@@ -528,9 +530,10 @@ class Graph:
                     low[i + 1][part] = np.maximum(low[i + 1][part], v[:len(part)])
                     up[i + 1][part] = np.minimum(up[i + 1][part], -v[len(part):])
 
-    def ascend(self, goals, low, up, sign, goal, mix, steps=STEPS, decay=DECAY):
+    def ascend(self, goals, low, up, sign, goal, mix, steps=STEPS, decay=DECAY, first=None):
         """The best bounds found for a batch of nodes of the tree, with their slopes, coefficients
-        and weights (``Backward.ascend`` on a graph)."""
+        and weights (``Backward.ascend`` on a graph). ``first``: where to start from, the factors of
+        the lines below the ReLUs by operation (NaN: the usual choice)."""
         C0, E0, c0 = goals
         n = next((len(v) for v in low if v.ndim == 2), len(C0))
         par = {}
@@ -539,6 +542,8 @@ class Graph:
             shape = (n, self.size[s])
             par["a", i] = np.broadcast_to((up[s] > -low[s]).astype(float), shape).copy()
             par["b", i] = np.zeros(shape)
+            if first and i in first:
+                par["a", i] = np.where(np.isnan(first[i]), par["a", i], np.clip(first[i], 0, 1))
         for i in self.mixed:
             par["f", i] = np.ones((n, self.size[i + 1]))
         for i in self.products:
@@ -586,6 +591,7 @@ class Graph:
                         slopes[i][win] = par["m" if i in self.products else "f", i][win]
                 if mix:
                     weights = np.where(win[:, None], w, weights)
+            self.steps += 1
             if (best > goal).all() or t == steps:
                 break
             grad, der = {}, [x]             # the derivative of the bound in each coefficient
@@ -907,19 +913,65 @@ def _curve_cut(S, low, up, As, p):
     return cut, gain
 
 
-def search(ops, lo, hi, claims, any_of, max_leaves, test, run=None, graph=None):
+def planted(S, tree, found):
+    """The nodes of a tree of splits on neurons, given as hints, that remain to be proved, and the
+    slopes given for them. The splits go in ``found``. Hints of another shape raise ``ValueError``.
+    """
+    todo, first, stack = [], {}, [((), {}, tree)]
+    while stack:
+        path, cuts, t = stack.pop()
+        if "split" not in t:
+            todo.append((path, cuts, []))
+            first[path] = {}
+            for layer, values in t.get("slopes", []):
+                i = S.bent[layer] if 0 <= layer < len(S.bent) else None
+                if i is None or len(values) != S.size[i + 1]:
+                    raise ValueError(f"hints: no layer {layer} of {len(values)} ReLUs")
+                first[path][i] = np.array([np.nan if v is None else float(v) for v in values])
+            continue
+        layer, j = t["split"]
+        if layer == "input":
+            raise ValueError("hints: a split of the input under a split of a neuron")
+        if not (0 <= layer < len(S.bent) and 0 <= j < S.size[S.bent[layer] + 1]):
+            raise ValueError(f"hints: no ReLU {j} in layer {layer}")
+        s = S.ops[S.bent[layer]][1]
+        found[path] = {"split": [s, j]}
+        for side, v in (("below", -1.0), ("above", 1.0)):
+            stack.append((path + (int(v > 0),), {**cuts, (s, j): v}, t[side]))
+    return todo, first
+
+
+def follow(S, tree, prove) -> list:
+    """The steps of a proof that follows the splits of the input in a tree given as hints;
+    ``prove(S, tree)`` gives those of the rest, in each part of the box."""
+    if tree.get("split", [None])[0] != "input":
+        return prove(S, tree)
+    j, v = tree["split"][1], float(tree["value"])
+    if not (0 <= j < len(S.lo) and S.lo[j] < v < S.hi[j]):
+        raise ValueError(f"hints: the split of input {j} at {v} is outside its interval")
+    out = [{"split": [0, j], "value": v}]
+    for side in ("below", "above"):
+        lo, hi = S.lo.copy(), S.hi.copy()
+        (hi if side == "below" else lo)[j] = v
+        out += follow(S.on(lo, hi), tree[side], prove)
+    return out
+
+
+def search(ops, lo, hi, claims, any_of, max_leaves, test, run=None, graph=None, attack=True,
+           hints=None):
     """The steps of a proof, or None when these bounds do not give one (a claim that holds by almost
     nothing, or a smooth activation whose box is too wide). The arguments are those of
     ``_backward.search``, with the operations of ``_expand`` for the network; ``run``, that of
-    ``Graph``, for claims on the network as run in floating point; ``graph``, the ``Graph`` of the same
-    operations on this box, if there is one already."""
+    ``Graph``, for claims on the network as run in floating point; ``graph``, the ``Graph`` of the
+    same operations on this box, if there is one already. ``attack``: whether to look for a
+    counterexample first. ``hints``: a tree to start from (``planted``)."""
     S, mix = graph or Graph(ops, lo, hi, run), bool(any_of)
     rows = [(a, c, d) for a, c, d, _ in any_of] if mix else [([], c, d) for c, d in claims]
     n_out = S.size[-1]
     C = np.array([[-float(v) for v in c] or [0.0] * n_out for _, c, _ in rows])
     E = np.array([[-float(v) for v in a] or [0.0] * len(S.lo) for a, _, _ in rows])
     c0 = np.array([float(d) for _, _, d in rows])
-    for x in S.attack(C, E, c0, mix):
+    for x in S.attack(C, E, c0, mix) if attack else ():
         test(x)
     low0, up0 = S.ranges()
     if run is not None:                     # the centre, and the worst corner of the hardest claim
@@ -938,7 +990,8 @@ def search(ops, lo, hi, claims, any_of, max_leaves, test, run=None, graph=None):
             return steps
     m = 1 if mix else len(rows)
     found: dict = {}
-    todo: list = [((), {}, [])]     # a node of the tree: its path, its signs, its other cuts
+    # the nodes of the tree to treat: their paths, their signs, their other cuts
+    todo, first = planted(S, hints, found) if hints else ([((), {}, [])], {})
     pooled = {S.ops[i][1] for i in S.mixed + S.products} | {
         S.ops[i][2] for i in S.products if S.ops[i][0] == "mul"}
     leaves = 0
@@ -975,7 +1028,9 @@ def search(ops, lo, hi, claims, any_of, max_leaves, test, run=None, graph=None):
         if not any(v.ndim == 2 for v in low):       # no node to split: a batch of one
             low[0] = np.broadcast_to(low[0], (len(fixed), S.size[0]))
         goals = (C, E, c0) if mix else tuple(np.concatenate([v] * len(nodes)) for v in (C, E, c0))
-        best, ds, As, w = S.ascend(goals, low, up, sign, goal, mix)
+        given = {i: np.repeat([first.get(path, {}).get(i, np.full(S.size[i + 1], np.nan))
+                               for path, _, _ in nodes], m, 0) for i in S.bent} if first else None
+        best, ds, As, w = S.ascend(goals, low, up, sign, goal, mix, first=given)
         hard = np.nonzero(fixed & (best <= goal))[0] if S.bent else []
         if len(hard):                           # no split is left there: better slopes only
             def part(vs):

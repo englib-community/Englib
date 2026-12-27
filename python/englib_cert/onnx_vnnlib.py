@@ -663,7 +663,8 @@ def _reference(path: Path, folder: Path) -> dict:
 
 
 def onnx_vnnlib_proof_certificate(networks, property, *, folder=None, max_leaves: int = 4096,
-                                  search: str = "auto", name: str | None = None) -> dict:
+                                  search: str = "auto", hints: Sequence | None = None,
+                                  name: str | None = None) -> dict:
     """An ``onnx-vnnlib-proof`` certificate: no input of the networks meets the VNN-LIB query.
 
     ``networks``: the path of an ONNX file, or a dictionary from the names that a query of version
@@ -672,7 +673,9 @@ def onnx_vnnlib_proof_certificate(networks, property, *, folder=None, max_leaves
     it must be saved, with their SHA-256.
 
     ``search``: ``"inputs"`` halves the box of the inputs, ``"neurons"`` splits on the signs of
-    neurons, ``"auto"`` starts with the first for at most ``FEW_INPUTS`` free inputs. Raises
+    neurons, ``"auto"`` starts with the first for at most ``FEW_INPUTS`` free inputs. ``hints``: for
+    each disjunct, a tree of splits and slopes found by another verifier, or None (see
+    ``net_graph_proof_certificate``); the layers are those of the ReLUs of the network. Raises
     ``OnnxVnnlibCounterexample`` when a solution of the query is found, and ``ValueError`` when the
     files cannot be read or no proof is found within ``max_leaves`` leaves per disjunct."""
     prop_path = Path(property)
@@ -689,13 +692,14 @@ def onnx_vnnlib_proof_certificate(networks, property, *, folder=None, max_leaves
     cert = {"kind": "onnx-vnnlib-proof", "networks": entries,
             "property": _reference(prop_path, folder),
             "proofs": _proofs(query, {k: p.read_bytes() for k, p in paths.items()}, max_leaves,
-                              search)}
+                              search, hints)}
     if name is not None:
         cert["name"] = name
     return cert
 
 
-def _proofs(query: _Query, files: Mapping[str, bytes], max_leaves: int, search: str) -> list:
+def _proofs(query: _Query, files: Mapping[str, bytes], max_leaves: int, search: str,
+            hints: Sequence | None = None) -> list:
     n, parts = 0, []
     for name, _, shapes, values in query.nets:
         net = OnnxNet(files[name], shapes)
@@ -734,18 +738,21 @@ def _proofs(query: _Query, files: Mapping[str, bytes], max_leaves: int, search: 
     ops = _merge(n, parts)
     try:
         shared: dict = {}
-        return [_prove(i, conj, ops, n, m, max_leaves, search, shared)
+        if hints is not None and len(hints) != len(prop.disjuncts):
+            raise ValueError(f"hints: one entry for each of the {len(prop.disjuncts)} disjuncts")
+        return [_prove(i, conj, ops, n, m, max_leaves, search, shared, hints and hints[i])
                 for i, conj in enumerate(prop.disjuncts)]
     except OnnxVnnlibCounterexample as err:
         raise OnnxVnnlibCounterexample(err.disjunct, [err.input[k] for k in alias],
                                        err.output) from None
 
 
-def _prove(i: int, conj, ops, n: int, m: int, max_leaves: int, how: str, shared: dict) -> list:
+def _prove(i: int, conj, ops, n: int, m: int, max_leaves: int, how: str, shared: dict,
+           hints: dict | None = None) -> list:
     """The proof steps of a disjunct. ``shared`` keeps the network in floating point for the next
     one."""
     from ._box_search import Boxes, prove
-    from ._graph_backward import search as split_neurons
+    from ._graph_backward import follow, search as split_neurons
 
     lo, hi = _box(n, conj)
     if None in lo or None in hi:
@@ -772,6 +779,22 @@ def _prove(i: int, conj, ops, n: int, m: int, max_leaves: int, how: str, shared:
     free = sum(a < b for a, b in zip(lo, hi))
     if free == 0:
         test(lo)
+    if hints:
+        def rest(T, tree):
+            try:
+                steps = split_neurons(ops, T.lo, T.hi, [], any_of, max_leaves, test, graph=T,
+                                      attack=False, hints=tree)
+            except ValueError as err:
+                if isinstance(err, OnnxVnnlibCounterexample) or free > FEW_INPUTS:
+                    raise
+                steps = None
+            if steps is None and free <= FEW_INPUTS:
+                steps = prove(T, any_of, max_leaves, test)
+            if steps is None:
+                raise ValueError(f"disjunct {i}: no proof found from the hints")
+            return steps
+
+        return follow(S, hints, rest)
     if how == "inputs" or (how == "auto" and free <= FEW_INPUTS):
         steps = prove(S, any_of, max_leaves, test)
         if steps is not None:

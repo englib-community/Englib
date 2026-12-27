@@ -1311,6 +1311,8 @@ public import Englib.Core.Interval
 public import Englib.Core.Interval.Defs
 public import Englib.Core.LR1
 public import Englib.Core.LR1.Defs
+public import Englib.Core.Lanes
+public import Englib.Core.Lanes.Defs
 public import Englib.Core.Linear.Program
 public import Englib.Core.Linear.Program.Defs
 public import Englib.Core.Linear.SparseCheck
@@ -1347,6 +1349,8 @@ public import Englib.Core.NeuralNet.Graph
 public import Englib.Core.NeuralNet.Graph.Defs
 public import Englib.Core.NeuralNet.GraphDeployed
 public import Englib.Core.NeuralNet.GraphDeployed.Defs
+public import Englib.Core.NeuralNet.GraphFast
+public import Englib.Core.NeuralNet.GraphFast.Defs
 public import Englib.Core.NeuralNet.GraphFloat
 public import Englib.Core.NeuralNet.GraphFloat.Defs
 public import Englib.Core.NeuralNet.GraphProof
@@ -1377,6 +1381,8 @@ public import Englib.Core.NeuralNet.SoftmaxError
 public import Englib.Core.NeuralNet.SoftmaxError.Defs
 public import Englib.Core.NeuralNet.SoftmaxLine
 public import Englib.Core.NeuralNet.SoftmaxLine.Defs
+public import Englib.Core.NeuralNet.Sweep
+public import Englib.Core.NeuralNet.Sweep.Defs
 public import Englib.Core.NeuralNet.TrigLine
 public import Englib.Core.NeuralNet.TrigLine.Defs
 public import Englib.Core.NeuralNet.Vnnlib
