@@ -16,7 +16,7 @@ function [proof, files] = readproof(file, subject)
 end
 
 function [proof, files] = consistent(file)
-  need(exist(file, 'file') == 2, 'there is no such file (prove the claim first)');
+  need(englib.internal.filethere(file), 'there is no such file (prove the claim first)');
   d = englib.internal.parsejson(englib.internal.readbytes(file));
   need(isobject_(d) && isfield(get(d, 'englibProof'), 'number'), 'it is not a stored proof');
   version = get(d, 'englibProof');
@@ -82,7 +82,7 @@ function [proof, files] = consistent(file)
          ~any(ismember(double(name), [0, double('/\:')])), ...
          ['"' name '" is not the name of a file beside it']);
     path = fullfile(fileparts(file), englib.internal.fromutf8(name));
-    need(exist(path, 'file') == 2, ['its certificate ' name ' is missing']);
+    need(englib.internal.filethere(path), ['its certificate ' name ' is missing']);
     bytes = englib.internal.readbytes(path);
     need(strcmp(sha(bytes), text(c, 'sha256')), ['its certificate ' name ' was changed']);
     cert = englib.internal.parsejson(bytes, {'kind', 'inputs', 'inputLow', 'inputHigh', ...

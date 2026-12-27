@@ -20,7 +20,7 @@ function r = answers(cert)
         given = [given, these];
       end
     elseif ischar(c)
-      if exist(c, 'file') ~= 2, wrong(['there is no file or folder ' c]); end
+      if ~englib.internal.filethere(c), wrong(['there is no file or folder ' c]); end
       these = {c};
       if ~isempty(strfind(char(englib.internal.readbytes(c)), '"englibProof"'))
         [~, these] = englib.internal.readproof(c);

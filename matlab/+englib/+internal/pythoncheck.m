@@ -24,7 +24,7 @@ function r = pythoncheck(name, args, option, print)
   end
   if isempty(getenv('ENGLIB_CHECK')) && isempty(getenv('ENGLIB_HOME'))
     program = englib.internal.checker();        % the one that englib.setup installed
-    if isempty(root) && exist(program, 'file') == 2
+    if isempty(root) && englib.internal.filethere(program)
       variables = [variables, {'ENGLIB_CHECK', program}];
     end
   end

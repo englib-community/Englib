@@ -35,7 +35,7 @@ function program = setup(varargin)
   folder = englib.internal.setupfolder();
   if ispc, name = 'englib-check.exe'; else, name = 'englib-check'; end
   program = fullfile(folder, name);
-  if exist(program, 'file') == 2 && ~(isfield(option, 'force') && option.force)
+  if englib.internal.filethere(program) && ~(isfield(option, 'force') && option.force)
     fprintf('Englib: the checker is installed already: %s\n', program);
     if nargout == 0, clear program, end
     return
@@ -55,7 +55,7 @@ function program = setup(varargin)
 
   if isfield(option, 'archive')
     archive = englib.internal.tochar(option.archive);
-    if ~ischar(archive) || exist(archive, 'file') ~= 2, failed('there is no such archive'); end
+    if ~ischar(archive) || ~englib.internal.filethere(archive), failed('there is no such archive'); end
   else
     url = ['https://github.com/englib-community/Englib/releases/download/v' version '/' top ...
            '.tar.xz'];
@@ -73,7 +73,7 @@ function program = setup(varargin)
   if ispc, tar = '%SystemRoot%\System32\tar.exe'; else, tar = 'tar'; end
   [status, out] = system([tar ' -xf ' quoted(archive) ' -C ' quoted(work)]);
   found = fullfile(work, top, name);
-  if status ~= 0 || exist(found, 'file') ~= 2
+  if status ~= 0 || ~englib.internal.filethere(found)
     failed(sprintf(['the archive could not be unpacked with "tar" (an older Windows cannot ' ...
                     'read .tar.xz). Unpack it with another program, and set the environment ' ...
                     'variable ENGLIB_CHECK to the path of %s. tar said: %s'], name, strtrim(out)));
@@ -135,7 +135,7 @@ end
 function cleanup(work, top, name)
   known = {fullfile(work, 'checker.tar.xz'), fullfile(work, top, name)};
   for k = 1:2
-    if exist(known{k}, 'file') == 2, delete(known{k}); end
+    if englib.internal.filethere(known{k}), delete(known{k}); end
   end
   inner = fullfile(work, top);
   if exist(inner, 'dir') == 7

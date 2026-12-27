@@ -15,7 +15,7 @@ function r = runchecker(files)
   status = system([englib.internal.quoted(program) ' --json' [names{:}] ' > ' ...
                    englib.internal.quoted(out) ' 2> ' null]);
   lines = {};
-  if any(status == [0 1]) && exist(out, 'file') == 2
+  if any(status == [0 1]) && englib.internal.filethere(out)
     lines = strsplit(char(englib.internal.readbytes(out)), char(10));
     lines = lines(~cellfun('isempty', strtrim(lines)));
   end
@@ -54,5 +54,5 @@ function v = field(o, key, default)
 end
 
 function remove(file)
-  if exist(file, 'file') == 2, delete(file); end
+  if englib.internal.filethere(file), delete(file); end
 end

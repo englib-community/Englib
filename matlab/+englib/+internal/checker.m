@@ -11,7 +11,7 @@ function program = checker()
   end
   if ispc, name = 'englib-check.exe'; else, name = 'englib-check'; end
   program = fullfile(englib.internal.setupfolder(), name);
-  if exist(program, 'file') == 2, return, end
+  if englib.internal.filethere(program), return, end
   root = englib.internal.repository();
   if ~isempty(root) && exist(fullfile(root, '.lake', 'build', 'lib', 'lean', 'Englib'), 'dir') == 7
     program = fullfile(root, 'scripts', 'englib-check');
