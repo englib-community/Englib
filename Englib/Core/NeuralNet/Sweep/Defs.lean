@@ -124,8 +124,10 @@ def addRow (s : Nat) (r : Row) (A : Int) (T : Array Int) : Array Int :=
   let neg := decide (A < 0)
   r.ws.size.fold (fun i _ T =>
     let w := r.ws.getD i 0
-    let x : Int := (w / 2 * B : Nat)
-    T.modify (s + r.ix.getD i 0) fun t => if (w % 2 == 1) == neg then t + x else t - x) T
+    if w < 2 then T
+    else
+      let x : Int := (w / 2 * B : Nat)
+      T.modify (s + r.ix.getD i 0) fun t => if (w % 2 == 1) == neg then t + x else t - x) T
 
 /-- **One value back**: its coefficients, rounded down, go to the terms of its two forms, the
 positive ones to the form below it and the negative ones to the form below its opposite. -/

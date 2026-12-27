@@ -35,6 +35,19 @@ def sameParse (s : String) : Bool :=
   "\"c\": [0, 255, 257]}, {\"b\": \"x\", \"d\": {\"a\": 1}}, {\"a\": 2.5, \"c\": []}, 7]")
 #guard sameParse "[[1, 2], [1, 3], [[1]], {\"1\": 1}, \"1\", -1, 1e0, 10e-1, 1.0]"
 #guard sameParse "[{\"a\": 1, \"b\": 2}, {\"a\": 1, \"a\": 2}]"
+-- Arrays of fractions, kept as numbers: the same text comes back. Then arrays with a number that is
+-- written in another way, or with something else.
+#guard sameParse "[\"1/2\", \"-3/4\", 5, -7, 0, \"10/3\" , \"0/5\"]"
+#guard sameParse ("[[ \"123456789012345678/1234567890123456789\",\n\"-1234567890123456789/2\"], " ++
+  "[\"98765432109876543210987654321098765432109876543210/1000000000000000000000000000000000001\"]]")
+#guard ["[\"01/2\"]", "[\"1/02\"]", "[\"1/1\"]", "[\"1/0\"]", "[\"-0/5\"]", "[\"1/2\", -0]",
+  "[\"1/2\", 0.5]", "[\"1/2\", 1e2]", "[\"1/2\", 01]", "[\"1/2\", \"x\"]", "[\"1/2\", \"3\"]",
+  "[\"1/2 \"]", "[\"+1/2\"]", "[\"1/2\", [\"1/3\"]]", "[\"1/2\", null, {\"a\": [\"2/3\"]}]",
+  "[\"é\"]",
+  "[\"1/2\\u0030\"]", "{\"a\": [\"1/2\"], \"b\": [\"1/2\"]}",
+  "[[\"1/2\"], [\"1/2\", 3], [1, 2]]"].all sameParse
+#guard ["[\"1/2\"", "[\"1/2\",", "[\"1/2\",]", "[\"1/2\" 3]", "[\"1/", "[\"1", "[\"", "[\"1/2\"] x",
+  "[\"1/2\"}"].all sameParse
 -- Malformed: each refused with the same message.
 #guard ["", "{", "[1,]", "{\"a\": 1, \"a\": 2}", "01", "1.", "-", "\"\\u12\"", "1e", "[1 2]",
   "{\"a\" 1}", "tru", "nul", "\"abc", "1e100001", "[1] x", "{\"a\":}"].all sameParse
@@ -66,6 +79,16 @@ def sameDecode (s : String) : Bool :=
 #guard sameDecode "{\"name\": \"x\", \"inner\": [{\"n\": 1}, {\"n\": 2}]}"
 #guard sameDecode "{\"name\": \"x\", \"k\": -3, \"inner\": []}"
 #guard sameDecode "{\"name\": \"x\", \"k\": null, \"inner\": []}"
+-- Decoded from an array of fractions: pairs, strings and integers as from the text.
+#guard (Englib.Run.Json.parse "[[0, \"1/2\"], [\"3/4\", 5]]" >>=
+  Englib.Run.fromJson? (α := Array (Englib.Run.Json × Englib.Run.Json))).toOption.map
+    (·.map fun p => (p.1.compress, p.2.compress)) == some #[("0", "\"1/2\""), ("\"3/4\"", "5")]
+#guard (Englib.Run.Json.parse "[\"1/2\", 3]" >>= Englib.Run.fromJson? (α := Array String))
+  matches .error "String expected"
+#guard (Englib.Run.Json.parse "[\"1/2\", \"3/7\"]" >>=
+  Englib.Run.fromJson? (α := Array String)).toOption == some #["1/2", "3/7"]
+#guard (Englib.Run.Json.parse "[\"1/2\", 1, 2]" >>= Englib.Run.fromJson? (α := Nat × Nat))
+  matches .error _
 -- Errors: a missing field, a wrong type, a nested error, a non-integer, a non-object.
 #guard ["{\"inner\": []}", "{\"name\": 1, \"inner\": []}",
   "{\"name\": \"x\", \"inner\": [{\"n\": -1}]}", "{\"name\": \"x\", \"k\": 1.5, \"inner\": []}",

@@ -205,13 +205,10 @@ def readGraphQuery (c : GraphProofLit) (pre : Nat → String → Except String U
   unless 0 < c.nodes.size do throw "nodes: at least one operation"
   checkVector "inputLow" c.inputLow n
   checkVector "inputHigh" c.inputHigh n
-  let mut sizes : Array Nat := #[n]
-  let mut ops : Array GOp := #[]
-  for o in c.nodes, k in [0:c.nodes.size] do
-    pre k o.op
-    let (op, m) ← readOp k o sizes
-    ops := ops.push op
-    sizes := sizes.push m
+  let nodes := c.nodes.toList
+  -- the certificate lets go of the operations, so that `readOps` can use their memory
+  let c := { c with nodes := #[] }
+  let (ops, sizes) ← readOps pre 0 nodes #[n] #[]
   let width := sizes.back!
   let first ← match c.objective, c.bound with
     | some a, some d =>

@@ -1424,6 +1424,8 @@ public import Englib.Core.Reliability.SinglePoint
 public import Englib.Core.Reliability.SinglePoint.Defs
 public import Englib.Core.Saturation
 public import Englib.Core.Saturation.Defs
+public import Englib.Core.Share
+public import Englib.Core.Share.Defs
 public import Englib.Core.SparseModel
 public import Englib.Core.SparseModel.Defs
 public import Englib.Core.StateMachine

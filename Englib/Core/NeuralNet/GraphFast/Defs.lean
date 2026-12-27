@@ -46,7 +46,7 @@ structure Places where
   top : Nat
   deriving Inhabited
 
-/-- The weights of a row, rounded down to multiples of `2^(−fracBits)`. -/
+/-- The weights of a row, rounded towards 0 to multiples of `2^(−fracBits)`. -/
 structure Weights where
   /-- The weights, as integers over `2^fracBits` (`Sweep.encode`). -/
   ws : Array Nat
@@ -56,7 +56,7 @@ structure Weights where
   dev : Nat
   deriving Inhabited
 
-/-- A row of an affine map with its weights rounded down to multiples of `2^(−fracBits)`. -/
+/-- A row of an affine map with its weights rounded to multiples of `2^(−fracBits)`. -/
 structure FRow where
   /-- The indices. -/
   places : Places
@@ -71,18 +71,19 @@ def FRow.row (r : FRow) : Sweep.Row := ⟨r.places.ix, r.weights.ws⟩
 def placesOf (row : Array (Nat × Rat)) : Places :=
   { ix := row.map (·.1), top := row.foldl (fun t p => max t (p.1 + 1)) 0 }
 
-/-- `Sweep.encode (dn b w)`, and 0 or 1 for whether it is exact (`exactQ`), with one division. -/
+/-- `w · 2^b` rounded towards 0, as `Sweep.encode` holds it, and what that costs: 0 if it is exact,
+else 1. Weights that are nearly 0, which training leaves in large numbers, become 0. -/
 def roundOf (b : Nat) (w : Rat) : Nat × Nat :=
   let t := w.num.natAbs * 2 ^ b
   let q := t / w.den
-  let dev := if q * w.den = t then 0 else 1
-  (if w.num < 0 then 2 * (q + dev) + (if q + dev = 0 then 0 else 1) else 2 * q, dev)
+  (if w.num < 0 && 0 < q then 2 * q + 1 else 2 * q, if q * w.den = t then 0 else 1)
 
 /-- The weights of a row, rounded. -/
 def weightsOf (row : Array (Nat × Rat)) : Weights :=
-  let qs := row.map fun p => roundOf fracBits p.2
-  let ws := qs.map (·.1)
-  { ws, abs := ws.foldl (fun s w => s + w / 2) 0, dev := qs.foldl (fun t q => t + q.2) 0 }
+  row.foldl (fun r p =>
+    let q := roundOf fracBits p.2
+    { ws := r.ws.push q.1, abs := r.abs + q.1 / 2, dev := r.dev + q.2 })
+    { ws := Array.mkEmpty row.size, abs := 0, dev := 0 }
 
 /-- A row rounded. -/
 def frow (row : Array (Nat × Rat)) : FRow := ⟨placesOf row, weightsOf row⟩

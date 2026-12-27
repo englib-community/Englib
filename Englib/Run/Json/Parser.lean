@@ -278,6 +278,17 @@ partial def skipBlank (s : String) (i : Nat) : Nat :=
   let b := byteAt s i
   if b == 32 || b == 10 || b == 13 || b == 9 then skipBlank s (i + 1) else i
 
+/-- The powers of 2 below `2^256`, built once: weights that come from floating point have them as
+denominators, those of nearly 0 too large for Lean to keep them in place. -/
+def twoPowers : Array Nat := Array.ofFn (n := 256) fun i => 2 ^ i.val
+
+/-- The same number, a shared one when it is a power of 2 (`twoPowers`). -/
+def shareTwo (d : Nat) : Nat :=
+  if d < 2 ^ 63 then d
+  else
+    let p := twoPowers.getD d.log2 0
+    if p == d then p else d
+
 /-- The rest of an array of fractions and integers, from the element at position `i` on: twice the
 sizes of the numerators, plus 1 for those below 0, the denominators, and the position after the
 array; `none` if there is anything else. -/
@@ -294,7 +305,7 @@ partial def fractions (s : String) (i : Nat) (ns ds : Array Nat) :
       let (d, i) ← plainNat s (i + 1)
       -- a fraction over 1 is written as an integer
       unless d ≥ 2 && byteAt s i == 34 do none
-      pure (d, i + 1)
+      pure (shareTwo d, i + 1)
     else pure (1, i)
   let ns := ns.push (2 * n + if neg then 1 else 0)
   let ds := ds.push d
@@ -305,10 +316,14 @@ partial def fractions (s : String) (i : Nat) (ns ds : Array Nat) :
   else none
 
 /-- An array whose first element is a string, just after its opening bracket and the white space
-there, if it is an array of fractions and integers (`fractions`). -/
-def fractionArray? : Parser (Option Json) := fun it =>
+there, if it is an array of fractions and integers (`fractions`). It is given the room of the
+hint, the array before it: the rows of a matrix then take no more than they need. -/
+def fractionArray? (hint : Json) : Parser (Option Json) := fun it =>
   let start := it.2.offset.byteIdx
-  match fractions it.1 start #[] #[] with
+  let room := match hint with
+    | .blob b => b.length
+    | _ => 0
+  match fractions it.1 start (Array.mkEmpty room) (Array.mkEmpty room) with
   | none => .success it none
   | some (ns, ds, e) =>
     match it.1.pos? ⟨skipBlank it.1 e⟩ with
@@ -382,7 +397,7 @@ mutual
           | .arr h => h[0]?.getD .null
           | _ => .null
         if c == '"' then
-          if let some j ← fractionArray? then return j
+          if let some j ← fractionArray? hint then return j
         let a ← arrayCore (depth - 1) (Array.mkEmpty 4) first
         return Json.arr a
     else if c == '{' then

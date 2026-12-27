@@ -75,19 +75,28 @@ lemma decode_encode (w : ℤ) : decode (encode w) = w := by
 /-- **`addRow` adds the terms of the row**, as `addTerms` does. -/
 lemma addRow_eq (s : ℕ) (r : Row) (A : ℤ) (T : Array ℤ) :
     addRow s r A T = r.terms.toList.foldl (fun T p => T.modify (s + p.1) (· + p.2 * A)) T := by
-  have hf : ∀ i, (fun t : ℤ => if (r.ws.getD i 0 % 2 == 1) == decide (A < 0) then
-      t + ((r.ws.getD i 0 / 2 * A.natAbs : ℕ) : ℤ) else
+  have hf : ∀ (i : ℕ) (T : Array ℤ), (if r.ws.getD i 0 < 2 then T else
+      T.modify (s + r.ix.getD i 0) fun t : ℤ =>
+        if (r.ws.getD i 0 % 2 == 1) == decide (A < 0) then
+          t + ((r.ws.getD i 0 / 2 * A.natAbs : ℕ) : ℤ) else
         t - ((r.ws.getD i 0 / 2 * A.natAbs : ℕ) : ℤ)) =
-      fun t => t + decode (r.ws.getD i 0) * A := by
-    intro i
-    funext t
+      T.modify (s + r.ix.getD i 0) fun t => t + decode (r.ws.getD i 0) * A := by
+    intro i T
     generalize r.ws.getD i 0 = w
-    unfold decode
-    rcases Nat.mod_two_eq_zero_or_one w with h | h <;> rcases lt_or_ge A 0 with hA | hA
-    · simp [h, hA, abs_of_neg hA]
-    · simp [h, not_lt.2 hA, abs_of_nonneg hA]
-    · simp [h, hA, abs_of_neg hA]
-    · simp [h, not_lt.2 hA, abs_of_nonneg hA]; ring
+    by_cases h2 : w < 2
+    · rw [ite_eq_left h2]
+      have h0 : decode w = 0 := by unfold decode; split_ifs <;> omega
+      refine Array.ext (by simp) fun k h3 h4 => ?_
+      simp [h0, Array.getElem_modify]
+    · rw [ite_eq_right h2]
+      congr 1
+      funext t
+      unfold decode
+      rcases Nat.mod_two_eq_zero_or_one w with h | h <;> rcases lt_or_ge A 0 with hA | hA
+      · simp [h, hA, abs_of_neg hA]
+      · simp [h, not_lt.2 hA, abs_of_nonneg hA]
+      · simp [h, hA, abs_of_neg hA]
+      · simp [h, not_lt.2 hA, abs_of_nonneg hA]; ring
   unfold addRow Row.terms
   dsimp only
   simp only [hf]
