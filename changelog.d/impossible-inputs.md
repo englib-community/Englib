@@ -18,8 +18,9 @@
     `order-cost`, `oxide-reduction`, `radiation-loss` (a temperature in °C), `radio-link` (a sensitivity in dBm),
     `retaining-wall`, `reverse-osmosis`, `road-power`, `rocket-thrust`, `rollover-threshold`, `runoff`,
     `settling-capture`, `solar-gain`, `sprayer`, `stall`, `stiff-tie-mass`, `stream-mix`, `switching-power`,
-    `tool-room`, `ventilation-flow` and `vortex-shedding`; and a disturbance of negative size in the
-    invariant-ellipsoid kinds and `servo-tracking`. `ramp`, `torsion-box` and `thermal-shock` now hold a negative
+    `tool-room`, `ventilation-flow` and `vortex-shedding`; and a disturbance of negative size in
+    `dlti-invariant-ellipsoid`, `ctlti-invariant-ellipsoid`, `dlti-switched-invariant-ellipsoid` and
+    `servo-tracking`. `ramp`, `torsion-box` and `thermal-shock` now hold a negative
     slope, torque or temperature jump to the same limit as a positive one.
   - **Made-up values**: `measurement-uncertainty` accepted a formula with the logarithm of a negative number, or
     with an input that the certificate does not list (`VerifiedUncertainty.defined`); `mode-frequencies` and
@@ -36,8 +37,10 @@
     box, zone, state or equation) in `bill`, `box-stack`, `capacity-design`, `clash`, `dc-power-flow` (generators),
     `feature-control`, `float-error-bound`, `fixed-point-controller`, `flow-network-balance`, `forced-vibration`,
     `frame-capacity-design`, `logic-schematic`, `machines`, `mix-ups`, `model-references`, `normalized-equation` and
-    `pi-groups` (these two not in 0.9.4), `operating-range`, `static-equilibrium`, `unit-consistency`, `vibration-decay` and the
-    linear control kinds (`dlti-` and `ctlti-`).
+    `pi-groups` (these two not in 0.9.4), `operating-range`, `static-equilibrium`, `unit-consistency`, `vibration-decay`,
+    `dlti-lyapunov`, `ctlti-lyapunov`, `dlti-switched-lyapunov`, `dlti-bounded-real`, `ctlti-bounded-real`,
+    `dlti-h2`, `ctlti-h2`, `dlti-lqr`, `dlti-passivity`, `ctlti-passivity`, `dlti-sector`, `ctlti-sector`,
+    `ctlti-popov`, `dlti-dwell-time`, `dlti-dwell-time-disturbance` and `response-time-jitter`.
   - **Conflicting data**: something named twice with different values in `logic-schematic` (delays), `machines`,
     `operating-range`, `spanner-swing`, `state-machine` and `tool-room`, where only one of the two was used; and a
     rating in another unit than its place in `operating-range`.
