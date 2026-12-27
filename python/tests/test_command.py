@@ -17,7 +17,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
-from englib import _command, _results  # noqa: E402
+from englib import _command, _proved, _results  # noqa: E402
 from englib_cert import CheckResult  # noqa: E402
 
 BEAM = """
@@ -66,6 +66,7 @@ class Command(unittest.TestCase):
                   if str(getattr(v, "__file__", "") or "").startswith(str(self.dir))]:
             del sys.modules[m]
         _results.guards.clear()
+        _proved._files.clear()
         importlib.invalidate_caches()
         sys.dont_write_bytecode = True
         out = io.StringIO()
