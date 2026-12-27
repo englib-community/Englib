@@ -26,7 +26,7 @@ namespace GraphVnnlib
 
 open Farkas (Key AnyClaim)
 open Vnnlib (Term Formula Atom conj mkClaim)
-open GraphProof (IRows State Tree exactA)
+open GraphProof (Tree exactA)
 open Onnx (Part graphOf total)
 
 /-- A property of one or several networks: `X_i` of its formulas is entry `i` of the vector of all
@@ -181,89 +181,54 @@ def emptyBox (Q : GraphProof.Query) : Bool :=
 /-! ### The check -/
 
 /-- **The check of a disjunct**: its box is empty, or a proof tree shows that at least one of its
-other atoms is false at each input of its box. -/
-def caseOk (ops : Array GOp) (n m : Nat) (c : List Atom) (t : Option Tree) : Bool :=
+other atoms is false at each input of its box. `tw`: pairs of nodes that are nearly the same
+(`GraphFast.twinsOf`); any pairs give a true answer. -/
+def caseOk (ops : Array GOp) (n m : Nat) (c : List Atom) (t : Option Tree)
+    (tw : List (Nat × Nat)) : Bool :=
   match mkCase ops n m c with
   | none => false
   | some Q => emptyBox Q || match t with
     | none => false
-    | some t => GraphFast.check Q t
+    | some t => GraphFast.check Q t tw
 
-/-- What the checks of several queries on the same network and box share. -/
-structure Shared where
-  /-- Lower ends of the box. -/
-  lo : Array Rat
-  /-- Upper ends of the box. -/
-  hi : Array Rat
-  /-- The integer rows of the operations. -/
-  tab : Array IRows
-  /-- The rounded rows of the operations. -/
-  frows : Array (Array GraphFast.FRow)
-  /-- What going forward gives. -/
-  root : Thunk (Option State)
-  /-- The same narrowed by the quick ranges, with no slopes given. -/
-  ranged : Thunk (Option GraphFast.Known)
-  /-- The same narrowed by `GraphProof.ranges`, for what the quick ones do not prove. -/
-  exact : Thunk (Option State)
-
-/-- What to share for the network `ops` and a box. -/
-def share (ops : Array GOp) (tab : Array IRows) (frows : Array (Array GraphFast.FRow))
-    (lo hi : Array Rat) : Shared :=
-  let root := Thunk.mk fun _ => GraphProof.forward exactA ops tab lo hi ops.size
-  { lo, hi, tab, frows, root,
-    ranged := root.map fun st => st.map (GraphFast.rangesFast exactA ops tab frows #[]),
-    exact := root.map fun st => st.map (GraphProof.ranges exactA ops tab #[]) }
-
-/-- `GraphFast.check` with what is shared (`checkShared_sound`). -/
-def checkShared (S : Shared) (Q : GraphProof.Query) (t : Tree) : Bool :=
-  match S.root.get with
-  | none => false
-  | some st => Q.ops.all (·.fits st.bs) && match t with
-    | .ranges t sl =>
-      if sl.isEmpty then
-        ((S.ranged.get).any fun k =>
-          GraphFast.todoOk Q S.tab k (GraphFast.todo exactA Q t k.st [] []) &&
-            GraphFast.allParts exactA Q S.tab S.frows false t k.st) ||
-        ((S.exact.get).any fun st =>
-          Par.all (GraphProof.oblOk Q S.tab) (GraphProof.obls exactA Q S.tab st t))
-      else GraphFast.treeOk exactA Q S.tab S.frows st (.ranges t sl)
-    | t => GraphFast.treeOk exactA Q S.tab S.frows st t
-
-/-- `caseOk` with what is shared. -/
-def caseOkWith (S : Shared) (ops : Array GOp) (n m : Nat) (c : List Atom) (t : Option Tree) :
-    Bool :=
+/-- What a disjunct asks to check: nothing if its box is empty; `none` if it has no box, or no proof.
+-/
+def jobOf (ops : Array GOp) (n m : Nat) (c : List Atom) (t : Option Tree) :
+    Option (Option GraphFast.Job) :=
   match mkCase ops n m c with
-  | none => false
-  | some Q => emptyBox Q || match t with
-    | none => false
-    | some t =>
-      let S := if Q.lo = S.lo ∧ Q.hi = S.hi then S else share ops S.tab S.frows Q.lo Q.hi
-      checkShared S Q t
+  | none => none
+  | some Q => if emptyBox Q then some none else t.map fun t => some (Q, t)
 
-/-- The box of a disjunct, or an empty one. -/
-def boxOf (ops : Array GOp) (n m : Nat) (c : List Atom) : Array Rat × Array Rat :=
-  match mkCase ops n m c with
-  | some Q => (Q.lo, Q.hi)
-  | none => (#[], #[])
+/-- The jobs with the same box, together. The number bounds the steps. -/
+def byBox : Nat → List GraphFast.Job → List (List GraphFast.Job)
+  | 0, qs => qs.map ([·])
+  | _ + 1, [] => []
+  | n + 1, q :: qs =>
+    let r := qs.partition fun p => decide (p.1.lo = q.1.lo ∧ p.1.hi = q.1.hi)
+    (q :: r.1) :: byBox n r.2
 
 /-- The network graph of a property. -/
 def Problem.graph (P : Problem) : Array GOp :=
   ((graphOf P.n P.parts).map Onnx.Op.toG).toArray
 
 /-- **The check of a property**, whose equal inputs are already one: a proof for each disjunct of
-the assertions, in order. -/
-def unsatCore (P : Problem) (ts : List (Option Tree)) : Bool :=
+the assertions, in order. Those with the same box are checked together (`GraphFast.jobsOk`). `tw`:
+pairs of nodes that are nearly the same, if there are some. -/
+def unsatCore (P : Problem) (ts : List (Option Tree)) (tw : List (Nat × Nat) := []) : Bool :=
   match (conj P.asserts).dnf with
   | none => false
   | some D =>
     let ops := P.graph
-    let b := boxOf ops P.n P.m (D.headD [])
-    let S := share ops (GraphProof.tabOf ops) (GraphFast.frowsOf ops) b.1 b.2
-    P.ok && GraphProof.wellFormed ops && D.length == ts.length &&
-      (D.zip ts).all fun p => caseOkWith S ops P.n P.m p.1 p.2
+    let js := (D.zip ts).map fun p => jobOf ops P.n P.m p.1 p.2
+    let tab := GraphProof.tabOf ops
+    let frows := GraphFast.frowsOf ops
+    let T := GraphFast.twinsOf ops tw
+    P.ok && GraphProof.wellFormed ops && D.length == ts.length && js.all (·.isSome) &&
+      (byBox D.length (js.filterMap fun j => j.join)).all (GraphFast.jobsOk exactA ops tab frows T)
 
 /-- **The check of a property.** -/
-def unsatB (P : Problem) (ts : List (Option Tree)) : Bool := unsatCore P.reduce ts
+def unsatB (P : Problem) (ts : List (Option Tree)) (tw : List (Nat × Nat) := []) : Bool :=
+  unsatCore P.reduce ts tw
 
 end GraphVnnlib
 

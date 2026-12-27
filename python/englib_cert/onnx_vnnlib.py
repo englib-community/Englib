@@ -690,16 +690,19 @@ def onnx_vnnlib_proof_certificate(networks, property, *, folder=None, max_leaves
     entries = [{**({"name": k} if k else {}), "onnx": _reference(p, folder)}
                for k, p in paths.items()]
     cert = {"kind": "onnx-vnnlib-proof", "networks": entries,
-            "property": _reference(prop_path, folder),
-            "proofs": _proofs(query, {k: p.read_bytes() for k, p in paths.items()}, max_leaves,
-                              search, hints)}
+            "property": _reference(prop_path, folder)}
+    cert["proofs"], twins = _proofs(query, {k: p.read_bytes() for k, p in paths.items()},
+                                    max_leaves, search, hints)
+    if twins:
+        cert["twins"] = [twins]
     if name is not None:
         cert["name"] = name
     return cert
 
 
 def _proofs(query: _Query, files: Mapping[str, bytes], max_leaves: int, search: str,
-            hints: Sequence | None = None) -> list:
+            hints: Sequence | None = None) -> tuple:
+    """The proof of each disjunct, and the entry of ``twins`` if the networks are nearly the same."""
     n, parts = 0, []
     for name, _, shapes, values in query.nets:
         net = OnnxNet(files[name], shapes)
@@ -740,27 +743,31 @@ def _proofs(query: _Query, files: Mapping[str, bytes], max_leaves: int, search: 
         shared: dict = {}
         if hints is not None and len(hints) != len(prop.disjuncts):
             raise ValueError(f"hints: one entry for each of the {len(prop.disjuncts)} disjuncts")
-        return [_prove(i, conj, ops, n, m, max_leaves, search, shared, hints and hints[i])
-                for i, conj in enumerate(prop.disjuncts)]
+        goals = [_goal(i, conj, ops, n, m) for i, conj in enumerate(prop.disjuncts)]
+        size = len(parts[0][1]) + 1             # with the choice of the inputs
+        if len(parts) == 2 and len(parts[1][1]) + 1 == size and hints is None and (
+                search != "neurons"):
+            proofs = _as_twins(ops, goals, size, max_leaves, search, shared)
+            if proofs is not None:
+                return proofs, [1, 1 + size, size]
+        return [[] if g is None else
+                _prove(i, g, ops, max_leaves, search, shared, hints and hints[i])
+                for i, g in enumerate(goals)], None
     except OnnxVnnlibCounterexample as err:
         raise OnnxVnnlibCounterexample(err.disjunct, [err.input[k] for k in alias],
                                        err.output) from None
 
 
-def _prove(i: int, conj, ops, n: int, m: int, max_leaves: int, how: str, shared: dict,
-           hints: dict | None = None) -> list:
-    """The proof steps of a disjunct. ``shared`` keeps the network in floating point for the next
-    one."""
-    from ._box_search import Boxes, prove
-    from ._graph_backward import follow, search as split_neurons
-
+def _goal(i: int, conj, ops, n: int, m: int):
+    """The box of a disjunct, the claims of which each input must meet one, and a function that
+    raises ``OnnxVnnlibCounterexample`` for a solution. ``None`` if the box is empty."""
     lo, hi = _box(n, conj)
     if None in lo or None in hi:
         side = lo if None in lo else hi
         raise ValueError(f"disjunct {i}: input entry {side.index(None)} has no bound (a box on the "
                          "inputs is required)")
     if any(a > b for a, b in zip(lo, hi)):
-        return []
+        return None
     atoms = [a for a in conj if any(a.y_coef) or sum(c != 0 for c in a.x_coef) != 1]
     zero_x, zero_y = [Fraction(0)] * n, [Fraction(0)] * m
     any_of = [([-c for c in a.x_coef], [-c for c in a.y_coef], -a.bound, not a.strict)
@@ -773,10 +780,53 @@ def _prove(i: int, conj, ops, n: int, m: int, max_leaves: int, how: str, shared:
         if all(a.holds(x, y) for a in conj):
             raise OnnxVnnlibCounterexample(i, x, y)
 
+    return lo, hi, any_of, test
+
+
+def _as_twins(ops, goals, size: int, max_leaves: int, how: str, shared: dict):
+    """The proofs of the disjuncts that bound the differences of two networks of ``size`` operations
+    with the same shapes, or None: when these bounds are not better, or do not give a proof."""
+    from ._box_search import Boxes, Twins, least, prove_all
+
+    some = [g for g in goals if g is not None]
+    free = max((sum(a < b for a, b in zip(lo, hi)) for lo, hi, _, _ in some), default=0)
+    if not some or (free > FEW_INPUTS and how != "inputs"):
+        return None
+    pairs = {1 + size + k: 1 + k for k in range(size)}
+    S = shared["graph"] = Boxes(ops, *some[0][:2])
+    if not Twins.fits(S, pairs):
+        return None
+    T = Twins(S, pairs)
+    if least(T, some[0][2]) <= least(S, some[0][2]):
+        return None
+    groups: dict = {}
+    for i, g in enumerate(goals):
+        if g is not None:
+            groups.setdefault((tuple(g[0]), tuple(g[1])), []).append(i)
+    proofs: list = [[] for _ in goals]
+    for (lo, hi), at in groups.items():
+        found = prove_all(T.on(lo, hi), [goals[i][2] for i in at], max_leaves,
+                          [goals[i][3] for i in at])
+        if found is None:
+            return None
+        for i, steps in zip(at, found):
+            proofs[i] = steps
+    return proofs
+
+
+def _prove(i: int, goal, ops, max_leaves: int, how: str, shared: dict,
+           hints: dict | None = None) -> list:
+    """The proof steps of a disjunct (``_goal``). ``shared`` keeps the network in floating point for
+    the next one."""
+    from ._box_search import Boxes, prove
+    from ._graph_backward import follow, search as split_neurons
+
+    lo, hi, any_of, test = goal
+    free = sum(a < b for a, b in zip(lo, hi))
+    few = how == "inputs" or (how == "auto" and free <= FEW_INPUTS)
     if "graph" not in shared:
         shared["graph"] = Boxes(ops, lo, hi)
     S = shared["graph"].on(lo, hi)
-    free = sum(a < b for a, b in zip(lo, hi))
     if free == 0:
         test(lo)
     if hints:
@@ -795,7 +845,7 @@ def _prove(i: int, conj, ops, n: int, m: int, max_leaves: int, how: str, shared:
             return steps
 
         return follow(S, hints, rest)
-    if how == "inputs" or (how == "auto" and free <= FEW_INPUTS):
+    if few:
         steps = prove(S, any_of, max_leaves, test)
         if steps is not None:
             return steps

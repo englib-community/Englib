@@ -21,7 +21,8 @@ networks give, meets all the assertions.
 { "kind": "onnx-vnnlib-proof",
   "networks": [ { "onnx": { "file": "net.onnx", "sha256": "…" } } ],
   "property": { "file": "prop.vnnlib", "sha256": "…" },
-  "proofs": [ [ {"ranges": true}, {"backward": [{}]} ], … ] }
+  "proofs": [ [ {"ranges": true}, {"backward": [{}]} ], … ],
+  "twins": [ [1, 21, 20] ] }
 ```
 
 The checker reads both files itself: the networks with `Englib.Core.NeuralNet.OnnxFile`, the query
@@ -119,6 +120,9 @@ structure OnnxVnnlibLit where
   property : TextFile
   /-- A proof tree in preorder for each disjunct (empty for a disjunct whose box is empty). -/
   proofs : Array (Array GraphStepLit)
+  /-- Nodes that are nearly the same, for networks that are: `[s, t, n]` says it of the nodes `s + i`
+  and `t + i` for `i < n`. The checker then bounds their differences too. -/
+  twins : Option (Array (Array Nat)) := none
   /-- A name for the network or the property (optional). -/
   name : Option String := none
   deriving FromJson, ToJson
@@ -212,8 +216,10 @@ structure VerifiedOnnxVnnlib where
   read : readProblem files text = .ok F
   /-- The proof of each disjunct. -/
   proofs : List (Option GraphProof.Tree)
+  /-- The pairs of nodes that are nearly the same. -/
+  twins : List (Nat × Nat)
   /-- **Proof**: the check passes. -/
-  ok : unsatB F.P proofs = true
+  ok : unsatB F.P proofs twins = true
 
 /-- The number of entries of each node of a graph with an input of `n` entries. -/
 def opSizes (n : Nat) (ops : List Op) : Array Nat :=
@@ -224,6 +230,16 @@ def opSizes (n : Nat) (ops : List Op) : Array Nat :=
     | .pick _ ix _ => ix.size
     | .pool _ c p => c * (p.oH * p.oW)
     | .relu s | .leaky s _ | .add s _ | .sigmoid s | .tanh s | .softmax s => sz.getD s 0) #[n]
+
+/-- The pairs of `twins`, for a graph of `nodes` nodes. -/
+def twinPairs (nodes : Nat) (tw : Array (Array Nat)) : Except String (List (Nat × Nat)) := do
+  let mut out : Array (Nat × Nat) := #[]
+  for r in tw, i in [0:tw.size] do
+    unless r.size = 3 do throw s!"twins[{i}]: give [first node, first twin, how many]"
+    unless r[0]! < r[1]! ∧ r[1]! + r[2]! ≤ nodes do
+      throw s!"twins[{i}]: the {r[2]!} nodes from {r[1]!} must exist, after those from {r[0]!}"
+    out := out ++ (Array.range r[2]!).map fun k => (r[0]! + k, r[1]! + k)
+  return out.toList
 
 /-- Why a disjunct fails (for messages). -/
 def onnxCaseError (P : Problem) (i : Nat) (c : List Atom) (t : Option GraphProof.Tree) :
@@ -281,11 +297,12 @@ def verifyOnnxVnnlib (cert : OnnxVnnlibLit) : Except String VerifiedOnnxVnnlib :
             throw s!"proofs[{i}]: {steps.size - k} steps after the end of the tree"
           ts := ts.push (some t)
     let tl := ts.toList
-    if h : unsatCore P tl = true then
-      return ⟨files, cert.property.text, F, hF, tl, h⟩
+    let tw ← twinPairs sizes.size (cert.twins.getD #[])
+    if h : unsatCore P tl tw = true then
+      return ⟨files, cert.property.text, F, hF, tl, tw, h⟩
     else
       for c in D, t in tl, i in [0:D.length] do
-        unless caseOk P.graph P.n P.m c t do throw (onnxCaseError P i c t)
+        unless caseOk P.graph P.n P.m c t tw do throw (onnxCaseError P i c t)
       throw "the check failed"
 
 /-- `verifyOnnxVnnlib` of a certificate's JSON value. -/

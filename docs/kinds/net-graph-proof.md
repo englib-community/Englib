@@ -58,12 +58,23 @@ of `bound − objective · y`, starting from the output:
 | `softmax` | a plane below or above the entry, for the part of `A` that its factor gives, and the box of the output for the rest |
 
 At the input it takes the ends of the box. Any slopes give a true bound, so nothing in the proof has to be
-trusted. Slopes are rounded to multiples of `2^(−40)`, and the sums over the rows are done in integers.
+trusted.
+
+**Many bounds at once.** `ranges` needs two bounds for each entry that matters. The checker numbers all entries
+of all nodes in one line, and puts each entry between two linear forms of entries before it: the lines and
+planes of the table, for the slopes that it chooses itself. These forms are the same for every bound, so it
+takes up to 256 bounds back in one sweep (`Englib/Core/NeuralNet/Sweep.lean`). The coefficients of an entry in
+all the bounds are the *lanes* of one large integer (`Englib/Core/Lanes.lean`): one multiplication by a weight
+acts on all of them. The leaves under the same `ranges` go back together too, each in its lane, with their
+own slopes and cuts. All numbers are multiples of `2^(−44)` or finer, and each rounding is counted in the bound.
+A claim that this does not prove, because of the rounding, is checked again one bound at a time, with exact
+fractions: so nothing is refused for the speed (`GraphFast.check_of_check`).
 
 **What it proves**: `Cert.VerifiedGraphProof.holds`: **every real input of the box gives an output that meets every
 claim**, for the value of the network over the real numbers (`GOp.evalR`); `holds_any`: with `anyOf`, at least
-one of its claims. The proofs are in `Englib/Core/NeuralNet/GraphProof.lean` (`goBack_le`, `leakyConst_le`,
-`maxConst_le`, `ranges_inv`); those of the planes of a product in `Englib/Core/NeuralNet/ProductLine.lean`
+one of its claims. The proofs are in `Englib/Core/NeuralNet/GraphFast.lean` (`planeOf_le`, `rangesFast_ok`,
+`sound_all`), `Englib/Core/NeuralNet/Sweep.lean` (`run_le`) and `Englib/Core/NeuralNet/GraphProof.lean`
+(`goBack_le`, `leakyConst_le`, `maxConst_le`, `ranges_inv`); those of the planes of a product in `Englib/Core/NeuralNet/ProductLine.lean`
 (`mulConst_le`), and of a softmax in `Englib/Core/NeuralNet/SoftmaxLine.lean` (`plane_le`).
 
 **What it does not prove**:
@@ -82,8 +93,18 @@ cosine a line that holds on each of 8 cells of the interval.
 
 **The planes of a softmax.** Entry `i` is `s = 1 / Z` with `Z = Σ_j e^(x_j − x_i)`. For any `t`,
 `s ≥ 2 t − t² Z`, and for `s` in `[L, H]`, `s ≤ L + H − L H Z`. Each term of `Z` is between two lines in
-`x_j − x_i`. The planes of a row of `n` entries take a time in `n²`. For long rows, write the softmax with
+`x_j − x_i`. The planes of a row of `n` entries take a time in `n²`, once for each box and not for each bound.
+For long rows, write the softmax with
 `exp`, a sum, `reciprocal` and `mul`: the time is then in `n`, and the bounds are less tight.
+
+**Size.** The check takes about the time of one backward pass, over all the weights, for every few entries that
+matter. Measured, with nothing split:
+
+| Network | Neurons | Weights | CPU time | Memory |
+|---|---|---|---|---|
+SIZETABLE
+
+The time of a dense network goes to the reading of its weights first; that of a convolutional one to the ranges.
 
 **Limits.** The bounds of a product, a softmax or a curve lose something like the square of the width of its
 inputs, so a wide box needs many splits. The best proofs split the inputs, which is only possible for a few of
@@ -92,9 +113,14 @@ them. A refusal does not say that the claim is false.
 **Producer.** `net_graph_proof_certificate` in `python/englib_cert/neural_net_graph_proof.py` (it needs numpy;
 scipy keeps large sparse layers small). It looks for a counterexample first (`GraphCounterexample`), then
 splits ReLUs on their sign, poolings on which entry is the greatest, curves at 0 or in the middle, and
-products on the wider of their factors. With a curve, a product or a softmax and at most 8 inputs, it halves the input box instead, and finds the ranges
-again in each part. `onnx_nodes` reads the operations
-from an ONNX file. Examples: `examples/python/cnn_proof.py`, `examples/python/attention_proof.py`
+products on the wider of their factors. With a curve, a product or a softmax and at most 8 inputs, it halves the
+input box instead, and finds the ranges again in each part. `hints` starts from the splits and slopes that
+another verifier found: a tree of `{"split": [k, j], "below": …, "above": …}` for the sign of ReLU `j` of the
+`k`-th layer of ReLUs, `{"split": ["input", j], "value": v, "below": …, "above": …}` for a cut of an input, and
+leaves `{"slopes": [[k, [0.5, null, …]]]}`, with the slope between 0 and 1 of the line below each ReLU. Hints are
+not trusted, and the search goes on where they are not enough. `onnx_nodes` reads the operations from an ONNX
+file. Examples: `examples/python/cnn_proof.py`, `examples/python/attention_proof.py`
 (a small attention block), `examples/python/pendulum_sine.py` (a nonlinear plant). Schema:
 [`schemas/net-graph-proof.schema.json`](../../schemas/net-graph-proof.schema.json); authoritative
-definitions: `Englib/Core/NeuralNet/GraphProof/Defs.lean`, `Englib/Cert/Core/NeuralNetGraphProof.lean`.
+definitions: `Englib/Core/NeuralNet/GraphFast/Defs.lean`, `Englib/Core/NeuralNet/GraphProof/Defs.lean`,
+`Englib/Cert/Core/NeuralNetGraphProof.lean`.

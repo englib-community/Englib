@@ -90,6 +90,13 @@ operator and of the attribute.
 floating-point type it speaks of the network as a runtime computes it, with rounding. The proof is still over the
 real numbers, and the verdict is then `unsat-over-reals`, not `unsat`.
 
+**Two networks that are nearly the same**, such as a network and its compressed copy, or one before and after a
+change. Bounds of each alone lose what the two have in common. With `"twins": [[s, t, n]]` the certificate says
+that the nodes `t + i` are nearly the nodes `s + i`, for `i < n` (node `k + 1` is the output of operation `k` of
+the graph, as in a `split`). The checker then bounds the difference of each node from its twin as well, from the
+difference of the nodes before it (affine maps, sums and ReLUs), and takes the node to be its twin plus the
+difference: in `Y_g − Y_f` the twin cancels. `twins` is a hint: any pairs give a true answer.
+
 **Two networks that read the same input.** When an assertion says that two inputs are equal, the checker reads one
 of them in place of the other, so that the bounds of the two networks depend on the same number. (The other is
 then read by nothing, and stands as 0 in the reduced problem; the theorem is about the original one.) An assertion that
@@ -132,8 +139,12 @@ weights) take it 490 s of CPU time in the middle case. Not supported: `adaptive_
 
 **Producer.** `onnx_vnnlib_proof_certificate(network, property)` in `python/englib_cert/onnx_vnnlib.py` (it needs
 numpy; scipy keeps large sparse layers small) searches for a proof. It raises `OnnxVnnlibCounterexample` when it
-finds a solution of the query, computed exactly. With at most 8 free inputs it halves the box of the inputs, else
-it splits on the signs of neurons. Example: `examples/python/onnx_vnnlib_property.py`. Schema:
+finds a solution of the query, computed exactly. With at most 8 free inputs it halves the box of the inputs: it
+tries each input, and keeps the one whose two halves lack the least. Near a proof it also looks for better slopes,
+and splits on the signs of a few neurons. With more free inputs it splits on neurons only. Two networks with the
+same operations are taken as `twins` when that gives a better first bound. `hints` starts from the splits and
+slopes of another verifier, one tree for each disjunct, in the form of
+[`net-graph-proof`](net-graph-proof.md). Example: `examples/python/onnx_vnnlib_property.py`. Schema:
 [`schemas/onnx-vnnlib-proof.schema.json`](../../schemas/onnx-vnnlib-proof.schema.json); authoritative definitions:
 `Englib/Core/NeuralNet/Onnx/Defs.lean`, `Englib/Core/NeuralNet/OnnxFile/Defs.lean`,
 `Englib/Core/NeuralNet/GraphVnnlib/Defs.lean`, `Englib/Cert/Core/NeuralNetOnnxVnnlib.lean`.

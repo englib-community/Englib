@@ -400,7 +400,7 @@ def knownFields : List (String × List String) := [
     "references", "scales", "terms", "units"]),
   ("nuclear-steel", ["country", "elongation", "impact", "kind", "law", "strength"]),
   ("nyquist-rate", ["bandwidth", "bitRate", "bitsPerSymbol", "kind"]),
-  ("onnx-vnnlib-proof", ["kind", "name", "networks", "proofs", "property"]),
+  ("onnx-vnnlib-proof", ["kind", "name", "networks", "proofs", "property", "twins"]),
   ("operating-range", ["kind", "parts", "zones"]),
   ("orbit-period", ["kind", "maxPeriod", "mu", "radius"]),
   ("orbit-transfer", ["budget", "kind", "mu", "r1", "r2"]),

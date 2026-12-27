@@ -787,9 +787,8 @@ def _by_input(ops, S, goals, goal, mix, max_leaves):
     or None."""
     C, E, c0 = goals
     m = 1 if mix else len(c0)
-    run, extra = None, {}
+    extra = {}
     if S.boxes is not None:
-        run = (S.prec, None, S.lib)
         for i, op in enumerate(S.ops):
             if op[0] in _SMOOTH and i not in S.softs:
                 l, u = S.box(op, *([box[side] for box in S.boxes] for side in (0, 1)))

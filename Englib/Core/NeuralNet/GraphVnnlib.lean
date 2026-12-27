@@ -845,7 +845,8 @@ lemma emptyBox_falseR {Q : GraphProof.Query} {X : Array ℝ} (h : BoxA Q.lo Q.hi
 
 /-- **A disjunct that passes is impossible** for a real input and what the graph gives it. -/
 theorem caseOk_soundR {ops : Array GOp} {n m : ℕ} {c : List Atom} {t : Option Tree}
-    (h : caseOk ops n m c t = true) {X : Array ℝ} {y : ℕ → ℝ} (hX : X.size = n)
+    {tw : List (ℕ × ℕ)} (h : caseOk ops n m c t tw = true) {X : Array ℝ} {y : ℕ → ℝ}
+    (hX : X.size = n)
     (hY : ∀ j < m, at0 (gEval ops.toList X) j = y j) :
     ¬ ∀ a ∈ c, AtomR (envR (at0 X) y) a := by
   intro hc
@@ -863,43 +864,7 @@ theorem caseOk_soundR {ops : Array GOp} {n m : ℕ} {c : List Atom} {t : Option 
         rw [hops] at h'
         exact hcl v hv h'
 
-/-! ### Sharing changes nothing -/
-
-/-- A tree that passes with what is shared passes `GraphFast.check`. -/
-theorem checkShared_check {Q : GraphProof.Query} {t : Tree}
-    (hw : GraphProof.wellFormed Q.ops = true)
-    (h : checkShared (share Q.ops (GraphProof.tabOf Q.ops) (GraphFast.frowsOf Q.ops) Q.lo Q.hi)
-      Q t = true) : GraphFast.check Q t = true := by
-  unfold checkShared at h
-  unfold GraphFast.check GraphFast.checkWith
-  simp only [share] at h
-  change (match GraphProof.forward exactA Q.ops (GraphProof.tabOf Q.ops) Q.lo Q.hi Q.ops.size with
-    | none => false
-    | some st => _) = true at h
-  dsimp only
-  split at h
-  · exact absurd h (by simp)
-  · next s hs =>
-    rw [Bool.and_eq_true] at h
-    obtain ⟨h1, h2⟩ := h
-    rw [hs, hw]
-    dsimp only
-    rw [h1, Bool.true_and, Bool.true_and]
-    split at h2
-    · next t sl =>
-      split_ifs at h2 with he
-      swap
-      · exact h2
-      obtain rfl : sl = #[] := Array.isEmpty_iff.1 he
-      change ((((GraphProof.forward exactA Q.ops (GraphProof.tabOf Q.ops) Q.lo Q.hi
-        Q.ops.size).map _).any _) || (((GraphProof.forward exactA Q.ops (GraphProof.tabOf Q.ops)
-          Q.lo Q.hi Q.ops.size).map _).any _)) = true at h2
-      rw [hs] at h2
-      simp only [Option.map_some, Option.any_some] at h2
-      simp only [GraphFast.treeOk, GraphFast.todo, GraphFast.allParts_eq, GraphFast.partsOk,
-        Bool.true_and] at h2 ⊢
-      exact h2
-    · exact h2
+/-! ### Several disjuncts together -/
 
 lemma mkCase_ops {ops : Array GOp} {n m : ℕ} {c : List Atom} {Q : GraphProof.Query}
     (h : mkCase ops n m c = some Q) : Q.ops = ops := by
@@ -908,32 +873,46 @@ lemma mkCase_ops {ops : Array GOp} {n m : ℕ} {c : List Atom} {Q : GraphProof.Q
   obtain ⟨_, _, _, _, _, _, rfl⟩ := h
   rfl
 
-lemma caseOk_of_with {ops : Array GOp} (hw : GraphProof.wellFormed ops = true) {n m : ℕ}
-    {lo hi : Array ℚ} {c : List Atom} {t : Option Tree}
-    (h : caseOkWith (share ops (GraphProof.tabOf ops) (GraphFast.frowsOf ops) lo hi) ops n m c t =
-      true) :
-    caseOk ops n m c t = true := by
-  unfold caseOkWith at h
-  unfold caseOk
-  cases hQ : mkCase ops n m c with
-  | none => simp [hQ] at h
-  | some Q =>
-    simp only [hQ, Bool.or_eq_true] at h ⊢
-    refine h.imp id fun h => ?_
-    cases t with
-    | none => exact absurd h (by simp)
-    | some t =>
-      obtain rfl := mkCase_ops hQ
-      dsimp only at h ⊢
-      refine checkShared_check hw ?_
-      split_ifs at h with hb
-      · simp only [share] at hb
-        rw [hb.1, hb.2]; exact h
-      · exact h
+/-- The jobs of each group have the same box, and every job is in a group. -/
+lemma byBox_spec : ∀ (n : ℕ) (qs : List GraphFast.Job),
+    (∀ q ∈ qs, ∃ g ∈ byBox n qs, q ∈ g) ∧ ∀ g ∈ byBox n qs, (∀ q ∈ g, q ∈ qs) ∧
+      ∀ p ∈ g, ∀ q ∈ g, p.1.lo = q.1.lo ∧ p.1.hi = q.1.hi
+  | 0, qs => by
+    refine ⟨fun q hq => ⟨[q], List.mem_map.2 ⟨q, hq, rfl⟩, by simp⟩, fun g hg => ?_⟩
+    obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hg
+    simp [hq]
+  | n + 1, [] => by simp [byBox]
+  | n + 1, q :: qs => by
+    simp only [byBox]
+    rw [List.partition_eq_filter_filter]
+    obtain ⟨h1, h2⟩ := byBox_spec n (qs.filter (not ∘ fun p : GraphFast.Job =>
+      decide (p.1.lo = q.1.lo ∧ p.1.hi = q.1.hi)))
+    refine ⟨fun p hp => ?_, fun g hg => ?_⟩
+    · rcases List.mem_cons.1 hp with rfl | hp
+      · exact ⟨_, List.mem_cons_self .., List.mem_cons_self ..⟩
+      · by_cases hc : p.1.lo = q.1.lo ∧ p.1.hi = q.1.hi
+        · exact ⟨_, List.mem_cons_self .., List.mem_cons_of_mem _
+            (List.mem_filter.2 ⟨hp, decide_eq_true hc⟩)⟩
+        · obtain ⟨g, hg, hpg⟩ := h1 p (List.mem_filter.2 ⟨hp, by
+            simp only [Function.comp_apply, decide_eq_false hc, Bool.not_false]⟩)
+          exact ⟨g, List.mem_cons_of_mem _ hg, hpg⟩
+    · rcases List.mem_cons.1 hg with rfl | hg
+      · have same : ∀ p ∈ q :: qs.filter (fun p : GraphFast.Job =>
+            decide (p.1.lo = q.1.lo ∧ p.1.hi = q.1.hi)),
+            p ∈ q :: qs ∧ p.1.lo = q.1.lo ∧ p.1.hi = q.1.hi := fun p hp => by
+          rcases List.mem_cons.1 hp with rfl | hp
+          · exact ⟨List.mem_cons_self .., rfl, rfl⟩
+          · obtain ⟨x1, x2⟩ := List.mem_filter.1 hp
+            exact ⟨List.mem_cons_of_mem _ x1, of_decide_eq_true x2⟩
+        exact ⟨fun p hp => (same p hp).1, fun p hp r hr =>
+          ⟨(same p hp).2.1.trans (same r hr).2.1.symm, (same p hp).2.2.trans (same r hr).2.2.symm⟩⟩
+      · obtain ⟨x1, x2⟩ := h2 g hg
+        exact ⟨fun p hp => List.mem_cons_of_mem _ (List.mem_of_mem_filter (x1 p hp)), x2⟩
 
 /-! ### The property -/
 
-lemma unsatCore_sound {P : Problem} {ts : List (Option Tree)} (h : unsatCore P ts = true)
+lemma unsatCore_sound {P : Problem} {ts : List (Option Tree)} {tw : List (ℕ × ℕ)}
+    (h : unsatCore P ts tw = true)
     {x : Array ℝ} (hx : x.size = P.n) :
     ¬ ∀ f ∈ P.asserts, HoldsR (at0 x) (fun k => (namedR P.parts x).getD k 0) f := by
   intro hf
@@ -943,20 +922,58 @@ lemma unsatCore_sound {P : Problem} {ts : List (Option Tree)} (h : unsatCore P t
   · next D hD =>
     dsimp only at h
     simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h
-    obtain ⟨⟨⟨hok, hw⟩, hl⟩, hall⟩ := h
+    obtain ⟨⟨⟨⟨hok, hw⟩, hl⟩, hsome⟩, hall⟩ := h
     obtain ⟨c, hc, ha⟩ := dnf_soundR _ D hD ((conj_iff _ _ _).2 hf)
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hc
     have hi' : i < (D.zip ts).length := by rw [List.length_zip, ← hl]; simpa using hi
-    have := hall _ (List.getElem_mem hi')
-    rw [List.getElem_zip] at this
-    refine caseOk_soundR (caseOk_of_with hw this) hx ?_ ha
-    refine Onnx.graphOf_eval (Onnx.wf_of_check hw) ?_ hx
-    simpa [Problem.ok] using hok
+    have hY : ∀ j < P.m, at0 (gEval P.graph.toList x) j = (namedR P.parts x).getD j 0 :=
+      Onnx.graphOf_eval (Onnx.wf_of_check hw) (by simpa [Problem.ok] using hok) hx
+    have hmem := List.getElem_mem hi'
+    rw [List.getElem_zip] at hmem
+    have h1 := hsome _ (List.mem_map.2 ⟨_, hmem, rfl⟩)
+    dsimp only at h1
+    unfold jobOf at h1
+    cases hQ : mkCase P.graph P.n P.m D[i] with
+    | none => simp [hQ] at h1
+    | some Q =>
+      obtain ⟨hops, hbox, hne, hcl⟩ := mkCase_soundR hQ hx hY ha
+      simp only [hQ, emptyBox_falseR hbox, Bool.false_eq_true, ite_false] at h1
+      cases ht : ts[i] with
+      | none => simp [ht] at h1
+      | some t =>
+        -- the job of the disjunct is in one of the groups
+        have hj : jobOf P.graph P.n P.m D[i] ts[i] = some (some (Q, t)) := by
+          simp [jobOf, hQ, emptyBox_falseR hbox, ht]
+        have hin : (Q, t) ∈ ((D.zip ts).map fun p => jobOf P.graph P.n P.m p.1 p.2).filterMap
+            fun j => j.join :=
+          List.mem_filterMap.2 ⟨_, List.mem_map.2 ⟨_, hmem, rfl⟩, by rw [hj]; rfl⟩
+        obtain ⟨g1, g2⟩ := byBox_spec D.length (((D.zip ts).map fun p =>
+          jobOf P.graph P.n P.m p.1 p.2).filterMap fun j => j.join)
+        obtain ⟨g, hg, hqg⟩ := g1 _ hin
+        obtain ⟨g3, g4⟩ := g2 g hg
+        have hgo : ∀ q ∈ g, q.1.ops = P.graph ∧ q.1.lo = Q.lo ∧ q.1.hi = Q.hi := fun q hq => by
+          refine ⟨?_, g4 q hq _ hqg⟩
+          obtain ⟨j, hj1, hj2⟩ := List.mem_filterMap.1 (g3 q hq)
+          obtain ⟨p, -, rfl⟩ := List.mem_map.1 hj1
+          unfold jobOf at hj2
+          split at hj2
+          · simp at hj2
+          · next Q' hQ' =>
+            split_ifs at hj2
+            · simp at hj2
+            · cases hp : p.2 with
+              | none => simp [hp] at hj2
+              | some t' =>
+                simp only [hp, Option.map_some, Option.join_some, Option.some.injEq] at hj2
+                rw [← hj2]; exact mkCase_ops hQ'
+        obtain ⟨v, hv, h'⟩ := GraphFast.jobsOk_sound hw hgo (hall g hg) hbox (Q, t) hqg hne
+        exact hcl v hv h'
 
 /-- **If the check passes, no real input meets all the assertions** with the values that the
 networks give it: for every vector `x` of `n` real inputs, some assertion is false of `x` and of the
 values that the property names (`Onnx.namedR`), over the real numbers. -/
-theorem unsat_sound {P : Problem} {ts : List (Option Tree)} (h : unsatB P ts = true)
+theorem unsat_sound {P : Problem} {ts : List (Option Tree)} {tw : List (ℕ × ℕ)}
+    (h : unsatB P ts tw = true)
     {x : Array ℝ} (hx : x.size = P.n) :
     ¬ ∀ f ∈ P.asserts, HoldsR (at0 x) (fun k => (namedR P.parts x).getD k 0) f := by
   intro hf

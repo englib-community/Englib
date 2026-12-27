@@ -214,6 +214,19 @@
           }
         }
       }
+    },
+    "twins": {
+      "type": "array",
+      "description": "Nodes that are nearly the same, for networks that are: [s, t, n] says it of the nodes s + i and t + i for i < n. The checker then bounds their differences too. Any pairs give a true answer.",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minItems": 3,
+        "maxItems": 3
+      }
     }
   }
 }

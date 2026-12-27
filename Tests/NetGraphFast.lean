@@ -66,7 +66,7 @@ def planes : Array (List (Nat × Rat)) := (Array.replicate every.size []).setIfI
 def apart (ar : Arith) (ops : Array GOp) (sl : Array (List (Nat × Rat))) (l u : Array Rat) :
     Option Rat := do
   let st ← forward ar ops (tabOf ops) l u ops.size
-  let a := (GraphFast.rangesFast ar ops (tabOf ops) (GraphFast.frowsOf ops) sl st).st.bs
+  let a := (GraphFast.rangesFast ar ops (tabOf ops) (GraphFast.frowsOf ops) {} sl st).st.bs
   let b := (ranges ar ops (tabOf ops) sl st).bs
   let gap (x y : Array Rat) : Rat :=
     if x.size = y.size then (Array.zipWith (fun p q => |p - q|) x y).foldl max 0 else 1000
@@ -83,7 +83,7 @@ def tiny : Rat := 1 / 10 ^ 7
 #guard
   let st := (forward exactA every (tabOf every) #[-1, 0, 1 / 3] #[1 / 2, 1, 2 / 3] every.size)
   st.any fun st =>
-    let k := GraphFast.knownOf every (GraphFast.frowsOf every) st
+    let k := GraphFast.knownOf {} every (GraphFast.frowsOf every) st
     (GraphFast.sweepRanges k.cells (k.off.getD every.size 0) [0, 1, 2]).isSome
 
 /- As run in floating point: the errors of the operations are in the cells. -/
@@ -118,11 +118,11 @@ def least (check : Rat → Bool) : Rat :=
 first ranges. -/
 def quick (Q : Query) (t : Tree) : Bool :=
   (forward exactA Q.ops (tabOf Q.ops) Q.lo Q.hi Q.ops.size).any fun st =>
-    let k := GraphFast.rangesFast exactA Q.ops (tabOf Q.ops) (GraphFast.frowsOf Q.ops) #[] st
+    let k := GraphFast.rangesFast exactA Q.ops (tabOf Q.ops) (GraphFast.frowsOf Q.ops) {} #[] st
     let ts := GraphFast.todo exactA Q t k.st [] []
     let ls := ((ts.map (·.o)).map (GraphFast.laneOf Q.ops)).toArray
-    match Sweep.run (GraphFast.stepAt Q.ops k ls (GraphFast.marks Q.ops k ts)) k.cells.size
-      (ts.map fun t => GraphFast.intPlane GraphFast.formBits k (GraphFast.goalPlane Q t.o)) with
+    match Sweep.run (GraphFast.stepAt Q.ops k ls (GraphFast.marks {} Q.ops k ts)) k.cells.size
+      (ts.map fun t => GraphFast.intPlane GraphFast.formBits k.at k.lo (GraphFast.goalPlane Q t.o)) with
     | none => false
     | some vs => (ts.zip vs).all fun p => GraphFast.goalOk p.1.o p.2
 
@@ -133,5 +133,62 @@ def flat : Tree := .split 1 1 0 (.split 3 2 0 (.leaf [{}, {}]) (.leaf [{}, {}]))
 #guard [6, 10, 14, 25].all fun n =>
   let d := least fun d => check (claim n d) (.ranges flat)
   quick (claim n (d + 1 / 100)) flat && !quick (claim n (d - 1 / 100)) flat
+
+/-! ### Twins -/
+
+/-- `weights` with each entry changed by at most `d`. -/
+def changed (m n seed : Nat) (d : Rat) : Array (Array (Nat × Rat)) :=
+  (weights m n seed).mapIdx fun i r => r.map fun p => (p.1, p.2 + if (i + p.1) % 2 = 0 then d else -d)
+
+/-- A network with a residual connection (nodes 1 to 5), its copy with weights changed by at most
+`d` (6 to 10), and the difference of the outputs (12). -/
+def pair (d : Rat) : Array GOp :=
+  let net (o : Nat) (d : Rat) : Array GOp := #[.affine 0 (changed 4 2 1 d) #[0, 1 / 7, d, -1 / 5],
+    .relu (o + 1), .affine (o + 2) (changed 4 4 2 d) #[1 / 9, 0, 0, -d], .add (o + 3) (o + 1),
+    .relu (o + 4), .affine (o + 5) (changed 1 4 3 d) #[d]]
+  net 0 0 ++ net 6 d ++ #[.affine 6 #[#[(0, -1)]] #[0], .add 12 13]
+
+/-- The nodes of the copy with those of the network. -/
+def twins : List (Nat × Nat) := (List.range 6).map fun i => (i + 1, i + 7)
+
+/-- The claim that the outputs differ by at most `e` on the whole square. -/
+def nearly (d e : Rat) (s : Rat := 1) : Query := ⟨pair d, #[-1, -1], #[1, 1], [([s], e)], []⟩
+
+def plain : Tree := .ranges (.leaf [{}])
+
+/- The difference of the networks is bounded by about the change of the weights, and not by the
+width of the outputs. -/
+#guard GraphFast.check (nearly (1 / 1000) (3 / 100)) plain twins &&
+  GraphFast.check (nearly (1 / 1000) (3 / 100) (-1)) plain twins
+#guard !GraphFast.check (nearly (1 / 1000) (3 / 10)) plain
+/- What the check proves holds at the points of a grid, for any pairs, right or wrong. -/
+#guard [twins, [(1, 7)], [(2, 8), (1, 7)], [(7, 1), (3, 9), (5, 11)], [(0, 7), (6, 12), (3, 40)]].all
+  fun ps => [(1 : Rat), -1].all fun s =>
+    let e := least fun e => GraphFast.check (nearly (1 / 50) e s) plain ps
+    (List.range 25).all fun i =>
+      let x : Array Rat := #[(i % 5 : Nat) / 2 - 1, (i / 5 : Nat) / 2 - 1]
+      let y := (gBounds (pair (1 / 50)).toList x x).2
+      decide (at0 y.1 0 = at0 y.2 0) && decide (s * at0 y.1 0 ≤ e)
+
+/-! ### Several queries together -/
+
+/-- A query of one claim of `any` on the first output. -/
+def some1 (c d : Rat) : Query := { claim 10 0 with claims := [], any := [⟨[], [c], d, false⟩] }
+
+/-- Whether several jobs pass together. -/
+def jobs (qs : List GraphFast.Job) : Bool :=
+  let ops := every.extract 0 10
+  GraphFast.jobsOk exactA ops (tabOf ops) (GraphFast.frowsOf ops) {} qs
+
+#guard
+  let leaf : Tree := .leaf [{ weights := [1] }]
+  let deep : Tree := .split 0 0 0 (.ranges leaf) (.split 0 1 (1 / 2) (.ranges leaf) (.ranges leaf))
+  let flat : Tree := .split 0 0 0 (.ranges leaf) (.ranges leaf)
+  let trees := [deep, flat, leaf, .ranges leaf]
+  let need (s : Rat) (t : Tree) : Rat := least fun d => GraphFast.check (some1 s d) t
+  let ds := trees.flatMap fun t => [(1 : Rat), -1].map fun s => (s, t, need s t)
+  -- all together at their own bounds, and none with a bound that is a little too small
+  jobs (ds.map fun q => (some1 q.1 q.2.2, q.2.1)) && (List.range ds.length).all fun i =>
+    !jobs (ds.mapIdx fun j q => (some1 q.1 (q.2.2 - if i = j then 1 / 100 else 0), q.2.1))
 
 end Englib.Tests.NetGraphFast
