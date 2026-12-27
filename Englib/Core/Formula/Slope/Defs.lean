@@ -87,7 +87,8 @@ def tableSlopeQ (pts : List (Rat × Rat)) (A : Interval Rat) : Option (Interval 
 that `A` meets, so it gets tight when `A` is small. The table must cover `A`.
 Over `Rat`, the model's `curveSlope` (`curveSlopeQ_eq`). -/
 def curveSlopeQ (pts : List Curve.Pt) (A : Interval Rat) : Option (Interval Rat) :=
-  if Curve.SortedQ pts ∧ Curve.covers pts A.lo A.hi = true ∧ Curve.sLoQ pts A.lo A.hi ≤ Curve.sHiQ pts A.lo A.hi then
+  if Curve.SortedQ pts ∧ Curve.covers pts A.lo A.hi = true ∧
+      Curve.sLoQ pts A.lo A.hi ≤ Curve.sHiQ pts A.lo A.hi then
     some ⟨Curve.sLoQ pts A.lo A.hi, Curve.sHiQ pts A.lo A.hi⟩
   else none
 

@@ -360,8 +360,8 @@ def verifyFormulaCases (c : FormulaCasesLit) : Except String VerifiedFormulaCase
                   {showShort J.hi}"
               else s!"its slope ranges from about {showShort J.lo} to {showShort J.hi}, which \
                 includes 0 (split the case, or the slope may change sign)"
-            | none => "its slope has no range (a divisor range contains 0, or a square root or a logarithm \
-                has 0 in its range)"
+            | none => "its slope has no range (a divisor range contains 0, or a square root or a \
+                logarithm has 0 in its range)"
           throw s!"{cv.name}: the formula is not shown {if incr then "increasing" else
             "decreasing"} with {names[k]!} on its region: {slope}"
       else
