@@ -102,6 +102,7 @@
         "cornering",
         "cost-index",
         "coulomb-blockade",
+        "covering-array",
         "crack",
         "crash-pulse",
         "creep-strain",
@@ -121,6 +122,7 @@
         "deadweight",
         "derating",
         "design-code",
+        "design-of-experiments",
         "detection-limit",
         "diafiltration",
         "diffusion-time",
@@ -306,6 +308,7 @@
         "nyquist-rate",
         "onnx-vnnlib-proof",
         "operating-range",
+        "optimal-design",
         "orbit-period",
         "orbit-transfer",
         "order-cost",
@@ -1914,6 +1917,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "covering-array"
+          }
+        }
+      },
+      "then": {
+        "$ref": "covering-array.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "crack"
           }
         }
@@ -2190,6 +2208,21 @@
       },
       "then": {
         "$ref": "design-code.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "design-of-experiments"
+          }
+        }
+      },
+      "then": {
+        "$ref": "design-of-experiments.schema.json"
       }
     },
     {
@@ -4965,6 +4998,21 @@
       },
       "then": {
         "$ref": "operating-range.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "optimal-design"
+          }
+        }
+      },
+      "then": {
+        "$ref": "optimal-design.schema.json"
       }
     },
     {

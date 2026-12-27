@@ -233,7 +233,9 @@ built on one cites its edition and clause from the official text, never from mem
   `area-metric`, `calibration-line`, `calibration-chain`, validity ranges
   (`Core.Validity`), and a bound over the whole domain from a few tests with assumed trends or
   greatest slopes, in physical inputs or dimensionless groups (`few-tests-validation`, done on
-  2026-12-27). Next, to need few real tests: the error of a model of physics from the residual of
+  2026-12-27). Plans of tests (done on 2026-12-27): what a plan estimates and what it confuses
+  (`design-of-experiments`), every combination of a few options in some test (`covering-array`),
+  how far a plan is from the best (`optimal-design`). Next, to need few real tests: the error of a model of physics from the residual of
   its equations (arXiv:2210.03426, arXiv:2502.20336); the greatest probability of failure that is
   compatible with the tests (arXiv:1009.0679); then the validation hierarchy as a checked structure (unit problems,
   benchmarks, subsystems, the system; each level's evidence named, coverage of the

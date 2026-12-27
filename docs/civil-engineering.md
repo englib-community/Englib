@@ -676,6 +676,11 @@ not enough, Englib says which next test helps most.
 check refuses. They cannot prove it. The page [`few-tests-validation`](kinds/few-tests-validation.md) says where such a
 number can come from, and how the number of tests grows with the number of inputs.
 
+**Many inputs, and few tests?** First find the inputs that matter. Seven settings can be screened with eight tests, if
+you change several at once in the right way. The price is that some effects cannot be told apart.
+[`design-of-experiments`](kinds/design-of-experiments.md) says exactly which ones, *before* you make the tests.
+[`optimal-design`](kinds/optimal-design.md) says how far your plan is from the best one.
+
 ## 18 Is the mesh fine enough?
 
 **Question.** My finite element result changes when I refine the mesh. How far is it still from the exact value?

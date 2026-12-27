@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 471 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 474 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -42,8 +42,10 @@ The 471 kinds, by the field of the module that checks them. Each page gives the 
 | `"conformal-risk-control"` | with the chosen value of a parameter, the expected loss of a new item is at most `α`, for losses that never grow with the parameter | [A parameter that keeps an expected loss within a bound](kinds/conformal-risk-control.md) |
 | `"conformal-shift-monitor"` | from the scores of a model in service, whether an alarm for a change is due and at which item, by a rule that ever raises a false alarm with probability at most `risk` | [An alarm for a change in the data of a model in service](kinds/conformal-shift-monitor.md) |
 | `"controllability"` | the inputs can steer every state; the sensors can see every state | [Controllability certificates](kinds/controllability.md) |
+| `"covering-array"` | every combination of levels of any `strength` factors is in at least one test, or is impossible because of the forbidden combinations | [Tests that hold every combination of a few options](kinds/covering-array.md) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous-time Lyapunov certificates](kinds/ctlti-lyapunov.md) |
 | `"design-code"` | demand at most capacity in every check of a cited law or standard, for every input in range (the copy of the rule needs review) | [Design-code certificates](kinds/design-code.md) |
+| `"design-of-experiments"` | which effects of a linear model a plan of tests can estimate, with what variance, and which neglected interactions are confused with each | [What a plan of tests can estimate, and what it confuses](kinds/design-of-experiments.md) |
 | `"dlti-dwell-time"` | `x[k+1] = A_{s(k)} x[k]` is stable when switches are at least `τ` steps apart | [Dwell-time certificates](kinds/dlti-dwell-time.md) |
 | `"dlti-lyapunov"` | `x[k+1] = A x[k]` is exponentially stable | [Discrete-time Lyapunov certificates](kinds/dlti-lyapunov.md) |
 | `"dlti-switched-lyapunov"` | `x[k+1] = A_{s(k)} x[k]` is stable for every switching sequence | [Switched-system certificates](kinds/dlti-switched-lyapunov.md) |
@@ -83,6 +85,7 @@ The 471 kinds, by the field of the module that checks them. Each page gives the 
 | `"net-graph-slopes"` | over a box of inputs, outputs of a network graph grow or fall with given inputs, and change by at most claimed Lipschitz bounds | [Network graphs: monotonicity and Lipschitz bounds over a box](kinds/net-graph-slopes.md) |
 | `"normalized-equation"` | the equation holds exactly when its normalized form does, and every normalized coefficient is a number times a dimensionless group of the references | [Normalized equations: the same equation in dimensionless form](kinds/normalized-equation.md) |
 | `"onnx-vnnlib-proof"` | no input of the networks in some ONNX files, with the values they give, meets all the assertions of a VNN-LIB file (the query is `unsat`) | [Networks in ONNX files: a VNN-LIB query](kinds/onnx-vnnlib-proof.md) |
+| `"optimal-design"` | no plan of tests on a domain is better than this one, for a stated linear model, by more than a given efficiency | [How far a plan of tests is from the best one](kinds/optimal-design.md) |
 | `"order-of-accuracy"` | on the two finest meshes, the observed order of accuracy is within a tolerance of the formal order | [Code verification: observed order of accuracy](kinds/order-of-accuracy.md) |
 | `"paired-comparison"` | simulated and measured values at the same sites differ by an RMS error of at most `maxRms`, and their Pearson correlation is at least `minCorrelation` | [Validation: RMS error and correlation of paired values](kinds/paired-comparison.md) |
 | `"pcmm"` | every element of a simulation effort is assessed at or above the maturity its project requires | [Simulation maturity: predictive capability maturity model](kinds/pcmm.md) |
