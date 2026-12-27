@@ -117,8 +117,9 @@ class GraphProof(unittest.TestCase):
                 net_graph_proof_certificate(**box, hints=bad)
 
     def test_many_boxes(self):
-        """The bounds of many boxes at once are those of each box."""
+        """The bounds of many boxes at once are those of each box, but for single precision."""
         from englib_cert._box_search import Boxes
+        near = dict(rtol=1e-5, atol=1e-5)
         gen = np.random.default_rng(3)
         for seed in range(12):
             nodes = random_graph(random.Random(seed), smooth=seed % 4 == 0)
@@ -132,10 +133,10 @@ class GraphProof(unittest.TestCase):
                 T = S.on(lo[n], hi[n])
                 l, u = T.ranges()
                 for a, b, c, d in zip(low, l, up, u):
-                    self.assertTrue(np.allclose(a[n], b) and np.allclose(c[n], d))
+                    self.assertTrue(np.allclose(a[n], b, **near) and np.allclose(c[n], d, **near))
                 v = T.back(T.top, C[n:n + 1], 0.0, 0.0, l, u, T.auto)[0]
-                self.assertAlmostEqual(val[n], v[0])
-                self.assertTrue(np.allclose(last[n], T.last))
+                self.assertTrue(np.allclose(val[n], v[0], **near))
+                self.assertTrue(np.allclose(last[n], T.last, **near))
 
     def test_bounds_hold(self):
         """The ranges and the backward bounds hold at random inputs, whatever the slopes."""

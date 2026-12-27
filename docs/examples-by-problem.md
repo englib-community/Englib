@@ -480,6 +480,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is this mesh fine enough? [`tri_angle_torsion.py`](../examples/python/tri_angle_torsion.py)
 - How good is a Zienkiewicz–Zhu error estimate? [`tri_zz_effectivity.py`](../examples/python/tri_zz_effectivity.py)
 - Is a model's error, seen through one experiment, within what the use allows? [`validation_comparison.py`](../examples/python/validation_comparison.py)
+- Can a proof found by a fast verifier be checked without trusting that verifier? [`verifier_hints.py`](../examples/python/verifier_hints.py)
 - Can a VNN-LIB property of a neural network be proved without trusting the verifier? [`vnnlib_property.py`](../examples/python/vnnlib_property.py)
 
 ## Several fields at once
