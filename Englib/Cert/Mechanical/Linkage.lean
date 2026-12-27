@@ -69,7 +69,7 @@ structure LinkagePointLit where
   /-- With `around`: its place seen from the centre when the crank is at 0°. With `on: [P, Q]`:
   `[a, b]` for the point `P + a (Q − P) + b (Q − P turned by 90°)`. -/
   «at» : Option (Array RatLit) := none
-  deriving FromJson, ToJson
+  deriving FromJson
 
 /-- A link of fixed length between two points. -/
 structure LinkageRodLit where
@@ -79,7 +79,7 @@ structure LinkageRodLit where
   to : String
   /-- Length. -/
   length : RatLit
-  deriving FromJson, ToJson
+  deriving FromJson
 
 /-- A line on which a point slides. -/
 structure LinkageGuideLit where
@@ -89,7 +89,7 @@ structure LinkageGuideLit where
   through : Array RatLit
   /-- The direction of the line. -/
   direction : Array RatLit
-  deriving FromJson, ToJson
+  deriving FromJson
 
 /-- The angles of the crank, in degrees. -/
 structure LinkageTurnLit where
@@ -97,7 +97,7 @@ structure LinkageTurnLit where
   «from» : RatLit
   /-- Last angle; a full turn when it is `from + 360`. -/
   to : RatLit
-  deriving FromJson, ToJson
+  deriving FromJson
 
 /-- A limit along the whole motion. -/
 structure LinkageLimitLit where
@@ -114,7 +114,7 @@ structure LinkageLimitLit where
   min : Option RatLit := none
   /-- Highest value allowed (degrees for an angle). -/
   max : Option RatLit := none
-  deriving FromJson, ToJson
+  deriving FromJson
 
 /-- Raw (untrusted) certificate. -/
 structure LinkageLit where
@@ -132,7 +132,7 @@ structure LinkageLit where
   startWithin : RatLit
   /-- The limits. -/
   limits : Option (Array LinkageLimitLit) := none
-  deriving FromJson, ToJson
+  deriving FromJson
 
 open Linkage
 

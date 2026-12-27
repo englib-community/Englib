@@ -66,7 +66,7 @@ structure SpeedClaimLit where
   critical : Option (Array (Array RatLit)) := none
   /-- The highest speed of the claim `critical`. -/
   upTo : Option RatLit := none
-  deriving FromJson, ToJson
+  deriving FromJson
 
 /-- Raw (untrusted) certificate. -/
 structure CriticalSpeedsLit where
@@ -88,7 +88,7 @@ structure CriticalSpeedsLit where
   multiple : Option RatLit := none
   /-- The claims. -/
   claims : Array SpeedClaimLit
-  deriving FromJson, ToJson
+  deriving FromJson
 
 /-- What a claim says, once read. -/
 inductive SpeedClaim where

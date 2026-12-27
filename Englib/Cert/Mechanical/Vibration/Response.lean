@@ -68,7 +68,7 @@ structure UncertainPartLit where
   C : Option (Array (Array RatLit)) := none
   /-- Added stiffness per unit. -/
   K : Option (Array (Array RatLit)) := none
-  deriving FromJson, ToJson
+  deriving FromJson
 
 /-- One harmonic load. -/
 structure HarmonicLoadLit where
@@ -80,7 +80,7 @@ structure HarmonicLoadLit where
   velocity : Option (Array RatLit) := none
   /-- Load per unit of `s''`. -/
   acceleration : Option (Array RatLit) := none
-  deriving FromJson, ToJson
+  deriving FromJson
 
 /-- One output and its limit. -/
 structure ResponseOutputLit where
@@ -94,7 +94,7 @@ structure ResponseOutputLit where
   acceleration : Option (Array RatLit) := none
   /-- The amplitude must not exceed this. -/
   limit : RatLit
-  deriving FromJson, ToJson
+  deriving FromJson
 
 /-- Raw (untrusted) certificate. -/
 structure FrequencyResponseLit where
@@ -118,7 +118,7 @@ structure FrequencyResponseLit where
   outputs : Array ResponseOutputLit
   /-- The checker may cut the band into at most this many boxes. -/
   pieces : Option Nat := none
-  deriving FromJson, ToJson
+  deriving FromJson
 
 /-- Boxes allowed when the certificate does not say. -/
 def defaultPieces : Nat := 20000
