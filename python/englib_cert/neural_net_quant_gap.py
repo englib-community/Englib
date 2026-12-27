@@ -13,20 +13,27 @@ weights over the box, plus ``sum |w_hat_j| e_j``, plus the rounding (half a step
 step for directed roundings) and the saturation of its clamp, each in the scale of the output;
 after ReLU a gap ``g`` of a row whose reference value is at most ``h`` becomes
 ``min(g, max(0, h + g))``.
+
+For a network graph with convolutions (``quantize_graph``), ``quantized_graph_gap_certificate``: its
+gaps come from linear forms in the difference of the two networks, found in floating point and
+rounded up; the checker computes them again.
 """
 
 from __future__ import annotations
 
+import math
 from fractions import Fraction
 from typing import Sequence
 
-from ._common import _rat, fraction_text
-from .neural_net import (QUANT_ROUNDINGS, Layers, _cells, _clamp, _exact, _layers, _qlayer,
-                         _qround, _up, quantized_eval)
+from ._common import _rat, fraction_text, read_fraction
+from .neural_net import (QUANT_ROUNDINGS, Layers, _cells, _clamp, _exact, _expand, _layers, _lit,
+                         _qlayer, _qround, _up, quantized_eval)
+from .neural_net_int_graph import _expand as _expand_int
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
 __all__ = ["quantize_input", "dequantized_eval", "quantized_net_gap",
-           "quantized_net_gap_certificate"]
+           "quantized_net_gap_certificate", "quantized_graph_gap",
+           "quantized_graph_gap_certificate"]
 
 _DIRECTED = ("floor", "ceil", "towardZero")
 
@@ -187,6 +194,130 @@ def quantized_net_gap_certificate(*, layers: Sequence[dict], output_scales: Sequ
     if splits is not None:
         cert["splits"] = list(splits)
     cert["gap"] = [_rat(_exact(g)) for g in gap]
+    if name is not None:
+        cert["name"] = name
+    return cert
+
+
+#: What is added to the gaps found in floating point, relative and absolute: far more than the
+#: rounding of this search and of the checker.
+ROOM, LEAST = Fraction(1, 10 ** 5), Fraction(1, 10 ** 9)
+#: The significant digits of a gap in a certificate.
+DIGITS = 5
+
+
+def _above(v: float) -> Fraction:
+    """A short decimal above ``v``."""
+    x = Fraction(v) * (1 + (ROOM if v > 0 else -ROOM)) + LEAST
+    if x == 0:
+        return x
+    k = DIGITS - 1 - math.floor(math.log10(abs(x)))
+    return Fraction(math.ceil(x * Fraction(10) ** k)) / Fraction(10) ** k
+
+
+def _halves(cell, ks):
+    """The cells of a box split in ``ks`` equal parts along each input, in the order of the leaves
+    of the proof, and the steps of the proof (with ``None`` for a leaf)."""
+    lo, hi = cell
+    for j, k in enumerate(ks):
+        if k > 1:
+            a, b = k // 2, k - k // 2
+            m = lo[j] + (hi[j] - lo[j]) * a / k
+            left = _halves((lo, [*hi[:j], m, *hi[j + 1:]]), [*ks[:j], a, *ks[j + 1:]])
+            right = _halves(([*lo[:j], m, *lo[j + 1:]], hi), [*ks[:j], b, *ks[j + 1:]])
+            return left[0] + right[0], [{"split": [0, j], "value": m}] + left[1] + right[1]
+    return [cell], [None]
+
+
+def quantized_graph_gap(*, nodes: Sequence[dict], reference: Sequence[dict],
+                        tensors: Sequence[dict], input_scale, input_zero: int,
+                        input_low: Sequence, input_high: Sequence, input_min: int = -128,
+                        input_max: int = 127, input_error=Fraction(1, 2),
+                        margins: Sequence[Sequence[int]] = (),
+                        splits: Sequence[int] | None = None):
+    """Bounds of the gap between an integer network graph and its original (needs numpy): a list
+    with the gap of each output, and one with a bound for each pair ``(c, k)`` of ``margins`` of what
+    output ``k`` gains on output ``c`` from the original to the integer network. The arguments are
+    those of ``quantized_graph_gap_certificate``, and the numbers are close to those that the
+    checker finds, not proved."""
+    from ._int_gap_backward import Joint
+
+    import numpy as np
+
+    lo, hi = [_exact(a) for a in input_low], [_exact(a) for a in input_high]
+    iops, ref = _expand_int(nodes, len(lo)), _expand(reference, len(lo))
+    quant = (_exact(input_scale), input_zero, _exact(input_error), input_min, input_max)
+    best = None
+    for a, b in _halves((lo, hi), list(splits or [1] * len(lo)))[0]:
+        J = Joint(iops, ref, tensors, quant, a, b)
+        J.ranges()
+        n = J.size[J.ends[0]]
+        one = np.eye(n)
+        rows = [*one, *-one, *(one[k] - one[c] for c, k in margins)]
+        v = J.gains(rows)
+        best = v if best is None else np.maximum(best, v)
+    return ([float(max(a, b)) for a, b in zip(best[:n], best[n:2 * n])],
+            [float(a) for a in best[2 * n:]])
+
+
+def quantized_graph_gap_certificate(*, nodes: Sequence[dict], reference: Sequence[dict],
+                                    tensors: Sequence[dict], input_scale, input_zero: int,
+                                    input_low: Sequence, input_high: Sequence,
+                                    input_min: int = -128, input_max: int = 127,
+                                    input_error=None, gap: Sequence | None = None,
+                                    margins: Sequence[Sequence] = (),
+                                    splits: Sequence[int] | None = None,
+                                    samples: Sequence | None = None,
+                                    name: str | None = None) -> dict:
+    """A ``quantized-net-gap`` certificate for an integer network graph with convolutions, residual
+    additions and pooling: for every real input of the box, each output of the integer network, as a
+    real number, is within ``gap[k]`` of that of the original at the same input.
+
+    ``nodes`` are those of ``quantized_graph_proof_certificate``, ``reference`` those of
+    ``net_graph_bounds_certificate``; ``tensors`` say which nodes of the two are the same, with the
+    scale and the zero point of the integers: dictionaries with ``reference``, ``node``, ``scale``
+    and ``zero``, in order, the outputs last. ``quantize_graph`` gives all three. The integer input
+    is ``clamp(input_min, input_max, m)`` with ``m`` an integer within ``input_error`` (by default
+    1/2: to nearest) of ``input_zero + x / input_scale``.
+
+    ``margins``: pairs ``(c, k)`` of outputs, or triples with a bound: the certificate then also
+    bounds what output ``k`` gains on output ``c``. Where the original prefers ``c`` to ``k`` by
+    more than that, so does the integer network. ``splits`` cuts the box in equal parts along each input:
+    of use with few inputs. ``samples``: pairs of an integer input and the output that the runtime
+    gave. Gaps and bounds that are not given are found here (needs numpy; scipy keeps large sparse
+    layers small)."""
+    pairs = [(int(m[0]), int(m[1])) for m in margins]
+    if gap is None or any(len(m) < 3 for m in margins):
+        g, d = quantized_graph_gap(
+            nodes=nodes, reference=reference, tensors=tensors, input_scale=input_scale,
+            input_zero=input_zero, input_low=input_low, input_high=input_high,
+            input_min=input_min, input_max=input_max, margins=pairs, splits=splits,
+            input_error=Fraction(1, 2) if input_error is None else input_error)
+        gap = [_above(v) for v in g] if gap is None else gap
+        margins = [m if len(m) > 2 else (*p, _above(v)) for m, p, v in zip(margins, pairs, d)]
+    lo, hi = [_exact(a) for a in input_low], [_exact(a) for a in input_high]
+    cert: dict = {"kind": "quantized-net-gap", "inputScale": fraction_text(_exact(input_scale)),
+                  "inputZero": input_zero, "inputMin": input_min, "inputMax": input_max}
+    if input_error is not None:
+        cert["inputError"] = fraction_text(_exact(input_error))
+    cert["nodes"] = [dict(o) for o in nodes]
+    cert["reference"] = [{k: v if k in ("op", "groups", "rows") else _lit(v)
+                          for k, v in o.items()} for o in reference]
+    cert["tensors"] = [dict(T, scale=fraction_text(read_fraction(T["scale"]))) for T in tensors]
+    cert["inputLow"], cert["inputHigh"] = _lit(lo), _lit(hi)
+    cert["gap"] = [fraction_text(_exact(v)) for v in gap]
+    if margins:
+        cert["margins"] = [{"class": c, "other": k, "bound": fraction_text(_exact(d))}
+                           for c, k, d in margins]
+    if samples:
+        cert["samples"] = [{"input": [int(a) for a in x], "output": [int(a) for a in y]}
+                           for x, y in samples]
+    if splits is not None and any(k > 1 for k in splits):
+        leaf = {"backward": [{}] * (2 * len(cert["gap"]) + len(margins))}
+        cert["proof"] = []
+        for st in _halves((lo, hi), list(splits))[1]:
+            cert["proof"] += ([{"ranges": True}, leaf] if st is None else
+                              [dict(st, value=fraction_text(st["value"]))])
     if name is not None:
         cert["name"] = name
     return cert

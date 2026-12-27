@@ -177,8 +177,8 @@ inductive How where
   | copy (p : Nat)
   /-- The next node of the original, by its operation `i`. -/
   | ref (i p q : Nat)
-  /-- Zeros. -/
-  | zero (n : Nat)
+  /-- Zeros, that read node `p` with no weight. -/
+  | zero (p n : Nat)
   /-- The quantised input before its clamp, near the input of the original. -/
   | quant (p : Nat)
   /-- Integer node `i` with the scale `s` and the zero point `z`: from the input of its affine map,
@@ -225,7 +225,7 @@ def Env.make (E : Env) (links : Array Link) (h : How) : Option (Link × GOp) :=
         links[q]? = some (.ref ((reads o).getD 1 ((reads o).getD 0 0))) then
       some (.ref (i + 1), fromNodes p q o)
     else none
-  | .zero n => some (.zero n, .affine 0 (Array.replicate n #[]) (Array.replicate n 0))
+  | .zero p n => some (.zero n, .affine p (Array.replicate n #[]) (Array.replicate n 0))
   | .quant p =>
     let n := E.sizes.getD 0 0
     if links[p]? = some (.ref 0) ∧ 0 < E.s then
@@ -523,7 +523,7 @@ graph; `parts` are the nodes of the sum that `tw` copies. -/
 partial def near (E : Env) (i : Nat) (s z : Rat) (tw : Option Nat)
     (parts : Option (Nat × Nat × Nat)) : M Nat := do
   let n ← match i with
-    | 0 => emit (.quant ((← get).refs.getD 0 0))
+    | 0 => emit (.quant 0)  -- it reads the input, as its twin does
     | k + 1 => match E.iops.getD k default with
       | .requant c laws _ => match E.iops.getD (c - 1) default with
         | .lin src _ _ _ _ => emit (.requant (← tensorAt src) k s z)
@@ -537,26 +537,21 @@ partial def near (E : Env) (i : Nat) (s z : Rat) (tw : Option Nat)
         let q ← near E b s z (parts.map (·.2.1)) none
         emit (.add p q k)
       | .pool src _ => emit (.pool (← tensorAt src) k)
-      | .clamp _ _ _ => tensorAt i
+      | .clamp _ _ _ => emit (.lin (← tensorAt i) i s z)
   pair tw n
   return n
 
-/-- A node of the original plus zeros, near a sum of the integer network whose second term is
-`t`. -/
-def plusZero (r n t : Nat) : M Nat := do
-  let z ← emit (.zero n)
-  pair (some z) t
-  emit (.add r z 0)
-
-/-- The nodes `(y, u, v, w)` of the original when node `r` is `C − max(0, C − max(0, y))`, a ReLU6 for
-`C = 6`: `u = max(0, y)`, `v = C − u`, `w = max(0, v)`. -/
+/-- The nodes `(y, u, v, w)` of the original when node `r` is `C − max(0, C − max(0, y))`, a ReLU6
+for `C = 6`: `u = max(0, y)`, `v = C − u`, `w = max(0, v)`. -/
 def capped (ref : Array GOp) (r : Nat) : Option (Nat × Nat × Nat × Nat) :=
   let op (i : Nat) : GOp := if i = 0 then default else ref.getD (i - 1) default
+  let flips (rows : Array (Array (Nat × Rat))) : Bool :=
+    (rows.mapIdx fun j row => row == #[(j, -1)]).all id
   match op r with
-  | .affine w _ _ => match op w with
+  | .affine w rows _ => match op w with
     | .relu v => match op v with
-      | .affine u _ _ => match op u with
-        | .relu y => some (y, u, v, w)
+      | .affine u rows' _ => match op u with
+        | .relu y => if flips rows && flips rows' then some (y, u, v, w) else none
         | _ => none
       | _ => none
     | _ => none
@@ -571,10 +566,18 @@ def clampNode (E : Env) (T : Tensor) (k src : Nat) (lo hi : Int) : M Nat := do
   let at_ (r : Nat) : Option Nat := D.refs[r]?
   let sum (r : Nat) : Option (Nat × Nat × Nat) := D.sums.getD r none
   let n := E.isize src
-  -- what lies above the upper limit, taken off
-  let over (t : Nat) : M Nat := do
-    emit (.scale (← emit (.relu (← emit (.lin t src T.s hi)) k)) (-1) 0)
-  let put (r p : Nat) : M Unit := modify fun D => { D with refs := D.refs.setIfInBounds r p }
+  -- node `p` plus what lies beyond the limit `c`, near the node of the original plus zeros
+  let beyond (p t : Nat) (s : Rat) (c : Int) (b : Rat) : M Nat := do
+    let u ← emit (.relu (← emit (.lin t src s c)) E.iops.size)
+    -- the zeros read the same node as their twin, so that the difference is a multiple of it
+    let z ← emit (.zero u n)
+    let d ← emit (.scale u b 0)
+    pair (some z) d
+    let r ← emit (.add ((← get).refs.getD T.r 0) z 0)
+    let g ← emit (.add p d k)
+    pair (some r) g
+    modify fun D => { D with refs := D.refs.setIfInBounds T.r r }
+    return g
   if T.z = lo then
     if let some (y, u, v, w) := capped E.ref T.r then
       let t ← near E src T.s T.z (at_ y) (sum y)
@@ -591,25 +594,10 @@ def clampNode (E : Env) (T : Tensor) (k src : Nat) (lo hi : Int) : M Nat := do
       let t ← near E src T.s T.z (at_ y) (sum y)
       let p ← emit (.relu t (if cutHi then E.iops.size else k))
       pair (at_ T.r) p
-      if !cutHi then return p
-      let c ← over t
-      let r ← plusZero (D.refs.getD T.r 0) n c
-      let g ← emit (.add p c k)
-      pair (some r) g
-      put T.r r
-      return g
+      return ← if cutHi then beyond p t T.s hi (-1) else pure p
   let t ← near E src T.s T.z (at_ T.r) (sum T.r)
   if !cutHi && !cutLo then return t
-  let c ← over t
-  let r ← plusZero (D.refs.getD T.r 0) n c
-  let g ← emit (.add t c k)
-  pair (some r) g
-  let d ← emit (.relu (← emit (.lin t src (-T.s) lo)) E.iops.size)
-  let r' ← plusZero r n d
-  let g' ← emit (.add g d k)
-  pair (some r') g'
-  put T.r r'
-  return g'
+  beyond (← beyond t t T.s hi (-1)) t (-T.s) lo 1
 
 /-- **A plan of the joint graph** from the tensors that both networks compute, in order, the input
 first and the output last. -/
@@ -640,8 +628,8 @@ end Plan
 /-- The weight 1 for entry `k` of `n`. -/
 def unitList (n k : Nat) (a : Rat) : List Rat := (List.range n).map fun j => if j = k then a else 0
 
-/-- The claims that each output of the integer network, as a real number, is within `g[k]` of that of
-the original. -/
+/-- The claims that each output of the integer network, as a real number, is within `g[k]` of that
+of the original. -/
 def gapClaims (g : List Rat) : List Claim :=
   (List.range g.length).flatMap fun k =>
     [⟨unitList g.length k 1, unitList g.length k (-1), g.getD k 0⟩,

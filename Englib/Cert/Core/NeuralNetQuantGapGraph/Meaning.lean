@@ -28,8 +28,8 @@ open Englib.NeuralNet Englib.NeuralNet.QuantGapGraph
 namespace Englib.Cert
 
 /-- **The gap**: for every real input `x` of the box and the integers `q` that it is quantised to
-(`Quantised`), output `k` of the integer network, as the real number `s_out (y_k − z_out)`, is within
-`gap[k]` of output `k` of the original network at `x`, over the real numbers. -/
+(`Quantised`), output `k` of the integer network, as the real number `s_out (y_k − z_out)`, is
+within `gap[k]` of output `k` of the original network at `x`, over the real numbers. -/
 theorem VerifiedQuantGapGraph.near (V : VerifiedQuantGapGraph) {x : Array ℝ}
     (hx : BoxA V.Q.lo V.Q.hi x) {q : Array ℤ} (hq : Quantised V.Q x q) {k : ℕ}
     (hk : k < V.gap.length) :

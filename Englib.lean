@@ -477,6 +477,8 @@ public import Englib.Cert.Core.NeuralNetProof
 public import Englib.Cert.Core.NeuralNetProof.Meaning
 public import Englib.Cert.Core.NeuralNetQuantGap
 public import Englib.Cert.Core.NeuralNetQuantGap.Meaning
+public import Englib.Cert.Core.NeuralNetQuantGapGraph
+public import Englib.Cert.Core.NeuralNetQuantGapGraph.Meaning
 public import Englib.Cert.Core.NeuralNetQuantized
 public import Englib.Cert.Core.NeuralNetQuantized.Meaning
 public import Englib.Cert.Core.NeuralNetSlopes
@@ -1367,6 +1369,8 @@ public import Englib.Core.NeuralNet.ProductLine
 public import Englib.Core.NeuralNet.ProductLine.Defs
 public import Englib.Core.NeuralNet.QuantGap
 public import Englib.Core.NeuralNet.QuantGap.Defs
+public import Englib.Core.NeuralNet.QuantGapGraph
+public import Englib.Core.NeuralNet.QuantGapGraph.Defs
 public import Englib.Core.NeuralNet.Quantized
 public import Englib.Core.NeuralNet.Quantized.Defs
 public import Englib.Core.NeuralNet.Requant

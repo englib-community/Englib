@@ -401,7 +401,7 @@ lemma fits_mid {L : Law} (hv : L.valid = true) {a b x : ℤ} (h1 : a ≤ x) (h2 
     ⟨mul_le_mul_of_nonneg_right h1 (by positivity), mul_le_mul_of_nonneg_right h2 (by positivity)⟩
   cases L with
   | onnxQLinear10 m => rfl
-  | ortFloat32v1_20 m => exact isInt32_mid h1 h2 ha hb
+  | ortFloat32v1_20 m | xnnpackFloat32v2_18 m => exact isInt32_mid h1 h2 ha hb
   | litertSingle2_18 M s => exact isInt32_mid h1 h2 ha hb
   | litertDouble2_18 M s =>
     simp only [Bool.and_eq_true] at ha hb ⊢

@@ -40,12 +40,13 @@ ReLU), and each layer's `inputZero` must be the `outputZero` of the layer before
 for the first). The checker also refuses an accumulator that may leave
 `2^(accumulatorBits − 1) − 1` in magnitude for any input in the range of its layer's input.
 
-A certificate with `nodes` in place of `layers` is about an integer network graph, with convolutions:
-`Englib.Cert.Core.NeuralNetQuantGapGraph`.
+A certificate with `nodes` in place of `layers` is about an integer network graph, with
+convolutions: `Englib.Cert.Core.NeuralNetQuantGapGraph`.
 
 ## Main definitions
 
 * `Cert.QuantGapLit`, `Cert.VerifiedQuantGap`, `Cert.verifyQuantGapJson`.
+* `Cert.VerifiedNetGap`, `Cert.verifyNetGapOfJson`: a certificate of either form.
 
 ## Main statements
 
@@ -258,6 +259,29 @@ def verifyQuantGapOfJson (j : Json) : Except String VerifiedQuantGap := do
   let cert ← fromJson? (α := QuantGapLit) j
   verifyQuantGap cert
 
+/-- A verified `quantized-net-gap` certificate, of either form. -/
+inductive VerifiedNetGap where
+  /-- Plain layers. -/
+  | layers (V : VerifiedQuantGap)
+  /-- An integer network graph. -/
+  | graph (V : VerifiedQuantGapGraph)
+
+/-- The fields of a certificate of plain layers that one with `nodes` must not have. -/
+def quantGapLayerFields : List String :=
+  ["rounding", "accumulatorBits", "layers", "outputScales", "splits"]
+
+/-- Validate the JSON value of a `quantized-net-gap` certificate: with `nodes`, an integer network
+graph (`verifyQuantGapGraph`); else plain layers (`verifyQuantGap`). -/
+def verifyNetGapOfJson (j : Json) : Except String VerifiedNetGap := do
+  match (j.getObjVal? "nodes").toOption with
+  | none => return .layers (← verifyQuantGapOfJson j)
+  | some ns =>
+    for f in quantGapLayerFields do
+      if (j.getObjVal? f).toOption.isSome then
+        throw s!"{f}: a certificate with nodes has no field \"{f}\""
+    checkIntOpFields (← ns.getArr?)
+    return .graph (← verifyQuantGapGraph (← fromJson? (α := QuantGapGraphLit) j))
+
 /-- Parse a JSON string and `verifyQuantGap` it. -/
 def verifyQuantGapJson (s : String) : Except String VerifiedQuantGap := do
   let j ← Json.parse s
@@ -274,20 +298,14 @@ namespace Englib.Cert.Kinds.CoreNeuralNetQuantGap
 
 open Englib.Run Englib.Cert
 
-/-- Checks `quantized-net-gap` certificates of an integer network graph (`nodes`). -/
-def checkQuantGapGraph (j : Json) : Except String (String × String × List String) := do
-  for f in ["rounding", "accumulatorBits", "layers", "outputScales", "splits"] do
-    if (j.getObjVal? f).toOption.isSome then
-      throw s!"{f}: a certificate with nodes has no field \"{f}\""
-  let ns ← (← j.getObjVal? "nodes").getArr?
-  checkIntOpFields ns
-  let V ← verifyQuantGapGraph (← fromJson? (α := QuantGapGraphLit) j)
+/-- What is said of a verified certificate of an integer network graph. -/
+def sayGraph (V : VerifiedQuantGapGraph) : String × String × List String :=
   let laws := intLawNames V.Q.ops
   let sm := V.samples.length
   let agree := if sm = 0 then "" else s!"; {sm} recorded outputs reproduced"
-  pure ("bounded",
-    s!"  (integer network against its original at the same real input, with the quantisation of the \
-      input, the requantisations and the saturations; {V.Q.ops.size} operations in integers, \
+  ("bounded",
+    s!"  (integer network against its original at the same real input, with the quantisation of \
+      the input, the requantisations and the saturations; {V.Q.ops.size} operations in integers, \
       {V.Q.ref.size} in the original, {graphLeaves V.t} leaves{agree}; ",
     ["the runtime quantises each input to clamp(inputMin, inputMax, m), with m an integer within \
         inputError of inputZero + x / inputScale"] ++
@@ -297,10 +315,9 @@ def checkQuantGapGraph (j : Json) : Except String (String × String × List Stri
         approximates, with its value over the real numbers",
       "whether the reference network is an accurate model is a validation question"])
 
-/-- Checks `quantized-net-gap` certificates of plain layers. -/
-def checkQuantGapLayers (j : Json) : Except String (String × String × List String) := do
-  let V ← verifyQuantGapOfJson j
-  pure ("bounded",
+/-- What is said of a verified certificate of plain layers. -/
+def sayLayers (V : VerifiedQuantGap) : String × String × List String :=
+  ("bounded",
     s!"  (quantised network against its reference at the same input, requantisation and \
       input rounded {V.rounding}, {V.bits}-bit accumulators; {V.net.length} layers, \
       {(Englib.NeuralNet.cells V.l V.u V.ks).length} cells; ",
@@ -311,10 +328,11 @@ def checkQuantGapLayers (j : Json) : Except String (String × String × List Str
         network it approximates (the checker trusts them)",
       "whether the reference network is an accurate model is a validation question"])
 
-/-- Checks `quantized-net-gap` certificates: with `nodes`, an integer network graph; else plain
-layers. -/
-def checkQuantGap : KindCheck := .json fun j =>
-  if (j.getObjVal? "nodes").toOption.isSome then checkQuantGapGraph j else checkQuantGapLayers j
+/-- Checks `quantized-net-gap` certificates. -/
+def checkQuantGap : KindCheck := .json fun j => do
+  match ← verifyNetGapOfJson j with
+  | .layers V => pure (sayLayers V)
+  | .graph V => pure (sayGraph V)
 
 /-- The certificate kinds of this module, with their handlers and help lines. -/
 def kinds : List KindEntry := [

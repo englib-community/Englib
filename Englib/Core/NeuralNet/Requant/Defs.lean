@@ -83,6 +83,10 @@ inductive Law where
   `binary32`, times the `binary32` factor `m`, rounded to `binary32`, then rounded to the nearest
   integer, ties to even. -/
   | ortFloat32v1_20 (m : Rat)
+  /-- `litert-xnnpack-float32-2.18`: the kernels of XNNPACK that LiteRT (TensorFlow Lite) 2.18 uses
+  by default on phones and computers for 8-bit convolutions and dense layers: the same computation
+  as the kernel of ONNX Runtime. -/
+  | xnnpackFloat32v2_18 (m : Rat)
   /-- `litert-double-rounding-2.18`: LiteRT (TensorFlow Lite) 2.18,
   `MultiplyByQuantizedMultiplier` built without `TFLITE_SINGLE_ROUNDING`, with the multiplier
   `M / 2^31` and the shift `s`. -/
@@ -104,7 +108,7 @@ inductive Law where
 integers hold every number on the way. -/
 def Law.run : Law → Int → Int
   | .onnxQLinear10 m, x => Float.rne (m * x)
-  | .ortFloat32v1_20 m, x =>
+  | .ortFloat32v1_20 m, x | .xnnpackFloat32v2_18 m, x =>
     Float.rne (Float.Binary.binary32.roundRaw (Float.Binary.binary32.roundRaw x * m))
   | .litertDouble2_18 M s, x => divPot (highMul (x * 2 ^ left s) M) (right s)
   | .litertSingle2_18 M s, x => (x * M + 2 ^ (total s - 1)) / 2 ^ total s
@@ -113,12 +117,12 @@ def Law.run : Law → Int → Int
   | .litertAverage2_18 n, x =>
     (if 0 < x then x + (n / 2 : Nat) else x - (n / 2 : Nat)).tdiv n
 
-/-- The conditions on the parameters: factors at least 0 (for the ONNX Runtime law, a `binary32`
+/-- The conditions on the parameters: factors at least 0 (for the laws in `binary32`, a `binary32`
 number below `2^31`, far from its overflow); `0 ≤ M < 2^31` and `−31 ≤ s ≤ 30`, as the sources
 assert; at least one entry in an average. -/
 def Law.valid : Law → Bool
   | .onnxQLinear10 m => decide (0 ≤ m)
-  | .ortFloat32v1_20 m => decide (0 ≤ m) && decide (m < 2 ^ 31) &&
+  | .ortFloat32v1_20 m | .xnnpackFloat32v2_18 m => decide (0 ≤ m) && decide (m < 2 ^ 31) &&
     decide (Float.Binary.binary32.roundRaw m = m)
   | .litertDouble2_18 M s | .litertSingle2_18 M s | .cmsisDouble7_0 M s | .cmsisSingle7_0 M s =>
     decide (0 ≤ M) && decide (M ≤ int32Max) && decide (-31 ≤ s) && decide (s ≤ 30)
@@ -131,7 +135,7 @@ def Law.fits (L : Law) (x : Int) : Bool :=
   isInt32 (L.run x) &&
     match L with
     | .onnxQLinear10 _ => true
-    | .ortFloat32v1_20 _ | .litertSingle2_18 _ _ => isInt32 x
+    | .ortFloat32v1_20 _ | .xnnpackFloat32v2_18 _ | .litertSingle2_18 _ _ => isInt32 x
     | .litertDouble2_18 _ s | .cmsisDouble7_0 _ s => isInt32 x && isInt32 (x * 2 ^ left s)
     | .cmsisSingle7_0 M s => isInt32 x &&
       (isInt32 (x * M / 2 ^ (total s - 1)) && isInt32 (x * M / 2 ^ (total s - 1) + 1))
@@ -142,7 +146,7 @@ def Law.fits (L : Law) (x : Int) : Bool :=
 
 /-- The real factor `p / q` that the law stands for. -/
 def Law.slope : Law → Int × Nat
-  | .onnxQLinear10 m | .ortFloat32v1_20 m => (m.num, m.den)
+  | .onnxQLinear10 m | .ortFloat32v1_20 m | .xnnpackFloat32v2_18 m => (m.num, m.den)
   | .litertDouble2_18 M s | .cmsisDouble7_0 M s => (M * 2 ^ left s, 2 ^ (31 + right s))
   | .litertSingle2_18 M s | .cmsisSingle7_0 M s => (M, 2 ^ total s)
   | .litertAverage2_18 n => (1, n)
@@ -153,7 +157,7 @@ the `binary32` steps add their errors. -/
 def Law.err (L : Law) (B : Int) : Int :=
   match L with
   | .onnxQLinear10 m => (m.den / 2 : Nat)
-  | .ortFloat32v1_20 m =>
+  | .ortFloat32v1_20 m | .xnnpackFloat32v2_18 m =>
     let F := Float.Binary.binary32
     let e₁ := F.u * B + F.eta
     let e₂ := F.u * ((B + e₁) * m) + F.eta
@@ -169,6 +173,7 @@ def Law.err (L : Law) (B : Int) : Int :=
 def Law.name : Law → String
   | .onnxQLinear10 _ => "onnx-qlinear-10"
   | .ortFloat32v1_20 _ => "onnxruntime-float32-1.20"
+  | .xnnpackFloat32v2_18 _ => "litert-xnnpack-float32-2.18"
   | .litertDouble2_18 _ _ => "litert-double-rounding-2.18"
   | .litertSingle2_18 _ _ => "litert-single-rounding-2.18"
   | .cmsisDouble7_0 _ _ => "cmsis-nn-double-rounding-7.0"
@@ -179,6 +184,7 @@ def Law.name : Law → String
 def Law.ofFactor : String → Option (Rat → Law)
   | "onnx-qlinear-10" => some .onnxQLinear10
   | "onnxruntime-float32-1.20" => some .ortFloat32v1_20
+  | "litert-xnnpack-float32-2.18" => some .xnnpackFloat32v2_18
   | _ => none
 
 /-- The law of a name that takes a 31-bit multiplier and a shift. -/

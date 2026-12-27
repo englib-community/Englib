@@ -6,16 +6,12 @@
   "type": "object",
   "required": [
     "kind",
-    "rounding",
     "inputScale",
     "inputMin",
     "inputMax",
-    "layers",
-    "outputScales",
     "reference",
     "inputLow",
-    "inputHigh",
-    "gap"
+    "inputHigh"
   ],
   "additionalProperties": false,
   "properties": {
@@ -126,33 +122,221 @@
     "reference": {
       "type": "array",
       "minItems": 1,
-      "description": "The reference network, input first: affine layers with rational weights (the exact values of the stored floats), ReLU between them, none after the last; one per quantised layer, of the same shape.",
+      "description": "The reference network, over the real numbers. With layers: The reference network, input first: affine layers with rational weights (the exact values of the stored floats), ReLU between them, none after the last; one per quantised layer, of the same shape. With nodes: its operations, as the nodes of net-graph-bounds; node 0 is the input.",
       "items": {
-        "type": "object",
-        "required": [
-          "weights",
-          "bias"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "weights": {
-            "type": "array",
-            "minItems": 1,
-            "items": {
-              "type": "array",
-              "items": {
-                "$ref": "common.schema.json#/$defs/rat"
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "weights",
+              "bias"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "weights": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  }
+                },
+                "description": "One row per output."
+              },
+              "bias": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                }
               }
-            },
-            "description": "One row per output."
+            }
           },
-          "bias": {
-            "type": "array",
-            "items": {
-              "$ref": "common.schema.json#/$defs/rat"
+          {
+            "type": "object",
+            "required": [
+              "op"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "enum": [
+                  "dense",
+                  "sparse",
+                  "conv2d",
+                  "scale",
+                  "relu",
+                  "leakyRelu",
+                  "add",
+                  "maxpool2d",
+                  "maxpool",
+                  "globalMaxPool",
+                  "sigmoid",
+                  "tanh",
+                  "softmax",
+                  "mul",
+                  "square",
+                  "exp",
+                  "reciprocal",
+                  "sin",
+                  "cos"
+                ]
+              },
+              "input": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The node it reads: 0 is the input, k + 1 the output of nodes[k] (default: the node just before it)."
+              },
+              "inputs": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "add, mul: the two nodes."
+              },
+              "weights": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  }
+                },
+                "description": "dense: one row per output."
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "$ref": "common.schema.json#/$defs/rat"
+                      }
+                    ],
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                },
+                "description": "sparse: rows of [index, weight]."
+              },
+              "kernel": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/$defs/rat"
+                      }
+                    }
+                  }
+                },
+                "description": "conv2d: [out][in][row][column]."
+              },
+              "bias": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                },
+                "description": "dense, sparse: one per output; conv2d: one per output channel."
+              },
+              "slope": {
+                "$ref": "common.schema.json#/$defs/rat",
+                "description": "leakyRelu: the slope below 0, any fraction (usually between 0 and 1; a negative slope is bounded soundly though not monotone)."
+              },
+              "groups": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "description": "maxpool: output k is the maximum of the entries groups[k] of the input."
+              },
+              "channels": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "conv2d, maxpool2d, scale, globalMaxPool: channels of the input (channel first, then rows, then columns)."
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "conv2d, maxpool2d: rows of the input image."
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "conv2d, maxpool2d: columns of the input image."
+              },
+              "size": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "maxpool2d: the window [rows, columns]."
+              },
+              "stride": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "conv2d (default [1, 1]), maxpool2d (default size): steps [rows, columns]."
+              },
+              "padding": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "conv2d: zero padding on each side [rows, columns] (default [0, 0])."
+              },
+              "scale": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                },
+                "description": "scale: the factor of each channel (a folded batch normalisation)."
+              },
+              "shift": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                },
+                "description": "scale: the term added in each channel."
+              },
+              "row": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "softmax: the length of the rows, each with its own softmax (default: one row)."
+              }
             }
           }
-        }
+        ]
       }
     },
     "inputLow": {
@@ -185,10 +369,573 @@
       "items": {
         "$ref": "common.schema.json#/$defs/rat"
       },
-      "description": "Claimed bound on |s_out (q_y[k] - z_out) - y_ref[k]| for each output k: the quantised network run on the quantised input, dequantised, against the reference network at the same input, for every input of the box."
+      "description": "Claimed bound on |s_out (q_y[k] - z_out) - y_ref[k]| for each output k: the quantised network run on the quantised input, dequantised, against the reference network at the same input, for every input of the box. With nodes it may be left out if margins are given."
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "enum": [
+              "conv2d",
+              "dense",
+              "scale",
+              "add",
+              "sumpool2d",
+              "maxpool2d",
+              "select",
+              "requantize",
+              "clamp"
+            ]
+          },
+          "input": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The node it reads: 0 is the input, k + 1 the output of nodes[k] (default: the node just before it)."
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "add: the two nodes."
+          },
+          "weights": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "minItems": 1,
+            "description": "dense: integer weights, one row per output."
+          },
+          "kernel": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              }
+            },
+            "minItems": 1,
+            "description": "conv2d: integer weights [out][in of the group][row][column]."
+          },
+          "bias": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "dense, conv2d: a bias per output or output channel, in the scale of the accumulator."
+          },
+          "inputZero": {
+            "type": "integer",
+            "description": "conv2d, dense, scale, sumpool2d: the zero point taken off the input (default 0); the padding holds it."
+          },
+          "factor": {
+            "type": "integer",
+            "description": "scale: y = factor (x - inputZero)."
+          },
+          "accumulatorBits": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The bits of the signed accumulator, checked against overflow (default 32; 0: an exact formula, not an accumulator)."
+          },
+          "channels": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "conv2d, sumpool2d, maxpool2d: the channels of the input; an image is stored channel after channel, row after row."
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The rows of the input image."
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The columns of the input image."
+          },
+          "groups": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "conv2d: the groups of channels (default 1; as many as the channels: a depthwise convolution)."
+          },
+          "size": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "sumpool2d, maxpool2d: the window, [rows, columns]."
+          },
+          "stride": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "The steps, [rows, columns] (default 1, 1)."
+          },
+          "padding": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "The padding, [top, left, bottom, right], less than the window (default 0). A pooling leaves it out."
+          },
+          "indices": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 1,
+            "description": "select: the entry of the input that each output copies (a reordering, a part)."
+          },
+          "law": {
+            "enum": [
+              "onnx-qlinear-10",
+              "onnxruntime-float32-1.20",
+              "litert-xnnpack-float32-2.18",
+              "litert-double-rounding-2.18",
+              "litert-single-rounding-2.18",
+              "cmsis-nn-double-rounding-7.0",
+              "cmsis-nn-single-rounding-7.0",
+              "litert-average-2.18"
+            ],
+            "description": "requantize: the rounding rule of a runtime or standard, with its version."
+          },
+          "multiplier": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 1,
+            "description": "requantize: one number for all entries, one per channel or one per entry: the real factor (onnx-..., onnxruntime-...), or the integer M of M / 2^31."
+          },
+          "shift": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -31,
+              "maximum": 30
+            },
+            "minItems": 1,
+            "description": "requantize, litert-*-rounding and cmsis-nn-* laws: the shifts (above 0: to the left), as many as the multipliers."
+          },
+          "divisor": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 1,
+            "description": "requantize, litert-average-2.18: the number of entries averaged."
+          },
+          "outputZero": {
+            "type": "integer",
+            "description": "requantize: the zero point added to the result (default 0)."
+          },
+          "min": {
+            "type": "integer",
+            "description": "clamp: the least output (the zero point for a fused ReLU)."
+          },
+          "max": {
+            "type": "integer",
+            "description": "clamp: the greatest output."
+          }
+        }
+      },
+      "minItems": 1,
+      "description": "In place of layers: the operations of an integer network graph, with convolutions, as in quantized-graph-proof. Node 0 is the quantised input, and node k + 1 the output of nodes[k]."
+    },
+    "tensors": {
+      "type": "array",
+      "minItems": 1,
+      "description": "With nodes: the tensors that both networks compute, in the order of the nodes, the outputs last. Node `reference` of the reference network is near scale · (q - zero), with q the integers of node `node`.",
+      "items": {
+        "type": "object",
+        "required": [
+          "reference",
+          "node",
+          "scale",
+          "zero"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "reference": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The node of the reference network."
+          },
+          "node": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The node of the integer network."
+          },
+          "scale": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "The scale (greater than 0)."
+          },
+          "zero": {
+            "type": "integer",
+            "description": "The zero point."
+          }
+        }
+      }
+    },
+    "inputError": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "With nodes: the quantised input is clamp(inputMin, inputMax, m), for any integer m within inputError of inputZero + x / inputScale (default 1/2: a rounding to nearest of the exact quotient)."
+    },
+    "margins": {
+      "type": "array",
+      "description": "With nodes: bounds of what one output gains on another from the reference to the integer network. Where the reference prefers `class` to `other` by more than `bound`, so does the integer network.",
+      "items": {
+        "type": "object",
+        "required": [
+          "class",
+          "other",
+          "bound"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "class": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "An output."
+          },
+          "other": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Another output."
+          },
+          "bound": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "The bound of (u_other - u_class) - (y_other - y_class), with u the outputs of the integer network as real numbers and y those of the reference."
+          }
+        }
+      }
+    },
+    "samples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "input",
+          "output"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "output": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "description": "With nodes: integer inputs with the outputs that the runtime gave: the checker runs the network on them and compares."
+    },
+    "proof": {
+      "type": "array",
+      "minItems": 1,
+      "description": "With nodes: a proof tree on the joint graph of the two networks, in preorder, as in net-graph-proof (default: the ranges, then one leaf). Node 0 is the real input.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "split"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "ranges"
+                  ]
+                },
+                {
+                  "required": [
+                    "backward"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "ranges"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "split"
+                  ]
+                },
+                {
+                  "required": [
+                    "backward"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "backward"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "split"
+                  ]
+                },
+                {
+                  "required": [
+                    "ranges"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "properties": {
+          "split": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "A case split on [node, entry]: node 0 is the input, node k + 1 the output of nodes[k]."
+          },
+          "value": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Where the split cuts (default 0)."
+          },
+          "ranges": {
+            "const": true,
+            "description": "The boxes of the nodes are narrowed by backward linear bounds; the subtree follows."
+          },
+          "backward": {
+            "type": "array",
+            "minItems": 1,
+            "description": "A leaf: one entry per claim, in order (one entry with anyOf). An entry may be empty.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "slopes": {
+                  "type": "array",
+                  "description": "Slopes that differ from the checker's own; any numbers give true bounds.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "op",
+                      "entries",
+                      "values"
+                    ],
+                    "properties": {
+                      "op": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "The operation that is not affine nor a sum: its index in nodes."
+                      },
+                      "entries": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "description": "Entries of its input (of its output for a pooling or a smooth function), in increasing order. For mul, 2 j and 2 j + 1 are output j with the first and the second factor."
+                      },
+                      "values": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/rat"
+                        },
+                        "description": "Their slopes; for a pooling or a smooth function, factors: the part that uses the checker's line (default 1; for a softmax 0)."
+                      }
+                    }
+                  }
+                },
+                "weights": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  },
+                  "description": "The weights of the claims of anyOf, at least 0 (default: 1 each)."
+                }
+              }
+            }
+          },
+          "slopes": {
+            "type": "array",
+            "description": "With ranges: slopes for its backward bounds, the same for all of them (of use: the factors of a softmax).",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "op",
+                "entries",
+                "values"
+              ],
+              "properties": {
+                "op": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "The operation that is not affine nor a sum: its index in nodes."
+                },
+                "entries": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "Entries of its input (of its output for a pooling or a smooth function), in increasing order. For mul, 2 j and 2 j + 1 are output j with the first and the second factor."
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  },
+                  "description": "Their slopes; for a pooling or a smooth function, factors: the part that uses the checker's line (default 1; for a softmax 0)."
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "name": {
       "type": "string"
     }
-  }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "rounding",
+        "layers",
+        "outputScales",
+        "gap"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "nodes"
+            ]
+          },
+          {
+            "required": [
+              "tensors"
+            ]
+          },
+          {
+            "required": [
+              "margins"
+            ]
+          },
+          {
+            "required": [
+              "inputError"
+            ]
+          },
+          {
+            "required": [
+              "samples"
+            ]
+          },
+          {
+            "required": [
+              "proof"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "required": [
+        "nodes",
+        "tensors",
+        "inputZero"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "gap"
+          ]
+        },
+        {
+          "required": [
+            "margins"
+          ]
+        }
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "rounding"
+            ]
+          },
+          {
+            "required": [
+              "accumulatorBits"
+            ]
+          },
+          {
+            "required": [
+              "layers"
+            ]
+          },
+          {
+            "required": [
+              "outputScales"
+            ]
+          },
+          {
+            "required": [
+              "splits"
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

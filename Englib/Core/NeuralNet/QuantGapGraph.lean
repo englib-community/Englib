@@ -765,7 +765,7 @@ theorem make_near (H : Holds E refs vs) {V : Array (Array ℝ)} {links : Array L
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hm)
     refine near_of_eq ?_
     rw [Link.value, fromNodes_eval _ (hV p _ hc.2.1) (hV q _ hc.2.2), H.next i hc.1]
-  | zero n =>
+  | zero p n =>
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hm)
     refine affine_exact (by simp) (by simp [Link.value]) fun j hj => ?_
     have hj : j < n := by simpa using hj

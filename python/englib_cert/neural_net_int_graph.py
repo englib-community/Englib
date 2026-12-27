@@ -19,9 +19,11 @@ from ._common import fraction_text
 __all__ = ["IntGraphCounterexample", "fixed_point_multiplier", "int_graph_eval",
            "quantize_graph", "quantized_graph_proof_certificate", "requantize"]
 
-#: The laws with a real factor, those with a 31-bit multiplier and a shift, and the one with a
+#: The laws in ``binary32``, all those with a real factor, those with a 31-bit multiplier and a shift, and the one with a
 #: divisor.
-FACTOR_LAWS = ("onnx-qlinear-10", "onnxruntime-float32-1.20")
+XNNPACK_LAW = "litert-xnnpack-float32-2.18"
+FLOAT32_LAWS = ("onnxruntime-float32-1.20", XNNPACK_LAW)
+FACTOR_LAWS = ("onnx-qlinear-10", *FLOAT32_LAWS)
 FIXED_LAWS = ("litert-double-rounding-2.18", "litert-single-rounding-2.18",
               "cmsis-nn-double-rounding-7.0", "cmsis-nn-single-rounding-7.0")
 AVERAGE_LAW = "litert-average-2.18"
@@ -51,7 +53,7 @@ def requantize(law: str, x: int, *, multiplier=None, shift: int | None = None,
     ``Requant.Law.run``."""
     if law == "onnx-qlinear-10":
         return round(Fraction(multiplier) * x)
-    if law == "onnxruntime-float32-1.20":
+    if law in FLOAT32_LAWS:
         m = Fraction(multiplier)
         if _float32(m) != m:
             raise ValueError("multiplier: a binary32 number expected for this law")
@@ -247,11 +249,61 @@ def _map(f, v):
     return [_map(f, a) for a in v] if isinstance(v, (list, tuple)) else f(v)
 
 
+def _reference(nodes, sizes):
+    """The operations of a network of ``quantize_graph`` as those of ``net-graph-bounds``, and the
+    node of these for each of its own."""
+    out: list[dict] = []
+    at = [0]
+
+    def push(o):
+        out.append(o)
+        return len(out)
+
+    for k, o in enumerate(nodes):
+        base = {"input": at[o.get("input", k)]}
+        shape = {f: o[f] for f in ("channels", "height", "width", "size", "stride") if f in o}
+        op, act, pad = o["op"], o.get("activation"), o.get("padding", (0, 0, 0, 0))
+        even = pad[0] == pad[2] and pad[1] == pad[3]
+        if op == "add":
+            n = push({"op": "add", "inputs": [at[i] for i in o["inputs"]]})
+        elif op == "dense":
+            n = push({"op": "dense", **base, "weights": o["weights"], "bias": o["bias"]})
+        elif op == "conv2d" and even and o.get("groups", 1) == 1:
+            n = push({"op": op, **base, **shape, "padding": [pad[0], pad[1]],
+                      "kernel": o["kernel"], "bias": o["bias"]})
+        elif op == "maxpool2d":
+            groups = _expand([dict(o, input=0)], sizes[o.get("input", k)])[0][2]
+            n = push({"op": "maxpool", **base, "groups": groups})
+        else:
+            avg = op == "avgpool2d"
+            _, _, _, rows, bias, _ = _expand(
+                [dict(o, op="sumpool2d" if avg else op, input=0)], sizes[o.get("input", k)])[0]
+            if avg:
+                rows = [[(j, Fraction(1, len(row))) for j, _ in row] for row in rows]
+            n = push({"op": "sparse", **base, "bias": bias,
+                      "rows": [[[j, fraction_text(Fraction(w))] for j, w in row]
+                               for row in rows]})
+        if act:
+            n = push({"op": "relu", "input": n})
+        if act == "relu6":              # min(6, y) = 6 - max(0, 6 - y)
+            for _ in range(2):
+                n = push({"op": "scale", "input": n, "channels": 1, "scale": [-1], "shift": [6]})
+                if _ == 0:
+                    n = push({"op": "relu", "input": n})
+        at.append(n)
+    for k, o in enumerate(out):
+        if o.get("input") == k:
+            del o["input"]
+    return out, at
+
+
 def quantize_graph(nodes: Sequence[dict], *, inputs: Sequence[Sequence[float]], law: str) -> dict:
     """An 8-bit integer network from a small floating-point one, in the usual way of the runtime
     whose rule is ``law``: a dictionary with the integer ``nodes`` of a certificate, and the
     ``inputScale``, ``inputZero``, ``outputScale`` and ``outputZero`` that give the real numbers
-    ``scale · (integer − zero)``.
+    ``scale · (integer − zero)``. For ``quantized_graph_gap_certificate`` it also has the
+    ``reference``, the original as the operations of a ``net-graph-bounds`` certificate, and the
+    ``tensors`` that both networks compute.
 
     ``nodes``: ``conv2d`` (``channels``, ``height``, ``width``, ``kernel``, ``bias``, and ``groups``,
     ``stride``, ``padding``), ``dense`` (``weights``, ``bias``), ``add`` (``inputs``),
@@ -261,6 +313,7 @@ def quantize_graph(nodes: Sequence[dict], *, inputs: Sequence[Sequence[float]], 
     channel (convolutions) or per matrix (dense), and biases of 32 bits. A producer's choice, not
     checked: a certificate is about the integer network that results."""
     fixed = law in FIXED_LAWS
+    lite = fixed or law == XNNPACK_LAW
     if not fixed and law not in FACTOR_LAWS:
         raise ValueError(f"unknown law {law!r}")
     runs = [_float_run(nodes, x) for x in inputs]
@@ -285,17 +338,20 @@ def quantize_graph(nodes: Sequence[dict], *, inputs: Sequence[Sequence[float]], 
         if fixed:
             pairs = [fixed_point_multiplier(f) for f in factors]
             o["multiplier"], o["shift"] = [p[0] for p in pairs], [p[1] for p in pairs]
-        elif law == "onnxruntime-float32-1.20":
-            o["multiplier"] = [fraction_text(_float32(f)) for f in factors]
         else:
             o["multiplier"] = [fraction_text(f) for f in factors]
         return push(dict(o, outputZero=zero))
+
+    def ratio(top, bottom):
+        """The factor of two scales, or of a product of scales, as the runtime computes it."""
+        f = _float32 if law in FLOAT32_LAWS else Fraction
+        return Fraction(f(Fraction(f(top)) / Fraction(f(bottom))))
 
     for k, o in enumerate(nodes):
         src = o.get("input", k)
         op, act = o["op"], o.get("activation")
         # a pooling keeps the scale of its input where the runtime asks for it
-        keep = op == "maxpool2d" or (op == "avgpool2d" and fixed)
+        keep = op == "maxpool2d" or (op == "avgpool2d" and lite)
         (s, z), base = quant[src], {"input": at[src]}
         so, zo = (s, z) if keep else params(k + 1)
         shape = {f: o[f] for f in ("channels", "height", "width", "size", "stride", "padding",
@@ -311,19 +367,19 @@ def quantize_graph(nodes: Sequence[dict], *, inputs: Sequence[Sequence[float]], 
             bias = [round(Fraction(b) / (s * w)) for b, w in zip(o["bias"], ws)]
             n = push({"op": op, **base, **shape, "kernel" if op == "conv2d" else "weights": ints,
                       "bias": bias, "inputZero": z})
-            factors = [s * w / so for w in ws]
+            factors = [ratio(s * w, so) for w in ws]
             n = rescale(n, factors if op == "conv2d" else factors[:1], zo)
         elif op == "maxpool2d":
             n = push({"op": op, **base, **shape})
         elif op == "avgpool2d":
             counts = [len(g) for g in _windows(o, *o["size"])] * o["channels"]
-            if fixed:
+            if lite:
                 n = push({"op": "sumpool2d", **base, **shape})
                 n = push({"op": "requantize", "input": n, "law": AVERAGE_LAW,
                           "divisor": counts if len(set(counts)) > 1 else counts[:1]})
             else:
                 n = push({"op": "sumpool2d", **base, **shape, "inputZero": z})
-                fs = [s / (so * c) for c in counts]
+                fs = [ratio(s, so * c) for c in counts]
                 n = rescale(n, fs if len(set(fs)) > 1 else fs[:1], zo)
         else:
             a, b = o["inputs"]
@@ -345,8 +401,8 @@ def quantize_graph(nodes: Sequence[dict], *, inputs: Sequence[Sequence[float]], 
                 n = rescale(push({"op": "add", "inputs": ids, "accumulatorBits": 0}),
                             [Fraction(1, den)], zo)
             else:
-                raise ValueError(f"nodes[{k}]: the addition of ONNX Runtime is not one of the "
-                                 "laws; use onnx-qlinear-10 or a fixed-point law")
+                raise ValueError(f"nodes[{k}]: the additions of ONNX Runtime and XNNPACK are not "
+                                 "among the laws; use onnx-qlinear-10 or a fixed-point law")
         lo = max(qlo, zo) if act else qlo
         hi = min(qhi, zo + round(6 / so)) if act == "relu6" else qhi
         if op != "maxpool2d" or act:
@@ -356,8 +412,12 @@ def quantize_graph(nodes: Sequence[dict], *, inputs: Sequence[Sequence[float]], 
     for k, o in enumerate(out):        # the default input is the node just before
         if o.get("input") == k:
             del o["input"]
+    reference, there = _reference(nodes, [len(v) for v in runs[0]])
+    tensors = [{"reference": r, "node": i, "scale": fraction_text(s), "zero": z}
+               for r, i, (s, z) in zip(there[1:], at[1:], quant[1:])]
     return {"nodes": out, "inputScale": quant[0][0], "inputZero": quant[0][1],
-            "outputScale": quant[-1][0], "outputZero": quant[-1][1]}
+            "outputScale": quant[-1][0], "outputZero": quant[-1][1],
+            "reference": reference, "tensors": tensors}
 
 
 # ---------------------------------------------------------------------------------------------

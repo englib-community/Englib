@@ -165,6 +165,7 @@
             "enum": [
               "onnx-qlinear-10",
               "onnxruntime-float32-1.20",
+              "litert-xnnpack-float32-2.18",
               "litert-double-rounding-2.18",
               "litert-single-rounding-2.18",
               "cmsis-nn-double-rounding-7.0",

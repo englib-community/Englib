@@ -190,8 +190,8 @@ def gapPlanWhy (E : QuantGapGraph.Env) : List How → Array QuantGapGraph.Link �
         | .lin _ i _ _ => s!"nodes[{i - 2}]"
         | .ref i _ _ => s!"reference[{i}]"
         | _ => "the outputs"
-      s!"tensors: {near} does not fit the scales and the nodes given (a pooling keeps the scale and \
-        the zero point of its input, and the two terms of a sum need the same scale)"
+      s!"tensors: {near} does not fit the scales and the nodes given (a pooling keeps the scale \
+        and the zero point of its input)"
 
 /-- Say why the check fails. -/
 def gapGraphWhy (Q : Query) (hs : List How) (tw : List (Nat × Nat)) (nGap : Nat) : String :=
@@ -277,7 +277,7 @@ def verifyQuantGapGraph (c : QuantGapGraphLit) : Except String VerifiedQuantGapG
         return ⟨Q, hows, twins, t, G, M, S, h, rfl, hz, hs⟩
       else throw (gapGraphWhy Q hows twins G.length)
     else throw "gap, margins: the sizes do not fit"
-  else throw "samples: the integer network gives other outputs than those recorded: the integers or \
-    the law are not those of the runtime"
+  else throw "samples: the integer network gives other outputs than those recorded: the integers \
+    or the law are not those of the runtime"
 
 end Englib.Cert
