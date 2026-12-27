@@ -727,6 +727,8 @@
 | `Cert.Materials.Ceramics` | [`"weibull-survival"`](../kinds/weibull-survival.md) |
 | `Cert.Materials.Composites.Meaning` | Composite stiffness certificates: what a verified one means |
 | `Cert.Materials.Composites` | [`"composite-modulus"`](../kinds/composite-modulus.md) |
+| `Cert.Materials.CrackGrowth.Meaning` | What a verified `crack-growth` certificate means |
+| `Cert.Materials.CrackGrowth` | [`"crack-growth"`](../kinds/crack-growth.md) |
 | `Cert.Materials.ElasticStrain.Meaning` | Elastic strain certificates: what a verified one means |
 | `Cert.Materials.ElasticStrain` | [`"elastic-strain"`](../kinds/elastic-strain.md) |
 | `Cert.Materials.Fatigue.Meaning` | Fatigue certificates: what a verified one means |

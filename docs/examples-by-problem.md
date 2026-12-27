@@ -124,6 +124,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does a ball bearing last through its duty? [`bearing.py`](../examples/python/bearing.py)
 - Does a belt carry enough grain? [`conveyor.py`](../examples/python/conveyor.py)
 - Can a crack found in a steel part grow suddenly? [`crack.py`](../examples/python/crack.py)
+- How many load cycles before a crack in my part becomes dangerous? [`crack_growth.py`](../examples/python/crack_growth.py)
 - Does my riser feed the casting, what does my ordering cost, how effective is my line, can I stack these boxes? [`factory_checks.py`](../examples/python/factory_checks.py)
 - How much field does my drill cover, what strain and temperature do my sensors read, does grain slide down my chute, is my tractor strong enough? [`farm_checks.py`](../examples/python/farm_checks.py)
 - How much water does my dryer remove, what does my bridge read, how hard does grain push on my silo? [`farm_instrument_checks.py`](../examples/python/farm_instrument_checks.py)

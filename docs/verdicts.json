@@ -266,6 +266,7 @@
   "similar",
   "single-points-exact",
   "size-ok",
+  "size-within-limit",
   "slides",
   "slopes bounded",
   "sludge-ok",

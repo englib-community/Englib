@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 476 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 477 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -529,6 +529,7 @@ The 476 kinds, by the field of the module that checks them. Each page gives the 
 | `"carrier-density"` | every equilibrium of a doped semiconductor has at least a density of electrons | [Doped semiconductor carrier certificates](kinds/carrier-density.md) |
 | `"composite-modulus"` | the Reuss estimate of a composite's modulus is at least a value (and the Voigt estimate at most another) | [Composite stiffness certificates](kinds/composite-modulus.md) |
 | `"crack"` | a crack is too small to grow suddenly (fracture mechanics) | [Crack certificates](kinds/crack.md) |
+| `"crack-growth"` | a crack that grows by Paris' law does not pass a critical size within a number of cycles, for every value of the inputs in their ranges | [Crack growth certificates](kinds/crack-growth.md) |
 | `"creep-strain"` | a plastic part under a constant stress creeps at most to a given strain by a given time (Kelvin–Voigt) | [Creep certificates](kinds/creep-strain.md) |
 | `"elastic-strain"` | a linear elastic material under three principal stresses strains at most a value in each direction, and stores no negative energy | [Elastic strain certificates](kinds/elastic-strain.md) |
 | `"fatigue"` | the damage of repeated loads is within a limit, inside the range of the tests | [Fatigue certificates](kinds/fatigue.md) |

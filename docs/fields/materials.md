@@ -6,6 +6,7 @@
 |---|---|---|
 | `Materials.Ceramics` | brittle materials | larger parts are weaker |
 | `Materials.Composites` | Voigt (rule of mixtures) and Reuss estimates | `min Eᵢ ≤ E_Reuss ≤ E_Voigt ≤ max Eᵢ` |
+| `Materials.CrackGrowth` | growth of a crack under cycles (Paris' law) | **the cycles to a critical size are at least a number, for every value in ranges** |
 | `Materials.Elasticity` | elastic solids | energy never negative; heated bars |
 | `Materials.Fatigue` | repeated loads (Basquin, Palmgren-Miner) | exact damage; **refused outside the tests** |
 | `Materials.FatigueHistory` | fatigue damage of an irregular load history (rainflow, S–N curve, Miner's rule) | **the damage bounded for every load factor in a range**; it grows with the load |

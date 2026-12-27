@@ -104,6 +104,7 @@
         "coulomb-blockade",
         "covering-array",
         "crack",
+        "crack-growth",
         "crash-pulse",
         "creep-strain",
         "crew-duration",
@@ -1940,6 +1941,21 @@
       },
       "then": {
         "$ref": "crack.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "crack-growth"
+          }
+        }
+      },
+      "then": {
+        "$ref": "crack-growth.schema.json"
       }
     },
     {

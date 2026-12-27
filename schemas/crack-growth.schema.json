@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/crack-growth.schema.json",
+  "title": "Englib crack-growth certificate",
+  "description": "Structural shape only; see docs/kinds/crack-growth.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "geometry",
+    "stressRange",
+    "constant",
+    "exponent",
+    "firstSize",
+    "criticalSize",
+    "cycles"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "crack-growth"
+    },
+    "geometry": {
+      "description": "The geometry factor Y: a formula tree as in robust certificates. Input 0 is the crack size, 1, 2, ... are inputs."
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "lo",
+          "hi"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "lo": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "hi": {
+            "$ref": "common.schema.json#/$defs/rat"
+          }
+        }
+      },
+      "description": "The other inputs of the geometry factor, with their ranges."
+    },
+    "stressRange": {
+      "$ref": "common.schema.json#/$defs/vector",
+      "description": "Least and greatest value of the stress range of a cycle (greatest minus least stress)."
+    },
+    "constant": {
+      "$ref": "common.schema.json#/$defs/vector",
+      "description": "Least and greatest value of C: the growth in one cycle, in the unit of the sizes, at a stress intensity range of 1."
+    },
+    "exponent": {
+      "$ref": "common.schema.json#/$defs/vector",
+      "description": "Least and greatest value of m."
+    },
+    "firstSize": {
+      "$ref": "common.schema.json#/$defs/vector",
+      "description": "Least and greatest size of the crack at the start."
+    },
+    "criticalSize": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The size that the crack may not pass."
+    },
+    "cycles": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The number of cycles claimed."
+    },
+    "step": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The width of the steps of the sum, as a share of the crack size (1/200 if left out)."
+    },
+    "maxStress": {
+      "$ref": "common.schema.json#/$defs/vector",
+      "description": "Least and greatest value of the greatest stress of a cycle (with toughness)."
+    },
+    "toughness": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The stress intensity that the greatest stress may not pass, up to the critical size."
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}

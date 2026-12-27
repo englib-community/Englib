@@ -365,6 +365,7 @@ public import Englib.Cert.Maritime.WaveSpeed
 public import Englib.Cert.Materials.CarrierDensity
 public import Englib.Cert.Materials.Ceramics
 public import Englib.Cert.Materials.Composites
+public import Englib.Cert.Materials.CrackGrowth
 public import Englib.Cert.Materials.ElasticStrain
 public import Englib.Cert.Materials.Fatigue
 public import Englib.Cert.Materials.FatigueHistory
@@ -837,6 +838,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.MaterialsCarrierDensity.kinds,
   Englib.Cert.Kinds.MaterialsCeramics.kinds,
   Englib.Cert.Kinds.MaterialsComposites.kinds,
+  Englib.Cert.Kinds.MaterialsCrackGrowth.kinds,
   Englib.Cert.Kinds.MaterialsElasticStrain.kinds,
   Englib.Cert.Kinds.MaterialsFatigue.kinds,
   Englib.Cert.Kinds.MaterialsFatigueHistory.kinds,

@@ -838,6 +838,8 @@ public import Englib.Cert.Materials.Ceramics
 public import Englib.Cert.Materials.Ceramics.Meaning
 public import Englib.Cert.Materials.Composites
 public import Englib.Cert.Materials.Composites.Meaning
+public import Englib.Cert.Materials.CrackGrowth
+public import Englib.Cert.Materials.CrackGrowth.Meaning
 public import Englib.Cert.Materials.ElasticStrain
 public import Englib.Cert.Materials.ElasticStrain.Meaning
 public import Englib.Cert.Materials.Fatigue
@@ -1819,6 +1821,8 @@ public import Englib.Maritime.Waves
 public import Englib.Materials.Ceramics
 public import Englib.Materials.Composites
 public import Englib.Materials.Composites.Defs
+public import Englib.Materials.CrackGrowth
+public import Englib.Materials.CrackGrowth.Defs
 public import Englib.Materials.Elasticity
 public import Englib.Materials.Elasticity.Defs
 public import Englib.Materials.Fatigue

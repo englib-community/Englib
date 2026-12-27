@@ -104,6 +104,7 @@ kind                                   producers
 ``coulomb-blockade``                   ``coulomb_blockade_certificate``
 ``covering-array``                     ``covering_certificate``
 ``crack``                              ``crack_certificate``
+``crack-growth``                       ``crack_growth_certificate``
 ``crash-pulse``                        ``crash_pulse_certificate``
 ``creep-strain``                       ``creep_strain_certificate``
 ``crew-duration``                      ``crew_duration_certificate``
@@ -968,6 +969,10 @@ from .covering import (  # noqa: F401
     CoveringGap,
     covering_certificate,
     covering_plan,
+)
+from .crack_growth import (  # noqa: F401
+    crack_growth_certificate,
+    crack_growth_cycles,
 )
 from .craft_checks import (  # noqa: F401
     eclipse_battery_certificate,
