@@ -32,11 +32,19 @@ exactly, the reservoir heads, and `|H u − H v − h(Q)| ≤ tolerance` on
 every pipe, where `h` is the law's head loss. For a power that is not a fraction (such as
 `|Q| ^ 0.852`), the checker finds two fractions around it and checks them with whole powers.
 
+**Pressure (optional).** `elevations` (one per node) with `minPressureHead`, `maxPressureHead` or
+both: the pressure head `H − z` must keep the limits. A limit is one number, for every junction,
+or a list with one entry per node, where `null` means no limit at that node. The checker takes
+`junctions × tolerance` off the margin, the most by which the certified heads can differ from
+those of the exact steady state, so the limits are proved for the exact one.
+
 ## Main definitions
 
 * `Cert.PipeNetworkLit`, `Cert.PipeLit`, `Cert.ReservoirLit`: the raw schema.
 * `Cert.VerifiedPipeNetwork`: the parsed network, state and law, with **proofs** of the
   exact checks of the balance and of the energy on every pipe (`Cert.pipeOk`).
+* `Cert.PressureLimitLit`: a limit, for every junction or for each node.
+* `Cert.ServicePressure`: the pressure limits, with a **proof** of the check.
 * `Cert.verifyPipeNetwork`, `Cert.verifyPipeNetworkJson`.
 
 ## Main statements
@@ -44,7 +52,8 @@ every pipe, where `h` is the law's head loss. For a power that is not a fraction
 None here: in `Englib.Cert.Civil.Hydraulic.PipeNetwork.Meaning`,
 `Cert.VerifiedPipeNetwork.total_supply` and `Cert.VerifiedPipeNetwork.power_balance` (the balance
 laws hold for every verified state) and `Cert.VerifiedPipeNetwork.energy_within` (on every pipe,
-the head drop is within the tolerance of the law's head loss, over `ℝ`).
+the head drop is within the tolerance of the law's head loss, over `ℝ`), and
+`Cert.VerifiedPipeNetwork.service_pressure` (with limits: they hold in the only exact steady state).
 
 ## Tags
 
@@ -75,6 +84,28 @@ structure ReservoirLit where
   head : RatLit
   deriving FromJson, ToJson, Repr, Inhabited
 
+/-- A limit on the pressure head: one number for every junction, or one entry per node, `null`
+where there is no limit. -/
+inductive PressureLimitLit where
+  /-- The same limit at every junction (not at the reservoirs). -/
+  | all (value : RatLit)
+  /-- One entry per node, reservoirs included; `none`: no limit there. -/
+  | each (values : Array (Option RatLit))
+  deriving Repr
+
+instance : FromJson PressureLimitLit := ⟨fun j =>
+  match (fromJson? j : Except String RatLit) with
+  | .ok r => pure (.all r)
+  | .error e => match j with
+    | .str _ | .obj _ => throw e
+    | j => match (fromJson? j : Except String (Array (Option RatLit))) with
+      | .ok a => pure (.each a)
+      | .error e => throw s!"expected a number, or a list with a number or null for each node: {e}"⟩
+
+instance : ToJson PressureLimitLit := ⟨fun
+  | .all r => toJson r
+  | .each a => toJson a⟩
+
 /-- Raw (untrusted) pipe network certificate. -/
 structure PipeNetworkLit where
   /-- Must be `"pipe-network"`. -/
@@ -93,6 +124,12 @@ structure PipeNetworkLit where
   tolerance : RatLit
   /-- The head-loss law (default `quadratic` version 1). -/
   law : Option LawLit := none
+  /-- Elevation of each node, from the same level as the heads (needed by the limits). -/
+  elevations : Option (Array RatLit) := none
+  /-- The least pressure head `H − z` allowed. -/
+  minPressureHead : Option PressureLimitLit := none
+  /-- The largest pressure head `H − z` allowed. -/
+  maxPressureHead : Option PressureLimitLit := none
   deriving FromJson, ToJson, Repr
 
 /-- **The exact test for one pipe.** `lo` and `hi` are fractions around `|Q| ^ (p / q)`, checked
@@ -101,6 +138,18 @@ def pipeOk (L : HeadLossLaw) (r Q d tol lo hi : Rat) : Bool :=
   decide (0 ≤ lo) && decide (0 ≤ hi) && decide (lo ^ L.q ≤ Q.abs ^ L.p) &&
     decide (Q.abs ^ L.p ≤ hi ^ L.q) && decide ((d - r * Q * lo).abs ≤ tol) &&
     decide ((d - r * Q * hi).abs ≤ tol)
+
+/-- Limits on the pressure at the nodes, checked for the state `state`. -/
+structure ServicePressure {n : Nat} {net : PipeNetworkQ n} (state : net.State) (tol : Rat) where
+  /-- The elevations and the limits. -/
+  limits : PressureLimits n
+  /-- For each node, the number of pipes on the way to a reservoir that the search found. -/
+  rank : Array Nat
+  /-- For each junction, the first pipe of that way. -/
+  feed : Array Nat
+  /-- **Proof**: every junction is linked to a reservoir, and the limits are kept with
+  `junctions × tol` to spare. -/
+  ok : state.pressureB tol limits rank feed = true
 
 /-- A verified pipe network state. The model's network and state are `VerifiedPipeNetwork.N` and
 `VerifiedPipeNetwork.S` (in `Meaning`). -/
@@ -127,6 +176,8 @@ structure VerifiedPipeNetwork where
   pipes : ∀ j ∈ List.finRange net.graph.numEdges,
     pipeOk law (net.resistance j) (state.flow j) (state.dropFast net.graph.edges.toArray j) tol
       (lo j) (hi j) = true
+  /-- The pressure at the nodes, when the certificate gives limits. -/
+  pressure : Option (ServicePressure state tol)
 
 section Parse
 
@@ -155,6 +206,94 @@ def powBrackets (L : HeadLossLaw) (x : Rat) : Rat × Rat := Id.run do
   unless lo ^ L.q ≤ target do lo := 0
   unless target ≤ hi ^ L.q do hi := (max 1 x) ^ ((L.p + L.q - 1) / L.q)
   return (lo, hi)
+
+/-- The ways from the reservoirs to every node, nearest first (untrusted search): for each node,
+the number of pipes on its way and the first of them (`edges.size` when there is none). -/
+def waysToReservoirs {n : Nat} (E : Array (Edge n)) (reservoir : Fin n → Bool) :
+    Array Nat × Array Nat := Id.run do
+  let mut at_ : Array (Array Nat) := Array.replicate n #[]
+  for e in E, j in [0:E.size] do
+    at_ := (at_.modify e.u (·.push j)).modify e.v (·.push j)
+  let mut rank := Array.replicate n 0
+  let mut feed := Array.replicate n E.size
+  let mut seen := Array.ofFn reservoir
+  let mut queue := (Array.finRange n).filter reservoir
+  -- every node enters the queue at most once
+  for k in [0:n] do
+    let some i := queue[k]? | break
+    for j in at_.getD i #[] do
+      if let some e := E[j]? then
+        let w := if e.u = i then e.v else e.u
+        unless seen.getD w true do
+          seen := seen.set! w true
+          rank := rank.set! w (rank.getD i 0 + 1)
+          feed := feed.set! w j
+          queue := queue.push w
+  return (rank, feed)
+
+/-- Read a limit: at every junction, or at the nodes of the list that have one. -/
+def readLimit {n : Nat} (name : String) (reservoir : Fin n → Bool) :
+    Option PressureLimitLit → Except String (Fin n → Option Rat)
+  | none => pure fun _ => none
+  | some (.all r) => do
+    if r.den = 0 then throw s!"{name}: zero denominator"
+    let v := r.toRat
+    pure fun i => if reservoir i then none else some v
+  | some (.each a) => do
+    unless a.size = n do throw s!"{name}: expected {n} entries (one per node), got {a.size}"
+    if a.any fun r => r.any (·.den == 0) then throw s!"{name}: zero denominator"
+    let v := a.map (·.map (·.toRat))
+    pure fun i => (v.getD i none)
+
+/-- Check the pressure limits of a certificate, if it has any. -/
+def verifyPressure (c : PipeNetworkLit) {n : Nat} {net : PipeNetworkQ n} (state : net.State)
+    (tol : Rat) : Except String (Option (ServicePressure state tol)) := do
+  let some z := c.elevations | do
+    if c.minPressureHead.isSome || c.maxPressureHead.isSome then
+      throw "elevations: needed by the limits of the pressure (the pressure head is the \
+        hydraulic head minus the elevation)"
+    return none
+  if c.minPressureHead.isNone && c.maxPressureHead.isNone then
+    throw "elevations: given without a limit, so nothing would be checked: add minPressureHead \
+      or maxPressureHead"
+  checkVector "elevations" z n
+  let zA := z.map (·.toRat)
+  let low ← readLimit "minPressureHead" net.reservoir c.minPressureHead
+  let high ← readLimit "maxPressureHead" net.reservoir c.maxPressureHead
+  let limits : PressureLimits n := { elevation := fun i => zA.getD i 0, low, high }
+  if tol < 0 then throw "tolerance: must not be negative"
+  unless (List.finRange n).any limits.limited do
+    throw "minPressureHead, maxPressureHead: no node has a limit, so nothing would be checked"
+  let E := net.graph.edges.toArray
+  let (rank, feed) := waysToReservoirs E net.reservoir
+  if let some i := (List.finRange n).find? fun i =>
+      !net.reservoir i && feed.getD i E.size == E.size then
+    throw s!"node {i} is not linked to a reservoir by pipes, so its pressure is not determined"
+  let margin := (net.junctions : Rat) * tol
+  if let some i := (List.finRange n).find? fun i => !limits.nodeOk state.head margin i then
+    let p := state.head i - limits.elevation i
+    if let (some lo, some hi) := (low i, high i) then
+      if hi < lo then
+        throw s!"node {i}: the least pressure head allowed, {showShort lo}, is above the \
+          largest, {showShort hi}"
+    let known := s!"head {showShort (state.head i)} minus elevation \
+      {showShort (limits.elevation i)}"
+    -- `side`: the limit in words; `v`: its value; `gap`: how far the pressure is beyond it
+    let refuse (side : String) (v gap : Rat) (what : String) : Except String Unit :=
+      if margin < gap then
+        throw s!"node {i}: the pressure head is {showShort p} ({known}), {side} allowed \
+          {showShort v}: {showShort gap} {what}"
+      else throw s!"{notProvedPrefix}node {i}: the pressure head {showShort p} ({known}) and the \
+          limit {showShort v} are too close to tell: the heads are known within \
+          {showShort margin} (junctions × tolerance); solve the network more exactly, for a \
+          smaller tolerance"
+    if let some lo := low i then
+      if p < lo + margin then refuse "below the least" lo (lo - p) "is missing"
+    if let some hi := high i then
+      refuse "above the largest" hi (p - hi) "too much"
+  if ok : state.pressureB tol limits rank feed = true then
+    return some ⟨limits, rank, feed, ok⟩
+  else throw "internal error: pressure (please report)"
 
 /-- Validate a raw pipe network certificate. -/
 def verifyPipeNetwork (c : PipeNetworkLit) : Except String VerifiedPipeNetwork := do
@@ -189,7 +328,8 @@ def verifyPipeNetwork (c : PipeNetworkLit) : Except String VerifiedPipeNetwork :
   let hA := c.heads.map (·.toRat)
   let dA := c.demands.map (·.toRat)
   let resist : Fin graph.numEdges → Rat := fun j => rA.getD j 0
-  if hpos : ∀ j ∈ List.finRange graph.numEdges, 0 < resist j then
+  -- `List.all`, not `∀ j ∈ ...`: Lean decides the latter by looking for each `j` in the list
+  if hpos : (List.finRange graph.numEdges).all (fun j => decide (0 < resist j)) = true then
     let net : PipeNetworkQ n :=
       { graph, resistance := resist,
         reservoir := fun i => (resArr.getD i none).isSome,
@@ -228,10 +368,10 @@ def verifyPipeNetwork (c : PipeNetworkLit) : Except String VerifiedPipeNetwork :
         {showShort (state.flow j)}: off by about {showShort (drop j - mid).abs}, more than \
         the tolerance {showShort tol}"
     if hb : state.balancedB = true then
-      if hall : ∀ j ∈ List.finRange net.graph.numEdges,
-          pipeOk law (net.resistance j) (state.flow j)
-            (state.dropFast net.graph.edges.toArray j) tol (lo j) (hi j) = true then
-        pure ⟨n, net, state, tol, law, hpos, hb, lo, hi, hall⟩
+      if hall : (List.finRange graph.numEdges).all ok = true then
+        let pressure ← verifyPressure c state tol
+        pure ⟨n, net, state, tol, law, fun j hj => of_decide_eq_true (List.all_eq_true.1 hpos j hj),
+          hb, lo, hi, List.all_eq_true.1 hall, pressure⟩
       else throw "certificate invalid"
     else throw "certificate invalid"
   else throw "internal error: resistance (please report)"
@@ -259,6 +399,14 @@ namespace Englib.Cert.Kinds.CivilHydraulicPipeNetwork
 
 open Englib.Run Englib.Cert
 
+/-- The node nearest to one of its limits, and how far from it (the certified state). -/
+def closest {n : Nat} (P : PressureLimits n) (H : Fin n → Rat) : Option (Fin n × Rat) :=
+  (List.finRange n).foldl (init := none) fun best i =>
+    let p := H i - P.elevation i
+    let rooms := (P.low i).toList.map (p - ·) ++ (P.high i).toList.map (· - p)
+    rooms.foldl (init := best) fun best room =>
+      if best.all (room < ·.2) then some (i, room) else best
+
 /-- Checks `pipe-network` certificates. -/
 def checkPipeNetwork : KindCheck := .custom fun kind contents report => do
   match verifyPipeNetworkJson contents with
@@ -268,11 +416,26 @@ def checkPipeNetwork : KindCheck := .custom fun kind contents report => do
     let supply := toString ((List.finRange V.n).foldl (fun acc i =>
       if V.net.reservoir i then acc + (A[i.val]?.getD 0 + V.net.demand i) else acc) 0)
     let law := s!"{V.law.name} {V.law.version}"
-    report true [("kind", kind), ("verdict", "steady-state"), ("nodes", V.n),
-      ("pipes", V.net.graph.numEdges), ("tolerance", tol), ("supply", supply),
-      ("law", law)]
-      (s!"  (steady state: continuity exact, energy within {tol} per pipe " ++
-        s!"(head-loss law {law}); total supply = total demand = {supply}; nodes = {V.n})")
+    let state := s!"continuity exact, energy within {tol} per pipe (head-loss law {law}); \
+      total supply = total demand = {supply}; nodes = {V.n}"
+    match V.pressure with
+    | none =>
+      report true [("kind", kind), ("verdict", "steady-state"), ("nodes", V.n),
+        ("pipes", V.net.graph.numEdges), ("tolerance", tol), ("supply", supply),
+        ("law", law)] s!"  (steady state: {state})"
+    | some P =>
+      let limited := (List.finRange V.n).countP P.limits.limited
+      let error := (V.net.junctions : Rat) * V.tol
+      let (node, room) := match closest P.limits V.state.head with
+        | some (i, room) => (i.val, room)
+        | none => (0, 0)
+      report true [("kind", kind), ("verdict", "pressure-ok"), ("nodes", V.n),
+        ("pipes", V.net.graph.numEdges), ("tolerance", tol), ("supply", supply),
+        ("law", law), ("limitedNodes", limited), ("headError", toString error),
+        ("closestNode", node), ("room", toString room)]
+        s!"  (pressure ok: in the only exact steady state, the pressure head keeps its limits at \
+          {limited} nodes; the closest is node {node}, {showShort room} from its limit; heads \
+          within {showShort error} of the exact ones; {state})"
   | .error e =>
     report false [("kind", kind), ("error", e)] s!": {e}"
 

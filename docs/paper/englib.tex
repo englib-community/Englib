@@ -177,9 +177,9 @@ factor, with proved round-trip lemmas.
 $f$, the three potential arguments used throughout the library and in
 program analysis: if $c(x) + V(f x) \le V(x)$ along a run, the total cost
 of $n$ steps is at most $V(x_0) - V(f^n x_0)$ (amortised
-analysis~\cite{tarjan1985}); a potential that is positive and decreases by
+analysis); a potential that is positive and decreases by
 $\Delta$ while a loop runs bounds the iterations by $(n-1)\Delta < V(x_0)$
-(Floyd's ranking argument~\cite{floyd1967}); and $V(f x) \le \rho V(x)$
+(Floyd's ranking argument); and $V(f x) \le \rho V(x)$
 gives $V(f^n x) \le \rho^n V(x)$. On graphs, the edge counts of a directed
 walk from $a$ to $b$ are a flow conserving the injections $[a] - [b]$, so by
 Tellegen's theorem node potentials telescope along it, and edge costs
@@ -213,7 +213,7 @@ solution predicate $\forall t,\ \dot x(t) = A x(t) + B u(t)$ via Mathlib's
 \code{HasDerivAt} and prove that equilibria are constant solutions.
 
 \paragraph{Stability.} For an arbitrary step map $f$ we prove that sublevel
-sets of a non-increasing Lyapunov function~\cite{lyapunov1992} are forward
+sets of a non-increasing Lyapunov function are forward
 invariant, that the function is bounded along trajectories, and a
 finite-time reachability theorem for ranking functions:
 \begin{lstlisting}
@@ -259,7 +259,7 @@ $V(a+b) \le (1+\eta) V(a) + (1 + 1/\eta) V(b)$,
   V(x_k) \le \rho'^k V(x_0) + \frac{(1 + 1/\eta)\gamma}{1 - \rho'},
 \]
 an explicit ultimate bound in the sense of input-to-state
-stability~\cite{sontag2008iss}. For componentwise bounds
+stability. For componentwise bounds
 $|w_{k,i}| \le \delta_i$ the checker takes
 $\gamma = \sum_{ij} |P_{ij}| \delta_i \delta_j$ and reports the bound on
 every $x_{k,i}^2$. A control task that completes within one sampling period
@@ -310,11 +310,11 @@ A \code{Mesh n d R} pairs node coordinates in $R^d$ with a \code{FinGraph n}
 and a non-degeneracy proof; over an ordered field every element has positive
 squared length. Supports restrain non-empty sets of translational degrees of
 freedom; a \code{Boundary} is a non-empty list of supports on attached nodes.
-Maxwell's counting rule~\cite{maxwell1864frames,calladine1978maxwell} is
+Maxwell's counting rule~\cite{maxwell1864frames} is
 provided as a decidable predicate, and proved necessary below.
 
 \paragraph{Force-density equilibrium.} Following the force density
-method~\cite{schek1974fdm}, element $e=(u,v)$ carries $q_e = N_e/L_e$
+method, element $e=(u,v)$ carries $q_e = N_e/L_e$
 (positive in tension) and exerts $q_e(x_v-x_u)$ on $u$ and $q_e(x_u-x_v)$ on
 $v$. Nodal equilibrium reads
 \[
@@ -395,8 +395,8 @@ entries, quadratic in the size of the truss. Many practical trusses have a
 much smaller witness: the nodes can be placed one after another, each held
 by $d$ independent constraints, members to nodes placed earlier or fixed
 directions of the node. This is Henneberg's type-I
-construction~\cite{henneberg1911graphische}, the classical route to
-Laman's theorem~\cite{laman1970graphs}; read backwards, it is the method of
+construction, the classical route to
+Laman's theorem; read backwards, it is the method of
 joints. An \code{Assembly} records, for each node, a rank, its $d$
 constraints and a left inverse of the $d \times d$ matrix of constraint
 directions. By induction on the rank, a displacement that stretches no
@@ -449,7 +449,7 @@ in pipes, current in circuits and grids, heat in thermal networks. The
 module \code{Core.FlowNetwork} states continuity on a graph
 (\code{Conserves q s}: the net outflow at every vertex equals its injection)
 and proves, over any commutative ring, global balance and Tellegen's
-theorem~\cite{tellegen1952}:
+theorem:
 \begin{lstlisting}
 theorem Conserves.tellegen (h : g.Conserves q s) (p : Fin n → R) :
     ∑ j, q j * (p (g.edge j).u - p (g.edge j).v) = ∑ i, p i * s i
@@ -568,22 +568,22 @@ over $\mathbb{Z}$; a balanced reaction conserves mass for any atomic masses
 and leaves element amounts invariant along the extent of reaction.
 \emph{Materials} (2.5): the Reuss and Voigt estimates of a composite satisfy
 $\min_i E_i \le E_R \le E_V \le \max_i E_i$, from Sedrakyan's form of the
-Cauchy--Schwarz inequality~\cite{hill1952}. \emph{Medical engineering}
+Cauchy--Schwarz inequality. \emph{Medical engineering}
 (2.6): under repeated dosing with retained fraction $r < 1$, peaks increase
-and stay below $d/(1-r)$~\cite{rowland2011}. \emph{Environmental
+and stay below $d/(1-r)$. \emph{Environmental
 engineering} (2.7): a treatment train removes at least as much as its best
 stage and at most the sum of its stages (Weierstrass' product inequality),
 and log removal values add. \emph{Environmental and industrial
 biotechnology} (2.8, 2.9) share the saturation function
 $a s/(K+s)$ of \code{Core.Saturation}: a chemostat keeps its biomass exactly
-when $D < \mu(S_{\mathrm{in}})$~\cite{monod1949,smith1995}, and an enzyme
+when $D < \mu(S_{\mathrm{in}})$, and an enzyme
 reaches the fraction $p$ of $V_{\max}$ at $S = K_m p/(1-p)$, with the
 Lineweaver--Burk form and the effect of a competitive
-inhibitor~\cite{michaelis1913,lineweaver1934}. \emph{Nano-technology}
-(2.10): particle-in-a-box levels scale as $1/L^2$~\cite{brus1984}.
+inhibitor~\cite{michaelis1913}. \emph{Nano-technology}
+(2.10): particle-in-a-box levels scale as $1/L^2$.
 \emph{Other engineering} (2.11), food: the decimal reductions of a thermal
 process add up to $F/D_{\mathrm{ref}}$, so a process with $F \ge 12
-D_{\mathrm{ref}}$ leaves at most $N_0 10^{-12}$ survivors~\cite{fellows2017}.
+D_{\mathrm{ref}}$ leaves at most $N_0 10^{-12}$ survivors.
 These modules carry the same disclaimers as the rest of the library, and
 explicit ones for dosing and food safety.
 

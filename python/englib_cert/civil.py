@@ -337,13 +337,20 @@ HEAD_LOSS_LAWS = {"quadratic": (1, Fraction(1)), "hazen-williams": (1, Fraction(
 class PipeNetwork:
     """Pipes ``(u, v, r)`` with head loss ``r Q |Q|^e`` (``law``: ``"quadratic"``, e = 1, or
     ``"hazen-williams"``, e = 0.852); reservoirs ``{node: head}``; demand per node. Coherent
-    units, e.g. m, m³/s and the matching resistance."""
+    units, e.g. m, m³/s and the matching resistance.
+
+    For the pressure, give ``elevations`` (one per node, from the same level as the heads) and a
+    least pressure head, a largest one or both: one number, for every junction, or a list with one
+    entry per node, ``None`` where there is no limit. The pressure head is head minus elevation."""
 
     n: int
     pipes: list[tuple[int, int, Fraction]]
     reservoirs: dict[int, Fraction]
     demands: list[Fraction]
     law: str = "quadratic"
+    elevations: list[Fraction] | None = None
+    min_pressure_head: Fraction | list[Fraction | None] | None = None
+    max_pressure_head: Fraction | list[Fraction | None] | None = None
 
 
 def _solve_dense(M: list[list[float]], b: list[float]) -> list[float]:
@@ -410,7 +417,11 @@ def pipe_network_certificate(net: PipeNetwork, max_den: int = 10**9) -> dict:
     spanning forest rooted at the reservoirs, and propagates heads exactly
     along that forest. Only loop-closing pipes keep an energy residual; the
     tolerance is the largest residual (zero for branched networks with the quadratic law; with
-    another law, the losses are rounded and a small margin is added)."""
+    another law, the losses are rounded and a small margin is added).
+
+    With ``elevations`` and limits on the pressure head in ``net``, the checker also proves that
+    the exact steady state keeps them. A state that breaks a limit is written all the same: the
+    checker refuses it and names the node and what is missing."""
     version, ex = HEAD_LOSS_LAWS[net.law]
     exact = ex == 1
 
@@ -482,6 +493,16 @@ def pipe_network_certificate(net: PipeNetwork, max_den: int = 10**9) -> dict:
     }
     if net.law != "quadratic":
         out["law"] = {"name": net.law, "version": version}
+    limits = {"minPressureHead": net.min_pressure_head, "maxPressureHead": net.max_pressure_head}
+    if net.elevations is not None:
+        out["elevations"] = [_rat(Fraction(z)) for z in net.elevations]
+    elif any(x is not None for x in limits.values()):
+        raise ValueError("limits on the pressure need the elevations of the nodes")
+    for name, limit in limits.items():
+        if isinstance(limit, (list, tuple)):
+            out[name] = [None if x is None else _rat(Fraction(x)) for x in limit]
+        elif limit is not None:
+            out[name] = _rat(Fraction(limit))
     return out
 
 

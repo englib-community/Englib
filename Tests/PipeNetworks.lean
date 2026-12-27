@@ -60,4 +60,52 @@ def chainJson : String :=
 #guard !(Cert.verifyPipeNetworkJson (chainJson.replace "{\"num\":1,\"den\":5}"
   "{\"num\":1,\"den\":4}")).toBool
 
+/-! ### The pressure at the nodes -/
+
+/-- The chain with elevations and more fields, given as JSON text. -/
+def chainPressure (elevations limits : String) : Except String Cert.VerifiedPipeNetwork :=
+  Cert.verifyPipeNetworkJson
+    (((chainJson.dropEnd 1).copy ++ ",\"elevations\":" ++ elevations ++ "," ++ limits) ++ "}")
+
+/-- The certificate is refused, with this text in the message. -/
+def refusedWith (text : String) : Except String Cert.VerifiedPipeNetwork → Bool
+  | .ok _ => false
+  | .error e => (e.splitOn text).length > 1
+
+-- heads 10, 6, 4; pressure heads 5 and 3 at the junctions
+#guard (chainPressure "[10,1,1]" "\"minPressureHead\":3").toBool
+#guard (chainPressure "[10,1,1]" "\"minPressureHead\":3,\"maxPressureHead\":5").toBool
+#guard refusedWith "node 2: the pressure head is 3 (head 4 minus elevation 1), below the least \
+  allowed 3.5: 0.5 is missing" (chainPressure "[10,1,1]" "\"minPressureHead\":3.5")
+#guard refusedWith "node 1: the pressure head is 5 (head 6 minus elevation 1), above the largest \
+  allowed 4: 1 too much" (chainPressure "[10,1,1]" "\"maxPressureHead\":4")
+-- one limit for each node, or none; a list also speaks of the reservoir
+#guard (chainPressure "[10,1,1]" "\"minPressureHead\":[null,4,null]").toBool
+#guard refusedWith "node 0" (chainPressure "[10,1,1]" "\"minPressureHead\":[1,4,null]")
+#guard refusedWith "no node has a limit"
+  (chainPressure "[10,1,1]" "\"minPressureHead\":[null,null,null]")
+#guard refusedWith "expected 3 entries" (chainPressure "[10,1,1]" "\"minPressureHead\":[4]")
+#guard refusedWith "is above the largest"
+  (chainPressure "[10,1,1]" "\"minPressureHead\":3,\"maxPressureHead\":2")
+#guard refusedWith "expected 3 entries" (chainPressure "[1,1]" "\"minPressureHead\":3")
+#guard refusedWith "zero denominator" (chainPressure "[10,1,1]" "\"minPressureHead\":\"3/0\"")
+-- a limit without elevations, and elevations without a limit
+#guard refusedWith "elevations: needed" (Cert.verifyPipeNetworkJson
+  ((chainJson.dropEnd 1).copy ++ ",\"minPressureHead\":3}"))
+#guard refusedWith "given without a limit" (Cert.verifyPipeNetworkJson
+  ((chainJson.dropEnd 1).copy ++ ",\"elevations\":[10,1,1]}"))
+-- a tolerance of 1/2 for 2 junctions leaves the heads uncertain by 1
+#guard refusedWith "not proved: node 2" (Cert.verifyPipeNetworkJson
+  ((chainJson.replace "\"tolerance\":{\"num\":0,\"den\":1}}" "\"tolerance\":0.5,") ++
+    "\"elevations\":[10,1,1],\"minPressureHead\":2.5}"))
+#guard (Cert.verifyPipeNetworkJson
+  ((chainJson.replace "\"tolerance\":{\"num\":0,\"den\":1}}" "\"tolerance\":0.5,") ++
+    "\"elevations\":[10,1,1],\"minPressureHead\":2}")).toBool
+
+/-- What an accepted certificate with limits says: the one exact steady state keeps them. -/
+example (V : Cert.VerifiedPipeNetwork) (P : Cert.ServicePressure V.state V.tol) :
+    ∃ Q H, V.N.SteadyState V.law Q H ∧ P.limits.Holds H := by
+  obtain ⟨Q, H, h, hP, _⟩ := V.service_pressure P
+  exact ⟨Q, H, h, hP⟩
+
 end Englib.Tests

@@ -8,6 +8,7 @@ module
 public import Englib.Cert.Civil.Hydraulic.PipeNetwork
 public import Englib.Civil.Hydraulic.PipeNetwork
 public import Englib.Civil.Hydraulic.HeadLossLaw
+public import Englib.Civil.Hydraulic.PipeNetwork.SteadyState
 public import Englib.Core.Elementary.RatAbs
 
 /-!
@@ -22,6 +23,9 @@ resistances are positive (`PipeNetworkQ.toNet`), and its balance check is the mo
 
 * `Cert.pipeOk_sound`: the exact test for one pipe proves the energy equation within `tol`.
 * `Cert.VerifiedPipeNetwork.energy_within`, `total_supply`, `power_balance`.
+* `Cert.VerifiedPipeNetwork.service_pressure`: **the network has exactly one exact steady state,
+  and the pressure limits hold in it**, when the certificate gives limits;
+  `Cert.ServicePressure.some_limit`: some node has one.
 -/
 
 @[expose] public section
@@ -75,5 +79,25 @@ theorem VerifiedPipeNetwork.power_balance (V : VerifiedPipeNetwork) :
     ∑ j, V.S.flow j * V.S.drop j =
       ∑ i, V.S.head i * (V.S.supply i - V.N.demand i) :=
   V.balanced'.power_balance
+
+/-- **What verified pressure limits mean.** The network has one, and only one, exact steady state
+`(Q, H)` over `ℝ` for its demands and its head-loss law. In that state, at every node with a limit,
+the pressure head `H i − z i` keeps it. The certified heads keep the limits too, and are within
+`junctions × tolerance` of the exact ones. Nothing is said about other demands. -/
+theorem VerifiedPipeNetwork.service_pressure (V : VerifiedPipeNetwork)
+    (P : ServicePressure V.state V.tol) :
+    ∃ Q H, V.N.SteadyState V.law Q H ∧ P.limits.Holds H ∧
+      P.limits.Holds (fun i => V.S.head i) ∧
+      (∀ i, |(V.S.head i : ℝ) - H i| ≤ V.net.junctions * V.tol) ∧
+      ∀ Q' H', V.N.SteadyState V.law Q' H' → Q' = Q ∧ H' = H :=
+  V.state.pressure_of_pressureB (fun j => V.pos j (List.mem_finRange j)) V.balanced'
+    V.energy_within P.ok
+
+/-- The claim on the pressure is not empty: some node has a limit. -/
+theorem ServicePressure.some_limit {n : ℕ} {net : PipeNetworkQ n} {state : net.State} {tol : ℚ}
+    (P : ServicePressure state tol) : ∃ i, P.limits.limited i = true := by
+  have h := P.ok
+  simp only [PipeNetworkQ.State.pressureB, Bool.and_eq_true] at h
+  simpa using h.1.2
 
 end Englib.Cert

@@ -1,0 +1,54 @@
+{
+ "kind": "pipe-network",
+ "pipes": [
+  {
+   "u": 0,
+   "v": 1,
+   "resistance": 100
+  },
+  {
+   "u": 1,
+   "v": 2,
+   "resistance": 200
+  },
+  {
+   "u": 3,
+   "v": 4,
+   "resistance": 100
+  }
+ ],
+ "reservoirs": [
+  {
+   "node": 0,
+   "head": 60
+  }
+ ],
+ "demands": [
+  0,
+  0.1,
+  0.1,
+  0,
+  0
+ ],
+ "flows": [
+  0.2,
+  0.1,
+  0
+ ],
+ "heads": [
+  60,
+  56,
+  54,
+  50,
+  50
+ ],
+ "tolerance": 0,
+ "elevations": [
+  60,
+  20,
+  30,
+  10,
+  10
+ ],
+ "minPressureHead": 20
+}
