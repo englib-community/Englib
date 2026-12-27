@@ -166,7 +166,34 @@ means what it should (`QuantGapGraph.make_near`).
 [what was compared](quantized-graph-proof.md#compared-with-the-runtimes)), or that it quantises the input within
 `inputError`; the rounding of the original when it runs in floating point (its value here is the exact real one).
 
-**How close the bound is.** TODO
+**How close the bound is.** The next table compares it with the largest gap found by a search, for small
+networks trained on the invented digits of `examples/models/make_digits_cnn.py` (images of 8 × 8 pixels), under the rule of
+LiteRT with one rounding. Each number is a mean over 10 images; the ratios are medians. The bounds are those of the
+producer, which agree with the checker's; the search tries random images of the box, then changes that help. The
+largest gap that exists is somewhere between the two.
+
+| Network | Step of the output | Change of a pixel | Bound | Found | Ratio |
+|---|---|---|---|---|---|
+| 1 convolution, dense | 0.23 | 1/255 | 1.00 | 0.54 | 1.8 |
+| | | 8/255 | 1.66 | 0.78 | 2.0 |
+| 2 convolutions, dense | 0.40 | 1/255 | 2.78 | 1.06 | 2.6 |
+| | | 8/255 | 3.73 | 1.41 | 3.1 |
+| 3 convolutions with a residual addition, average pooling, dense | 0.50 | 1/255 | 11.2 | 1.52 | 7.4 |
+| | | 8/255 | 15.4 | 2.73 | 8.6 |
+| `digits_cnn.json`: 4 convolutions, ReLU6, residual, average pooling, dense | 0.21 | 1/255 | 8.4 | 0.86 | 9.7 |
+| | | 8/255 | 13.3 | 1.04 | 13.8 |
+| 1 convolution, max pooling, dense | 0.18 | 1/255 | 2.94 | 0.38 | 7.7 |
+| | | 8/255 | 15.3 | 0.69 | 43 |
+
+The bound of the margins, at a change of 8/255, was below the lead of the best class at the image itself for 10, 9, 7, 1 and 0 of
+the 10 images. So the kind is of use for networks with a few layers, and for deeper ones only where the lead is large.
+
+A dense network 2-32-32-1 on its whole box (`examples/python/quantized_net_gap.py`), with the box cut in 4 × 4 parts: 0.130, where the form
+with `layers` gives 0.253 and the search finds 0.023; with 32 × 32 parts, 0.089.
+
+CPU time of the checker for a residual network with random weights (3 convolutions, an addition, an average pooling, a dense layer),
+pixels within 1/255: 1.7 s and 113 MB with 1,536 neurons, 11 s and 375 MB with 6,144, 64 s and 1.2 GB with 12,288.
+It grows faster than the size of the network.
 
 **Limits.** The bound takes every rounding at its worst at the same time, so it is above the gaps that occur, more
 so for deep and wide networks. It grows with the box, as more ReLUs may be on or off: cut the box (`splits` in the
