@@ -751,6 +751,8 @@
 | `Cert.Materials.WoodShrinkage` | [`"wood-shrinkage"`](../kinds/wood-shrinkage.md) |
 | `Cert.Mechanical.BetzLimit.Meaning` | Wind turbine power plausibility certificates: what a verified one means |
 | `Cert.Mechanical.BetzLimit` | [`"betz-limit"`](../kinds/betz-limit.md) |
+| `Cert.Mechanical.Contact.Friction.Meaning` | Contact with dry friction: what a verified certificate means |
+| `Cert.Mechanical.Contact.Friction` | [`"friction-contact"`](../kinds/friction-contact.md) |
 | `Cert.Mechanical.Machine.Bearing.Meaning` | Bearing certificates: what a verified one means |
 | `Cert.Mechanical.Machine.Bearing` | [`"bearing"`](../kinds/bearing.md) |
 | `Cert.Mechanical.Machine.Bolts.Meaning` | Bolt certificates: what a verified one means |

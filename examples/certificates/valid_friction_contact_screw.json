@@ -1,0 +1,99 @@
+{
+ "kind": "friction-contact",
+ "dim": 2,
+ "claim": "balance",
+ "bodies": [
+  "nut"
+ ],
+ "contacts": [
+  {
+   "name": "thread",
+   "body": 0,
+   "normal": [
+    -0.1,
+    1
+   ],
+   "friction": 0.15,
+   "points": [
+    [
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "name": "0 N tightening",
+   "loads": [
+    {
+     "body": 0,
+     "point": [
+      0,
+      0
+     ],
+     "force": [
+      0,
+      -1015
+     ]
+    }
+   ],
+   "forces": [
+    [
+     [
+      0,
+      1015
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "50 N loosening",
+   "loads": [
+    {
+     "body": 0,
+     "point": [
+      0,
+      0
+     ],
+     "force": [
+      -50,
+      -1015
+     ]
+    }
+   ],
+   "forces": [
+    [
+     [
+      50,
+      1015
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "250 N tightening",
+   "loads": [
+    {
+     "body": 0,
+     "point": [
+      0,
+      0
+     ],
+     "force": [
+      250,
+      -1015
+     ]
+    }
+   ],
+   "forces": [
+    [
+     [
+      -250,
+      1015
+     ]
+    ]
+   ]
+  }
+ ]
+}

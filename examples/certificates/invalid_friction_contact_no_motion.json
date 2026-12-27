@@ -1,0 +1,76 @@
+{
+ "kind": "friction-contact",
+ "dim": 2,
+ "claim": "no-balance",
+ "bodies": [
+  "ladder"
+ ],
+ "contacts": [
+  {
+   "name": "floor",
+   "body": 0,
+   "normal": [
+    0,
+    1
+   ],
+   "friction": 0.67,
+   "points": [
+    [
+     3,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "wall",
+   "body": 0,
+   "normal": [
+    1,
+    0
+   ],
+   "friction": 0,
+   "points": [
+    [
+     0,
+     4
+    ]
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "name": "person at the top",
+   "loads": [
+    {
+     "body": 0,
+     "point": [
+      1.5,
+      2
+     ],
+     "force": [
+      0,
+      -200
+     ]
+    },
+    {
+     "body": 0,
+     "point": [
+      0,
+      4
+     ],
+     "force": [
+      0,
+      -800
+     ]
+    }
+   ],
+   "motion": [
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  }
+ ]
+}

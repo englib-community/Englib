@@ -1,0 +1,50 @@
+{
+ "kind": "friction-contact",
+ "dim": 2,
+ "claim": "no-balance",
+ "bodies": [
+  "nut"
+ ],
+ "contacts": [
+  {
+   "name": "thread",
+   "body": 0,
+   "normal": [
+    -0.1,
+    1
+   ],
+   "friction": 0.15,
+   "points": [
+    [
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "name": "51 N loosening",
+   "loads": [
+    {
+     "body": 0,
+     "point": [
+      0,
+      0
+     ],
+     "force": [
+      -51,
+      -1015
+     ]
+    }
+   ],
+   "motion": [
+    [
+     -1,
+     "10/203",
+     0
+    ]
+   ]
+  }
+ ]
+}

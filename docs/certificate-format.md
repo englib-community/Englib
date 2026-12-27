@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 474 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 475 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -550,6 +550,7 @@ The 474 kinds, by the field of the module that checks them. Each page gives the 
 | `"bolts"` | standard bolts, named as sold (M12, class 8.8), hold a pull | [Bolt certificates](kinds/bolts.md) |
 | `"fit"` | a hole-and-shaft fit (`H7/g6`) gives the gap or overlap the design needs | [Fit certificates](kinds/fit.md) |
 | `"forced-vibration"` | the steady-state response to a harmonic load stays within amplitude limits | [Forced-vibration certificates](kinds/forced-vibration.md) |
+| `"friction-contact"` | contact forces with dry friction can balance rigid bodies under every load in a range, or no such forces exist; force closure of a grasp or a fixture | [Contact with dry friction certificates](kinds/friction-contact.md) |
 | `"joint-group"` | a group of bolts or welds carries its load (no standard is checked) | [Joint group certificates](kinds/joint-group.md) |
 | `"noise-dose"` | a worker's day respects the permissible noise exposure of a chosen country | [Occupational noise dose certificates](kinds/noise-dose.md) |
 | `"rankine-cycle"` | a steam cycle gives at least a net power and an efficiency, with the water and steam values of IAPWS-IF97, and its turbine and pump obey the second law | [Steam cycle certificates](kinds/rankine-cycle.md) |

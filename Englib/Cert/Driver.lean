@@ -82,6 +82,7 @@ def badNews : List (String × String) := [
   ("mechanism", "the structure cannot carry some load"),
   ("passive-with-shortage",
     "the system may give back more energy than it received; only the shortage is bounded"),
+  ("cannot-balance", "no contact forces balance the loads: the bodies cannot stay at rest"),
   ("supercritical", "the chain reaction grows"),
   ("unsat-over-reals",
     "the property is about floating-point numbers, and it is shown for real numbers only")]

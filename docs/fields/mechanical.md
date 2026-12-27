@@ -6,6 +6,7 @@
 |---|---|---|
 | `Mechanical.Acoustics` | adding noise levels in decibels | **two equal sources: +10 log₁₀ 2 dB**; doubling the distance: −20 log₁₀ 2 dB |
 | `Mechanical.Asset` | overall equipment effectiveness | **OEE is good parts times ideal cycle over planned time** |
+| `Mechanical.Contact.Friction` | rigid bodies in contact with dry friction, in the plane and in space | **contact forces exist for every load in a polytope and every greater friction coefficient**, or **no contact forces exist** (a virtual motion proves it); force closure |
 | `Mechanical.Flywheel` | sizing a flywheel | **energy swing = I ωm² Cs**; the inertia found absorbs the swing asked |
 | `Mechanical.MEMS` | electrostatic micro-actuators | **pull-in: no balance above `8 k g³ / (27 ε A)`**, which is reached at a third of the gap |
 | `Mechanical.Machine.Bearing` | rolling bearings | life; one load that damages as much as many |

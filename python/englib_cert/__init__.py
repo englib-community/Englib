@@ -212,6 +212,7 @@ kind                                   producers
 ``frame-ductile``                      ``frame_ductile_certificate``
 ``frame-removal``                      ``frame_removal_certificate``
 ``frequency-bands``                    ``frequency_bands_certificate``
+``friction-contact``                   ``force_closure_certificate``, ``friction_contact_certificate``
 ``froude-model``                       ``froude_model_certificate``
 ``fuel-co2``                           ``fuel_co2_certificate``
 ``fuel-range``                         ``fuel_range_certificate``
@@ -1165,6 +1166,13 @@ from .frame_plastic import (  # noqa: F401
     frame_ductile_certificate,
     frame_removal_certificate,
     removal_scenario,
+)
+from .friction_contact import (  # noqa: F401
+    BodyLoad,
+    Contact,
+    force_closure_certificate,
+    friction_contact_certificate,
+    friction_limits,
 )
 from .gas import (  # noqa: F401
     NASA_GASES,

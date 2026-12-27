@@ -563,8 +563,8 @@ pub fn require_file_verdict(path: impl AsRef<Path>, verdict: &str) -> Result<Che
 
 /// Verdicts of accepted certificates that are bad news: the certificate is right, and what it shows
 /// is that something is wrong, or not decided. Those of docs/verdicts.json.
-const BAD_NEWS: [&str; 7] = ["ALARM", "ambiguous", "k-bounded", "mechanism",
-                             "passive-with-shortage", "supercritical", "unsat-over-reals"];
+const BAD_NEWS: [&str; 8] = ["ALARM", "ambiguous", "k-bounded", "mechanism",
+                             "passive-with-shortage", "cannot-balance", "supercritical", "unsat-over-reals"];
 
 fn check_one_file(path: &Path, verdict: Option<&str>) -> Result<CheckResult, Error> {
     let (dir, name) = match (path.parent(), path.file_name().and_then(|n| n.to_str())) {

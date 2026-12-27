@@ -554,7 +554,7 @@ public final class Englib {
    * shows is that something is wrong, or not decided. Those of docs/verdicts.json.
    */
   private static final Set<String> BAD_NEWS = Set.of("ALARM", "ambiguous", "k-bounded", "mechanism",
-      "passive-with-shortage", "supercritical", "unsat-over-reals");
+      "passive-with-shortage", "cannot-balance", "supercritical", "unsat-over-reals");
 
   /** The answer, if it is accepted with the expected verdict (null: any that is not bad news). */
   private static Result proved(Result r, String before, String expected) {

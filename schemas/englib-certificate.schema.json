@@ -212,6 +212,7 @@
         "frame-ductile",
         "frame-removal",
         "frequency-bands",
+        "friction-contact",
         "froude-model",
         "fuel-co2",
         "fuel-range",
@@ -3558,6 +3559,21 @@
       },
       "then": {
         "$ref": "frequency-bands.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "friction-contact"
+          }
+        }
+      },
+      "then": {
+        "$ref": "friction-contact.schema.json"
       }
     },
     {
