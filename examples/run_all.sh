@@ -77,6 +77,7 @@ if ! skip python && command -v python3 >/dev/null; then
   (cd "$HERE/python" && python3 critical_speeds.py >/dev/null) && record python-critical_speeds PASS || record python-critical_speeds FAIL
   (cd "$HERE/python" && python3 linkage.py >/dev/null) && record python-linkage PASS || record python-linkage FAIL
   (cd "$HERE/python" && python3 linkage_forces.py >/dev/null) && record python-linkage-forces PASS || record python-linkage-forces FAIL
+  (cd "$HERE/python" && python3 coupler_curve.py >/dev/null) && record python-coupler-curve PASS || record python-coupler-curve FAIL
   (cd "$HERE/python" && python3 vibration_decay.py >/dev/null) && record python-decay PASS || record python-decay FAIL
   (cd "$HERE/python" && python3 cash_flow.py >/dev/null) && record python-cash_flow PASS || record python-cash_flow FAIL
   (cd "$HERE/python" && python3 k_eff.py >/dev/null) && record python-k-eff PASS || record python-k-eff FAIL

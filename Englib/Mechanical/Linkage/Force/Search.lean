@@ -73,31 +73,31 @@ def seriesGuess (A : Fin m → Fin m → Track) (b : Fin m → Track) (Y : Float
 with two sides, the value nearest to its limit. -/
 abbrev Seen := List (Float × Float)
 
+/-- How much of a bound the value `v` uses, above 1 when it is over it: an upper bound (`up`) or a
+lower one. -/
+def useOf (v : Float) (up : Bool) : Option Rat → Float
+  | none => 0
+  | some b =>
+    let b := TrigBounds.toFloat b
+    if b != 0 && (b > 0) == up then v / b
+    else if (if up then v > b else v < b) then 2 else 0
+
 /-- The value of a limit's quantity in the middle of a part, and how much of the limit it uses
 (above 1 when it is over): sizes, reactions, speeds. -/
 def ForceLimit.middle (t : State n) (ω : Float) (u : Vector Track m) (l : ForceLimit n m) :
     Float × Float :=
-  let q := TrigBounds.toFloat
   let size := fun (x y : Track) => (coef x 0 * coef x 0 + coef y 0 * coef y 0).sqrt
-  let one := fun (v hi : Float) => (v, if hi > 0 then v / hi else if v > 0 then 2 else 0)
-  match l with
-  | .size cx cy hi => one (size (combineT cx u) (combineT cy u)) (q hi)
-  | .value c lo hi =>
-    let v := coef (combineT c u) 0
-    let part := fun (b : Float) => if b == 0 then (if v == 0 then 0 else 1 + v.abs) else v / b
-    let over := fun (b : Option Rat) (up : Bool) => match b with
-      | some b =>
-        let b := q b
-        if (if up then v > b else v < b) then max 1.000001 (part b).abs else
-          if (b > 0) == up then min 1 (part b) else 0
-      | none => 0
-    (v, max (over lo false) (over hi true))
-  | .speed x y hi => one (ω * size (t.vel x) (t.vel y)) (q hi)
-  | .accel x y hi => one (ω * ω * size (t.acc x) (t.acc y)) (q hi)
-  | .spin dx dy L hi => one (ω * (coef (((t.pos dx).mul (t.vel dy)).sub
-      ((t.pos dy).mul (t.vel dx))) 0 / (q L * q L)).abs) (q hi)
-  | .spinAccel dx dy L hi => one (ω * ω * (coef (((t.pos dx).mul (t.acc dy)).sub
-      ((t.pos dy).mul (t.acc dx))) 0 / (q L * q L)).abs) (q hi)
+  -- Of a rod: the moment of a vector along it, against the square of its length.
+  let turn := fun (dx dy : Form n) (x y : Track) (L : Rat) =>
+    (coef (((t.pos dx).mul y).sub ((t.pos dy).mul x)) 0).abs / TrigBounds.toFloat (L * L)
+  let (v, lo, hi) := match l with
+    | .size cx cy hi => (size (combineT cx u) (combineT cy u), none, some hi)
+    | .value c lo hi => (coef (combineT c u) 0, lo, hi)
+    | .speed x y hi => (ω * size (t.vel x) (t.vel y), none, some hi)
+    | .accel x y hi => (ω * ω * size (t.acc x) (t.acc y), none, some hi)
+    | .spin dx dy L hi => (ω * turn dx dy (t.vel dx) (t.vel dy) L, none, some hi)
+    | .spinAccel dx dy L hi => (ω * ω * turn dx dy (t.acc dx) (t.acc dy) L, none, some hi)
+  (v, max (useOf v false lo) (useOf v true hi))
 
 /-- What is computed for a part of a piece: the guess to check, and for each limit the value in the
 middle, the part of the limit that it uses, and the angle in degrees. -/
@@ -209,29 +209,45 @@ def worstSteps : Nat := 4
 /-- How often `worst` looks closer around the largest value. -/
 def worstRounds : Nat := 5
 
+/-- The value of a limit in the middle of a part, how much of the limit it uses, and the angle. -/
+def lookAt (S : System n) (M : Machine n B) (l : ForceLimit n (3 * B)) (ω₀ ω₁ : Rat)
+    (x : Nat × Piece n × Rat) : Float × Float × Float :=
+  match forceGuess S M [l] ω₀ ω₁ x.2.1 (x.2.1.tight S) x.1 x.2.2 (x.2.1.h / 4096) with
+  | some (_, [s]) => s
+  | _ => (0, -1, 0)
+
+/-- The place that uses most of a limit, among those given. -/
+def mostUsed (look : Nat × Piece n × Rat → Float × Float × Float) :
+    List (Nat × Piece n × Rat) → Option ((Float × Float × Float) × Nat × Piece n × Rat)
+  | [] => none
+  | x :: xs =>
+    let s := look x
+    match mostUsed look xs with
+    | none => some (s, x)
+    | some b => if s.2.1 > b.1.2.1 then some (s, x) else some b
+
+/-- Look on both sides of the best place, at half the distance each time. -/
+def closer (look : Nat × Piece n × Rat → Float × Float × Float) :
+    Nat → (h : Rat) → (Float × Float × Float) × Nat × Piece n × Rat → Float × Float × Float
+  | 0, _, b => b.1
+  | rounds + 1, h, b =>
+    let (_, k, p, d) := b
+    match mostUsed look [(k, p, d - h), (k, p, d + h)] with
+    | some b' => closer look rounds (h / 2) (if b'.1.2.1 > b.1.2.1 then b' else b)
+    | none => b.1
+
 /-- The value of one limit that uses most of it, over the whole turn, in floating point: for the
 message of a refusal. -/
 def worst (S : System n) (M : Machine n B) (l : ForceLimit n (3 * B)) (ω₀ ω₁ : Rat)
-    (ps : List (Nat × Piece n)) : Float × Float := Id.run do
-  let at_ := fun (k : Nat) (p : Piece n) (d h : Rat) =>
-    match forceGuess S M [l] ω₀ ω₁ p (p.tight S) k d (h / 1024) with
-    | some (_, [s]) => s
-    | _ => (0, -1, 0)
-  let mut best : (Float × Float × Float) × Option (Nat × Piece n × Rat × Rat) :=
-    ((0, -1, 0), none)
-  for (k, p) in ps do
-    let h := p.h / worstSteps
-    for i in [0:worstSteps] do
-      let d := -p.h + (2 * i + 1) * h
-      let s := at_ k p d h
-      if s.2.1 > best.1.2.1 then best := (s, some (k, p, d, h))
-  for _ in [0:worstRounds] do
-    if let some (k, p, d, h) := best.2 then
-      best := (best.1, some (k, p, d, h / 2))
-      for e in [d - h / 2, d + h / 2] do
-        let s := at_ k p e h
-        if s.2.1 > best.1.2.1 then best := (s, some (k, p, e, h / 2))
-  return (best.1.1, best.1.2.2)
+    (ps : List (Nat × Piece n)) : Float × Float :=
+  let look := lookAt S M l ω₀ ω₁
+  let places := ps.flatMap fun (k, p) => (List.range worstSteps).map fun (i : Nat) =>
+    (k, p, p.h * ((2 * i + 1 : Rat) / worstSteps - 1))
+  match mostUsed look places with
+  | none => (0, 0)
+  | some b =>
+    let s := closer look worstRounds (b.2.2.1.h / (2 * worstSteps)) b
+    (s.1, s.2.2)
 
 end Linkage
 

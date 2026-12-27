@@ -6,10 +6,11 @@ Authors: Luca Dall'Olio
 import Englib
 
 /-!
-# Tests: mechanisms with tolerances
+# Tests: mechanisms with tolerances, wanted paths and extreme values
 
 A piston on a line through the centre of its crank: a crank of 50 and a rod of 160 move it from 110
-to 210. With ±0.1 on the crank and ±0.2 on the rod, from 109.7 to 210.3.
+to 210. With ±0.1 on the crank and ±0.2 on the rod, from 109.7 to 210.3. It is farthest at 0° and
+nearest at 180°.
 -/
 
 open Englib Englib.Cert
@@ -47,6 +48,41 @@ def tolerance (t : String) : String := ",\"tolerance\":" ++ t
 #guard has (piston (tolerance "-0.1") "" "\"max\":211") "negative"
 #guard has (piston (tolerance "50") "" "\"max\":300") "no length"
 #guard has (piston "" (tolerance "50") "\"max\":300") "quarter"
+
+-- The ends of the stroke: 210 at 0°, that is at 360°, and 110 at 180°.
+#guard piston "" "" "\"max\":210.01,\"reaches\":209.99,\"between\":[355,365]" == ""
+#guard piston "" "" "\"min\":109.99,\"reaches\":110.01,\"between\":[175,185]" == ""
+#guard has (piston "" "" "\"max\":210.01,\"reaches\":209.99,\"between\":[10,20]") "0°"
+#guard has (piston "" "" "\"max\":210.01,\"reaches\":210.005,\"between\":[355,365]") "greatest"
+#guard has (piston "" "" "\"min\":109,\"max\":211,\"reaches\":210,\"between\":[0,9]") "either"
+#guard has (piston "" "" "\"max\":211,\"reaches\":210") "together"
+
+/-- A wanted path of the piston. -/
+def path (within corners : String) (more : String := "") : String :=
+  piston "" "" "\"max\":211" (",\"paths\":[{\"name\":\"w\",\"point\":\"B\",\"within\":" ++ within ++
+    ",\"corners\":" ++ corners ++ more ++ "}]")
+
+#guard path "0.01" "[[110,0],[210,0]]" == ""
+#guard has (path "0.01" "[[110,0],[209,0]]") "too far"
+#guard path "0.01" "[[110,0],[209,0]]" ",\"between\":[90,270]" == ""
+#guard has (path "0.99" "[[110,1],[210,1]]") "too far"
+-- A place for each angle: at 180° the piston is at 110, not at 210.
+#guard path "13" "[[0,210,0],[90,155,0],[180,110,0]]" == ""
+#guard has (path "10" "[[0,110,0],[180,210,0]]") "too far"
+-- Paths that mean nothing.
+#guard has (path "1" "[]") "corners"
+#guard has (path "1" "[[110,0]]") "corners"
+#guard has (path "-1" "[[110,0],[210,0]]") "negative"
+#guard has (path "1" "[[110,0],[110,0]]") "same"
+#guard has (path "1" "[[90,110,0],[90,210,0]]") "order"
+
+/-- What an accepted certificate says of paths and extreme values, for every mechanism within the
+tolerances. -/
+example (V : VerifiedLinkage) (hf : V.to = V.from_ + 360) (ℓ : Fin V.n → ℝ) (h : V.Within ℓ) :
+    ∃ X : ℝ → Fin V.n → ℝ, Continuous X ∧ (∀ θ, V.GoodAt (V.valuesOf ℓ) θ (X θ)) ∧
+      (∀ w ∈ V.paths, ∀ θ, w.val.Says θ (X θ)) ∧ ∀ r ∈ V.reaches, r.val.Says X := by
+  obtain ⟨X, h1, -, h2, h3, h4, -⟩ := V.follows_within h hf
+  exact ⟨X, h1, h2, h3, h4⟩
 
 /-- What an accepted certificate says: every mechanism within the tolerances turns all around, and
 keeps every limit. -/

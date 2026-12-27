@@ -21,6 +21,7 @@ Schema: [`schemas/linkage.schema.json`](../../schemas/linkage.schema.json); defi
 | `turn` | `from`, `to` | angles of the crank in degrees; a full turn when `to` = `from` + 360 |
 | `startWithin` | length | at the first angle, the joints lie within this of their `start` |
 | `limits` | list, optional | what must hold at every angle, see below |
+| `paths` | list, optional | wanted paths of points, see below |
 
 **Points.** Each has a `name` and one of:
 
@@ -57,6 +58,22 @@ dead position (transmission angles below some 20°) even small tolerances may no
 * `"angle"` at the second of three points, from 0 to 180 degrees; its two sides must be links, or join
   fixed points. The transmission angle of a four-bar linkage is one.
 
+**Extreme values.** A limit with `max` alone may add `reaches` and `between: [a, b]`: over a full
+turn, the greatest value of the quantity is at least `reaches`, and it is taken at some angle of the
+crank between `a` and `b` degrees. With `min` alone the same is said of the least value. So `max`
+and `reaches` enclose the end of a stroke or of a swing, and `between` encloses its dead centre.
+
+**Paths.** Each has a `name`, a `point`, the distance `within` which the point must stay, and
+`corners`: the path goes straight from each corner to the next.
+
+* Corners `[x, y]`: at every angle the point is near some place on the path. `between: [a, b]` asks
+  this for a part of the turn only (angles from 0 to 720 degrees).
+* Corners `[angle, x, y]`: at every angle from the first to the last, the point is near the place
+  that belongs to this angle, which goes evenly from each corner to the next.
+
+A curved path needs enough corners: arcs are not a type of their own. Add the distance between the
+arc and its corners to what you allow. Paths and `reaches` need a full turn of the crank.
+
 **What it proves.** For a full turn (`VerifiedLinkage.repeats`), there is one motion of the joints
 for all angles, continuous, that comes back to its start after each turn. At every angle:
 
@@ -67,6 +84,9 @@ for all angles, continuous, that comes back to its start after each turn. At eve
 
 With tolerances, `repeats_within` (and `moves_within` for a range of angles) says this for each
 mechanism whose sizes are within them; different mechanisms have different motions.
+
+The motion also keeps every wanted path and takes its extreme values where it is said
+(`VerifiedLinkage.follows`, and `follows_within` with tolerances).
 
 Any continuous motion with the same start is this one. For a range of angles
 (`VerifiedLinkage.moves`) the same holds between the first and the last angle.
@@ -86,6 +106,8 @@ forces.
 
 **Producing one.** The Python helper `linkage_certificate` writes the certificate and first turns
 the crank in steps, to find a broken limit early. `linkage_positions` gives the points at each step,
-for a drawing. `linkage_variant` gives one mechanism within the tolerances.
-`examples/python/linkage.py` has a four-bar linkage and a piston with tolerances, both solved by
-hand, a pump with a slider, and a wiper drive with two loops.
+for a drawing. `path_distance` tells how far a point is from a wanted path. `linkage_variant` gives
+one mechanism within the tolerances. `examples/python/linkage.py` has a four-bar linkage and a
+piston with tolerances, both solved by hand, a pump with a slider, and a wiper drive with two loops.
+`examples/python/coupler_curve.py` has a linkage that draws a straight line, and both ends of the
+stroke of a piston, all solved by hand.

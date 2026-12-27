@@ -134,11 +134,9 @@ open Linkage
 this length. -/
 def vectorOk {n : Nat} (S : System n) (dx dy : Form n) (L : Rat) : Bool :=
   let zero : Form n := ⟨0, 0, 0, fun _ => 0⟩
-  let same := fun (x y : Form n) (k : Fin n) => match S.m k with
-    | .dot X₁ Y₁ X₂ Y₂ => sameForm X₁ x && sameForm Y₁ y && sameForm X₂ x && sameForm Y₂ y
-    | .lin _ => false
   (List.finRange n).any fun k => decide (S.v k = L ^ 2) &&
-    (same dx dy k || same (zero.addMul (-1) dx) (zero.addMul (-1) dy) k)
+    (isSquareOf (S.m k) dx dy ||
+      isSquareOf (S.m k) (zero.addMul (-1) dx) (zero.addMul (-1) dy))
 
 /-- A body with possible values: no negative mass or inertia, and a turning vector of known
 length. -/
@@ -221,6 +219,22 @@ def turnsAround {n : Nat} (P C : MechPoint n) : Bool :=
   isConst C.x && isConst C.y && decide (d.x.a = 0 ∧ d.y.a = 0 ∧ d.y.b = -d.x.d ∧ d.y.d = d.x.b) &&
     (List.finRange n).all fun i => decide (d.x.e i = 0 ∧ d.y.e i = 0)
 
+/-- A point given `on` the first two points `A`, `Q` of a body, named first in `names`. -/
+def onThem {n : Nat} (names : List String) (A Q D : MechPoint n) (l : LinkagePointLit) : Bool :=
+  let two := (l.on.getD #[]).toList
+  let r := l.at.getD #[]
+  let (a, b) := (vecEntry r 0, vecEntry r 1)
+  (two == names.take 2 && samePoint D (A.onBody Q a b)) ||
+    (two == (names.take 2).reverse && samePoint D (A.onBody Q (1 - a) (-b)))
+
+/-- A point, with its name, that is fixed to the body of `A` and `Q`: placed on it, or linked to
+both. -/
+def fixedTo {n : Nat} (S : System n) (links : List (MechPoint n × MechPoint n × Fin n))
+    (lengths : List (Rat × Rat)) (lits : Array LinkagePointLit) (names : List String)
+    (A Q : MechPoint n) (x : MechPoint n × String) : Bool :=
+  (lits.find? (·.name == x.2)).any (onThem names A Q x.1) ||
+    ((knownLength S links x.1 A lengths).isSome && (knownLength S links x.1 Q lengths).isSome)
+
 /-- Read one body. -/
 def readBody {n : Nat} (S : System n) (links : List (MechPoint n × MechPoint n × Fin n))
     (lengths : List (Rat × Rat)) (pts : List (String × MechPoint n)) (lits : Array LinkagePointLit)
@@ -231,15 +245,15 @@ def readBody {n : Nat} (S : System n) (links : List (MechPoint n × MechPoint n 
     | none => pure 0
     | some m => do
       checkVector s!"{what}: mass" #[m] 1
-      unless decide (0 < m.toRat) do throw s!"{what}: the mass must be above 0 (leave it out for a \
+      unless decide (0 < m.toRat) do refuse what "the mass must be above 0 (leave it out for a \
         body without mass)"
       pure m.toRat
   let I ← match b.inertia with
     | none => pure 0
     | some I => do
       checkVector s!"{what}: inertia" #[I] 1
-      unless decide (0 < I.toRat) do throw s!"{what}: the moment of inertia must be above 0"
-      if m = 0 then throw s!"{what}: a moment of inertia needs a mass"
+      unless decide (0 < I.toRat) do refuse what "the moment of inertia must be above 0"
+      if m = 0 then refuse what "a moment of inertia needs a mass"
       pure I.toRat
   let centre ← match b.centre with
     | none => pure none
@@ -249,14 +263,14 @@ def readBody {n : Nat} (S : System n) (links : List (MechPoint n × MechPoint n 
     let P ← findPoint pts what p
     let some g := guides.find? (·.point == p)
       | throw s!"{what}: the point \"{p}\" slides on no guide"
-    if b.inertia.isSome then throw s!"{what}: a body that slides does not turn: leave out inertia"
+    if b.inertia.isSome then refuse what "a body that slides does not turn: leave out inertia"
     let (u, v) ← readPair "guides: direction" g.direction
     let (x, y) := centre.getD (0, 0)
     pure ⟨b.name, ⟨m, 0, { P.x with a := P.x.a + x }, { P.y with a := P.y.a + y }, .none⟩, [p],
       false, some (-v, u)⟩
   | none, some ps => do
     let names := ps.toList
-    unless decide names.Nodup do throw s!"{what}: a point is given twice"
+    unless decide names.Nodup do refuse what "a point is given twice"
     let P ← names.mapM fun p => findPoint pts what p
     match P with
     | A :: Q :: rest =>
@@ -265,34 +279,26 @@ def readBody {n : Nat} (S : System n) (links : List (MechPoint n × MechPoint n 
         P.all fun D => samePoint C D || turnsAround D C
       match c with
       | some C =>
-        if m ≠ 0 && centre.isNone then throw s!"{what}: give its centre of mass"
+        if m ≠ 0 && centre.isNone then refuse what "give its centre of mass"
         let (u, v) := centre.getD (0, 0)
         pure ⟨b.name, ⟨m, I, { C.x with b := u, d := -v }, { C.y with b := v, d := u }, .crank⟩,
           names, true, none⟩
       | none =>
         let some L := knownLength S links Q A lengths
-          | throw s!"{what}: its first two points must be the ends of a link (or its first point \
+          | refuse what "its first two points must be the ends of a link (or its first point \
               the centre of the crank, and the others points of the crank)"
-        for D in rest, name in names.drop 2 do
-          let placed := (lits.find? (·.name == name)).any fun l => match l.on, l.at with
-            | some two, some r =>
-              let (a, b') := (vecEntry r 0, vecEntry r 1)
-              (two.toList == names.take 2 && samePoint D (A.onBody Q a b')) ||
-                (two.toList == (names.take 2).reverse && samePoint D (A.onBody Q (1 - a) (-b')))
-            | _, _ => false
-          let held := (knownLength S links D A lengths).isSome &&
-            (knownLength S links D Q lengths).isSome
-          unless placed || held do
-            throw s!"{what}: the point \"{name}\" is not fixed to it: say that it is \"on\" \
-              its first two points, or link it to both"
-        if m ≠ 0 && centre.isNone then throw s!"{what}: give its centre of mass"
-        if m ≠ 0 && b.inertia.isNone then throw s!"{what}: give its moment of inertia"
+        let isFixed := fixedTo S links lengths lits names A Q
+        if let some x := (rest.zip (names.drop 2)).find? (!isFixed ·) then
+          throw s!"{what}: the point \"{x.2}\" is not fixed to it: say that it is \"on\" \
+            its first two points, or link it to both"
+        if m ≠ 0 && centre.isNone then refuse what "give its centre of mass"
+        if m ≠ 0 && b.inertia.isNone then refuse what "give its moment of inertia"
         let (a, b') := centre.getD (0, 0)
         let G := A.onBody Q a b'
         let d := Q.sub A
         pure ⟨b.name, ⟨m, I, G.x, G.y, .rod d.x d.y L.1⟩, names, false, none⟩
-    | _ => throw s!"{what}: give at least two points"
-  | _, _ => throw s!"{what}: give either points, or slides"
+    | _ => refuse what "give at least two points"
+  | _, _ => refuse what "give either points, or slides"
 
 /-- A pin: the body on which a force acts, the body or the frame that gives it, and the point. -/
 structure Pin where
@@ -319,7 +325,7 @@ def readTable (what : String) (t : Array (Array RatLit)) : Except String (List (
   for r in t do out := out ++ [← readPair s!"{what}: table" r]
   let ok := (out.zip (out.drop 1)).all fun (a, b) => decide (a.1 ≤ b.1)
   unless ok && (out.head?.map (·.1)) = some 0 && (out.getLast?.map (·.1)) = some 360 do
-    throw s!"{what}: the angles of the table must grow from 0 to 360"
+    refuse what "the angles of the table must grow from 0 to 360"
   return out
 
 /-- The factor `k₀ + k₁ φ` of a table between two angles that have no breakpoint between them. -/
@@ -337,7 +343,7 @@ def distinct (l : List Rat) : List Rat :=
 /-- A bound that must be given. -/
 def needBound (what : String) (x : Option RatLit) : Except String Rat := do
   match x with
-  | none => throw s!"{what}: give max"
+  | none => refuse what "give max"
   | some x => do
     checkVector what #[x] 1
     pure x.toRat
@@ -361,6 +367,90 @@ structure ReadForces where
   /-- Names of the limits. -/
   names : List String
 
+/-- Read a load: its force or couple, the number of its body, and its table. -/
+def readLoad {n : Nat} (pts : List (String × MechPoint n)) (bs : List (ReadBody n)) (i : Nat)
+    (l : LinkageLoadLit) : Except String (Wrench n × Nat × Option (List (Rat × Rat))) := do
+  let what := s!"loads[{i}]"
+  let some j := bs.findIdx? (·.name == l.body) | throw s!"{what}: there is no body \"{l.body}\""
+  let some b := bs[j]? | throw what
+  let P : MechPoint n ← match l.at with
+    | none => pure ⟨b.body.gx, b.body.gy⟩
+    | some p => do
+      unless b.points.contains p do
+        throw s!"{what}: the point \"{p}\" does not belong to the body \"{l.body}\""
+      findPoint pts what p
+  let w : Wrench n ← match l.force, l.moment with
+    | some f, none => do
+      let (x, y) ← readPair what f
+      pure ⟨P.x, P.y, x, y, 0⟩
+    | none, some q => do
+      checkVector what #[q] 1
+      pure ⟨P.x, P.y, 0, 0, q.toRat⟩
+    | _, _ => refuse what "give either force or moment"
+  let some t := l.table | return (w, j, none)
+  return (w, j, some (← readTable what t))
+
+/-- Read a force limit. `pins` are the pins, `pinCount` the number of their reactions, `slides` the
+guides with their bodies, and `count` the number of all reactions: those of the pins come first,
+then those of the guides, then the torque. -/
+def readForceLimit {n m : Nat} (pts : List (String × MechPoint n)) (bs : List (ReadBody n))
+    (pins : List Pin) (pinCount : Nat) (slides : List (Nat × (Rat × Rat) × List String))
+    (count : Nat) (_ : Nat) (l : LinkageForceLimitLit) : Except String (ForceLimit n m) := do
+  let what := s!"force limit {l.name}"
+  let numbers := l.min.toArray ++ l.max.toArray
+  checkVector what numbers numbers.size
+  let names := bs.map (·.name)
+  let body ← match l.body with
+    | none => pure none
+    | some b => match names.findIdx? (· == b) with
+      | some j => pure (some j)
+      | none => throw s!"{what}: there is no body \"{b}\""
+  let pick := fun (f : Nat → Rat) => fun j : Fin m => f j.val
+  let bound := needBound what l.max
+  let of := fun (f : Nat → Rat) =>
+    (.value (pick f) (l.min.map RatLit.toRat) (l.max.map RatLit.toRat) : ForceLimit n m)
+  let q : ForceLimit n m ← match l.type, body, l.point with
+    | "pin-force", some b, some p => do
+      let here := pins.zipIdx.filter fun (x, _) =>
+        x.point == p && (x.on == b || x.by_ == some b)
+      if here.isEmpty then throw s!"{what}: there is no pin of this body at \"{p}\""
+      let sign := fun (k : Nat) => match here.find? (·.2 == k) with
+        | some (x, _) => if x.on = b then (1 : Rat) else -1
+        | none => 0
+      pure (.size (pick fun j => if j % 2 = 0 ∧ j < pinCount then sign (j / 2) else 0)
+        (pick fun j => if j % 2 = 1 ∧ j < pinCount then sign (j / 2) else 0)
+        (← bound))
+    | "guide-force", some b, none => do
+      let some s := slides.findIdx? (·.1 == b) | refuse what "this body does not slide"
+      let g := ((slides[s]?).map (·.2.1)).getD (0, 0)
+      let at_ := pinCount + 2 * s
+      pure (.size (pick fun j => if j = at_ then g.1 else 0)
+        (pick fun j => if j = at_ then g.2 else 0) (← bound))
+    | "guide-moment", some b, none => do
+      let some s := slides.findIdx? (·.1 == b) | refuse what "this body does not slide"
+      pure (of fun j => if j = pinCount + 2 * s + 1 then 1 else 0)
+    | "torque", none, none => pure (of fun j => if j = count - 1 then 1 else 0)
+    | "speed", none, some p => do
+      let P ← findPoint pts what p
+      pure (.speed P.x P.y (← bound))
+    | "acceleration", none, some p => do
+      let P ← findPoint pts what p
+      pure (.accel P.x P.y (← bound))
+    | "turning-speed", some b, none | "turning-acceleration", some b, none => do
+      let turn : Option (Turn n) := (bs[b]?).map (·.body.turn)
+      match turn with
+      | some (.rod dx dy L) =>
+        let hi ← bound
+        pure (if l.type == "turning-speed" then .spin dx dy L hi else .spinAccel dx dy L hi)
+      | _ => refuse what "this body turns with the crank, or not at all"
+    | _, _, _ => refuse what "expected pin-force (body, point), guide-force (body), \
+        guide-moment (body), torque, speed (point), acceleration (point), turning-speed (body) \
+        or turning-acceleration (body)"
+  if l.min.isSome && l.type != "torque" && l.type != "guide-moment" then
+    refuse what "min has a meaning for torque and guide-moment only"
+  unless q.valid do refuse what "give max (not below 0 for a size), min or both"
+  return q
+
 /-- Read a raw `linkage-forces` certificate, given its part that describes the mechanism. -/
 def readForces (c : LinkageForcesLit) (mech : LinkageLit) (wide : Rat) :
     Except String ReadForces := do
@@ -373,12 +463,10 @@ def readForces (c : LinkageForcesLit) (mech : LinkageLit) (wide : Rat) :
   unless V.to = V.from_ + 360 do
     throw "turn: forces need a full turn of the crank (to = from + 360)"
   let n := V.n
-  let (pts, _) ← readPoints n mech.points V.from_
+  let ⟨pts, _, _⟩ ← readPoints n mech.points V.from_
   let lengths := mech.links.toList.map fun l => (l.length.toRat, l.length.toRat)
   let guides := mech.guides.getD #[]
-  let mut bs : List (ReadBody n) := []
-  for b in c.bodies do
-    bs := bs ++ [← readBody V.S V.links lengths pts mech.points guides b]
+  let bs ← readEach (fun _ => readBody V.S V.links lengths pts mech.points guides) 0 c.bodies.toList
   let names := bs.map (·.name)
   unless decide names.Nodup do throw "bodies: a name is given twice"
   let some crank := bs.findIdx? (·.crank)
@@ -386,23 +474,23 @@ def readForces (c : LinkageForcesLit) (mech : LinkageLit) (wide : Rat) :
         around it"
   if (bs.filter (·.crank)).length > 1 then
     throw "bodies: the crank is one body: put all its points in it"
-  for l in mech.links, i in [0:mech.links.size] do
-    unless bs.any fun b => b.points.contains l.from && b.points.contains l.to do
-      throw s!"links[{i}]: no body has both its ends \"{l.from}\" and \"{l.to}\""
-  for g in guides, i in [0:guides.size] do
-    unless (bs.filter fun b => b.guide.isSome && b.points.contains g.point).length = 1 do
-      throw s!"guides[{i}]: one body must slide with the point \"{g.point}\""
+  if let some l := mech.links.find? fun l =>
+      !bs.any fun b => b.points.contains l.from && b.points.contains l.to then
+    throw s!"links: no body has both ends \"{l.from}\" and \"{l.to}\""
+  if let some g := guides.find? fun g =>
+      (bs.filter fun b => b.guide.isSome && b.points.contains g.point).length != 1 then
+    throw s!"guides: one body must slide with the point \"{g.point}\""
   -- The reactions: two for each pin, the push and the couple of each guide, the torque.
   let pins := readPins pts bs
   let zero : MechPoint n := ⟨⟨0, 0, 0, fun _ => 0⟩, ⟨0, 0, 0, fun _ => 0⟩⟩
   let place := fun (p : String) => (pts.lookup p).getD zero
-  let pinR := pins.flatMap fun p =>
-    let P := place p.point
-    [(⟨⟨P.x, P.y, 1, 0, 0⟩, p.on, p.by_⟩ : Reaction n), ⟨⟨P.x, P.y, 0, 1, 0⟩, p.on, p.by_⟩]
+  -- A force along `(u, v)` at a point, and then another one or a couple.
+  let two := fun (p : String) (u v u' v' q : Rat) (on : Nat) (by_ : Option Nat) =>
+    let P := place p
+    ([⟨⟨P.x, P.y, u, v, 0⟩, on, by_⟩, ⟨⟨P.x, P.y, u', v', q⟩, on, by_⟩] : List (Reaction n))
+  let pinR := (pins.map fun p => two p.point 1 0 0 1 0 p.on p.by_).flatten
   let slides := bs.zipIdx.filterMap fun (b, i) => b.guide.map fun g => (i, g, b.points)
-  let guideR := slides.flatMap fun (i, g, ps) =>
-    let P := place (ps.headD "")
-    [(⟨⟨P.x, P.y, g.1, g.2, 0⟩, i, none⟩ : Reaction n), ⟨⟨P.x, P.y, 0, 0, 1⟩, i, none⟩]
+  let guideR := (slides.map fun (i, g, ps) => two (ps.headD "") g.1 g.2 0 0 1 i none).flatten
   let motor : Reaction n := ⟨⟨zero.x, zero.y, 0, 0, 1⟩, crank, none⟩
   let rs := (pinR ++ guideR ++ [motor]).toArray
   let B := bs.length
@@ -411,28 +499,7 @@ def readForces (c : LinkageForcesLit) (mech : LinkageLit) (wide : Rat) :
       guides {guideR.length}, motor 1), and they have {3 * B} equations: a pin or a body is \
       missing, or one too many"
   -- The loads.
-  let mut loads : List (Wrench n × Nat × Option (List (Rat × Rat))) := []
-  for l in c.loads.getD #[], i in [0:(c.loads.getD #[]).size] do
-    let what := s!"loads[{i}]"
-    let some j := names.findIdx? (· == l.body) | throw s!"{what}: there is no body \"{l.body}\""
-    let P : MechPoint n ← match l.at with
-      | none => pure ((bs[j]?.map fun b => ⟨b.body.gx, b.body.gy⟩).getD zero)
-      | some p => do
-        unless (bs[j]?.map (·.points.contains p)).getD false do
-          throw s!"{what}: the point \"{p}\" does not belong to the body \"{l.body}\""
-        findPoint pts what p
-    let w : Wrench n ← match l.force, l.moment with
-      | some f, none => do
-        let (x, y) ← readPair s!"{what}: force" f
-        pure ⟨P.x, P.y, x, y, 0⟩
-      | none, some q => do
-        checkVector s!"{what}: moment" #[q] 1
-        pure ⟨P.x, P.y, 0, 0, q.toRat⟩
-      | _, _ => throw s!"{what}: give either force or moment"
-    let t ← match l.table with
-      | none => pure none
-      | some t => do pure (some (← readTable what t))
-    loads := loads ++ [(w, j, t)]
+  let loads ← readEach (readLoad pts bs) 0 (c.loads.getD #[]).toList
   let cuts := distinct ([0, 360] ++ loads.flatMap fun l => (l.2.2.getD []).map (·.1))
   let sectors : List (Sector n) := (cuts.zip (cuts.drop 1)).map fun (lo, hi) =>
     ⟨lo, hi, loads.map fun (w, j, t) =>
@@ -453,64 +520,7 @@ def readForces (c : LinkageForcesLit) (mech : LinkageLit) (wide : Rat) :
   let (lo, hi) ← readPair "speed" c.speed
   unless decide (0 < lo ∧ lo ≤ hi) do throw "speed: need 0 < low ≤ high"
   -- The limits.
-  let mut Ls : List (ForceLimit n (3 * B)) := []
-  for l in c.forceLimits do
-    let what := s!"force limit {l.name}"
-    let body ← match l.body with
-      | none => pure none
-      | some b => match names.findIdx? (· == b) with
-        | some j => pure (some j)
-        | none => throw s!"{what}: there is no body \"{b}\""
-    let pick := fun (f : Nat → Rat) => fun j : Fin (3 * B) => f j.val
-    let q : ForceLimit n (3 * B) ← match l.type, body, l.point with
-      | "pin-force", some b, some p => do
-        let here := pins.zipIdx.filter fun (x, _) =>
-          x.point == p && (x.on == b || x.by_ == some b)
-        if here.isEmpty then throw s!"{what}: there is no pin of this body at \"{p}\""
-        let sign := fun (k : Nat) => match here.find? (·.2 == k) with
-          | some (x, _) => if x.on = b then (1 : Rat) else -1
-          | none => 0
-        pure (.size (pick fun j => if j % 2 = 0 ∧ j < pinR.length then sign (j / 2) else 0)
-          (pick fun j => if j % 2 = 1 ∧ j < pinR.length then sign (j / 2) else 0)
-          (← needBound what l.max))
-      | "guide-force", some b, none => do
-        let some s := slides.findIdx? (·.1 == b) | throw s!"{what}: this body does not slide"
-        let g := ((slides[s]?).map (·.2.1)).getD (0, 0)
-        let at_ := pinR.length + 2 * s
-        pure (.size (pick fun j => if j = at_ then g.1 else 0)
-          (pick fun j => if j = at_ then g.2 else 0) (← needBound what l.max))
-      | "guide-moment", some b, none => do
-        let some s := slides.findIdx? (·.1 == b) | throw s!"{what}: this body does not slide"
-        for x in [l.min, l.max] do if let some x := x then checkVector what #[x] 1
-        pure (.value (pick fun j => if j = pinR.length + 2 * s + 1 then 1 else 0)
-          (l.min.map RatLit.toRat) (l.max.map RatLit.toRat))
-      | "torque", none, none => do
-        for x in [l.min, l.max] do if let some x := x then checkVector what #[x] 1
-        pure (.value (pick fun j => if j = rs.size - 1 then 1 else 0)
-          (l.min.map RatLit.toRat) (l.max.map RatLit.toRat))
-      | "speed", none, some p => do
-        let P ← findPoint pts what p
-        pure (.speed P.x P.y (← needBound what l.max))
-      | "acceleration", none, some p => do
-        let P ← findPoint pts what p
-        pure (.accel P.x P.y (← needBound what l.max))
-      | "turning-speed", some b, none => do
-        let turn : Option (Turn n) := (bs[b]?).map (·.body.turn)
-        match turn with
-        | some (.rod dx dy L) => pure (.spin dx dy L (← needBound what l.max))
-        | _ => throw s!"{what}: this body turns with the crank, or not at all"
-      | "turning-acceleration", some b, none => do
-        let turn : Option (Turn n) := (bs[b]?).map (·.body.turn)
-        match turn with
-        | some (.rod dx dy L) => pure (.spinAccel dx dy L (← needBound what l.max))
-        | _ => throw s!"{what}: this body turns with the crank, or not at all"
-      | _, _, _ => throw s!"{what}: expected pin-force (body, point), guide-force (body), \
-          guide-moment (body), torque, speed (point), acceleration (point), turning-speed (body) \
-          or turning-acceleration (body)"
-    if l.min.isSome && l.type != "torque" && l.type != "guide-moment" then
-      throw s!"{what}: min has a meaning for torque and guide-moment only"
-    unless q.valid do throw s!"{what}: give max (not below 0 for a size), min or both"
-    Ls := Ls ++ [q]
+  let Ls ← readEach (readForceLimit pts bs pins pinR.length slides rs.size) 0 c.forceLimits.toList
   let lnames := c.forceLimits.toList.map (·.name)
   checkNames "forceLimits" lnames
   if Ls.isEmpty then throw "forceLimits: give at least one limit"
@@ -518,7 +528,7 @@ def readForces (c : LinkageForcesLit) (mech : LinkageLit) (wide : Rat) :
 
 /-- Half widths of the pieces of the motion: narrow ones follow the joints more closely, which the
 accelerations need. The second is tried when the first is not enough. -/
-def forceWidths : List Rat := [1 / 16, 1 / 64]
+def forceWidths : List Rat := [closeWidth, closeWidth / 4]
 
 /-- Validate a raw `linkage-forces` certificate, given its part that describes the mechanism, with
 the motion followed in pieces of half width at most `wide`. Without a proof, the answer is `none`
@@ -541,11 +551,11 @@ def tryLinkageForces (c : LinkageForcesLit) (mech : LinkageLit) (wide : Rat) (la
       let (w, ψ) := match Ls[i]? with
         | some l => worst V.S M l ω₀ ω₁ ps
         | none => (v, φ)
-      let limits := (c.forceLimits[i]?).map fun l => match l.min, l.max with
-        | some a, some b => s!"from {showShort a.toRat} to {showShort b.toRat}"
-        | some a, none => s!"at least {showShort a.toRat}"
-        | none, some b => s!"at most {showShort b.toRat}"
-        | none, none => ""
+      let side := fun (word : String) (x : Option RatLit) => match x with
+        | some x => [word ++ " " ++ showShort x.toRat]
+        | none => []
+      let limits := (c.forceLimits[i]?).map fun l =>
+        ", ".intercalate (side "at least" l.min ++ side "at most" l.max)
       throw s!"force limit {names.getD i ""} is broken: it reaches {showF w} at the crank angle \
         {showF ψ}° ({limits.getD ""})"
     | .error (.stuck i v φ) =>

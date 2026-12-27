@@ -944,17 +944,18 @@ theorem ForceCovered.spec {S : System n} {M : Machine n B} {Ls : List (ForceLimi
 
 /-- A continuous motion with closed loops that starts in the tube of the first piece of a chain
 stays in the thin tubes of its pieces: at every angle there is a piece that follows it. -/
-theorem chain_near {S : System n} {Ls : List (Limit n)} {X : ℝ → Fin n → ℝ} :
+theorem chain_near {S : System n} {Ls : List (Limit n)} {X : ℝ → Fin n → ℝ}
+    {v : ℝ → Fin n → ℝ} (hv : S.Real v) :
     ∀ {qs : List (Piece n)} {p : Piece n} {k : ℕ}, Fits p k → chainOk S Ls p qs = true →
       ContinuousOn X (Icc (p.first k) (chainEnd k p qs)) →
-      (∀ θ ∈ Icc (p.first k) (chainEnd k p qs), S.Closes θ (X θ)) →
+      (∀ θ ∈ Icc (p.first k) (chainEnd k p qs), S.ClosesAt v θ (X θ)) →
       Tube.Near p.wR (p.centre (-(p.h : ℝ))) p.R (X (p.first k)) →
       ∀ θ ∈ Icc (p.first k) (chainEnd k p qs), ∃ e ∈ indexed k p qs,
         Fits e.2 e.1 ∧ e.2.Good S ∧ θ ∈ Icc (e.2.first e.1) (e.2.last e.1) ∧
           Tube.Near e.2.wR (e.2.centre (e.2.off e.1 θ)) (e.2.tight S) (X θ)
   | [], p, k, hk, h, hc, hcl, hn, θ, hθ => by
     simp only [chainOk] at h
-    obtain ⟨Y, hY, hN⟩ := piece_moving S.real_nominal h hk
+    obtain ⟨Y, hY, hN⟩ := piece_moving hv h hk
     simp only [Piece.ok, Bool.and_eq_true] at h
     have hg := Piece.good_of_tubeOk h.1
     have hle := first_le_last hg k
@@ -963,7 +964,7 @@ theorem chain_near {S : System n} {Ls : List (Limit n)} {X : ℝ → Fin n → �
     have h0 := hN _ ⟨le_rfl, hle⟩
     have hw : ∀ i, 0 ≤ p.wR i := fun i => by simpa [Piece.wR] using (hg.w_pos i).le
     have e0 : X (p.first k) = Y (p.first k) := by
-      refine piece_unique hg S.real_nominal hk ⟨le_rfl, hle⟩ (by rw [off_first]; exact hn)
+      refine piece_unique hg hv hk ⟨le_rfl, hle⟩ (by rw [off_first]; exact hn)
         (fun i => (h0 i).trans (mul_le_mul_of_nonneg_right (Piece.tight_lt hg).le (hw i)))
         (hcl _ ⟨le_rfl, hle⟩) (hY.closes _ ⟨le_rfl, hle⟩)
     refine ⟨(k, p), by simp [indexed], hk, hg, hθ, ?_⟩
@@ -973,8 +974,8 @@ theorem chain_near {S : System n} {Ls : List (Limit n)} {X : ℝ → Fin n → �
     simp only [chainOk, Bool.and_eq_true] at h
     obtain ⟨⟨h1, h2⟩, h3⟩ := h
     obtain ⟨m, hm, hfit, hang, hnear⟩ := joins_spec hk h2
-    obtain ⟨hle', -⟩ := chain_moving S.real_nominal hfit h3
-    obtain ⟨Y, hY, hN⟩ := piece_moving S.real_nominal h1 hk
+    obtain ⟨hle', -⟩ := chain_moving hv hfit h3
+    obtain ⟨Y, hY, hN⟩ := piece_moving hv h1 hk
     simp only [Piece.ok, Bool.and_eq_true] at h1
     have hg := Piece.good_of_tubeOk h1.1
     have hle := first_le_last hg k
@@ -989,7 +990,7 @@ theorem chain_near {S : System n} {Ls : List (Limit n)} {X : ℝ → Fin n → �
         Icc (p.first k) (chainEnd (k + m) q qs) := Icc_subset_Icc_left hle
     have h0 := hN _ ⟨le_rfl, hle⟩
     have e0 : X (p.first k) = Y (p.first k) := by
-      refine piece_unique hg S.real_nominal hk ⟨le_rfl, hle⟩ (by rw [off_first]; exact hn)
+      refine piece_unique hg hv hk ⟨le_rfl, hle⟩ (by rw [off_first]; exact hn)
         (fun i => (h0 i).trans (mul_le_mul_of_nonneg_right (Piece.tight_lt hg).le (hw i)))
         (hcl _ (sub1 ⟨le_rfl, hle⟩)) (hY.closes _ ⟨le_rfl, hle⟩)
     have hXY := hY.unique X (hc.mono sub1) (fun θ h => hcl θ (sub1 h)) e0
@@ -1003,7 +1004,7 @@ theorem chain_near {S : System n} {Ls : List (Limit n)} {X : ℝ → Fin n → �
         rw [hXY _ ⟨hle, le_rfl⟩]
         have := hN _ ⟨hle, le_rfl⟩
         rwa [off_last] at this
-      obtain ⟨e, he, hr⟩ := chain_near hfit h3 (by rw [hang]; exact hc.mono sub2)
+      obtain ⟨e, he, hr⟩ := chain_near hv hfit h3 (by rw [hang]; exact hc.mono sub2)
         (by rw [hang]; exact fun θ h => hcl θ (sub2 h)) hstart θ (by rw [hang]; exact ⟨h', hθ.2⟩)
       refine ⟨e, ?_, hr⟩
       simp only [indexed, ← hm]

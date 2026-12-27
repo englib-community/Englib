@@ -1281,6 +1281,7 @@ from .linkage import (  # noqa: F401
     linkage_certificate,
     linkage_positions,
     linkage_variant,
+    path_distance,
 )
 from .linkage_forces import (  # noqa: F401
     linkage_forces,

@@ -10,6 +10,7 @@
 | `Mechanical.Flywheel` | sizing a flywheel | **energy swing = I ωm² Cs**; the inertia found absorbs the swing asked |
 | `Mechanical.Linkage` | planar mechanisms moved by a crank: four-bar linkages, slider-cranks, several loops | **the loops close for every angle of a full turn**, on one continuous branch without a singular position; distances and angles within limits all along |
 | `Mechanical.Linkage.Force` | masses, loads and reactions of a planar mechanism at a constant speed of its crank | **pin forces and motor torque exist, are unique and stay within limits at every angle** and for every speed of a range |
+| `Mechanical.Linkage.Path` | the path of a point of a mechanism, and where a quantity is extreme | **a point stays within a distance of a wanted path at every angle of the crank**, also with a place for each angle; an extreme value is reached within a range of angles |
 | `Mechanical.Linkage.Speed` | velocities and accelerations of a planar mechanism, by the angle of its crank | **the motion of a mechanism is twice differentiable** where it is not singular, and its derivatives solve the velocity and acceleration equations |
 | `Mechanical.MEMS` | electrostatic micro-actuators | **pull-in: no balance above `8 k g³ / (27 ε A)`**, which is reached at a third of the gap |
 | `Mechanical.Machine.Bearing` | rolling bearings | life; one load that damages as much as many |

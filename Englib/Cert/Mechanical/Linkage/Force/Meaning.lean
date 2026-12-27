@@ -116,23 +116,14 @@ theorem exists_sector (θ : ℝ) : ∃ σ φ, W.InSector σ θ φ := by
 lemma vectorOk_spec {n : ℕ} {S : System n} {dx dy : Form n} {L : ℚ}
     (h : vectorOk S dx dy L = true) {θ : ℝ} {x : Fin n → ℝ} (hx : S.Closes θ x) :
     dx.eval (cos θ) (sin θ) x ^ 2 + dy.eval (cos θ) (sin θ) x ^ 2 = (L : ℝ) ^ 2 := by
-  have key : ∀ (x' y' : Form n) (k : Fin n), (match S.m k with
-      | .dot X₁ Y₁ X₂ Y₂ => sameForm X₁ x' && sameForm Y₁ y' && sameForm X₂ x' && sameForm Y₂ y'
-      | .lin _ => false) = true → S.v k = L ^ 2 →
+  have key : ∀ (x' y' : Form n) (k : Fin n), isSquareOf (S.m k) x' y' = true → S.v k = L ^ 2 →
       x'.eval (cos θ) (sin θ) x ^ 2 + y'.eval (cos θ) (sin θ) x ^ 2 = (L : ℝ) ^ 2 := by
     intro x' y' k h hv
     have hk : (S.m k).value (cos θ) (sin θ) x = ((S.v k : ℚ) : ℝ) := hx k
-    revert h
-    split
-    · next X₁ Y₁ X₂ Y₂ he =>
-      intro h
-      simp only [Bool.and_eq_true] at h
-      obtain ⟨⟨⟨a, b⟩, c⟩, d⟩ := h
-      rw [he, sameForm_spec a, sameForm_spec b, sameForm_spec c, sameForm_spec d, hv] at hk
-      simp only [Measure.value] at hk
-      push_cast at hk
-      linarith
-    · simp
+    rw [isSquareOf_spec h, hv] at hk
+    simp only [Measure.value] at hk
+    push_cast at hk
+    linarith
   simp only [vectorOk, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true] at h
   obtain ⟨k, -, hv, h | h⟩ := h
   · exact key _ _ k h hv
@@ -283,7 +274,8 @@ theorem forces : ∃ X : ℝ → Fin W.V.n → ℝ, Continuous X ∧ (∀ θ, X 
   have hstart : Tube.Near W.V.p.wR (W.V.p.centre (-(W.V.p.h : ℝ))) W.V.p.R (X α) := fun i =>
     (hs i).trans (mul_le_mul_of_nonneg_right (Piece.tight_lt hgp).le
       (by simpa [Piece.wR] using (hgp.w_pos i).le))
-  obtain ⟨e, he, hfit, hge, hin, hnear⟩ := chain_near hk W.V.hChain hc.continuousOn
+  obtain ⟨e, he, hfit, hge, hin, hnear⟩ :=
+    chain_near W.V.S.real_nominal hk W.V.hChain hc.continuousOn
     (fun θ _ => (hg θ).1) hstart θ (by rw [hend]; exact ⟨hθI.1, hθI.2.le⟩)
   -- The sector, seen from the turn that holds the angle.
   have hπ := pi_pos

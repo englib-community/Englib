@@ -248,6 +248,19 @@
           "max": {
             "$ref": "common.schema.json#/$defs/rat",
             "description": "highest value allowed (degrees for an angle)"
+          },
+          "reaches": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "with max alone: the greatest value is at least this; with min alone: the least value is at most this"
+          },
+          "between": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "with reaches: the angles of the crank (degrees) between which the extreme value is taken"
           }
         },
         "anyOf": [
@@ -262,6 +275,56 @@
             ]
           }
         ]
+      }
+    },
+    "paths": {
+      "type": "array",
+      "description": "Wanted paths of points.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "point",
+          "within",
+          "corners"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "point": {
+            "type": "string",
+            "minLength": 1
+          },
+          "within": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "the largest distance allowed"
+          },
+          "corners": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              },
+              "minItems": 2,
+              "maxItems": 3
+            },
+            "description": "[x, y] for each corner, or [angle, x, y] with the angle of the crank there"
+          },
+          "between": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "for corners without angles: the angles of the crank (degrees) between which the path is asked"
+          }
+        }
       }
     }
   }

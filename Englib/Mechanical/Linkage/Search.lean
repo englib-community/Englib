@@ -141,8 +141,7 @@ def pieceAt (S : System n) (odd : Bool) (t₀ h : Rat) (guess : FloatArray) : Op
   -- With tolerances, each joint has a size of its own: how far they move it, the farther of its two
   -- coordinates (a thin tube along one of them would be left at once).
   let drift := tab n fun i => if h : i < n then
-    (List.finRange n).foldl (fun a k => a + (Y.get! (i * n + k.val)).abs * toFloat (S.tol k).abs) 0
-    else 0
+    toFloat (sumQ fun k => toRat ky (Y.get! (i * n + k)).abs * (S.tol k).abs) else 0
   let widths : Vector Rat n := Vector.ofFn fun i => if top drift > 0 then
     max leastSize (Approx.round 12 (max (drift.get! i) (drift.get! (i ^^^ 1)) / top drift)) else 1
   let p := { base with x := (fun i => final[i]), w := fun i => widths[i] }
@@ -163,8 +162,8 @@ before it. -/
 def Piece.receive (p : Piece n) (S : System n) (q : Piece n) : Piece n :=
   if S.exact then p else
     let r := q.tight S
-    let need := (List.finRange n).foldl (fun a i => max a
-      (((evalQ q.h (q.x i) - evalQ (-p.h) (p.x i)).abs + r * q.w i) / p.w i)) 0
+    let need := Piece.maxOver fun i =>
+      ((evalQ q.h (q.x i) - evalQ (-p.h) (p.x i)).abs + r * q.w i) / p.w i
     if need ≤ p.R then p else { p with R := Approx.round 12 (toFloat need * tubeSlack) }
 
 /-- Why the search stopped. -/
@@ -204,6 +203,9 @@ def firstHalf : Rat := 1 / 16
 
 /-- Half the width of the widest piece. -/
 def widest : Rat := 1 / 4
+
+/-- The same where the joints must be followed closely: for paths and accelerations. -/
+def closeWidth : Rat := 1 / 16
 
 /-- Pieces allowed. -/
 def maxPieces : Nat := 4000
