@@ -1,0 +1,38 @@
+---
+layout: "package"
+permalink: "englib/"
+description: >-
+  Checks engineering calculations with proofs that the Lean theorem prover
+  verifies: linear systems, vibration, design formulas, linear programs,
+  differential equations, neural networks and hundreds of other models. A stored
+  proof guards the calls of a function. The proof checker is a separate program,
+  which englib.setup downloads when you ask for it.
+icon: ""
+links:
+- icon: "far fa-copyright"
+  label: "Apache-2.0"
+  url: "https://github.com/englib-community/Englib/blob/main/LICENSE"
+- icon: "fas fa-rss"
+  label: "news"
+  url: "https://github.com/englib-community/Englib/releases"
+- icon: "fas fa-code-branch"
+  label: "repository"
+  url: "https://github.com/englib-community/Englib"
+- icon: "fas fa-book"
+  label: "package documentation"
+  url: "https://englib-community.github.io/Englib/other-languages.html"
+- icon: "fas fa-bug"
+  label: "report a problem"
+  url: "https://github.com/englib-community/Englib/issues"
+maintainers:
+- name: "Alter Ego Engineering and the Englib contributors"
+  contact:
+versions:
+- id: "0.0.0"
+  date: "0000-00-00"
+  sha256: "SHA256"
+  url: "https://github.com/englib-community/Englib/releases/download/v0.0.0/englib-octave-0.0.0.tar.gz"
+  depends:
+  - "octave (>= 7.0.0)"
+  - "pkg"
+---

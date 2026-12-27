@@ -9,11 +9,19 @@ warren_truss: warren_truss.f90
 noise_dose: englib.f90 noise_dose.f90
 	$(FC) $(FFLAGS) -o $@ englib.f90 noise_dose.f90
 
+guarded_pump stored_proofs_test: %: englib.f90 %.f90
+	$(FC) $(FFLAGS) -o $@ $^
+
+# The same tests with the options that let a compiler assume that there is no NaN, and a processor
+# read tiny numbers as 0: the checks of the ranges must not depend on them.
+stored_proofs_fast: englib.f90 stored_proofs_test.f90
+	$(FC) -Ofast -o $@ $^
+
 run: warren_truss
 	./warren_truss 4
 
 clean:
-	rm -f warren_truss noise_dose *.mod *.json
+	rm -f warren_truss noise_dose guarded_pump stored_proofs_test stored_proofs_fast *.mod *.json
 	rm -rf arrays
 
 .PHONY: run clean

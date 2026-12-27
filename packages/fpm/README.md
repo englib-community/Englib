@@ -10,7 +10,9 @@ repository, which fpm needs for a git dependency; `src/englib.f90` links to
 englib = { git = "https://github.com/englib-community/Englib", tag = "vX.Y.Z" }
 ```
 
-then `use englib` (see the comments at the top of `englib.f90`). fpm does not download
+then `use englib`: `call require(cert)` stops the program unless a certificate is proved, and a
+`type(proof)` checks the inputs of a function that was proved once (see the comments at the top of
+`englib.f90`). fpm does not download
 programs, so the checker comes from elsewhere: `pip install englib-check`, the archive of the
 GitHub release, or the CMake package (`packages/cmake`), which holds both. `check()` runs the
 program in `ENGLIB_CHECK`, else `ENGLIB_HOME/scripts/englib-check`, else `englib-check` on the

@@ -1,0 +1,163 @@
+name: MATLAB toolbox and Octave package
+
+# NEVER RUN YET: written from the documentation of MATLAB and of matlab-actions, without MATLAB.
+#
+# Tests the functions of matlab/ on several releases of MATLAB, on Linux and Windows, then builds the
+# MATLAB toolbox (.mltbx) and the Octave package as artifacts of the run. It is started by hand only,
+# and publishes nothing: packages/README.md says what a person does with the files.
+#
+# matlab-actions/setup-matlab gives a public repository a license by itself (from R2021a on), but not
+# for the interfaces to other languages (py. in MATLAB). Englib does not use these: it starts Python
+# and the checker as programs.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release to package, such as 0.9.5 (its GitHub release must be published)"
+        required: true
+      checker_run:
+        description: "Take the programs from this run of checker.yml, not from the release (tests)"
+        required: false
+        default: ""
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  VERSION: ${{ inputs.version }}
+  CHECKER_RUN: ${{ inputs.checker_run }}
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  stage:
+    name: Stage both packages and test the Octave one
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: The files of the packages, from the archives of the release
+        run: |
+          scripts/release_archives.sh "$VERSION" "$RUNNER_TEMP/archives"
+          python3 packages/stage_matlab.py --version "$VERSION" \
+            --archives "$RUNNER_TEMP/archives" --out "$RUNNER_TEMP/stage"
+          cp -r "$RUNNER_TEMP/archives" "$RUNNER_TEMP/stage/archives"
+      - name: Install the Octave package in an empty folder and test it
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq octave
+          octave --version | head -1
+          linux="$RUNNER_TEMP/archives/englib-check-$VERSION-linux-x86_64"
+          tar -xf "$linux.tar.xz" -C "$RUNNER_TEMP"
+          export ENGLIB_CHECK="$RUNNER_TEMP/englib-check-$VERSION-linux-x86_64/englib-check"
+          packages/octave/try.sh "$RUNNER_TEMP/stage/octave/englib-octave-$VERSION.tar.gz" \
+            "$linux.tar.xz"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: stage
+          path: ${{ runner.temp }}/stage
+
+  test:
+    name: MATLAB ${{ matrix.release }} (${{ matrix.runner }})
+    needs: stage
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            release: R2021a          # the oldest one that setup-matlab installs
+            platform: linux-x86_64
+          - runner: ubuntu-24.04
+            release: R2023b
+            platform: linux-x86_64
+          - runner: ubuntu-24.04
+            release: latest
+            platform: linux-x86_64
+          - runner: windows-2025
+            release: R2023b
+            platform: windows-x86_64
+          - runner: windows-2025
+            release: latest
+            platform: windows-x86_64
+    env:
+      PLATFORM: ${{ matrix.platform }}
+      STAGE: ${{ github.workspace }}/stage
+    steps:
+      - name: Keep the files as committed (a CRLF changes their SHA-256)
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: stage
+          path: stage
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --quiet numpy scipy
+      - uses: matlab-actions/setup-matlab@v3
+        with:
+          release: ${{ matrix.release }}
+      - name: The files of the toolbox, with englib.setup, the tests and the example
+        uses: matlab-actions/run-command@v3
+        with:
+          command: >-
+            disp(version);
+            stage = getenv('STAGE');
+            addpath(fullfile(stage, 'matlab', 'toolbox'));
+            addpath(fullfile(stage, 'matlab', 'toolbox', 'examples', 'matlab'));
+            englib.setup('archive', fullfile(stage, 'archives', ['englib-check-' getenv('VERSION')
+            '-' getenv('PLATFORM') '.tar.xz']));
+            englib_test;
+            guarded_pump;
+            assertSuccess(runtests('proofsTest'));
+            setenv('ENGLIB_CHECK', englib.setup());
+            rmpath(fullfile(stage, 'matlab', 'toolbox'));
+            rmpath(fullfile(stage, 'matlab', 'toolbox', 'examples', 'matlab'));
+            clear all;
+            cd(fullfile('examples', 'matlab'));
+            englib_test('python');
+            daily_usage
+
+  toolbox:
+    name: Build the toolbox (an artifact only)
+    needs: [stage, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      STAGE: ${{ github.workspace }}/stage
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: stage
+          path: stage
+      - uses: matlab-actions/setup-matlab@v3
+        with:
+          release: latest
+      - name: Build it, install it, and run the example of the installed copy
+        uses: matlab-actions/run-command@v3
+        with:
+          command: >-
+            addpath(fullfile('packages', 'matlab'));
+            file = fullfile(getenv('STAGE'), ['Englib-' getenv('VERSION') '.mltbx']);
+            buildToolbox(fullfile(getenv('STAGE'), 'matlab', 'toolbox'), getenv('VERSION'), file);
+            matlab.addons.toolbox.installToolbox(file);
+            disp(which('guarded_pump'));
+            guarded_pump;
+            englib.setup
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: |
+            stage/Englib-*.mltbx
+            stage/octave/*

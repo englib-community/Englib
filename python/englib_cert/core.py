@@ -1617,6 +1617,7 @@ def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
     The checker is ``checker`` (a path to ``englib-check``), else the container image ``image``
     or ``ENGLIB_IMAGE`` (for example ``ghcr.io/englib-community/englib-check:0.8.0``, run with
     ``docker``, or the program named by ``ENGLIB_CONTAINER_TOOL``, such as ``podman``), else the
+    program in the environment variable ``ENGLIB_CHECK``, as in the other languages, else the
     compiled checker of the package ``englib-check`` when it is installed (``pip install
     "englib-cert[check]"``), else ``scripts/englib-check`` of the checkout ``ENGLIB_HOME``. With an image, nothing needs to be
     installed but the container tool: the certificates are copied to a temporary folder that the
@@ -1630,7 +1631,8 @@ def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
     """
     image = None if checker else (image or ENGLIB_IMAGE)
     if not image:
-        checker = checker or _installed_checker() or ENGLIB_HOME / "scripts" / "englib-check"
+        checker = checker or os.environ.get("ENGLIB_CHECK") or _installed_checker() or \
+            ENGLIB_HOME / "scripts" / "englib-check"
         if not Path(checker).exists():
             raise RuntimeError(f"englib-check not found at {checker}: set ENGLIB_HOME to a "
                                "built Englib checkout (lake exe cache get && lake build), pass "

@@ -18,8 +18,39 @@ the SHA-256 published with it; nothing here builds the checker.
 - `fpm/`: the Fortran helper as an fpm package (the manifest is `fpm.toml` at the root, as git
   dependencies need it); fpm brings no program, so the checker comes from another package.
 
+- `matlab/`: the MATLAB toolbox `Englib-X.Y.Z.mltbx`, from `matlab/+englib` and a few examples.
+  `stage_matlab.py` stages its files, `matlab/buildToolbox.m` packs them (MATLAB R2023a or later).
+  **Not tested in MATLAB yet**: `.github/workflows/matlab.yml` does this, and has never run.
+- `octave/`: the Octave package `englib-octave-X.Y.Z.tar.gz` from the same functions, and
+  `englib.yaml`, its entry for the list of Octave packages. `stage_matlab.py` makes both, and
+  `octave/try.sh` installs and tests the archive. These two packages hold no program (the MATLAB
+  File Exchange refuses them): the user calls `englib.setup`, which downloads the checker of the
+  same release and compares its SHA-256 with the one written in the package.
+
 The versions here are `0.0.0`: `python3 packages/stage.py --version X.Y.Z --archives DIR --out
 OUT` writes the packages of release X.Y.Z from its archives (`scripts/release_archives.sh`
 downloads them). `.github/workflows/npm.yml`, `crates.yml`, `maven.yml` and `cmake.yml` do this,
 test the packages on each platform and publish them when the GitHub release is published
 (`cmake.yml` attaches the CMake package to the release).
+
+## MATLAB and Octave: the first publication, by hand
+
+```bash
+scripts/release_archives.sh X.Y.Z archives
+python3 packages/stage_matlab.py --version X.Y.Z --archives archives --out out
+packages/octave/try.sh out/octave/englib-octave-X.Y.Z.tar.gz       # needs Octave
+```
+
+1. **Test in MATLAB.** Start the workflow `matlab.yml` by hand for a published release, and mend what
+   it finds. It tests several releases of MATLAB on Linux and Windows, and gives the `.mltbx` and
+   the Octave archive as artifacts. It attaches and publishes nothing.
+2. **Attach both files to the GitHub release**: `Englib-X.Y.Z.mltbx` and
+   `englib-octave-X.Y.Z.tar.gz`, the same bytes as those whose SHA-256 is in `englib.yaml`.
+3. **File Exchange** (https://www.mathworks.com/matlabcentral/fileexchange/), once: sign in with a
+   MathWorks account, press Publish, connect the GitHub repository and choose GitHub Releases.
+   Connect it rather than upload the file: a file that is uploaded must have a BSD license, and
+   Englib has Apache-2.0. Later releases are taken over by themselves when the `.mltbx` is attached;
+   its version must be that of the release.
+4. **Octave packages** (https://github.com/gnu-octave/packages), once: open a pull request that adds
+   `out/octave/englib.yaml` as `packages/englib.yaml`. For a later release, another one that adds
+   the new version at the top of `versions`.

@@ -9,7 +9,7 @@ says "normal" or "alarm": the greater output wins. The claim is that inside the 
 raises a false alarm. The numbers are invented.
 
 [C++](#c) · [Rust](#rust) · [Java](#java) · [TypeScript and JavaScript](#typescript-and-javascript) ·
-[Fortran](#fortran) · [MATLAB](#matlab) · [Octave](#octave)
+[Fortran](#fortran) · [MATLAB and Octave](#matlab-and-octave)
 
 ## Prepare the proof once
 
@@ -80,8 +80,8 @@ When a program loads a stored proof, it first checks that the file agrees with i
 runs the checker on the certificate, once. This is the mode `check`, and the default.
 
 A program in service sets `ENGLIB_MODE=stored`, or gives this mode when it loads the proof. The checker
-does not run then, and **the files are trusted**. So let your tests run in the mode `check`: for C++, Rust,
-Java and TypeScript there is one call for a whole folder.
+does not run then, and **the files are trusted**. So let your tests run in the mode `check`: for all languages but
+Fortran there is one call for a whole folder.
 
 No reader here compares the network and the claim of a stored proof with those of its certificate. The
 Python reader does. [Stored proofs](stored-proofs.md) describes the file and every check.
@@ -198,12 +198,90 @@ The whole program: [`guarded_pump.ts`](../examples/typescript/guarded_pump.ts).
 
 ## Fortran
 
-TODO: the same story, with `englib.f90`.
+One module, [`englib.f90`](../examples/fortran/englib.f90), without dependencies: copy it, or use fpm ([`packages/fpm`](../packages/fpm/README.md)) or CMake:
 
-## MATLAB
+```fortran
+use englib
+type(proof) :: pump
 
-TODO: the same story, with `matlab/+englib`.
+call pump%load("englib_proofs/pump.json")
 
-## Octave
+call pump%require([flow, vibration])    ! stops the program if this call is not covered
+y = network(flow, vibration)
+```
 
-TODO: what differs from MATLAB.
+```text
+ERROR STOP englib: vibration = 0.4 is outside the proved range, 0 to 0.30000001192092896: nothing is proved for this call (pump)
+```
+
+To go on instead of stopping, ask for the status, as with `allocate`:
+
+```fortran
+call pump%require([flow, vibration], stat, message)
+if (stat == englib_outside_proof) y = fallback(flow, vibration)
+```
+
+`pump%covers(x)` is `.true.` or `.false.`; both take real32 and real64, and a matrix with one call in each
+column. Give the numbers in the kind that your function reads. NaN is refused also with `-Ofast`.
+`pump%load(file, inputs=["flow     ", "vibration"])` notices when your program has the inputs in another
+order.
+
+Any certificate, written with exact numbers, is checked in one line:
+
+```fortran
+call require(obj([kv("kind", "noise-dose"), kv("country", "US"), kv("law", "29-cfr-1910-95"), &
+                  kv("periods", arr([obj([kv("level", q(90)), kv("hours", q(4))]), &
+                                     obj([kv("level", q(95)), kv("hours", q(2))])]))]))
+```
+
+`call require("results/beam.cert.json")` does it for a file. `stat` is `englib_ok`, `englib_not_proven`,
+`englib_outside_proof`, `englib_stale_proof`, `englib_checker_missing` or `englib_invalid_input`. Tested
+with gfortran 13.3; the module runs the checker with POSIX commands, so on Linux and macOS.
+
+## MATLAB and Octave
+
+Add the folder `matlab` of the repository to the path (`addpath`), and install the checker
+(`pip install englib-check`):
+
+```matlab
+pump = englib.loadProof('englib_proofs/pump.json')      % shows the claim and the ranges
+answer = pump.guard(@network);                          % your function of flow and vibration
+
+[normal, alarm] = answer(0.5, 0.2);     % runs network(0.5, 0.2)
+answer(0.5, 0.4);                       % error englib:OutsideProof
+```
+
+```text
+vibration = 0.4 is outside the proved range, 0 to 0.30000001192092896: nothing is proved for this call ("pump")
+```
+
+`answer` is an ordinary function handle: it takes arrays, and gives all outputs. This proof is about
+single precision, so the guard rounds the inputs to `single` first, and `network` computes in single. NaN
+is never inside. `T(pump.covers(T), :)` keeps the rows of a table that are covered (tables only in
+MATLAB; elsewhere `pump.covers(flow, vibration)` takes arrays).
+
+Any certificate is checked in one line. Nothing happens if it is proved:
+
+```matlab
+day = struct('kind', 'noise-dose', 'country', 'US', 'law', '29-cfr-1910-95', ...
+             'periods', struct('level', {90 95}, 'hours', {4 2}));
+englib.require(day)
+```
+
+As a test, `englib.require('englib_proofs')` lets the checker prove all stored proofs of a folder again.
+In MATLAB it is a line in a test function of matlab.unittest
+([`proofsTest.m`](../examples/matlab/proofsTest.m)); in Octave, a line in a script.
+
+| Error identifier | Meaning |
+|---|---|
+| `englib:NotProven` | the checker refused; the claim may still be true |
+| `englib:Disproved` | the claim is false, with inputs that break it (`englib.within`) |
+| `englib:OutsideProof` | this call is not covered |
+| `englib:StaleProof` | the stored proof is missing, damaged or edited |
+| `englib:CheckerMissing` | no checker, or no clear answer: nothing is decided |
+| `englib:InvalidInput` | the call itself is wrong; the message says what to write |
+
+`help englib.require` and `help englib.loadProof` say more. These functions need the checker and no
+Python; the checks of ordinary results ([daily usage](daily-usage.md#matlab-and-octave)) need Python too.
+They are tested in Octave 8.4, and written for MATLAB R2016b or later, **where they have not been tested
+yet**.
