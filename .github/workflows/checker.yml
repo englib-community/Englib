@@ -103,9 +103,12 @@ jobs:
             for f in initialize runtime_initialize meta_initialize; do
               printf 'void *%s_englib_Englib_Run_Deriving(void) { abort(); }\n' "$f" >> stub.c
             done
+            # The start of CaDiCaL, a SAT solver that nothing uses, becomes a stub that does nothing.
+            printf 'void __wrap_initialize_cadical(void) {}\n' >> stub.c
             "$bin/clang.exe" -c -O2 -o stub.o stub.c
             grep -v -E 'Run[\\/]+Deriving\.c\.o' .lake/build/bin/$EXE.rsp > relink.rsp
-            "$bin/clang.exe" -o "out/$EXE" @relink.rsp stub.o
+            "$bin/clang.exe" -o "out/$EXE" @relink.rsp stub.o \
+              -Wl,--wrap=initialize_cadical
           fi
           if command -v strip > /dev/null; then strip "out/$EXE"; fi
           ls -l ".lake/build/bin/$EXE" "out/$EXE"

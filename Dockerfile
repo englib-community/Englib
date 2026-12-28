@@ -10,7 +10,7 @@
 
 FROM debian:bookworm-slim AS build
 RUN apt-get update \
- && apt-get install -y --no-install-recommends binutils ca-certificates curl git \
+ && apt-get install -y --no-install-recommends binutils ca-certificates curl git python3 \
  && rm -rf /var/lib/apt/lists/*
 ENV PATH=/root/.elan/bin:$PATH
 WORKDIR /englib
@@ -21,9 +21,8 @@ COPY . .
 # library. Building it needs Mathlib's sources (a dependency of the package), not its cache.
 RUN curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
       | sh -s -- -y --default-toolchain none \
- && lake build englib-check \
  && mkdir -p /out \
- && strip -o /out/englib-check .lake/build/bin/englib-check \
+ && python3 scripts/build_checker.py -o /out/englib-check \
  && cp LICENSE NOTICE DISCLAIMER.md /out/
 
 FROM gcr.io/distroless/cc-debian12:nonroot

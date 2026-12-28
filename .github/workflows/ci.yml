@@ -128,7 +128,7 @@ jobs:
       # The checker as one native program: a few MB, no Mathlib, the interpreter's answers.
       - name: Native checker (size, no Mathlib, the same answers as the interpreter)
         run: |
-          lake build englib-check
+          python3 scripts/build_checker.py
           python3 scripts/check_light.py
       - name: Custom builds of the checker (the same answers, the other kinds refused)
         run: python3 scripts/check_custom.py

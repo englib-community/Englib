@@ -30,11 +30,13 @@ ROOT = Path(__file__).resolve().parent.parent
 CERT = ROOT / "Englib" / "Cert"
 WORK = ROOT / ".lake" / "custom"
 KIND = re.compile(r'kind := "([a-z0-9-]+)"')
-#: The linker's options in lakefile.toml that drop the code nothing calls.
-LINK_ARGS = ["-Wl,--gc-sections", "-Wl,--wrap=initialize_cadical",
-             "-Wl,--defsym=__wrap_initialize_cadical=englib_no_cadical"]
-#: The same options as lakefile.toml writes them.
-GC_LINE = 'moreLinkArgs = ["{}", "{}",\n  "{}"]'.format(*LINK_ARGS)
+#: The linker's option in lakefile.toml that drops the code nothing calls.
+GC_LINE = 'moreLinkArgs = ["-Wl,--gc-sections"]'
+#: On Linux, leave out CaDiCaL, a SAT solver that Lean's runtime starts and nothing uses: the call
+#: that starts it goes to `noCaDiCaL` in CheckCert.lean. Other systems' linkers have no `--defsym`;
+#: .github/workflows/checker.yml does the same for Windows with a stub.
+NO_CADICAL = ["-Wl,--wrap=initialize_cadical",
+              "-Wl,--defsym=__wrap_initialize_cadical=englib_no_cadical"]
 
 MAIN = """module
 
@@ -101,8 +103,9 @@ def main_file(chosen: list[str]) -> str:
 def lakefile(custom: bool) -> str:
     """lakefile.toml with the link options of this system, and the custom target."""
     text = (ROOT / "lakefile.toml").read_text(encoding="utf-8")
-    args = ["-Wl,-dead_strip"] if sys.platform == "darwin" else list(LINK_ARGS)
+    args = ["-Wl,-dead_strip" if sys.platform == "darwin" else "-Wl,--gc-sections"]
     if sys.platform == "linux":
+        args += NO_CADICAL
         args.append(f"-Wl,-T,{ROOT / 'scripts' / 'startup.ld'}")
     line = "moreLinkArgs = [" + ", ".join(f"'{a}'" for a in args) + "]"
     if GC_LINE not in text:

@@ -45,10 +45,9 @@ globs = ["Tests.+"]
 # archives, the wheels of `englib-check` and the container image hold it; `scripts/englib-check`
 # runs the same code in the interpreter. `--gc-sections` drops the code nothing calls (Lean's
 # compiler, linked in but never started); macOS's linker calls it `-dead_strip`, which
-# scripts/build_checker.py puts in its place there. `--wrap` and `--defsym` leave out a SAT
-# solver that Lean's runtime starts and nothing uses (`noCaDiCaL` in CheckCert.lean).
+# scripts/build_checker.py puts in its place there. The program that is released is built with that
+# script, which on Linux also leaves out a SAT solver that nothing uses, 1.4 MB.
 [[lean_exe]]
 name = "englib-check"
 root = "CheckCert"
-moreLinkArgs = ["-Wl,--gc-sections", "-Wl,--wrap=initialize_cadical",
-  "-Wl,--defsym=__wrap_initialize_cadical=englib_no_cadical"]
+moreLinkArgs = ["-Wl,--gc-sections"]

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the native checker (`englib-check`, CheckCert.lean): small, and the same answers.
 
-    lake build englib-check && python3 scripts/check_light.py
+    python3 scripts/build_checker.py && python3 scripts/check_light.py
 
 1. Its size, stripped and compressed, is printed, and must stay under `MAX_STRIPPED_MB`; it must
    contain no code of Mathlib or of Lean's elaborator (that would mean that a run-time module
@@ -110,7 +110,8 @@ def main() -> int:
     syms = subprocess.run(["nm", str(BIN)], capture_output=True, text=True).stdout
     found = sorted({m.group(0) for m in FORBIDDEN.finditer(syms)})
     if found:
-        print(f"FAIL: code of Mathlib, of Lean's elaborator or of CaDiCaL in the program: {found[:5]}")
+        print(f"FAIL: code of Mathlib, of Lean's elaborator or of CaDiCaL in the program: {found[:5]}; "
+              "was it built with scripts/build_checker.py?")
         bad += 1
     interp = subprocess.run([str(ROOT / "scripts" / "englib-check"), "--json", *files],
                             capture_output=True, text=True, cwd=ROOT)

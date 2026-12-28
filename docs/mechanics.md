@@ -869,7 +869,8 @@ print(crank_pin(1251).summary)
 at every angle of the crank, at 100 rad/s, the forces in the pins and guides and the torque exist, are unique and keep every limit; nearest to its limit seen: crank pin 1235.42102 at 7.152668°
 ```
 
-**Read the answer.** 1251 N is enough at every angle. A pin good for 1249 N is refused.
+**Read the answer.** 1251 N is enough at every angle. A pin good for 1249 N is refused. The value "seen" is only the largest at the few angles
+that the message looks at, so it can be below the true maximum of 1250 N. The proof is about the limit, and covers all angles.
 
 **The real one** is the compressor of the drawing ([`linkage_forces.py`](../examples/python/linkage_forces.py)): masses, weight, and the push of the
 gas. When the valve opens, the pressure jumps for an instant. A calculation every 5° finds at most **1666 N**. The true
