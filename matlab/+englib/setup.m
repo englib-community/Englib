@@ -55,7 +55,8 @@ function program = setup(varargin)
 
   if isfield(option, 'archive')
     archive = englib.internal.tochar(option.archive);
-    if ~ischar(archive) || ~englib.internal.filethere(archive), failed('there is no such archive'); end
+    if ~ischar(archive), failed('the archive must be the name of a file'); end
+    if ~englib.internal.filethere(archive), failed(['there is no archive ' archive]); end
   else
     url = ['https://github.com/englib-community/Englib/releases/download/v' version '/' top ...
            '.tar.xz'];
