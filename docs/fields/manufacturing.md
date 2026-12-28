@@ -8,6 +8,7 @@
 | `Manufacturing.Bezier` | curves in CAD (Bézier) | **the curve stays inside its control points**; it starts and ends on them |
 | `Manufacturing.Capability` | can this machine make this part? | **every value a part needs is within its machine's limits** |
 | `Manufacturing.Casting` | when a casting freezes (Chvorinov) | **a riser with a larger modulus freezes after the casting** |
+| `Manufacturing.Cnc` | the moves of a milling program against the travel of a machine and prisms of obstacles | **at every point of every move the tool is in the travel of the machine and touches no obstacle**; rapid moves are taken as the whole box of their ends |
 | `Manufacturing.Cnc.Defs` | the lines of a 3-axis milling program (G0, G1, spindle, tools, offsets) read as moves | **what a program orders is defined by one function**; every code outside the subset is refused, with its line |
 | `Manufacturing.DimensionChain` | dimensions on a drawing, tolerance stack-up | **every feature placed exactly once** (no missing, no redundant dimension); **the worst case meets each limit, and can happen** |
 | `Manufacturing.FeatureControl` | GD&T frames on a drawing, checked against rule data | **every frame obeys the rule set given**: defined datums, none twice, a datum exactly when the symbol's rule asks; the rule set carries its sources and a review flag |

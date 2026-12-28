@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/cnc-program.schema.json",
+  "title": "Englib CNC program certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "unit",
+    "program",
+    "start",
+    "offsets",
+    "machine",
+    "tools",
+    "obstacles"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "cnc-program"
+    },
+    "unit": {
+      "const": "mm",
+      "description": "Lengths are in millimetres, with at most three decimals."
+    },
+    "program": {
+      "type": "string",
+      "description": "The text of the program (G-code)."
+    },
+    "programSha256": {
+      "type": "string",
+      "description": "The SHA-256 of the program file, to tie the certificate to it."
+    },
+    "start": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Where the tool tip is before the first line, in the machine's coordinates."
+    },
+    "offsets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^G5[4-9]$"
+          },
+          "at": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "The machine position of the work zero."
+          }
+        }
+      }
+    },
+    "machine": {
+      "type": "object",
+      "required": [
+        "travel",
+        "maxFeed",
+        "spindle"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "travel": {
+          "type": "object",
+          "required": [
+            "min",
+            "max"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "min": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            },
+            "max": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            }
+          }
+        },
+        "maxFeed": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "Millimetres per minute."
+        },
+        "spindle": {
+          "type": "object",
+          "required": [
+            "min",
+            "max"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "min": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "max": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          }
+        }
+      }
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "number",
+          "cylinders"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "name": {
+            "type": "string"
+          },
+          "cylinders": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "radius",
+                "bottom",
+                "top"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "radius": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                },
+                "bottom": {
+                  "$ref": "common.schema.json#/$defs/rat",
+                  "description": "Height of the bottom above the tip."
+                },
+                "top": {
+                  "$ref": "common.schema.json#/$defs/rat",
+                  "description": "Height of the top above the tip."
+                },
+                "cutting": {
+                  "type": "boolean",
+                  "description": "The cutting part: it may enter stock when it cuts."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "obstacles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "z",
+          "triangles"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "z": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "Lowest and highest height."
+          },
+          "triangles": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                }
+              }
+            }
+          },
+          "stock": {
+            "type": "boolean",
+            "description": "Stock: the cutting part may enter it when it cuts."
+          }
+        }
+      }
+    }
+  }
+}

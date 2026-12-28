@@ -79,6 +79,7 @@
         "circuit-topology",
         "clash",
         "clock-bias",
+        "cnc-program",
         "cohort-convergence",
         "column",
         "column-capacity",
@@ -1573,6 +1574,21 @@
       },
       "then": {
         "$ref": "clock-bias.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "cnc-program"
+          }
+        }
+      },
+      "then": {
+        "$ref": "cnc-program.schema.json"
       }
     },
     {

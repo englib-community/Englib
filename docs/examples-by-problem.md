@@ -126,6 +126,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 ## Machines and mechanical parts
 
 - Does a ball bearing last through its duty? [`bearing.py`](../examples/python/bearing.py)
+- Does a milling program stay within the machine and clear of the clamps? [`cnc_program.py`](../examples/python/cnc_program.py)
 - Does a belt carry enough grain? [`conveyor.py`](../examples/python/conveyor.py)
 - Does a point of a linkage follow the wanted line, and where does a stroke end? [`coupler_curve.py`](../examples/python/coupler_curve.py)
 - Can a crack found in a steel part grow suddenly? [`crack.py`](../examples/python/crack.py)

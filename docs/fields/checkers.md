@@ -676,6 +676,8 @@
 | `Cert.Manufacturing.Capability` | [`"machines"`](../kinds/machines.md) |
 | `Cert.Manufacturing.CastingRiser.Meaning` | Casting riser certificates: what a verified one means |
 | `Cert.Manufacturing.CastingRiser` | [`"casting-riser"`](../kinds/casting-riser.md) |
+| `Cert.Manufacturing.CncProgram.Meaning` | CNC program certificates: what a verified one means |
+| `Cert.Manufacturing.CncProgram` | [`"cnc-program"`](../kinds/cnc-program.md) |
 | `Cert.Manufacturing.DimensionChain.Meaning` | Dimension-chain certificates: what a verified one means |
 | `Cert.Manufacturing.DimensionChain` | [`"dimension-chain"`](../kinds/dimension-chain.md) |
 | `Cert.Manufacturing.Effectiveness.Meaning` | Overall equipment effectiveness certificates: what a verified one means |

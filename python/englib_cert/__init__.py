@@ -79,6 +79,7 @@ kind                                   producers
 ``circuit-topology``                   ``circuit_topology_certificate``
 ``clash``                              ``clash_certificate``
 ``clock-bias``                         ``clock_bias_certificate``
+``cnc-program``                        ``cnc_program_certificate``
 ``cohort-convergence``                 ``cohort_convergence_certificate``
 ``column``                             ``column_certificate``
 ``column-capacity``                    ``column_capacity_certificate``
@@ -854,6 +855,12 @@ from .civil import (  # noqa: F401
     statics_matrix,
     storeys_certificate,
     to_certificate,
+)
+from .cnc_program import (  # noqa: F401
+    box_obstacle,
+    cnc_program_certificate,
+    end_mill,
+    polygon_obstacle,
 )
 from .communications import (  # noqa: F401
     erlang_certificate,

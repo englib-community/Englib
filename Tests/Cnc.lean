@@ -60,3 +60,22 @@ def refused (s : String) : Option String := match parse cfg s with
 #guard refused "G21\nM6" == some "line 2: M6 without a tool (T)"
 #guard refused "G21\nG0 G1 X1" == some "line 2: two motion codes (G0, G1) on one line"
 #guard (refused "G21\nG0 X1.500000") == none
+
+open Englib.Core.Clearance in
+/-- A prism of the tests: a unit square on a base `n`, between heights 0 and 5, as two triangles. -/
+def prismsAt (n : Int) : List Prism :=
+  [⟨⟨⟨n, 0⟩, ⟨n + 1, 0⟩, ⟨n + 1, 1⟩⟩, 0, 5⟩, ⟨⟨⟨n, 0⟩, ⟨n + 1, 1⟩, ⟨n, 1⟩⟩, 0, 5⟩]
+
+open Englib.Core.Clearance in
+/- The tree built from a list holds exactly that list, in order, and its boxes are in order. -/
+#guard (Tree.ofList 7 ((List.range 7).flatMap (prismsAt ·))).prisms ==
+  (List.range 7).flatMap (prismsAt ·)
+open Englib.Core.Clearance in
+#guard (Tree.ofList 14 ((List.range 7).flatMap (prismsAt ·))).ok
+
+open Englib.Core.Clearance in
+/- A move beside a row of prisms: 3 units away is clear for a radius of 2, 1 unit away is not; a
+move above them is clear, whatever the radius. -/
+#guard (Tree.ofList 14 (prismsAt 0)).clear ⟨-3, 0⟩ ⟨-3, 1⟩ 2 0 5 &&
+  !(Tree.ofList 14 (prismsAt 0)).clear ⟨-1, 0⟩ ⟨-1, 1⟩ 2 0 5 &&
+  (Tree.ofList 14 (prismsAt 0)).clear ⟨0, 0⟩ ⟨1, 1⟩ 100 6 9

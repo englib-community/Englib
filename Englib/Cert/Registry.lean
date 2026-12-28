@@ -339,6 +339,7 @@ public import Englib.Cert.Manufacturing.BoxStack
 public import Englib.Cert.Manufacturing.BuildTime
 public import Englib.Cert.Manufacturing.Capability
 public import Englib.Cert.Manufacturing.CastingRiser
+public import Englib.Cert.Manufacturing.CncProgram
 public import Englib.Cert.Manufacturing.DimensionChain
 public import Englib.Cert.Manufacturing.Effectiveness
 public import Englib.Cert.Manufacturing.FeatureControl
@@ -819,6 +820,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.ManufacturingBuildTime.kinds,
   Englib.Cert.Kinds.ManufacturingCapability.kinds,
   Englib.Cert.Kinds.ManufacturingCastingRiser.kinds,
+  Englib.Cert.Kinds.ManufacturingCncProgram.kinds,
   Englib.Cert.Kinds.ManufacturingDimensionChain.kinds,
   Englib.Cert.Kinds.ManufacturingEffectiveness.kinds,
   Englib.Cert.Kinds.ManufacturingFeatureControl.kinds,

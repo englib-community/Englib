@@ -787,6 +787,8 @@ public import Englib.Cert.Manufacturing.Capability
 public import Englib.Cert.Manufacturing.Capability.Meaning
 public import Englib.Cert.Manufacturing.CastingRiser
 public import Englib.Cert.Manufacturing.CastingRiser.Meaning
+public import Englib.Cert.Manufacturing.CncProgram
+public import Englib.Cert.Manufacturing.CncProgram.Meaning
 public import Englib.Cert.Manufacturing.DimensionChain
 public import Englib.Cert.Manufacturing.DimensionChain.Meaning
 public import Englib.Cert.Manufacturing.Effectiveness
@@ -1792,6 +1794,7 @@ public import Englib.Manufacturing.Capability
 public import Englib.Manufacturing.Capability.Defs
 public import Englib.Manufacturing.Casting
 public import Englib.Manufacturing.Casting.Defs
+public import Englib.Manufacturing.Cnc
 public import Englib.Manufacturing.Cnc.Defs
 public import Englib.Manufacturing.DimensionChain
 public import Englib.Manufacturing.DimensionChain.Defs

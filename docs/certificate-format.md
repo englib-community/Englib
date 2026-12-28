@@ -221,7 +221,7 @@ written for v0.1 (no `kind` field) remain valid.
 
 <!-- kinds:begin -->
 
-The 484 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 485 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -695,6 +695,7 @@ The 484 kinds, by the field of the module that checks them. Each page gives the 
 | `"box-stack"` | a stack of boxes can stand: the bottom box carries the others within its compression strength and a safety factor | [Box stacking certificates](kinds/box-stack.md) |
 | `"build-time"` | printing a part layer by layer takes at most a time, and the layers cover the part | [Additive build time certificates](kinds/build-time.md) |
 | `"casting-riser"` | a riser freezes after the casting it feeds, with a margin on the moduli | [Casting riser certificates](kinds/casting-riser.md) |
+| `"cnc-program"` | a milling program stays in the travel of the machine, within its limits, and clear of every obstacle, at every point of every move | [CNC program certificates](kinds/cnc-program.md) |
 | `"dimension-chain"` | the dimensions of a drawing fix every feature, and never one twice | [Dimension-chain certificates](kinds/dimension-chain.md) |
 | `"equipment-effectiveness"` | a machine's overall equipment effectiveness is at least a value | [Overall equipment effectiveness certificates](kinds/equipment-effectiveness.md) |
 | `"feature-control"` | every GD&T feature control frame of a drawing obeys the rule set given | [Feature-control certificates](kinds/feature-control.md) |

@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Clearance.Defs
+
 /-!
 # A CNC program: what its lines mean
 
@@ -32,6 +34,14 @@ returns to the machine's home (`G28 G30 G53`), subprograms, macros, other axes.
 
 Lengths are whole numbers of micrometres: a program number with more than three decimals is
 refused unless the extra decimals are zeros. A feed is in micrometres per minute.
+
+## What is checked about the moves
+
+For **every point** of every move: the tool tip is inside the travel of the machine; a cutting
+move has a feed and a spindle speed within the limits of the machine; and no cylinder of the tool
+(the cutting part, the holder, ...) comes into any obstacle (a clamp, the vise, the part, the
+stock for a rapid move). Obstacles are prisms: triangles of the plane with a range of heights, in
+a tree of boxes: a move is compared with its neighbours, never with every obstacle.
 
 ## What the tool does between two points
 
@@ -262,5 +272,141 @@ def parse (cfg : Cfg) (text : String) : Except String (Array Move) := do
     st := r.1
     out := r.2
   return out
+
+/-! ### The machine, the tools and the obstacles -/
+
+/-- A cylinder of a tool, all around its axis, from `lo` to `hi` above the tip (micrometres). -/
+structure Cyl where
+  /-- Radius. -/
+  r : Int
+  /-- Lowest height above the tip. -/
+  lo : Int
+  /-- Highest height above the tip. -/
+  hi : Int
+  /-- Whether it is the cutting part of the tool: it may enter the stock when it cuts. -/
+  cutting : Bool
+  deriving Inhabited, DecidableEq, Repr
+
+/-- A tool: its number, and the cylinders that it takes in space. -/
+structure Tool where
+  /-- The number that `T` and `M6` give. -/
+  number : Nat
+  /-- The cylinders of the tool and of its holder. -/
+  cyls : List Cyl
+  deriving Inhabited
+
+/-- What the tool must not enter, in two trees of prisms (triangles of the plane between two
+heights): the solid obstacles (clamps, the vise, the finished part) and the stock, which the
+cutting part may enter when it cuts. -/
+structure Scene where
+  /-- What no part of the tool may enter. -/
+  solid : Englib.Core.Clearance.Tree
+  /-- What the cutting part may enter while it cuts. -/
+  stock : Englib.Core.Clearance.Tree
+  deriving Inhabited
+
+/-- An obstacle with its name, for the answers only. -/
+structure Named where
+  /-- Its name. -/
+  name : String
+  /-- Its prisms. -/
+  prisms : List Englib.Core.Clearance.Prism
+  /-- Whether it is stock. -/
+  stock : Bool
+  deriving Inhabited
+
+/-- What the machine can do. -/
+structure Machine where
+  /-- The lowest corner of the travel. -/
+  lo : P3
+  /-- The highest corner of the travel. -/
+  hi : P3
+  /-- The largest feed, in micrometres per minute. -/
+  maxFeed : Int
+  /-- The lowest speed of the spindle when it cuts. -/
+  minRpm : Nat
+  /-- The highest speed of the spindle. -/
+  maxRpm : Nat
+  deriving Inhabited
+
+/-- The point is in the travel of the machine. -/
+def P3.inside (p : P3) (M : Machine) : Bool :=
+  M.lo.x ≤ p.x && p.x ≤ M.hi.x && M.lo.y ≤ p.y && p.y ≤ M.hi.y && M.lo.z ≤ p.z && p.z ≤ M.hi.z
+
+/-- The machine allows the move: both ends in the travel (so the whole move, which is in the box
+of its ends), and a cutting move with a feed and a spindle speed within the limits. -/
+def Machine.allows (M : Machine) (m : Move) : Bool :=
+  m.a.inside M && m.b.inside M &&
+  (m.rapid || (decide (m.feed ≤ M.maxFeed) && m.spinning && decide (M.minRpm ≤ m.rpm))) &&
+  decide (m.rpm ≤ M.maxRpm)
+
+/-- The box of the two ends of a move, in the plane (the heights are not used). -/
+def Move.box (m : Move) : Englib.Core.Clearance.Box :=
+  ⟨min m.a.x m.b.x, min m.a.y m.b.y, max m.a.x m.b.x, max m.a.y m.b.y, 0, 0⟩
+
+/-- The move goes straight up: a rapid move with the same place in the plane and no lower end.
+The tool is already where it starts, so its cutting part only leaves the material that it cut. -/
+def Move.rises (m : Move) : Bool := m.rapid && m.a.x == m.b.x && m.a.y == m.b.y && m.a.z ≤ m.b.z
+
+/-- The cylinder carried by the move, in a tree of prisms: at least `r` from every one, at the
+heights that the cylinder takes during the move. A cutting move is the straight line; a rapid move
+may be any path in the box of its ends. The heights are taken together, for the whole move: exact
+for vertical and for horizontal moves, and a little strict for oblique ones. -/
+def Move.clearTree (m : Move) (c : Cyl) (T : Englib.Core.Clearance.Tree) : Bool :=
+  let z0 := min m.a.z m.b.z + c.lo
+  let z1 := max m.a.z m.b.z + c.hi
+  if m.rapid then T.clearBox m.box c.r z0 z1
+  else T.clear ⟨m.a.x, m.a.y⟩ ⟨m.b.x, m.b.y⟩ c.r z0 z1
+
+/-- The cylinder, carried by the move, stays clear of the scene. The cutting part may be in stock
+when it cuts, or when it goes straight up. -/
+def Cyl.clearOf (c : Cyl) (m : Move) (S : Scene) : Bool :=
+  m.clearTree c S.solid && ((c.cutting && (!m.rapid || m.rises)) || m.clearTree c S.stock)
+
+/-- The tool of a move is in the list, and none of its cylinders comes into the scene. -/
+def moveClear (tools : List Tool) (S : Scene) (m : Move) : Bool :=
+  match tools.find? (·.number == m.tool) with
+  | none => false
+  | some t => t.cyls.all fun c => c.clearOf m S
+
+/-- No tool has a negative radius. -/
+def toolsOk (tools : List Tool) : Bool := tools.all fun t => t.cyls.all fun c => 0 ≤ c.r
+
+/-- Every move is allowed by the machine and clear of the scene. -/
+def checkMoves (M : Machine) (tools : List Tool) (S : Scene) (moves : Array Move) : Bool :=
+  moves.all fun m => M.allows m && moveClear tools S m
+
+/-- The scene made of one obstacle (to tell which one is hit). -/
+def Named.scene (o : Named) : Scene :=
+  let t := Englib.Core.Clearance.Tree.ofList o.prisms.length o.prisms
+  if o.stock then ⟨.empty, t⟩ else ⟨t, .empty⟩
+
+/-- What is wrong with the first move that fails, in words; `none` if every move is right. Only
+for the answer: the proof is `checkMoves`. -/
+def diagnose (M : Machine) (tools : List Tool) (S : Scene) (named : Array Named)
+    (moves : Array Move) : Option String := Id.run do
+  let um := fun (v : Int) => s!"{(v : Int) / 1000}.{(v.natAbs % 1000) / 100}{(v.natAbs % 100) / 10}\
+    {v.natAbs % 10}"
+  for m in moves do
+    unless m.a.inside M && m.b.inside M do
+      return some s!"line {m.line}: the tool leaves the travel of the machine \
+        ({um m.b.x}, {um m.b.y}, {um m.b.z})"
+    unless m.rapid || decide (m.feed ≤ M.maxFeed) do
+      return some s!"line {m.line}: the feed {um m.feed} is above the limit {um M.maxFeed}"
+    unless m.rapid || m.spinning do
+      return some s!"line {m.line}: a cutting move with the spindle off"
+    unless m.rapid || decide (M.minRpm ≤ m.rpm) do
+      return some s!"line {m.line}: the spindle turns at {m.rpm}, below {M.minRpm}"
+    unless decide (m.rpm ≤ M.maxRpm) do
+      return some s!"line {m.line}: the spindle turns at {m.rpm}, above {M.maxRpm}"
+    match tools.find? (·.number == m.tool) with
+    | none => return some s!"line {m.line}: tool {m.tool} is not in the list of tools"
+    | some t =>
+      for c in t.cyls do
+        unless c.clearOf m S do
+          let hit := named.find? fun o => !c.clearOf m o.scene
+          return some s!"line {m.line}: the {if c.cutting then "cutting part" else "holder"} \
+            of tool {t.number} may touch \"{(hit.map (·.name)).getD "an obstacle"}\""
+  return none
 
 end Englib.Manufacturing.Cnc
