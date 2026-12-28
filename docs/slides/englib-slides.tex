@@ -2,7 +2,7 @@
 % Build, in this folder: ../../scripts/slide_figures.sh (the figures, from docs/figures and
 % docs/civil-guide), then latexmk -lualatex -outdir=build englib-slides.tex
 % The text version, docs/slides/index.html, keeps the same frame titles (scripts/check_slides.py).
-% The numbers are those of release 0.9.4; the examples are those of docs/daily-usage.md, whose
+% The numbers are those of release 0.9.5; the examples are those of docs/daily-usage.md, whose
 % output is checked by scripts/check_docs.py.
 \documentclass[aspectratio=169,10pt]{beamer}
 
@@ -130,8 +130,6 @@ def stress(w, L):
         \item If the claim is true, \textbf{nothing else happens}.
         \item A span of 6.5 m: the call \textbf{stops}, because nothing was proved there.
       \end{itemize}
-      {\footnotesize\color{elgray}\texttt{englib.proved} comes with release 0.9.5. Release 0.9.4
-        has \texttt{englib.robust}.\par}
     \end{column}
     \begin{column}{0.46\textwidth}\centering
       \fig{general/guard}{1}
@@ -271,7 +269,7 @@ the combined dose is 1.166666, more than 1
         \item \textbf{Ready helpers} for Python, C++, Rust, Java, TypeScript and Fortran;
           functions for MATLAB and Octave.
         \item \textbf{A stored proof} can guard a function in your program: outside the proved
-          ranges it does not run (from release 0.9.5).
+          ranges it does not run.
         \item \textbf{Keep the file} with the design. Anyone can check it again, also in many
           years.
       \end{itemize}
@@ -374,12 +372,12 @@ theorem Rod.stress_le (h : r.Check)
 \begin{frame}{What is in the library today}
   \begin{columns}[c]
     \begin{column}{0.51\textwidth}\small
-      Release 0.9.4, of December 2026:\par\vspace{3pt}
+      Release 0.9.5, of December 2026:\par\vspace{3pt}
       \begin{itemize}
-        \item \textbf{441} kinds of certificate;
+        \item \textbf{484} kinds of certificate;
         \item \textbf{229} fields of engineering, each with at least one model;
-        \item more than \textbf{5 100} theorems, with no unfinished proof;
-        \item more than \textbf{360} questions, each answered by an example program.
+        \item more than \textbf{7 400} theorems, with no unfinished proof;
+        \item more than \textbf{420} questions, each answered by an example program.
       \end{itemize}
       Many fields have only a few models. They are good places to begin.\par\vspace{3pt}
     \end{column}
@@ -402,7 +400,7 @@ pip install "englib-cert[numpy,check]"
       \textbf{On GitHub}, at every change of your files:\par\vspace{3pt}
 \begin{code}
 \begin{Verbatim}[fontsize=\scriptsize]
-- uses: englib-community/Englib@v0.9.4
+- uses: englib-community/Englib@v0.9.5
   with:
     certificates: certificates/*.json
 \end{Verbatim}

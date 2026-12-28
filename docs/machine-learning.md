@@ -26,8 +26,7 @@ There is a [PDF of this guide](https://englib-community.github.io/Englib/machine
 the size of a reMarkable 2. All the data are invented. The Python code is run by the project's tests, and
 the results shown are its real output.
 
-*State of the project: 27 December 2026, development version after 0.9.4. Release 0.9.4 has three of the twenty-five checks: `relu-bounds`, `relu-proof` (one claim on a box) and `relu-float-bounds`. The others, and the short way of part C,
-need the development version until the next release.*
+*State of the project: release 0.9.5, of December 2026. Older releases have only three of the twenty-five checks.*
 
 ## Contents
 
@@ -322,14 +321,7 @@ The checker is one native program of a few megabytes. This command installs both
 pip install "englib-cert[numpy,check]"
 ```
 
-Many checks of this guide are newer than the last release. To try them, build the development version once
-(about 5 GB of downloads, see the [tutorial](tutorial.md)):
-
-```bash
-git clone https://github.com/englib-community/Englib && cd Englib
-lake exe cache get && lake build
-export PYTHONPATH=$PWD/python ENGLIB_HOME=$PWD
-```
+The guide needs release 0.9.5 or later.
 
 **Write down the network.** For Englib, a network is a list of layers, and each layer is a pair *(weights,
 biases)*. There is one row of weights for each neuron. ReLU is applied between the layers, and not after the

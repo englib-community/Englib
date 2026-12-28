@@ -2,7 +2,7 @@
 
 You prove a claim once, on your machine. Then your program, in any of the languages below, runs the
 function only where the claim is proved. The program does not need Python. In service it does not need
-the checker either. The guards on this page come with release 0.9.5.
+the checker either. The guards on this page need release 0.9.5 or later.
 
 ![Prove once, then guard each call](figures/guard.svg)
 

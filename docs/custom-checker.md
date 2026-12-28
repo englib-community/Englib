@@ -2,7 +2,7 @@
 
 The published `englib-check` checks every certificate kind. For an embedded device, a small
 container or a web service that needs a few kinds, build a smaller one from the same code. The full
-one is a download of less than 6 MB (23 MB installed), and most users need nothing smaller. The script comes with release 0.9.5.
+one is a download of less than 6 MB (23 MB installed), and most users need nothing smaller.
 
 ```bash
 python3 scripts/build_checker.py --list                       # the kinds of each field
@@ -42,7 +42,7 @@ was checked, and which checker has the kind (exit status 1):
 
 ```
 FAIL beam.json: not checked: this custom build of englib-check does not have the kind beam; the
-full englib-check 0.9.4 has it (--version lists the kinds of this build)
+full englib-check 0.9.5 has it (--version lists the kinds of this build)
 ```
 
 With `--json` its `outcome` is `"kind-not-in-build"`, where a false or malformed certificate has

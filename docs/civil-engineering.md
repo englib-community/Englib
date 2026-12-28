@@ -82,8 +82,8 @@ You need Python 3.10 or later. In a terminal:
 pip install "englib-cert[numpy,check]"
 ```
 
-This installs two Python packages, `englib` and `englib_cert`, and the checker, a program of a few megabytes. The newest functions of this
-guide need the next release; until then, use the [development version](tutorial.md#1-install).
+This installs two Python packages, `englib` and `englib_cert`, and the checker, a program of a few megabytes. This
+guide needs release 0.9.5 or later.
 
 **Units.** Englib works with plain numbers. Choose one set of units and keep it: here newtons and metres, unless a
 section says otherwise. All data in this guide are invented.

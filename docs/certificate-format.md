@@ -32,7 +32,7 @@ The field `kind` says which check to use. The other fields belong to this kind, 
 | Exit status of `englib-check` | Meaning |
 |---|---|
 | 0 | every certificate is proved |
-| 1 | at least one was refused; with `--strict` (from release 0.9.5), also if one proves [bad news](#bad-news) |
+| 1 | at least one was refused; with `--strict` (since release 0.9.5), also if one proves [bad news](#bad-news) |
 | 2 | a wrong command, or a file that cannot be read |
 
 For a program, `--json` gives one JSON line for each certificate, and `--report` adds a [record](#the-report). The
@@ -157,7 +157,7 @@ ranges.
 
 ## Bad news
 
-*From release 0.9.5. Release 0.9.4 writes `OK` for these certificates too.*
+*Since release 0.9.5. Older releases write `OK` for these certificates too.*
 
 A certificate can be right and prove that something is wrong, or that the question is not decided: a
 structure that can move (`mechanism`), a change in the data of a model in service (`ALARM`). The checker

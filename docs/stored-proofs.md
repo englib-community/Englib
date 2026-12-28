@@ -8,7 +8,7 @@ are in the domain. This check is called the **guard**.
 
 This page describes the file, for people who write a reader in another language. To *use* stored proofs, read
 [other languages](other-languages.md) or [daily usage](daily-usage.md#on-your-machine-in-tests-in-service). Stored proofs
-come with release 0.9.5.
+need release 0.9.5 or later.
 
 In Python, `englib.proved` writes and reads
 it, and `englib.load` reads it; see [daily usage](daily-usage.md). The schema is
@@ -45,7 +45,7 @@ Commit both to your repository, with the program. Any `englib-check` can check t
  "arithmetic": "binary32",
  "evidence": [ "whether the network is an accurate model is a validation question" ],
  "summary": "every input in the box gives, run in binary32 …, an output that meets the claim; …",
- "checker": { "englib": "0.9.4", "commit": null, "lean": "4.37.1" },
+ "checker": { "englib": "0.9.5", "commit": null, "lean": "4.37.1" },
  "certificates": [ { "file": "pump.answer.2b5b1d515132.cert.json", "sha256": "2b5b1d51…",
                      "kind": "net-graph-deployed" } ]
 }

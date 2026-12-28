@@ -15,7 +15,7 @@ your own network in Python, the [machine-learning guide](machine-learning.md) is
 | The proof | backward bounds and case splits | the same, and multipliers |
 | In Python | `englib.vnnlib("network.onnx", "property.vnnlib")` | `vnnlib_proof_certificate`, [below](#use) |
 
-**Take the first one**, unless you need multipliers or a certificate without other files. Both come with release 0.9.5. The rest of this page describes
+**Take the first one**, unless you need multipliers or a certificate without other files. Both need release 0.9.5 or later. The rest of this page describes
 the form of version 1 that both of them read, and the search for `vnnlib-proof`.
 
 [The format that is read](#the-format-that-is-read) · [From a property to a proof](#from-a-property-to-a-proof) ·

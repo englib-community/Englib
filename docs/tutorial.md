@@ -3,7 +3,7 @@
 This tutorial shows the Lean side of Englib: how a certificate is checked, and how to state and prove a fact. It takes
 about 20 minutes after the downloads, and needs no experience with Lean.
 
-You only want to check your own calculations? Then you need step 1, part A or B, and [daily usage](daily-usage.md).
+You only want to check your own calculations? Then you need step 1, part A, and [daily usage](daily-usage.md).
 [Examples by problem](examples-by-problem.md) helps you to find a program close to your problem.
 
 [1 Install](#1-install) · [2 Check a certificate](#2-check-a-certificate-no-lean-knowledge-needed) ·
@@ -13,15 +13,14 @@ You only want to check your own calculations? Then you need step 1, part A or B,
 
 ## 1. Install
 
-There are three ways. Take the first one that has what you need.
+There are two ways.
 
 | You want | Take | Time and space |
 |---|---|---|
-| to check calculations with the last release, 0.9.4 | A | a minute |
-| the newest functions, such as `englib.proved` | B | a minute |
-| the newest checks too, or to write Lean | C | about 5 GB of downloads |
+| to check calculations | A | a minute |
+| to write Lean, or to try what is newer than the last release | B | about 5 GB of downloads |
 
-### A. The last release
+### A. The Python packages and the checker
 
 ```bash
 pip install "englib-cert[numpy,check]"
@@ -29,17 +28,7 @@ pip install "englib-cert[numpy,check]"
 
 This gives the Python packages `englib` and `englib_cert`, and the checker `englib-check`. You need Python 3.10 or later.
 
-### B. The development version of the Python package
-
-```bash
-pip install "englib-cert[numpy,check] @ git+https://github.com/englib-community/Englib@main#subdirectory=python"
-```
-
-This brings `englib.proved`, `englib.prove`, stored proofs and the command `englib`, which will be in release 0.9.5. The
-checker is still that of release 0.9.4. It can check formulas, but it does not know what was added after it. Then it says
-`unknown certificate kind …`, or `unknown operation min`. In that case, do part C too.
-
-### C. Englib with Lean
+### B. Englib with Lean
 
 ```bash
 curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
@@ -63,7 +52,7 @@ Editor: VS Code with the *Lean 4* extension. Open any `.lean` file: a panel show
 ## 2. Check a certificate (no Lean knowledge needed)
 
 A certificate is a file with a claim, and the numbers that show why it is true. Check one that is right and one that is
-wrong. (With part A or B, write `englib-check` in place of `scripts/englib-check`, in a copy of the repository.)
+wrong. (With part A, write `englib-check` in place of `scripts/englib-check`, in a copy of the repository.)
 
 ```bash
 scripts/englib-check examples/certificates/valid_triangle.json
@@ -99,7 +88,7 @@ exists in C++, Fortran, Java, Rust and TypeScript, in `examples/`. The notebook
 
 ## 4. State and prove a fact in Lean
 
-This step and the next need part C of the installation.
+This step and the next need part B of the installation.
 
 Create `Scratch.lean` at the repository root:
 

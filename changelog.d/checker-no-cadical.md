@@ -1,1 +1,0 @@
-- The native checker for Linux and Windows no longer holds CaDiCaL, a SAT solver that Lean's runtime starts and Englib never uses: 1.4 MB less on Linux, and no change to the code of the checks.

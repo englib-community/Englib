@@ -284,8 +284,6 @@ def stress(w, L):
   <li>If the claim is true, <strong>nothing else happens</strong>.</li>
   <li>A span of 6.5 m: the call <strong>stops</strong>, because nothing was proved there.</li>
 </ul>
-<p class="smaller muted"><code>englib.proved</code> comes with release 0.9.5. Release 0.9.4 has
-  <code>englib.robust</code>.</p>
     </div>
     <div><img class="fig" src="../figures/guard.svg" alt="Prove once, then guard each call"></div>
   </div>
@@ -400,7 +398,7 @@ englib.solve(K, f, u, limit=0.018)</pre>
   <li><strong>Ready helpers</strong> for Python, C++, Rust, Java, TypeScript and Fortran;
     functions for MATLAB and Octave.</li>
   <li><strong>A stored proof</strong> can guard a function in your program: outside the proved
-    ranges it does not run (from release 0.9.5).</li>
+    ranges it does not run.</li>
   <li><strong>Keep the file</strong> with the design. Anyone can check it again, also in many
     years.</li>
 </ul>
@@ -489,12 +487,12 @@ englib.solve(K, f, u, limit=0.018)</pre>
   <header><h2>What is in the library today</h2></header>
   <div class="body cols">
     <div>
-<p>Release 0.9.4, of December 2026:</p>
+<p>Release 0.9.5, of December 2026:</p>
 <ul>
-  <li><strong>441</strong> kinds of certificate;</li>
+  <li><strong>484</strong> kinds of certificate;</li>
   <li><strong>229</strong> fields of engineering, each with at least one model;</li>
-  <li>more than <strong>5 100</strong> theorems, with no unfinished proof;</li>
-  <li>more than <strong>360</strong> questions, each answered by an example program.</li>
+  <li>more than <strong>7 400</strong> theorems, with no unfinished proof;</li>
+  <li>more than <strong>420</strong> questions, each answered by an example program.</li>
 </ul>
 <p>Many fields have only a few models. They are good places to begin.</p>
     </div>
@@ -510,7 +508,7 @@ englib.solve(K, f, u, limit=0.018)</pre>
 <p><strong>In Python</strong>, with the checker:</p>
 <pre>pip install "englib-cert[numpy,check]"</pre>
 <p><strong>On GitHub</strong>, at every change of your files:</p>
-<pre>- uses: englib-community/Englib@v0.9.4
+<pre>- uses: englib-community/Englib@v0.9.5
   with:
     certificates: certificates/*.json</pre>
 <p>Then read <a href="../daily-usage.html">daily usage</a>, or the guide of your field: <a

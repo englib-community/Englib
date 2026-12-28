@@ -7,7 +7,7 @@ This page shows the usual problems first, each in a few lines with its real answ
 data are invented but typical.
 
 **Start**: [Install](#install) · [A claim beside your function](#a-claim-beside-your-function) ·
-[The three answers](#the-three-answers) · [With release 0.9.4](#with-release-094)
+[The three answers](#the-three-answers) · [The older way](#the-older-way-robust-and-within)
 
 **Usual problems**: [Is this steel beam strong enough, and stiff enough?](#is-this-steel-beam-strong-enough-and-stiff-enough) ·
 [Does this column buckle?](#does-this-column-buckle) ·
@@ -39,10 +39,8 @@ pip install "englib-cert[numpy,check]"
 You need Python 3.10 or later. This installs two Python packages, `englib` and `englib_cert`, with numpy, scipy and the
 checker, a program of a few megabytes. Nothing leaves your computer.
 
-**Which version?** Release 0.9.4 has `englib.solve`, `frequencies`, `buckling`, `root`, `linprog`, `ivp`, `lyapunov`,
-`within`, `robust` and `checks`. The rest of this page comes with release 0.9.5: `englib.proved`, `prove`, `few_tests`,
-`require` and `report`, the checks of neural networks, stored proofs, and the command `englib`. Until then, take the
-[development version](tutorial.md#1-install).
+**Which version?** This page needs release 0.9.5 or later. `python -m pip install --upgrade "englib-cert[numpy,check]"`
+brings the last one.
 
 ## A claim beside your function
 
@@ -114,9 +112,9 @@ FALSE  guide.stress: result <= 235000000, for w from 20000 to 25000, L from 5.8 
 
 Read it from the end: a span of at most 6.471 m would pass. (`guide.stress` is the function, with the name of its file.)
 
-## With release 0.9.4
+## The older way: `robust` and `within`
 
-Release 0.9.4 has `englib.robust` and `englib.within`. They check the same kind of claim, with a lowest or a highest value
+`englib.robust` and `englib.within` check the same kind of claim, with a lowest or a highest value
 in place of `ensures`. `robust` proves only when you call `.check()`, and it does not guard the calls:
 
 ```python
@@ -428,7 +426,7 @@ The `slopes` are what you assume about reality: Englib cannot check them. The
 
 `+ - * / **`, numbers, `min`, `max`, `abs`, and numpy functions: `np.sqrt`, `np.exp`, `np.log`, `np.sin`, `np.clip`,
 `np.hypot`, … Use these in place of those of `math`, which take only one number at a time. (`min`, `max` and `abs` need the
-checker of release 0.9.5.)
+checker of release 0.9.5 or later.)
 
 So a limited command is written as usual:
 
@@ -631,7 +629,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: pip install "englib-cert[numpy,check]"      # from release 0.9.5
+      - run: pip install "englib-cert[numpy,check]"      # 0.9.5 or later
       - run: englib check .
 ```
 

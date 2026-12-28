@@ -6,6 +6,821 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.5] - 2026-12-28
+
+**Check again the certificates that you made with 0.9.4 or before.** The first entries say where an older
+release could give a wrong "proved".
+
+- **Fixed: a proof about the wrong formula** (`englib.robust`, `englib.within` and `englib.root`, also in 0.9.4). A
+  comparison with `==` or `!=` on an input, such as `if x == 3:`, was read as if the inputs were never equal, without
+  a word: the certificate was right, but about a formula without that branch. **If your formulas have such a
+  comparison, check them again.** Other comparisons (`<`, `min`, `max`) were refused, and are not concerned. A
+  comparison now needs one answer on the whole ranges, or raises an error that names the line.
+- Constants of the type `np.float64` work again with numpy 2 in formulas. `x ** 0.25`, `abs`, `np.minimum`, `np.maximum`
+  and `np.hypot` work.
+- **The checker refuses inputs that no real thing can have, and claims about nothing.** It accepted some
+  certificates whose theorem was true of the formula and useless to an engineer: an efficiency of 90 (meant as 90%),
+  a depth below 0, a report with no item. **Version 0.9.4 accepts all of these, except where noted.** Look first at these, where a normal mistake can give a
+  wrong "proved": a percentage written as 90 in place of 0.9; the natural frequencies of a structure that is not stable
+  (`mode-frequencies`, `frequency-bands`); the area of a parcel whose corners are in a wrong order (`parcel-area`); a
+  formula that has no value somewhere (`measurement-uncertainty`); a part or a rating given twice (`operating-range`,
+  `machines`, `tool-room`). To be sure, check your certificates again with this version. A certificate with possible
+  values keeps its answer. The verified
+  certificates keep the proof (`Possible`), and each page says what is refused.
+  - **A share outside 0 to 1**, often a percentage, made the claim false in `charge-time`, `chute-slide`,
+    `column-capacity`, `crystal-size`, `cutoff-grade`, `diafiltration`, `eclipse-battery`, `electrowinning-mass`,
+    `endowment-spending`, `expected-loss`, `field-capacity`, `hydro-power`, `lighting-count`, `pcr`,
+    `planet-temperature`, `rain-harvest`, `reactor-temperature` and `regen-energy`; `engine-efficiency`,
+    `solar-efficiency` and `recycling` refuse data that give a share above 1, and `compound-return` a loss of more
+    than everything.
+  - **A negative amount** passed a limit in `aeration`, `biofilter-load`, `bolts`, `box-model`, `box-stack`,
+    `build-time`, `cables`, `cancer-risk`, `capital-ratio`, `combustion-air`, `compost`, `concrete-section`,
+    `cost-index`, `coulomb-blockade`, `deadweight`, `detection-limit`, `dive-depth`, `drying-water`, `earned-value`,
+    `egress-width`, `enzyme-activity`, `fermenter-productivity`, `fibre`, `following`, `fuel-co2`, `grade`,
+    `ground-sample`, `hazard`, `irrigation`, `lifts`, `light-depth`, `logic-levels` (the margin), `logic-schematic`
+    (times), `loop-load`, `machining-cost`, `muscle-force`, `order-cost`, `oxide-reduction`, `radiation-loss` (a
+    temperature in °C), `radio-link` (a sensitivity in dBm), `retaining-wall`, `reverse-osmosis`, `rocket-thrust`,
+    `runoff`, `settling-capture`, `sludge-age`, `solar-gain`, `sprayer`, `stall`, `stiff-tie-mass`, `stream-mix`,
+    `switching-power`, `tool-room`, `ventilation-flow` and `vortex-shedding`; and a disturbance of negative size in
+    `dlti-invariant-ellipsoid`, `ctlti-invariant-ellipsoid`, `dlti-switched-invariant-ellipsoid` and
+    `servo-tracking`. `ramp`, `torsion-box` and `thermal-shock` now hold a negative slope, torque or temperature
+    jump to the same limit as a positive one.
+  - **Made-up values**: `measurement-uncertainty` accepted a formula with the logarithm of a negative number, or
+    with an input that the certificate does not list (`VerifiedUncertainty.defined`); `mode-frequencies` and
+    `frequency-bands` accepted an unstable structure, whose growing modes were counted as 0 Hz or left out
+    (`VerifiedModeFrequencies.steady`, `VerifiedFrequencyBands.steady`); `parcel-area` gave an area for corners out
+    of order, where sides cross (`VerifiedParcel.uncrossed`); `guccione-stress` accepted a deformation that turns
+    the material inside out.
+  - **Empty claims**: a range with its ends the wrong way round in `divider`, and in the constraints of
+    `capacity-design` (not in 0.9.4); a factor of 0 or below in the amplified groups of `capacity-design` (not in
+    0.9.4); a coverage factor of 0 in `calibration-chain` and `uncertainty-budget`; `modulusBits` 0 in
+    `logic-arithmetic`; a ratio of 0 in `vessel`; a steam constant of 0 in `containment`; a limit without a value in
+    `machines`; no claim at all in `frequency-bands`, `logic-property` and `net-graph-slopes` (not in 0.9.4); no
+    start of a fault or no hazard in `fault-spread`; and nothing to check (no part, item, box, zone, state or
+    equation) in `bill`, `box-stack`, `capacity-design`, `clash`, `dc-power-flow` (generators), `feature-control`,
+    `float-error-bound`, `fixed-point-controller`, `flow-network-balance`, `forced-vibration`,
+    `frame-capacity-design`, `logic-schematic`, `machines`, `mix-ups`, `model-references`, `normalized-equation` and
+    `pi-groups` (these two not in 0.9.4), `operating-range`, `static-equilibrium`, `unit-consistency`,
+    `vibration-decay`, `dlti-lyapunov`, `ctlti-lyapunov`, `dlti-switched-lyapunov`, `dlti-bounded-real`,
+    `ctlti-bounded-real`, `dlti-h2`, `ctlti-h2`, `dlti-lqr`, `dlti-passivity`, `ctlti-passivity`, `dlti-sector`,
+    `ctlti-sector`, `ctlti-popov`, `dlti-dwell-time`, `dlti-dwell-time-disturbance` and `response-time-jitter`.
+  - **Conflicting data**: something named twice with different values in `logic-schematic` (delays), `machines`,
+    `operating-range`, `spanner-swing`, `state-machine` and `tool-room`, where only one of the two was used; and a
+    rating in another unit than its place in `operating-range`.
+- **Bad news is no longer an `OK`**: a certificate that is right and proves that something is wrong (a
+  mechanism, an alarm, a negative net present value, a single point of failure, ...) is reported as
+  `WARN` with the reason, and has the field `badNews` in JSON. `englib-check --strict` exits with 1 for it;
+  without `--strict` the exit status is still 0, with a last line on standard error.
+- **GitHub Action: a certificate that proves bad news now fails the step**, with an annotation that says
+  why. Set the new input `fail-on-bad-news` to `false` to allow it.
+- **Proofs of other verifiers** (Python `englib_cert.aptp`): `vnnlib_proof_from_aptp` turns the case
+  trees that a verifier wrote in the APTP text format into a `vnnlib-proof` certificate. The file only
+  suggests the splits; nothing in it is trusted. `relu_proof_certificate` and
+  `vnnlib_proof_certificate` take such suggestions as `regions`.
+- **Faster search for `relu-proof` and `vnnlib-proof`**: the multipliers of an empty region come from a
+  second linear program (the least total violation of its facts) instead of a simplex in pure Python. A
+  property of a network with 2 hidden layers of 50 neurons took 124 s and now takes 2.6 s.
+- **Arrays in files beside a certificate** (`Englib.Cert.Arrays`): wherever a certificate gives
+  an array of numbers, it may give `{"file": "w.npy", "sha256": "..."}` instead. The file is a
+  NumPy `.npy` file, or raw little-endian data with `dtype` and `shape`. Element types are
+  `float16`, `float32`, `float64` and integers of 8 to 64 bits. Every value is read exactly,
+  and nothing is rounded to a decimal.
+- The checker refuses a file unless its SHA-256 matches, then checks the certificate as if the
+  array were written in its place. A 1000 × 1000 `float32` matrix takes 4 MB instead of 20 MB of
+  JSON.
+- `Float.Binary.decode` reads the binary interchange encodings of IEEE 754-2019 (clause 3.4).
+  `decode_spec` proves that every value it gives is a finite number of the format.
+- Python: `array_file` writes `.npy` files without NumPy, `resolve` reads them as the checker
+  does, and `check(..., base=folder)` checks certificates that refer to files.
+- New example: `relu-float-bounds` with its float32 weights in `.npy` files. A changed file is
+  refused.
+- **Backward linear bounds in `relu-proof`, `vnnlib-proof` and `relu-deployed`**: two new nodes of the proof
+  tree. `{"ranges": true}` narrows the intervals of all the hidden neurons; `{"backward": [...]}` closes a
+  leaf from a few slopes, or none. The checker goes back through the layers in exact arithmetic, with any
+  slope at each ReLU (`NeuralNet.Farkas.reluConst_le`, `backFrom_le`, `ranges_inv`). Existing certificates
+  are read as before.
+- **The search for these proofs uses them by default** when numpy is installed (`search="auto"`; the search by
+  linear programs is `search="lp"`). On 68 properties of trained networks with up to 200 hidden neurons it
+  proves all of them, where the linear programs proved 54 in 900 s each, with proofs about a hundred times
+  smaller.
+- **Faster checks**: the intervals at the root are computed once per network and box, and shared by the
+  disjuncts of a VNN-LIB property.
+- **bfloat16, defined by its use** (`Englib.Core.Float`): `Binary.bfloat16_decode` proves that
+  the 16 bits of a `bfloat16` encoding decode to the number they give as the upper half of a
+  `binary32` encoding. `bfloat16_isFloat_binary32`: every `bfloat16` number is a `binary32`
+  number; `bfloat16_mul_isFloat_binary32`: so is the product of two, unless it is not zero and
+  below `2^(−134)`, which justifies exact products accumulated in `binary32` (on hardware
+  that keeps `binary32` subnormal numbers).
+  `bfloat16_roundRaw_err`: rounding to nearest, ties to even, errs by at most
+  `2^(−8) |x| + 2^(−134)`. `roundRaw_eq_self`: rounding keeps the numbers of the format.
+- **`relu-float-bounds` with subnormal results flushed to zero**: new optional field
+  `"subnormals"` (`"keep"`, the default, or `"flush"`, as Cloud TPUs do in `bfloat16`); the
+  least positive normal number of each format joins its absolute error.
+  `Cert.rounds_fmtOfName_flush` and `Cert.rounds_fmtOfName_e4m3_flush` prove that flushing
+  hardware meets this model. Python:
+  `relu_float_bounds(..., subnormals="flush")`; new example `examples/python/bfloat16_net.py`
+  (`bfloat16` weights, exact products, `binary32` sums, `bfloat16` outputs; refused: the same
+  bounds with sums in `bfloat16`).
+- The clauses of the OCP 8-bit Floating Point Specification cited for `E5M2` and `E4M3` are now
+  5.1 (the formats and Table 1), not 4.2.
+- **`capacity-design`: amplified demands and states.**
+  - Optional `amplified` groups: demands `D0 + min(k · max(Ω, Ω_min), cap) · D1`, with
+    `Ω = min (R − F0) / F` over the group's fuses, the form of the overstrength-amplified
+    demands of seismic codes.
+  - Optional `states`: the parts are checked at given fuse forces in place of every
+    combination.
+  - Proved: `Hierarchy.omegaOf_le`, `omegaOf_attained`, `AmpGroup.okB_holds` and
+    `Design.states_hold`.
+  - `VerifiedCapacityDesign.within_parts` and `fuses_reach` now take the hypothesis that the
+    certificate has no `states`.
+- `capacity-design`: the columnar form `demandMatrix`, `constraintMatrix` and
+  `multiplierMatrix` (one column per fuse or constraint), so that large designs can keep their
+  matrices in array files (Python: `capacity_design_certificate(..., columns=True)`, then
+  `with_array_files`). The doc page states that a part without multipliers is bounded by the
+  fuses' ranges alone.
+- `englib-check --json`: a refused certificate has `"outcome"`: `"not-proved"` when its evidence
+  (for example the multipliers of `capacity-design`) does not prove its claim but better evidence
+  may, `"refused"` otherwise. Python: `CheckResult.outcome`.
+- **`capacity-design`: linear constraints on the fuse forces.** A certificate may give
+  `constraints` (`lower ≤ Σ factor · force ≤ upper`: an equilibrium, a mechanism, a bound from
+  an analysis); the parts are then checked over the fuse forces within the overstrength that
+  satisfy them all, each part proving its bound with `multipliers` of the constraints (a dual
+  solution of the linear program of its largest and smallest demand), checked exactly
+  (`Hierarchy.Design.constrained_parts`). Python: `capacity_design_certificate(...,
+  constraints=)`, `constraint_multipliers` (SciPy), `constrained_bounds`.
+- The native checker for Linux and Windows no longer holds CaDiCaL, a SAT solver that Lean's runtime starts and Englib never uses: 1.4 MB less on Linux, and no change to the code of the checks.
+- **A smaller checker that starts faster**: 23.2 MB for 484 kinds, 14 MB of memory and not 28 for a small
+  certificate, 3.3 ms of CPU time per start and not 5.7 (the release archives and wheels for Linux; the
+  part of a start that is Lean's own is 1.9 ms). The readers of arrays and fields are compiled once for
+  all kinds, catalogs are computed on first use, and the code that runs at start lies side by side
+  (`scripts/startup.ld`).
+- **Control, `linear-system`, `potential-network` and `frequency-bands` certificates of larger models**:
+  the products of matrices that the check stores are now really computed once. A discrete Lyapunov
+  certificate with 16 states takes 0.06 s, not 32 s.
+- **A guide for civil engineers and researchers** (`docs/civil-engineering.md`, also as a PDF) and a slide deck: a
+  small hall part by part (beam, column, truss, frame, concrete, footing, wall), then the results of finite element
+  programs, water networks, a model against a few tests, and practice in an office. Every example is run, and its
+  output compared, by `scripts/check_ml_guide.py`, which now checks both guides.
+- **Claims beside the code** (Python package `englib`): `@englib.proved(flow=(0, 1), ensures=lambda y: …)`
+  states a claim about a function on ranges of its inputs. The first call proves it, stores the proof in a
+  file, and raises `Disproved` (with a counterexample) or `NotProven`; each later call only checks that its
+  inputs are in the proved ranges, and raises `OutsideProof` otherwise. For networks (`englib.network`: layers,
+  operations, an ONNX file, a PyTorch `Sequential`), as they run in their number format or in integers, and for
+  design formulas. The lightest check that proves the claim is chosen by itself.
+- One call for a common question: `englib.same_class`, `close_to`, `trend`, `error_rate`, `few_tests` (its
+  exception names the next test), `vnnlib`; `englib.require` checks any certificate and raises;
+  `englib.report` lists what was proved, assumed and skipped in the process.
+- **Stored proofs**: a file format for all languages (`docs/stored-proofs.md`,
+  `schemas/stored-proof.schema.json`), with sample files that a reader must take or refuse
+  (`examples/stored-proofs`). Modes `auto`, `stored` and `check` (`ENGLIB_MODE`).
+- `englib.solve` and the other checks now raise `englib.CheckerMissing` (still a `RuntimeError`) when the
+  checker gives no clear answer, and `Disproved`, `OutsideProof`, `StaleProof` are told apart.
+- `englib.prove(function_or_network, claim, **ranges)` proves a claim once, without a decorator. Functions with
+  `englib.proved` also take numpy arrays and pandas columns (the exception names the row), dictionaries,
+  dataclasses and methods, and ranges in annotations (`englib.Range`).
+- The command `englib prove | check | status` for the stored proofs of a project, with exit statuses for continuous
+  integration, and a pytest plugin (`pytest --englib`): each claim is a test, with one summary of what is assumed.
+- `englib.solve(K, f, x)` no longer accepts a wrong `x` with a large error in its summary: beyond 0.1 % it raises
+  (`rel=None` gives the old behaviour). `within` and `robust` raise `Disproved`, with the inputs, for a false limit.
+  Searches that find nothing raise `NotProven` (still a `ValueError` where it was one) and respect `strict=False`.
+- **`error-rate-bound`**: a new kind for a model judged on a test set: from the outcomes of the
+  test items (counted by the checker) or the counts, an upper confidence bound of the error rate
+  at level `1 − α` by the exact binomial tail (at least the one-sided Clopper–Pearson bound, at
+  every sample size). `Cert.VerifiedErrorRateBound.rejects`, on Mathlib's binomial distribution.
+- **`conformal-coverage`**: a new kind for split conformal prediction (arXiv:2107.07511): from
+  the calibration scores, the miscoverage `α` and a threshold, the checker computes the rank
+  `⌈(n + 1) (1 − α)⌉`, requires that many scores at or below the threshold, recomputes the
+  prediction sets of given test items and counts the true labels they hold. Proved: among any
+  numbers, tied or not, at least `k` have fewer than `k` strictly below them
+  (`Statistics.le_card_rank_lt`), and for exchangeable scores on any probability space the new
+  score is at most the threshold with probability at least `1 − α`
+  (`Statistics.exchangeable_coverage`, `Cert.VerifiedConformalCoverage.coverage`);
+  exchangeability stays evidence. New module `Englib.Core.Statistics.Conformal`. Python:
+  `error_rate_bound_certificate`, `conformal_threshold`, `prediction_set`,
+  `conformal_coverage_certificate` (`englib_cert.conformal`); example
+  `examples/python/conformal_coverage.py`.
+- **`conformal-groups`**: a new kind: prediction sets calibrated in each class or operating region,
+  with coverage at least `1 − α` proved within each group, for groups of any random size
+  (`Cert.CalibratedGroup.coverage`). New module `Core.Statistics.ConformalGroups`.
+- **`conformal-alarm`**: a new kind: an alarm for single unusual inputs; an input like the
+  calibration ones raises it with probability at most `α`, within each group
+  (`Cert.CalibratedGroup.false_alarm`).
+- **`conformal-risk-control`**: a new kind (arXiv:2208.02814): the parameter chosen from the losses
+  of calibration items keeps the expected loss of a new item at most `α`
+  (`Cert.VerifiedRiskControl.risk_control`). New module `Core.Statistics.RiskControl`. The common
+  step of these proofs is `Statistics.exchangeable_integral_nonneg` (`Core.Statistics.Exchangeable`).
+  Python: `conformal_groups_certificate`, `conformal_alarm_certificate`,
+  `conformal_risk_control_certificate`, `group_threshold`; example
+  `examples/python/conformal_service.py`.
+- **New kind `covering-array`** (`Englib.Core.Experiment.Covering`): a list of tests has every combination of the
+  levels of any two (or three, …) factors, with any numbers of levels. Combinations may be forbidden; one that no
+  test has must hold a forbidden one, or be proved impossible from them, or be listed as not covered; the missing ones
+  are named. Proved: `Cert.VerifiedCovering.covered`, `isComplete`, and a lower bound on the number of tests of any
+  such plan (`le_length`).
+- Python: `covering_plan`, `covering_certificate`. Example: `examples/python/covering_configurations.py`.
+- **New kind `crack-growth`**: a crack that grows by Paris' law does not pass a critical size within a
+  number of cycles, **for every value of the stress range, the constants, the first size and the
+  geometry in their ranges**, also when they change from cycle to cycle. The geometry factor is a formula or a
+  table with its range. Optionally the stress intensity stays within the toughness on the way.
+  Python: `crack_growth_certificate`, `crack_growth_cycles`.
+- **New certificate kind `critical-speeds`**: a rotor with gyroscopic discs has no critical speed in
+  a whole range of speeds, or all its critical speeds are located and none is missed; forward and
+  backward whirl apart, for uncertain support stiffness. New in `Core`: `Modes.Pencil`, critical
+  values of a pair of matrices for a range of stiffness. Python: `critical_speeds_certificate`,
+  `critical_speeds`, `whirl_frequencies`.
+- **A checker with only the kinds you need**: `python3 scripts/build_checker.py --kinds ... --field ...`
+  builds `englib-check` from the same proved code with a part of the certificate kinds, for devices,
+  small containers and web services ([page](docs/custom-checker.md)). A kind it leaves out is
+  answered "not checked" (`"outcome": "kind-not-in-build"`), never accepted; `--version` and
+  `--report` list its kinds.
+- `englib-check --version` prints the version. `--report` now names the function and type behind the
+  verdict for `requirements` and `assurance-case` too (they were `null`). `requirements`,
+  `assurance-case` and `truss-equilibrium` are listed by their own checker modules, like every other
+  kind.
+- **New kind `design-of-experiments`** (`Englib.Core.Experiment`): what a plan of tests can estimate for a stated
+  linear model (mean, main effects, interactions, powers; any exact levels). For each effect: whether it can be
+  estimated, the variance of the estimate as a multiple of that of one test, and the complete list of neglected
+  terms that are confused with it. Claims such as "the main effects are clear of the interactions of two factors"
+  and the resolution of a plan with two levels are accepted, or refused with the pair that is confused. Proved over
+  real random errors: mean and variance of the estimate (`Cert.VerifiedExperiment.integral_estimate`,
+  `variance_estimate`), least variance (`Experiment.Problem.variance_le`), and that an effect said not to be
+  estimable cannot be found by any method (`not_estimable`).
+- Python: `experiment_certificate`, `factorial_plan`, `fractional_plan`, `estimate_effects`. Example:
+  `examples/python/screening_plan.py`.
+- Dimensional analysis (`Englib.Core.Dimensional`): Buckingham's Π theorem proved for any set
+  of groups that a checker has found complete (`PiSet.pi_theorem`, `span`, `independent`,
+  `group_invariant`), exact values and ranges of groups, the prediction of a scale model
+  (`PiSet.predict`), and normalized equations (`NormEq.normalized_iff`). New kinds
+  `pi-groups` (dimensionless, independent and complete groups; ranges of dimensionless numbers),
+  `similitude` (scale models: matched groups and the prediction for the prototype) and
+  `normalized-equation` (an equation and its dimensionless form). Python: `pi_groups` finds a
+  complete set with integer exponents.
+- Documents for newcomers: the README shows one example with its real answer, two drawings, and where to start for each
+  reader. Daily usage has a table of contents, a drawing for most problems, and real outputs, which CI compares
+  (`scripts/check_docs.py --run`). The page on verification and validation follows one study from start to end. The
+  certificate format shows a small certificate first. The website groups its pages in menus.
+- Fixed: the first example of the npm, crates.io and Maven packages said `complies` for a noise dose of 1.06, which the
+  checker refuses.
+- **`elastic-tri-error`: lower bounds and the effectivity of stress estimates.** Optional
+  `lower` (a test displacement and a proved lower bound on the energy of the error) and
+  `recovered` (a recovered stress and a proved range for the effectivity index of its
+  Zienkiewicz–Zhu estimate), as `tri-error` has for scalar problems.
+  - Proved in `Core.FiniteElement.ElasTriLower`: the principle of virtual work and the
+    Cauchy–Schwarz inequality for the material give `r² ≤ E · N`.
+  - Python: `elastic_tri_lower` (side and inner bubbles for each part of the displacement),
+    `elastic_tri_recovered` (patch recovery or averages); example `elastic_zz_effectivity.py`.
+- **`explicit-step`**: a time step is stable for the central difference scheme with lumped
+  masses, the scheme of explicit dynamics programs.
+  - Proved in `Core.Dynamics.CentralDifference`: the scheme conserves a discrete energy. If
+    `xᵀ K x ≤ Λ xᵀ M x` with `Δt² Λ < 4` and `K` is positive semidefinite, the steps of every
+    solution stay bounded, and every mode has `Δt² λ < 4`.
+  - The checker gets `Λ` from the rows of the stiffness in one pass: `Δt² Σⱼ |Kᵢⱼ| < 4 mᵢ`.
+  - The stiffness is given by its upper triangle as three arrays, which can be `.npy` files. For
+    plane-stress triangles the row bound proves 83 % of the true limit.
+  - A model with 500 000 unknowns and 3.8 million entries checks in about 70 s of CPU time.
+  - Python: `explicit_step_certificate`, `upper_triplets`, `row_bound_step`; example
+    `explicit_step.py`.
+- **New kind `fatigue-history`**: the fatigue damage of an irregular load history. The checker counts the
+  cycles by the four-point rainflow method, corrects their mean stress (Goodman) and adds the
+  damages by Miner's rule with an S–N curve (power law or points), **for every stress per unit of load in a
+  range**. Proved: every turning point is counted exactly once, and the damage grows with the
+  load. Python: `fatigue_history_certificate`, `rainflow_cycles`, `fatigue_history_damage`.
+- **New kind `few-tests-validation`** (`Englib.Core.Validation.FewTests`): a bound of a quantity, or of the
+  error of a model, at every point of a box of inputs, from a few tests and an assumed range of slopes along
+  each input (a trend, a greatest slope, or a mixture). The slopes are an assumption about reality, printed
+  with every verdict; slopes that two tests contradict are refused. Proved: the bound holds on the whole domain
+  (`Cert.VerifiedFewTests.le_high`, `low_le`, `error_le`); bounds on the partial derivatives give the
+  assumption (`FewTests.HasSlopes.of_deriv`); a quantity that meets the assumption and all the tests always
+  exists (`Cert.VerifiedFewTests.exists_fit`), and the bound is the best possible (`FewTests.exists_through`).
+- With `groups`, the slopes are given along dimensionless groups, and the tests and the domain in physical
+  quantities, so that a test at another scale counts.
+- Python: `few_tests_certificate` writes the certificate or names the most useful next test
+  (`FewTestsNotShown`); `few_tests_plan` says before any test how many are needed, and where;
+  `few_tests_bounds` and `few_tests_range` give what the tests show. Example: `examples/python/few_tests.py`.
+- **`min`, `max` and `abs` in formulas** (`robust`, `formula-cases`, `design-code`, `root`, `equations`, `measurement-uncertainty`,
+  trajectories): new operations with exact ranges, and slopes that hold across the corner. From Python, write `min`,
+  `max`, `abs`, `np.clip`, `np.minimum` or `np.maximum` as usual, for all ranges. A formula with `abs`, `np.minimum` or
+  `np.maximum` is read differently now, so a stored proof about it has to be made again (`englib prove`).
+- **`robust` cuts the ranges where a root, a divisor or a logarithm looks undefined**, first the input that causes it. So
+  buckling curves with `sqrt(phi**2 - lam**2)` are proved for wide ranges. New theorem `VerifiedRobust.defined`: an
+  accepted formula has a value at **every** real point of the ranges.
+- Fixed: `robust` could accept a formula that reads a `curve` table outside its points for some inputs, when the result
+  only rises or only falls there. The certificate is now refused. In rare cases a correct one is refused too: when the
+  argument reaches exactly the end of a `curve` table and its range is not exact. A slightly longer table helps. Also
+  refused: an operation with too many arguments,
+  such as `add` with three (the third was ignored).
+- `formula-cases`: a claim that a formula rises or falls also works with tables, `min`, `max` and `abs`.
+- **Four-bar linkages: the classical theorems** (`Mechanical.Linkage.FourBar`): Grashof's theorem for
+  any four lengths, with the case of equality; which link turns by the place of the shortest one;
+  dead positions; one continuous motion; Freudenstein's equation as an equivalence; the transmission
+  angle.
+- **`frame-capacity-design`: span loads, pinned members, axial fuses and sections.**
+  - `spanLoads`: uniform loads along members, across and along them.
+  - Members with `"pinned": true` have no end moments; free bodies may use them (`pins`).
+  - A fuse may be a member's axial force (`"end": "axial"`), through a checked upper bound of
+    the length (`Frame.axial_scaled`, `VerifiedFrameCD.axial_fuse`).
+  - A demand may be taken at a section inside a member (`"at"`, `Frame.atT`).
+  - `VerifiedFrameCD.holds` now takes `Frame.SpanEquilibrium`. For frames without span loads
+    or pins, use `holds_of_equilibrium`. Fuses are linear forms (`fuseForm`, was `fuseVar`).
+- **New certificate kind `frequency-response`**: the vibrations of a machine stay within limits at
+  every frequency of a band, for uncertain stiffness, damping and mass, with a proof that the steady
+  motion exists and is unique. A narrow peak between two sampled frequencies is found and reported.
+  Python: `frequency_response_certificate`, `response_amplitude`.
+- **Contact with dry friction** (`friction-contact`, `Mechanical.Contact.Friction`): rigid bodies that
+  touch on flat patches, in the plane and in space, with the exact round friction cone. A certificate
+  proves that contact forces can balance every load in a polytope, for every friction coefficient at
+  least the one given; or, by a virtual motion, that no contact forces can (verdict `cannot-balance`,
+  bad news); or force closure of a grasp. The page says what statics of rigid bodies does not decide.
+- Python: `friction_contact_certificate`, `force_closure_certificate` and `friction_limits`, which brackets
+  the least friction or the largest load. Examples: a ladder, a screw, a block between walls, a milling
+  fixture, a robot hand, a stone arch.
+- **Products of two variables in network graphs** (`net-graph-proof`, `net-graph-deployed`,
+  `net-graph-bounds`, `net-graph-float-bounds`, `net-graph-slopes`, `neural-loop`): new operations `mul`,
+  `square`, `exp`, `reciprocal`, `sin`, `cos`, and `softmax` by rows (`row`). A product is bounded by a
+  plane with any slopes, its constant computed by the checker at the corners of the box. This opens small
+  attention blocks (`matmul_nodes` writes a matrix product of two nodes), polynomial models and
+  nonlinear plants. Examples: `attention_proof.py`, `pendulum_sine.py`.
+- **A softmax is no longer known by its range only**: `net-graph-proof` and `net-graph-deployed` replace it
+  by planes where the proof asks for it. For a network as run, a new theorem bounds how far the computed
+  softmax is from the exact one (`SoftmaxError.softF_err`).
+- `englib.ivp` proves motions that swing, such as a pendulum: it chooses by itself new coordinates, cubic steps, and
+  how many points of the path to use.
+- `englib.within` and `englib.proved` find inputs that break a limit at a narrow peak, such as a resonance, and then
+  say `Disproved` with these inputs in place of "not proved".
+- **New kind `laminate`**: no ply of a composite laminate fails, by classical laminate theory with the
+  greatest stress or the Tsai–Wu criterion, at every height of every ply and **for every combination of
+  forces and moments in their ranges**. The deformation in balance with the loads is proved to
+  exist and to be unique. Python: `laminate_certificate`, `laminate_stiffness`, `laminate_peak`,
+  `ply_direction`.
+- **Networks ten times larger, or ten to a hundred times faster** (`net-graph-proof`, `net-graph-deployed`,
+  `onnx-vnnlib-proof`, `neural-loop`): the checker finds up to 256 backward bounds in one sweep, on packed integers
+  (`Englib.Core.Lanes`, `Englib.Core.NeuralNet.Sweep`, `Englib.Core.NeuralNet.GraphFast`). A residual network with
+  13,000 neurons and a dense one with 5 million weights take a minute or two of CPU time. Every
+  certificate that was accepted still is: what the quick bounds do not prove is checked again as before
+  (`GraphFast.check_of_check`, `GraphFast.jobsOk_of_check`).
+- **Networks that are nearly the same** (`onnx-vnnlib-proof`, `twins`): the checker bounds the difference of each
+  node from its twin in the other network, so that a query on the difference of the outputs of a network and its
+  changed copy can be proved.
+- **Search**: `onnx_vnnlib_proof_certificate` halves the inputs by trying each of them, and shares the work between
+  disjuncts. `net_graph_proof_certificate` and `onnx_vnnlib_proof_certificate` take the splits and slopes of another
+  verifier as `hints`.
+- **Lean `v4.37.1`, Mathlib and Physlib to match.** Mathlib's new linter asks for the names of projections, which
+  `Core.Bounds`, the trusses, the frames and a few others now use.
+- The checker refuses JSON nested deeper than 10,000 levels (`Json.Parser.maxDepth`), after Lean's own parser: a
+  hostile file could use hundreds of megabytes of memory.
+- The native checker no longer holds OpenSSL, which Lean's runtime brought in: 24.5 MB stripped instead of 29.
+- Every week, `lake check --paranoid` checks all proofs with independent proof checkers besides Lean's kernel
+  (`.github/workflows/proof-checkers.yml`).
+- **New certificate kind `linkage-forces`**: velocities, accelerations, pin forces, guide forces and
+  motor torque of a planar mechanism (slider-crank, four-bar linkage, several loops) stay within
+  limits at every angle of the crank and every speed of a range, from the equations of Newton and
+  Euler; the forces are proved to exist and to be unique. New in `Core`: `Poly.Track`, quantities
+  followed by polynomials with an error (Taylor models). Python: `linkage_forces_certificate`,
+  `linkage_forces`.
+- **`linkage`: wanted paths and extreme values.** A point stays within a distance of a path at every
+  angle of the crank, also with a place for each angle; the greatest or least value of a limit's
+  quantity lies between two numbers and is taken between two angles. Python: `paths` of
+  `linkage_certificate`, `path_distance`.
+- **`linkage`: tolerances.** Links, pivots, pins of the crank and guides may have a `tolerance`: one
+  certificate then proves that every mechanism within the tolerances turns, without a singular
+  position and within every limit. Certificates without tolerances keep their meaning. Python:
+  `linkage_variant` gives one mechanism within the tolerances.
+- **New certificate kind `linkage`**: a planar mechanism driven by a crank (four-bar linkage,
+  slider-crank, several loops) turns without blocking and keeps distances, positions and angles
+  within limits at every angle of the crank, on one continuous branch without a singular position.
+  New in `Core`: `Equations.Tube`, one solution in a tube around an approximate one. Python:
+  `linkage_certificate`, `linkage_positions`.
+- **`manufactured-solution`**: a new kind for code verification by the method of manufactured
+  solutions. The certificate gives a linear differential operator with polynomial coefficients
+  (terms `coefficient`, `derivative`), a polynomial solution and the source term given to the
+  code, in any number of variables; the checker differentiates the solution itself and proves
+  `L u = f` coefficient by coefficient, so a source with a sign error is refused. Optional:
+  Dirichlet, Neumann and Robin data on faces of a box (`box`, `boundary`), proved as identities
+  on each face, and mesh studies (`convergence`) checked by the `order-of-accuracy` function.
+  Proved: the formal partial derivative of a polynomial is the derivative of its values
+  (`Manufactured.hasDerivAt_ev_update`, `Manufactured.multiDeriv_ev`), hence
+  `(L u)(x) = f(x)` at every real point (`Manufactured.Solves.eq`,
+  `Cert.VerifiedManufacturedSolution.solves_eq`, `boundary_eq`, `order_mem`). New module
+  `Englib.Core.Verification.Manufactured`. Python: `manufactured_source`,
+  `manufactured_boundary`, `manufactured_solution_certificate`, `poly_derivative`,
+  `poly_product`, `poly_restriction`, `poly_value` (`englib_cert.manufactured`); example
+  `examples/python/manufactured_solution.py`.
+- MATLAB and Octave: `englib.require(certificate)` stops with an error unless a certificate (a
+  struct, a file or a folder of stored proofs) is proved, `englib.check` gives the answer, and
+  `englib.loadProof` reads a [stored proof](docs/stored-proofs.md) and gives a guarded function
+  that only runs inside the proved ranges. They need no Python. Errors have the identifiers
+  `englib:NotProven`, `englib:Disproved`, `englib:OutsideProof`, `englib:StaleProof`,
+  `englib:CheckerMissing` and `englib:InvalidInput`. The checks of ordinary results
+  (`englib.solve`, `englib.within`, …) work as before, with longer help, a check of their arguments
+  and options, and formulas as anonymous functions. What changed for old code: a formula that is
+  shown to break its limit now raises `englib:Disproved`, not `englib:NotProven`; a wrong request
+  raises `englib:InvalidInput`, also with `'strict', false`; a missing Python raises
+  `englib:CheckerMissing`, not `englib:bridge`; and the internal functions `englib.call`, `encode`,
+  `options`, `rows` and `show` are gone from the package's own names. Tested with Octave 8.4
+  and MATLAB R2021a, R2023b and R2026b.
+- Prepared, not published: a MATLAB toolbox and an Octave package (`packages/stage_matlab.py`), with
+  `englib.setup`, which downloads the checker of the release when the user asks for it.
+- Fortran (`englib.f90`): `call require(certificate)` stops the program unless a certificate is
+  proved, and a `type(proof)` reads a stored proof and checks the inputs of each call (`require`,
+  `covers`; numbers, arrays and matrices of real32 and real64). With `stat` and `errmsg` they return
+  instead of stopping.
+- `python -m englib` answers with `failure` and, for a formula that breaks its limit,
+  `counterexample`. In Python too, the environment variable `ENGLIB_CHECK` now names the checker.
+- A guide for mechanics, [`docs/mechanics.md`](docs/mechanics.md), for people who do not know Lean: strength, fatigue, contact,
+  vibration, spinning shafts, mechanisms and finite elements. Each subject starts with an example solved by hand. Also as a PDF,
+  with slides.
+- **`mesh-quality`**: no element of a mesh is inverted, and its angles (dihedral angles for
+  tetrahedra) and edges are within the claimed bounds.
+  - Shapes: triangles, bilinear quadrilaterals and tetrahedra.
+  - Proved: a quadrilateral whose Jacobian is positive at its four corners has a positive
+    Jacobian everywhere, being the bilinear interpolation of its corner values.
+  - Angles are claimed in degrees and tested exactly, by squaring, against proved bounds on
+    `cos`.
+  - Speed: each element is scaled to integers by a common denominator of its corners, so
+    binary64 coordinates cost little. One million triangles with both angle claims take about
+    1 minute of CPU time (`Core.FiniteElement.Quality`).
+  - Python: `mesh_quality_certificate` and `mesh_measures`; example `mesh_quality.py`.
+- **Formats of machine learning** (`Englib.Core.Float`):
+  - `bfloat16`, plus `e5m2` and `e4m3` from the OCP 8-bit Floating Point Specification (OFP8),
+    Revision 1.0.
+  - E4M3 rounds like a 4-bit binary format with emin −6, with its range cut at 448.
+    `rounds_e4m3` proves that rounding meets its error model and stays at most 448 when `|x|` is.
+  - `decodeE4M3_spec` proves that every E4M3 code decodes to a number of the format.
+  - `float-error-bound` accepts `bfloat16` and `e5m2`.
+- **Mixed precision in `relu-float-bounds`**, as accelerators run networks:
+  - `"products"` takes `"exact"` or a format; `"format"` is the format of the sums.
+  - `"output"` rounds each layer's output to a format, such as `binary16` or `e4m3`.
+  - The model (`NeuralNet.Prec`) and its proof cover every combination. With one format the
+    bounds are as before.
+  - New examples:
+    - tensor-core inference: exact products, `binary32` sums, `binary16` outputs;
+    - outputs stored in `e4m3`;
+    - refused: a claim too tight for the tensor-core run, and sums in `e4m3`.
+- **Arrays in files**: the types `bfloat16`, `float8_e5m2` and `float8_e4m3fn`, named as in
+  `ml_dtypes`, are read exactly from raw files or from NumPy files of a void type.
+- **Machine learning: the complete guide** (`docs/machine-learning.md`, on the website and as a PDF for
+  a reMarkable 2): the three proof methods worked out by hand on a tiny network, one pump monitor
+  followed through the checks in Python, the theory, how to read the Lean, the theorems, the limits
+  and the state of the art, with 37 drawings. `scripts/check_ml_guide.py` runs its Python and compares
+  its Lean code and figures with the repository; `scripts/build_guide_pdf.py` makes the PDF.
+- **Slides on machine learning** rewritten for the twenty-five checks, with a drawing of the guide on each
+  slide (`scripts/slide_figures.sh` turns them into PDF files for Beamer).
+- **`mode-residuals`**: natural frequencies enclosed from computed mode shapes, for models with
+  lumped masses.
+  - Proved in `Core.Modes.Residual` (Weinstein's bound): with the residual
+    `r = K v − μ M v`, some mode has `(λ − μ)² vᵀ M v ≤ rᵀ M⁻¹ r`.
+  - The checker computes `r` exactly in one pass over the stiffness and solves no eigenvalue
+    problem. It proves that each range holds a frequency, not which one (`mode-frequencies`
+    proves the number).
+  - Python: `mode_residuals_certificate`, `mode_range`, `residual_sums`; example
+    `mode_residuals.py` (a clamped plate, its four lowest frequencies to 6 significant
+    digits).
+- **New kind `net-graph-deployed`** (`Englib.Core.NeuralNet.GraphDeployed`): the claims of `net-graph-proof` on the
+  outputs of a network graph **as run in floating point**, for every rounding of the model and every order of
+  the sums. The rounding error of each operation is carried back with the claim (`GraphProof.errCost_le`,
+  `run_float`, `soundF_all`, `soundF_any`; `Cert.VerifiedGraphDeployed.holds`, `holds_any`). Python:
+  `net_graph_deployed_certificate`; example `examples/python/cnn_deployed.py`.
+- `net-graph-proof`: the boxes of the affine maps are computed in integers on a grid
+  (`GraphProof.affineBounds`); one proof covers exact and rounded arithmetic (`GraphProof.Run`,
+  `checkWith_sound`). `Rounded.neuron_errA`: the error of a row from any bound on the size of its terms.
+- **Network graphs run in floating point** (`net-graph-float-bounds`): the graphs of
+  `net-graph-bounds` (convolutions, batch normalisations, residual sums, max pooling, leaky ReLU)
+  with the precisions of `relu-float-bounds` (`format`, `products`, `output`, `subnormals`).
+  Affine rows are summed in any order, sums and leaky ReLU products rounded (in `format`,
+  then in `output`), ReLU and pooling exact. The sigmoid, tanh and softmax are refused: no
+  proved floating-point model.
+- Proved: every input in the box gives, for every rounding allowed and every order of the sums,
+  outputs in the claimed box (`Englib/Core/NeuralNet/GraphFloat.lean`).
+- Python: `englib_cert.neural_net_graph_float`; example `examples/python/residual_graph_float.py`
+  (a residual CNN in binary16, whose exact-arithmetic bounds are refused).
+- **Smooth activations in floating point with a declared library accuracy**
+  (`net-graph-float-bounds`, new optional field `library`: `exp`, `sigmoid`, `tanh`,
+  `subtractMax`). The sigmoid (`1 / (1 + e^(−x))` or a library sigmoid), tanh and softmax
+  (largest input subtracted, exponentials summed in any order, each divided by the sum) are
+  accepted when the certificate declares the accuracy of the library's functions, in unit
+  roundoffs of `format`; without it they are refused as before. Proved: every input in the box
+  gives outputs in the claimed box **if the library meets the declared accuracy**, an
+  assumption that is part of the model and that the report states (`NeuralNet.Lib`,
+  `NeuralNet.sig_bound`, `NeuralNet.tanh_bound`, `NeuralNet.soft_mem`). The Lean functions and
+  theorems of `Core.NeuralNet.GraphFloat` take the library as a new argument.
+- Python: `library` argument of `graph_float_bounds`, `graph_float_eval` and
+  `net_graph_float_bounds_certificate`; example `examples/python/softmax_classifier_float.py`
+  (a small classifier with a softmax in binary32).
+- **Network graphs: leaky ReLU of any slope, max pooling over groups** (`net-graph-bounds`,
+  `net-graph-slopes`). `leakyRelu` now takes any fraction as `slope`: above 1 it is still
+  increasing; below 0 (a learned parametric slope, or `|x|` for −1) it is not monotone, and is
+  bounded by its least value, at an end or at its kink 0, and its greatest, at an end
+  (`NeuralNet.leakyLo`, `NeuralNet.leakyHi`, proved by `NeuralNet.leaky_mem`); its slopes lie
+  between the slope and 1 (`NeuralNet.leaky_slope`, any slope). New operations: `maxpool`, the
+  maximum over each of the given `groups` of indices of its input (pooling of any shape, or the
+  maximum of several entries), and `globalMaxPool`, the maximum of each of `channels` equal
+  blocks. Old certificates keep their meaning and their bounds.
+- Python: `graph_bounds`, `graph_eval`, `graph_slopes` read the new operations and slopes.
+  Example: `examples/python/leaky_maxpool_graph.py`.
+- **New kind `net-graph-proof`** (`Englib.Core.NeuralNet.GraphProof`): linear claims on the outputs of a network
+  graph (convolutions, batch normalisations, residual connections, max pooling, ReLU and leaky ReLU, sigmoid,
+  tanh, softmax by its range) for every real input of a box, by case splits and backward linear bounds that
+  the checker computes. `GraphProof.goBack_le`, `leakyConst_le`, `maxConst_le`, `sound_all`, `sound_any`;
+  `Cert.VerifiedGraphProof.holds`, `holds_any`. Python: `net_graph_proof_certificate`; example
+  `examples/python/cnn_proof.py` (a network read from ONNX).
+- **New kind `net-graph-bounds`** (`Englib.Core.NeuralNet.Graph`): output bounds for networks
+  given as graphs of operations. It covers dense and sparse layers, 2-D convolutions with stride
+  and padding, per-channel scales (batch normalisation at inference), ReLU, leaky ReLU,
+  residual sums, 2-D max pooling, sigmoid, tanh and softmax.
+- The network means its value over the real numbers. `e^x` is enclosed through
+  `Core.Elementary.Exp`, and `tanh x = 2σ(2x) − 1` is proved.
+- A margin between class scores is one more node, so the kind also shows robustness to a
+  bounded perturbation of an input. Work is linear in the number of weights.
+- Python: `graph_bounds`, `graph_eval` and `net_graph_bounds_certificate`.
+- New example `examples/python/residual_cnn.py`: a small residual CNN, robust within 1/100 of
+  an image.
+- New example `examples/python/softmax_classifier.py`: a tanh-sigmoid-softmax classifier whose
+  class 0 probability stays above 0.973 under a measurement error of 1/20.
+- **New kind `net-graph-slopes`** (`Englib.Core.NeuralNet.Slope`): monotonicity and Lipschitz
+  bounds of network graphs over a box. Interval bounds on the slopes (difference quotients) are
+  propagated through affine maps, sums, ReLU, leaky ReLU, sigmoid, tanh and max pooling.
+- Proved: for any two real inputs of the box, each output changes by a sum of slopes within the
+  computed intervals times the changes of the inputs. The sigmoid's slope of at most 1/4 is
+  proved by the mean value theorem.
+- Python: `graph_slopes` and `net_graph_slopes_certificate`.
+- New example `examples/python/monotone_surrogate.py`: a heat-loss surrogate that grows with
+  the temperature difference and the wind and falls with the insulation thickness.
+- **Large networks in less memory and time** (`net-graph-proof`, `net-graph-deployed`,
+  `onnx-vnnlib-proof`): rows with the same weights or the same entries share them (`Core.Share`), so a
+  convolution keeps its kernel and not its expanded rows; the bounds of a convolution are found
+  together for entries at the same place of the image, so that a backward pass crosses only the part of
+  the image that they see; and arrays of fractions are read straight into numbers. A residual network
+  with 13,312 ReLUs takes a third of the time and under 40 % of the memory. The answers are the same.
+- **`relu-proof` and `vnnlib-proof` in sweeps too** (`Core.NeuralNet.ReluGraph`): a proof with backward
+  bounds is first checked as that of a graph, with many bounds at once (about 40 times less time for 6 layers
+  of 256 neurons); what that does not take or does not prove is checked as before, so nothing is refused.
+- **Nonlinear plants in `neural-loop`**: `plant` gives the next state of the plant as operations of a network graph
+  (products of states, sines, exponentials, reciprocals), after the controller in the same graph
+  (`Control.NeuralLoop.Plant.stays`). Old certificates are read as before.
+- **Differential equations in `neural-loop`, at every real time**: with `period`, `plant` is the speed of the state,
+  and the command of each sample is held until the next one. The state is proved to stay in the regions between the
+  samples too, with the error of the discrete step counted and a disturbance that may change at every instant
+  (`Control.NeuralLoop.Flow.stays`, `limits`).
+- **`Core.NeuralNet.Tangent`**: the slope of a network graph along a motion of its input, written as more operations
+  of the graph, with the proof that it is the derivative (`Tangent.go_spec`).
+- Examples: `neural_pendulum_instant.py` (a pendulum with its true sine) and `neural_vehicle.py` (a vehicle in its
+  lane, with products of states).
+- **New kind `neural-loop`** (`Englib.Control.NeuralLoop`): a linear plant steered by a neural network stays in a
+  chain of regions at every step, for ever, whatever the disturbance, the error of the command and the error of the
+  measured state within their bounds. `NeuralLoop.gEval_ops` (a step of the loop is a network graph), `step_mem`,
+  `stays`, `limits`; `Cert.VerifiedNeuralLoop.stays`, `limits_hold`. Python: `neural_loop_certificate`,
+  `neural_loop_regions`; example `examples/python/neural_pendulum.py`, an inverted pendulum.
+- **Arrays from `.npy` and raw files are read in binary form.** A referenced array is no longer
+  written out as JSON text and parsed again. It stays a view of the file's bytes (`Json.blob`),
+  and its elements are read one at a time straight into the numbers a kind keeps. Kinds now
+  take the certificate's JSON value (`KindCheck.json`, `verify…OfJson`). The meaning of every
+  kind is unchanged.
+  On a certificate with 377 228 stiffness entries in `.npy` files, the checker's peak memory
+  falls from 141 MB to 87 MB, at the same CPU time. The `explicit-step` example has a variant
+  with its arrays in NumPy files.
+- **Arrays in `.npy` files from every language.** The C++, Rust, Java, TypeScript and Fortran
+  helpers write `float64` and `int64` arrays (one or two dimensions) to NumPy files and return
+  the reference with its SHA-256 (`array_file`, `int_array_file`, `arrayFile`; SHA-256 from
+  the standard library, or written out after FIPS 180-4 in C++, Rust and Fortran), and check
+  certificates written to a folder (`check_files`). Python: `with_array_files(cert, folder)`
+  moves every large array of any certificate to files, when a binary file holds its numbers
+  exactly.
+- **ONNX reader** (`englib_cert.onnx_nodes`): reads an ONNX file into the nodes of
+  `net-graph-bounds` and `net-graph-slopes`. It decodes the protobuf itself, so it needs no
+  `onnx` package.
+- It takes `Gemm`, `MatMul`, `Conv`, `BatchNormalization` (folded in binary64), ReLU, leaky
+  ReLU, sigmoid, tanh, softmax, `Add`, `Sub` and `Mul` by constants, `MaxPool`, `Flatten`,
+  `Reshape`, `Identity` and `Dropout`.
+- Weights in float32, float64, float16 or bfloat16 become exact fractions. Tested against the
+  ONNX reference evaluator.
+- New example `examples/python/onnx_import.py` with a small residual CNN
+  (`examples/models/small_cnn.onnx`).
+- **ONNX files read by the checker** (`onnx-vnnlib-proof`): the certificate names the ONNX files of one or
+  several networks and a VNN-LIB file, with their SHA-256, and a proof that no input meets the query.
+  Nothing between the files and the verdict has to be trusted. `Englib.Core.NeuralNet.OnnxFile` reads the
+  wire format of Protocol Buffers and 29 operators (operator sets 7 to 28), and refuses anything else by the
+  name of the operator and of the attribute; the weights have the exact values of their bytes
+  (`floats_spec`). `Englib.Core.NeuralNet.Onnx` gives the operators their meaning over the real numbers
+  (Gemm, Conv with strides, dilations, groups and padding, broadcasting, pooling, …) and proves that the
+  network graphs of the checks compute it (`run_eq`), also with several networks side by side
+  (`graphOf_eval`). `Englib.Core.NeuralNet.GraphVnnlib` proves the step from the assertions to the proof
+  trees over the real numbers (`unsat_sound`).
+- **VNN-LIB 2.0** (arXiv:2605.07451): networks declared in the query, several inputs and outputs, inner tensors,
+  `equal-to` and `isomorphic-to`. Two networks that read the same input are bounded together. A query on
+  floating-point types gets the verdict `unsat-over-reals`.
+- Producer `onnx_vnnlib_proof_certificate`, with a search that halves the box of the inputs, many boxes at a
+  time, for networks with few inputs. Example `examples/python/onnx_vnnlib_property.py`; page
+  `docs/kinds/onnx-vnnlib-proof.md`.
+- A reference to a `.onnx` or `.vnnlib` file needs neither `dtype` nor `shape`: it stands for the bytes of
+  the file.
+- **More answers on the competition's queries** (`onnx-vnnlib-proof`): 396 of the 431 instances tried of the
+  2026 competition get a proof or a solution in 120 s of CPU time each, in place of 364. The search bounds
+  weighted sums of the claims, chooses the input to halve with quick bounds and never the same one without
+  end, and splits on neurons for many boxes at once. It looks for solutions with random inputs, ever nearer to the
+  best ones, near the boxes that resist, and among the corners of the box. For small networks it finds the best
+  slopes by linear programming (with scipy); `net_graph_proof_certificate` uses this too.
+- **Proofs from another verifier**: `verifier_hints` turns the list of the cases that a verifier proved into the
+  `hints` of the producers. Tried with α,β-CROWN 0.8.1: `examples/python/recorders/record_abcrown.py` records its
+  cases, and `examples/python/verifier_hints.py` checks a recorded run.
+- The results on the competition's instances are compared with those that its organisers publish.
+- **New kind `optimal-design`** (`Englib.Core.Experiment.Optimal`): how far a plan of tests is from the best one for a
+  linear model with polynomial terms, on a list of points or on a whole box. Proved: no plan on the domain, whatever its
+  points and shares, has an information matrix with a greater determinant than the efficiency allows
+  (`Cert.VerifiedOptimal.det_le`), and the same for the greatest variance of the fitted value (`spread_le`,
+  `exists_spread_ge`): the useful half of the equivalence theorem of Kiefer and Wolfowitz, with the exact bound
+  `p / d` in place of the exponential one. New reusable check that a polynomial is not negative on a box, by the signs of
+  its Bernstein coefficients (`Optimal.nonnegOn_sound`).
+- Python: `optimal_plan`, `optimal_design_certificate`, `relative_efficiency`, `quadratic_model`. Example:
+  `examples/python/optimal_design.py`.
+- **Stored proofs in C++, Rust, Java and TypeScript/JavaScript** ([other languages](docs/other-languages.md)): a
+  program loads a proof that was made once with Python, and guards its function with it, so that the function
+  runs only inside the proved ranges. It needs no Python, and in the mode `stored` no checker. Each language has its
+  own form: any callable and `std::vector` in C++, tuples, slices and the trait `Inputs` in Rust, records in Java,
+  typed names in TypeScript. The inputs are compared exactly, after rounding to the type that the function reads.
+- One call that fails unless a certificate is proved: `englib::require` (C++), `require` (Rust, Java),
+  `assertProved` (TypeScript). The failures are told apart: not proved, outside the proof, stale proof, checker
+  missing. Code that caught the older, general errors of these languages still works.
+- One call for a test that proves every stored proof of a folder again: `require_proofs`, `requireProofs`,
+  `assertProofs`, and `englib_test_proofs` in CMake.
+- Certificates can be written from `std::vector` and other lists (C++), arrays and slices (Rust), primitive arrays
+  and records (Java), and typed arrays (TypeScript, where they were written as objects before). C++ refuses an
+  integer above 2^63 − 1, which it wrote as a negative number before.
+- **Water networks checked about 50 times faster** (`pipe-network`): 40,000 pipes take 1 s of CPU time instead of 51 s. Two
+  checks looked for each pipe in the list of all pipes; the answers are the same.
+- **The pressure at the nodes of a water network** (`pipe-network`): with `elevations` and `minPressureHead`,
+  `maxPressureHead` or both (one number, or one entry per node), the checker proves that the network has exactly one
+  exact steady state and that its pressure heads `H − z` keep the limits. The certified heads are within (junctions ×
+  tolerance) of the exact ones (`PipeNetwork.SteadyState.head_dist_le`, `PipeNetwork.exists_steadyState`), and that is
+  taken off the margin. A refusal names the node and the missing pressure. New verdict `pressure-ok`; certificates
+  without these fields keep their answers.
+- **`quantized-net-gap`: integer networks with convolutions.** A certificate may now have `nodes`, the integer
+  network graph of `quantized-graph-proof`, in place of `layers`, with the original network and the scales of the
+  tensors that both compute. The checker bounds the gap between the two at every real input of a box, with the
+  rounding of the input and of each requantisation, saturation, average pooling and additions with different
+  scales (`QuantGapGraph.near`). `margins` bound what one class gains on another: where the original prefers a
+  class by more, so does the integer network (`QuantGapGraph.lt_of_margin`), to be combined with
+  `net-graph-proof`. Old certificates are unchanged. Python: `quantized_graph_gap_certificate`,
+  `quantized_graph_gap`; `quantize_graph` also gives the `reference` and the `tensors`.
+- **`quantized-graph-proof`: the rounding rules compared with the runtimes**, ONNX Runtime 1.20.1, TensorFlow Lite 2.18.0,
+  LiteRT 1.2.0 and CMSIS-NN 7.0.0, on an x86-64 processor. All rules agree with the reference kernels that they
+  describe. New rule `litert-xnnpack-float32-2.18`, for the kernels that LiteRT uses by default, which do not round
+  as the reference ones do. The page of the kind lists what agrees and what does not.
+- **New kind `quantized-graph-proof`** (`Englib.Core.NeuralNet.IntGraph`): linear claims on the integer outputs of an
+  8-bit network with convolutions, depthwise convolutions, dense layers, residual additions, max and average pooling,
+  and fused ReLU or ReLU6, for every integer input of a box. The proof goes back through lines with case splits, in
+  integers only; no 32-bit accumulator can overflow. `IntGraph.sound`, `check_fits`, `goBack_le`, `convRow_sum`;
+  `Cert.VerifiedIntGraph.holds`, `fits`, `samples_eq`. A certificate may hold outputs recorded on the device, which the
+  checker reproduces.
+- **Requantisation rules as named, versioned laws** (`Englib.Core.NeuralNet.Requant`): ONNX `QLinearConv` and
+  `QLinearMatMul`, the portable kernel of ONNX Runtime, LiteRT (TensorFlow Lite) and CMSIS-NN with one or two roundings,
+  and the average pooling of LiteRT. Every law is monotone (`Law.run_mono`) and within a bound of its real factor
+  (`Law.near`); CMSIS-NN and LiteRT give the same integers (`cmsisDouble_eq`, `cmsisSingle_eq`).
+- Python: `quantized_graph_proof_certificate`, `quantize_graph`, `int_graph_eval`, `requantize`,
+  `fixed_point_multiplier`; example `examples/python/integer_cnn.py`.
+- **New kind `quantized-net-gap`** (`Englib.Core.NeuralNet.QuantGap`): for every input of a box,
+  the distance between a quantised network run in integer arithmetic (the layers of
+  `quantized-net-bounds`), its output dequantised, and its reference network with rational
+  weights (`reference`, usually the float network before quantisation), output by output (field
+  `gap`). The input is quantised with the network's rounding (`inputScale`, `inputZero`,
+  `inputMin`, `inputMax`); each layer has the scale of its output (`outputScales`). The checker
+  propagates exact intervals and gaps, counting the quantisation of the weights, the rounding of
+  each requantisation and the saturation of the clamps, and refuses an accumulator that may
+  overflow. `NeuralNet.qgGaps_near`, `NeuralNet.quant_near_of_cells`, `NeuralNet.accFits_of` and
+  `Cert.VerifiedQuantGap.near`. Python: `quantize_input`, `dequantized_eval`,
+  `quantized_net_gap`, `quantized_net_gap_certificate` (`englib_cert.neural_net_quant_gap`);
+  example `examples/python/quantized_net_gap.py`.
+- **New kind `quantized-net-bounds`** (`Englib.Core.NeuralNet.Quantized`): output bounds for an
+  8-bit quantised network run in integer arithmetic. It covers zero points, fixed-point
+  multipliers per row and fused ReLU clamps, with six rounding rules (`QRound`).
+- Integer arithmetic is exact, so the bounds are about the deployed network. The checker also
+  refuses an accumulator that may overflow its bits (32 by default), in any order of its sum.
+- Python: `quantize_layer`, `quantized_bounds`, `quantized_eval` and
+  `quantized_net_bounds_certificate`.
+- New example `examples/python/quantized_net.py`: an int8 network 2-32-32-1. Refused: a tighter
+  claim, and 16-bit accumulators.
+- **Bibliography checked**: every entry of `docs/references.bib` was compared with its DOI record, arXiv or the
+  publisher; one wrong title corrected, missing authors, volumes, pages and DOIs added, four preprints replaced by their
+  published versions. `scripts/check_references.py` repeats the comparison, also for the DOIs and arXiv numbers in the
+  documents.
+- The paper no longer points to 16 works that are not in the bibliography (they showed as "?").
+- **New kind `relu-deployed`** (`Englib.Core.NeuralNet.Deployed`): linear claims on the outputs of a ReLU
+  network **as it runs**, in floating point (any order of the sums) or in integers, for every input of
+  a box. One certificate holds the proof tree of `relu-proof` and the gaps of `relu-float-gap` or
+  `quantized-net-gap`; the checker lowers each bound by the gaps and proves the stricter claim on the
+  exact network. `NeuralNet.Deployed.claims_of_near`, `Cert.VerifiedReluDeployed.holds`, `holds_any`.
+  Python: `relu_deployed_certificate`; example `examples/python/deployed_network.py`.
+- **`relu-equivalence`**: a new kind bounding, for every input of a box, the distance between
+  the outputs of two ReLU networks of the same shape in exact arithmetic (fields `layers`,
+  `layers2`, `gap`): a network and its pruned copy, its copy with rounded weights, or its
+  rewriting by an exporter. A layer of the first network may have an affine map per output
+  (`scale`, `shift`: a batch normalisation at inference), which the checker fuses exactly, so the
+  fusion of a normalisation into a dense layer is proved with gap 0. `NeuralNet.eval_near_gapsE`,
+  `NeuralNet.evalP_eq_eval`, `NeuralNet.evalP_near_of_cellsE` (`Englib.Core.NeuralNet.Equiv`)
+  and `Cert.VerifiedReluEquivalence.near`. Python: `relu_equivalence`,
+  `relu_equivalence_certificate`, `prune_layers`, `round_layers`, `batch_norm_affine`,
+  `fuse_layers` (`englib_cert.neural_net_equiv`); example `examples/python/relu_equivalence.py`.
+- **Tighter `relu-float-gap`**: the rounding of a row's sums is bounded with the larger of the
+  totals of its positive and of its negative terms instead of their sum
+  (`NeuralNet.tsum_errPN`: every partial sum, in any order, is at most that in magnitude). The
+  values as run are also kept in a propagated box, at least `0` after ReLU, and after ReLU a gap
+  is at most the larger upper bound of the two values. On the example network in `binary16` the
+  proved gap drops by about a quarter (from 56 to 41 times the largest gap seen at random
+  inputs). Every gap is at most the earlier one, so certificates accepted before still are
+  (checked by the tests, not a Lean theorem).
+- New example: `valid_relu_float_gap_binary16_tighter.json`, a gap the earlier checker refused.
+- **`relu-float-gap`**: a new kind bounding, for every input of a box, the distance between a
+  ReLU network run in floating point (the formats, mixed precision and flushing of
+  `relu-float-bounds`, sums in any order) and the same network in exact arithmetic at the same
+  input, output by output (field `gap`). The checker propagates exact intervals and gaps; ReLU
+  removes the gap of a row that stays below zero. `NeuralNet.evalF_near_gaps`,
+  `NeuralNet.evalF_near_of_cells` (`Englib.Core.NeuralNet.FloatGap`) and
+  `Cert.VerifiedReluFloatGap.near`. Python: `relu_float_gap`, `relu_float_gap_certificate`
+  (`englib_cert.neural_net_float_gap`); example `examples/python/relu_float_gap.py`.
+- `relu-proof`: `anyOf`, a list of claims `inputs · x + objective · y ≤ bound` (`<` with `strict`) of
+  which every input must meet **at least one**, in place of `objective`, `bound` and `claims`. The
+  proof is by contradiction: leaves and lemmas may suppose that every claim is broken (fact
+  `[5, 0, i]`). Theorems `Farkas.sound_any`, `Cert.VerifiedReluProof.holds_any` and
+  `Cert.VerifiedReluProof.unsafe_empty`. Python: `relu_proof_certificate(any_of=...)`, and
+  `ReluCounterexample` (a `ValueError`) with the exact input when what is asked is false.
+  Certificates written before are accepted as before. For users of the Lean library:
+  `Farkas.claims` is empty for a query with claims `any`, so `VerifiedReluProof.holds` says
+  nothing about those; `holds_any` does.
+- `relu-proof`: a refusal because the multipliers do not suffice is `"not-proved"` in
+  `englib-check --json`.
+- **`relu-proof` on polytopes, with several claims**: the input set may be the box cut by linear
+  constraints `a · x ≤ b` (new optional field `inputConstraints`), and a certificate may prove
+  several linear claims on the output at once (new optional field `claims`, a conjunction, such
+  as "output 0 is the largest"). Leaves and lemmas may use the input constraints as facts
+  (`[4, 0, i]`, multiplier at least 0); with several claims a leaf gives the multipliers of each
+  (`leaves`). Old certificates keep their meaning.
+- `Farkas.sound_all`: if the check passes, every input of the box that meets the constraints
+  meets every claim. `Cert.VerifiedReluProof.holds` now takes the input constraints and gives
+  every claim.
+- Python: `relu_proof_certificate` takes `claims` and `input_constraints`; with constraints it
+  first proves, as lemmas, the bounds they give to the inputs and to the first layer.
+- Roadmap: the verification and validation methods to add, shared and by field, and a plan for
+  machine learning in five parts (what the network computes, the deployed arithmetic,
+  statistical claims on data, the training, the system around the model), with an order of work.
+- **Shakedown** (`shakedown`, `Core.Structure.Shakedown`): does a ductile structure settle when its loads
+  and temperatures vary again and again in a range? Melan's static theorem is proved for discrete
+  structures in real time, with a bound of the total plastic work of every history; Koiter's bound
+  too, and that beyond it the plastic flow never ends (verdict `no-shakedown`, bad news). Trusses,
+  frames and discretised bodies with linear limits.
+- Python: `shakedown_certificate`, `shakedown_factor`, `truss_parts` and `frame_parts`. Examples: two bars
+  heated again and again, solved by hand, and a portal frame.
+- **`conformal-shift-monitor`**: a new kind for a model in service: from the scores of reference
+  items and of the items met in service, whether an alarm for a change is due and at which item.
+  The betting rule (`restarting-ranks-v1`) is named and fixed, and the checker computes every
+  rank, bet and wealth itself. Proved: for exchangeable items the probability that the rule
+  *ever* raises an alarm is at most `risk` (`Cert.VerifiedShiftMonitor.false_alarm`), from
+  Ville's inequality for ranks (`ShiftMonitor.mul_measure_raised_le`), with ties and rounding
+  included. New modules `Core.Statistics.ShiftMonitor` and `Core.RankTree` (the rank of each item
+  of a log among the earlier ones in near-linear time). Python: `ShiftMonitor` (item by item, in
+  service), `shift_monitor_certificate`; example `examples/python/shift_monitor.py`.
+- `net-graph-proof`, `net-graph-deployed`: **lines for the sigmoid and tanh** (`Englib.Core.NeuralNet.SmoothLine`:
+  `sigConst_le`, `sigLines_mem`, `tanhLines_mem`), computed again at each split and in each narrowed box. The
+  producer splits them, and halves the input box of networks with few inputs. The cases of a proof are checked on
+  several cores.
+- `Englib.Core.Elementary.ExpInt`: bounds of `e^q` in integer arithmetic, within about `10⁻²⁷` of the value
+  (`expLo_le`, `le_expHi`), used by every kind on network graphs.
+- **New kind `smoothing-radius`** (`Englib.Core.Statistics.Smoothing`): randomized smoothing. From the answers of a
+  classifier of any size to noisy copies of an input, a radius within which its most frequent answer cannot change,
+  at a confidence. `Smoothing.stdGaussian_shift_ge` (a set keeps the probability of a half-space when the Gaussian
+  is shifted, in any finite dimension), `half_lt_prob`, `Phi_le_PhiUp`; `Cert.VerifiedSmoothing.needs`, `rejects`.
+  Python: `smoothing_radius_certificate`, `smoothing_counts`; example `examples/python/smoothed_classifier.py`.
+- `error-rate-bound`: above 2000 items, the binomial tail is bounded in integers (`Statistics.cdf_le_binomCdfUp`):
+  100,000 items take 0.03 s instead of minutes.
+- **New kind `stress-field`**: the stresses of a finite element result (three dimensions or plane, in NumPy
+  files) against von Mises, Tresca, the greatest and least principal stress, or Drucker–Prager, at
+  every point and **for every value of the load factors in their ranges**. The answer gives the
+  peak, its point and its factors; a refusal gives the worst point and how many are above the limit.
+  Python: `stress_field_certificate`, `stress_field_peak`.
+- The `summary` of the checker's JSON answers no longer ends with a bracket that was never opened.
+- **New kind `tree-ensemble-proof`** (`Englib.Core.TreeEnsemble`): what a decision tree, a random forest or a
+  gradient-boosted ensemble does for every input of a box, with missing values if they may occur. It proves linear
+  claims on the outputs, one output always above another ("class A always wins"), and trends ("raising input `j`
+  never lowers the output"), for exact sums or for the sums as a program computes them in `binary32` or `binary64`.
+  `Cert.VerifiedTreeEnsemble.claims_hold`, `above_holds`, `trends_hold`, `trends_run`.
+- The proof of a claim is a tree of splits of the box. A trend is proved one threshold at a time, with only the
+  trees that test it; when each tree follows the trend, as with monotone constraints, no proof is needed and the
+  trend also holds after rounding (`trends_monotone`).
+- Python: `read_xgboost` and `read_lightgbm` read the model files of the two libraries (without needing them),
+  `tree_ensemble_bound` finds the largest output in a box, `tree_ensemble_proof_certificate` writes the
+  certificate or raises `TreeCounterexample` with an input that breaks the claim. Example:
+  `examples/python/tree_ensemble.py`.
+- **`vnnlib-proof`**: a VNN-LIB query is `unsat` for a dense ReLU network. The certificate holds the
+  text of the file, the network and a proof for each disjunct; the checker reads the text itself, and
+  the step from the assertions as written to the proof trees of `relu-proof` is proved
+  (`Core.NeuralNet.Vnnlib`: `Formula.Holds`, `dnf_sound`, `unsat_sound`; theorem
+  `Cert.VerifiedVnnlib.unsat`). Python: `vnnlib_proof_certificate`.
+- **VNN-LIB properties**: a reader of the property format of the neural-network verification
+  competition (`englib_cert.vnnlib`; the version 1 form: `declare-const X_i`/`Y_j Real`,
+  `assert` with `and`, `or` and comparisons of linear terms; exact decimals; errors with the
+  line for what is not taken). `vnnlib_proof_certificate` turns a property and a dense ReLU
+  network into a `vnnlib-proof` certificate, or raises a counterexample checked in exact arithmetic.
+  Page `docs/vnnlib.md`, example `examples/python/vnnlib_property.py`, tests
+  `python/tests/test_vnnlib.py`.
+
 ## [0.9.4] - 2026-12-23
 
 - New kind `failure-probability-bound`: `n` independent trials with `k` failures show, at
@@ -2339,7 +3154,14 @@ with the API reference of every module, and producers in four languages.
 - Examples in Python (incl. Jupyter notebook), C++, Java and Rust.
 - Documentation, disclaimer, citation metadata and paper draft.
 
-[Unreleased]: https://github.com/englib-community/Englib/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/englib-community/Englib/compare/v0.9.5...HEAD
+[0.9.5]: https://github.com/englib-community/Englib/compare/v0.9.4...v0.9.5
+[0.9.4]: https://github.com/englib-community/Englib/compare/v0.9.3...v0.9.4
+[0.9.3]: https://github.com/englib-community/Englib/compare/v0.9.2...v0.9.3
+[0.9.2]: https://github.com/englib-community/Englib/compare/v0.9.1...v0.9.2
+[0.9.1]: https://github.com/englib-community/Englib/compare/v0.9.0...v0.9.1
+[0.9.0]: https://github.com/englib-community/Englib/compare/v0.8.0...v0.9.0
+[0.8.0]: https://github.com/englib-community/Englib/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/englib-community/Englib/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/englib-community/Englib/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/englib-community/Englib/compare/v0.4.0...v0.5.0

@@ -18,7 +18,7 @@ u = np.linalg.solve(K, f)
 englib.solve(K, f, u, limit=0.018)     # proved, or raises englib.NotProven
 ```
 
-From release 0.9.5, a claim can stand beside a function. It is proved once, for every input in the ranges, and then
+A claim can stand beside a function. It is proved once, for every input in the ranges, and then
 guards each call:
 
 ```python
@@ -58,7 +58,7 @@ Certificates can also be checked in GitHub Actions without a local Lean
 installation:
 
 ```yaml
-- uses: englib-community/Englib@v0.9.4
+- uses: englib-community/Englib@v0.9.5
   with:
     certificates: certificates/*.json
 ```

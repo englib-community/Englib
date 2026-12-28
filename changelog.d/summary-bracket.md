@@ -1,1 +1,0 @@
-- The `summary` of the checker's JSON answers no longer ends with a bracket that was never opened.

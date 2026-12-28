@@ -216,8 +216,8 @@ Run one with `python3 examples/python/NAME.py`.
 **`robust`**
 
 - It reads `+ − × ÷`, whole powers, square roots, `exp`, `log`, `sin`, `cos`, `atan`, `asin`, `π`, and tables of one or two
-  inputs, read on straight lines or on smooth curves. In Python also `tan` and `acos`. From release 0.9.5 also `min`, `max`
-  and `abs`.
+  inputs, read on straight lines or on smooth curves. In Python also `tan` and `acos`. Since release 0.9.5 also `min`,
+  `max` and `abs`.
 - When an input appears more than once in the formula, the first range that the checker finds can be too wide. It then
   looks at the slopes, and cuts the ranges of the inputs in half, again and again, up to 4096 pieces (`split` sets this).
   With slopes, each cut makes the excess about four times smaller.

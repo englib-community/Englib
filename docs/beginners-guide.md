@@ -49,7 +49,7 @@ The first two rows need no Lean, and no other step of this guide. The steps belo
 
 ## Step 1. Install
 
-Follow part C of the [installation](tutorial.md#1-install). It needs about 5 GB of downloads. Do not skip
+Follow part B of the [installation](tutorial.md#1-install). It needs about 5 GB of downloads. Do not skip
 `lake exe cache get`: without it, your computer works for hours.
 
 ## Step 2. Your first model

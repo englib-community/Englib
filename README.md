@@ -56,9 +56,7 @@ except englib.Disproved as e:
 A fix that passes the check: keep L at 6.471 or less (now up to 6.6).
 ```
 
-**Install**: `pip install "englib-cert[numpy,check]"`, with Python 3.10 or later. `englib.proved` and `englib.prove`
-come with release 0.9.5. Until then, install the [development version](docs/tutorial.md#1-install), also in one line;
-in 0.9.4 the same check is written [with `englib.robust`](docs/daily-usage.md#with-release-094).
+**Install**: `pip install "englib-cert[numpy,check]"`, with Python 3.10 or later.
 
 > ⚠️ **Engineering can bite.** A proof means the *stated model and numbers* hold. It does **not** mean a real structure
 > or controller is safe. Englib is not a substitute for a qualified engineer, design codes or independent checks. Read
@@ -154,7 +152,7 @@ docker run --rm -v "$PWD:/work" ghcr.io/englib-community/englib-check:<version> 
 **GitHub Actions.** A step that fails when a certificate is refused, with a table of the results:
 
 ```yaml
-- uses: englib-community/Englib@v0.9.4
+- uses: englib-community/Englib@v0.9.5
   with:
     certificates: certificates/*.json
 ```
@@ -176,7 +174,7 @@ Lean package index, as `englib-community/englib`. In your `lakefile.toml`:
 [[require]]
 name = "englib"
 scope = "englib-community"
-rev = "v0.9.4"   # a release tag, or "main"
+rev = "v0.9.5"   # a release tag, or "main"
 ```
 
 Then, in your project:
@@ -235,7 +233,7 @@ teaching or engineering work, please cite it.
   title        = {{Englib}: Machine-Checked Engineering Facts and Certificate Checking in {Lean}~4},
   year         = {2026},
   howpublished = {\url{https://github.com/englib-community/Englib}},
-  note         = {Version 0.9.4}
+  note         = {Version 0.9.5}
 }
 ```
 

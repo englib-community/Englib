@@ -96,8 +96,8 @@ You need Python 3.10 or later. In a terminal:
 pip install "englib-cert[numpy,check]"
 ```
 
-This installs the Python packages and the checker, a program of a few megabytes. The newest functions of this guide need the
-next release; until then, use the [development version](tutorial.md#1-install).
+This installs the Python packages and the checker, a program of a few megabytes. This guide needs release
+0.9.5 or later.
 
 **Units.** Englib works with plain numbers. Choose one set of units and keep it. This guide uses N and mm for
 strength (so stresses are in N/mm², which is MPa), and N, m, kg and s for motion. All data are invented.
