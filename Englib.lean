@@ -873,6 +873,8 @@ public import Englib.Cert.Mechanical.BetzLimit.Meaning
 public import Englib.Cert.Mechanical.Contact.Friction
 public import Englib.Cert.Mechanical.Contact.Friction.Meaning
 public import Englib.Cert.Mechanical.Linkage
+public import Englib.Cert.Mechanical.Linkage.Force
+public import Englib.Cert.Mechanical.Linkage.Force.Meaning
 public import Englib.Cert.Mechanical.Linkage.Meaning
 public import Englib.Cert.Mechanical.Machine.Bearing
 public import Englib.Cert.Mechanical.Machine.Bearing.Meaning
@@ -1454,6 +1456,8 @@ public import Englib.Core.Poly.Multi
 public import Englib.Core.Poly.Multi.Defs
 public import Englib.Core.Poly.Three
 public import Englib.Core.Poly.Three.Defs
+public import Englib.Core.Poly.Track
+public import Englib.Core.Poly.Track.Defs
 public import Englib.Core.Poly.Tri
 public import Englib.Core.Poly.Tri.Defs
 public import Englib.Core.Poly.Two
@@ -1876,7 +1880,14 @@ public import Englib.Mechanical.Contact.Friction.Defs
 public import Englib.Mechanical.Flywheel
 public import Englib.Mechanical.Linkage
 public import Englib.Mechanical.Linkage.Defs
+public import Englib.Mechanical.Linkage.Force
+public import Englib.Mechanical.Linkage.Force.Defs
+public import Englib.Mechanical.Linkage.Force.Search
+public import Englib.Mechanical.Linkage.FourBar
+public import Englib.Mechanical.Linkage.Path
+public import Englib.Mechanical.Linkage.Path.Defs
 public import Englib.Mechanical.Linkage.Search
+public import Englib.Mechanical.Linkage.Speed
 public import Englib.Mechanical.MEMS
 public import Englib.Mechanical.Machine.Bearing
 public import Englib.Mechanical.Machine.Bearing.Defs

@@ -127,6 +127,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 - Does a ball bearing last through its duty? [`bearing.py`](../examples/python/bearing.py)
 - Does a belt carry enough grain? [`conveyor.py`](../examples/python/conveyor.py)
+- Does a point of a linkage follow the wanted line, and where does a stroke end? [`coupler_curve.py`](../examples/python/coupler_curve.py)
 - Can a crack found in a steel part grow suddenly? [`crack.py`](../examples/python/crack.py)
 - How many load cycles before a crack in my part becomes dangerous? [`crack_growth.py`](../examples/python/crack_growth.py)
 - Does my riser feed the casting, what does my ordering cost, how effective is my line, can I stack these boxes? [`factory_checks.py`](../examples/python/factory_checks.py)
@@ -141,6 +142,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Do four bolts carry a force that is away from their centre? [`joint_group.py`](../examples/python/joint_group.py)
 - Does any ply of my composite laminate fail under these loads? [`laminate.py`](../examples/python/laminate.py)
 - Does a four-bar linkage, a pump or a wiper drive turn all around, within its limits? [`linkage.py`](../examples/python/linkage.py)
+- What must the crank pin and the motor of a compressor bear, and is a peak missed? [`linkage_forces.py`](../examples/python/linkage_forces.py)
 - Does an axis finish a move in time? [`motion_profile.py`](../examples/python/motion_profile.py)
 - Is a cracked plate safe for every value of its uncertain inputs? [`robust.py`](../examples/python/robust.py)
 - Does a conveyor carry enough for every load area and speed? [`robust_belt.py`](../examples/python/robust_belt.py)

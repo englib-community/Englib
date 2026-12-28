@@ -173,13 +173,6 @@ def bits : Nat := 44
 /-- `2ᵏ` for the largest `k ≥ 0` with `2ᵏ top` below `2^digits`. -/
 def unitFor (digits : Nat) (top : Float) : Int := 2 ^ (places digits top).toNat
 
-/-- `x` times `2ᵏ`, the given unit, rounded to a whole number. -/
-def toInt (unit : Int) (x : Float) : Int :=
-  let y := x.scaleB unit.natAbs.log2
-  -- Numbers above 2⁶² are cut to 62 binary digits first.
-  let e : Int := if y.abs < 1e18 then 0 else y.abs.log2.ceil.toInt64.toInt - 60
-  (y.scaleB (-e)).round.toInt64.toInt * 2 ^ e.toNat
-
 /-- The sizes of the entries of `Y (K + i ω C − ω² M)`, for a part. -/
 def sizes (n : Nat) (Y : CF) (B : PartF) (ω : Float) : FloatArray :=
   let km := lin B.K [(-(ω * ω), B.M)]

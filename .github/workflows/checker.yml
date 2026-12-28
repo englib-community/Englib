@@ -82,15 +82,12 @@ jobs:
               | sh -s -- -y --default-toolchain none
             export PATH="$HOME/.elan/bin:$PATH"
           fi
-          # macOS's linker calls `--gc-sections` (lakefile.toml) `-dead_strip`.
-          if [ "$RUNNER_OS" = macOS ]; then
-            sed -i '' 's/"-Wl,--gc-sections"/"-Wl,-dead_strip"/' lakefile.toml
-          fi
-          if [ "$RUNNER_OS" = Linux ]; then
-            # the same program, with the code that runs at start side by side (scripts/startup.ld)
-            python3 scripts/build_checker.py
-          else
+          if [ "$RUNNER_OS" = Windows ]; then
             lake build englib-check
+          else
+            # The same program with this system's options for the linker: macOS's own; on Linux, the
+            # code that runs at start side by side (scripts/startup.ld).
+            python3 scripts/build_checker.py
           fi
           mkdir -p out
           cp ".lake/build/bin/$EXE" "out/$EXE"

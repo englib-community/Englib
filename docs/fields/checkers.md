@@ -761,6 +761,8 @@
 | `Cert.Mechanical.BetzLimit` | [`"betz-limit"`](../kinds/betz-limit.md) |
 | `Cert.Mechanical.Contact.Friction.Meaning` | Contact with dry friction: what a verified certificate means |
 | `Cert.Mechanical.Contact.Friction` | [`"friction-contact"`](../kinds/friction-contact.md) |
+| `Cert.Mechanical.Linkage.Force.Meaning` | Forces in a planar linkage: what a verified certificate means |
+| `Cert.Mechanical.Linkage.Force` | [`"linkage"`](../kinds/linkage.md), [`"linkage-forces"`](../kinds/linkage-forces.md) |
 | `Cert.Mechanical.Linkage.Meaning` | A planar linkage over a whole turn: what a verified certificate means |
 | `Cert.Mechanical.Linkage` | [`"linkage"`](../kinds/linkage.md) |
 | `Cert.Mechanical.Machine.Bearing.Meaning` | Bearing certificates: what a verified one means |

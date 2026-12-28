@@ -383,6 +383,7 @@ public import Englib.Cert.Materials.WoodShrinkage
 public import Englib.Cert.Mechanical.BetzLimit
 public import Englib.Cert.Mechanical.Contact.Friction
 public import Englib.Cert.Mechanical.Linkage
+public import Englib.Cert.Mechanical.Linkage.Force
 public import Englib.Cert.Mechanical.Machine.Bearing
 public import Englib.Cert.Mechanical.Machine.Bolts
 public import Englib.Cert.Mechanical.Machine.Fits
@@ -861,6 +862,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.MaterialsWoodShrinkage.kinds,
   Englib.Cert.Kinds.MechanicalBetzLimit.kinds,
   Englib.Cert.Kinds.MechanicalContactFriction.kinds,
+  Englib.Cert.Kinds.MechanicalLinkageForce.kinds,
   Englib.Cert.Kinds.MechanicalLinkage.kinds,
   Englib.Cert.Kinds.MechanicalMachineBearing.kinds,
   Englib.Cert.Kinds.MechanicalMachineBolts.kinds,

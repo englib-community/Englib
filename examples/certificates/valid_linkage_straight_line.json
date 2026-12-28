@@ -1,0 +1,100 @@
+{
+ "kind": "linkage",
+ "points": [
+  {
+   "name": "A",
+   "fixed": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "D",
+   "fixed": [
+    2,
+    0
+   ]
+  },
+  {
+   "name": "B",
+   "around": "A",
+   "at": [
+    1,
+    0
+   ]
+  },
+  {
+   "name": "C",
+   "start": [
+    1.5,
+    2.449
+   ]
+  },
+  {
+   "name": "P",
+   "on": [
+    "B",
+    "C"
+   ],
+   "at": [
+    2,
+    0
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": "B",
+   "to": "C",
+   "length": 2.5
+  },
+  {
+   "from": "C",
+   "to": "D",
+   "length": 2.5
+  }
+ ],
+ "turn": {
+  "from": 0,
+  "to": 360
+ },
+ "startWithin": 0.01,
+ "paths": [
+  {
+   "name": "line",
+   "point": "P",
+   "within": 0.01,
+   "corners": [
+    [
+     4,
+     4
+    ],
+    [
+     0,
+     4
+    ]
+   ],
+   "between": [
+    90,
+    270
+   ]
+  },
+  {
+   "name": "evenly",
+   "point": "P",
+   "within": 0.06,
+   "corners": [
+    [
+     90,
+     4,
+     4
+    ],
+    [
+     270,
+     0,
+     4
+    ]
+   ]
+  }
+ ]
+}

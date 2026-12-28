@@ -96,10 +96,38 @@ noncomputable def Measure.slope (c s : ℝ) (x : Fin n → ℝ) (j : Fin n) : Me
   | .dot X₁ Y₁ X₂ Y₂ => (X₁.e j * X₂.eval c s x + X₂.e j * X₁.eval c s x) +
       (Y₁.e j * Y₂.eval c s x + Y₂.e j * Y₁.eval c s x)
 
-/-- **The loops close** at the angle `θ` of the crank, with the joints at `x`: every equation of the
-mechanism holds. -/
-def System.Closes (S : System n) (θ : ℝ) (x : Fin n → ℝ) : Prop :=
-  ∀ k, (S.m k).value (cos θ) (sin θ) x = S.v k
+/-- **The loops close** at the angle `θ` of the crank, with the joints at `x`, for a mechanism whose
+equations have the values `v θ`: the lengths of a real mechanism are not exactly the nominal ones,
+and the error of a pin on the crank turns with it. -/
+def System.ClosesAt (S : System n) (v : ℝ → Fin n → ℝ) (θ : ℝ) (x : Fin n → ℝ) : Prop :=
+  ∀ k, (S.m k).value (cos θ) (sin θ) x = v θ k
+
+/-- The nominal values, as real numbers. -/
+noncomputable abbrev System.vR (S : System n) (k : Fin n) : ℝ := (S.v k : ℝ)
+
+/-- The loops close, for the nominal values. -/
+abbrev System.Closes (S : System n) (θ : ℝ) (x : Fin n → ℝ) : Prop :=
+  S.ClosesAt (fun _ => S.vR) θ x
+
+/-- The values `v` are within the tolerances. -/
+def System.Allows (S : System n) (v : Fin n → ℝ) : Prop := ∀ k, |v k - S.v k| ≤ |(S.tol k : ℝ)|
+
+/-- The nominal values are within the tolerances. -/
+lemma System.allows_nominal (S : System n) : S.Allows S.vR := fun k => by simp
+
+/-- The values of a real mechanism, by the angle of the crank: within the tolerances, continuous,
+and the same after a turn. -/
+structure System.Real (S : System n) (v : ℝ → Fin n → ℝ) : Prop where
+  /-- They are within the tolerances. -/
+  allows : ∀ θ, S.Allows (v θ)
+  /-- They change continuously. -/
+  cont : Continuous v
+  /-- They come back after a turn. -/
+  periodic : ∀ θ, v (θ + 2 * π) = v θ
+
+/-- The nominal mechanism is one of them. -/
+lemma System.real_nominal (S : System n) : S.Real (fun _ => S.vR) :=
+  ⟨fun _ => S.allows_nominal, continuous_const, fun _ => rfl⟩
 
 /-- The slopes of the equations in the coordinates of the joints, for a crank direction `(c, s)`. -/
 noncomputable def System.slopes (S : System n) (c s : ℝ) (x : Fin n → ℝ) :
@@ -490,8 +518,8 @@ lemma good_of_tubeOk {S : System n} (h : p.tubeOk S = true) : p.Good S := by
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
 
 /-- The equations of the mechanism, as a function of the joints. -/
-noncomputable def eqs (S : System n) (c s : ℝ) (x : Fin n → ℝ) (k : Fin n) : ℝ :=
-  (S.m k).value c s x - S.v k
+noncomputable def eqs (S : System n) (v : Fin n → ℝ) (c s : ℝ) (x : Fin n → ℝ) (k : Fin n) : ℝ :=
+  (S.m k).value c s x - v k
 
 lemma abs_sum_YR_le {S : System n} {E : Fin n → ℝ} {B : Fin n → ℚ} (hE : ∀ k, |E k| ≤ B k)
     (i : Fin n) : |∑ k, (p.Y i k : ℝ) * E k| ≤ ((sumQ fun k => (p.Y i k).abs * B k : ℚ) : ℝ) := by
@@ -543,10 +571,48 @@ lemma slope_le {S : System n} (hg : p.Good S) {δ c s : ℝ} (hδ : |δ| ≤ p.h
   rw [e]
   exact (abs_add_le _ _).trans (add_le_add a b)
 
+/-- **The correction in the middle of the tube is at most `start`**, for every value within the
+tolerances. -/
+lemma start_le {S : System n} (hw : ∀ i, 0 < p.w i) {v : Fin n → ℝ} (hv : S.Allows v)
+    {δ c s : ℝ} (hδ : |δ| ≤ p.h) (hc : |c - evalR δ p.cosP| ≤ p.turnError)
+    (hs : |s - evalR δ p.sinP| ≤ p.turnError) (i : Fin n) :
+    |(p.YR *ᵥ eqs S v c s (p.centre δ)) i| ≤ p.start S * p.wR i := by
+  have hwi : (0 : ℚ) < p.w i := hw i
+  have h1 := le_maxOver (fun i =>
+    (bnd p.h (sumP fun k => smulP (p.Y i k) (addP (p.meas (S.m k)) [-S.v k])) +
+      sumQ fun k => (p.Y i k).abs * (p.measError 0 (S.m k) + (S.tol k).abs)) / p.w i) i
+  have e0 : p.start S = maxOver fun i =>
+      (bnd p.h (sumP fun k => smulP (p.Y i k) (addP (p.meas (S.m k)) [-S.v k])) +
+        sumQ fun k => (p.Y i k).abs * (p.measError 0 (S.m k) + (S.tol k).abs)) / p.w i := by
+    simp [start]
+  rw [← e0, div_le_iff₀ hwi] at h1
+  have h2 := Rat.cast_le (K := ℝ).2 h1
+  push_cast at h2
+  refine le_trans ?_ h2
+  have hx : Tube.Near p.wR (p.centre δ) ((0 : ℚ) : ℝ) (p.centre δ) := fun i => by simp
+  have a := abs_evalR_le hδ
+    (sumP fun k => smulP (p.Y i k) (addP (p.meas (S.m k)) [-S.v k]))
+  have b := abs_sum_YR_le (S := S) (p := p)
+    (E := fun k => (S.m k).value c s (p.centre δ) - evalR δ (p.meas (S.m k)) - (v k - S.v k))
+    (B := fun k => p.measError 0 (S.m k) + (S.tol k).abs) (fun k => by
+      push_cast [Rat.abs_eq_abs]
+      exact (abs_sub _ _).trans (add_le_add (meas_err hδ hc hs hx (S.m k)) (hv k))) i
+  have ev : ∀ k, evalR δ [-S.v k] = -(S.v k : ℝ) := fun k => by simp [evalR]
+  have e : (p.YR *ᵥ eqs S v c s (p.centre δ)) i =
+      evalR δ (sumP fun k => smulP (p.Y i k) (addP (p.meas (S.m k)) [-S.v k])) +
+        ∑ k, (p.Y i k : ℝ) *
+          ((S.m k).value c s (p.centre δ) - evalR δ (p.meas (S.m k)) - (v k - S.v k)) := by
+    simp only [Matrix.mulVec, dotProduct, YR, eqs, evalR_sumP, evalR_smulP, evalR_addP, ev]
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun k _ => by ring
+  rw [e]
+  exact (abs_add_le _ _).trans (add_le_add a b)
+
 /-- **The test of `Core.Equations.Tube` holds** at every angle of the piece. -/
-theorem facts {S : System n} (hg : p.Good S) {δ c s : ℝ} (hδ : |δ| ≤ p.h)
+theorem facts {S : System n} (hg : p.Good S) {v : Fin n → ℝ} (hv : S.Allows v)
+    {δ c s : ℝ} (hδ : |δ| ≤ p.h)
     (hd : p.Dir δ c s) :
-    Tube.Facts (eqs S c s) p.YR p.wR (p.centre δ) p.R (p.factor S) (p.start S) := by
+    Tube.Facts (eqs S v c s) p.YR p.wR (p.centre δ) p.R (p.factor S) (p.start S) := by
   have ht : |(p.t₀ : ℝ) + δ| ≤ 1 := by
     have h1 := Rat.cast_le (K := ℝ).2 hg.lo
     have h2 := Rat.cast_le (K := ℝ).2 hg.hi
@@ -567,34 +633,7 @@ theorem facts {S : System n} (hg : p.Good S) {δ c s : ℝ} (hδ : |δ| ≤ p.h)
       refine (abs_add_le _ _).trans ?_
       rw [abs_div, abs_div, abs_two]
       linarith [hx i, hy i]
-  · have hwi : (0 : ℚ) < p.w i := hg.w_pos i
-    have h1 := le_maxOver (fun i =>
-      (bnd p.h (sumP fun k => smulP (p.Y i k) (addP (p.meas (S.m k)) [-S.v k])) +
-        sumQ fun k => (p.Y i k).abs * p.measError 0 (S.m k)) / p.w i) i
-    have e0 : p.start S = maxOver fun i =>
-        (bnd p.h (sumP fun k => smulP (p.Y i k) (addP (p.meas (S.m k)) [-S.v k])) +
-          sumQ fun k => (p.Y i k).abs * p.measError 0 (S.m k)) / p.w i := by
-      simp [start]
-    rw [← e0, div_le_iff₀ hwi] at h1
-    have h2 := Rat.cast_le (K := ℝ).2 h1
-    push_cast at h2
-    refine le_trans ?_ h2
-    have hx : Tube.Near p.wR (p.centre δ) ((0 : ℚ) : ℝ) (p.centre δ) := fun i => by simp
-    have a := abs_evalR_le hδ
-      (sumP fun k => smulP (p.Y i k) (addP (p.meas (S.m k)) [-S.v k]))
-    have b := abs_sum_YR_le (S := S) (p := p)
-      (E := fun k => (S.m k).value c s (p.centre δ) - evalR δ (p.meas (S.m k)))
-      (B := fun k => p.measError 0 (S.m k)) (fun k => meas_err hδ hc hs hx (S.m k)) i
-    have ev : ∀ k, evalR δ [-S.v k] = -(S.v k : ℝ) := fun k => by simp [evalR]
-    have e : (p.YR *ᵥ eqs S c s (p.centre δ)) i =
-        evalR δ (sumP fun k => smulP (p.Y i k) (addP (p.meas (S.m k)) [-S.v k])) +
-          ∑ k, (p.Y i k : ℝ) *
-            ((S.m k).value c s (p.centre δ) - evalR δ (p.meas (S.m k))) := by
-      simp only [Matrix.mulVec, dotProduct, YR, eqs, evalR_sumP, evalR_smulP, evalR_addP, ev]
-      rw [← Finset.sum_add_distrib]
-      exact Finset.sum_congr rfl fun k _ => by ring
-    rw [e]
-    exact (abs_add_le _ _).trans (add_le_add a b)
+  · exact start_le hg.w_pos hv hδ hc hs i
   · have := Rat.cast_le (K := ℝ).2 hg.start_lt.le
     push_cast at this
     exact this
@@ -606,14 +645,149 @@ lemma tight_lt {S : System n} (hg : p.Good S) : ((p.tight S : ℚ) : ℝ) < p.R 
     linarith [hg.start_lt]
   exact_mod_cast this
 
-/-- `limitOk`: the limit holds for every position in the tube of size `r`. -/
-lemma limitOk_spec {r : ℚ} {l : Limit n} (h : p.limitOk r l = true) {δ : ℝ} (hδ : |δ| ≤ p.h)
-    {θ : ℝ} (hc : |cos θ - evalR δ p.cosP| ≤ p.turnError)
-    (hs : |sin θ - evalR δ p.sinP| ≤ p.turnError) {x : Fin n → ℝ}
-    (hx : Tube.Near p.wR (p.centre δ) r x) : l.Holds θ x := by
+/-- **The effect of the tolerances on a quantity**: the joints at `x` solve the equations with the
+values `v`, so they differ from the middle by `Y (v − S.v)`, up to `remainder`. -/
+lemma drift_err {S : System n} (hg : p.Good S) {v : Fin n → ℝ} (hv : S.Allows v) {δ c s : ℝ}
+    (hδ : |δ| ≤ p.h) (hd : p.Dir δ c s) (hc : |c - evalR δ p.cosP| ≤ p.turnError)
+    (hs : |s - evalR δ p.sinP| ≤ p.turnError) {x : Fin n → ℝ}
+    (hx : Tube.Near p.wR (p.centre δ) (p.tight S) x) (h0 : eqs S v c s x = 0) (m : Measure n) :
+    |m.value c s x - evalR δ (p.meas m)| ≤
+      ((p.driftError S (p.tight S) (p.remainder S (p.tight S)) m : ℚ) : ℝ) := by
+  have hwp : ∀ i, 0 < p.wR i := fun i => by simpa [wR] using hg.w_pos i
+  have hr0 : ∀ i : Fin n, (0 : ℝ) ≤ p.tight S := fun i =>
+    le_of_mul_le_mul_right (by rw [zero_mul]; exact (abs_nonneg _).trans (hx i)) (hwp i)
+  have hp0 : Tube.Near p.wR (p.centre δ) ((0 : ℚ) : ℝ) (p.centre δ) := fun i => by simp
+  have hF := facts hg hv hδ hd
+  have hlt := (tight_lt hg).le
+  have big : ∀ {y : Fin n → ℝ}, Tube.Near p.wR (p.centre δ) (p.tight S) y →
+      Tube.Near p.wR (p.centre δ) p.R y := fun hy i =>
+    (hy i).trans (mul_le_mul_of_nonneg_right hlt (hwp i).le)
+  have hpR : Tube.Near p.wR (p.centre δ) p.R (p.centre δ) := fun i => by
+    have : (0 : ℝ) < p.R := by exact_mod_cast hg.R_pos
+    simpa using mul_nonneg this.le (hwp i).le
+  -- The first-order part and the rest.
+  set e : Fin n → ℝ := fun k => v k - S.v k with he
+  set z : Fin n → ℝ := fun i => x i - p.centre δ i with hz
+  have hrest : ∀ i, |z i - (p.YR *ᵥ e) i| ≤ p.remainder S (p.tight S) * p.wR i := by
+    intro i
+    obtain ⟨A, hA, hq⟩ := hF.slope x (p.centre δ) (big hx) hpR
+    have hz' : z = x - p.centre δ := rfl
+    have e1 : A *ᵥ z = e - eqs S S.vR c s (p.centre δ) := by
+      rw [hz', ← hA, h0]
+      funext k
+      simp only [Pi.sub_apply, Pi.zero_apply, eqs, he, System.vR]
+      ring
+    have e2 : z i - (p.YR *ᵥ e) i =
+        ((1 - p.YR * A) *ᵥ z) i - (p.YR *ᵥ eqs S S.vR c s (p.centre δ)) i := by
+      have : p.YR *ᵥ (A *ᵥ z) = p.YR *ᵥ e - p.YR *ᵥ eqs S S.vR c s (p.centre δ) := by
+        rw [e1, Matrix.mulVec_sub]
+      rw [Matrix.sub_mulVec, Matrix.one_mulVec, ← Matrix.mulVec_mulVec, this]
+      simp only [Pi.sub_apply]
+      ring
+    have h1 : |((1 - p.YR * A) *ᵥ z) i| ≤ p.factor S * p.tight S * p.wR i := by
+      simp only [Matrix.mulVec, dotProduct]
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      have h2 : ∑ j, |(1 - p.YR * A) i j * z j| ≤
+          (p.tight S : ℝ) * ∑ j, |(1 - p.YR * A) i j| * p.wR j := by
+        rw [Finset.mul_sum]
+        refine Finset.sum_le_sum fun j _ => ?_
+        rw [abs_mul]
+        have := mul_le_mul_of_nonneg_left (hx j) (abs_nonneg ((1 - p.YR * A) i j))
+        simp only [hz]
+        linarith
+      have := mul_le_mul_of_nonneg_left (hq i) (hr0 i)
+      linarith
+    have h2 := start_le (S := { S with tol := fun _ => 0 }) (v := S.vR) hg.w_pos
+      (fun k => by simp) hδ hc hs i
+    rw [e2, remainder]
+    push_cast
+    refine (abs_sub _ _).trans ?_
+    have h3 : |(p.YR *ᵥ eqs S S.vR c s (p.centre δ)) i| ≤
+        p.start { S with tol := fun _ => 0 } * p.wR i := h2
+    linarith
+  -- The slopes in the middle between the two positions.
+  have hmid : Tube.Near p.wR (p.centre δ) ((p.tight S / 2 : ℚ) : ℝ)
+      (fun i => (x i + p.centre δ i) / 2) := fun i => by
+    have e3 : (x i + p.centre δ i) / 2 - p.centre δ i = (x i - p.centre δ i) / 2 := by ring
+    rw [e3, abs_div, abs_two]
+    push_cast
+    linarith [hx i]
+  have hval := m.value_sub c s x (p.centre δ)
+  have h1 := meas_err hδ hc hs hp0 m
+  set G : Fin n → ℝ := fun j => evalR δ (p.grad j m) with hG
+  set D : Fin n → ℝ := fun j => m.slope c s (fun i => (x i + p.centre δ i) / 2) j with hD
+  have hDG : ∀ j, |D j - G j| ≤ p.gradError (p.tight S / 2) j m := fun j =>
+    grad_err hc hs hmid m j
+  have hsplit : m.value c s x - evalR δ (p.meas m) =
+      (m.value c s (p.centre δ) - evalR δ (p.meas m)) +
+        ∑ k, (∑ j, (p.Y j k : ℝ) * G j) * e k +
+        ∑ j, (G j * (z j - (p.YR *ᵥ e) j) + (D j - G j) * z j) := by
+    have e4 : ∑ k, (∑ j, (p.Y j k : ℝ) * G j) * e k = ∑ j, G j * (p.YR *ᵥ e) j := by
+      simp only [Matrix.mulVec, dotProduct, YR, Finset.sum_mul, Finset.mul_sum]
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => by ring
+    rw [e4, add_assoc, ← Finset.sum_add_distrib]
+    have e5 : ∑ j, (G j * (p.YR *ᵥ e) j +
+        (G j * (z j - (p.YR *ᵥ e) j) + (D j - G j) * z j)) = ∑ j, D j * z j :=
+      Finset.sum_congr rfl fun j _ => by ring
+    rw [e5, ← hval]
+    ring
+  have h2 : |∑ k, (∑ j, (p.Y j k : ℝ) * G j) * e k| ≤ ((sumQ fun k =>
+      bnd p.h (sumP fun j => smulP (p.Y j k) (p.grad j m)) * (S.tol k).abs : ℚ) : ℝ) := by
+    rw [cast_sumQ]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ => ?_)
+    rw [abs_mul]
+    push_cast [Rat.abs_eq_abs]
+    have h3 := abs_evalR_le hδ (sumP fun j => smulP (p.Y j k) (p.grad j m))
+    simp only [evalR_sumP, evalR_smulP] at h3
+    exact mul_le_mul h3 (hv k) (abs_nonneg _) ((abs_nonneg _).trans h3)
+  have h3 : |∑ j, (G j * (z j - (p.YR *ᵥ e) j) + (D j - G j) * z j)| ≤ ((sumQ fun j =>
+      (bnd p.h (p.grad j m) * p.remainder S (p.tight S) +
+        p.gradError (p.tight S / 2) j m * p.tight S) * p.w j : ℚ) : ℝ) := by
+    rw [cast_sumQ]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => ?_)
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul, abs_mul]
+    have a := mul_le_mul (abs_evalR_le hδ (p.grad j m)) (hrest j) (abs_nonneg _)
+      ((abs_nonneg _).trans (abs_evalR_le hδ (p.grad j m)))
+    have b := mul_le_mul (hDG j) (hx j) (abs_nonneg _) ((abs_nonneg _).trans (hDG j))
+    simp only [wR] at a b
+    push_cast at a b ⊢
+    linarith
+  rw [hsplit]
+  have e6 : ((p.driftError S (p.tight S) (p.remainder S (p.tight S)) m : ℚ) : ℝ) =
+      p.measError 0 m + ((sumQ fun k =>
+        bnd p.h (sumP fun j => smulP (p.Y j k) (p.grad j m)) * (S.tol k).abs : ℚ) : ℝ) +
+      ((sumQ fun j => (bnd p.h (p.grad j m) * p.remainder S (p.tight S) +
+        p.gradError (p.tight S / 2) j m * p.tight S) * p.w j : ℚ) : ℝ) := by
+    simp only [driftError, Vector.getElem_ofFn, Fin.getElem_fin, Fin.eta]
+    push_cast
+    ring
+  rw [e6]
+  exact (abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans (add_le_add h1 h2)) h3)
+
+/-- `limitError` bounds the error of `meas`, for the joints that solve the equations. -/
+lemma limit_err {S : System n} (hg : p.Good S) {v : Fin n → ℝ} (hv : S.Allows v) {δ c s : ℝ}
+    (hδ : |δ| ≤ p.h) (hd : p.Dir δ c s) (hc : |c - evalR δ p.cosP| ≤ p.turnError)
+    (hs : |s - evalR δ p.sinP| ≤ p.turnError) {x : Fin n → ℝ}
+    (hx : Tube.Near p.wR (p.centre δ) (p.tight S) x) (h0 : eqs S v c s x = 0) (m : Measure n) :
+    |m.value c s x - evalR δ (p.meas m)| ≤ ((p.limitError S (p.tight S)
+      (if S.exact then 0 else p.remainder S (p.tight S)) m : ℚ) : ℝ) := by
+  have h1 := meas_err hδ hc hs hx m
+  unfold limitError
+  split_ifs with h
+  · exact h1
+  · have h2 := drift_err hg hv hδ hd hc hs hx h0 m
+    push_cast
+    exact le_min h1 h2
+
+/-- `limitOk`: the limit holds for every position where `meas` has at most the error `e`. -/
+lemma limitOk_spec {e : ℚ} {l : Limit n} (h : p.limitOk e l = true) {δ : ℝ} (hδ : |δ| ≤ p.h)
+    {θ : ℝ} {x : Fin n → ℝ}
+    (hx : |l.m.value (cos θ) (sin θ) x - evalR δ (p.meas l.m)| ≤ e) : l.Holds θ x := by
   simp only [limitOk, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
-  have he := abs_le.1 (meas_err hδ hc hs hx l.m)
+  have he := abs_le.1 hx
   constructor
   · intro lo hlo
     rw [Option.mem_def.1 hlo] at h2
@@ -686,20 +860,21 @@ lemma cos_sin_param {k : ℕ} {θ : ℝ} (h : arctan (param k θ) = (θ - k * π
 /-! ### The motion over one piece -/
 
 /-- **What is proved about a motion** `X` over the angles from `α` to `β`. -/
-structure Moving (S : System n) (Ls : List (Limit n)) (α β : ℝ) (X : ℝ → Fin n → ℝ) : Prop where
+structure Moving (S : System n) (v : ℝ → Fin n → ℝ) (Ls : List (Limit n)) (α β : ℝ)
+    (X : ℝ → Fin n → ℝ) : Prop where
   /-- The joints move continuously. -/
   cont : ContinuousOn X (Icc α β)
   /-- The loops close at every angle. -/
-  closes : ∀ θ ∈ Icc α β, S.Closes θ (X θ)
+  closes : ∀ θ ∈ Icc α β, S.ClosesAt v θ (X θ)
   /-- No position is singular. -/
   regular : ∀ θ ∈ Icc α β, (S.jac θ (X θ)).det ≠ 0
   /-- Every limit holds at every angle. -/
   limits : ∀ θ ∈ Icc α β, ∀ l ∈ Ls, l.Holds θ (X θ)
   /-- Any continuous motion with closed loops and the same start is this one. -/
-  unique : ∀ Z : ℝ → Fin n → ℝ, ContinuousOn Z (Icc α β) → (∀ θ ∈ Icc α β, S.Closes θ (Z θ)) →
+  unique : ∀ Z : ℝ → Fin n → ℝ, ContinuousOn Z (Icc α β) → (∀ θ ∈ Icc α β, S.ClosesAt v θ (Z θ)) →
     Z α = X α → ∀ θ ∈ Icc α β, Z θ = X θ
 
-variable {S : System n} {Ls : List (Limit n)}
+variable {S : System n} {v : ℝ → Fin n → ℝ} {Ls : List (Limit n)}
 
 /-- The half-turn `k` of a piece: even when its middle is at 0°, odd when it is at 180°. -/
 def Fits (p : Piece n) (k : ℕ) : Prop := p.odd = decide (k % 2 = 1)
@@ -746,7 +921,7 @@ lemma off_last (p : Piece n) (k : ℕ) : p.off k (p.last k) = (p.h : ℝ) := by
   rw [Piece.off, this]; ring
 
 lemma closes_iff (θ : ℝ) (x : Fin n → ℝ) :
-    S.Closes θ x ↔ Piece.eqs S (cos θ) (sin θ) x = 0 := by
+    S.ClosesAt v θ x ↔ Piece.eqs S (v θ) (cos θ) (sin θ) x = 0 := by
   constructor
   · intro h; funext k; simp [Piece.eqs, h k]
   · intro h k
@@ -754,19 +929,21 @@ lemma closes_iff (θ : ℝ) (x : Fin n → ℝ) :
     simpa [Piece.eqs, sub_eq_zero] using this
 
 /-- The only position in the tube of a piece. -/
-lemma piece_unique {p : Piece n} {k : ℕ} (hg : p.Good S) (hk : Fits p k) {θ : ℝ}
+lemma piece_unique {p : Piece n} {k : ℕ} (hg : p.Good S) (hv : S.Real v) (hk : Fits p k) {θ : ℝ}
     (hθ : θ ∈ Icc (p.first k) (p.last k)) {x y : Fin n → ℝ}
     (hx : Tube.Near p.wR (p.centre (p.off k θ)) p.R x)
-    (hy : Tube.Near p.wR (p.centre (p.off k θ)) p.R y) (cx : S.Closes θ x) (cy : S.Closes θ y) :
+    (hy : Tube.Near p.wR (p.centre (p.off k θ)) p.R y) (cx : S.ClosesAt v θ x)
+    (cy : S.ClosesAt v θ y) :
     x = y := by
   obtain ⟨hδ, hd⟩ := off_spec hk hθ
-  obtain ⟨z, -, -, hu, -⟩ := (Piece.facts hg hδ hd).exists_unique
+  obtain ⟨z, -, -, hu, -⟩ := (Piece.facts hg (hv.allows _) hδ hd).exists_unique
     (by exact_mod_cast hg.R_pos.le)
   rw [hu x hx ((closes_iff _ _).1 cx), hu y hy ((closes_iff _ _).1 cy)]
 
 /-- **The motion over one piece.** -/
-theorem piece_moving {p : Piece n} {k : ℕ} (h : p.ok S Ls = true) (hk : Fits p k) :
-    ∃ X, Moving S Ls (p.first k) (p.last k) X ∧
+theorem piece_moving {p : Piece n} {k : ℕ} (hv : S.Real v) (h : p.ok S Ls = true)
+    (hk : Fits p k) :
+    ∃ X, Moving S v Ls (p.first k) (p.last k) X ∧
       ∀ θ ∈ Icc (p.first k) (p.last k),
         Tube.Near p.wR (p.centre (p.off k θ)) (p.tight S) (X θ) := by
   simp only [Piece.ok, Bool.and_eq_true, List.all_eq_true] at h
@@ -778,11 +955,11 @@ theorem piece_moving {p : Piece n} {k : ℕ} (h : p.ok S Ls = true) (hk : Fits p
   have grow : ∀ {δ : ℝ} {x : Fin n → ℝ}, Tube.Near p.wR (p.centre δ) (p.tight S) x →
       Tube.Near p.wR (p.centre δ) p.R x := fun hx i =>
     (hx i).trans (mul_le_mul_of_nonneg_right hlt.le (hwp i).le)
-  have ex : ∀ θ ∈ Icc (p.first k) (p.last k), ∃ x, S.Closes θ x ∧
+  have ex : ∀ θ ∈ Icc (p.first k) (p.last k), ∃ x, S.ClosesAt v θ x ∧
       Tube.Near p.wR (p.centre (p.off k θ)) (p.tight S) x := by
     intro θ hθ
     obtain ⟨hδ, hd⟩ := off_spec hk hθ
-    obtain ⟨x, -, h0, -, hn⟩ := (Piece.facts hg hδ hd).exists_unique hR0
+    obtain ⟨x, -, h0, -, hn⟩ := (Piece.facts hg (hv.allows _) hδ hd).exists_unique hR0
     refine ⟨x, (closes_iff _ _).2 h0, ?_⟩
     rw [Piece.tight]
     push_cast
@@ -813,7 +990,7 @@ theorem piece_moving {p : Piece n} {k : ℕ} (h : p.ok S Ls = true) (hk : Fits p
       have : ((p.factor S : ℚ) : ℝ) < 1 := by exact_mod_cast this
       linarith
     let σ : ℝ → ℝ := fun η =>
-      ∑ i, |(p.YR *ᵥ Piece.eqs S (cos η) (sin η) (X θ)) i| / p.wR i
+      ∑ i, |(p.YR *ᵥ Piece.eqs S (v η) (cos η) (sin η) (X θ)) i| / p.wR i
     have hσc : Continuous σ := by
       have hval : ∀ k' : Fin n, Continuous fun η => (S.m k').value (cos η) (sin η) (X θ) := by
         intro k'
@@ -824,7 +1001,8 @@ theorem piece_moving {p : Piece n} {k : ℕ} (h : p.ok S Ls = true) (hk : Fits p
         | dot X₁ Y₁ X₂ Y₂ => exact ((hf X₁).mul (hf X₂)).add ((hf Y₁).mul (hf Y₂))
       refine continuous_finsetSum _ fun i _ => Continuous.div_const (Continuous.abs ?_) _
       simp only [Matrix.mulVec, dotProduct, Piece.eqs]
-      exact continuous_finsetSum _ fun k' _ => continuous_const.mul ((hval k').sub continuous_const)
+      exact continuous_finsetSum _ fun k' _ => continuous_const.mul ((hval k').sub
+        ((continuous_apply k').comp hv.cont))
     have hσ0 : σ θ = 0 := by
       simp only [σ, (closes_iff _ _).1 (hX θ hθ), Matrix.mulVec_zero, Pi.zero_apply, abs_zero,
         zero_div, Finset.sum_const_zero]
@@ -841,11 +1019,12 @@ theorem piece_moving {p : Piece n} {k : ℕ} (h : p.ok S Ls = true) (hk : Fits p
     filter_upwards [hev, self_mem_nhdsWithin] with η hη hηI
     obtain ⟨hδ, hd⟩ := off_spec hk hηI
     rw [Real.dist_eq]
-    refine (Piece.facts hg hδ hd).near_of_small (grow (hN η hηI)) hη (σ := σ η) (fun j => ?_) i
+    refine (Piece.facts hg (hv.allows η) hδ hd).near_of_small (grow (hN η hηI)) hη (σ := σ η)
+      (fun j => ?_) i
     rw [(closes_iff _ _).1 (hX η hηI), zero_sub, Matrix.mulVec_neg, Pi.neg_apply, abs_neg]
-    have h1 : |(p.YR *ᵥ Piece.eqs S (cos η) (sin η) (X θ)) j| / p.wR j ≤ σ η :=
+    have h1 : |(p.YR *ᵥ Piece.eqs S (v η) (cos η) (sin η) (X θ)) j| / p.wR j ≤ σ η :=
       Finset.single_le_sum
-        (f := fun i => |(p.YR *ᵥ Piece.eqs S (cos η) (sin η) (X θ)) i| / p.wR i)
+        (f := fun i => |(p.YR *ᵥ Piece.eqs S (v η) (cos η) (sin η) (X θ)) i| / p.wR i)
         (fun i _ => div_nonneg (abs_nonneg _) (hwp i).le) (Finset.mem_univ j)
     rwa [div_le_iff₀ (hwp j)] at h1
   refine ⟨X, ⟨hcont, hX, fun θ hθ => ?_, fun θ hθ l hl' => ?_, ?_⟩, hN⟩
@@ -857,7 +1036,7 @@ theorem piece_moving {p : Piece n} {k : ℕ} (h : p.ok S Ls = true) (hk : Fits p
       obtain ⟨a, b⟩ := abs_le.1 hδ
       exact abs_le.2 ⟨by linarith, by linarith⟩
     obtain ⟨hc, hs⟩ := Piece.dir_err hδ ht1 hd
-    exact (Piece.facts hg hδ hd).regular (Piece.slope_le hg hδ hc hs (grow (hN θ hθ)))
+    exact (Piece.facts hg (hv.allows θ) hδ hd).regular (Piece.slope_le hg hδ hc hs (grow (hN θ hθ)))
   · obtain ⟨hδ, hd⟩ := off_spec hk hθ
     have ht1 : |(p.t₀ : ℝ) + p.off k θ| ≤ 1 := by
       have h1 := Rat.cast_le (K := ℝ).2 hg.lo
@@ -866,7 +1045,8 @@ theorem piece_moving {p : Piece n} {k : ℕ} (h : p.ok S Ls = true) (hk : Fits p
       obtain ⟨a, b⟩ := abs_le.1 hδ
       exact abs_le.2 ⟨by linarith, by linarith⟩
     obtain ⟨hc, hs⟩ := Piece.dir_err hδ ht1 hd
-    exact Piece.limitOk_spec (hl l hl') hδ hc hs (hN θ hθ)
+    exact Piece.limitOk_spec (hl l hl') hδ (Piece.limit_err hg (hv.allows _) hδ hd hc hs (hN θ hθ)
+      ((closes_iff _ _).1 (hX θ hθ)) l.m)
   · -- Uniqueness: the angles where the two motions agree cannot stop.
     intro Z hZ hZc hZ0
     have hle := first_le_last hg k
@@ -890,15 +1070,15 @@ theorem piece_moving {p : Piece n} {k : ℕ} (h : p.ok S Ls = true) (hk : Fits p
       exact nhdsWithin_le_of_mem h1
     have hev2 : ∀ᶠ ξ in nhdsWithin η (Icc (p.first k) (p.last k)), Z ξ = X ξ := by
       filter_upwards [hev, self_mem_nhdsWithin] with ξ hξ hξI
-      exact piece_unique hg hk hξI hξ (grow (hN ξ hξI)) (hZc ξ hξI) (hX ξ hξI)
+      exact piece_unique hg hv hk hξI hξ (grow (hN ξ hξI)) (hZc ξ hξI) (hX ξ hξI)
     exact hsub hev2
 
 /-! ### The motion over a chain of pieces -/
 
 /-- Two motions that agree where their ranges meet make one motion. -/
 theorem Moving.join {α β γ : ℝ} (h1 : α ≤ β) (h2 : β ≤ γ) {X Y : ℝ → Fin n → ℝ}
-    (hX : Moving S Ls α β X) (hY : Moving S Ls β γ Y) (he : X β = Y β) :
-    ∃ W, Moving S Ls α γ W ∧ (∀ θ ∈ Icc α β, W θ = X θ) ∧ ∀ θ ∈ Icc β γ, W θ = Y θ := by
+    (hX : Moving S v Ls α β X) (hY : Moving S v Ls β γ Y) (he : X β = Y β) :
+    ∃ W, Moving S v Ls α γ W ∧ (∀ θ ∈ Icc α β, W θ = X θ) ∧ ∀ θ ∈ Icc β γ, W θ = Y θ := by
   classical
   let W : ℝ → Fin n → ℝ := fun θ => if θ ≤ β then X θ else Y θ
   have w1 : ∀ θ ∈ Icc α β, W θ = X θ := fun θ h => by simp [W, h.2]
@@ -991,15 +1171,15 @@ noncomputable def chainEnd (k : ℕ) (p : Piece n) (qs : List (Piece n)) : ℝ :
 
 /-- **One continuous motion over a chain of pieces**, with closed loops, no singular position and
 every limit kept, from the first angle of the first piece to the last angle of the last one. -/
-theorem chain_moving : ∀ {qs : List (Piece n)} {p : Piece n} {k : ℕ}, Fits p k →
+theorem chain_moving (hv : S.Real v) : ∀ {qs : List (Piece n)} {p : Piece n} {k : ℕ}, Fits p k →
     chainOk S Ls p qs = true → p.first k ≤ chainEnd k p qs ∧ Fits (lastOf p qs) (k + halves p qs) ∧
-      ∃ X, Moving S Ls (p.first k) (chainEnd k p qs) X ∧
+      ∃ X, Moving S v Ls (p.first k) (chainEnd k p qs) X ∧
         Tube.Near p.wR (p.centre (-(p.h : ℝ))) (p.tight S) (X (p.first k)) ∧
         Tube.Near (lastOf p qs).wR ((lastOf p qs).centre (lastOf p qs).h) ((lastOf p qs).tight S)
           (X (chainEnd k p qs))
   | [], p, k, hk, h => by
     simp only [chainOk] at h
-    obtain ⟨X, hX, hN⟩ := piece_moving h hk
+    obtain ⟨X, hX, hN⟩ := piece_moving hv h hk
     simp only [Piece.ok, Bool.and_eq_true] at h
     have hle := first_le_last (Piece.good_of_tubeOk h.1) k
     refine ⟨by simpa [chainEnd, lastOf, halves] using hle, by simpa [lastOf, halves] using hk,
@@ -1013,8 +1193,8 @@ theorem chain_moving : ∀ {qs : List (Piece n)} {p : Piece n} {k : ℕ}, Fits p
     simp only [chainOk, Bool.and_eq_true] at h
     obtain ⟨⟨h1, h2⟩, h3⟩ := h
     obtain ⟨m, hm, hfit, hang, hnear⟩ := joins_spec hk h2
-    obtain ⟨hle', hfl, Y, hY, hYs, hYe⟩ := chain_moving hfit h3
-    obtain ⟨X, hX, hN⟩ := piece_moving h1 hk
+    obtain ⟨hle', hfl, Y, hY, hYs, hYe⟩ := chain_moving hv hfit h3
+    obtain ⟨X, hX, hN⟩ := piece_moving hv h1 hk
     simp only [Piece.ok, Bool.and_eq_true] at h1
     have hle := first_le_last (Piece.good_of_tubeOk h1.1) k
     have hend : chainEnd k p (q :: qs) = chainEnd (k + m) q qs := by
@@ -1038,7 +1218,7 @@ theorem chain_moving : ∀ {qs : List (Piece n)} {p : Piece n} {k : ℕ}, Fits p
       rw [← hang]; exact ⟨le_rfl, first_le_last hgq _⟩
     have hoff : q.off (k + m) (p.last k) = -(q.h : ℝ) := by rw [← hang, off_first]
     have heq : X (p.last k) = Y (p.last k) := by
-      refine piece_unique hgq hfit hmem ?_ ?_ (hX.closes _ ⟨hle, le_rfl⟩)
+      refine piece_unique hgq hv hfit hmem ?_ ?_ (hX.closes _ ⟨hle, le_rfl⟩)
         (hY.closes _ ⟨le_rfl, hle'⟩)
       · rw [hoff]; exact hnear _ hx0
       · rw [hoff]
@@ -1058,15 +1238,16 @@ theorem chain_moving : ∀ {qs : List (Piece n)} {p : Piece n} {k : ℕ}, Fits p
 chain ends one turn after the first piece starts, and its end lies in the tube of the first piece,
 there is one motion of the joints for all angles, continuous and with period `2π`, with closed
 loops, no singular position and every limit kept. -/
-theorem exists_periodic {p : Piece n} {qs : List (Piece n)} {k : ℕ} (hk : Fits p k)
+theorem exists_periodic {p : Piece n} {qs : List (Piece n)} {k : ℕ} (hv : S.Real v)
+    (hk : Fits p k)
     (h : chainOk S Ls p qs = true) (hj : (lastOf p qs).joins S p = true)
     (h2 : halves p qs + (if (lastOf p qs).odd = p.odd then 0 else 1) = 2) :
     ∃ X : ℝ → Fin n → ℝ, Continuous X ∧ (∀ θ, X (θ + 2 * π) = X θ) ∧
-      (∀ θ, S.Closes θ (X θ) ∧ (S.jac θ (X θ)).det ≠ 0 ∧ ∀ l ∈ Ls, l.Holds θ (X θ)) ∧
+      (∀ θ, S.ClosesAt v θ (X θ) ∧ (S.jac θ (X θ)).det ≠ 0 ∧ ∀ l ∈ Ls, l.Holds θ (X θ)) ∧
       Tube.Near p.wR (p.centre (-(p.h : ℝ))) (p.tight S) (X (p.first k)) ∧
-      ∀ Z : ℝ → Fin n → ℝ, Continuous Z → (∀ θ, S.Closes θ (Z θ)) →
+      ∀ Z : ℝ → Fin n → ℝ, Continuous Z → (∀ θ, S.ClosesAt v θ (Z θ)) →
         Z (p.first k) = X (p.first k) → ∀ θ, p.first k ≤ θ → Z θ = X θ := by
-  obtain ⟨hle, hfl, X, hX, hs, he⟩ := chain_moving hk h
+  obtain ⟨hle, hfl, X, hX, hs, he⟩ := chain_moving hv hk h
   obtain ⟨m, hm, -, hang, hnear⟩ := joins_spec hfl hj
   rw [← hm] at h2
   -- The last angle is the first one plus `2π`.
@@ -1085,11 +1266,11 @@ theorem exists_periodic {p : Piece n} {qs : List (Piece n)} {k : ℕ} (hk : Fits
       exact Piece.good_of_tubeOk h.1.1.1
   set α := p.first k with hα
   rw [hend] at hle hX he
-  have per : ∀ θ x, S.Closes (θ + 2 * π) x ↔ S.Closes θ x := fun θ x => by
-    simp only [System.Closes, cos_add_two_pi, sin_add_two_pi]
+  have per : ∀ θ x, S.ClosesAt v (θ + 2 * π) x ↔ S.ClosesAt v θ x := fun θ x => by
+    simp only [System.ClosesAt, cos_add_two_pi, sin_add_two_pi, hv.periodic]
   have hwrap : X α = X (α + 2 * π) := by
     have hmem : α ∈ Icc (p.first k) (p.last k) := ⟨le_rfl, first_le_last hg k⟩
-    refine piece_unique hg hk hmem ?_ ?_ (hX.closes _ ⟨le_rfl, hle⟩)
+    refine piece_unique hg hv hk hmem ?_ ?_ (hX.closes _ ⟨le_rfl, hle⟩)
       ((per _ _).1 (hX.closes _ ⟨hle, le_rfl⟩))
     · rw [hα, off_first]
       exact fun i => (hs i).trans (mul_le_mul_of_nonneg_right (Piece.tight_lt hg).le
@@ -1112,6 +1293,11 @@ theorem exists_periodic {p : Piece n} {qs : List (Piece n)} {k : ℕ} (hk : Fits
       exact cos_add_int_mul_two_pi _ _
     · conv_lhs => rw [hz]
       exact sin_add_int_mul_two_pi _ _
+  have hvs : ∀ θ, v θ = v (toIcoMod hp α θ) := fun θ => by
+    obtain ⟨z, hz⟩ := shift θ
+    have h' : Function.Periodic v (2 * π) := hv.periodic
+    conv_lhs => rw [hz]
+    exact h'.int_mul z _
   have hW : Continuous W := by
     have h1 := AddCircle.liftIco_continuous (p := 2 * π) (a := α) hwrap hX.cont
     have h3 : W = (AddCircle.liftIco (2 * π) α X) ∘ (fun θ : ℝ => (θ : AddCircle (2 * π))) := by
@@ -1130,7 +1316,7 @@ theorem exists_periodic {p : Piece n} {qs : List (Piece n)} {k : ℕ} (hk : Fits
   refine ⟨W, hW, fun θ => ?_, fun θ => ⟨?_, ?_, fun l hl => ?_⟩, ?_, ?_⟩
   · simp only [W, toIcoMod_add_right]
   · have := hX.closes _ (hinc θ)
-    simpa only [System.Closes, W, ← (hcs θ).1, ← (hcs θ).2] using this
+    simpa only [System.ClosesAt, W, ← (hcs θ).1, ← (hcs θ).2, ← hvs θ] using this
   · have := hX.regular _ (hinc θ)
     simpa only [System.jac, W, ← (hcs θ).1, ← (hcs θ).2] using this
   · have := hX.limits _ (hinc θ) l hl
@@ -1139,14 +1325,16 @@ theorem exists_periodic {p : Piece n} {qs : List (Piece n)} {k : ℕ} (hk : Fits
   · -- Every full turn starts with the same position.
     intro Z hZ hZc hZ0
     rw [hW0] at hZ0
-    have move : ∀ (Z' : ℝ → Fin n → ℝ) (z : ℕ), Continuous Z' → (∀ θ, S.Closes θ (Z' θ)) →
+    have move : ∀ (Z' : ℝ → Fin n → ℝ) (z : ℕ), Continuous Z' → (∀ θ, S.ClosesAt v θ (Z' θ)) →
         Z' (α + z * (2 * π)) = X α → ∀ η ∈ Icc α (α + 2 * π), Z' (η + z * (2 * π)) = X η := by
       intro Z' z h1 h2 h3
       refine hX.unique (fun η => Z' (η + z * (2 * π)))
         (h1.comp (by fun_prop : Continuous fun η : ℝ => η + z * (2 * π))).continuousOn
         (fun η _ => ?_) h3
       have := h2 (η + z * (2 * π))
-      simpa only [System.Closes, cos_add_nat_mul_two_pi, sin_add_nat_mul_two_pi] using this
+      have h' : Function.Periodic v (2 * π) := hv.periodic
+      have hve : v (η + z * (2 * π)) = v η := h'.nat_mul z η
+      simpa only [System.ClosesAt, cos_add_nat_mul_two_pi, sin_add_nat_mul_two_pi, hve] using this
     have key : ∀ z : ℕ, Z (α + z * (2 * π)) = X α := by
       intro z
       induction z with

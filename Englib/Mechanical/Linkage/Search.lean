@@ -104,6 +104,18 @@ def turnSeries (t : Float) : List Float := Id.run do
     out := out.push b
   return out.toList
 
+/-- With tolerances, the smallest size of a joint, against the one that moves most. -/
+def leastSize : Rat := 1 / 16
+
+/-- With tolerances, the tube is this times as wide as they need in first order. -/
+def tubeRoom : Float := 2.5
+
+/-- With tolerances, the tube may at least be as wide as to add this to the factor. -/
+def freeFactor : Float := 0.05
+
+/-- A tube that takes in another one is this times as wide as it must be. -/
+def tubeSlack : Float := 1.01
+
 /-- One piece around `t₀`, for a guess of the joints there. -/
 def pieceAt (S : System n) (odd : Bool) (t₀ h : Rat) (guess : FloatArray) : Option (Piece n) := do
   let t := toFloat t₀
@@ -126,15 +138,33 @@ def pieceAt (S : System n) (odd : Bool) (t₀ h : Rat) (guess : FloatArray) : Op
     let new : Vector Poly1 n := Vector.ofFn fun i => old[i] ++ [toRat kx (-(d.get! i))]
     poly := new
   let final := poly
-  let p := { base with x := fun i => final[i] }
+  -- With tolerances, each joint has a size of its own: how far they move it, the farther of its two
+  -- coordinates (a thin tube along one of them would be left at once).
+  let drift := tab n fun i => if h : i < n then
+    toFloat (sumQ fun k => toRat ky (Y.get! (i * n + k)).abs * (S.tol k).abs) else 0
+  let widths : Vector Rat n := Vector.ofFn fun i => if top drift > 0 then
+    max leastSize (Approx.round 12 (max (drift.get! i) (drift.get! (i ^^^ 1)) / top drift)) else 1
+  let p := { base with x := (fun i => final[i]), w := fun i => widths[i] }
   -- A tube size: the factor grows with it, from `q₀` at size 0.
   let q₀ := toFloat (p.factor S)
   let unit := max (top x) 1e-6 / 128
   let q₁ := toFloat ({ p with R := Approx.round 12 unit }.factor S)
   let slope := max ((q₁ - q₀) / unit) (1e-3 / unit)
   if q₀ < 0.5 then
-    return { p with R := Approx.round 12 ((0.6 - q₀) / slope) }
+    let R := (0.6 - q₀) / slope
+    let need := toFloat (p.start S)
+    return { p with R := Approx.round 12 (if S.exact then R else
+      min R (max (tubeRoom * need) (freeFactor / slope))) }
   else none
+
+/-- With tolerances, the piece `p` with a tube wide enough to take in the end of the piece `q`
+before it. -/
+def Piece.receive (p : Piece n) (S : System n) (q : Piece n) : Piece n :=
+  if S.exact then p else
+    let r := q.tight S
+    let need := Piece.maxOver fun i =>
+      ((evalQ q.h (q.x i) - evalQ (-p.h) (p.x i)).abs + r * q.w i) / p.w i
+    if need ≤ p.R then p else { p with R := Approx.round 12 (toFloat need * tubeSlack) }
 
 /-- Why the search stopped. -/
 inductive Stop where
@@ -148,12 +178,14 @@ inductive Stop where
 /-- The first limit that fails on a piece. -/
 def Piece.firstBad (p : Piece n) (S : System n) (Ls : List (Limit n)) : Option Nat :=
   let r := p.tight S
-  Ls.findIdx? fun l => !p.limitOk r l
+  let r' := if S.exact then 0 else p.remainder S r
+  Ls.findIdx? fun l => !p.limitOk (p.limitError S r r' l.m) l
 
 /-- The value of a limit's quantity in the middle of a piece, when it is surely outside. -/
 def Piece.outside (p : Piece n) (S : System n) (l : Limit n) : Option Rat :=
   let v := evalQ 0 (p.meas l.m)
-  let e := p.measError (p.tight S) l.m
+  let r := p.tight S
+  let e := p.limitError S r (if S.exact then 0 else p.remainder S r) l.m
   let high := match l.hi with
     | some hi => decide (hi < v - e)
     | none => false
@@ -172,14 +204,20 @@ def firstHalf : Rat := 1 / 16
 /-- Half the width of the widest piece. -/
 def widest : Rat := 1 / 4
 
+/-- The same where the joints must be followed closely: for paths and accelerations. -/
+def closeWidth : Rat := 1 / 16
+
 /-- Pieces allowed. -/
 def maxPieces : Nat := 4000
 
 /-- A piece is not made narrower than this. -/
 def narrowest : Rat := 1 / 2 ^ 20
 
-/-- **Follow the motion** from `t` in the half-turn number `k` to `tEnd` in the half-turn `kEnd`. -/
-def march (S : System n) (Ls : List (Limit n)) (kEnd : Nat) (tEnd : Rat) :
+/-- **Follow the motion** from `t` in the half-turn number `k` to `tEnd` in the half-turn `kEnd`, in
+pieces of half width at most `wide`. When the turn is `closed`, the last piece must lead back into
+the first one. -/
+def march (S : System n) (Ls : List (Limit n)) (wide : Rat) (closed : Bool) (kEnd : Nat)
+    (tEnd : Rat) :
     (fuel k : Nat) → (t h : Rat) → (x : FloatArray) → (prev : Option (Piece n)) →
       Array (Piece n) → Except Stop (Array (Piece n))
   | 0, k, t, _, _, _, _ => .error (.stuck (k % 2 == 1) t)
@@ -187,18 +225,23 @@ def march (S : System n) (Ls : List (Limit n)) (kEnd : Nat) (tEnd : Rat) :
     let odd := k % 2 == 1
     let stop := if k = kEnd then tEnd else 1
     if t ≥ stop then
-      if k ≥ kEnd then .ok out else march S Ls kEnd tEnd fuel (k + 1) (-1) h x prev out
+      if k ≥ kEnd then .ok out else march S Ls wide closed kEnd tEnd fuel (k + 1) (-1) h x prev out
     else
       let h := min h ((stop - t) / 2)
       let shorter := fun (why : Stop) =>
         if h ≤ narrowest then .error why
-        else march S Ls kEnd tEnd fuel k t (h / 2) x prev out
+        else march S Ls wide closed kEnd tEnd fuel k t (h / 2) x prev out
       match pieceAt S odd (t + h) h x with
       | none => shorter (.stuck odd t)
       | some p =>
+        let p := match prev with
+          | some q => p.receive S q
+          | none => p
         if !p.tubeOk S then shorter (.stuck odd t)
         else if !(match prev with | some q => q.joins S p | none => true) then
           shorter (.stuck odd t)
+        else if closed && k == kEnd && decide (t + 2 * h = tEnd ∧ narrowest < h) &&
+            !(out[0]?.all fun q => p.joins S q) then shorter (.stuck odd t)
         else match p.firstBad S Ls with
           | some i =>
             match Ls[i]? with
@@ -206,7 +249,8 @@ def march (S : System n) (Ls : List (Limit n)) (kEnd : Nat) (tEnd : Rat) :
               | some v => .error (.broken odd p.t₀ i v)
               | none => shorter (.tight odd t i)
             | none => shorter (.tight odd t i)
-          | none => march S Ls kEnd tEnd fuel k (t + 2 * h) (min (2 * h) widest) p.endF (some p)
+          | none =>
+            march S Ls wide closed kEnd tEnd fuel k (t + 2 * h) (min (2 * h) wide) p.endF (some p)
               (out.push p)
 
 end Linkage

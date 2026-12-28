@@ -36,8 +36,8 @@ BIN = ROOT / ".lake" / "build" / "bin" / "englib-check"
 #: Largest size of the stripped program, in MB. With Mathlib and the Lean compiler it was about
 #: 110 MB; it holds neither now. Raise it only with a reason.
 MAX_STRIPPED_MB = 25
-#: Symbols that must not be in the program (Lean's elaborator, Mathlib).
-FORBIDDEN = re.compile(r"\bl_Lean_Elab_|\bl_Mathlib_|\binitialize_Mathlib")
+#: Symbols that must not be in the program (Lean's elaborator, Mathlib, an unused SAT solver).
+FORBIDDEN = re.compile(r"\bl_Lean_Elab_|\bl_Mathlib_|\binitialize_Mathlib|CaDiCaL8Internal")
 
 
 def bad_news(tmp: str) -> list[str]:
@@ -110,7 +110,7 @@ def main() -> int:
     syms = subprocess.run(["nm", str(BIN)], capture_output=True, text=True).stdout
     found = sorted({m.group(0) for m in FORBIDDEN.finditer(syms)})
     if found:
-        print(f"FAIL: code of Mathlib or of Lean's elaborator in the program: {found[:5]}")
+        print(f"FAIL: code of Mathlib, of Lean's elaborator or of CaDiCaL in the program: {found[:5]}")
         bad += 1
     interp = subprocess.run([str(ROOT / "scripts" / "englib-check"), "--json", *files],
                             capture_output=True, text=True, cwd=ROOT)

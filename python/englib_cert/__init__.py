@@ -270,6 +270,7 @@ kind                                   producers
 ``linear-system``                      ``linear_system_certificate``
 ``link-window``                        ``link_window_certificate``
 ``linkage``                            ``linkage_certificate``
+``linkage-forces``                     ``linkage_forces_certificate``
 ``lithography-resolution``             ``lithography_resolution_certificate``
 ``load-power``                         ``load_power_certificate``
 ``loan``                               ``loan_certificate``
@@ -443,7 +444,7 @@ kind                                   producers
 ``switching-power``                    ``switching_power_certificate``
 ``testability``                        ``testability_certificate``
 ``thermal-shock``                      ``thermal_shock_certificate``
-``tolerance``                          ``tolerance_certificate``
+``tolerance``                          ``linkage_variant``, ``tolerance_certificate``
 ``tool-room``                          ``tool_room_certificate``
 ``tools``                              ``tools_certificate``
 ``torsion-box``                        ``torsion_box_certificate``
@@ -1279,6 +1280,12 @@ from .link import (  # noqa: F401
 from .linkage import (  # noqa: F401
     linkage_certificate,
     linkage_positions,
+    linkage_variant,
+    path_distance,
+)
+from .linkage_forces import (  # noqa: F401
+    linkage_forces,
+    linkage_forces_certificate,
 )
 from .lr1 import (  # noqa: F401
     cfg_lr1_certificate,

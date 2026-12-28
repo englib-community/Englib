@@ -243,7 +243,8 @@ def FreqUnit.show (u : FreqUnit) (om : Rat) : String :=
 def showFloat (x : Float) : String := showShort (Approx.round 24 x)
 
 /-- One point of the response in words. -/
-def peakText (u : FreqUnit) (loads outs unames : List String) (p : Response.Peak) : String :=
+def responsePeakText (u : FreqUnit) (loads outs unames : List String) (p : Response.Peak) :
+    String :=
   let values := (unames.zip p.ps).map fun e => s!", {e.1} = {showShort e.2}"
   s!"output \"{outs.getD p.out ""}\" under load \"{loads.getD p.load ""}\" reaches \
     {showFloat p.amp} at {u.show p.om}{"".intercalate values}"
@@ -352,10 +353,11 @@ def verifyFrequencyResponse (c : FrequencyResponseLit) :
         h.2.2.2.2.2.1, Z, h.2.2.2.2.2.2, f.ok, loadNames, outNames, pieces - f.left, f.peak⟩
     | .error (.over p) =>
       let limit := (S.outs.map (·.limit)).getD p.out 0
-      throw s!"{peakText unit loadNames outNames unames p}, above its limit {showShort limit}"
+      throw s!"{responsePeakText unit loadNames outNames unames p}, above its limit \
+        {showShort limit}"
     | .error (.budget b p) =>
       let near := match p with
-        | some p => s!"; in the middle, {peakText unit loadNames outNames unames p}"
+        | some p => s!"; in the middle, {responsePeakText unit loadNames outNames unames p}"
         | none => ""
       throw (notProved s!"the search stopped between {unit.show b.om.lo} and {unit.show b.om.hi} \
         after {pieces} boxes{near}. The largest amplitude is very near a limit, or a mode there \

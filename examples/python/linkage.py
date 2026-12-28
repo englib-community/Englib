@@ -22,6 +22,11 @@ the transmission angle stays above 45°, that the left wiper stops before the wi
 x = 420 mm, and that its tip stays 400 mm away from the right pivot. A lever of 38 mm instead of 60
 is shorter than the crank: the mechanism blocks, and the checker says at which angle.
 
+**Tolerances, by hand.** A crank of 50 mm and a rod of 160 mm drive a piston on a line through the
+centre. The piston goes from 160 − 50 = 110 mm to 160 + 50 = 210 mm. With ±0.1 mm on the crank
+and ±0.2 mm on the rod, the extremes over all such mechanisms are 110 − 0.3 and 210 + 0.3 mm.
+The checker proves 109.68 to 210.32 mm for all of them at once, and refuses 210.25 mm.
+
 Usage:
     python3 linkage.py            # build, check, print a summary
     python3 linkage.py --write    # also refresh examples/certificates/
@@ -62,6 +67,18 @@ def pump() -> dict:
                  "min": 108.9, "max": 209.5}])
 
 
+def piston_with_tolerances(highest) -> dict:
+    """A slider-crank whose crank and rod are known to 0.1 and 0.2 mm."""
+    return linkage_certificate(
+        points=[{"name": "centre", "fixed": [0, 0]},
+                {"name": "pin", "around": "centre", "at": [50, 0], "tolerance": 0.1},
+                {"name": "piston", "start": [210, 0]}],
+        links=[{"from": "pin", "to": "piston", "length": 160, "tolerance": 0.2}], start_within=2,
+        guides=[{"point": "piston", "through": [0, 0], "direction": [1, 0]}],
+        limits=[{"name": "piston", "type": "position", "points": ["piston"], "direction": [1, 0],
+                 "min": 109.68, "max": highest}])
+
+
 def wiper(lever=60, steps: int = 180) -> dict:
     """A crank that swings two wipers (mm)."""
     arm = [450 / lever, 0]
@@ -85,7 +102,8 @@ def wiper(lever=60, steps: int = 180) -> dict:
 
 
 def main() -> int:
-    good = {"four_bar": four_bar(73), "pump": pump(), "wiper": wiper()}
+    good = {"four_bar": four_bar(73), "pump": pump(), "wiper": wiper(),
+            "tolerances": piston_with_tolerances(210.32)}
     print("four-bar linkage: crank angle, middle of the coupler (its curve), end of the rocker")
     for angle, p in linkage_positions(good["four_bar"], 8):
         print(f"  {angle:5.0f}°  P = ({p['P'][0]:7.4f}, {p['P'][1]:7.4f})"
@@ -99,6 +117,7 @@ def main() -> int:
     blocked = wiper(lever=38, steps=0)
     del blocked["limits"]                              # the question left: does it turn at all?
     bad = {"four_bar_angle": four_bar(75, steps=0), "wiper_blocks": blocked}
+    bad["tolerances_stroke"] = piston_with_tolerances(210.25)
     loose = four_bar(73)
     del loose["links"][1]                              # the rocker is left out
     bad["four_bar_loose"] = loose

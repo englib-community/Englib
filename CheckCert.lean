@@ -30,5 +30,12 @@ Nothing calls this function. -/
 @[export OpenSSL_version_num]
 public def noOpenSSL (_ : Unit) : UInt64 := 0
 
+/-- **Keeps CaDiCaL out of the program.** Lean's runtime prepares this SAT solver when it starts, so
+the linker keeps all of it: 1.4 MB, for a program that never calls it. Two options of the linker in
+`lakefile.toml` (`--wrap` and `--defsym`) send that one call here instead, and the solver is dropped.
+macOS's linker has no such options: there, the solver stays and this function is unused. -/
+@[export englib_no_cadical]
+public def noCaDiCaL (_ : Unit) : UInt64 := 0
+
 /-- Check the certificate files named on the command line (see `Englib.Cert.Driver.usage`). -/
 public def main (args : List String) : IO UInt32 := Englib.Cert.Check.run args
