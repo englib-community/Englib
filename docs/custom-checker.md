@@ -2,7 +2,7 @@
 
 The published `englib-check` checks every certificate kind. For an embedded device, a small
 container or a web service that needs a few kinds, build a smaller one from the same code. The full
-one is a download of less than 6 MB (23 MB installed), and most users need nothing smaller.
+one is a download of 6 to 9 MB (23 MB installed), and most users need nothing smaller.
 
 ```bash
 python3 scripts/build_checker.py --list                       # the kinds of each field
