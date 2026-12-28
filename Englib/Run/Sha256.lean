@@ -25,7 +25,7 @@ SHA-256, digest, report
 
 @[expose] public section
 
-namespace Englib.Cert.Sha256
+namespace Englib.Run.Sha256
 
 /-- The 64 round constants `K` of FIPS 180-4, section 4.2.2 (the first 32 bits of the
 fractional parts of the cube roots of the first 64 primes). -/
@@ -123,4 +123,4 @@ def hexWord (x : UInt32) : String :=
 def hex (msg : ByteArray) : String :=
   String.join ((digestWords msg).toList.map hexWord)
 
-end Englib.Cert.Sha256
+end Englib.Run.Sha256

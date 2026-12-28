@@ -925,6 +925,5 @@
 | `Cert.Resources.OxideReduction` | [`"oxide-reduction"`](../kinds/oxide-reduction.md) |
 | `Cert.Resources.Washing.Meaning` | Washing stage certificates: what a verified one means |
 | `Cert.Resources.Washing` | [`"wash-stages"`](../kinds/wash-stages.md) |
-| `Cert.Sha256` | SHA-256 of a certificate file |
 
 `scripts/module_stats.py` counts the theorems and lines of Lean; CI audits the axioms of every declaration (`scripts/CheckAxioms.lean`).

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Run.Json
-public import Englib.Cert.Sha256
+public import Englib.Run.Sha256
 public import Englib.Core.Float.Defs
 
 /-!
@@ -227,7 +227,7 @@ def load (dir : System.FilePath) (r : Json) : IO (Except String Json) := do
     return .error s!"{f}: the path must be relative to the certificate's folder, without .."
   let bytes ← try IO.FS.readBinFile (dir / p) catch _ =>
     return .error s!"{f}: cannot read the file"
-  let got := Sha256.hex bytes
+  let got := Englib.Run.Sha256.hex bytes
   unless got == sha.toLower do
     return .error s!"{f}: its SHA-256 is {got}, not the {sha} the certificate gives"
   let shapeOf (j : Json) : Except String (List Nat) := do

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Cert.Sha256
+public import Englib.Run.Sha256
 public import Englib.Manufacturing.Cnc.Defs
 
 /-!
@@ -273,7 +273,7 @@ def verifyCncProgram (c : CncProgramLit) : Except String VerifiedCncProgram := d
   unless c.kind = "cnc-program" do throw s!"kind: expected \"cnc-program\", got \"{c.kind}\""
   unless c.unit = "mm" do throw "unit: only \"mm\" is read"
   if let some sha := c.programSha256 then
-    let got := Sha256.hex c.program.toUTF8
+    let got := Englib.Run.Sha256.hex c.program.toUTF8
     unless got == sha.toLower do
       throw s!"the SHA-256 of the program is {got}, not the {sha} that the certificate gives"
   let start ← cncPoint "start" c.start

@@ -1036,7 +1036,6 @@ public import Englib.Cert.Resources.OxideReduction
 public import Englib.Cert.Resources.OxideReduction.Meaning
 public import Englib.Cert.Resources.Washing
 public import Englib.Cert.Resources.Washing.Meaning
-public import Englib.Cert.Sha256
 public import Englib.Chemical.BatteryPack
 public import Englib.Chemical.BatteryPack.Defs
 public import Englib.Chemical.CarbonCapture
@@ -2099,6 +2098,7 @@ public import Englib.Run.Json.FromToJson
 public import Englib.Run.Json.Parser
 public import Englib.Run.Json.Printer
 public import Englib.Run.Json.Scan
+public import Englib.Run.Sha256
 
 /-!
 # Englib

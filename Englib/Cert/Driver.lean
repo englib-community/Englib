@@ -7,7 +7,7 @@ module
 
 public import Englib.Cert.Basic
 public import Englib.Cert.Fields
-public import Englib.Cert.Sha256
+public import Englib.Run.Sha256
 public import Englib.Cert.Arrays
 
 /-!
@@ -201,7 +201,7 @@ def run (kinds : List (List KindEntry)) (args : List String) (custom : Bool := f
       | some (k, _) => k.getD "truss-equilibrium"
       | none => (certKind raw).toOption.getD "truss-equilibrium"
     -- the hash is taken now, so that `report` does not keep the text alive while it is checked
-    let sha := if full then Sha256.hex raw.toUTF8 else ""
+    let sha := if full then Englib.Run.Sha256.hex raw.toUTF8 else ""
     let report : Report := fun ok fields text => do
       unless ok do failed.set true
       let news := if ok then newsOf fields else none
