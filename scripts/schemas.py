@@ -41,6 +41,7 @@ DEFAULT_KIND = "truss-equilibrium"          # certificates without "kind"
 FIELDS_LEAN = ROOT / "Englib" / "Cert" / "Fields.lean"
 # Kinds read with more than one Lean structure (the others match one structure exactly).
 READERS = {"truss-design": ["Englib.Cert.TrussCert", "Englib.Cert.DesignLit"],
+           "linkage-forces": ["Englib.Cert.LinkageForcesLit", "Englib.Cert.LinkageLit"],
            "quantized-net-gap": ["Englib.Cert.QuantGapLit", "Englib.Cert.QuantGapGraphLit"]}
 LAKEFILE = ROOT / "lakefile.toml"
 VERIFIER = re.compile(r"\bverify[A-Z]\w*")

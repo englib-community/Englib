@@ -595,9 +595,9 @@ def stress(F, d):
   <div class="small">
 <p>A crank moves a lever through a rod.</p>
 <ul>
-<li>It goes round at <strong>every</strong> angle, without blocking and without jumping.</li>
+<li>It goes round at <strong>every</strong> angle, without blocking.</li>
 <li>The angle between rod and lever stays between 73.7° and 106.3°.</li>
-<li>If it blocks, the answer names the angle.</li>
+<li>Also proved for every length within its tolerance.</li>
 </ul>
 <p>Check: <code>linkage</code>.</p>
   </div>
@@ -609,6 +609,26 @@ def stress(F, d):
 </section>
 
 <section class="slide" id="21" aria-label="Slide 21">
+  <header><h2>What must the pins bear?</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>A small compressor, at every speed from 1400 to 1500 rpm.</p>
+<ul>
+<li>Calculated every 5°: at most 1666 N.</li>
+<li>The true peak: <strong>2131 N</strong>, at 322.5°, when the valve opens.</li>
+<li>A pin for 2000 N is refused, with the angle. 2200 N is proved for every angle.</li>
+</ul>
+<p>Check: <code>linkage-forces</code>.</p>
+  </div>
+  <div class="figs">
+<img class="fig" src="../mechanics-guide/pin-force.svg" alt="The force in the crank pin of a compressor, and the calculated points">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="22" aria-label="Slide 22">
   <header><h2>How wrong is my finite element model?</h2></header>
   <div class="body">
   <div class="cols">
@@ -628,7 +648,7 @@ def stress(F, d):
   </div>
 </section>
 
-<section class="slide" id="22" aria-label="Slide 22">
+<section class="slide" id="23" aria-label="Slide 23">
   <header><h2>Which law do the measurements support?</h2></header>
   <div class="body">
   <div class="cols">
@@ -647,7 +667,7 @@ def stress(F, d):
   </div>
 </section>
 
-<section class="slide" id="23" aria-label="Slide 23">
+<section class="slide" id="24" aria-label="Slide 24">
   <header><h2>Get started</h2></header>
   <div class="body">
   <div class="cols">
@@ -672,7 +692,7 @@ def stress(F, d):
 
 <div class="controls" role="navigation" aria-label="Slide navigation">
   <button type="button" id="prev" aria-label="Previous slide">‹ Prev</button>
-  <span id="counter" aria-live="polite">1 / 23</span>
+  <span id="counter" aria-live="polite">1 / 24</span>
   <button type="button" id="next" aria-label="Next slide">Next ›</button>
   <a href="mechanics.pdf">PDF</a>
   <a href="./">General slides</a>

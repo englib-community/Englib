@@ -431,14 +431,32 @@ englib.frequencies(K, M,
     \begin{column}{0.47\textwidth}\small
       A crank moves a lever through a rod.\par\vspace{3pt}
       \begin{itemize}
-        \item It goes round at \textbf{every} angle, without blocking and without jumping.
+        \item It goes round at \textbf{every} angle, without blocking.
         \item The angle between rod and lever stays between 73.7$^\circ$ and 106.3$^\circ$.
-        \item If it blocks, the answer names the angle.
+        \item Also proved for every length within its tolerance.
       \end{itemize}
       Check: \mbox{\texttt{linkage}}.\par\vspace{3pt}
     \end{column}
     \begin{column}{0.50\textwidth}\centering
       \fig{mechanics/four-bar}{1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{What must the pins bear?}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\small
+      A small compressor, at every speed from 1400 to 1500 rpm.\par\vspace{3pt}
+      \begin{itemize}
+        \item Calculated every 5$^\circ$: at most 1666 N.
+        \item The true peak: \textbf{2131 N}, at 322.5$^\circ$, when the valve opens.
+        \item A pin for 2000 N is refused, with the angle. 2200 N is proved for every angle.
+      \end{itemize}
+      Check: \mbox{\texttt{linkage-forces}}.\par\vspace{3pt}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \fig{mechanics/pin-force}{1}
     \end{column}
   \end{columns}
 \end{frame}

@@ -11,8 +11,8 @@ Each subject starts with an example that you can solve by hand. A more realistic
 | You have | Read |
 |---|---|
 | 10 minutes | sections [1](#1-the-problem) to [5](#5-when-the-claim-is-false) |
-| an hour, as an engineer | then the parts B, C and D that concern you, and [28](#28-limits) |
-| an hour, as a researcher | then [17](#17-several-masses-is-any-frequency-missing) to [25](#25-results-that-others-can-check) |
+| an hour, as an engineer | then the parts B, C and D that concern you, and [30](#30-limits) |
+| an hour, as a researcher | then [17](#17-several-masses-is-any-frequency-missing) to [27](#27-results-that-others-can-check) |
 
 ## Contents
 
@@ -38,19 +38,21 @@ Each subject starts with an example that you can solve by hand. A more realistic
 [17 Several masses: is any frequency missing?](#17-several-masses-is-any-frequency-missing) ·
 [18 A shaft that spins](#18-a-shaft-that-spins) ·
 [19 A pendulum: the true motion, not the computed one](#19-a-pendulum-the-true-motion-not-the-computed-one) ·
-[20 A mechanism that turns](#20-a-mechanism-that-turns)
+[20 A mechanism that turns](#20-a-mechanism-that-turns) ·
+[21 Forces in the pins: the peak between two steps](#21-forces-in-the-pins-the-peak-between-two-steps) ·
+[22 Real parts and a wanted path](#22-real-parts-and-a-wanted-path)
 
-**E. For researchers**: [21 How wrong is my finite element model?](#21-how-wrong-is-my-finite-element-model) ·
-[22 Does the scale model tell the truth?](#22-does-the-scale-model-tell-the-truth) ·
-[23 A law found in measurements](#23-a-law-found-in-measurements) ·
-[24 A model and a few real tests](#24-a-model-and-a-few-real-tests) ·
-[25 Results that others can check](#25-results-that-others-can-check)
+**E. For researchers**: [23 How wrong is my finite element model?](#23-how-wrong-is-my-finite-element-model) ·
+[24 Does the scale model tell the truth?](#24-does-the-scale-model-tell-the-truth) ·
+[25 A law found in measurements](#25-a-law-found-in-measurements) ·
+[26 A model and a few real tests](#26-a-model-and-a-few-real-tests) ·
+[27 Results that others can check](#27-results-that-others-can-check)
 
-**F. In practice**: [26 In the daily work of an office](#26-in-the-daily-work-of-an-office) ·
-[27 Which check do I need?](#27-which-check-do-i-need) ·
-[28 Limits](#28-limits) ·
-[29 Common questions](#29-common-questions) ·
-[30 Words](#30-words)
+**F. In practice**: [28 In the daily work of an office](#28-in-the-daily-work-of-an-office) ·
+[29 Which check do I need?](#29-which-check-do-i-need) ·
+[30 Limits](#30-limits) ·
+[31 Common questions](#31-common-questions) ·
+[32 Words](#32-words)
 
 ---
 
@@ -301,7 +303,7 @@ about 17 seconds on one processor core. Other limits are there for brittle mater
 older rule of Tresca ([page](kinds/stress-field.md)).
 
 **Not covered.** Whether the stresses are right: the mesh, the supports, and sharp corners, where a finer mesh gives ever
-higher values. For the error of the mesh, see section [21](#21-how-wrong-is-my-finite-element-model).
+higher values. For the error of the mesh, see section [23](#23-how-wrong-is-my-finite-element-model).
 
 ## 9 Fits and bolts
 
@@ -828,13 +830,101 @@ to its other position, and the angle is never below 73°.
 the wiper stays inside the window and away from the other pivot. With a lever that is too short, the crank blocks, and the answer
 names the angle.
 
-**Not covered.** Play in the pins, forces, and rods that hit each other, unless you ask for that distance.
+**The textbook rules** are theorems in Englib too, for any lengths: Grashof's rule (which link can turn all around), Freudenstein's
+equation, and the dead positions. The check above needs none of them: it also works for two loops, sliders and guides.
+
+**Not covered.** Play in the pins, and rods that hit each other, unless you ask for that distance. Forces are in section 21,
+tolerances in section 22.
+
+## 21 Forces in the pins: the peak between two steps
+
+**Question.** What must the pins and the motor of a small compressor bear, at **every** angle and at every speed from 1400 to 1500 rpm?
+
+![The force in the crank pin of a compressor, and the calculated points](mechanics-guide/pin-force.svg)
+
+**By hand first.** A crank of 50 mm turns at 100 rad/s. A rod of 200 mm moves a piston of 2 kg. At 0° all lies on one line, and the piston has the
+acceleration `ω² r (1 + r/l) = 500 · 1.25 = 625` m/s². So the pin bears `2 · 625 =` **1250 N**.
+
+```python
+from englib_cert import linkage_forces_certificate
+
+def crank_pin(newtons):
+    return englib.require(linkage_forces_certificate(
+        points=[{"name": "O", "fixed": [0, 0]},
+                {"name": "A", "around": "O", "at": [0.05, 0]},
+                {"name": "B", "start": [0.25, 0]}],
+        links=[("A", "B", 0.2)], start_within=0.001,
+        guides=[{"point": "B", "through": [0, 0], "direction": [1, 0]}],
+        speed=100, unit="rad/s",
+        bodies=[{"name": "crank", "points": ["O", "A"]},
+                {"name": "rod", "points": ["A", "B"]},
+                {"name": "piston", "slides": "B", "mass": 2}],
+        force_limits=[{"name": "crank pin", "type": "pin-force",
+                       "body": "rod", "point": "A", "max": newtons}]))
+
+print(crank_pin(1251).summary)
+```
+
+```text
+at every angle of the crank, at 100 rad/s, the forces in the pins and guides and the torque exist, are unique and keep every limit; nearest to its limit seen: crank pin 1235.42102 at 7.152668°
+```
+
+**Read the answer.** 1251 N is enough at every angle. A pin good for 1249 N is refused.
+
+**The real one** is the compressor of the drawing ([`linkage_forces.py`](../examples/python/linkage_forces.py)): masses, weight, and the push of the
+gas. When the valve opens, the pressure jumps for an instant. A calculation every 5° finds at most **1666 N**. The true
+maximum is **2131 N**, between two of its steps. Englib refuses a pin for 2000 N and names the angle, and proves 2200 N. The push of the gas
+is an example, not a measurement.
+
+**What is proved.** The accelerations are the true derivatives of the motion, and the equations of Newton and Euler have exactly one solution at every angle.
+
+**Not covered.** Friction, play, bending of the parts, and a crank whose speed changes during the turn.
+
+## 22 Real parts and a wanted path
+
+**Question.** No crank is exactly 50 mm long. Does the mechanism still do its work when each length is a little wrong?
+
+**By hand first.** The crank is 50 ± 0.1 mm and the rod 160 ± 0.2 mm. The piston goes from `160 − 50 = 110` to `160 + 50 = 210` mm. With the worst
+lengths, it is 0.3 mm further on both sides: from **109.7 to 210.3** mm.
+
+```python
+def piston(farthest):
+    return englib.require(linkage_certificate(
+        points=[{"name": "centre", "fixed": [0, 0]},
+                {"name": "pin", "around": "centre", "at": [50, 0],
+                 "tolerance": 0.1},
+                {"name": "piston", "start": [210, 0]}],
+        links=[{"from": "pin", "to": "piston", "length": 160,
+                "tolerance": 0.2}],
+        guides=[{"point": "piston", "through": [0, 0], "direction": [1, 0]}],
+        limits=[{"name": "stroke", "type": "position", "points": ["piston"],
+                 "direction": [1, 0], "min": 109.68, "max": farthest}],
+        start_within=1))
+
+print(piston(210.32).summary)
+```
+
+```text
+the loops close over a full turn of the crank, and back to the start, for all lengths and places within their tolerances, on one continuous branch without a singular position; every limit kept: stroke seen from 110 to 210; 32 pieces
+```
+
+**Read the answer.** The limits hold for **every** mechanism within the tolerances, not only for the drawing. With 210.25 mm it is refused.
+
+**A wanted path.** Some four-bar linkages draw a nearly straight line. This one passes exactly through three points of the line:
+
+![A four-bar linkage that draws a nearly straight line, and its error](mechanics-guide/straight-line.svg)
+
+A check at these three angles finds no error at all. The true error is up to 0.0098, between them. Englib proves "never more than 0.01 from
+the line", and refuses 0.009 ([`coupler_curve.py`](../examples/python/coupler_curve.py)).
+
+**Not covered.** Tolerances must be small, a few thousandths of the lengths. Near a position where the mechanism blocks, even small ones can be refused.
+Forces are for the exact lengths only.
 
 ---
 
 # E. For researchers
 
-## 21 How wrong is my finite element model?
+## 23 How wrong is my finite element model?
 
 **Question.** The mesh is coarse. How far is the result from the exact solution of the equations of elasticity?
 
@@ -883,7 +973,7 @@ There are such limits for bars, plates, triangles in the plane and bricks in spa
 [`elastic-tri-error`](kinds/elastic-tri-error.md) and [`elastic-brick-error`](kinds/elastic-brick-error.md). For any other
 model, `englib.solve(K, f, u)` proves that `u` solves *your* equations `K u = f`, without the error of the mesh.
 
-## 22 Does the scale model tell the truth?
+## 24 Does the scale model tell the truth?
 
 **Question.** A load of 500 kg will hang from a crane on a rope of 8 m. In the laboratory you hang 0.2 kg on 0.5 m, and measure
 1.42 s for one swing. What can you say about the crane?
@@ -927,7 +1017,7 @@ proved: True
 The crane's load swings once in 5.68 s. If a quantity that matters is missing from your list, such as the friction, the proof cannot
 know it. The list is your assumption.
 
-## 23 A law found in measurements
+## 25 A law found in measurements
 
 **Question.** You push a rubber spring and measure its force at 21 positions. Which law do these data support?
 
@@ -962,7 +1052,7 @@ fit cannot give you.
 
 **Not covered.** That the law holds between or beyond the measurements. For that, see the next section.
 
-## 24 A model and a few real tests
+## 26 A model and a few real tests
 
 Tests cost time and money. From three tests, and an assumption on how fast the error of your model can change,
 Englib proves a limit for the error in the **whole** range. It also says where the next test helps most. This is
@@ -972,7 +1062,7 @@ explained with a drawing in the [guide for civil engineers](civil-engineering.md
 Before you test: [`design-of-experiments`](kinds/design-of-experiments.md) says what your plan of tests can find out, and
 what it will confuse.
 
-## 25 Results that others can check
+## 27 Results that others can check
 
 A paper says "the peak is 0.645 mm". Can the reader check it? Usually only by doing all the work again.
 
@@ -995,7 +1085,7 @@ Your own solver, in any language, can write certificates too: see [other languag
 
 # F. In practice
 
-## 26 In the daily work of an office
+## 28 In the daily work of an office
 
 ![Proofs in the daily work of an office](mechanics-guide/workflow.svg)
 
@@ -1010,7 +1100,7 @@ for line in report.assumed[:3]:
 ```
 
 ```text
-20 proved, 9 not proved
+21 proved, 9 not proved
 - the calculation in exact arithmetic: the rounding of the program that computes the formula is not covered
 - the formula is the right model
 - the input ranges cover the real values
@@ -1023,14 +1113,14 @@ granted**. Read them with a colleague: they are the questions that no program ca
 program, in C++, Rust, Java, TypeScript, Fortran or MATLAB. A call outside the proved range is then refused
 ([other languages](other-languages.md)).
 
-## 27 Which check do I need?
+## 29 Which check do I need?
 
 ![Your question, the check, and the section that explains it](mechanics-guide/chooser.svg)
 
 If your problem is not there, look at [examples by problem](examples-by-problem.md). If you have a formula, you can
 always start with `englib.proved`.
 
-## 28 Limits
+## 30 Limits
 
 - **The model is yours.** Loads, supports, friction, damping and material laws are inputs. A proof about a wrong model
   is a proof about nothing useful.
@@ -1044,7 +1134,7 @@ always start with `englib.proved`.
 > A proved certificate means that the stated model and numbers meet the claim. It never means that a real machine is
 > safe. See the [disclaimer](../DISCLAIMER.md).
 
-## 29 Common questions
+## 31 Common questions
 
 **Is this better than Monte Carlo simulation?** It answers another question. A million random samples say that a problem is
 *rare*, if your random numbers are like the real ones. A proof says that there is *none* in the ranges, and needs no
@@ -1071,7 +1161,7 @@ who signs, as with any other program.
 **I found an error, or a check is missing.** Please [tell us](https://github.com/englib-community/Englib/issues). An expert who
 says "this model is misleading" helps as much as one who writes code.
 
-## 30 Words
+## 32 Words
 
 | Word | Meaning here |
 |---|---|

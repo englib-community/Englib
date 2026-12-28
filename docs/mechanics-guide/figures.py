@@ -539,6 +539,62 @@ def four_bar() -> Svg:
     return s
 
 
+def pin_force() -> Svg:
+    s = Svg(338, "The force in the crank pin of a compressor, and the calculated points")
+    s.text(8, 18, "Force in the crank pin (N)", 14, bold=True)
+    px, py = axes(s, (52, 424, 34, 262), [280, 300, 320, 340, 360], [0, 500, 1000, 1500, 2000, 2500],
+                  lambda v: f"{v}°", str)
+    # examples/python/linkage_forces.py at 1400 rpm: every 5 degrees, and between two of them
+    steps = ((280, 514), (285, 575), (290, 635), (295, 757), (300, 879), (305, 1000), (310, 1177),
+             (315, 1353), (320, 1606), (325, 1666), (330, 1614), (335, 1564), (340, 1517),
+             (345, 1506), (350, 1498), (355, 1493), (360, 1492))
+    peak = (322.5, 2131)
+    s.path([(px(a), py(f)) for a, f in sorted((*steps, peak))], BLUE, 2.5)
+    s.line(px(280), py(2000), px(360), py(2000), ORANGE, 2, "6 4")
+    s.text(px(281), py(2000) - 7, "what the pin can bear", 13)
+    for a, f in steps:
+        s.dot(px(a), py(f), 5, INK)
+    s.dot(px(peak[0]), py(peak[1]), 6, ORANGE)
+    s.text(px(325), py(2180), "2131 N at 322.5°", 14, bold=True)
+    s.text(px(329), py(1700), "calculated every 5°", 14)
+    s.text(238, 300, "angle of the crank", 13, "middle", SOFT)
+    s.text(8, 330, "All calculated points are below the limit. The force is not.", 13, fill=SOFT)
+    return s
+
+
+def straight_line() -> Svg:
+    s = Svg(462, "A four-bar linkage that draws a nearly straight line, and its error")
+    k, x0, y0 = 46, 120, 236
+
+    def at(p):
+        return x0 + k * p[0], y0 - k * p[1]
+
+    def pins(degrees):                                   # crank 1, pivots 2 apart, rod = lever = 2.5
+        b = (math.cos(math.radians(degrees)), math.sin(math.radians(degrees)))
+        d = math.dist(b, (2, 0))
+        h = math.sqrt(2.5**2 - d * d / 4)
+        c = ((b[0] + 2) / 2 + h * b[1] / d, b[1] / 2 + h * (2 - b[0]) / d)
+        return b, c, (2 * c[0] - b[0], 2 * c[1] - b[1])
+    s.path([at(pins(a)[2]) for a in range(0, 361, 3)], ORANGE, 2.5)
+    b, c, p = pins(140)
+    s.path([at((0, 0)), at(b), at(p)], BLUE, 5)
+    s.path([at(c), at((2, 0))], BLUE, 5)
+    for q in ((0, 0), (2, 0), b, c):
+        s.dot(*at(q), 6, INK)
+    s.dot(*at(p), 7, ORANGE)
+    s.text(at(p)[0] + 8, at(p)[1] + 24, "the drawing point", 14, bold=True)
+    s.text(*at((2.3, -0.1)), "fixed pivots", 13, fill=SOFT)
+    s.text(8, 290, "Height above the line", 14, bold=True)
+    px, py = axes(s, (62, 424, 304, 392), [90, 135, 180, 225, 270], [0, 0.005, 0.01],
+                  lambda v: f"{v}°", lambda v: num(v, 3))
+    s.path([(px(a), py(pins(a)[2][1] - 4)) for a in range(90, 271, 2)], ORANGE, 2.5)
+    for a in (90, 180, 270):
+        s.dot(px(a), py(0), 6, INK)
+    s.text(243, 430, "angle of the crank", 13, "middle", SOFT)
+    s.text(8, 454, "Exact at three angles, and not between them.", 13, fill=SOFT)
+    return s
+
+
 def section(words: str) -> str:
     """The number of the section of the guide whose title holds ``words``."""
     for line in (HERE.parent / "mechanics.md").read_text(encoding="utf-8").splitlines():
@@ -559,6 +615,7 @@ def chooser() -> Svg:
             ("At which speeds does a shaft shake?", "critical-speeds", "shaft that spins"),
             ("Where does it move, over time?", "englib.ivp", "A pendulum"),
             ("Does the mechanism turn?", "linkage", "mechanism that turns"),
+            ("What must its pins bear?", "linkage-forces", "Forces in the pins"),
             ("How good is my mesh?", "energy error of the result", "finite element model"),
             ("I have a few real tests", "englib.few_tests", "few real tests"))
     s = Svg(50 * len(rows) + 28, "Your question, the check, and the section that explains it")
@@ -597,6 +654,7 @@ FIGURES = {"corner-or-peak": corner_or_peak, "claims": claims, "pipeline": pipel
            "fixture": fixture, "arch": arch, "ratchet": ratchet,
            "hole": hole, "chooser": chooser, "rainflow": rainflow, "crack": crack,
            "narrow-peak": narrow_peak, "campbell": campbell, "four-bar": four_bar,
+           "pin-force": pin_force, "straight-line": straight_line,
            "spring-law": spring_law, "workflow": workflow}
 
 

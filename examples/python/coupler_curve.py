@@ -7,8 +7,8 @@ lies on the coupler as far beyond C as B is before it: P = 2 C − B. At 180°, 
 C = (0.5, 2), because half of BD is 1.5 and 1.5-2-2.5 is a right triangle: P = (2, 4). At 90°
 and 270° the same calculation gives P = (4, 4) and P = (0, 4). So a check at these three angles
 finds a perfect line y = 4. Between them P is up to 0.0098 above it. The checker proves 0.01 for
-every angle from 90° to 270°, and refuses 0.009. It also proves that P goes along the line almost evenly: it is
-never more than 0.06 away from the place that belongs to the angle.
+every angle from 90° to 270°, and refuses 0.009. It also proves that P goes along the line almost
+evenly: it is never more than 0.06 away from the place that belongs to the angle.
 
 **Where the stroke of a piston ends, by hand.** A crank of 50 mm and a rod of 160 mm move a piston
 on a line 15 mm beside the centre. The piston is farthest where crank and rod lie on one line:

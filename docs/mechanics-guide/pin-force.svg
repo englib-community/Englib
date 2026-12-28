@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 346" width="440" height="346" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>The force in the crank pin of a compressor, and the calculated points</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="346" fill="#ffffff"/><text x="8.0" y="18.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Force in the crank pin (N)</text>
+<line x1="52.0" y1="262.0" x2="424.0" y2="262.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="44.0" y="267.0" font-size="13" text-anchor="end" fill="#555555">0</text>
+<line x1="52.0" y1="216.4" x2="424.0" y2="216.4" stroke="#d9d9d9" stroke-width="1"/>
+<text x="44.0" y="221.4" font-size="13" text-anchor="end" fill="#555555">500</text>
+<line x1="52.0" y1="170.8" x2="424.0" y2="170.8" stroke="#d9d9d9" stroke-width="1"/>
+<text x="44.0" y="175.8" font-size="13" text-anchor="end" fill="#555555">1000</text>
+<line x1="52.0" y1="125.2" x2="424.0" y2="125.2" stroke="#d9d9d9" stroke-width="1"/>
+<text x="44.0" y="130.2" font-size="13" text-anchor="end" fill="#555555">1500</text>
+<line x1="52.0" y1="79.6" x2="424.0" y2="79.6" stroke="#d9d9d9" stroke-width="1"/>
+<text x="44.0" y="84.6" font-size="13" text-anchor="end" fill="#555555">2000</text>
+<line x1="52.0" y1="34.0" x2="424.0" y2="34.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="44.0" y="39.0" font-size="13" text-anchor="end" fill="#555555">2500</text>
+<text x="52.0" y="280.0" font-size="13" text-anchor="middle" fill="#555555">280°</text>
+<text x="145.0" y="280.0" font-size="13" text-anchor="middle" fill="#555555">300°</text>
+<text x="238.0" y="280.0" font-size="13" text-anchor="middle" fill="#555555">320°</text>
+<text x="331.0" y="280.0" font-size="13" text-anchor="middle" fill="#555555">340°</text>
+<text x="424.0" y="280.0" font-size="13" text-anchor="middle" fill="#555555">360°</text>
+<path d="M52.0 215.1 L75.2 209.6 L98.5 204.1 L121.8 193.0 L145.0 181.8 L168.2 170.8 L191.5 154.7 L214.8 138.6 L238.0 115.5 L249.6 67.7 L261.2 110.1 L284.5 114.8 L307.8 119.4 L331.0 123.6 L354.2 124.7 L377.5 125.4 L400.8 125.8 L424.0 125.9" fill="none" stroke="#1f5fa8" stroke-width="2.5"/>
+<line x1="52.0" y1="79.6" x2="424.0" y2="79.6" stroke="#d9702b" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="56.6" y="72.6" font-size="13" text-anchor="start" fill="#191919">what the pin can bear</text>
+<circle cx="52.0" cy="215.1" r="5" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="75.2" cy="209.6" r="5" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="98.5" cy="204.1" r="5" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="121.8" cy="193.0" r="5" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="145.0" cy="181.8" r="5" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="168.2" cy="170.8" r="5" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="191.5" cy="154.7" r="5" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="214.8" cy="138.6" r="5" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="238.0" cy="115.5" r="5" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="261.2" cy="110.1" r="5" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="284.5" cy="114.8" r="5" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="307.8" cy="119.4" r="5" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="331.0" cy="123.6" r="5" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="354.2" cy="124.7" r="5" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="377.5" cy="125.4" r="5" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="400.8" cy="125.8" r="5" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="424.0" cy="125.9" r="5" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="249.6" cy="67.7" r="6" fill="#d9702b" stroke="#ffffff" stroke-width="1.5"/>
+<text x="261.2" y="63.2" font-size="14" text-anchor="start" fill="#191919" font-weight="700">2131 N at 322.5°</text>
+<text x="279.9" y="107.0" font-size="14" text-anchor="start" fill="#191919">calculated every 5°</text>
+<text x="238.0" y="300.0" font-size="13" text-anchor="middle" fill="#555555">angle of the crank</text>
+<text x="8.0" y="330.0" font-size="13" text-anchor="start" fill="#555555">All calculated points are below the limit. The force is not.</text></svg>
