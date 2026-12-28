@@ -159,7 +159,7 @@ def checkBarError : KindCheck := .json fun j => do
   pure ("error-bounded",
     s!"  (every exact solution is within {showDecUp V.tol 9} of the finite element solution, \
       at every point of the bar, {V.B.N} elements; the smallest bound this check can prove \
-      is about {showDecUp V.tolMin 9}); ",
+      is about {showDecUp V.tolMin 9}; ",
     ["the equation -a u'' + c u = load, its constants and its end values are the right model",
       "the exact solution is smooth (twice differentiable, with a continuous second \
         derivative)",

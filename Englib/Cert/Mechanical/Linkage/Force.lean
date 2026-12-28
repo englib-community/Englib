@@ -609,7 +609,7 @@ def checkLinkageForces : KindCheck := .json fun j => do
   pure ("forces-within-limits",
     s!"  (at every angle of the crank, {speed}, the forces in the pins and guides and the torque \
       exist, are unique and keep every limit; nearest to its limit seen: \
-      {", ".intercalate seen}); ",
+      {", ".intercalate seen}; ",
     ["masses, centres, moments of inertia, loads and lengths are those of the real mechanism",
       "rigid bodies in one plane, pins without friction and play",
       "the crank turns at a constant speed: the torque is the one that keeps it"])

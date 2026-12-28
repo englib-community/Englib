@@ -145,6 +145,26 @@ def checkReferenced (kinds : List (List KindEntry)) (custom : Bool) (dir : Syste
     news := news <|> bad.map fun b => s!"its evidence {ref} passes, and is bad news: {b}"
   return (fun ref => ((results.find? (·.1 == ref)).map (·.2)).getD (some "not checked"), news)
 
+/-- Whether the first and the last character are brackets that belong together: `(a (b))`, and not
+`(a) and (b)`. Square brackets count too, because an interval may be written `[2, 3)`. -/
+def inBrackets (s : String) : Bool :=
+  go 0 s.toList
+where
+  /-- With `depth` brackets open before the rest of the text. -/
+  go (depth : Nat) : List Char → Bool
+    | [] => false
+    | [c] => c == ')' && depth == 1
+    | c :: cs =>
+      let depth := if c == '(' || c == '[' then depth + 1
+        else if c == ')' || c == ']' then depth - 1 else depth
+      depth != 0 && go depth cs
+
+/-- The text of an answer without what joins it to the name of the file: a colon, or the brackets
+around it. -/
+def bareText (text : String) : String :=
+  let s := (text.trimAscii.toString.dropPrefix ": ").toString
+  if inBrackets s then ((s.dropPrefix "(").toString.dropSuffix ")").toString else s
+
 /-- Check the certificate files named in `args` with the handlers of `kinds` and print one verdict
 per file; `--help` or no file prints the help text. `custom` says that `kinds` is a part of
 Englib's kinds: `--version` and `--report` then list them, and a certificate of another kind of
@@ -195,7 +215,7 @@ def run (kinds : List (List KindEntry)) (args : List String) (custom : Bool := f
         | some (.str e) => fields ++ [("outcome", toJson (refusalOutcome e))]
         | _ => fields
       if json then
-        let summary := ((text.trimAscii.toString.dropPrefix ": ").toString.dropPrefix "(").toString
+        let summary := bareText text
         let g := kindGuarantees.lookup kind
         let extra : List (String × Json) := if full then
             [("sha256", toJson sha), ("englib", toJson englibVersion),

@@ -511,7 +511,7 @@ def checkElasticTri : KindCheck := .json fun j => do
   pure ("error-bounded",
     s!"  (the energy of the error of every true displacement, \
       Σ ∫ ε(u − u_h) · C ε(u − u_h), is at most {showDecUp V.tol 9}²{lower}, \
-      on {V.M.n} triangles{rec_}); ",
+      on {V.M.n} triangles{rec_}; ",
     ["plane elasticity with small displacements and a linear material (plane stress or plane \
         strain, C, its loads and its fixed sides) is the right model; for plane stress the \
         energy is per unit of thickness unless C includes it",

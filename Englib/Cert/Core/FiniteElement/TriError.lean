@@ -616,7 +616,7 @@ def checkTriError : KindCheck := .json fun j => do
   pure ("error-bounded",
     s!"  (the energy of the error of every solution, \
       Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²), is at most {showDecUp V.tol 9}²{low}, \
-      on {V.M.n} triangles{goal}{rec_}); ",
+      on {V.M.n} triangles{goal}{rec_}; ",
     ["the equation -div (a ∇u) + c u = f, its constants, its load and its side conditions \
         are the right model",
       "the region made of the triangles has the right shape (the checker proves that they \

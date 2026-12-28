@@ -280,7 +280,7 @@ def checkModeFrequencies : KindCheck := .json fun j => do
     s!"shape of mode {k}: MAC ≥ {showDec mac 9}"
   let claims := claims ++ shapes
   pure ("frequencies-located",
-    s!"  ({"; ".intercalate claims}; counted from the lowest, with repeats); ",
+    s!"  ({"; ".intercalate claims}; counted from the lowest, with repeats; ",
     ["K and M are the right model of the structure (stiffness, mass, supports)",
       "damping and nonlinear effects are not included",
       "a MAC here weighs each point by its mass (vᵀMφ)² / (vᵀMv · φᵀMφ)"])

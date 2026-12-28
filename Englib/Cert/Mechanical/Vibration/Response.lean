@@ -398,7 +398,7 @@ def checkFrequencyResponse : KindCheck := .json fun j => do
       {showDecUp V.hi 6} {V.unit.name}{if V.ps.isEmpty then "" else
         " and for every value of the uncertain parts"}; closest seen: \"{out}\" with \
       {showFloat p.amp} of {showShort limit} at {V.unit.show p.om}; {V.n} coordinates, \
-      {V.boxes} boxes); ",
+      {V.boxes} boxes; ",
     ["M, C and K are the right model of the machine (linear, viscous damping)",
       "each load acts alone and at one frequency at a time",
       "the start of the motion is not covered: only the steady motion is within the limits"])

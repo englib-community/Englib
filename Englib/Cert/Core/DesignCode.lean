@@ -209,7 +209,7 @@ def checkDesignCode : KindCheck := .json fun j => do
   let clauses := V.checks.map fun c => s!"{c.name} ({c.clause})"
   pure ("complies-as-transcribed",
     s!"  ({V.checks.length} checks of {V.ref.identifier}, {V.ref.edition}, hold for every \
-      input in range: {", ".intercalate clauses}); ",
+      input in range: {", ".intercalate clauses}; ",
     [s!"NEEDS REVIEW: the formulas and constants are a faithful copy of the cited clauses of \
         {V.ref.identifier} (Englib does not check this)",
       "the text is in force for this case, place and date, and its scope covers the case",

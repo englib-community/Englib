@@ -383,7 +383,7 @@ def checkElasticBrick : KindCheck := .json fun j => do
   pure ("error-bounded",
     s!"  (the energy of the error of every true displacement, \
       Σ ∫ ε(u − u_h) · C ε(u − u_h), is at most {showDecUp V.tol 9}², \
-      on {V.M.n} bricks); ",
+      on {V.M.n} bricks; ",
     ["3D elasticity with small displacements and a linear material (C, its loads and its \
         fixed faces) is the right model",
       "the solid made of the bricks has the right shape (bricks of one grid do not overlap, \

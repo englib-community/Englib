@@ -400,7 +400,7 @@ def checkCriticalSpeeds : KindCheck := .json fun j => do
   let V ← verifyCriticalSpeedsOfJson j
   pure ("critical-speeds-located",
     s!"  ({"; ".intercalate (V.claims.map (claimText V.unit))}{if V.R.ps.isEmpty then "" else
-      "; for every value of the uncertain stiffnesses"}); ",
+      "; for every value of the uncertain stiffnesses"}; ",
     ["M, G and K are the right model of the rotor and its supports (small motions)",
       "damping is not included; a rotor can also be unstable (oil whip, damping in the shaft)",
       "the ranges cover the running speeds, with margins"])

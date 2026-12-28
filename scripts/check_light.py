@@ -58,6 +58,10 @@ def bad_news(tmp: str) -> list[str]:
         problems.append("the lines WARN and the field badNews disagree")
     if not warned or [text.returncode, answers.returncode] != [0, 1]:
         problems.append(f"exit status {text.returncode}, with --strict {answers.returncode}")
+    # intervals such as [2, 3) mix the two sorts of brackets
+    problems += [f"{r['file']}: the brackets of its summary do not match" for r in rows
+                 if sum(r["summary"].count(c) for c in "([") !=
+                 sum(r["summary"].count(c) for c in ")]")]
     if "--strict" not in text.stderr:
         problems.append("no line on standard error names --strict")
     fine = next(f for f in files if f not in warned)

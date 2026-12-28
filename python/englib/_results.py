@@ -186,7 +186,10 @@ def run(proofs: list[Proof]) -> None:
 def _clean(s: str) -> str:
     """The checker's summary without its trailing list of evidence."""
     s = s.split("; evidence still needed")[0].split("evidence still needed")[0]
-    return s.strip().rstrip(";").rstrip(")").strip()
+    s = s.strip().rstrip(";").strip()
+    # checkers up to release 0.9.4 leave the closing bracket of the whole text
+    unopened = sum(s.count(c) for c in ")]") > sum(s.count(c) for c in "([")
+    return s[:-1].rstrip() if s.endswith(")") and unopened else s
 
 
 _pending: list[list[Proof]] = []

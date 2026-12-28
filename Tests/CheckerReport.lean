@@ -70,3 +70,10 @@ open Englib.Cert Englib.Cert.Driver in
 open Englib.Cert Englib.Cert.Driver in
 #guard (notInBuild oneKind true "pump").isSome && (notInBuild oneKind true "beam").isNone &&
   (notInBuild oneKind true "baem").isNone && (notInBuild oneKind false "pump").isNone
+
+/- The summary loses the brackets around the whole text, and keeps those that belong to it. -/
+open Englib.Cert.Driver in
+#guard bareText "  (3 nodes)" = "3 nodes" && bareText " (span (m) is 6)" = "span (m) is 6" &&
+  bareText "  (two (or three))" = "two (or three)" &&
+  bareText " (f in [2, 3) Hz; g in (3, 4])" = "f in [2, 3) Hz; g in (3, 4]" &&
+  bareText ": not proved (yet)" = "not proved (yet)" && bareText " (a) and (b)" = "(a) and (b)"

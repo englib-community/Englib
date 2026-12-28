@@ -173,7 +173,7 @@ def checkFaultTree : KindCheck := .json fun j => do
   pure ("probability-bounded",
     s!"  (the top event's probability is at most {showDecUp hi 12}, within the limit \
       {showDec V.limit 12}; {if V.indep then "independent basic events" else
-        "no independence assumed"}; {V.singleText}); ",
+        "no independence assumed"}; {V.singleText}; ",
     ["the tree lists every way the system can fail (no missing event or path)",
       "the probability ranges of the basic events are right, over the same period",
       if V.indep then "the basic events are independent (no common cause)"

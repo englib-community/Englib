@@ -833,7 +833,7 @@ def checkLinkage : KindCheck := .json fun j => do
   pure ("moves-within-limits",
     s!"  (the loops close {range}{which}, on one continuous branch without a singular \
       position{limits}{more}; \
-      {V.qs.length + 1} pieces); ",
+      {V.qs.length + 1} pieces; ",
     ["the lengths and places are those of the real mechanism (rigid links, no play)",
       "links that could hit each other are covered only where a distance is asked",
       "nothing is said about forces or speeds"])
