@@ -4,8 +4,7 @@ function buildToolbox(folder, version, output)
 %   buildToolbox('OUT/matlab/toolbox', '0.9.4', 'OUT/Englib-0.9.4.mltbx')
 %
 % It needs MATLAB R2023a or later (matlab.addons.toolbox.ToolboxOptions); the toolbox itself is for
-% R2016b or later. It publishes nothing. NOT TESTED YET: it was written from the documentation,
-% without MATLAB. .github/workflows/matlab.yml runs it.
+% R2016b or later (tested from R2021a on). It publishes nothing. .github/workflows/matlab.yml runs it.
 
   % The identifier of this toolbox, a UUID made once: it must stay the same in all releases, so that
   % MATLAB recognises a new version.

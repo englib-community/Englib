@@ -1,7 +1,8 @@
 name: MATLAB toolbox and Octave package
 
-# First run on 2026-12-27: the tests passed in R2021a and R2023b on Linux, R2023b and R2026b on
-# Windows. The build of the toolbox has not run yet.
+# On 2026-12-28 the tests passed in R2021a, R2023b and R2026b on Linux, R2023b and R2026b on Windows.
+# A trial with `checker_run` holds the checksums of those programs, not of the release: there,
+# englib.setup installs from the archive of the trial and does not download.
 #
 # Tests the functions of matlab/ on several releases of MATLAB, on Linux and Windows, then builds the
 # MATLAB toolbox (.mltbx) and the Octave package as artifacts of the run. It is started by hand only,
@@ -156,7 +157,10 @@ jobs:
             matlab.addons.toolbox.installToolbox(file);
             disp(which('guarded_pump'));
             guarded_pump;
-            englib.setup
+            if isempty(getenv('CHECKER_RUN')), englib.setup;
+            else, englib.setup('archive', fullfile(getenv('STAGE'), 'archives', ['englib-check-'
+            getenv('ENGLIB_VERSION') '-linux-x86_64.tar.xz'])); end;
+            disp(englib.check(fullfile('examples', 'certificates', 'valid_triangle.json')))
       - uses: actions/upload-artifact@v7
         with:
           name: packages

@@ -9,8 +9,8 @@
   shown to break its limit now raises `englib:Disproved`, not `englib:NotProven`; a wrong request
   raises `englib:InvalidInput`, also with `'strict', false`; a missing Python raises
   `englib:CheckerMissing`, not `englib:bridge`; and the internal functions `englib.call`, `encode`,
-  `options`, `rows` and `show` are gone from the package's own names. Tested with Octave 8.4; not
-  yet with MATLAB.
+  `options`, `rows` and `show` are gone from the package's own names. Tested with Octave 8.4
+  and MATLAB R2021a, R2023b and R2026b.
 - Prepared, not published: a MATLAB toolbox and an Octave package (`packages/stage_matlab.py`), with
   `englib.setup`, which downloads the checker of the release when the user asks for it.
 - Fortran (`englib.f90`): `call require(certificate)` stops the program unless a certificate is
