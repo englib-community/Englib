@@ -31,30 +31,37 @@ from stage import LEGAL, PACKAGES, PLACEHOLDER, ROOT, available, set_version, sh
 EXAMPLES = ["matlab/guarded_pump.m", "matlab/proofsTest.m", "matlab/englib_test.m"]
 
 
-def checksums(version: str, archives: Path) -> list[tuple[str, str]]:
-    """The platforms of a release with the SHA-256 of their archives, compared with the files."""
+def checksums(version: str, archives: Path) -> list[tuple[str, str, str]]:
+    """The platforms of a release with the SHA-256 of their archives (.tar.xz, and .zip when the
+    release has it, else an empty text), compared with the files."""
     out = []
     for platform, *_ in available(archives, version):
-        archive = archives / f"englib-check-{version}-{platform}.tar.xz"
-        expected = (archives / f"{archive.name}.sha256").read_text().split()[0]
-        if sha256(archive) != expected:
-            raise SystemExit(f"{archive.name}: SHA-256 differs from {archive.name}.sha256")
-        out.append((platform, expected))
+        row = [platform]
+        for ext in (".tar.xz", ".zip"):
+            archive = archives / f"englib-check-{version}-{platform}{ext}"
+            if not archive.is_file():
+                row.append("")
+                continue
+            expected = (archives / f"{archive.name}.sha256").read_text().split()[0]
+            if sha256(archive) != expected:
+                raise SystemExit(f"{archive.name}: SHA-256 differs from {archive.name}.sha256")
+            row.append(expected)
+        out.append(tuple(row))
     if not out:
         raise SystemExit(f"{archives}: no archive of release {version}")
     return out
 
 
-def functions(dest: Path, version: str, sums: list[tuple[str, str]]) -> None:
+def functions(dest: Path, version: str, sums: list[tuple[str, str, str]]) -> None:
     """Copies the functions and the examples to dest, with the release written in release.m."""
     shutil.copytree(ROOT / "matlab" / "+englib", dest / "+englib")
     release = dest / "+englib" / "+internal" / "release.m"
     set_version(release, version)
-    empty = "checksums = cell(0, 2);"
+    empty = "checksums = cell(0, 3);"
     text = release.read_text()
     if text.count(empty) != 1:
         raise SystemExit(f"{release}: no line {empty!r}")
-    rows = " ...\n".join(f"    '{p}', '{s}';" for p, s in sums)
+    rows = " ...\n".join(f"    '{p}', '{s}', '{z}';" for p, s, z in sums)
     release.write_text(text.replace(empty, f"checksums = {{ ...\n{rows} ...\n  }};"))
     examples = dest / "examples"
     for name in EXAMPLES:

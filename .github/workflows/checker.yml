@@ -152,7 +152,7 @@ jobs:
           cp "out/$EXE" LICENSE NOTICE DISCLAIMER.md "dist/$name/"
           # Python's tarfile and hashlib, the same on every runner (Windows has no xz or shasum).
           python3 - "$name" <<'END'
-          import hashlib, sys, tarfile
+          import hashlib, os, sys, tarfile, zipfile
           name = sys.argv[1]
           with tarfile.open(f"dist/{name}.tar.xz", "w:xz") as tar:
               def mode(t):
@@ -163,6 +163,20 @@ jobs:
           digest = hashlib.sha256(open(f"dist/{name}.tar.xz", "rb").read()).hexdigest()
           with open(f"dist/{name}.tar.xz.sha256", "w", newline="\n") as f:
               f.write(f"{digest}  {name}.tar.xz\n")
+          # The same files as a zip archive: MATLAB opens it with its own `unzip`, on any system
+          # (a computer without `xz` cannot open the .tar.xz).
+          with zipfile.ZipFile(f"dist/{name}.zip", "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+              for root, _, files in os.walk(f"dist/{name}"):
+                  for fn in sorted(files):
+                      path = os.path.join(root, fn)
+                      info = zipfile.ZipInfo.from_file(path, os.path.relpath(path, "dist"))
+                      info.compress_type = zipfile.ZIP_DEFLATED
+                      info.external_attr = (0o755 if fn.startswith("englib-check") else 0o644) << 16
+                      with open(path, "rb") as g:
+                          z.writestr(info, g.read())
+          digest = hashlib.sha256(open(f"dist/{name}.zip", "rb").read()).hexdigest()
+          with open(f"dist/{name}.zip.sha256", "w", newline="\n") as f:
+              f.write(f"{digest}  {name}.zip\n")
           END
           rm -r "dist/$name"
           ls -l dist
@@ -223,7 +237,7 @@ jobs:
           gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 ||
             gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
               --title "Englib ${GITHUB_REF_NAME#v}" --notes "Release notes to be written."
-          gh release upload "$GITHUB_REF_NAME" dist/*.tar.xz dist/*.sha256 --clobber
+          gh release upload "$GITHUB_REF_NAME" dist/*.tar.xz dist/*.zip dist/*.sha256 --clobber
 
   publish:
     name: Publish the wheels on PyPI (release tags only)

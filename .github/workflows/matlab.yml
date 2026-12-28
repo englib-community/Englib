@@ -118,8 +118,10 @@ jobs:
             stage = getenv('STAGE');
             addpath(fullfile(stage, 'matlab', 'toolbox'));
             addpath(fullfile(stage, 'matlab', 'toolbox', 'examples', 'matlab'));
-            englib.setup('archive', fullfile(stage, 'archives', ['englib-check-' getenv('ENGLIB_VERSION')
-            '-' getenv('PLATFORM') '.tar.xz']));
+            a = fullfile(stage, 'archives', ['englib-check-' getenv('ENGLIB_VERSION') '-'
+            getenv('PLATFORM')]);
+            if isfile([a '.zip']), a = [a '.zip']; else, a = [a '.tar.xz']; end;
+            englib.setup('archive', a);
             englib_test;
             guarded_pump;
             assertSuccess(runtests('proofsTest'));
@@ -158,8 +160,11 @@ jobs:
             disp(which('guarded_pump'));
             guarded_pump;
             if isempty(getenv('CHECKER_RUN')), englib.setup;
-            else, englib.setup('archive', fullfile(getenv('STAGE'), 'archives', ['englib-check-'
-            getenv('ENGLIB_VERSION') '-linux-x86_64.tar.xz'])); end;
+            else
+            a = fullfile(getenv('STAGE'), 'archives', ['englib-check-' getenv('ENGLIB_VERSION')
+            '-linux-x86_64']);
+            if isfile([a '.zip']), a = [a '.zip']; else, a = [a '.tar.xz']; end;
+            englib.setup('archive', a); end;
             disp(englib.check(fullfile('examples', 'certificates', 'valid_triangle.json')))
       - uses: actions/upload-artifact@v7
         with:

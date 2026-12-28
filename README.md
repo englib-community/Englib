@@ -66,7 +66,8 @@ A fix that passes the check: keep L at 6.471 or less (now up to 6.6).
 
 | You | Start here |
 |---|---|
-| calculate with **Python**, MATLAB, Octave or Mathematica | [Daily usage](docs/daily-usage.md) |
+| calculate with **Python** or Mathematica | [Daily usage](docs/daily-usage.md) |
+| calculate with **MATLAB** (also MATLAB Online) or **Octave** | [Englib in MATLAB and Octave](docs/matlab.md): no Python needed |
 | write programs in **C++, Rust, Java, TypeScript or Fortran** | [Other languages](docs/other-languages.md) |
 | design **structures**, or use a **finite element** program | [Englib for civil engineers and researchers](docs/civil-engineering.md) ([PDF](https://englib-community.github.io/Englib/civil-engineering.pdf)) |
 | design **machines**, or work in solid mechanics, vibration or motion | [Englib for mechanics](docs/mechanics.md) ([PDF](https://englib-community.github.io/Englib/mechanics.pdf)) |

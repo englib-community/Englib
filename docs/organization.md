@@ -312,7 +312,7 @@ Rules, all checked or reviewed:
 | Document | For |
 |---|---|
 | [README](../README.md) | everybody: what Englib is, one example, where to start |
-| [daily usage](daily-usage.md), [other languages](other-languages.md) | people who calculate, in Python, MATLAB, C++, … |
+| [daily usage](daily-usage.md), [MATLAB and Octave](matlab.md), [other languages](other-languages.md) | people who calculate, in Python, MATLAB, C++, … |
 | [mechanics](mechanics.md), [civil engineering](civil-engineering.md), [machine learning](machine-learning.md) | the guides of three fields, for engineers and researchers |
 | [examples by problem](examples-by-problem.md) | finding a program for a question (generated) |
 | [advanced checks](advanced-checks.md) | which general check fits a problem, and its limits |

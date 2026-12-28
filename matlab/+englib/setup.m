@@ -4,7 +4,8 @@ function program = setup(varargin)
 %   not hold programs, so this function fetches it when you ask for it, and nothing else in Englib
 %   ever does. It
 %     1. says what it downloads, from where and to where: the archive of your platform (Linux,
-%        macOS on Apple silicon, or Windows) from the release of the same version on GitHub;
+%        macOS on Apple silicon, or Windows) from the release of the same version on GitHub (a
+%        .zip file in MATLAB, which opens it by itself; a .tar.xz file in Octave);
 %     2. checks its SHA-256 against the one written in this package, and refuses any other file;
 %     3. unpacks it into a folder of your user (see below), and checks an example with it.
 %   Afterwards englib.require and the other functions find it. To remove it, delete the folder.
@@ -47,8 +48,9 @@ function program = setup(varargin)
     failed(['release ' version ' has no checker for ' platform ', only for ' ...
             strjoin(checksums(:, 1)', ', ')]);
   end
-  expected = checksums{row, 2};
   top = ['englib-check-' version '-' platform];       % the archive has one folder of this name
+  zipSum = checksums{row, 3};
+  useZip = ~englib.internal.isoctave() && ~isempty(zipSum);
   work = tempname();
   mkdir(work);
   clean = onCleanup(@() cleanup(work, top, name));
@@ -57,13 +59,19 @@ function program = setup(varargin)
     archive = englib.internal.tochar(option.archive);
     if ~ischar(archive), failed('the archive must be the name of a file'); end
     if ~englib.internal.filethere(archive), failed(['there is no archive ' archive]); end
+    useZip = numel(archive) >= 4 && strcmpi(archive(end-3:end), '.zip');
+    if useZip && isempty(zipSum)
+      failed(['release ' version ' has no .zip archive: give the .tar.xz archive']);
+    end
   else
-    url = ['https://github.com/englib-community/Englib/releases/download/v' version '/' top ...
-           '.tar.xz'];
+    ext = '.tar.xz';
+    if useZip, ext = '.zip'; end
+    url = ['https://github.com/englib-community/Englib/releases/download/v' version '/' top ext];
     fprintf('Englib: downloading the checker\n  from %s\n  to   %s\n', url, folder);
-    archive = fullfile(work, 'checker.tar.xz');
+    archive = fullfile(work, ['checker' ext]);
     download(url, archive);
   end
+  if useZip, expected = zipSum; else, expected = checksums{row, 2}; end
   if ~strcmp(englib.internal.sha256(englib.internal.readbytes(archive)), expected)
     failed(sprintf('the file is not the archive of release %s: its SHA-256 is not\n  %s', ...
                    version, expected));
@@ -71,13 +79,24 @@ function program = setup(varargin)
   fprintf('  SHA-256 %s: as expected\n', expected);
 
   quoted = @englib.internal.quoted;
-  if ispc, tar = '%SystemRoot%\System32\tar.exe'; else, tar = 'tar'; end
-  [status, out] = system([tar ' -xf ' quoted(archive) ' -C ' quoted(work)]);
   found = fullfile(work, top, name);
-  if status ~= 0 || ~englib.internal.filethere(found)
-    failed(sprintf(['the archive could not be unpacked with "tar" (an older Windows cannot ' ...
-                    'read .tar.xz). Unpack it with another program, and set the environment ' ...
-                    'variable ENGLIB_CHECK to the path of %s. tar said: %s'], name, strtrim(out)));
+  if useZip
+    % MATLAB opens a .zip file by itself, on every system (a computer may have no `xz`)
+    try
+      unzip(archive, work);
+      out = '';
+    catch err
+      out = err.message;
+    end
+    if ~ispc && englib.internal.filethere(found), system(['chmod +x ' quoted(found)]); end
+  else
+    if ispc, tar = '%SystemRoot%\System32\tar.exe'; else, tar = 'tar'; end
+    [status, out] = system([tar ' -xf ' quoted(archive) ' -C ' quoted(work)]);
+  end
+  if ~englib.internal.filethere(found)
+    failed(sprintf(['the archive could not be unpacked (a .tar.xz needs "tar" and "xz"). Unpack ' ...
+                    'it with another program, and set the environment variable ENGLIB_CHECK to ' ...
+                    'the path of %s. It said: %s'], name, strtrim(out)));
   end
   if exist(folder, 'dir') ~= 7
     [ok, why] = mkdir(folder);
@@ -134,8 +153,9 @@ function download(url, file)
 end
 
 function cleanup(work, top, name)
-  known = {fullfile(work, 'checker.tar.xz'), fullfile(work, top, name)};
-  for k = 1:2
+  known = {fullfile(work, 'checker.tar.xz'), fullfile(work, 'checker.zip'), ...
+           fullfile(work, top, name)};
+  for k = 1:3
     if englib.internal.filethere(known{k}), delete(known{k}); end
   end
   inner = fullfile(work, top);

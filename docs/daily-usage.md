@@ -645,7 +645,8 @@ If you run pytest there, this is enough in place of the last line:
 
 ## MATLAB and Octave
 
-Add `matlab/` to the path. The functions have the same names, with name–value options:
+[Englib in MATLAB and Octave](matlab.md) starts from zero and needs no Python. Add `matlab/` to the
+path. The functions have the same names, with name–value options:
 
 ```matlab
 addpath('/path/to/Englib/matlab')

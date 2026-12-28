@@ -30,6 +30,7 @@ REPO = "https://github.com/englib-community/Englib"
 PAGES = {  # source -> (output, title in the menus or None)
     "README.md": ("index.html", "Home"),
     "docs/daily-usage.md": ("daily-usage.html", "Daily usage (Python, MATLAB)"),
+    "docs/matlab.md": ("matlab.html", "Englib in MATLAB and Octave"),
     "docs/other-languages.md": ("other-languages.html", "Other languages (C++, Rust, Java, …)"),
     "docs/examples-by-problem.md": ("examples-by-problem.html", "Examples by problem"),
     "docs/advanced-checks.md": ("advanced-checks.html", "Advanced checks: which one?"),
@@ -57,7 +58,7 @@ PAGES = {  # source -> (output, title in the menus or None)
 }
 #: The menus: a name, and its pages (a source of PAGES, or a pair of an address and a title).
 MENUS = (
-    ("Use it", ("docs/daily-usage.md", "docs/other-languages.md", "docs/examples-by-problem.md",
+    ("Use it", ("docs/daily-usage.md", "docs/matlab.md", "docs/other-languages.md", "docs/examples-by-problem.md",
                 "docs/advanced-checks.md", "docs/tutorial.md")),
     ("Guides", ("docs/mechanics.md", "docs/civil-engineering.md", "docs/machine-learning.md",
                 "docs/research-vv.md", ("slides/", "Slides"))),
