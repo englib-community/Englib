@@ -691,6 +691,8 @@
 | `Cert.Manufacturing.MachiningCost` | [`"machining-cost"`](../kinds/machining-cost.md) |
 | `Cert.Manufacturing.OrderCost.Meaning` | Order quantity cost certificates: what a verified one means |
 | `Cert.Manufacturing.OrderCost` | [`"order-cost"`](../kinds/order-cost.md) |
+| `Cert.Manufacturing.PrintProgram.Meaning` | 3D printing program certificates: what a verified one means |
+| `Cert.Manufacturing.PrintProgram` | [`"print-program"`](../kinds/print-program.md) |
 | `Cert.Manufacturing.Quality.Meaning` | Sampling certificates: what a verified one means |
 | `Cert.Manufacturing.Quality` | [`"sampling"`](../kinds/sampling.md) |
 | `Cert.Manufacturing.Queue.Meaning` | Queue certificates: what a verified one means |

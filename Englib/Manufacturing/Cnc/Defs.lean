@@ -140,9 +140,9 @@ def splitDot : List Char → List Char × Option (List Char)
   | '.' :: r => ([], some r)
   | c :: r => let p := splitDot r; (c :: p.1, p.2)
 
-/-- A decimal number in thousandths: `"-12.345"` gives `-12345`. More than three decimals are
-accepted only when the others are zeros. -/
-def milli (s : String) : Option Int :=
+/-- A decimal number times `10 ^ k`: with `k = 3`, `"-12.345"` gives `-12345`. More than `k`
+decimals are accepted only when the others are zeros. -/
+def scaled (k : Nat) (s : String) : Option Int :=
   let parts : Bool × List Char := match s.toList with
     | '-' :: r => (true, r)
     | '+' :: r => (false, r)
@@ -150,11 +150,16 @@ def milli (s : String) : Option Int :=
   let sp := splitDot parts.2
   let fl := sp.2.getD []
   if sp.1.isEmpty && fl.isEmpty then none else
-  match natOf? sp.1, natOf? (fl.take 3 ++ List.replicate (3 - (fl.take 3).length) '0'),
-      (fl.drop 3).all (· == '0') with
+  match natOf? sp.1, natOf? (fl.take k ++ List.replicate (k - (fl.take k).length) '0'),
+      (fl.drop k).all (· == '0') with
   | some i, some f, true =>
-    some (if parts.1 then -((i * 1000 + f : Nat) : Int) else ((i * 1000 + f : Nat) : Int))
+    let v : Int := ((i * 10 ^ k + f : Nat) : Int)
+    some (if parts.1 then -v else v)
   | _, _, _ => none
+
+/-- A decimal number in thousandths: `"-12.345"` gives `-12345`. More than three decimals are
+accepted only when the others are zeros. -/
+def milli (s : String) : Option Int := scaled 3 s
 
 /-- The words of a line, with the letters in capitals, without the comments. -/
 partial def words : List Char → List (Char × String) → Except String (List (Char × String))

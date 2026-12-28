@@ -802,6 +802,8 @@ public import Englib.Cert.Manufacturing.MachiningCost
 public import Englib.Cert.Manufacturing.MachiningCost.Meaning
 public import Englib.Cert.Manufacturing.OrderCost
 public import Englib.Cert.Manufacturing.OrderCost.Meaning
+public import Englib.Cert.Manufacturing.PrintProgram
+public import Englib.Cert.Manufacturing.PrintProgram.Meaning
 public import Englib.Cert.Manufacturing.Quality
 public import Englib.Cert.Manufacturing.Quality.Meaning
 public import Englib.Cert.Manufacturing.Queue
@@ -1815,6 +1817,8 @@ public import Englib.Manufacturing.Packaging
 public import Englib.Manufacturing.Packaging.Defs
 public import Englib.Manufacturing.Precision
 public import Englib.Manufacturing.Precision.Defs
+public import Englib.Manufacturing.Print
+public import Englib.Manufacturing.Print.Defs
 public import Englib.Manufacturing.Quality
 public import Englib.Manufacturing.Quality.Defs
 public import Englib.Manufacturing.Queue

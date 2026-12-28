@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/print-program.schema.json",
+  "title": "Englib 3D printing program certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "unit",
+    "program",
+    "start",
+    "home",
+    "printer"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "print-program"
+    },
+    "unit": {
+      "const": "mm"
+    },
+    "program": {
+      "type": "string",
+      "description": "The text of the program (G-code)."
+    },
+    "programSha256": {
+      "type": "string",
+      "description": "The SHA-256 of the program file."
+    },
+    "start": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Where the nozzle is before the first line."
+    },
+    "home": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Where G28 brings it."
+    },
+    "printer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "volume",
+        "maxFeed",
+        "filamentDiameter",
+        "maxFlow",
+        "maxHotend",
+        "maxBed",
+        "minExtrusionTemp",
+        "maxRetraction"
+      ],
+      "properties": {
+        "volume": {
+          "type": "object",
+          "required": [
+            "min",
+            "max"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "min": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            },
+            "max": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            }
+          }
+        },
+        "maxFeed": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "Millimetres per minute."
+        },
+        "filamentDiameter": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "Millimetres."
+        },
+        "maxFlow": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "Cubic millimetres per second."
+        },
+        "maxHotend": {
+          "$ref": "common.schema.json#/$defs/rat"
+        },
+        "maxBed": {
+          "$ref": "common.schema.json#/$defs/rat"
+        },
+        "minExtrusionTemp": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "The lowest temperature of the nozzle at which the firmware lets it extrude."
+        },
+        "maxRetraction": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "Millimetres of filament that a move may pull back."
+        }
+      }
+    }
+  }
+}

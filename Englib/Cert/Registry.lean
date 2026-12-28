@@ -347,6 +347,7 @@ public import Englib.Cert.Manufacturing.GaugeTemperature
 public import Englib.Cert.Manufacturing.LithographyResolution
 public import Englib.Cert.Manufacturing.MachiningCost
 public import Englib.Cert.Manufacturing.OrderCost
+public import Englib.Cert.Manufacturing.PrintProgram
 public import Englib.Cert.Manufacturing.Quality
 public import Englib.Cert.Manufacturing.Queue
 public import Englib.Cert.Manufacturing.Schedule
@@ -828,6 +829,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.ManufacturingLithographyResolution.kinds,
   Englib.Cert.Kinds.ManufacturingMachiningCost.kinds,
   Englib.Cert.Kinds.ManufacturingOrderCost.kinds,
+  Englib.Cert.Kinds.ManufacturingPrintProgram.kinds,
   Englib.Cert.Kinds.ManufacturingQuality.kinds,
   Englib.Cert.Kinds.ManufacturingQueue.kinds,
   Englib.Cert.Kinds.ManufacturingSchedule.kinds,

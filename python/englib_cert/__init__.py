@@ -349,6 +349,7 @@ kind                                   producers
 ``polygon-section``                    ``polygon_section_certificate``
 ``portfolio-risk``                     ``portfolio_risk_certificate``
 ``potential-network``                  ``potential_network_certificate``
+``print-program``                      ``print_program_certificate``
 ``pump``                               ``pump_certificate``
 ``pv-string``                          ``pv_string_certificate``
 ``quantise-error``                     ``quantise_error_certificate``
@@ -1564,6 +1565,9 @@ from .practice import (  # noqa: F401
     tool_room_certificate,
     trade_off_certificate,
     uncertainty_budget_certificate,
+)
+from .print_program import (  # noqa: F401
+    print_program_certificate,
 )
 from .process import (  # noqa: F401
     flame_temperature_certificate,

@@ -349,6 +349,7 @@
         "polygon-section",
         "portfolio-risk",
         "potential-network",
+        "print-program",
         "pump",
         "pv-string",
         "quantise-error",
@@ -5624,6 +5625,21 @@
       },
       "then": {
         "$ref": "potential-network.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "print-program"
+          }
+        }
+      },
+      "then": {
+        "$ref": "print-program.schema.json"
       }
     },
     {

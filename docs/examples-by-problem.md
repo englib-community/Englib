@@ -145,6 +145,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does a four-bar linkage, a pump or a wiper drive turn all around, within its limits? [`linkage.py`](../examples/python/linkage.py)
 - What must the crank pin and the motor of a compressor bear, and is a peak missed? [`linkage_forces.py`](../examples/python/linkage_forces.py)
 - Does an axis finish a move in time? [`motion_profile.py`](../examples/python/motion_profile.py)
+- Does a printing program stay within the printer and its limits? [`print_program.py`](../examples/python/print_program.py)
 - Is a cracked plate safe for every value of its uncertain inputs? [`robust.py`](../examples/python/robust.py)
 - Does a conveyor carry enough for every load area and speed? [`robust_belt.py`](../examples/python/robust_belt.py)
 - Does a crane reach the right distance for every boom angle? [`robust_crane.py`](../examples/python/robust_crane.py)
