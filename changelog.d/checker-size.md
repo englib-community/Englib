@@ -1,4 +1,4 @@
-- **A smaller checker that starts faster**: 22.9 MB and not 27.2, 14 MB of memory and not 28 for a small
+- **A smaller checker that starts faster**: 23.2 MB for 484 kinds, 14 MB of memory and not 28 for a small
   certificate, 3.3 ms of CPU time per start and not 5.7 (the release archives and wheels for Linux; the
   part of a start that is Lean's own is 1.9 ms). The readers of arrays and fields are compiled once for
   all kinds, catalogs are computed on first use, and the code that runs at start lies side by side

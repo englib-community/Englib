@@ -32,8 +32,8 @@ public def noOpenSSL (_ : Unit) : UInt64 := 0
 
 /-- **Keeps CaDiCaL out of the program.** Lean's runtime prepares this SAT solver when it starts, so
 the linker keeps all of it: 1.4 MB, for a program that never calls it. Two options of the linker in
-`lakefile.toml` (`--wrap` and `--defsym`) send that one call here instead, and the solver is dropped.
-macOS's linker has no such options: there, the solver stays and this function is unused. -/
+`lakefile.toml` (`--wrap` and `--defsym`) send that one call here instead, and the solver is
+dropped. macOS's linker has no such options: there, the solver stays and this function is unused. -/
 @[export englib_no_cadical]
 public def noCaDiCaL (_ : Unit) : UInt64 := 0
 

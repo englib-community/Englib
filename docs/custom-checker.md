@@ -2,7 +2,7 @@
 
 The published `englib-check` checks every certificate kind. For an embedded device, a small
 container or a web service that needs a few kinds, build a smaller one from the same code. The full
-one has about 23 MB, and most users need nothing smaller. The script comes with release 0.9.5.
+one is a download of less than 6 MB (23 MB installed), and most users need nothing smaller. The script comes with release 0.9.5.
 
 ```bash
 python3 scripts/build_checker.py --list                       # the kinds of each field
@@ -14,16 +14,22 @@ python3 scripts/build_checker.py --field Civil --kinds pump -o my-check
 be repeated. You need a checkout of Englib and Lean, as for `lake build englib-check`; no tracked
 file changes. The program is for the system it is built on.
 
-Measured on one Linux x86_64 machine, each start checking the same small `few-tests-validation`
-certificate, 300 starts of each program in turn:
+Measured on Linux x86_64:
 
-| Kinds | Size | Compressed (xz) | Memory | CPU time of a start |
-|---|---|---|---|---|
-| all 474 | 22.9 MB | 5.7 MB | 14 MB | 3.3 ms |
-| 28 of machine learning and statistics | 8.3 MB | 2.3 MB | 12 MB | 2.6 ms |
-| `few-tests-validation`, `onnx-vnnlib-proof` | 5.9 MB | 1.7 MB | 12 MB | 2.6 ms |
-| `few-tests-validation` | 4.8 MB | 1.3 MB | 12 MB | 2.5 ms |
-| none: a Lean program that prints the length of a file | 4.1 MB | | 12 MB | 1.9 ms |
+| Kinds | Installed | Download (xz) |
+|---|---|---|
+| all 484 | 23.2 MB | 5.7 MB |
+| 26 of machine learning and statistics | 6.3 MB | 1.7 MB |
+| `few-tests-validation`, `onnx-vnnlib-proof` | 4.6 MB | 1.3 MB |
+| `few-tests-validation` | 3.4 MB | 0.9 MB |
+
+A start is fast with every build: about 3.3 ms of CPU time and 14 MB of memory for all kinds, 2.5 ms
+and 12 MB for one (300 starts on the same small certificate, measured when there were 474 kinds).
+
+**Why some megabytes?** The program needs nothing else: no Lean, no Mathlib, and only the standard
+libraries of the system. Lean's own runtime is less than 3 MB of it. The rest is the code of the
+checks, about 40 kB for each kind. Lean writes a separate copy of a loop for each use, which costs size and gives
+speed.
 
 ## What stays the same, and what does not
 
