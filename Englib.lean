@@ -1221,6 +1221,8 @@ public import Englib.Core.Accumulation.Defs
 public import Englib.Core.Bounds
 public import Englib.Core.Calculus
 public import Englib.Core.Catalog
+public import Englib.Core.Clearance
+public import Englib.Core.Clearance.Defs
 public import Englib.Core.Compliance
 public import Englib.Core.Compliance.Defs
 public import Englib.Core.Constants
@@ -1790,6 +1792,7 @@ public import Englib.Manufacturing.Capability
 public import Englib.Manufacturing.Capability.Defs
 public import Englib.Manufacturing.Casting
 public import Englib.Manufacturing.Casting.Defs
+public import Englib.Manufacturing.Cnc.Defs
 public import Englib.Manufacturing.DimensionChain
 public import Englib.Manufacturing.DimensionChain.Defs
 public import Englib.Manufacturing.FeatureControl
