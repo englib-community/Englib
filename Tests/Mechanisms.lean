@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 import Englib
 
 /-!
-# Tests: mechanisms with tolerances, wanted paths and extreme values
+# Tests: mechanisms with tolerances, wanted paths, extreme values, four-bar linkages
 
 A piston on a line through the centre of its crank: a crank of 50 and a rod of 160 move it from 110
 to 210. With ±0.1 on the crank and ±0.2 on the rod, from 109.7 to 210.3. It is farthest at 0° and
@@ -91,5 +91,29 @@ example (V : VerifiedLinkage) (hf : V.to = V.from_ + 360) (ℓ : Fin V.n → ℝ
       ∀ θ, V.GoodAt (V.valuesOf ℓ) θ (X θ) := by
   obtain ⟨X, h1, h2, h3, -⟩ := V.repeats_within h hf
   exact ⟨X, h1, h2, h3⟩
+
+/-! ## The four-bar linkage
+
+Crank 1, coupler 5, rocker 5, pivots 7 apart: `1 + 7 < 5 + 5`. With pivots 9 apart the crank reaches
+every angle, but `1 + 9 = 5 + 5`: at 180° all pivots lie on one line. -/
+
+example : FourBar.Turns 1 5 5 7 :=
+  (FourBar.turns_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2
+    ⟨by norm_num, by norm_num⟩
+
+example : ¬ FourBar.Turns 3 5 5 9 := fun h => by
+  have := (FourBar.turns_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)).1 h
+  norm_num at this
+
+example : ∃ θ C, FourBar.Closes 1 5 5 9 θ C ∧ FourBar.Flat 1 9 θ C :=
+  FourBar.exists_flat_of_eq
+    ((FourBar.turns_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2
+      ⟨by norm_num, by norm_num⟩) (Or.inl (by norm_num))
+
+/-- Grashof's theorem for four given lengths: no link turns. -/
+example : ¬ (FourBar.Turns 3 5 5 9 ∨ FourBar.Turns 5 5 9 3 ∨ FourBar.Turns 5 9 3 5 ∨
+    FourBar.Turns 9 3 5 5) := fun h => by
+  have := (FourBar.grashof (by norm_num) (by norm_num) (by norm_num) (by norm_num)).1 h
+  norm_num at this
 
 end Englib.Tests.Mechanisms

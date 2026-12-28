@@ -1883,6 +1883,7 @@ public import Englib.Mechanical.Linkage.Defs
 public import Englib.Mechanical.Linkage.Force
 public import Englib.Mechanical.Linkage.Force.Defs
 public import Englib.Mechanical.Linkage.Force.Search
+public import Englib.Mechanical.Linkage.FourBar
 public import Englib.Mechanical.Linkage.Path
 public import Englib.Mechanical.Linkage.Path.Defs
 public import Englib.Mechanical.Linkage.Search

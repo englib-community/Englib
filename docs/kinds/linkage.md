@@ -74,6 +74,33 @@ and `reaches` enclose the end of a stroke or of a swing, and `between` encloses 
 A curved path needs enough corners: arcs are not a type of their own. Add the distance between the
 arc and its corners to what you allow. Paths and `reaches` need a full turn of the crank.
 
+**From the textbook to this page.** Where the classical notions are:
+
+| Notion | Where |
+|---|---|
+| Loop closure equations | `links`, `guides`; theorem `VerifiedLinkage.repeats` |
+| Freudenstein's equation | theorem `FourBar.freudenstein` (an equivalence); no certificate needed |
+| Grashof's rule; which link turns | theorems `FourBar.grashof`, `turns_iff`, `crank_rocker`, `double_crank`, `double_rocker`; a certificate proves it for one given mechanism, also with several loops |
+| Transmission angle | limit of type `"angle"`; theorem `FourBar.transmission` |
+| Toggle or dead positions, where the crank blocks | none in the turn: `repeats` proves that no position is singular; a refusal gives the angle; theorems `FourBar.not_flat_of_lt`, `exists_flat_of_eq` |
+| Dead centres of a slider or a rocker, stroke, swing | limit with `reaches` and `between`; theorem `VerifiedLinkage.follows` |
+| Coupler curve | point with `on`; `paths`; Python `linkage_positions` draws it |
+| Function or path generation | `paths` with an angle at each corner checks a design; finding one is not covered |
+| Inversion (another link fixed) | write the mechanism with that link fixed; for four bars, `FourBar.grashof` covers all four |
+| Tolerances of lengths | `tolerance`; theorem `VerifiedLinkage.repeats_within` |
+| Play in the pins | not covered |
+| Velocities, accelerations, pin forces, motor torque (kinetostatics) | [`linkage-forces`](linkage-forces.md) |
+| Flywheel, start and stop, speed that varies with the load | not covered: the crank has a constant speed |
+| Balancing | not covered as a claim; limits on the forces in the fixed pins show its effect |
+| Cams, gears, belts | not covered |
+| Mechanisms in space, general multibody dynamics | not covered |
+
+The theorems named `FourBar` are in `Englib/Mechanical/Linkage/FourBar.lean`. They hold for any
+real lengths and use the direction of each statement as it is written there: `grashof` and
+`freudenstein` are equivalences. With equality in Grashof's rule every angle can be reached, but the
+linkage has a dead position on the way, where it may change to its other branch; the certificate is
+then refused.
+
 **What it proves.** For a full turn (`VerifiedLinkage.repeats`), there is one motion of the joints
 for all angles, continuous, that comes back to its start after each turn. At every angle:
 
