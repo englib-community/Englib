@@ -29,7 +29,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 29 |
 | 4012 Fluid mechanics and thermal engineering | `Englib/FluidThermal/` | 14 of 14 | 26 |
 | 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 25 |
-| 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 36 |
+| 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 37 |
 | 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 25 |
 | 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 32 |
 | 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 61 |
@@ -248,7 +248,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401405 Machine tools | `Manufacturing.Capability`, `Manufacturing.Capability.Defs`, `Manufacturing.Turning` |
 | 401406 Machining | `Manufacturing.Machining`, `Manufacturing.Machining.Defs` |
 | 401407 Manufacturing management | `Manufacturing.Inventory`, `Manufacturing.Inventory.Defs` |
-| 401408 Manufacturing processes and technologies (excl. textiles) | `Core.Clearance`, `Manufacturing.Casting`, `Manufacturing.Casting.Defs`, `Manufacturing.Cnc`, `Manufacturing.Cnc.Defs` |
+| 401408 Manufacturing processes and technologies (excl. textiles) | `Core.Clearance`, `Core.Clearance.Cone`, `Manufacturing.Casting`, `Manufacturing.Casting.Defs`, `Manufacturing.Cnc`, `Manufacturing.Cnc.Defs` |
 | 401409 Manufacturing safety and quality | `Manufacturing.Quality`, `Manufacturing.Quality.Defs` |
 | 401410 Microtechnology | `Manufacturing.Lithography`, `Manufacturing.Lithography.Defs` |
 | 401411 Packaging, storage and transportation (excl. food and agricultural products) | `Manufacturing.Packaging`, `Manufacturing.Packaging.Defs` |

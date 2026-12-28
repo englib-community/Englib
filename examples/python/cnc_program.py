@@ -17,6 +17,13 @@ block, cuts a rectangle of 60 × 30 mm, goes straight up, and moves away.
 the moves that the cycles stand for: the tool positions, goes down to the plane R, drills, goes
 up, and goes back down into the hole it just cut.
 
+**Arcs.** A round pocket of 30 mm: a full circle (`G3` with the end equal to the start), then a
+helix that goes 2 mm deeper in one turn. The checker covers each arc with the pieces of its sweep:
+a piece is a trapezoid with whole-number corners, cut in two where it is not clear. A semicircle of
+radius 45 mm at the height of the clamps passes through one of them, and is refused. The controller
+accepts that the radius of an arc at its end differs a little from its radius at its start; the
+certificate says by how much (`arc_tolerance`).
+
 **A rapid move across the table.** Many controllers move the axes of a rapid move at once but
 along a straight line, or one after the other; some leave the path open. By default the checker
 assumes the worst: any path in the box of the two ends. A diagonal rapid move at the height of the
@@ -95,6 +102,43 @@ M30
 """
 
 
+ARCS = """\
+G21 G90 G54
+T1 M6
+M3 S8000
+G0 X15 Y0 Z30
+G1 Z-1 F200
+G3 X15 Y0 I-15 J0 F600
+G3 X15 Y0 Z-3 I-15 J0
+G0 Z30
+M30
+"""
+
+#: A semicircle of radius 45 mm at the height of the clamps (the clamp A stands 30 to 50 mm from the
+#: centre in y).
+CLIPPING = """\
+G21 G90 G54
+T1 M6
+M3 S8000
+G0 X45 Y0 Z5
+G1 Z0 F100
+G3 X-45 Y0 I-45 J0 F300
+M30
+"""
+
+
+def arcs(program: str = ARCS, rapid="straight") -> dict:
+    """The block again, with arcs: the machine says how much the radius of an arc may differ."""
+    return cnc_program_certificate(
+        program, start=(0, 0, 300), offsets={"G54": OFFSET}, rapid=rapid,
+        travel=((0, 0, 0), (500, 400, 300)), max_feed=3000, spindle=(1000, 12000),
+        tools=[end_mill(1, 6, 30, 20, 50, "end mill 12")],
+        obstacles=[box_obstacle("stock", (200, 300), (170, 230), (80, 100), stock=True),
+                   box_obstacle("clamp A", (210, 290), (230, 250), (80, 110)),
+                   box_obstacle("clamp B", (210, 290), (150, 170), (80, 110))],
+        arc_tolerance=0.01)
+
+
 def drilling() -> dict:
     """The same block, drilled; the machine has a home height and a peck clearance."""
     return cnc_program_certificate(
@@ -117,19 +161,22 @@ def across(rapid=None) -> dict:
 
 
 def main() -> int:
-    good = {"": certificate(), "drilling": drilling(), "straight_rapid": across("straight")}
+    good = {"": certificate(), "drilling": drilling(), "straight_rapid": across("straight"),
+            "arcs": arcs()}
     bad = {
         "rapid_in_stock": certificate(PROGRAM.replace("G0 Z30\nM5\n", "M5\n")),
         "feed_too_high": certificate(max_feed=500),
         "leaves_travel": certificate(PROGRAM.replace("G0 X-200 Y-190", "G0 X300 Y-190")),
     }
     bad["rapid_box"] = across()
-    bad["arc"] = certificate(PROGRAM.replace("G1 X-30\n", "G2 X-30 Y15 I-30 J0\n"))
+    bad["arc_clips_clamp"] = arcs(CLIPPING, rapid=("x", "y", "z"))
+    bad["arc_no_tolerance"] = certificate(PROGRAM.replace("G1 X-30\n", "G2 X-30 Y15 I-30 J0\n"))
     results = check(list(good.values()) + list(bad.values()))
     ok_all = True
-    for name, res in zip(["pocket", "drilling", "straight_rapid"] + list(bad), results):
+    names = ["pocket", "drilling", "straight_rapid", "arcs"]
+    for name, res in zip(names + list(bad), results):
         print(f"{name:16s} {res.verdict if res.ok else 'REJECTED: ' + str(res.error)}")
-        ok_all &= res.ok == (name in ("pocket", "drilling", "straight_rapid"))
+        ok_all &= res.ok == (name in names)
     if "--write" in sys.argv:
         out = ENGLIB_HOME / "examples" / "certificates"
         for name, cert in good.items():

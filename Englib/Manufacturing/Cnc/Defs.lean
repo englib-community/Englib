@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Clearance.Defs
+public import Englib.Core.Clearance.Cone.Defs
 
 /-!
 # A CNC program: what its lines mean
@@ -64,6 +65,8 @@ ANZSRC 2020 `401408`
 
 namespace Englib.Manufacturing.Cnc
 
+open Englib.Core.Clearance (isqrtUp isqrtDown sectorChain coneAll Pt)
+
 /-- A point of the machine, in micrometres. -/
 structure P3 where
   /-- Along the first axis. -/
@@ -72,6 +75,15 @@ structure P3 where
   y : Int
   /-- Along the third axis. -/
   z : Int
+  deriving Inhabited, DecidableEq, Repr
+
+/-- The circle of an arc in the plane of `x` and `y`: its centre, and whether the tool turns
+counter-clockwise (`G3`) or clockwise (`G2`). -/
+structure Arc where
+  /-- The centre, in micrometres. -/
+  c : Englib.Core.Clearance.Pt
+  /-- Counter-clockwise. -/
+  ccw : Bool
   deriving Inhabited, DecidableEq, Repr
 
 /-- One move of the tool tip, in the machine's coordinates. -/
@@ -95,6 +107,9 @@ structure Move where
   /-- A vertical rapid move back down into the hole that the tool has just cut at the same
   place (a peck of `G83`): its cutting part moves in what it cut. -/
   inCut : Bool := false
+  /-- A circular arc (`G2`, `G3`) in the plane of `x` and `y`, with `z` changing in a straight line
+  (a helix); `none` for a straight move. -/
+  arc : Option Arc := none
   deriving Inhabited, DecidableEq, Repr
 
 /-- What the program is run on. -/
@@ -110,6 +125,9 @@ structure Cfg where
   /-- How far above the depth already reached a peck of `G83` starts again: a parameter of the
   controller. -/
   peck : Option Int := none
+  /-- How much the radius of an arc at its end may differ from its radius at its start: a
+  parameter of the controller, in micrometres. -/
+  arcTol : Option Int := none
   deriving Inhabited
 
 /-- The digits of a number, or `none` if there is another character. -/
@@ -169,6 +187,18 @@ structure Cyc where
   init : Int
   deriving Inhabited
 
+/-- A motion code that stays on. -/
+inductive Motion where
+  /-- `G0`. -/
+  | rapid
+  /-- `G1`. -/
+  | line
+  /-- `G2`: an arc clockwise. -/
+  | cw
+  /-- `G3`: an arc counter-clockwise. -/
+  | ccw
+  deriving Inhabited, DecidableEq
+
 /-- Where the program is, and what is on. -/
 structure St where
   /-- The tool tip, in machine coordinates. -/
@@ -177,8 +207,8 @@ structure St where
   off : Option P3
   /-- Absolute (`G90`) or relative (`G91`) coordinates. -/
   absolute : Bool
-  /-- The motion code in use: `some true` rapid, `some false` cutting. -/
-  mode : Option Bool
+  /-- The motion code in use. -/
+  mode : Option Motion
   /-- The feed in micrometres per minute. -/
   feed : Option Int
   /-- The spindle speed. -/
@@ -213,7 +243,8 @@ def legs (n : Nat) (st : St) (feed : Int) (rpm : Nat) (p : P3) (ws : List (Bool 
   let mut out : Array Move := #[]
   for (rapid, cut, b) in ws do
     if p != b then
-      out := out.push ⟨n, rapid, p, b, if rapid then 0 else feed, st.spinning, rpm, st.tool, cut⟩
+      out := out.push
+        ⟨n, rapid, p, b, if rapid then 0 else feed, st.spinning, rpm, st.tool, cut, none⟩
       p := b
   return (p, out)
 
@@ -248,6 +279,8 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
   let mut tz : Option Int := none
   let mut rw : Option Int := none
   let mut qw : Option Int := none
+  let mut iw : Option Int := none
+  let mut jw : Option Int := none
   let mut pw := false
   let mut motion := false
   let mut cycleCode : Option Nat := none
@@ -267,6 +300,9 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
     | 'Z' => tz := some v
     | 'R' => rw := some v
     | 'Q' => qw := some v
+    | 'I' => iw := some v
+    | 'J' => jw := some v
+    | 'K' => fail n "K is not read: arcs are in the plane of X and Y (G17)"
     | 'P' => pw := true
     | 'H' => hword := true
     | 'F' =>
@@ -288,7 +324,12 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
         if motion then fail n "two motion codes (G0, G1, G81 ...) on one line"
         motion := true
         cancel := true
-        st := { st with mode := some (g == 0) }
+        st := { st with mode := some (if g == 0 then .rapid else .line) }
+      | 2 | 3 =>
+        if motion then fail n "two motion codes (G0, G1, G81 ...) on one line"
+        motion := true
+        cancel := true
+        st := { st with mode := some (if g == 2 then .cw else .ccw) }
       | 81 | 82 | 83 =>
         if motion then fail n "two motion codes (G0, G1, G81 ...) on one line"
         motion := true
@@ -308,8 +349,8 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
       | 54 | 55 | 56 | 57 | 58 | 59 =>
         let some o := cfg.offsets.lookup g | fail n s!"G{g}: the certificate gives no offset for it"
         st := { st with off := some o }
-      | _ => fail n s!"G{g} is not in the subset (arcs, cutter compensation and the other canned \
-          cycles are not read yet)"
+      | _ => fail n s!"G{g} is not in the subset (arcs in the planes of Z, cutter compensation and \
+          the other canned cycles are not read yet)"
     | _ => fail n s!"the word {c}{s} is not in the subset"
   if hword && !g43 then fail n "H is read only with G43"
   for m in ms do
@@ -396,16 +437,44 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
       st := { st with pos := r.1 }
       return (st, out ++ r.2)
     return (st, out)
-  if rw.isSome || qw.isSome then fail n "R and Q are read only in a canned cycle"
+  let arcMode := st.mode == some .cw || st.mode == some .ccw
+  if !arcMode && (rw.isSome || qw.isSome) then fail n "R and Q are read only in a canned cycle"
+  if !arcMode && (iw.isSome || jw.isSome) then fail n "I and J are read only with G2 or G3"
   if pw then fail n "P is read only with G4 or in a canned cycle"
-  if moves then
-    let some rapid := st.mode | fail n "a motion without G0 or G1"
+  if moves || (arcMode && (iw.isSome || jw.isSome)) then
+    let some mo := st.mode | fail n "a motion without G0, G1, G2 or G3"
     let (off, abs) ← needs
     let tgt := target off abs
-    let (feed, rpm) ← if rapid then do pure (0, ← rpmOf) else cutting
-    let mv : Move := ⟨n, rapid, st.pos, tgt, feed, st.spinning, rpm, st.tool, false⟩
-    st := { st with pos := tgt }
-    if mv.a != mv.b then return (st, out.push mv)
+    match mo with
+    | .rapid | .line =>
+      let rapid := mo == .rapid
+      let (feed, rpm) ← if rapid then do pure (0, ← rpmOf) else cutting
+      let mv : Move := ⟨n, rapid, st.pos, tgt, feed, st.spinning, rpm, st.tool, false, none⟩
+      st := { st with pos := tgt }
+      if mv.a != mv.b then return (st, out.push mv)
+    | .cw | .ccw =>
+      let some tol := cfg.arcTol
+        | fail n "G2 and G3: the certificate gives no radius tolerance (a parameter of the \
+            controller)"
+      if rw.isSome then fail n "the radius form (R) of an arc is not read: give I and J"
+      if iw.isNone && jw.isNone then fail n "an arc without I and J"
+      let i := iw.getD 0
+      let j := jw.getD 0
+      let cx := st.pos.x + i
+      let cy := st.pos.y + j
+      let ra := i * i + j * j
+      if ra == 0 then fail n "an arc of radius 0"
+      let rb := (tgt.x - cx) * (tgt.x - cx) + (tgt.y - cy) * (tgt.y - cy)
+      let rlo : Int := isqrtDown (min ra rb).toNat
+      let rhi : Int := isqrtUp (max ra rb).toNat
+      if tol + 1 < rhi - rlo then
+        fail n s!"the end of the arc is not on the circle of its start: the two radii differ by \
+          about {rhi - rlo} micrometres, more than the tolerance"
+      let (feed, rpm) ← cutting
+      let mv : Move := ⟨n, false, st.pos, tgt, feed, st.spinning, rpm, st.tool, false,
+        some ⟨⟨cx, cy⟩, mo == .ccw⟩⟩
+      st := { st with pos := tgt }
+      return (st, out.push mv)
   return (st, out)
 
 /-- The moves that a program orders, or the first line that is not in the subset. -/
@@ -517,9 +586,35 @@ def P3.setAxis (p b : P3) : Nat → P3
 /-- A move from `a` to `b` goes straight up. -/
 def P3.risesTo (a b : P3) : Bool := a.x == b.x && a.y == b.y && a.z ≤ b.z
 
+/-- The cones that cover the sweep of the arc of a move, as pairs of directions from its centre:
+counter-clockwise from the start to the end, or from the end to the start for a clockwise arc. -/
+def Move.arcCones (m : Move) (arc : Arc) : List (Pt × Pt) :=
+  let a : Pt := ⟨m.a.x - arc.c.x, m.a.y - arc.c.y⟩
+  let b : Pt := ⟨m.b.x - arc.c.x, m.b.y - arc.c.y⟩
+  if arc.ccw then sectorChain a b else sectorChain b a
+
+/-- The smaller radius of an arc: the whole number below the smaller of the distances of its ends
+from its centre. -/
+def Move.arcRlo (m : Move) (arc : Arc) : Int :=
+  let ra := (m.a.x - arc.c.x) * (m.a.x - arc.c.x) + (m.a.y - arc.c.y) * (m.a.y - arc.c.y)
+  let rb := (m.b.x - arc.c.x) * (m.b.x - arc.c.x) + (m.b.y - arc.c.y) * (m.b.y - arc.c.y)
+  (isqrtDown (min ra rb).toNat : Int)
+
+/-- The larger radius of an arc: the whole number above the larger of the distances of its ends
+from its centre. -/
+def Move.arcRhi (m : Move) (arc : Arc) : Int :=
+  let ra := (m.a.x - arc.c.x) * (m.a.x - arc.c.x) + (m.a.y - arc.c.y) * (m.a.y - arc.c.y)
+  let rb := (m.b.x - arc.c.x) * (m.b.x - arc.c.x) + (m.b.y - arc.c.y) * (m.b.y - arc.c.y)
+  (isqrtUp (max ra rb).toNat : Int)
+
+/-- How many times a piece of an arc may be cut in two, where the test fails. -/
+def arcCuts : Nat := 7
+
 /-- The straight pieces of the path of a move, or `none` when the path is only known to lie in the
-box of the two ends (a rapid move of a machine of unknown behaviour). -/
+box of the two ends (a rapid move of a machine of unknown behaviour). An arc has none: it has
+its own pieces (`Move.arcCones`). -/
 def Move.legs (mode : RapidMode) (m : Move) : Option (List (P3 × P3)) :=
+  if m.arc.isSome then some [] else
   if !m.rapid then some [(m.a, m.b)] else
   match mode with
   | .box => none
@@ -535,16 +630,32 @@ def Machine.legsInside (M : Machine) (m : Move) : Bool :=
   | none => true
   | some ls => ls.all fun l => l.1.inside M && l.2.inside M
 
+/-- The four points of the quad, times its denominator, are in the travel. -/
+def Machine.quadInside (M : Machine) (q : Englib.Core.Clearance.Quad) : Bool :=
+  M.lo.x * q.d ≤ min (min q.x0 q.x1) (min q.x2 q.x3) &&
+  max (max q.x0 q.x1) (max q.x2 q.x3) ≤ M.hi.x * q.d &&
+  M.lo.y * q.d ≤ min (min q.y0 q.y1) (min q.y2 q.y3) &&
+  max (max q.y0 q.y1) (max q.y2 q.y3) ≤ M.hi.y * q.d
+
+/-- The arc of a move, if it has one, stays in the travel: every piece of it, cut as needed, has
+its quad in the travel. -/
+def Machine.arcInside (M : Machine) (m : Move) : Bool :=
+  match m.arc with
+  | none => true
+  | some arc => (m.arcCones arc).all fun uv =>
+      coneAll M.quadInside arc.c (m.arcRlo arc) (m.arcRhi arc) arcCuts uv.1 uv.2
+
 /-- The machine allows the move: both ends and every corner of its path in the travel (so the
 whole move), and a cutting move with a feed and a spindle speed within the limits. -/
 def Machine.allows (M : Machine) (m : Move) : Bool :=
-  m.a.inside M && m.b.inside M && M.legsInside m &&
+  m.a.inside M && m.b.inside M && M.legsInside m && M.arcInside m &&
   (m.rapid || (decide (m.feed ≤ M.maxFeed) && m.spinning && decide (M.minRpm ≤ m.rpm))) &&
   decide (m.rpm ≤ M.maxRpm)
 
-/-- The box of the two ends of a move, in the plane (the heights are not used). -/
-def Move.box (m : Move) : Englib.Core.Clearance.Box :=
-  ⟨min m.a.x m.b.x, min m.a.y m.b.y, max m.a.x m.b.x, max m.a.y m.b.y, 0, 0⟩
+/-- The box of the two ends of a move, in the plane, as a quad (the heights are not used). -/
+def Move.boxQuad (m : Move) : Englib.Core.Clearance.Quad :=
+  ⟨1, min m.a.x m.b.x, min m.a.y m.b.y, max m.a.x m.b.x, min m.a.y m.b.y,
+    max m.a.x m.b.x, max m.a.y m.b.y, min m.a.x m.b.x, max m.a.y m.b.y⟩
 
 /-- The move goes straight up: a rapid move with the same place in the plane and no lower end.
 The tool is already where it starts, so its cutting part only leaves the material that it cut. -/
@@ -556,15 +667,27 @@ piece: exact for a vertical and for a horizontal piece, and a little strict for 
 def Cyl.legClear (c : Cyl) (T : Englib.Core.Clearance.Tree) (a b : P3) : Bool :=
   T.clear ⟨a.x, a.y⟩ ⟨b.x, b.y⟩ c.r (min a.z b.z + c.lo) (max a.z b.z + c.hi)
 
+/-- The cylinder carried by the arc of a move, in a tree of prisms: every piece of the arc, cut as
+needed, has its quad at least `r` from every prism, at the heights that the cylinder takes during
+the move (the heights of the two ends, taken together). -/
+def Move.arcClear (m : Move) (arc : Arc) (c : Cyl) (T : Englib.Core.Clearance.Tree) : Bool :=
+  let z0 := min m.a.z m.b.z + c.lo
+  let z1 := max m.a.z m.b.z + c.hi
+  (m.arcCones arc).all fun uv =>
+    coneAll (fun q => T.clearQ q c.r z0 z1) arc.c (m.arcRlo arc) (m.arcRhi arc) arcCuts uv.1 uv.2
+
 /-- The cylinder carried by the move, in a tree of prisms (`stock`: the tree is the stock, which the
 cutting part may enter when the tool cuts, goes straight up, or goes down into the hole that it just
 cut). Along the pieces of the path; a rapid move of unknown behaviour is the whole box. -/
 def Move.clearTree (mode : RapidMode) (m : Move) (c : Cyl) (T : Englib.Core.Clearance.Tree)
     (stock : Bool) : Bool :=
+  match m.arc with
+  | some arc => (stock && c.cutting && !m.rapid) || m.arcClear arc c T
+  | none =>
   match m.legs mode with
   | none =>
     (stock && c.cutting && (m.rises || m.inCut)) ||
-      T.clearBox m.box c.r (min m.a.z m.b.z + c.lo) (max m.a.z m.b.z + c.hi)
+      T.clearQ m.boxQuad c.r (min m.a.z m.b.z + c.lo) (max m.a.z m.b.z + c.hi)
   | some ls => ls.all fun l =>
     (stock && c.cutting && (!m.rapid || m.inCut || l.1.risesTo l.2)) || c.legClear T l.1 l.2
 
@@ -597,7 +720,7 @@ def diagnose (M : Machine) (tools : List Tool) (S : Scene) (named : Array Named)
   let um := fun (v : Int) => s!"{(v : Int) / 1000}.{(v.natAbs % 1000) / 100}{(v.natAbs % 100) / 10}\
     {v.natAbs % 10}"
   for m in moves do
-    unless m.a.inside M && m.b.inside M && M.legsInside m do
+    unless m.a.inside M && m.b.inside M && M.legsInside m && M.arcInside m do
       return some s!"line {m.line}: the tool leaves the travel of the machine \
         ({um m.b.x}, {um m.b.y}, {um m.b.z})"
     unless m.rapid || decide (m.feed ≤ M.maxFeed) do

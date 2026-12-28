@@ -16,7 +16,7 @@ open Englib.Manufacturing.Cnc
 /-- The machine of the tests: work zero at `(100, 50, 0)` mm; the tool starts at z = 50 mm. -/
 def cfg : Cfg :=
   { offsets := [(54, ⟨100000, 50000, 0⟩)], start := ⟨0, 0, 50000⟩, home := some ⟨0, 0, 300000⟩,
-    peck := some 1000 }
+    peck := some 1000, arcTol := some 10 }
 
 /-- The moves of a program, as (line, rapid, from, to, feed, rpm), or the error. -/
 def run (s : String) : Except String (List (Nat × Bool × P3 × P3 × Int × Nat)) :=
@@ -46,9 +46,9 @@ def refused (s : String) : Option String := match parse cfg s with
   | .ok _ => none
 
 /- Everything that is not in the subset is refused, with its line. -/
-#guard refused "G21\nG2 X1 Y1 I1 J0" ==
-  some "line 2: G2 is not in the subset (arcs, cutter compensation and the other canned \
-  cycles are not read yet)"
+#guard refused "G21\nG18" ==
+  some "line 2: G18 is not in the subset (arcs in the planes of Z, cutter compensation and the \
+  other canned cycles are not read yet)"
 #guard refused "G20\nG0 X1" == some "line 1: G20 (inches) is not in the subset: write the program \
   in millimetres, G21"
 #guard refused "G0 X1" == some "line 1: a motion before G21: the unit is not known"
@@ -126,3 +126,66 @@ give, R or P outside a cycle. -/
   some "line 2: G30: the certificate gives no home position"
 #guard refused "G21 G90\nG0 X1 R3" ==
   some "line 2: R and Q are read only in a canned cycle"
+
+open Englib.Core.Clearance in
+/- Which cones cover the sweep counter-clockwise from `s` to `e`: a quarter turn from the x axis to
+the y axis is one cone; a half turn two; a whole turn four; three quarters from 90° round to 0°
+three; and 45° to 135° two. -/
+#guard (sectorChain ⟨100, 0⟩ ⟨0, 100⟩).length == 1 &&
+  (sectorChain ⟨100, 0⟩ ⟨-100, 0⟩).length == 2 &&
+  (sectorChain ⟨100, 0⟩ ⟨100, 0⟩).length == 4 &&
+  (sectorChain ⟨0, 100⟩ ⟨100, 0⟩).length == 3 &&
+  (sectorChain ⟨100, 100⟩ ⟨-100, 100⟩).length == 2 &&
+  (sectorChain ⟨100, 10⟩ ⟨100, 20⟩).length == 1 &&
+  (sectorChain ⟨100, 10⟩ ⟨100, 5⟩).length == 5
+
+open Englib.Core.Clearance in
+/- The cones start at `s`, follow each other, and end at `e`. -/
+#guard (sectorChain ⟨100, 10⟩ ⟨100, 5⟩).head?.map (·.1) == some ⟨100, 10⟩ &&
+  (sectorChain ⟨100, 10⟩ ⟨100, 5⟩).getLast?.map (·.2) == some ⟨100, 5⟩ &&
+  (let c := sectorChain ⟨-70, 30⟩ ⟨20, -90⟩; (c.zip c.tail).all fun p => p.1.2 == p.2.1)
+
+open Englib.Core.Clearance in
+/- The whole numbers that bound a square root. -/
+#guard isqrtUp 0 * isqrtUp 0 >= 0 && isqrtUp 10 == 4 && isqrtUp 16 == 4 && isqrtUp 17 == 5 &&
+  isqrtDown 10 == 3 && isqrtDown 16 == 4 && isqrtDown 17 == 4 && isqrtDown 0 == 0
+
+open Englib.Core.Clearance in
+/- A piece of a quarter of a circle of radius 100 around the origin: the trapezoid with the corners
+(100, 0), (142, 0), (0, 142) and (0, 100), each times the common denominator; the middle of the
+arc, (70.7, 70.7), is inside it, between the lines x + y = 100 and x + y = 142. -/
+#guard match coneQuad ⟨0, 0⟩ 100 100 ⟨100, 0⟩ ⟨0, 100⟩ with
+  | some q => 0 < q.d && q.x0 == 100 * q.d && q.x1 == 142 * q.d && q.y1 == 0 &&
+      q.y2 == 142 * q.d && q.x2 == 0 && q.x3 == 0 && q.y3 == 100 * q.d
+  | none => false
+
+/- Arcs: a quarter of a circle of radius 10 mm counter-clockwise (`G3`) from (10, 0) to (0, 10)
+around the origin of the work (the centre is at `I-10`, `J0` from the start), and clockwise
+(`G2`) back; a whole circle without X and Y. The moves have an arc with its centre in machine
+coordinates (the offset of G54 is (100, 50)). -/
+def arcs (s : String) : Option (List (Bool × Int × Int × Bool)) :=
+  (parse cfg s).toOption.map fun a => a.toList.map fun m =>
+    ((m.arc.map (·.ccw)).getD false, m.arc.map (·.c.x) |>.getD 0, (m.arc.map (·.c.y)).getD 0,
+      m.arc.isSome)
+
+#guard arcs "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 X0 Y10 I-10 J0 F100" ==
+  some [(false, 0, 0, false), (true, 100000, 50000, true)]
+#guard arcs "G21 G90 G54 M3 S1000\nG0 X0 Y10 Z0\nG2 X10 Y0 I0 J-10 F100" ==
+  some [(false, 0, 0, false), (false, 100000, 50000, true)]
+#guard (arcs "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 I-10 J0 F100").map (·.length) == some 2
+#guard (arcs "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 I-10 F100\nX0 Y10 I-10 J0").map (·.length) ==
+  some 3
+
+/- Arcs are refused when they are not read: the form with a radius, a missing tolerance, ends that
+are not on a circle, K, and I or J with a straight move. -/
+#guard refused "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 X0 Y10 R10 F100" ==
+  some "line 3: the radius form (R) of an arc is not read: give I and J"
+#guard refused "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 X0 Y10 F100" ==
+  some "line 3: an arc without I and J"
+#guard refused "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 X0 Y12 I-10 J0 F100" ==
+  some "line 3: the end of the arc is not on the circle of its start: the two radii differ by \
+    about 2000 micrometres, more than the tolerance"
+#guard refused "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 X0 Y10 I-10 K1 F100" ==
+  some "line 3: K is not read: arcs are in the plane of X and Y (G17)"
+#guard refused "G21 G90 G54 M3 S1000\nG1 X10 Y0 F100 I3" ==
+  some "line 2: I and J are read only with G2 or G3"

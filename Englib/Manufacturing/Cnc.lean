@@ -7,6 +7,7 @@ module
 
 public import Englib.Manufacturing.Cnc.Defs
 public import Englib.Core.Clearance
+public import Englib.Core.Clearance.Cone
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -62,13 +63,18 @@ def OnSeg (a b : P3) (x y z : ℝ) : Prop :=
 
 /-- Where the tip of the tool may be during the move `m`, in micrometres, on a machine that moves
 in rapid moves as `mode` says: on the pieces of the path (`Move.legs`: the straight line for a
-cutting move) and, for a rapid move of unknown behaviour, anywhere in the box of the two ends. -/
+cutting move); for a rapid move of unknown behaviour, anywhere in the box of the two ends; for an
+arc, at the height of its two ends (taken together, for a helix) and in the cones of its sweep,
+between its two radii (the tool may spiral from the radius at its start to the radius at its
+end). -/
 def Move.Reach (m : Move) (mode : RapidMode) (x y z : ℝ) : Prop :=
   (m.legs mode = none ∧
     ((min m.a.x m.b.x : Int) : ℝ) ≤ x ∧ x ≤ ((max m.a.x m.b.x : Int) : ℝ) ∧
     ((min m.a.y m.b.y : Int) : ℝ) ≤ y ∧ y ≤ ((max m.a.y m.b.y : Int) : ℝ) ∧
     ((min m.a.z m.b.z : Int) : ℝ) ≤ z ∧ z ≤ ((max m.a.z m.b.z : Int) : ℝ)) ∨
-  ∃ ls, m.legs mode = some ls ∧ ∃ l ∈ ls, OnSeg l.1 l.2 x y z
+  (∃ ls, m.legs mode = some ls ∧ ∃ l ∈ ls, OnSeg l.1 l.2 x y z) ∨
+  (∃ arc, m.arc = some arc ∧ ((min m.a.z m.b.z : Int) : ℝ) ≤ z ∧ z ≤ ((max m.a.z m.b.z : Int) : ℝ) ∧
+    ∃ uv ∈ m.arcCones arc, ConePoint arc.c (m.arcRlo arc) (m.arcRhi arc) uv.1 uv.2 x y)
 
 /-- A coordinate on the line from `a` to `c` lies between them. -/
 lemma between (a c : Int) {s : ℝ} (h0 : 0 ≤ s) (h1 : s ≤ 1) :
@@ -103,6 +109,40 @@ lemma Machine.Holds.of_seg {M : Machine} {p q : P3} (hp : p.inside M = true)
     (between_in h0 h1 ⟨p3, p4⟩ ⟨q3, q4⟩).1, (between_in h0 h1 ⟨p3, p4⟩ ⟨q3, q4⟩).2,
     (between_in h0 h1 ⟨p5, p6⟩ ⟨q5, q6⟩).1, (between_in h0 h1 ⟨p5, p6⟩ ⟨q5, q6⟩).2⟩
 
+/-- The point of a quad that is in the travel is in the travel. -/
+lemma Machine.quadInside_sound {M : Machine} {q : Quad} (hd : 0 < q.d)
+    (h : M.quadInside q = true) {x y : ℝ} (hq : InQuad q x y) :
+    (M.lo.x : ℝ) ≤ x ∧ x ≤ M.hi.x ∧ (M.lo.y : ℝ) ≤ y ∧ y ≤ M.hi.y := by
+  simp only [Machine.quadInside, Bool.and_eq_true, decide_eq_true_eq] at h
+  obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
+  obtain ⟨w0, w1, w2, w3, h0, h1', h2', h3', hs, hx, hy⟩ := hq
+  have hd' : (0 : ℝ) < q.d := by exact_mod_cast hd
+  have a1 : (M.lo.x : ℝ) * q.d ≤ ((min (min q.x0 q.x1) (min q.x2 q.x3) : Int) : ℝ) := by
+    exact_mod_cast h1
+  have a2 : ((max (max q.x0 q.x1) (max q.x2 q.x3) : Int) : ℝ) ≤ M.hi.x * q.d := by
+    exact_mod_cast h2
+  have a3 : (M.lo.y : ℝ) * q.d ≤ ((min (min q.y0 q.y1) (min q.y2 q.y3) : Int) : ℝ) := by
+    exact_mod_cast h3
+  have a4 : ((max (max q.y0 q.y1) (max q.y2 q.y3) : Int) : ℝ) ≤ M.hi.y * q.d := by
+    exact_mod_cast h4
+  have lx : ((min (min q.x0 q.x1) (min q.x2 q.x3) : Int) : ℝ) ≤ x * q.d := by
+    rw [hx]
+    refine le_conv h0 h1' h2' h3' hs ?_ ?_ ?_ ?_ <;> exact_mod_cast (by omega)
+  have ux : x * q.d ≤ ((max (max q.x0 q.x1) (max q.x2 q.x3) : Int) : ℝ) := by
+    rw [hx]
+    refine conv_le h0 h1' h2' h3' hs ?_ ?_ ?_ ?_ <;> exact_mod_cast (by omega)
+  have ly : ((min (min q.y0 q.y1) (min q.y2 q.y3) : Int) : ℝ) ≤ y * q.d := by
+    rw [hy]
+    refine le_conv h0 h1' h2' h3' hs ?_ ?_ ?_ ?_ <;> exact_mod_cast (by omega)
+  have uy : y * q.d ≤ ((max (max q.y0 q.y1) (max q.y2 q.y3) : Int) : ℝ) := by
+    rw [hy]
+    refine conv_le h0 h1' h2' h3' hs ?_ ?_ ?_ ?_ <;> exact_mod_cast (by omega)
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact le_of_mul_le_mul_right (by linarith) hd'
+  · exact le_of_mul_le_mul_right (by linarith) hd'
+  · exact le_of_mul_le_mul_right (by linarith) hd'
+  · exact le_of_mul_le_mul_right (by linarith) hd'
+
 /-- **The machine allows the move**: the tool tip is in the travel at every place it may have, and
 a cutting move has a feed and a spindle speed within the limits (and the spindle never goes faster
 than the machine's limit). -/
@@ -115,9 +155,11 @@ def Move.Allowed (M : Machine) (m : Move) : Prop :=
 theorem allows_sound {M : Machine} {m : Move} (h : M.allows m = true) : m.Allowed M := by
   simp only [Machine.allows, P3.inside, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq]
     at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨a1, a2⟩, a3⟩, a4⟩, a5⟩, a6⟩, ⟨⟨⟨⟨⟨b1, b2⟩, b3⟩, b4⟩, b5⟩, b6⟩⟩, hl⟩, hc⟩, hr⟩ := h
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨a1, a2⟩, a3⟩, a4⟩, a5⟩, a6⟩, ⟨⟨⟨⟨⟨b1, b2⟩, b3⟩, b4⟩, b5⟩, b6⟩⟩, hl⟩, hai⟩, hc⟩,
+    hr⟩ := h
   refine ⟨fun x y z hx => ?_, fun hrapid => ?_, hr⟩
-  · rcases hx with ⟨-, x1, x2, y1, y2, z1, z2⟩ | ⟨ls, hls, l, hlm, hs⟩
+  · rcases hx with ⟨-, x1, x2, y1, y2, z1, z2⟩ | ⟨ls, hls, l, hlm, hs⟩ |
+      ⟨arc, harc, hz1, hz2, uv, huv, hp⟩
     · have e1 : (M.lo.x : ℝ) ≤ ((min m.a.x m.b.x : Int) : ℝ) := by exact_mod_cast le_min a1 b1
       have e2 : ((max m.a.x m.b.x : Int) : ℝ) ≤ M.hi.x := by exact_mod_cast max_le a2 b2
       have e3 : (M.lo.y : ℝ) ≤ ((min m.a.y m.b.y : Int) : ℝ) := by exact_mod_cast le_min a3 b3
@@ -127,6 +169,15 @@ theorem allows_sound {M : Machine} {m : Move} (h : M.allows m = true) : m.Allowe
       exact ⟨by linarith, by linarith, by linarith, by linarith, by linarith, by linarith⟩
     · simp only [Machine.legsInside, hls, List.all_eq_true, Bool.and_eq_true] at hl
       exact Machine.Holds.of_seg (hl l hlm).1 (hl l hlm).2 hs
+    · -- an arc: the quads of its pieces are in the travel, and the heights of its ends
+      simp only [Machine.arcInside, harc, List.all_eq_true] at hai
+      have hxy := coneAll_sound (good := fun x y => (M.lo.x : ℝ) ≤ x ∧ x ≤ M.hi.x ∧
+        (M.lo.y : ℝ) ≤ y ∧ y ≤ M.hi.y)
+        (fun q hq hd x y hqq => Machine.quadInside_sound hd hq hqq) arcCuts uv.1 uv.2
+        (hai uv huv) x y hp
+      have e5 : (M.lo.z : ℝ) ≤ ((min m.a.z m.b.z : Int) : ℝ) := by exact_mod_cast le_min a5 b5
+      have e6 : ((max m.a.z m.b.z : Int) : ℝ) ≤ M.hi.z := by exact_mod_cast max_le a6 b6
+      exact ⟨hxy.1, hxy.2.1, hxy.2.2.1, hxy.2.2.2, by linarith, by linarith⟩
   · rw [hrapid] at hc
     simp only [Bool.false_eq_true, false_or] at hc
     exact ⟨hc.1.1, hc.1.2, hc.2⟩
@@ -169,14 +220,40 @@ theorem legClear_sound {c : Cyl} {T : Tree} {a b : P3} (hr : 0 ≤ c.r) (hT : T.
     Tree.clear_sound hr hT h ⟨sp, h0, h1, hx, hy⟩ s hs' x' y' z' hi hz1 hz2 z0 z1
   linarith
 
+/-- The arc check, for one cylinder and one tree. -/
+theorem arcClear_sound {c : Cyl} {m : Move} {arc : Arc} {T : Tree} (hr : 0 ≤ c.r)
+    (hT : T.ok = true) (h : m.arcClear arc c T = true) {x y z : ℝ}
+    (hz1 : ((min m.a.z m.b.z : Int) : ℝ) ≤ z) (hz2 : z ≤ ((max m.a.z m.b.z : Int) : ℝ))
+    {uv : Pt × Pt} (huv : uv ∈ m.arcCones arc)
+    (hp : ConePoint arc.c (m.arcRlo arc) (m.arcRhi arc) uv.1 uv.2 x y) :
+    ∀ x' y' z' : ℝ, T.Holds x' y' z' → ¬ c.Contains x y z x' y' z' := by
+  intro x' y' z' ⟨s, hs', hs1, hs2, hi⟩ ⟨hd, hc1, hc2⟩
+  simp only [Move.arcClear, List.all_eq_true] at h
+  have z0 : (((min m.a.z m.b.z + c.lo : Int)) : ℝ) ≤ z' := by push_cast at hz1 ⊢; linarith
+  have z1 : z' ≤ (((max m.a.z m.b.z + c.hi : Int)) : ℝ) := by push_cast at hz2 ⊢; linarith
+  have hgood := coneAll_sound (good := fun x y => ∀ s ∈ T.prisms, ∀ x' y' z' : ℝ,
+      InTri s.t x' y' → (s.lo : ℝ) ≤ z' → z' ≤ s.hi →
+      (((min m.a.z m.b.z + c.lo : Int)) : ℝ) ≤ z' → z' ≤ (((max m.a.z m.b.z + c.hi : Int)) : ℝ) →
+      Apart c.r x y x' y')
+    (fun q hq hd' x y hqq => fun s hs x' y' z' hi l1 l2 l3 l4 =>
+      Tree.clearQ_sound hd' hr hT hq hqq s hs x' y' z' hi l1 l2 l3 l4) arcCuts uv.1 uv.2
+    (h uv huv) x y hp s hs' x' y' z' hi hs1 hs2 z0 z1
+  unfold Apart at hgood
+  linarith
+
 /-- The check of a cylinder and a tree is right. -/
 theorem clearTree_sound {c : Cyl} {mode : RapidMode} {m : Move} {T : Tree} {stock : Bool}
     (hr : 0 ≤ c.r) (hT : T.ok = true) (h : m.clearTree mode c T stock = true) :
     c.Misses mode m T stock := by
   intro x y z hx hfree
   unfold Move.clearTree at h
-  rcases hx with ⟨hnone, x1, x2, y1, y2, z1, z2⟩ | ⟨ls, hls, l, hl, hs⟩
-  · simp only [hnone, Bool.or_eq_true, Bool.and_eq_true] at h
+  rcases hx with ⟨hnone, x1, x2, y1, y2, z1, z2⟩ | ⟨ls, hls, l, hl, hs⟩ |
+      ⟨arc, harc, hz1, hz2, uv, huv, hp⟩
+  · have harc0 : m.arc = none := by
+      by_contra hne
+      obtain ⟨arc, harc⟩ := Option.ne_none_iff_exists'.1 hne
+      simp [Move.legs, harc] at hnone
+    simp only [harc0, hnone, Bool.or_eq_true, Bool.and_eq_true] at h
     rcases h with h | h
     · exact absurd ⟨h.1.1, h.1.2, by
         rcases h.2 with h2 | h2
@@ -187,10 +264,21 @@ theorem clearTree_sound {c : Cyl} {mode : RapidMode} {m : Move} {T : Tree} {stoc
         push_cast at z1 ⊢; linarith
       have z1' : z' ≤ (((max m.a.z m.b.z + c.hi : Int)) : ℝ) := by
         push_cast at z2 ⊢; linarith
+      have hq : InQuad m.boxQuad x y := InQuad.of_rect x1 x2 y1 y2
       have hs'' : (c.r : ℝ) ^ 2 ≤ (x - x') ^ 2 + (y - y') ^ 2 :=
-        Tree.clearBox_sound hr hT h ⟨x1, x2, y1, y2⟩ s hs' x' y' z' hi hz1 hz2 z0 z1'
+        Tree.clearQ_sound (by simp [Move.boxQuad]) hr hT h hq s hs' x' y' z' hi hz1 hz2 z0 z1'
       linarith
-  · simp only [hls, List.all_eq_true] at h
+  · have harc0 : m.arc = none := by
+      by_contra hne
+      obtain ⟨arc, harc⟩ := Option.ne_none_iff_exists'.1 hne
+      have hls' : ls = [] := by
+        unfold Move.legs at hls
+        rw [harc] at hls
+        simp only [Option.isSome_some, ite_true, Option.some.injEq] at hls
+        exact hls.symm
+      rw [hls'] at hl
+      exact absurd hl (List.not_mem_nil)
+    simp only [harc0, hls, List.all_eq_true] at h
     have hl' := h l hl
     simp only [Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true'] at hl'
     rcases hl' with ⟨⟨hst, hcu⟩, hex⟩ | hcl
@@ -200,6 +288,10 @@ theorem clearTree_sound {c : Cyl} {mode : RapidMode} {m : Move} {T : Tree} {stoc
       · exact Or.inr (Or.inl hex)
       · exact Or.inr (Or.inr (Or.inr ⟨ls, hls, l, hl, hex, hs⟩))
     · exact legClear_sound hr hT hcl hs
+  · simp only [harc, Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true'] at h
+    rcases h with ⟨⟨hst, hcu⟩, hrap⟩ | hcl
+    · exact absurd ⟨hst, hcu, Or.inl hrap⟩ hfree
+    · exact arcClear_sound hr hT hcl hz1 hz2 huv hp
 
 /-- The check of a cylinder and the scene is right. -/
 theorem clearOf_sound {mode : RapidMode} {c : Cyl} {m : Move} {S : Scene} (hr : 0 ≤ c.r)

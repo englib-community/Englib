@@ -1224,6 +1224,8 @@ public import Englib.Core.Bounds
 public import Englib.Core.Calculus
 public import Englib.Core.Catalog
 public import Englib.Core.Clearance
+public import Englib.Core.Clearance.Cone
+public import Englib.Core.Clearance.Cone.Defs
 public import Englib.Core.Clearance.Defs
 public import Englib.Core.Compliance
 public import Englib.Core.Compliance.Defs

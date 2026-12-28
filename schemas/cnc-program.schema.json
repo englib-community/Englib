@@ -165,6 +165,10 @@
               }
             }
           ]
+        },
+        "arcTolerance": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "How much the radius of an arc may differ between its start and its end (a parameter of the controller), in mm. Without it, arcs are refused."
         }
       }
     },

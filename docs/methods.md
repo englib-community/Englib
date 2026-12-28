@@ -57,7 +57,7 @@ Each module's docstring says what it proves and what it does not; the generated
 | Where can a pair of matrices `K φ = λ N φ` have critical values, with none missed, also for a range of `K`? | `Core.Modes.Pencil` | `critical-speeds` (`Mechanical/Rotor/CriticalSpeed`) |
 | How does the solution of equations move with a parameter: one continuous branch, never singular? | `Core.Equations.Tube` | `linkage` (`Mechanical/Linkage`) |
 | How large do quantities get that depend on a parameter, also through linear equations? | `Core.Poly.Track` (polynomials with an error, in whole numbers) | `linkage-forces` (`Mechanical/Linkage/Force`) |
-| How far is a tool or any moving point from solid parts, at every point of its path, without comparing every pair? | `Core.Clearance` (a segment or a box against triangles in a tree of boxes) | `cnc-program` (`Manufacturing/CncProgram`) |
+| How far is a tool or any moving point from solid parts, at every point of its path, without comparing every pair? | `Core.Clearance` (a segment, a box or a circular arc against prisms in a tree of boxes) | `cnc-program` (`Manufacturing/CncProgram`) |
 | Do the stresses of a finite element result meet a strength criterion, for every combination of the load cases? | `Mechanical.Strength.StressField` | `stress-field` (`Mechanical/Strength/StressField`) |
 | How much damage does a measured history of loads do (rainflow count, S–N curve)? | `Materials.Rainflow`, `Materials.FatigueHistory` | `fatigue-history` (`Materials/FatigueHistory`) |
 | How long does something that grows by a rate law need to pass a limit, for every value of its inputs? | `Materials.CrackGrowth` | `crack-growth` (`Materials/CrackGrowth`) |

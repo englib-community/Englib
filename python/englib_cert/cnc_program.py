@@ -102,7 +102,7 @@ def polygon_obstacle(name: str, corners, z, stock: bool = False) -> dict:
 
 def cnc_program_certificate(program: str, *, start, offsets: dict, travel, max_feed, spindle,
                             tools, obstacles, tie_to_file: bool = True, rapid=None, home=None,
-                            home2=None, peck_clearance=None) -> dict:
+                            home2=None, peck_clearance=None, arc_tolerance=None) -> dict:
     """A ``cnc-program`` certificate.
 
     ``program``: the text of the G-code. ``start``: where the tool tip is before the first line.
@@ -116,7 +116,9 @@ def cnc_program_certificate(program: str, *, start, offsets: dict, travel, max_f
     in the box of the two ends, the strictest), ``"straight"``, or three axes such as
     ``("z", "x", "y")``, one after the other. ``home`` and ``home2``: the machine positions of
     ``G28`` and ``G30``. ``peck_clearance``: how far above the depth reached a peck of ``G83``
-    starts again (a parameter of the controller, in mm). The
+    starts again (a parameter of the controller, in mm). ``arc_tolerance``: how much the radius of
+    an arc may differ between its start and its end (a parameter of the controller, in mm);
+    without it, arcs (``G2``, ``G3``) are refused. The
     obstacles and their triangles are put in the order of a tree of boxes: the checker is much
     faster with many obstacles."""
     cert = {"kind": "cnc-program", "unit": "mm", "program": program,
@@ -135,6 +137,8 @@ def cnc_program_certificate(program: str, *, start, offsets: dict, travel, max_f
         machine["home2"] = _point(home2)
     if peck_clearance is not None:
         machine["peckClearance"] = _n(peck_clearance)
+    if arc_tolerance is not None:
+        machine["arcTolerance"] = _n(arc_tolerance)
     if tie_to_file:
         cert["programSha256"] = hashlib.sha256(program.encode("utf-8")).hexdigest()
     return cert

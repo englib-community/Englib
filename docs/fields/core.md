@@ -9,6 +9,7 @@
 | `Core.Calculus` | functions with the same derivative | same derivative and start, so equal |
 | `Core.Catalog` | catalogs of standard parts (named items, version, source) | **a part found by name is in the catalog** |
 | `Core.Clearance` | moves of a tool (a segment or a box) against prisms, in a tree of boxes | **a move stays at least a radius away from every prism**, at every point of the move |
+| `Core.Clearance.Cone` | a piece of an annular sector (a cone between two directions, between two radii) held in a quad with whole-number corners, and cut in halves where the test fails | **every point of the piece lies in the quad**: a circular arc can be checked by quads, without angles or square roots |
 | `Core.Compliance` (Lean core only) | laws, regulations and standards: exact references, scope, requirements | compliance from checks **plus explicit evidence**; stricter rules |
 | `Core.Constants` | the seven defining constants of the SI, Faraday and molar gas constants, standard gravity, all exact fractions; the Stefan–Boltzmann constant with exact bounds | agreement with Physlib's constants |
 | `Core.Country` (Lean core only) | ISO 3166-1 country codes, jurisdictions | reading a code gives its country |

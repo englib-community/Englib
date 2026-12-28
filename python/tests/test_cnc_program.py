@@ -56,7 +56,7 @@ class Checker(unittest.TestCase):
         self.assertFalse(low.ok)                  # a rapid move below the top of the stock
         self.assertIn("stock", low.error)
         self.assertFalse(arc.ok)
-        self.assertIn("G2 is not in the subset", arc.error)
+        self.assertIn("no radius tolerance", arc.error)
 
     def test_changed_program_is_noticed(self):
         cert = make(self.PROGRAM)
@@ -105,6 +105,33 @@ class Checker(unittest.TestCase):
         self.assertIn("no home position", no_home.error)
         self.assertIn("peck clearance", no_peck.error)
         self.assertIn("Q", no_q.error)
+
+    def test_arcs(self):
+        # a circle of radius 20 mm round the origin, the tool of 6 mm radius, from (20, 0)
+        def run(clamp, program, tolerance=0.01):
+            return check([make(program, offsets={"G54": (0, 0, 0)}, obstacles=[clamp],
+                               start=(20, 0, 0), arc_tolerance=tolerance, rapid="straight",
+                               travel=((-100, -100, -50), (100, 100, 300)))])[0]
+        quarter = "G21 G90 G54\nT1 M6\nM3 S1000\nG3 X0 Y20 I-20 J0 F100\nM30\n"
+        long_way = quarter.replace("G3", "G2")
+        # a clamp on the circle at 225 degrees: only the long way round (clockwise) passes it
+        on_the_circle = box_obstacle("clamp", (-16, -12), (-16, -12), (-5, 5))
+        self.assertTrue(run(on_the_circle, quarter).ok)
+        refused = run(on_the_circle, long_way)
+        self.assertFalse(refused.ok)
+        self.assertIn("may touch", refused.error)
+        # a clamp beside the circle at 45 degrees, 14 mm and 4 mm outside it
+        beside = lambda c: box_obstacle("clamp", (c - 1, c + 1), (c - 1, c + 1), (-5, 5))
+        self.assertTrue(run(beside(24.04), quarter).ok)
+        self.assertFalse(run(beside(16.97), quarter).ok)
+        # a full circle, and a start that is not on the circle
+        full = "G21 G90 G54\nT1 M6\nM3 S1000\nG3 X20 Y0 I-20 J0 F100\nM30\n"
+        self.assertFalse(run(on_the_circle, full).ok)
+        self.assertTrue(run(box_obstacle("far", (40, 41), (40, 41), (-5, 5)), full).ok)
+        off = run(beside(24.04), quarter.replace("X0 Y20", "X0 Y21"))
+        self.assertIn("not on the circle", off.error)
+        no_tolerance = run(beside(24.04), quarter, tolerance=None)
+        self.assertIn("no radius tolerance", no_tolerance.error)
 
 
 if __name__ == "__main__":

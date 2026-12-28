@@ -128,6 +128,9 @@ structure CncMachineLit where
   /-- How far above the depth reached a peck of `G83` starts again (a parameter of the
   controller). -/
   peckClearance : Option RatLit := none
+  /-- How much the radius of an arc may differ between its start and its end (a parameter of the
+  controller), in millimetres. Without it, arcs are refused. -/
+  arcTolerance : Option RatLit := none
   /-- How its rapid moves go: `"box"` (not known: the default), `"straight"`, or the three axes,
   such as `["z", "x", "y"]`, in the order in which they move one after the other. -/
   rapid : Option Json := none
@@ -283,7 +286,8 @@ def verifyCncProgram (c : CncProgramLit) : Except String VerifiedCncProgram := d
   let home ← c.machine.home.mapM (cncPoint "home")
   let home2 ← c.machine.home2.mapM (cncPoint "home2")
   let peck ← c.machine.peckClearance.mapM (cncMicro "peckClearance")
-  let cfg : Cfg := { offsets := offs, start, home, home2, peck }
+  let arcTol ← c.machine.arcTolerance.mapM (cncMicro "arcTolerance")
+  let cfg : Cfg := { offsets := offs, start, home, home2, peck, arcTol }
   match hp : parse cfg c.program with
   | .error e => throw e
   | .ok moves =>

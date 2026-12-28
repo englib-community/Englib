@@ -25,7 +25,7 @@ structure Pt where
   x : Int
   /-- Ordinate. -/
   y : Int
-  deriving Inhabited, DecidableEq
+  deriving Inhabited, DecidableEq, Repr
 
 /-- A triangle, with its inside. -/
 structure Tri where
@@ -143,18 +143,68 @@ def Tri.box (t : Tri) : Box :=
 /-- The smallest box that holds a prism. -/
 def Prism.box (s : Prism) : Box := { s.t.box with z0 := s.lo, z1 := s.hi }
 
-/-- Two boxes are at least `r` apart along an axis of the plane. -/
-@[inline] def Box.apart (a c : Box) (r : Int) : Bool :=
-  a.x1 + r ≤ c.x0 || c.x1 + r ≤ a.x0 || a.y1 + r ≤ c.y0 || c.y1 + r ≤ a.y0
+/-- Four points with a common denominator: `(x i / d, y i / d)` for `i = 0, 1, 2, 3`, and their
+convex hull (`d > 0`). A segment, a box, a trapezoid: a shape that a tool takes during a move. The
+points are in order around the shape (a segment repeats its end). -/
+structure Quad where
+  /-- The common denominator. -/
+  d : Int
+  /-- First point. -/
+  x0 : Int
+  /-- First point. -/
+  y0 : Int
+  /-- Second point. -/
+  x1 : Int
+  /-- Second point. -/
+  y1 : Int
+  /-- Third point. -/
+  x2 : Int
+  /-- Third point. -/
+  y2 : Int
+  /-- Fourth point. -/
+  x3 : Int
+  /-- Fourth point. -/
+  y3 : Int
+  deriving Inhabited, DecidableEq
 
-/-- The box `a` of the plane is at least `r` from every prism of the tree whose heights meet
-`z0 .. z1`, by their boxes: a test that never says yes wrongly, and may say no to a prism that is
-near only by its box. -/
-def Tree.clearBox (a : Box) (r z0 z1 : Int) : Tree → Bool
+/-- The smallest value of `nx x + ny y` over the four points, times `d`. -/
+@[inline] def Quad.low (q : Quad) (nx ny : Int) : Int :=
+  min (min (nx * q.x0 + ny * q.y0) (nx * q.x1 + ny * q.y1))
+    (min (nx * q.x2 + ny * q.y2) (nx * q.x3 + ny * q.y3))
+
+/-- Along the direction `(nx, ny)`, every point of the quad lies at least `r` beyond every point of
+the triangle. -/
+@[inline] def apartQ (q : Quad) (r : Int) (t : Tri) (nx ny : Int) : Bool :=
+  let g := q.low nx ny - q.d * max (dot nx ny t.a) (max (dot nx ny t.b) (dot nx ny t.c))
+  0 < g && r * r * (nx * nx + ny * ny) * (q.d * q.d) ≤ g * g
+
+/-- The directions in which a quad and a triangle can be nearest: across a side of either, and
+from a corner of one to a corner of the other. -/
+def Quad.dirs (q : Quad) (t : Tri) : List (Int × Int) :=
+  let edge := fun (u v : Pt) => [(v.y - u.y, u.x - v.x), (u.y - v.y, v.x - u.x)]
+  let qe := fun (ax ay bx by_ : Int) => [(by_ - ay, ax - bx), (ay - by_, bx - ax)]
+  let qc := [(q.x0, q.y0), (q.x1, q.y1), (q.x2, q.y2), (q.x3, q.y3)]
+  let tc := [t.a, t.b, t.c]
+  qe q.x0 q.y0 q.x1 q.y1 ++ qe q.x1 q.y1 q.x2 q.y2 ++ qe q.x2 q.y2 q.x3 q.y3 ++
+    qe q.x3 q.y3 q.x0 q.y0 ++ edge t.a t.b ++ edge t.b t.c ++ edge t.c t.a ++
+    qc.flatMap fun p => tc.map fun u => (p.1 - q.d * u.x, p.2 - q.d * u.y)
+
+/-- The quad is at least `r` from the triangle. -/
+def clearQ (q : Quad) (r : Int) (t : Tri) : Bool := (q.dirs t).any fun n => apartQ q r t n.1 n.2
+
+/-- The box is at least `r` from the quad along an axis of the plane. -/
+@[inline] def Box.apartQ (b : Box) (q : Quad) (r : Int) : Bool :=
+  max (max q.x0 q.x1) (max q.x2 q.x3) + r * q.d ≤ b.x0 * q.d ||
+  b.x1 * q.d + r * q.d ≤ min (min q.x0 q.x1) (min q.x2 q.x3) ||
+  max (max q.y0 q.y1) (max q.y2 q.y3) + r * q.d ≤ b.y0 * q.d ||
+  b.y1 * q.d + r * q.d ≤ min (min q.y0 q.y1) (min q.y2 q.y3)
+
+/-- The quad is at least `r` from every prism of the tree whose heights meet `z0 .. z1`. -/
+def Tree.clearQ (q : Quad) (r z0 z1 : Int) : Tree → Bool
   | .empty => true
-  | .leaf s => z1 < s.lo || s.hi < z0 || a.apart s.box r
-  | .node b l u => z1 < b.z0 || b.z1 < z0 || a.apart b r || l.clearBox a r z0 z1 &&
-    u.clearBox a r z0 z1
+  | .leaf s => z1 < s.lo || s.hi < z0 || Clearance.clearQ q r s.t
+  | .node b l u => z1 < b.z0 || b.z1 < z0 || b.apartQ q r || l.clearQ q r z0 z1 &&
+    u.clearQ q r z0 z1
 
 /-- The smallest box that holds two boxes. -/
 def Box.join (a b : Box) : Box :=

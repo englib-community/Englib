@@ -21,7 +21,7 @@ Schema: [`schemas/cnc-program.schema.json`](../../schemas/cnc-program.schema.jso
 | `programSha256` | optional: the SHA-256 of the program file, so that the certificate is tied to it |
 | `start` | where the tool tip is before the first line, in the machine's coordinates |
 | `offsets` | `{code: "G54", at: [x, y, z]}`: the machine position of each work zero that the program uses |
-| `machine` | `travel` (`min`, `max` corners), `maxFeed` (mm/min), `spindle` (`min` when it cuts, `max`); and, when needed: `rapid`, `home`, `home2`, `peckClearance` (see below) |
+| `machine` | `travel` (`min`, `max` corners), `maxFeed` (mm/min), `spindle` (`min` when it cuts, `max`); and, when needed: `rapid`, `home`, `home2`, `peckClearance`, `arcTolerance` (see below) |
 | `tools` | `number`, optional `name`, `cylinders`: `radius`, `bottom`, `top` (heights above the tip), `cutting` |
 | `obstacles` | `name`, `z` (lowest, highest), `triangles` (corners of the plane), `stock` |
 
@@ -52,13 +52,20 @@ protected can be a stack of such obstacles.
 * **Home**: `G28` and `G30` go through the point given (`G91 G28 Z0` goes through the present
   point), then to the home of the axes named only. The certificate gives the positions: `machine.home`
   and `machine.home2`; without them the code is refused.
+* **Arcs** `G2` (clockwise) and `G3` (counter-clockwise) in the plane of `X` and `Y` (`G17`), with
+  `X Y` (and `Z`, for a helix: `Z` changes in a straight line) and the centre by `I J`, measured
+  from the start. An arc with no `X` and `Y`, or whose end is its start, is a whole circle. The
+  controller accepts that the radius at the end of an arc differs a little from the radius at its
+  start (the path is then a spiral): the certificate gives how much, `machine.arcTolerance`
+  (mm); without it arcs are refused. The form with a radius `R`, `K`, and the planes `G18` and
+  `G19` are refused.
 * `G4` (a dwell: its `X` or `P` is a time).
 * No effect: `G17 G40 G49 G61 G64 G80 G94`, `G43 H`, `M0 M1 M7 M8 M9`.
 * End: `M2` or `M30`; later lines are not read.
 
-**Everything else is refused**, with its line: `line 9: G2 is not in the subset`. Arcs (`G2 G3`),
-the other canned cycles (`G73`, `G84`, ...), cutter compensation (`G41 G42`), `G92`, subprograms
-and macros come later or never. `G43` is accepted, and the programmed `Z` is taken as the position
+**Everything else is refused**, with its line: `line 9: G18 is not in the subset`. Arcs in the
+other planes, the other canned cycles (`G73`, `G84`, ...), cutter compensation (`G41 G42`), `G92`,
+subprograms and macros come later or never. `G43` is accepted, and the programmed `Z` is taken as the position
 of the tool tip: that tool length compensation is right is an assumption (see below).
 
 ## What is proved (`VerifiedCncProgram.safe`)
@@ -86,6 +93,17 @@ With a stated mode the path is known and each piece is checked like a cutting mo
 machine really moves like this is an assumption, shown in the evidence of the answer. Without it,
 the answer to a refused rapid move says that the box was taken.
 
+**An arc** is covered by the points that the tool may take: around the centre, between the smaller
+and the larger of the two distances of its ends from the centre (rounded to whole micrometres), and
+in the directions swept from the start to the end (the other way round for a clockwise arc). These
+directions are cut at the axes into cones of at most a quarter turn, and each cone, between its two
+radii, is held in a trapezoid whose corners are whole numbers: no angle and no square root, only
+squares, which the proof uses. A trapezoid that is not clear of the obstacles is cut in two,
+again and again where it is needed (up to 128 pieces for a quarter turn). A cutting move with an
+arc is checked like one with a line: for the cutting part in stock and for the holder. The
+heights of a helix are taken together, from the height of one end to the other, as for an oblique
+line.
+
 The **heights** of a piece of path are taken together: the tool is taken at its lowest and its
 highest position at once. This is exact for vertical and horizontal pieces, and a little strict for
 oblique ones.
@@ -109,6 +127,10 @@ not with every triangle: a program of a million moves takes seconds.
   code) breaks the claim, which is why the subset is small and everything else is refused.
 * That the machine, the tools, the clamps and the offsets in the certificate are the real ones.
   The tool length, the tool length compensation (`G43`) and the work offsets are assumptions.
+* That the controller moves along the arc as assumed: in the plane of `X` and `Y`, around the
+  centre, with a radius between those of its two ends. Arcs were tested against the distance
+  computed with trigonometry on random arcs, clockwise and counter-clockwise, from a few degrees
+  to whole circles (2,000 arcs: no collision accepted).
 * Nothing is said about the part: what is cut, whether it matches the drawing, whether anything
   is left over. The stock and the finished part are obstacles only where they are listed.
 * Forces, deflection, chatter, wear, thermal growth, the error of the machine, the dynamics of
