@@ -101,7 +101,8 @@ def polygon_obstacle(name: str, corners, z, stock: bool = False) -> dict:
 
 
 def cnc_program_certificate(program: str, *, start, offsets: dict, travel, max_feed, spindle,
-                            tools, obstacles, tie_to_file: bool = True) -> dict:
+                            tools, obstacles, tie_to_file: bool = True, rapid=None, home=None,
+                            home2=None, peck_clearance=None) -> dict:
     """A ``cnc-program`` certificate.
 
     ``program``: the text of the G-code. ``start``: where the tool tip is before the first line.
@@ -109,7 +110,13 @@ def cnc_program_certificate(program: str, *, start, offsets: dict, travel, max_f
     ``(lowest, highest)`` corner of the machine. ``max_feed`` in mm/min, ``spindle`` the lowest
     and the highest speed. ``tools``: see ``end_mill``. ``obstacles``: see ``box_obstacle`` and
     ``polygon_obstacle``. All lengths are in mm and the machine's coordinates, with at most three
-    decimals. With ``tie_to_file`` the certificate holds the SHA-256 of the program text. The
+    decimals. With ``tie_to_file`` the certificate holds the SHA-256 of the program text.
+
+    ``rapid`` says how the controller makes a rapid move (``G0``): ``None`` (not known: any path
+    in the box of the two ends, the strictest), ``"straight"``, or three axes such as
+    ``("z", "x", "y")``, one after the other. ``home`` and ``home2``: the machine positions of
+    ``G28`` and ``G30``. ``peck_clearance``: how far above the depth reached a peck of ``G83``
+    starts again (a parameter of the controller, in mm). The
     obstacles and their triangles are put in the order of a tree of boxes: the checker is much
     faster with many obstacles."""
     cert = {"kind": "cnc-program", "unit": "mm", "program": program,
@@ -119,6 +126,15 @@ def cnc_program_certificate(program: str, *, start, offsets: dict, travel, max_f
                         "maxFeed": _n(max_feed),
                         "spindle": {"min": _n(spindle[0]), "max": _n(spindle[1])}},
             "tools": list(tools), "obstacles": _spatially(obstacles)}
+    machine = cert["machine"]
+    if rapid is not None:
+        machine["rapid"] = rapid if isinstance(rapid, str) else list(rapid)
+    if home is not None:
+        machine["home"] = _point(home)
+    if home2 is not None:
+        machine["home2"] = _point(home2)
+    if peck_clearance is not None:
+        machine["peckClearance"] = _n(peck_clearance)
     if tie_to_file:
         cert["programSha256"] = hashlib.sha256(program.encode("utf-8")).hexdigest()
     return cert

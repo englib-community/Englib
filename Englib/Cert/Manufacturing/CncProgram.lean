@@ -121,7 +121,17 @@ structure CncMachineLit where
   maxFeed : RatLit
   /-- Its spindle. -/
   spindle : CncSpindleLit
-  deriving FromJson, ToJson, Repr
+  /-- The position of `G28`, if the machine has one. -/
+  home : Option (Array RatLit) := none
+  /-- The position of `G30`, if the machine has one. -/
+  home2 : Option (Array RatLit) := none
+  /-- How far above the depth reached a peck of `G83` starts again (a parameter of the
+  controller). -/
+  peckClearance : Option RatLit := none
+  /-- How its rapid moves go: `"box"` (not known: the default), `"straight"`, or the three axes,
+  such as `["z", "x", "y"]`, in the order in which they move one after the other. -/
+  rapid : Option Json := none
+  deriving FromJson, ToJson
 
 /-- A raw `cnc-program` certificate. -/
 structure CncProgramLit where
@@ -143,7 +153,7 @@ structure CncProgramLit where
   tools : Array CncToolLit
   /-- The obstacles. -/
   obstacles : Array CncObstacleLit
-  deriving FromJson, ToJson, Repr
+  deriving FromJson, ToJson
 
 /-- A verified `cnc-program` certificate. -/
 structure VerifiedCncProgram where
@@ -203,6 +213,28 @@ def cncTriangle (what : String) (t : Array (Array RatLit)) : Except String Tri :
     pure (⟨← cncMicro what t[i]![0]!, ← cncMicro what t[i]![1]!⟩ : Pt)
   pure ⟨← corner 0, ← corner 1, ← corner 2⟩
 
+/-- How the rapid moves of the machine go. -/
+def cncRapid : Option Json → Except String RapidMode
+  | none => pure .box
+  | some j =>
+    match j.getStr?.toOption with
+    | some "box" => pure .box
+    | some "straight" => pure .straight
+    | some s => throw s!"machine.rapid: \"{s}\" is not \"box\", \"straight\" or a list of axes"
+    | none => do
+      let a ← j.getArr?
+      let names ← a.toList.mapM Json.getStr?
+      let axis := fun (s : String) => match s with
+        | "x" => some 0
+        | "y" => some 1
+        | "z" => some 2
+        | _ => none
+      match names.mapM axis with
+      | some [i, j, k] =>
+        if i != j && j != k && i != k then pure (.order i j k)
+        else throw "machine.rapid: the three axes must be different"
+      | _ => throw "machine.rapid: give \"box\", \"straight\" or three axes of x, y and z"
+
 /-- Read the tools. -/
 def cncTools (ts : Array CncToolLit) : Except String (List Tool) := do
   let mut out : List Tool := []
@@ -248,7 +280,10 @@ def verifyCncProgram (c : CncProgramLit) : Except String VerifiedCncProgram := d
     unless o.code.startsWith "G" && 54 ≤ n && n ≤ 59 do
       throw s!"offsets: {o.code} is not G54 to G59"
     offs := offs ++ [(n, ← cncPoint o.code o.«at»)]
-  let cfg : Cfg := ⟨offs, start⟩
+  let home ← c.machine.home.mapM (cncPoint "home")
+  let home2 ← c.machine.home2.mapM (cncPoint "home2")
+  let peck ← c.machine.peckClearance.mapM (cncMicro "peckClearance")
+  let cfg : Cfg := { offsets := offs, start, home, home2, peck }
   match hp : parse cfg c.program with
   | .error e => throw e
   | .ok moves =>
@@ -259,7 +294,8 @@ def verifyCncProgram (c : CncProgramLit) : Except String VerifiedCncProgram := d
     let feed ← cncMicro "maxFeed" c.machine.maxFeed
     let smin ← cncWhole "spindle min" c.machine.spindle.min
     let smax ← cncWhole "spindle max" c.machine.spindle.max
-    let M : Machine := ⟨lo, hi, feed, smin, smax⟩
+    let rapid ← cncRapid c.machine.rapid
+    let M : Machine := { lo, hi, maxFeed := feed, minRpm := smin, maxRpm := smax, rapid }
     let tools ← cncTools c.tools
     let named ← cncObstacles c.obstacles
     let solid := (named.toList.filter (!·.stock)).flatMap (·.prisms)

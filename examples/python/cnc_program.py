@@ -12,6 +12,17 @@ block, cuts a rectangle of 60 × 30 mm, goes straight up, and moves away.
   moves fast sideways: a rapid move at the depth of the cut is refused, with its line.
 * Nothing is checked about what is cut: only the machine's travel, the limits and the obstacles.
 
+**Drilling.** A program with canned cycles drills two holes of 8 mm, 17 mm deep, with pecks
+(`G83`, 5 mm at a time), then sends the tool up to the home height (`G28`). The checker follows
+the moves that the cycles stand for: the tool positions, goes down to the plane R, drills, goes
+up, and goes back down into the hole it just cut.
+
+**A rapid move across the table.** Many controllers move the axes of a rapid move at once but
+along a straight line, or one after the other; some leave the path open. By default the checker
+assumes the worst: any path in the box of the two ends. A diagonal rapid move at the height of the
+clamps is refused for that reason, and accepted when the machine is said to move in a straight
+line (`rapid="straight"`).
+
 Usage:
     python3 cnc_program.py            # build, check, print a summary
     python3 cnc_program.py --write    # also refresh examples/certificates/
@@ -63,22 +74,67 @@ def certificate(program: str = PROGRAM, max_feed=3000) -> dict:
                    box_obstacle("clamp B", (210, 290), (150, 170), (80, 110))])
 
 
+DRILLING = """\
+G21 G90 G54 G99
+T1 M6
+M3 S8000
+G83 X-20 Y0 Z-15 R2 Q5 F150
+X20
+G80
+G91 G28 Z0
+M30
+"""
+
+#: A diagonal rapid move at the height of the clamps; the clamp stands off the diagonal.
+ACROSS = """\
+G21 G90 G54
+T1 M6
+G0 X150 Y100 Z105
+G0 X350 Y300 Z105
+M30
+"""
+
+
+def drilling() -> dict:
+    """The same block, drilled; the machine has a home height and a peck clearance."""
+    return cnc_program_certificate(
+        DRILLING, start=(0, 0, 300), offsets={"G54": OFFSET},
+        travel=((0, 0, 0), (500, 400, 300)), max_feed=3000, spindle=(1000, 12000),
+        tools=[end_mill(1, 4, 40, 20, 50, "drill 8")],
+        obstacles=[box_obstacle("stock", (200, 300), (170, 230), (80, 100), stock=True),
+                   box_obstacle("clamp A", (210, 290), (230, 250), (80, 110)),
+                   box_obstacle("clamp B", (210, 290), (150, 170), (80, 110))],
+        home=(0, 0, 300), peck_clearance=1)
+
+
+def across(rapid=None) -> dict:
+    """A rapid move across the table, with a clamp near the corner of the box of the move."""
+    return cnc_program_certificate(
+        ACROSS, start=(0, 0, 300), offsets={"G54": (0, 0, 0)},
+        travel=((0, 0, 0), (500, 400, 300)), max_feed=3000, spindle=(1000, 12000),
+        tools=[end_mill(1, 6, 30, 20, 50)],
+        obstacles=[box_obstacle("clamp C", (150, 190), (280, 320), (80, 110))], rapid=rapid)
+
+
 def main() -> int:
-    good = {"": certificate()}
+    good = {"": certificate(), "drilling": drilling(), "straight_rapid": across("straight")}
     bad = {
         "rapid_in_stock": certificate(PROGRAM.replace("G0 Z30\nM5\n", "M5\n")),
         "feed_too_high": certificate(max_feed=500),
         "leaves_travel": certificate(PROGRAM.replace("G0 X-200 Y-190", "G0 X300 Y-190")),
     }
+    bad["rapid_box"] = across()
     bad["arc"] = certificate(PROGRAM.replace("G1 X-30\n", "G2 X-30 Y15 I-30 J0\n"))
     results = check(list(good.values()) + list(bad.values()))
     ok_all = True
-    for name, res in zip(["pocket"] + list(bad), results):
+    for name, res in zip(["pocket", "drilling", "straight_rapid"] + list(bad), results):
         print(f"{name:16s} {res.verdict if res.ok else 'REJECTED: ' + str(res.error)}")
-        ok_all &= res.ok == (name == "pocket")
+        ok_all &= res.ok == (name in ("pocket", "drilling", "straight_rapid"))
     if "--write" in sys.argv:
         out = ENGLIB_HOME / "examples" / "certificates"
-        (out / "valid_cnc_program.json").write_text(json.dumps(good[""], indent=1) + "\n")
+        for name, cert in good.items():
+            suffix = f"_{name}" if name else ""
+            (out / f"valid_cnc_program{suffix}.json").write_text(json.dumps(cert, indent=1) + "\n")
         for name, cert in bad.items():
             (out / f"invalid_cnc_program_{name}.json").write_text(json.dumps(cert, indent=1) + "\n")
         print(f"\nwrote certificates to {out.relative_to(ENGLIB_HOME)}/")

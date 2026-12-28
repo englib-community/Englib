@@ -21,7 +21,7 @@ Schema: [`schemas/cnc-program.schema.json`](../../schemas/cnc-program.schema.jso
 | `programSha256` | optional: the SHA-256 of the program file, so that the certificate is tied to it |
 | `start` | where the tool tip is before the first line, in the machine's coordinates |
 | `offsets` | `{code: "G54", at: [x, y, z]}`: the machine position of each work zero that the program uses |
-| `machine` | `travel` (`min`, `max` corners), `maxFeed` (mm/min), `spindle` (`min` when it cuts, `max`) |
+| `machine` | `travel` (`min`, `max` corners), `maxFeed` (mm/min), `spindle` (`min` when it cuts, `max`); and, when needed: `rapid`, `home`, `home2`, `peckClearance` (see below) |
 | `tools` | `number`, optional `name`, `cylinders`: `radius`, `bottom`, `top` (heights above the tip), `cutting` |
 | `obstacles` | `name`, `z` (lowest, highest), `triangles` (corners of the plane), `stock` |
 
@@ -38,15 +38,28 @@ protected can be a stack of such obstacles.
 * Motion `G0` (rapid) and `G1` (cutting, at the feed `F`) with `X Y Z`, absolute (`G90`) or relative
   (`G91`). A motion code stays active.
 * `G21` (millimetres) must come before the first motion; `G20` is refused.
-* Work offsets `G54` to `G59`; `G54` is active at the start.
+* Work offsets `G54` to `G59`; `G54` is active at the start. `G53` (with `G0` or `G1`, absolute
+  coordinates): a move in the machine's coordinates, for this line only.
 * Spindle `S` (whole speed), `M3`, `M4`, `M5`; tools `T` and `M6`.
-* No effect: `G17 G40 G49 G80 G94`, `G43 H`, `M0 M1 M7 M8 M9`.
+* **Drilling cycles** `G81` (drill), `G82` (drill and dwell; the dwell time is not used) and `G83`
+  (peck: `Q` deep at a time), in absolute coordinates (`G90`), with the depth `Z`, the plane of
+  return `R`, and `G98` (back to the height where the cycle began, the default) or `G99` (back to
+  `R`). Each line with `X` or `Y` drills a hole there, until `G80`, `G0` or `G1`. The checker
+  reads each cycle as the moves it stands for: positioning above the hole, down to `R`, the cutting
+  move to the depth, the return. A peck of `G83` goes back to `R`, then down again to `peckClearance`
+  above the depth already reached: that distance is a parameter of the controller, so the
+  certificate gives it (`machine.peckClearance`); without it `G83` is refused.
+* **Home**: `G28` and `G30` go through the point given (`G91 G28 Z0` goes through the present
+  point), then to the home of the axes named only. The certificate gives the positions: `machine.home`
+  and `machine.home2`; without them the code is refused.
+* `G4` (a dwell: its `X` or `P` is a time).
+* No effect: `G17 G40 G49 G61 G64 G80 G94`, `G43 H`, `M0 M1 M7 M8 M9`.
 * End: `M2` or `M30`; later lines are not read.
 
 **Everything else is refused**, with its line: `line 9: G2 is not in the subset`. Arcs (`G2 G3`),
-canned cycles, cutter compensation (`G41 G42`), returns to home (`G28 G30 G53`), subprograms and
-macros come later or never. `G43` is accepted, and the programmed `Z` is taken as the position of
-the tool tip: that tool length compensation is right is an assumption (see below).
+the other canned cycles (`G73`, `G84`, ...), cutter compensation (`G41 G42`), `G92`, subprograms
+and macros come later or never. `G43` is accepted, and the programmed `Z` is taken as the position
+of the tool tip: that tool length compensation is right is an assumption (see below).
 
 ## What is proved (`VerifiedCncProgram.safe`)
 
@@ -60,17 +73,27 @@ For every move that the program orders, at every place the tool tip may have dur
   (points at less than the radius from the axis) between its two heights is empty of the obstacle.
   Touching is allowed.
 
-A **cutting move** is the straight line. A **rapid move** is not assumed to be straight, because
-many machines move each axis on its own: the checker takes the whole box of its two ends (so it may
-refuse a rapid move that would be safe along a line). The obstacles of a rapid move are tested by
-the boxes of their triangles, so a safe rapid move near a diagonal edge may be refused.
-The **heights** of a move are taken together: the tool is taken at its lowest and its highest
-position at once. This is exact for vertical and horizontal moves, and a little strict for oblique
-ones.
+A **cutting move** is the straight line. A **rapid move** (`G0`) depends on the controller, which
+the certificate states in `machine.rapid`:
 
-The cutting part of a tool may enter an obstacle marked `"stock": true` when it cuts, and when it
-goes **straight up** with a rapid move (to leave the material that it cut). Everything else may not.
-A holder never enters the stock.
+| `rapid` | What is assumed | Use |
+|---|---|---|
+| left out, or `"box"` | nothing: the tool may follow any path in the box of the two ends | the strictest; a safe rapid move near a diagonal edge may be refused |
+| `"straight"` | a straight line (linear interpolation of rapid moves) | machines set so |
+| `["z", "x", "y"]` | one axis after the other, in this order (any order of the three axes) | a retract first, or a plunge last |
+
+With a stated mode the path is known and each piece is checked like a cutting move. That the
+machine really moves like this is an assumption, shown in the evidence of the answer. Without it,
+the answer to a refused rapid move says that the box was taken.
+
+The **heights** of a piece of path are taken together: the tool is taken at its lowest and its
+highest position at once. This is exact for vertical and horizontal pieces, and a little strict for
+oblique ones.
+
+The cutting part of a tool may enter an obstacle marked `"stock": true` when it cuts, when it goes
+**straight up** with a rapid move (to leave the material that it cut), and when it goes **down
+into the hole it has just cut** (the pecks of `G83`). Everything else may not. A holder never
+enters the stock.
 
 **How it is proved.** The check of one move and one triangle looks for a direction along which the
 move and the triangle are apart: across a side of the triangle, across the move, or between two

@@ -120,6 +120,51 @@
               "$ref": "common.schema.json#/$defs/rat"
             }
           }
+        },
+        "home": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "description": "The position that G28 returns to, in the machine's coordinates."
+        },
+        "home2": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "description": "The position that G30 returns to."
+        },
+        "peckClearance": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "How far above the depth reached a peck of G83 starts again (a parameter of the controller)."
+        },
+        "rapid": {
+          "description": "How the rapid moves go: unknown (box, the default), straight, or one axis after the other.",
+          "oneOf": [
+            {
+              "enum": [
+                "box",
+                "straight"
+              ]
+            },
+            {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "enum": [
+                  "x",
+                  "y",
+                  "z"
+                ]
+              }
+            }
+          ]
         }
       }
     },

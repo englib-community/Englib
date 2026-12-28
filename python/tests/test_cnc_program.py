@@ -75,6 +75,37 @@ class Checker(unittest.TestCase):
         self.assertTrue(run(21).ok)
         self.assertFalse(run(19).ok)
 
+    def test_rapid_modes(self):
+        # a rapid move from above the table to (100, 100, 20) mm, with a clamp at the height of the
+        # end near the first corner of the box: straight, it passes far from the clamp; one axis
+        # after the other, z first, the leg along x goes through the clamp; x and y first, then
+        # z, it does not; and when nothing is known, the box includes the clamp.
+        clamp = box_obstacle("clamp", (90, 110), (0, 20), (0, 50))
+        program = "G21 G54\nT1 M6\nG0 X100 Y100 Z20\nM30\n"
+
+        def run(rapid):
+            return check([make(program, offsets={"G54": (0, 0, 0)}, obstacles=[clamp],
+                               rapid=rapid)])[0]
+        self.assertTrue(run("straight").ok)
+        self.assertTrue(run(("x", "y", "z")).ok)
+        self.assertFalse(run(("z", "x", "y")).ok)
+        self.assertFalse(run(None).ok)
+        self.assertIn("box", run(None).error)
+
+    def test_cycles_and_home(self):
+        program = ("G21 G90 G54 G99\nT1 M6\nM3 S8000\nG83 X10 Z-5 R2 Q2 F100\nY20\nG80\n"
+                   "G91 G28 Z0\nG28 X0\nM30\n")
+        stock = box_obstacle("stock", (0, 100), (0, 100), (30, 50), stock=True)
+        base = dict(offsets={"G54": (0, 0, 50)}, obstacles=[stock])
+        kw = dict(base, home=(0, 0, 300), peck_clearance=1)
+        good, no_home, no_peck, no_q = check([
+            make(program, **kw), make(program, peck_clearance=1, **base),
+            make(program, home=(0, 0, 300), **base), make(program.replace(" Q2", ""), **kw)])
+        self.assertTrue(good.ok, good.error)
+        self.assertIn("no home position", no_home.error)
+        self.assertIn("peck clearance", no_peck.error)
+        self.assertIn("Q", no_q.error)
+
 
 if __name__ == "__main__":
     unittest.main()

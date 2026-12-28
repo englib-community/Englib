@@ -1,0 +1,98 @@
+{
+ "kind": "cnc-program",
+ "unit": "mm",
+ "program": "G21 G90 G54\nT1 M6\nG0 X150 Y100 Z105\nG0 X350 Y300 Z105\nM30\n",
+ "start": [
+  0,
+  0,
+  300
+ ],
+ "offsets": [
+  {
+   "code": "G54",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "machine": {
+  "travel": {
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    500,
+    400,
+    300
+   ]
+  },
+  "maxFeed": 3000,
+  "spindle": {
+   "min": 1000,
+   "max": 12000
+  },
+  "rapid": "straight"
+ },
+ "tools": [
+  {
+   "number": 1,
+   "cylinders": [
+    {
+     "radius": 6,
+     "bottom": 0,
+     "top": 30,
+     "cutting": true
+    },
+    {
+     "radius": 20,
+     "bottom": 30,
+     "top": 80
+    }
+   ]
+  }
+ ],
+ "obstacles": [
+  {
+   "name": "clamp C",
+   "z": [
+    80,
+    110
+   ],
+   "triangles": [
+    [
+     [
+      150,
+      280
+     ],
+     [
+      190,
+      320
+     ],
+     [
+      150,
+      320
+     ]
+    ],
+    [
+     [
+      150,
+      280
+     ],
+     [
+      190,
+      280
+     ],
+     [
+      190,
+      320
+     ]
+    ]
+   ]
+  }
+ ],
+ "programSha256": "0882e52642581dea767bd882cbc9ead86f7de2d6671c5e8c35ae4d7196a046fd"
+}

@@ -36,7 +36,7 @@ tool of the move is in the list; and no cylinder of that tool contains a point o
 and the shapes listed in the certificate; it does not say that the program makes the right part. -/
 theorem VerifiedCncProgram.safe (V : VerifiedCncProgram) :
     ∀ m ∈ V.moves, m.Allowed V.M ∧
-      ∃ t ∈ V.tools, t.number = m.tool ∧ ∀ c ∈ t.cyls, c.Clear m V.S := by
+      ∃ t ∈ V.tools, t.number = m.tool ∧ ∀ c ∈ t.cyls, c.Clear V.M.rapid m V.S := by
   have hr : ∀ t ∈ V.tools, ∀ c ∈ t.cyls, 0 ≤ c.r := by
     have h := V.toolsGood
     simp only [Englib.Manufacturing.Cnc.toolsOk, List.all_eq_true, decide_eq_true_eq] at h
