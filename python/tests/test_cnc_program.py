@@ -133,6 +133,38 @@ class Checker(unittest.TestCase):
         no_tolerance = run(beside(24.04), quarter, tolerance=None)
         self.assertIn("no radius tolerance", no_tolerance.error)
 
+    def test_planes_g92_and_subprograms(self):
+        def run(program, obstacles, **kw):
+            args = dict(offsets={"G54": (0, 0, 0)}, obstacles=obstacles, start=(0, 0, 0),
+                        arc_tolerance=0.01, rapid="straight",
+                        travel=((-100, -100, -50), (100, 100, 300)))
+            args.update(kw)
+            return check([make(program, **args)])[0]
+        # a quarter of a circle in the plane of Z and X (G18), from (0, 0, 20) to (20, 0, 0), the
+        # centre at (20, 0, 20): it bulges down and to the left; a clamp 10 mm to the left and
+        # below is clear, one at the lower left corner of the box (the arc itself passes 6 mm
+        # from it) is not seen as clear, because the box is what is checked
+        arc = "G21 G90 G54\nT1 M6\nM3 S1000\nG0 X0 Y0 Z20\nG18 G3 X20 Z0 I20 K0 F100\nM30\n"
+        far = box_obstacle("clamp", (-40, -30), (-5, 5), (-50, -30))
+        corner = box_obstacle("clamp", (3, 5), (-5, 5), (0, 2))
+        self.assertTrue(run(arc, [far]).ok, run(arc, [far]).error)
+        self.assertIn("may touch", run(arc, [corner]).error)
+        # in the plane of Y and Z, with R
+        yz = arc.replace("G18 G3 X20 Z0 I20 K0", "G19 G3 Y20 Z0 R20")
+        self.assertTrue(run(yz, [far]).ok, run(yz, [far]).error)
+        # G92: the tool is where it says; a later G54 is refused
+        shifted = "G21 G90 G54\nT1 M6\nM3 S1000\nG92 X50\nG1 X60 F100\nM30\n"
+        res = run(shifted, [far])
+        self.assertTrue(res.ok, res.error)
+        self.assertIn("after G92", run(shifted.replace("G1 X60", "G54 G1 X60"), [far]).error)
+        # a subprogram, run twice: the second run reaches the clamp
+        sub = ("G21 G91 G54\nT1 M6\nM3 S1000\nM98 P10 L{}\nM30\n"
+               "O10\nG1 X30 F100\nM99\n")
+        wall = box_obstacle("wall", (50, 60), (-5, 5), (-10, 10))
+        self.assertTrue(run(sub.format(1), [wall]).ok)
+        self.assertIn("line 7", run(sub.format(2), [wall]).error)
+        self.assertIn("no subprogram", run(sub.format(1).replace("P10", "P11"), [wall]).error)
+
     def test_arcs_by_radius(self):
         # the same arcs as above, with R in place of I and J: no tolerance needed
         def run(clamp, program):

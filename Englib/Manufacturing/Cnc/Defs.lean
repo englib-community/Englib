@@ -28,14 +28,18 @@ skipped.
 * Arcs `G2`, `G3` in the plane of `X` and `Y` (`G17`), with `I J` (the centre, from the start) or
   `R` (the radius: positive for the shorter arc, negative for the longer; the centre is computed
   without any approximation beyond a micrometre, and the arc is widened by `rFormPad`).
-* Canned cycles `G73 G81 G82 G83 G84 G85 G86 G89` (`G80` ends them, `G98 G99`), `G28 G30 G53 G4`.
+* Arcs in the planes `G18` (`Z` and `X`, centre `I K`) and `G19` (`Y` and `Z`, centre `J K`): the
+  tool is taken anywhere in a box round the arc (`Move.box`, `arcBoxUV`).
+* `G92` (the offset such that the tool is where the coordinates say) and subprograms (`M98 P L`,
+  `O ... M99` after the end of the program).
+* Canned cycles `G73 G74 G81 G82 G83 G84 G85 G86 G89` (`G80` ends them, `G98 G99`), `G28 G30 G53
+  G4`.
 * Cutter compensation `G41 G42` (`G40` ends it), if the certificate gives its reach: the tool
   axis may then be anywhere within that reach of the programmed point.
-* Without effect: `G17 G49 G61 G64 G94`, `G43 H`, `M0 M1 M7 M8 M9`.
+* Without effect: `G49 G61 G64 G94`, `G43 H`, `M0 M1 M7 M8 M9`.
 * End: `M2` or `M30`. Later lines are not read.
 
-Not read yet, and refused: inches, arcs in the planes of `Z` (`G18 G19`), left-hand tapping and
-the other cycles, subprograms and macros, other axes.
+Not read, and refused: inches, `G76` and `G87`, macros, other axes.
 
 ## What a number is
 
@@ -129,6 +133,9 @@ structure Move where
   /-- How far the tool axis may be from the programmed point in the plane while cutter
   compensation (`G41`, `G42`) is on, in micrometres; 0 when it is off. -/
   grow : Int := 0
+  /-- For an arc in a plane that holds the axis `z` (`G18`, `G19`): a box that holds the whole
+  path of the tool tip, from its lowest to its highest corner; `none` otherwise. -/
+  box : Option (P3 × P3) := none
   deriving Inhabited, DecidableEq, Repr
 
 /-- What the program is run on. -/
@@ -203,7 +210,7 @@ partial def words : List Char → List (Char × String) → Except String (List 
 /-- A canned cycle that is on (`G81`, `G82`, `G83`): its depth, its plane of return and the step of
 a peck, in machine coordinates, and the height at which the cycle began. -/
 structure Cyc where
-  /-- 73, 81, 82, 83, 84, 85, 86 or 89. -/
+  /-- 73, 74, 81, 82, 83, 84, 85, 86 or 89. -/
   code : Nat
   /-- The depth. -/
   z : Option Int
@@ -257,6 +264,12 @@ structure St where
   retractR : Bool := false
   /-- The reach of the cutter compensation that is on (`G41`, `G42`); 0 when it is off. -/
   grow : Int := 0
+  /-- Whether `G92` set the offset: a later `G54` to `G59` is then refused, because controllers
+  differ on whether the shift of `G92` stays. -/
+  shifted : Bool := false
+  /-- The plane of the arcs: 0 for `G17` (`X` and `Y`), 1 for `G18` (`Z` and `X`), 2 for `G19` (`Y`
+  and `Z`). -/
+  plane : Nat := 0
   deriving Inhabited
 
 /-- An error, with the line of the program. -/
@@ -274,7 +287,8 @@ def legs (n : Nat) (st : St) (feed : Int) (rpm : Nat) (p : P3) (ws : List (Bool 
   for (rapid, cut, b) in ws do
     if p != b then
       out := out.push
-        ⟨n, rapid, p, b, if rapid then 0 else feed, st.spinning, rpm, st.tool, cut, none, st.grow⟩
+        ⟨n, rapid, p, b, if rapid then 0 else feed, st.spinning, rpm, st.tool, cut, none, st.grow,
+          none⟩
       p := b
   return (p, out)
 
@@ -302,9 +316,41 @@ def holeWaypoints (st : St) (c : Cyc) (z r : Int) (x y : Int) (clr : Int) :
   else
     ws := ws ++ [(false, false, ⟨x, y, z⟩)]
     -- tapping, boring: the way out is at the feed
-    if c.code == 84 || c.code == 85 || c.code == 89 then ws := ws ++ [(false, false, ⟨x, y, r⟩)]
+    if c.code == 84 || c.code == 74 || c.code == 85 || c.code == 89 then
+      ws := ws ++ [(false, false, ⟨x, y, r⟩)]
   let back := if st.retractR then r else max c.init r
   return ws ++ [(true, false, ⟨x, y, back⟩)]
+
+/-- The quarter of the circle that a direction from the centre is in, counter-clockwise from the
+direction `(1, 0)`: 0 for angles from 0 (included) to 90 (excluded) degrees, and so on. -/
+def quarter (du dv : Int) : Nat :=
+  if 0 < du && 0 ≤ dv then 0 else if du ≤ 0 && 0 < dv then 1 else if du < 0 && dv ≤ 0 then 2 else 3
+
+/-- A box round an arc in a plane of two axes `(u, v)`, as `(u0, u1, v0, v1)`: the centre
+`(cu, cv)`, the start `(au, av)`, the end `(bu, bv)`, the sense (`true` for counter-clockwise),
+the radius `big` that the tool may reach, and the `margin` added on every side (the difference of
+the radii of the two ends, and the rounding of the centre). The box holds the two ends, and the
+extreme point of the circle in each direction that the arc passes (all four if the two ends are in
+the same quarter and the arc is not the short way round). -/
+def arcBoxUV (cu cv au av bu bv : Int) (ccw : Bool) (big margin : Int) :
+    Int × Int × Int × Int := Id.run do
+  let sa := if ccw then (au - cu, av - cv) else (bu - cu, bv - cv)
+  let sb := if ccw then (bu - cu, bv - cv) else (au - cu, av - cv)
+  let qa := quarter sa.1 sa.2
+  let qb := quarter sb.1 sb.2
+  let cross := sa.1 * sb.2 - sa.2 * sb.1
+  let k : Nat := if qa == qb then (if 0 < cross then 0 else 4) else (qb + 4 - qa) % 4
+  let mut u0 := min au bu
+  let mut u1 := max au bu
+  let mut v0 := min av bv
+  let mut v1 := max av bv
+  for i in [1:k + 1] do
+    match (qa + i) % 4 with
+    | 0 => u1 := max u1 (cu + big)
+    | 1 => v1 := max v1 (cv + big)
+    | 2 => u0 := min u0 (cu - big)
+    | _ => v0 := min v0 (cv - big)
+  return (u0 - margin, u1 + margin, v0 - margin, v1 + margin)
 
 /-- What one line does: the new state and the moves so far. -/
 def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Array Move) :
@@ -317,6 +363,7 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
   let mut qw : Option Int := none
   let mut iw : Option Int := none
   let mut jw : Option Int := none
+  let mut kw : Option Int := none
   let mut pw := false
   let mut motion := false
   let mut cycleCode : Option Nat := none
@@ -327,6 +374,7 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
   let mut home : Option Nat := none
   let mut hword := false
   let mut dword := false
+  let mut g92 := false
   let mut comp := false
   let mut ms : List Nat := []
   for (c, s) in ws do
@@ -340,7 +388,7 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
     | 'Q' => qw := some v
     | 'I' => iw := some v
     | 'J' => jw := some v
-    | 'K' => fail n "K is not read: arcs are in the plane of X and Y (G17)"
+    | 'K' => kw := some v
     | 'P' => pw := true
     | 'H' => hword := true
     | 'D' => dword := true
@@ -369,7 +417,7 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
         motion := true
         cancel := true
         st := { st with mode := some (if g == 2 then .cw else .ccw) }
-      | 73 | 81 | 82 | 83 | 84 | 85 | 86 | 89 =>
+      | 73 | 74 | 81 | 82 | 83 | 84 | 85 | 86 | 89 =>
         if motion then fail n "two motion codes (G0, G1, G81 ...) on one line"
         motion := true
         cycleCode := some g
@@ -377,12 +425,18 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
       | 4 => dwell := true
       | 28 | 30 => home := some g
       | 53 => g53 := true
+      | 92 => g92 := true
       | 98 => st := { st with retractR := false }
       | 99 => st := { st with retractR := true }
-      | 17 | 49 | 61 | 64 | 94 => pure ()
+      | 49 | 61 | 64 | 94 => pure ()
+      | 17 | 18 | 19 =>
+        if st.grow != 0 then fail n s!"G{g} with cutter compensation on: compensation is read in \
+the plane of X and Y only"
+        st := { st with plane := g - 17 }
       | 40 => st := { st with grow := 0 }
       | 41 | 42 =>
         comp := true
+        if st.plane != 0 then fail n s!"G{g} in a plane other than G17 is not read"
         match cfg.compReach with
         | some k => st := { st with grow := k }
         | none => fail n s!"G{g}: the certificate gives no reach for cutter compensation (the \
@@ -393,10 +447,12 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
       | 90 => st := { st with absolute := true }
       | 91 => st := { st with absolute := false }
       | 54 | 55 | 56 | 57 | 58 | 59 =>
+        if st.shifted then fail n s!"G{g} after G92: controllers differ on whether the shift of \
+          G92 stays"
         let some o := cfg.offsets.lookup g | fail n s!"G{g}: the certificate gives no offset for it"
         st := { st with off := some o }
-      | _ => fail n s!"G{g} is not in the subset (arcs in the planes of Z, subprograms, left-hand \
-          tapping and the other canned cycles are not read yet)"
+      | _ => fail n s!"G{g} is not in the subset (the other canned cycles, G76 and G87, and \
+          macros are not read yet)"
     | _ => fail n s!"the word {c}{s} is not in the subset"
   if hword && !g43 then fail n "H is read only with G43"
   if dword && !comp then fail n "D is read only with G41 or G42"
@@ -440,6 +496,16 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
     let p := st.pos
     if abs then ⟨tx.elim p.x (· + off.x), ty.elim p.y (· + off.y), tz.elim p.z (· + off.z)⟩
     else ⟨p.x + tx.getD 0, p.y + ty.getD 0, p.z + tz.getD 0⟩
+  -- G92: the tool is where the given coordinates say, whatever the offset was
+  if g92 then
+    if motion || home.isSome then fail n "G92 with a motion on the same line"
+    unless moves do fail n "G92 needs the coordinates that the tool has now (for example G92 X0 Y0)"
+    unless st.metric do fail n "G92 before G21: the unit is not known"
+    if g53 then fail n "G92 with G53"
+    let o := st.off.getD ⟨0, 0, 0⟩
+    st := { st with off := some ⟨tx.elim o.x (st.pos.x - ·), ty.elim o.y (st.pos.y - ·),
+      tz.elim o.z (st.pos.z - ·)⟩, shifted := true, cycle := none }
+    return (st, out)
   -- a return to the machine's home (G28, G30): through the point given, then to the home
   if let some g := home then
     unless moves do fail n s!"G{g} needs the axes that return home (for example G91 G28 Z0)"
@@ -455,6 +521,7 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
     return (st, out ++ r.2)
   -- a canned cycle
   if let some g := cycleCode then
+    if st.plane != 0 then fail n s!"G{g}: canned cycles are read in the plane G17 only"
     unless st.absolute do fail n "canned cycles are read with absolute coordinates (G90) only"
     st := { st with cycle := some ⟨g, (st.cycle.bind (·.z)), (st.cycle.bind (·.r)),
       (st.cycle.bind (·.q)), (st.cycle.map (·.init)).getD st.pos.z⟩ }
@@ -486,9 +553,10 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
     return (st, out)
   let arcMode := st.mode == some .cw || st.mode == some .ccw
   if !arcMode && (rw.isSome || qw.isSome) then fail n "R and Q are read only in a canned cycle"
-  if !arcMode && (iw.isSome || jw.isSome) then fail n "I and J are read only with G2 or G3"
+  if !arcMode && (iw.isSome || jw.isSome || kw.isSome) then
+    fail n "I, J and K are read only with G2 or G3"
   if pw then fail n "P is read only with G4 or in a canned cycle"
-  if moves || (arcMode && (iw.isSome || jw.isSome || rw.isSome)) then
+  if moves || (arcMode && (iw.isSome || jw.isSome || kw.isSome || rw.isSome)) then
     let some mo := st.mode | fail n "a motion without G0, G1, G2 or G3"
     let (off, abs) ← needs
     let tgt := target off abs
@@ -497,56 +565,198 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
       let rapid := mo == .rapid
       let (feed, rpm) ← if rapid then do pure (0, ← rpmOf) else cutting
       let mv : Move := ⟨n, rapid, st.pos, tgt, feed, st.spinning, rpm, st.tool, false, none,
-        st.grow⟩
+        st.grow, none⟩
       st := { st with pos := tgt }
       if mv.a != mv.b then return (st, out.push mv)
     | .cw | .ccw =>
       let some tol := if rw.isSome then some 0 else cfg.arcTol
         | fail n "G2 and G3: the certificate gives no radius tolerance (a parameter of the \
             controller)"
+      -- the plane of the arc: its two axes (the first, the second) and the third, which a helix
+      -- moves along; the offsets of the centre are those of the two axes
+      let proj (p : P3) : Int × Int × Int :=
+        match st.plane with
+        | 0 => (p.x, p.y, p.z)
+        | 1 => (p.z, p.x, p.y)
+        | _ => (p.y, p.z, p.x)
+      let (au, av, _) := proj st.pos
+      let (bu, bv, _) := proj tgt
+      let (ou, ov) : Option Int × Option Int :=
+        match st.plane with
+        | 0 => (iw, jw)
+        | 1 => (kw, iw)
+        | _ => (jw, kw)
+      let bad := match st.plane with
+        | 0 => if kw.isSome then some "K" else none
+        | 1 => if jw.isSome then some "J" else none
+        | _ => if iw.isSome then some "I" else none
+      if let some w := bad then
+        fail n s!"{w} in this plane of the arc (G17: I J, G18: I K, G19: J K)"
+      -- the centre, and how much wider than the radii of its ends the arc is taken
+      let mut cu : Int := 0
+      let mut cv : Int := 0
+      let mut pad : Int := 0
       if let some rr := rw then
         -- the radius form: the centre is on the bisector of the chord, rounded to a micrometre
-        if iw.isSome || jw.isSome then fail n "an arc with both R and I or J"
+        if ou.isSome || ov.isSome then fail n "an arc with both R and an offset of the centre"
         if rr == 0 then fail n "an arc of radius 0"
-        let dx := tgt.x - st.pos.x
-        let dy := tgt.y - st.pos.y
-        let dd := dx * dx + dy * dy
-        if dd == 0 then fail n "an arc with R needs a different end (a whole circle needs I and J)"
+        let du := bu - au
+        let dv := bv - av
+        let dd := du * du + dv * dv
+        if dd == 0 then fail n "an arc with R needs a different end (a whole circle needs the \
+          centre)"
         if 4 * rr * rr < dd then fail n "the radius R is less than half the chord"
         let s : Int := isqrtDown ((4 * rr * rr - dd) * dd).toNat
         -- a positive radius is the shorter arc: its centre is on the left of a counter-clockwise
         -- chord and on the right of a clockwise one; a negative radius is the longer arc
         let side : Int := if (mo == .ccw) == (0 < rr) then 1 else -1
-        let cx := ((st.pos.x + tgt.x) * dd - side * s * dy + dd) / (2 * dd)
-        let cy := ((st.pos.y + tgt.y) * dd + side * s * dx + dd) / (2 * dd)
-        let (feed, rpm) ← cutting
-        let mv : Move := ⟨n, false, st.pos, tgt, feed, st.spinning, rpm, st.tool, false,
-          some ⟨⟨cx, cy⟩, mo == .ccw, rFormPad⟩, st.grow⟩
-        st := { st with pos := tgt }
-        return (st, out.push mv)
-      if iw.isNone && jw.isNone then fail n "an arc without I and J"
-      let i := iw.getD 0
-      let j := jw.getD 0
-      let cx := st.pos.x + i
-      let cy := st.pos.y + j
-      let ra := i * i + j * j
+        cu := ((au + bu) * dd - side * s * dv + dd) / (2 * dd)
+        cv := ((av + bv) * dd + side * s * du + dd) / (2 * dd)
+        pad := rFormPad
+      else
+        if ou.isNone && ov.isNone then fail n "an arc without the centre (I J, I K or J K)"
+        cu := au + ou.getD 0
+        cv := av + ov.getD 0
+      let ra := (au - cu) * (au - cu) + (av - cv) * (av - cv)
+      let rb := (bu - cu) * (bu - cu) + (bv - cv) * (bv - cv)
       if ra == 0 then fail n "an arc of radius 0"
-      let rb := (tgt.x - cx) * (tgt.x - cx) + (tgt.y - cy) * (tgt.y - cy)
       let rlo : Int := isqrtDown (min ra rb).toNat
       let rhi : Int := isqrtUp (max ra rb).toNat
-      if tol + 1 < rhi - rlo then
+      if rw.isNone && tol + 1 < rhi - rlo then
         fail n s!"the end of the arc is not on the circle of its start: the two radii differ by \
           about {rhi - rlo} micrometres, more than the tolerance"
       let (feed, rpm) ← cutting
-      let mv : Move := ⟨n, false, st.pos, tgt, feed, st.spinning, rpm, st.tool, false,
-        some ⟨⟨cx, cy⟩, mo == .ccw, 0⟩, st.grow⟩
+      if st.plane == 0 then
+        let mv : Move := ⟨n, false, st.pos, tgt, feed, st.spinning, rpm, st.tool, false,
+          some ⟨⟨cu, cv⟩, mo == .ccw, pad⟩, st.grow, none⟩
+        st := { st with pos := tgt }
+        return (st, out.push mv)
+      -- an arc in a plane that holds `z`: a box round the arc
+      let (u0, u1, v0, v1) := arcBoxUV cu cv au av bu bv (mo == .ccw) (rhi + pad + 1)
+        (rhi - rlo + pad + 1)
+      let lo : P3 := if st.plane == 1 then ⟨v0, min st.pos.y tgt.y, u0⟩
+        else ⟨min st.pos.x tgt.x, u0, v0⟩
+      let hi : P3 := if st.plane == 1 then ⟨v1, max st.pos.y tgt.y, u1⟩
+        else ⟨max st.pos.x tgt.x, u1, v1⟩
+      let mv : Move := ⟨n, false, st.pos, tgt, feed, st.spinning, rpm, st.tool, false, none,
+        st.grow, some (lo, hi)⟩
       st := { st with pos := tgt }
       return (st, out.push mv)
   return (st, out)
 
+/-- How deep subprograms may call subprograms: a parameter of the reader, as controllers have
+one too. -/
+def subDepth : Nat := 8
+
+/-- How many lines a program may run, subprograms included, before the reader gives up (a loop
+that never ends is refused rather than run). -/
+def maxRunLines : Nat := 2000000
+
+/-- The state of a run: where the program is, its moves, and how many lines were run. -/
+structure Run where
+  /-- What is on. -/
+  st : St
+  /-- The moves so far. -/
+  out : Array Move
+  /-- The lines run so far. -/
+  count : Nat
+
+/-- A subprogram: its number, and its lines with their numbers in the file. -/
+abbrev Sub := Nat × Array (Nat × String)
+
+/-- The words of a line, with the number of the line in the error. -/
+def lineWords (n : Nat) (raw : String) : Except String (List (Char × String)) :=
+  (words raw.toList []).mapError fun e => s!"line {n}: {e}"
+
+/-- The number `s` of a word `P` or `L`, a whole number. -/
+def wholeWord (n : Nat) (c : Char) (s : String) : Except String Nat := do
+  let some v := milli s | fail n s!"{c}{s} is not a number with at most 3 decimals"
+  let some w := whole? v | fail n s!"{c}{s} must be a whole number"
+  pure w
+
+/-- Whether the line has the word `M` with the number `k`. -/
+def hasM (ws : List (Char × String)) (k : Nat) : Bool :=
+  ws.any fun (c, s) => c == 'M' && (milli s == some (k * 1000 : Int))
+
+/-- Run the lines of a program or subprogram, in order. A call `M98 P.. L..` runs the subprogram
+(`L` times, once if there is no `L`); `M99` is not part of a body. -/
+partial def runLines (cfg : Cfg) (subs : List Sub) (depth : Nat) (lines : Array (Nat × String))
+    (r : Run) : Except String Run := do
+  let mut r := r
+  for (n, raw) in lines do
+    if r.st.ended || raw.startsWith "%" then continue
+    r := { r with count := r.count + 1 }
+    if maxRunLines < r.count then fail n "the program runs more lines than the reader allows \
+      (a subprogram that calls itself, or a loop that is too long)"
+    let ws ← lineWords n raw
+    if ws.isEmpty then continue
+    if hasM ws 99 then fail n "M99 outside the end of a subprogram"
+    if hasM ws 98 then
+      for (c, s) in ws do
+        unless c == 'M' || c == 'P' || c == 'L' || c == 'N' do
+          fail n s!"M98 with the word {c}{s}: a call has only P (the number) and L (how many times)"
+      if ws.any (fun (c, s) => c == 'M' && milli s != some 98000) then
+        fail n "M98 with another M code on the same line"
+      let some (_, ps) := ws.find? (·.1 == 'P')
+        | fail n "M98 without P (the number of the subprogram)"
+      let p ← wholeWord n 'P' ps
+      let times ← match ws.find? (·.1 == 'L') with
+        | some (_, ls) => wholeWord n 'L' ls
+        | none => pure 1
+      let some sp := subs.lookup p
+        | fail n s!"M98 P{p}: no subprogram with this number after the end of the program"
+      if depth + 1 > subDepth then fail n "subprograms call each other too deep"
+      for _ in [0:times] do
+        r ← runLines cfg subs (depth + 1) sp r
+      continue
+    let s ← step cfg n ws r.st r.out
+    r := { r with st := s.1, out := s.2 }
+  return r
+
+/-- The program split into its main part (up to the first `M2` or `M30`, included) and its
+subprograms (each starts with `O` and a number, and ends at `M99`, which is not part of it). -/
+def splitProgram (text : String) : Except String (Array (Nat × String) × List Sub) := do
+  let mut main : Array (Nat × String) := #[]
+  let mut subs : List Sub := []
+  let mut inMain := true
+  let mut cur : Option (Nat × Array (Nat × String)) := none
+  let mut n := 0
+  for raw in text.splitOn "\n" do
+    n := n + 1
+    if raw.startsWith "%" then continue
+    if inMain then
+      main := main.push (n, raw)
+      let ws ← lineWords n raw
+      if hasM ws 2 || hasM ws 30 then inMain := false
+      continue
+    let ws ← match lineWords n raw with
+      | .ok ws => pure ws
+      | .error e => if cur.isSome then throw e else continue
+    if ws.isEmpty then continue
+    if hasM ws 99 then
+      if ws.any (fun (c, s) => !(c == 'M' || c == 'N') || (c == 'M' && milli s != some 99000)) then
+        fail n "M99 with other words on its line"
+      let some (p, body) := cur | fail n "M99 outside a subprogram"
+      subs := (p, body) :: subs
+      cur := none
+      continue
+    if let some (c, s) := ws.head? then
+      if c == 'O' then
+        if cur.isSome then fail n "a subprogram starts before the last one ended with M99"
+        let p ← wholeWord n 'O' s
+        if ws.length != 1 then fail n "a subprogram number O stands alone on its line"
+        if (subs.lookup p).isSome then fail n s!"the subprogram O{p} is defined twice"
+        cur := some (p, #[])
+        continue
+    match cur with
+    | some (p, body) => cur := some (p, body.push (n, raw))
+    | none => continue
+  if let some (_, _) := cur then fail n "a subprogram without its M99"
+  return (main, subs)
+
 /-- The moves that a program orders, or the first line that is not in the subset. -/
 def parse (cfg : Cfg) (text : String) : Except String (Array Move) := do
-  let mut st : St :=
+  let st : St :=
     { pos := cfg.start
       off := cfg.offsets.lookup 54
       absolute := true
@@ -558,17 +768,9 @@ def parse (cfg : Cfg) (text : String) : Except String (Array Move) := do
       pending := none
       metric := false
       ended := false }
-  let mut out : Array Move := #[]
-  let mut n := 0
-  for raw in text.splitOn "\n" do
-    n := n + 1
-    if st.ended || raw.startsWith "%" then continue
-    let ws ← (words raw.toList []).mapError fun e => s!"line {n}: {e}"
-    if ws.isEmpty then continue
-    let r ← step cfg n ws st out
-    st := r.1
-    out := r.2
-  return out
+  let (main, subs) ← splitProgram text
+  let r ← runLines cfg subs 0 main ⟨st, #[], 0⟩
+  return r.out
 
 /-! ### The machine, the tools and the obstacles -/
 
@@ -693,7 +895,7 @@ def arcCuts : Nat := 7
 box of the two ends (a rapid move of a machine of unknown behaviour). An arc has none: it has
 its own pieces (`Move.arcCones`). -/
 def Move.legs (mode : RapidMode) (m : Move) : Option (List (P3 × P3)) :=
-  if m.arc.isSome then some [] else
+  if m.arc.isSome || m.box.isSome then some [] else
   if !m.rapid then some [(m.a, m.b)] else
   match mode with
   | .box => none
@@ -702,6 +904,12 @@ def Move.legs (mode : RapidMode) (m : Move) : Option (List (P3 × P3)) :=
     let p1 := m.a.setAxis m.b i
     let p2 := p1.setAxis m.b j
     some [(m.a, p1), (p1, p2), (p2, p2.setAxis m.b k)]
+
+/-- The box of a move in a plane that holds `z` (if it has one) is in the travel. -/
+def Machine.boxInside (M : Machine) (m : Move) : Bool :=
+  match m.box with
+  | none => true
+  | some b => b.1.inside M && b.2.inside M
 
 /-- Every corner of the path is in the travel. -/
 def Machine.legsInside (M : Machine) (m : Move) : Bool :=
@@ -727,7 +935,7 @@ def Machine.arcInside (M : Machine) (m : Move) : Bool :=
 /-- The machine allows the move: both ends and every corner of its path in the travel (so the
 whole move), and a cutting move with a feed and a spindle speed within the limits. -/
 def Machine.allows (M : Machine) (m : Move) : Bool :=
-  m.a.inside M && m.b.inside M && M.legsInside m && M.arcInside m &&
+  m.a.inside M && m.b.inside M && M.legsInside m && M.arcInside m && M.boxInside m &&
   (m.rapid || (decide (m.feed ≤ M.maxFeed) && m.spinning && decide (M.minRpm ≤ m.rpm))) &&
   decide (m.rpm ≤ M.maxRpm)
 
@@ -735,6 +943,10 @@ def Machine.allows (M : Machine) (m : Move) : Bool :=
 def Move.boxQuad (m : Move) : Englib.Core.Clearance.Quad :=
   ⟨1, min m.a.x m.b.x, min m.a.y m.b.y, max m.a.x m.b.x, min m.a.y m.b.y,
     max m.a.x m.b.x, max m.a.y m.b.y, min m.a.x m.b.x, max m.a.y m.b.y⟩
+
+/-- The rectangle between two corners, in the plane, as a quad (the heights are not used). -/
+def P3.rectQuad (lo hi : P3) : Englib.Core.Clearance.Quad :=
+  ⟨1, lo.x, lo.y, hi.x, lo.y, hi.x, hi.y, lo.x, hi.y⟩
 
 /-- The move goes straight up: a rapid move with the same place in the plane and no lower end.
 The tool is already where it starts, so its cutting part only leaves the material that it cut. -/
@@ -765,6 +977,10 @@ cutting part may enter when the tool cuts, goes straight up, or goes down into t
 cut). Along the pieces of the path; a rapid move of unknown behaviour is the whole box. -/
 def Move.clearTree (mode : RapidMode) (m : Move) (c : Cyl) (T : Englib.Core.Clearance.Tree)
     (stock : Bool) : Bool :=
+  match m.box with
+  | some b => (stock && c.cutting && !m.rapid) ||
+      T.clearQ (P3.rectQuad b.1 b.2) c.r (b.1.z + c.lo) (b.2.z + c.hi) allBorn
+  | none =>
   match m.arc with
   | some arc => (stock && c.cutting && !m.rapid) || m.arcClear arc c T
   | none =>
@@ -805,7 +1021,7 @@ def diagnose (M : Machine) (tools : List Tool) (S : Scene) (named : Array Named)
     {v.natAbs % 10}"
   for m in moves do
     let M := M.shrink m.grow
-    unless m.a.inside M && m.b.inside M && M.legsInside m && M.arcInside m do
+    unless m.a.inside M && m.b.inside M && M.legsInside m && M.arcInside m && M.boxInside m do
       return some s!"line {m.line}: the tool leaves the travel of the machine \
         ({um m.b.x}, {um m.b.y}, {um m.b.z})"
     unless m.rapid || decide (m.feed ≤ M.maxFeed) do

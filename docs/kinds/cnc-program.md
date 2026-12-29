@@ -61,7 +61,14 @@ protected can be a stack of such obstacles.
   is the shorter arc, a negative one the longer; the centre is computed by the checker from the
   chord and `R` (whole numbers, a square root rounded down, the centre rounded to the micrometre)
   and the arc is widened by 2 µm on each side, which covers that rounding; the tolerance is not
-  needed. `K`, and the planes `G18` and `G19`, are refused.
+  needed.
+* **Arcs in the other planes**: `G18` (`Z` and `X`, centre by `I K`) and `G19` (`Y` and `Z`, centre
+  by `J K`), with `R` as well; `G2` is clockwise seen from the positive end of the third axis. The
+  checker does not follow the arc but a **box** round it: the two ends and the extreme point of the
+  circle in each direction that the arc passes, widened by the difference of the radii of its ends
+  (and, with `R`, 2 µm). The box must be in the travel and clear of every obstacle, so a tight
+  fit is refused where `G17` would be accepted. Cutter compensation and canned cycles are read in
+  `G17` only.
 * **Cutter compensation** `G41`, `G42` (with `D`), ended by `G40`. The controller offsets the path
   by the radius in its table, and what it adds at corners is not computed here: the certificate
   gives the largest distance in the plane between the tool axis and the programmed point
@@ -71,13 +78,18 @@ protected can be a stack of such obstacles.
 * More cycles: `G73` (peck with a short retraction in the hole; needs `Q` and
   `peckClearance`), `G84` (tapping), `G85`, `G89` (boring: out at the feed), `G86` (boring: out
   in a rapid move); the spindle direction and the dwell are not used by the checks.
-* `G4` (a dwell: its `X` or `P` is a time).
-* No effect: `G17 G49 G61 G64 G80 G94`, `G43 H`, `M0 M1 M7 M8 M9`.
+* `G4` (a dwell: its `X` or `P` is a time). `G74` (left-hand tapping, as `G84`).
+* `G92`: the tool is where the given coordinates say, for the axes named. A later `G54` to `G59` is
+  then refused, because controllers differ on whether the shift stays.
+* **Subprograms**: after the end (`M2`, `M30`) of the program, `O1000 ... M99` (the `O` word alone
+  on its line, `M99` alone on its own); `M98 P1000 L3` calls it three times (`L` is optional). They
+  nest 8 deep, a program runs 2 000 000 lines at most, and a call has no other words.
+* No effect: `G49 G61 G64 G80 G94`; `G17` (the plane of `X` and `Y`), `G43 H`, `M0 M1 M7 M8 M9`.
 * End: `M2` or `M30`; later lines are not read.
 
-**Everything else is refused**, with its line: `line 9: G18 is not in the subset`. Arcs in the
-other planes, the other canned cycles (`G74`, `G76`, ...), `G92`, subprograms and macros come
-later or never. `G43` is accepted, and the programmed `Z` is taken as the position
+**Everything else is refused**, with its line: `line 9: G76 is not in the subset`. `G76` and
+`G87` (the tool is shifted by a direction that the controller chooses), macros with variables and
+loops, `G20` and the other axes are refused, and may stay so. `G43` is accepted, and the programmed `Z` is taken as the position
 of the tool tip: that tool length compensation is right is an assumption (see below).
 
 ## What is proved (`VerifiedCncProgram.safe`)

@@ -5,3 +5,6 @@
   `machine.cutterCompensationReach`; the tool is then checked wider by it, in a travel smaller by it) and the
   cycles `G73 G84 G85 G86 G89`. The theorem `safe` now says `(c.grown m.grow).Clear` and `Allowed (M.shrink
   m.grow)` for each move. Python: `cutter_compensation_reach`.
+- CNC: `G92`, subprograms (`M98 P L`, `O .. M99` after the end of the program), `G74`, and arcs in the planes
+  `G18` and `G19` (the checker takes the whole box round the arc: its ends and the extreme points of the circle
+  that it passes). `G76` and `G87` stay refused: the controller chooses the direction of the shift.

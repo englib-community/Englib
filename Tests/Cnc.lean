@@ -46,9 +46,9 @@ def refused (s : String) : Option String := match parse cfg s with
   | .ok _ => none
 
 /- Everything that is not in the subset is refused, with its line. -/
-#guard refused "G21\nG18" ==
-  some "line 2: G18 is not in the subset (arcs in the planes of Z, subprograms, left-hand tapping \
-  and the other canned cycles are not read yet)"
+#guard refused "G21\nG76" ==
+  some "line 2: G76 is not in the subset (the other canned cycles, G76 and G87, and macros are \
+  not read yet)"
 #guard refused "G20\nG0 X1" == some "line 1: G20 (inches) is not in the subset: write the program \
   in millimetres, G21"
 #guard refused "G0 X1" == some "line 1: a motion before G21: the unit is not known"
@@ -184,14 +184,14 @@ def arcs (s : String) : Option (List (Bool × Int × Int × Bool)) :=
 /- Arcs are refused when they are not read: the form with a radius, a missing tolerance, ends that
 are not on a circle, K, and I or J with a straight move. -/
 #guard refused "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 X0 Y10 F100" ==
-  some "line 3: an arc without I and J"
+  some "line 3: an arc without the centre (I J, I K or J K)"
 #guard refused "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 X0 Y12 I-10 J0 F100" ==
   some "line 3: the end of the arc is not on the circle of its start: the two radii differ by \
     about 2000 micrometres, more than the tolerance"
 #guard refused "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 X0 Y10 I-10 K1 F100" ==
-  some "line 3: K is not read: arcs are in the plane of X and Y (G17)"
+  some "line 3: K in this plane of the arc (G17: I J, G18: I K, G19: J K)"
 #guard refused "G21 G90 G54 M3 S1000\nG1 X10 Y0 F100 I3" ==
-  some "line 2: I and J are read only with G2 or G3"
+  some "line 2: I, J and K are read only with G2 or G3"
 
 /- The radius form: from (10, 0) to (0, 10) of the work, counter-clockwise, `R10` is the shorter arc
 with its centre at the work origin, (100, 50) of the machine; `R-10` is the longer one, with its
@@ -212,9 +212,9 @@ centre on the other side of the chord. A clockwise arc has its centre on the oth
 #guard refused "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 X-10 Y0 R9 F100" ==
   some "line 3: the radius R is less than half the chord"
 #guard refused "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 R10 F100" ==
-  some "line 3: an arc with R needs a different end (a whole circle needs I and J)"
+  some "line 3: an arc with R needs a different end (a whole circle needs the centre)"
 #guard refused "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 X0 Y10 R10 I-10 F100" ==
-  some "line 3: an arc with both R and I or J"
+  some "line 3: an arc with both R and an offset of the centre"
 
 /- The other cycles: `G73` retracts a little in the hole, tapping and boring (`G84 G85 G89`) come
 out at the feed, `G86` comes out in a rapid move. -/
@@ -238,3 +238,58 @@ out at the feed, `G86` comes out in a rapid move. -/
 #guard ((parse { cfg with compReach := some 4000 }
     "G21 G90 G54 M3 S1000\nG0 X1\nG41 D1\nG1 X5 F100\nG40\nG1 X9").toOption.map fun a =>
   a.toList.map (·.grow)) == some [0, 4000, 0]
+
+/- G92: the tool is where the coordinates say; the old offset is not used for the axes given. -/
+#guard (run "G21 G54 G0 X10\nG92 X0\nG0 X5 Y1").toOption ==
+  some [(1, true, ⟨0, 0, 50000⟩, ⟨110000, 0, 50000⟩, 0, 0),
+    (3, true, ⟨110000, 0, 50000⟩, ⟨115000, 51000, 50000⟩, 0, 0)]
+#guard refused "G21\nG92 X0\nG55 X1" == some "line 3: G55 after G92: controllers differ on whether \
+  the shift of G92 stays"
+#guard refused "G21\nG92" ==
+  some "line 2: G92 needs the coordinates that the tool has now (for example G92 X0 Y0)"
+/- A subprogram, called with M98 (twice with L2), after the end of the main program. -/
+#guard (run "G21 G91 G54\nM98 P100 L2\nG0 Z1\nM30\nO100\nG0 X1\nG0 Y2\nM99\n").toOption ==
+  some [(6, true, ⟨0, 0, 50000⟩, ⟨1000, 0, 50000⟩, 0, 0),
+    (7, true, ⟨1000, 0, 50000⟩, ⟨1000, 2000, 50000⟩, 0, 0),
+    (6, true, ⟨1000, 2000, 50000⟩, ⟨2000, 2000, 50000⟩, 0, 0),
+    (7, true, ⟨2000, 2000, 50000⟩, ⟨2000, 4000, 50000⟩, 0, 0),
+    (3, true, ⟨2000, 4000, 50000⟩, ⟨2000, 4000, 51000⟩, 0, 0)]
+#guard refused "G21\nM98 P5\nM30" ==
+  some "line 2: M98 P5: no subprogram with this number after the end of the program"
+#guard refused "G21\nM98 P1\nM30\nO1\nM98 P1\nM99" ==
+  some "line 5: subprograms call each other too deep"
+#guard refused "G21\nM98 P1 X5\nM30\nO1\nM99" ==
+  some "line 2: M98 with the word X5: a call has only P (the number) and L (how many times)"
+#guard refused "G21\nM99" == some "line 2: M99 outside the end of a subprogram"
+#guard refused "G21\nM30\nO1\nG0 X1" == some "line 4: a subprogram without its M99"
+/- G74, left-hand tapping: in and out at the feed, as G84. -/
+#guard (run "G21 G54 G0 X1 Z10\nG1 F100 S500 M4\nG74 X2 Y2 Z-5 R2\nG80").toOption.map (·.length) ==
+  some 6
+
+/-- The box that holds the arc of the first move of a program, if it has one. -/
+def box (s : String) : Option (P3 × P3) := match parse cfg s with
+  | .ok a => a.back?.bind (·.box)
+  | .error _ => none
+
+/- An arc in the plane of Z and X (G18), clockwise as seen from +Y (`G2`): from the work origin to
+10 mm to the right and 10 mm down, with its centre 10 mm to the right of the start: a quarter of a
+circle of 10 mm, in a box of 10 mm and a margin of a few micrometres. (`G3` takes the other way
+round: three quarters.) -/
+#guard (box "G21 G54 G0 X0 Y0 Z0\nG18 G1 F100\nG2 X10 Z-10 I10 K0").map
+    (fun b => (b.1.x, b.1.z, b.2.x, b.2.z)) == some (99998, -10001, 110001, 1)
+#guard (box "G21 G54 G0 X0 Y0 Z0\nG18 G1 F100\nG3 X10 Z-10 I10 K0").map
+    (fun b => (b.1.x, b.1.z, b.2.x, b.2.z)) == some (99999, -10002, 120002, 10002)
+/- The same in the plane of Y and Z (G19), with a helix along X. -/
+#guard (box "G21 G54 G0 X0 Y0 Z0\nG19 G1 F100\nG2 X4 Y10 Z10 J10 K0").map
+    (fun b => (b.1.x, b.1.y, b.1.z, b.2.x, b.2.y, b.2.z)) ==
+  some (100000, 49998, -1, 104000, 60001, 10001)
+/- A radius for the arc, the other words of the plane refused, what needs G17. -/
+#guard (box "G21 G54 G0 X0 Y0 Z0\nG18 G1 F100\nG3 X10 Z-10 R10").isSome
+#guard refused "G21 G54 G0 X0 Y0 Z0\nG18 G1 F100\nG3 X10 Z-10 J10" ==
+  some "line 3: J in this plane of the arc (G17: I J, G18: I K, G19: J K)"
+#guard refused "G21 G54 G0 X0 Y0 Z0\nG19 G1 F100\nG3 Y10 Z-10 I10" ==
+  some "line 3: I in this plane of the arc (G17: I J, G18: I K, G19: J K)"
+#guard refused "G21 G54 G18\nG81 X1 Z-5 R2 F100" ==
+  some "line 2: G81: canned cycles are read in the plane G17 only"
+#guard refused "G21 G54 G18\nG41 G1 X1 F100" ==
+  some "line 2: G41 in a plane other than G17 is not read"
