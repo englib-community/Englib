@@ -388,3 +388,26 @@ controller chooses, so the tip may be anywhere in the square of side 2 Q round t
   some "line 2: G76 needs the shift of the tool (Q)"
 #guard refused "G21 G54 S1000 M3 T1 M6\nG87 X50 Y20 Z-10 R2 Q1 F100" ==
   some "line 2: G87: the plane R (where the tool goes down) must be below Z"
+
+/- AND, OR, XOR on whole numbers, in values and in conditions. -/
+#guard (run "G21 G54\nG0 X[12 AND 10]\nG0 Y[12 OR 3]\nG0 Z[12 XOR 10]").toOption.map
+  (·.map (·.2.2.2.1.y)) == some [0, 65000, 65000]
+#guard (run "G21 G54\n#1 = 3\nIF [[#1 GT 0] AND [#1 LT 5]] THEN #2 = 7\nG0 X#2").toOption.map
+  (·.map (·.2.2.2.1.x)) == some [107000]
+#guard (run "G21 G54\n#1 = 9\n#2 = 1\nIF [[#1 GT 0] AND [#1 LT 5]] THEN #2 = 7\nG0 X#2"
+    ).toOption.map
+  (·.map (·.2.2.2.1.x)) == some [101000]
+#guard (run "G21 G54\n#1 = 9\n#2 = 1\nIF [[#1 GT 0] OR [#1 LT 5]] THEN #2 = 7\nG0 X#2").toOption.map
+  (·.map (·.2.2.2.1.x)) == some [107000]
+#guard refused "G21 G54\nG0 X[1.5 AND 1]" ==
+  some "line 2: AND is read on whole numbers that are not negative"
+
+/- G65: a call of a macro, with arguments in local variables #1 to #33. -/
+#guard (run "G21 G54\n#1 = 5\nG65 P9001 A2 B3\nG0 X#1\nM30\nO9001\nG0 Y[#1 * #2]\nM99"
+    ).toOption.map
+  (fun l => (l.map (·.2.2.2.1.x), l.map (·.2.2.2.1.y))) == some ([0, 105000], [56000, 56000])
+#guard refused "G21 G54\nG65 P9001 A1\nM30" ==
+  some "line 2: G65 P9001: no macro with this number after the end of the program"
+#guard refused "G21 G54\nG65 P9001 O1\nM30\nO9001\nM99" ==
+  some ("line 2: G65 with the word O1: the letters of the arguments are A B C D E F H I J K M Q " ++
+    "R S T U V W X Y Z")

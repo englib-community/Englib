@@ -44,19 +44,25 @@ skipped.
 
 * Parameters `#1` to `#199` and `#500` to `#999`, set by a line `#n = expression` (alone on its
   line) and used in any word as `#n` or `[expression]` (`+ - * /`, brackets, exact fractions:
-  a value is refused if it has more than three decimals where it is used). They are global.
+  a value is refused if it has more than three decimals where it is used). They are global,
+  except `#1` to `#33`, which a `G65` call gives its own (below).
 
 * Control: `GOTO n`, `IF [a EQ b] GOTO n`, `IF [a EQ b] THEN #1 = ..` and `WHILE [..] DOm` ..
   `ENDm` (`EQ NE GT LT GE LE`, in the program or subprogram that holds them; at most
   `maxRunLines` lines are run). Functions `SIN COS TAN ASIN ACOS ATAN SQRT ABS FIX FUP ROUND MOD`,
   where the result is exact. The parameters `#5001` to `#5003` (position in the work), `#5021` to
-  `#5023` (in the machine) and the offsets `#5201`, `#5221`, ... may be read.
+  `#5023` (in the machine) and the offsets `#5201`, `#5221`, ... may be read. `AND OR XOR` on
+  whole numbers that are not negative, in values and between conditions
+  (`[[#1 GT 0] AND [#2 LT 5]]`).
+* `G65 P.. L.. A..` calls a subprogram as a macro: the letters of the arguments set the local
+  variables `#1` to `#33` (`A` is `#1`, `B` is `#2`, `I` is `#4`, `D` is `#7`, ...), which the
+  caller gets back unchanged afterwards. No `G66`.
 * `G76` and `G87`: the tool is shifted by `Q` in a direction that the controller chooses, so the
   tip is taken anywhere in the square of side `2 Q` round the axis, over the height that it
   covers (`Move.box`).
 
 Not read, and refused: the other parameters of the controller (`#3000`, the modal ones, ...),
-`AND OR XOR`, `BIN`, `G65` and other macro calls, other axes.
+`BIN`, `G66` and the other macro calls, other axes.
 
 ## What a number is
 
@@ -283,6 +289,16 @@ def sinExact? (deg : Frac) : Option Frac :=
   | 270 => some (-1, 1)
   | _ => none
 
+/-- The local variable that the letter of an argument of `G65` sets (`A` is `#1`, `B` is `#2`,
+`I` is `#4`, `D` is `#7`, and so on, as on the usual controllers). -/
+def macroArg (c : Char) : Option Nat :=
+  match c with
+  | 'A' => some 1 | 'B' => some 2 | 'C' => some 3 | 'I' => some 4 | 'J' => some 5
+  | 'K' => some 6 | 'D' => some 7 | 'E' => some 8 | 'F' => some 9 | 'H' => some 11
+  | 'M' => some 13 | 'Q' => some 17 | 'R' => some 18 | 'S' => some 19 | 'T' => some 20
+  | 'U' => some 21 | 'V' => some 22 | 'W' => some 23 | 'X' => some 24 | 'Y' => some 25
+  | 'Z' => some 26 | _ => none
+
 /-- A function of the language of a program (`SIN`, `COS`, `TAN`, `ASIN`, `ACOS`, `ATAN`, `SQRT`,
 `ABS`, `FIX`, `FUP`, `ROUND`; angles in degrees), at a value. The ones that give a number that is
 not a fraction are read only where the result is exact: `SQRT[4]`, `SIN[30]`, `ACOS[0.5]`. -/
@@ -327,6 +343,20 @@ def applyFn (name : String) (v : Frac) : Except String Frac :=
 /-- Digits of a number, with the rest of the characters. -/
 def numberChars (cs : List Char) : List Char × List Char :=
   cs.span fun d => d.isDigit || d == '.'
+
+/-- `a AND b`, `a OR b`, `a XOR b` of the language of a program, on whole numbers that are not
+negative (bit by bit, as the controllers do). Anything else is refused. -/
+def bitOp (name : String) (a b : Frac) : Except String Frac :=
+  if a.2 != 1 || b.2 != 1 || a.1 < 0 || b.1 < 0 then
+    throw s!"{name} is read on whole numbers that are not negative"
+  else
+    let x := a.1.toNat
+    let y := b.1.toNat
+    let z : Nat := match name with
+      | "AND" => x &&& y
+      | "OR" => x ||| y
+      | _ => x ^^^ y
+    pure (Frac.norm z 1)
 
 mutual
 /-- A value `[..]`, `#n` or a number, with an optional sign before it. -/
@@ -389,7 +419,10 @@ partial def termRest (vars : List (Nat × Frac)) (v : Frac) (cs : List Char) :
     let s : Int := if w.1 < 0 then -1 else 1
     termRest vars (Frac.norm (s * v.1 * w.2) (v.2 * w.1.natAbs)) r'
   | c1 :: c2 :: c3 :: r =>
-    if (String.ofList [c1, c2, c3]).toUpper == "MOD" then do
+    if (String.ofList [c1, c2, c3]).toUpper == "AND" then do
+      let (w, r') ← primary vars r
+      termRest vars (← bitOp "AND" v w) r'
+    else if (String.ofList [c1, c2, c3]).toUpper == "MOD" then do
       let (w, r') ← primary vars r
       if w.1 == 0 then throw "a division by zero in an expression (MOD)"
       -- a MOD b = a - b * floor (a / b), with a = p / q and b = r / s
@@ -416,6 +449,17 @@ partial def exprRest (vars : List (Nat × Frac)) (v : Frac) (cs : List Char) :
   | '-' :: r => do
     let (w, r') ← term vars r
     exprRest vars (Frac.norm (v.1 * w.2 - w.1 * v.2) (v.2 * w.2)) r'
+  | c1 :: c2 :: r =>
+    if (String.ofList [c1, c2]).toUpper == "OR" then do
+      let (w, r') ← term vars r
+      exprRest vars (← bitOp "OR" v w) r'
+    else match r with
+    | c3 :: r3 =>
+      if (String.ofList [c1, c2, c3]).toUpper == "XOR" then do
+        let (w, r') ← term vars r3
+        exprRest vars (← bitOp "XOR" v w) r'
+      else pure (v, cs)
+    | _ => pure (v, cs)
   | _ => pure (v, cs)
 end
 
@@ -1112,10 +1156,31 @@ def labelOf (raw : String) : Option Nat :=
       (String.ofList (r.takeWhile Char.isDigit)).toNat? else none
   | [] => none
 
-/-- A condition `[a EQ b]` (or `NE`, `GT`, `LT`, `GE`, `LE`), exact, and the rest of the line. -/
-def condition (vars : List (Nat × Frac)) (cs : List Char) : Except String (Bool × List Char) := do
+/-- A condition `[a EQ b]` (or `NE`, `GT`, `LT`, `GE`, `LE`), exact, and the rest of the line.
+Conditions in brackets may be joined: `[[#1 GT 0] AND [#2 LT 5]]` (`AND`, `OR`, `XOR`). -/
+partial def condition (vars : List (Nat × Frac)) (cs : List Char) :
+    Except String (Bool × List Char) := do
   match cs.dropWhile (· == ' ') with
   | '[' :: r =>
+    if (r.dropWhile (· == ' ')).head? == some '[' then
+      let (b, r1) ← condition vars r
+      let rec more (b : Bool) (r1 : List Char) (fuel : Nat) : Except String (Bool × List Char) :=
+        match fuel with
+        | 0 => throw "a condition is too long"
+        | fuel + 1 =>
+        match r1.dropWhile (· == ' ') with
+        | ']' :: r4 => pure (b, r4)
+        | rest =>
+          let (op, r2) := rest.span Char.isAlpha
+          if op.isEmpty then throw "a condition [[a EQ b] AND [c EQ d]] is not closed by ]" else
+          match (String.ofList op).toUpper with
+          | "AND" | "OR" | "XOR" => do
+            let (b2, r3) ← condition vars r2
+            let o := (String.ofList op).toUpper
+            more (if o == "AND" then b && b2 else if o == "OR" then b || b2 else b != b2) r3 fuel
+          | _ => throw "conditions are joined by AND, OR or XOR"
+      more b r1 100
+    else
     let (a, r1) ← expr vars r
     let (op, r2) := (r1.dropWhile (· == ' ')).span Char.isAlpha
     let (b, r3) ← expr vars r2
@@ -1215,6 +1280,34 @@ partial def runLines (cfg : Cfg) (subs : List Sub) (depth : Nat) (lines : Array 
     let ws ← lineWords n raw
     if ws.isEmpty then continue
     if hasM ws 99 then fail n "M99 outside the end of a subprogram"
+    if ws.any (fun (c, s) => c == 'G' && milli s == some 65000) then
+      if ws.any (fun (c, s) => c == 'M' || (c == 'G' && milli s != some 65000)) then
+        fail n "G65 with another G or M code on the same line"
+      let some (_, ps) := ws.find? (·.1 == 'P')
+        | fail n "G65 without P (the number of the macro)"
+      let p ← wholeWord n 'P' ps
+      let times ← match ws.find? (·.1 == 'L') with
+        | some (_, ls) => wholeWord n 'L' ls
+        | none => pure 1
+      let some sp := subs.lookup p
+        | fail n s!"G65 P{p}: no macro with this number after the end of the program"
+      if depth + 1 > subDepth then fail n "macros and subprograms call each other too deep"
+      let mut args : List (Nat × Frac) := []
+      for (c, s) in ws do
+        if c == 'G' || c == 'P' || c == 'L' || c == 'N' then continue
+        let some k := macroArg c |
+          fail n s!"G65 with the word {c}{s}: the letters of the arguments \
+          are A B C D E F H I J K M Q R S T U V W X Y Z"
+        let some m := milli s | fail n s!"G65: {c}{s} is not a number with at most 3 decimals"
+        if args.any (·.1 == k) then fail n s!"G65: the letter {c} is given twice"
+        args := (k, Frac.norm m 1000) :: args
+      -- the variables #1 to #33 are the local ones of a macro: a call gets its own
+      let saved := r.vars.filter (·.1 ≤ 33)
+      r := { r with vars := args ++ r.vars.filter (33 < ·.1) }
+      for _ in [0:times] do
+        r ← runLines cfg subs (depth + 1) sp r
+      r := { r with vars := r.vars.filter (33 < ·.1) ++ saved }
+      continue
     if hasM ws 98 then
       for (c, s) in ws do
         unless c == 'M' || c == 'P' || c == 'L' || c == 'N' do

@@ -96,10 +96,16 @@ protected can be a stack of such obstacles.
 * Parameters: a line `#1 = 10` (alone on its line) sets `#1` to `#199` or `#500` to `#999`; a word may then
   be `X#1`, `X-#1` or `X[#1 * 2 + 5]` (`+ - * /` and brackets). The values are exact fractions: one that
   has more than three decimals where it is used (`#1 = 1/3`, then `X#1`) is refused. A parameter is global
-  (a subprogram changes it for the caller) and one that is not set is refused.
+  (a subprogram changes it for the caller, except `#1` to `#33` in a macro, below) and one that is not set is refused.
 * Control: `GOTO 20`, `IF [#1 LT 5] GOTO 20`, `IF [#1 EQ 1] THEN #2 = 7`, `WHILE [#1 LT 3] DO1` ... `END1`
   (`EQ NE GT LT GE LE`; a line is `N20 ...`; a `GOTO` stays in its program or subprogram). The checker runs
   the program: a loop is run line by line, so a program that runs more than 2 000 000 lines is refused.
+* `AND`, `OR`, `XOR` between values (`X[12 AND 10]`, whole numbers that are not negative, bit by bit) and between
+  conditions (`IF [[#1 GT 0] AND [#1 LT 5]] GOTO 20`).
+* `G65 P9001 A2 B3` calls the subprogram `O9001` as a macro, `L` times if given. The letters of the arguments set the
+  local variables (`A` is `#1`, `B` is `#2`, `C` is `#3`, `I` is `#4`, `J` `K` `#5` `#6`, `D` `#7`, `E` `#8`, `F` `#9`,
+  `H` `#11`, `M` `#13`, `Q` `#17`, `R` to `W` `#18` to `#23`, `X` `Y` `Z` `#24` to `#26`); `#1` to `#33` are the macro's
+  own, and the caller finds its own back after `G65`. `G66` (a modal call) is refused.
 * Functions in brackets: `ABS FIX FUP ROUND MOD`, and `SQRT SIN COS TAN ASIN ACOS ATAN` (angles in degrees) where the
   result is a fraction (`SQRT[16]`, `SIN[30]`, `ACOS[0.5]`); `SQRT[2]` is refused.
 * Parameters of the controller that may be read: `#5001` to `#5003` (where the previous move ended, in the
@@ -109,8 +115,8 @@ protected can be a stack of such obstacles.
 * `G76` (fine boring) and `G87` (back boring), with `Q` the shift of the tool: the controller chooses its direction
   (a parameter), so the tip is taken **anywhere in the square of side 2 Q** round the axis, at the heights that it covers.
 
-**Everything else is refused**, with its line: `line 9: G88 is not in the subset`. The other cycles, `AND OR XOR`,
-macro calls (`G65`), the other parameters of the controller and the other axes are refused, and may stay so. `G43` is accepted, and the programmed `Z` is taken as the position
+**Everything else is refused**, with its line: `line 9: G88 is not in the subset`. The other cycles, `BIN`,
+modal macro calls (`G66`), the other parameters of the controller and the other axes are refused, and may stay so. `G43` is accepted, and the programmed `Z` is taken as the position
 of the tool tip: that tool length compensation is right is an assumption (see below).
 
 ## What is proved (`VerifiedCncProgram.safe`)
