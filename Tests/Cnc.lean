@@ -46,11 +46,9 @@ def refused (s : String) : Option String := match parse cfg s with
   | .ok _ => none
 
 /- Everything that is not in the subset is refused, with its line. -/
-#guard refused "G21\nG76" ==
-  some "line 2: G76 is not in the subset (the other canned cycles, G76 and G87, and macros are \
-  not read yet)"
-#guard refused "G20\nG0 X1" == some "line 1: G20 (inches) is not in the subset: write the program \
-  in millimetres, G21"
+#guard refused "G21\nG88" ==
+  some "line 2: G88 is not in the subset (the cycles G77, G88 and others, and the codes of other \
+  machines, are not read)"
 #guard refused "G0 X1" == some "line 1: a motion before G21: the unit is not known"
 #guard refused "G21\nG1 X1 Y1" == some "line 2: a cutting move before any feed (F)"
 #guard refused "G21\nG1 X1 F100\nG0 X1.0005" ==
@@ -335,3 +333,58 @@ work origin, from (10, 0) to (0, 10)): the same moves as with I and J from the s
 #guard refused "G21 G54\n#1 = 4 / 0" == some "line 2: a division by zero in an expression"
 #guard refused "G21 G54\n#1 = 4 G0 X1" ==
   some "line 2: a line that sets a parameter has nothing else on it"
+
+/- Inches (`G20`): lengths are rounded to a micrometre, and the tool is made wider by 3 µm. -/
+#guard (run "G20 G54\nG0 X1 Y0 Z0").toOption == some [(2, true, ⟨0, 0, 50000⟩,
+  ⟨125400, 50000, 0⟩, 0, 0)]
+#guard (run "G20 G54\nG0 X0.0001").toOption.map (·.map (·.2.2.2.1.x)) == some [100003]
+#guard (parse cfg "G20 G54\nG0 X1").toOption.map (·.map (·.grow)) == some #[3]
+#guard refused "G91 G20 G0 X1" == some "line 1: G20 with incremental coordinates (G91): the \
+  rounding of each step would add up"
+#guard refused "G20 G54 G91\nG0 X1" == some "line 1: G91 in inches: the rounding of each step \
+  to a micrometre would add up, so incremental coordinates are read in millimetres only"
+#guard refused "G20 G54 G0 X0.00001" ==
+  some "line 1: X0.00001 is not a number of inches with at most 4 decimals"
+
+/- Control: WHILE (three holes, 10 mm apart), IF .. GOTO, IF .. THEN, GOTO. -/
+#guard (run "G21 G54\n#1 = 0\nWHILE [#1 LT 3] DO1\nG0 X[#1 * 10]\n#1 = #1 + 1\nEND1\nM30"
+    ).toOption.map
+    (·.map (·.2.2.2.1.x)) == some [100000, 110000, 120000]
+#guard (run "G21 G54\n#1 = 2\nN10 G0 X#1\n#1 = #1 + 1\nIF [#1 LT 5] GOTO 10\nM30").toOption.map
+    (·.map (·.2.2.2.1.x)) == some [102000, 103000, 104000]
+#guard (run "G21 G54\nGOTO 20\nG0 X1\nN20 G0 X2\nM30").toOption.map
+    (·.map (·.2.2.2.1.x)) == some [102000]
+#guard (run "G21 G54\n#1 = 1\nIF [#1 EQ 1] THEN #2 = 7\nG0 X#2\nM30").toOption.map
+    (·.map (·.2.2.2.1.x)) == some [107000]
+#guard refused "G21 G54\nGOTO 99" ==
+  some "line 2: GOTO 99: no line N99 in this program or subprogram"
+#guard refused "G21 G54\n#1 = 0\nN1 #1 = #1 + 1\nGOTO 1" ==
+  some "line 3: the program runs more lines than the reader allows (a subprogram that calls \
+  itself, or a loop that is too long)"
+#guard refused "G21 G54\nWHILE [1 GT 2] DO1\nG0 X1" == some "line 2: WHILE .. DO1 has no END1"
+#guard refused "G21 G54\nEND1" == some "line 2: END1 without its WHILE .. DO1"
+/- Functions and the parameters of the controller. -/
+#guard (run "G21 G54\nG0 X[SQRT[16] + ABS[-2] + FIX[2.7] + FUP[2.1] + ROUND[2.5]]").toOption.map
+    (·.map (·.2.2.2.1.x)) == some [114000]
+#guard (run "G21 G54\nG0 X[SIN[30] * 10] Y[ACOS[0.5]] Z[7 MOD 3]").toOption.map
+    (·.map (·.2.2.2.1)) == some [⟨105000, 110000, 1000⟩]
+#guard refused "G21 G54\nG0 X[SQRT[2]]" ==
+  some "line 2: SQRT[2/1] is not a number that is exact: the \
+  functions SIN, COS, TAN, ASIN, ACOS, ATAN and SQRT are read where the result is a fraction"
+/- The position at the end of the previous move, in the coordinates of the work (here 5 mm on). -/
+#guard (run "G21 G54\nG0 X5 Y0 Z0\nG0 X[#5001 + 1]").toOption.map (·.map (·.2.2.2.1.x)) ==
+  some [105000, 106000]
+#guard (run "G21 G54\n#1 = #5221\nG0 X#1").toOption.map (·.map (·.2.2.2.1.x)) == some [200000]
+#guard refused "G21 G54\nG0 X#3000" ==
+  some "line 2: #3000 is a variable of the controller, not read"
+
+/- G76 (fine boring) and G87 (back boring): the tool is shifted by Q in a direction that the
+controller chooses, so the tip may be anywhere in the square of side 2 Q round the axis. -/
+#guard (parse cfg "G21 G54 S1000 M3 T1 M6\nG98 G76 X50 Y20 Z-10 R2 Q1 F100").toOption.map
+    (·.map (·.box.length)) == some #[0, 0, 0, 1]
+#guard (parse cfg "G21 G54 S1000 M3 T1 M6\nG98 G87 X50 Y20 Z5 R-10 Q1 F100").toOption.map
+    (·.map (·.box.length)) == some #[0, 1, 0, 1]
+#guard refused "G21 G54 S1000 M3 T1 M6\nG76 X50 Y20 Z-10 R2 F100" ==
+  some "line 2: G76 needs the shift of the tool (Q)"
+#guard refused "G21 G54 S1000 M3 T1 M6\nG87 X50 Y20 Z-10 R2 Q1 F100" ==
+  some "line 2: G87: the plane R (where the tool goes down) must be below Z"

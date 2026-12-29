@@ -22,7 +22,10 @@ skipped.
   line numbers `N`, a program number `O` and lines starting with `%` are ignored.
 * Motion: `G0` (rapid) and `G1` (cutting at the feed `F`), with `X Y Z`. Absolute (`G90`) or
   relative (`G91`). A motion code stays active until another one.
-* Units: `G21`, millimetres, must come before the first motion. `G20` is refused.
+* Units: `G21` (millimetres) or `G20` (inches) must come before the first motion. In inches, every
+  length (`X Y Z I J K R Q F`, at most 4 decimals) is rounded to a micrometre (the feed up) and the
+  tool is made wider by `inchGrow` micrometres; incremental coordinates (`G91`) are read in
+  millimetres only, because the roundings would add up.
 * Work offset: `G54` to `G59`, from the certificate. `G54` is active at the start.
 * Spindle: `S` (whole revolutions per minute), `M3`, `M4`, `M5`. Tools: `T` and `M6`.
 * Arcs `G2`, `G3` in the plane of `X` and `Y` (`G17`), with `I J` (the centre, from the start) or
@@ -43,8 +46,17 @@ skipped.
   line) and used in any word as `#n` or `[expression]` (`+ - * /`, brackets, exact fractions:
   a value is refused if it has more than three decimals where it is used). They are global.
 
-Not read, and refused: inches, `G76` and `G87`, `IF`, `WHILE`, `GOTO`, functions, the
-parameters of the controller, other axes.
+* Control: `GOTO n`, `IF [a EQ b] GOTO n`, `IF [a EQ b] THEN #1 = ..` and `WHILE [..] DOm` ..
+  `ENDm` (`EQ NE GT LT GE LE`, in the program or subprogram that holds them; at most
+  `maxRunLines` lines are run). Functions `SIN COS TAN ASIN ACOS ATAN SQRT ABS FIX FUP ROUND MOD`,
+  where the result is exact. The parameters `#5001` to `#5003` (position in the work), `#5021` to
+  `#5023` (in the machine) and the offsets `#5201`, `#5221`, ... may be read.
+* `G76` and `G87`: the tool is shifted by `Q` in a direction that the controller chooses, so the
+  tip is taken anywhere in the square of side `2 Q` round the axis, over the height that it
+  covers (`Move.box`).
+
+Not read, and refused: the other parameters of the controller (`#3000`, the modal ones, ...),
+`AND OR XOR`, `BIN`, `G65` and other macro calls, other axes.
 
 ## What a number is
 
@@ -236,6 +248,82 @@ def Frac.text? (a : Frac) : Option String :=
 are the controller's own). Their values are global to the program and its subprograms. -/
 def userVar (k : Nat) : Bool := (1 ≤ k && k ≤ 199) || (500 ≤ k && k ≤ 999)
 
+/-- The parameters of the controller that a program may read: the position of the tool in the
+coordinates of the work (`#5001` to `#5003`) and of the machine (`#5021` to `#5023`), the external
+offset (`#5201` to `#5203`, always 0) and the offsets `G54` to `G59` (`#5221` to `#5223`, then
+twenty more for each). A position is where the previous move ended. -/
+def sysReadable (k : Nat) : Bool :=
+  (5001 ≤ k && k ≤ 5003) || (5021 ≤ k && k ≤ 5023) || (5201 ≤ k && k ≤ 5203) ||
+    (5221 ≤ k && k ≤ 5323 && (k - 5221) % 20 ≤ 2)
+
+/-- The largest `n` with `n * n ≤ m`, by Newton's method from above. -/
+partial def natSqrt (m : Nat) : Nat :=
+  if m < 2 then m else go m
+where
+  /-- The steps of the method. -/
+  go (x : Nat) : Nat :=
+    let y := (x + m / x) / 2
+    if y < x then go y else x
+
+/-- The square root of a fraction, if it is a fraction. -/
+def Frac.sqrt? (a : Frac) : Option Frac :=
+  if a.1 < 0 then none else
+    let p := natSqrt a.1.toNat
+    let q := natSqrt a.2
+    if p * p == a.1.toNat && q * q == a.2 then some (Frac.norm p q) else none
+
+/-- The sine of an angle in degrees, where it is a whole number or a half (multiples of 30). -/
+def sinExact? (deg : Frac) : Option Frac :=
+  if deg.2 != 1 then none else
+  match (deg.1 % 360).toNat with
+  | 0 | 180 => some (0, 1)
+  | 30 | 150 => some (1, 2)
+  | 90 => some (1, 1)
+  | 210 | 330 => some (-1, 2)
+  | 270 => some (-1, 1)
+  | _ => none
+
+/-- A function of the language of a program (`SIN`, `COS`, `TAN`, `ASIN`, `ACOS`, `ATAN`, `SQRT`,
+`ABS`, `FIX`, `FUP`, `ROUND`; angles in degrees), at a value. The ones that give a number that is
+not a fraction are read only where the result is exact: `SQRT[4]`, `SIN[30]`, `ACOS[0.5]`. -/
+def applyFn (name : String) (v : Frac) : Except String Frac :=
+  let bad : Except String Frac := throw s!"{name}[{v.1}/{v.2}] is not a number that is exact: \
+    the functions SIN, COS, TAN, ASIN, ACOS, ATAN and SQRT are read where the result is a \
+    fraction"
+  let ok (a : Int) (b : Nat := 1) : Except String Frac := pure (Frac.norm a b)
+  match name with
+  | "ABS" => ok v.1.natAbs v.2
+  | "FIX" => ok (v.1 / (v.2 : Int))
+  | "FUP" => ok (-((-v.1) / (v.2 : Int)))
+  | "ROUND" => ok ((2 * v.1 + v.2) / (2 * (v.2 : Int)))
+  | "SQRT" => match v.sqrt? with
+    | some s => pure s
+    | none => bad
+  | "SIN" => match sinExact? v with
+    | some s => pure s
+    | none => bad
+  | "COS" => match sinExact? (Frac.norm (v.1 + 90 * v.2) v.2) with
+    | some s => pure s
+    | none => bad
+  | "TAN" =>
+    if v.2 != 1 then bad else
+    match (v.1 % 360).toNat with
+    | 0 | 180 => ok 0
+    | 45 | 225 => ok 1
+    | 135 | 315 => ok (-1)
+    | 90 | 270 => throw "TAN of 90 or 270 degrees is not defined"
+    | _ => bad
+  | "ASIN" =>
+    if v == (0, 1) then ok 0 else if v == (1, 2) then ok 30 else if v == (1, 1) then ok 90
+    else if v == (-1, 2) then ok (-30) else if v == (-1, 1) then ok (-90) else bad
+  | "ACOS" =>
+    if v == (1, 1) then ok 0 else if v == (1, 2) then ok 60 else if v == (0, 1) then ok 90
+    else if v == (-1, 2) then ok 120 else if v == (-1, 1) then ok 180 else bad
+  | "ATAN" => if v == (0, 1) then ok 0 else if v == (1, 1) then ok 45
+    else if v == (-1, 1) then ok (-45) else bad
+  | _ => throw s!"{name} is not a function that is read (SIN COS TAN ASIN ACOS ATAN SQRT ABS FIX \
+    FUP ROUND)"
+
 /-- Digits of a number, with the rest of the characters. -/
 def numberChars (cs : List Char) : List Char × List Char :=
   cs.span fun d => d.isDigit || d == '.'
@@ -259,11 +347,23 @@ partial def primary (vars : List (Nat × Frac)) (cs : List Char) :
     match (String.ofList ds).toNat? with
     | none => throw "# needs the number of a parameter (#1, #2, ...)"
     | some k =>
-      if !userVar k then throw s!"#{k} is a variable of the controller, not read"
+      if !(userVar k || sysReadable k) then
+        throw s!"#{k} is a variable of the controller, not read"
       else match vars.lookup k with
         | some v => pure (v, r')
         | none => throw s!"#{k} is used before it is set"
   | cs' =>
+    if cs'.head?.any Char.isAlpha then do
+      let (nm, r') := cs'.span Char.isAlpha
+      let name := (String.ofList nm).toUpper
+      match r' with
+      | '[' :: r'' =>
+        let (v, r3) ← expr vars r''
+        match r3.dropWhile (· == ' ') with
+        | ']' :: r4 => pure (← applyFn name v, r4)
+        | _ => throw s!"a [ is not closed by ] after {name}"
+      | _ => throw s!"{name} in an expression: a function is written with brackets, SQRT[4]"
+    else
     let (ds, r') := numberChars cs'
     match scaled 3 (String.ofList ds) with
     | some m => if ds.isEmpty then throw "a number was expected in an expression"
@@ -288,6 +388,16 @@ partial def termRest (vars : List (Nat × Frac)) (v : Frac) (cs : List Char) :
     if w.1 == 0 then throw "a division by zero in an expression"
     let s : Int := if w.1 < 0 then -1 else 1
     termRest vars (Frac.norm (s * v.1 * w.2) (v.2 * w.1.natAbs)) r'
+  | c1 :: c2 :: c3 :: r =>
+    if (String.ofList [c1, c2, c3]).toUpper == "MOD" then do
+      let (w, r') ← primary vars r
+      if w.1 == 0 then throw "a division by zero in an expression (MOD)"
+      -- a MOD b = a - b * floor (a / b), with a = p / q and b = r / s
+      let num : Int := v.1 * w.2
+      let den : Int := (v.2 : Int) * w.1
+      let fl : Int := if den < 0 then (-num) / (-den) else num / den
+      termRest vars (Frac.norm (v.1 * w.2 - w.1 * fl * (v.2 : Int)) (v.2 * w.2)) r'
+    else pure (v, cs)
   | _ => pure (v, cs)
 
 /-- A sum of products. -/
@@ -343,7 +453,12 @@ partial def blankExprs (cs : List Char) (depth : Nat) (acc : List Char) : List C
 -/
 def assignment? (vars : List (Nat × Frac)) (raw : String) :
     Except String (Option (Nat × Frac)) :=
-  match raw.toList.dropWhile (· == ' ') with
+  let cs := raw.toList.dropWhile (· == ' ')
+  let cs := match cs with
+    | c :: r => if (c == 'N' || c == 'n') && r.head?.any Char.isDigit then
+        (r.dropWhile Char.isDigit).dropWhile (· == ' ') else cs
+    | [] => cs
+  match cs with
   | '#' :: r =>
     let (ds, r') := r.span Char.isDigit
     match (String.ofList ds).toNat?, r'.dropWhile (· == ' ') with
@@ -407,6 +522,8 @@ structure St where
   pending : Option Nat
   /-- Whether `G21` was given. -/
   metric : Bool
+  /-- Whether the program is in inches (`G20`): lengths are rounded to a micrometre. -/
+  inch : Bool := false
   /-- Whether `M2` or `M30` was read. -/
   ended : Bool
   /-- The canned cycle that is on, if any. -/
@@ -436,6 +553,15 @@ def fail {α : Type} (n : Nat) (m : String) : Except String α := .error s!"line
 /-- A whole number of units from a number in thousandths, or `none`. -/
 def whole? (v : Int) : Option Nat := if v % 1000 == 0 && 0 ≤ v then some (v / 1000).toNat else none
 
+/-- The most that a length read in inches can differ from the true one, per coordinate, after
+its rounding to a micrometre: half a micrometre. In a program in inches the tool is made wider,
+and the travel smaller, by `inchGrow` micrometres: three, for a point, a centre and a radius. -/
+def inchGrow : Int := 3
+
+/-- The growth of the tool and of the walls of the travel for a move: the cutter compensation, and
+the rounding of lengths in inches. -/
+def St.moveGrow (st : St) : Int := st.grow + if st.inch then inchGrow else 0
+
 /-- The moves between waypoints (rapid or cutting, and whether it is a move in the hole that the
 tool has just cut), from `p`; a waypoint where the tool already is gives no move. -/
 def legs (n : Nat) (st : St) (feed : Int) (rpm : Nat) (p : P3) (ws : List (Bool × Bool × P3)) :
@@ -445,8 +571,8 @@ def legs (n : Nat) (st : St) (feed : Int) (rpm : Nat) (p : P3) (ws : List (Bool 
   for (rapid, cut, b) in ws do
     if p != b then
       out := out.push
-        ⟨n, rapid, p, b, if rapid then 0 else feed, st.spinning, rpm, st.tool, cut, none, st.grow,
-          []⟩
+        ⟨n, rapid, p, b, if rapid then 0 else feed, st.spinning, rpm, st.tool, cut, none,
+          st.moveGrow, []⟩
       p := b
   return (p, out)
 
@@ -513,6 +639,18 @@ def arcBoxesUV (cu cv au av bu bv : Int) (ccw : Bool) (big margin : Int) :
       max p.2 q.2 + margin)]
   return out
 
+/-- The words that are lengths (and so are in inches after `G20`): the axes, the centre and the
+radius of an arc, the depth `Q` of a cycle, and the feed. -/
+def isLength (c : Char) : Bool := "XYZIJKRQF".toList.contains c
+
+/-- The length in the text `s`, in inches with at most four decimals, in micrometres, and whether
+it is exact (`1 in = 25.4 mm`, so `0.0001 in = 2.54` µm). Rounded to the nearest, except the
+feed, which is rounded up (a program is never taken slower than it is). -/
+def inchMicro (up : Bool) (s : String) : Option (Int × Bool) :=
+  (scaled 4 s).map fun v =>
+    let p := v * 254
+    (if up then (p + 99) / 100 else (2 * p + 100) / 200, p % 100 == 0)
+
 /-- What one line does: the new state and the moves so far. -/
 def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Array Move) :
     Except String (St × Array Move) := do
@@ -543,7 +681,16 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
   let mut comp := false
   let mut ms : List Nat := []
   for (c, s) in ws do
-    let some v := milli s | fail n s!"{c}{s} is not a number with at most 3 decimals"
+    let v ← if st.inch && isLength c then
+        match inchMicro (c == 'F') s with
+        | some (v, exact) =>
+          if c == 'Q' && !exact then
+            fail n s!"Q{s}: a depth of a peck in inches must be a whole number of micrometres"
+          else pure v
+        | none => fail n s!"{c}{s} is not a number of inches with at most 4 decimals"
+      else match milli s with
+        | some v => pure v
+        | none => fail n s!"{c}{s} is not a number with at most 3 decimals"
     match c with
     | 'N' | 'O' => pure ()
     | 'X' => tx := some v
@@ -588,7 +735,7 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
           motion := true
           cancel := true
           st := { st with mode := some (if g == 2 then .cw else .ccw) }
-        | 73 | 74 | 81 | 82 | 83 | 84 | 85 | 86 | 89 =>
+        | 73 | 74 | 76 | 81 | 82 | 83 | 84 | 85 | 86 | 87 | 89 =>
           if motion then fail n "two motion codes (G0, G1, G81 ...) on one line"
           motion := true
           cycleCode := some g
@@ -615,17 +762,23 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
           | none => fail n s!"G{g}: the certificate gives no reach for cutter compensation (the \
               largest distance between the tool axis and the programmed point)"
         | 43 => g43 := true
-        | 20 => fail n "G20 (inches) is not in the subset: write the program in millimetres, G21"
-        | 21 => st := { st with metric := true }
+        | 20 =>
+          unless st.absolute do fail n "G20 with incremental coordinates (G91): the rounding of \
+            each step would add up"
+          st := { st with metric := true, inch := true }
+        | 21 => st := { st with metric := true, inch := false }
         | 90 => st := { st with absolute := true }
-        | 91 => st := { st with absolute := false }
+        | 91 =>
+          if st.inch then fail n "G91 in inches: the rounding of each step to a micrometre would \
+            add up, so incremental coordinates are read in millimetres only"
+          st := { st with absolute := false }
         | 54 | 55 | 56 | 57 | 58 | 59 =>
           if st.shifted then fail n s!"G{g} after G92: controllers differ on whether the shift of \
             G92 stays"
           let some o := st.table.lookup g | fail n s!"G{g}: the certificate gives no offset for it"
           st := { st with off := some o, offNum := some g }
-        | _ => fail n s!"G{g} is not in the subset (the other canned cycles, G76 and G87, and \
-            macros are not read yet)"
+        | _ => fail n s!"G{g} is not in the subset (the cycles G77, G88 and others, and the \
+            codes of other machines, are not read)"
     | _ => fail n s!"the word {c}{s} is not in the subset"
   if g64 then
     -- G64 P.. Q..: the tolerance of the path, of no effect on the moves
@@ -731,7 +884,10 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
     if tx.isSome || ty.isSome then
       let some zz := c.z | fail n "a canned cycle without a depth (Z)"
       let some rr := c.r | fail n "a canned cycle without a plane of return (R)"
-      unless zz < rr do fail n "the depth Z of a canned cycle must be below its plane R"
+      if c.code == 87 then
+        unless rr < zz do fail n "G87: the plane R (where the tool goes down) must be below Z"
+      else
+        unless zz < rr do fail n "the depth Z of a canned cycle must be below its plane R"
       let mut clr := 0
       if c.code == 83 || c.code == 73 then
         match c.q with
@@ -744,6 +900,30 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
       let (feed, rpm) ← cutting
       let hx := tx.map (· + off.x) |>.getD st.pos.x
       let hy := ty.map (· + off.y) |>.getD st.pos.y
+      if c.code == 76 || c.code == 87 then
+        -- boring with a shift of the tool by `Q` in a direction that the controller chooses:
+        -- while it is shifted, the tip may be anywhere in the square of side 2 Q round the axis
+        let some q := c.q | fail n s!"G{c.code} needs the shift of the tool (Q)"
+        unless 0 < q do fail n s!"G{c.code}: Q must be positive"
+        let shifted (a b : P3) (lo hi : Int) : Move :=
+          ⟨n, false, a, b, feed, st.spinning, rpm, st.tool, false, none, st.moveGrow,
+            [(⟨hx - q, hy - q, lo⟩, ⟨hx + q, hy + q, hi⟩)]⟩
+        if c.code == 76 then
+          -- down at the feed, then shifted and out
+          let back := if st.retractR then rr else max c.init rr
+          let r := legs n st feed rpm st.pos (holeWaypoints st c zz rr hx hy clr).dropLast
+          st := { st with pos := ⟨hx, hy, back⟩ }
+          return (st, (out ++ r.2).push (shifted r.1 ⟨hx, hy, back⟩ zz back))
+        else
+          -- shifted down to R, back to the axis, up at the feed to Z, shifted and out
+          let top := max st.pos.z zz
+          let up := if st.pos.z < top then [(true, false, (⟨st.pos.x, st.pos.y, top⟩ : P3))] else []
+          let r1 := legs n st feed rpm st.pos (up ++ [(true, false, ⟨hx, hy, top⟩)])
+          let down := shifted ⟨hx, hy, top⟩ ⟨hx, hy, rr⟩ rr top
+          let r2 := legs n st feed rpm ⟨hx, hy, rr⟩ [(false, false, ⟨hx, hy, zz⟩)]
+          let out2 := ((out ++ r1.2).push down) ++ r2.2
+          st := { st with pos := ⟨hx, hy, top⟩ }
+          return (st, out2.push (shifted ⟨hx, hy, zz⟩ ⟨hx, hy, top⟩ zz top))
       let r := legs n st feed rpm st.pos (holeWaypoints st c zz rr hx hy clr)
       st := { st with pos := r.1 }
       return (st, out ++ r.2)
@@ -762,7 +942,7 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
       let rapid := mo == .rapid
       let (feed, rpm) ← if rapid then do pure (0, ← rpmOf) else cutting
       let mv : Move := ⟨n, rapid, st.pos, tgt, feed, st.spinning, rpm, st.tool, false, none,
-        st.grow, []⟩
+        st.moveGrow, []⟩
       st := { st with pos := tgt }
       if mv.a != mv.b then return (st, out.push mv)
     | .cw | .ccw =>
@@ -836,7 +1016,7 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
       let (feed, rpm) ← cutting
       if st.plane == 0 then
         let mv : Move := ⟨n, false, st.pos, tgt, feed, st.spinning, rpm, st.tool, false,
-          some ⟨⟨cu, cv⟩, mo == .ccw, pad⟩, st.grow, []⟩
+          some ⟨⟨cu, cv⟩, mo == .ccw, pad⟩, st.moveGrow, []⟩
         st := { st with pos := tgt }
         return (st, out.push mv)
       -- an arc in a plane that holds `z`: boxes round the pieces of the arc
@@ -847,7 +1027,7 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
           if st.plane == 1 then ((⟨v0, wlo, u0⟩ : P3), (⟨v1, whi, u1⟩ : P3))
           else ((⟨wlo, u0, v0⟩ : P3), (⟨whi, u1, v1⟩ : P3))
       let mv : Move := ⟨n, false, st.pos, tgt, feed, st.spinning, rpm, st.tool, false, none,
-        st.grow, boxes⟩
+        st.moveGrow, boxes⟩
       st := { st with pos := tgt }
       return (st, out.push mv)
   return (st, out)
@@ -888,23 +1068,148 @@ def wholeWord (n : Nat) (c : Char) (s : String) : Except String Nat := do
 def hasM (ws : List (Char × String)) (k : Nat) : Bool :=
   ws.any fun (c, s) => c == 'M' && (milli s == some (k * 1000 : Int))
 
+/-- The parameters of the controller at this moment, as values in the unit of the program. -/
+def sysVars (st : St) : List (Nat × Frac) :=
+  let d : Nat := if st.inch then 25400 else 1000
+  let mm (v : Int) : Frac := Frac.norm v d
+  let off : P3 := st.off.getD ⟨0, 0, 0⟩
+  [(5001, mm (st.pos.x - off.x)), (5002, mm (st.pos.y - off.y)), (5003, mm (st.pos.z - off.z)),
+   (5021, mm st.pos.x), (5022, mm st.pos.y), (5023, mm st.pos.z),
+   (5201, (0, 1)), (5202, (0, 1)), (5203, (0, 1))] ++
+  st.table.flatMap fun (g, o) =>
+    [(5221 + 20 * (g - 54), mm o.x), (5222 + 20 * (g - 54), mm o.y), (5223 + 20 * (g - 54), mm o.z)]
+
+/-- The line `raw` with a text error given its number. -/
+def atLine {α : Type} (n : Nat) (x : Except String α) : Except String α :=
+  x.mapError fun e => s!"line {n}: {e}"
+
+/-- A line that is a statement of control: its keyword (`IF`, `WHILE`, `GOTO`, `END`, in capitals)
+and the rest of the line, after an optional line number `N`. -/
+def ctlHead (raw : String) : Option (String × List Char) :=
+  let cs := raw.toList.dropWhile (· == ' ')
+  let cs := match cs with
+    | c :: r => if (c == 'N' || c == 'n') && r.head?.any Char.isDigit then
+        (r.dropWhile Char.isDigit).dropWhile (· == ' ') else cs
+    | [] => cs
+  let (al, rest) := cs.span Char.isAlpha
+  let kw := (String.ofList al).toUpper
+  if kw == "IF" || kw == "WHILE" || kw == "GOTO" || kw == "END" then some (kw, rest) else none
+
+/-- Whether a line sets a parameter (`#1 = ..`) or is a statement of control: such a line is not
+split into words before its values are known. -/
+def startsControl (raw : String) : Bool :=
+  let cs := raw.toList.dropWhile (· == ' ')
+  let cs := match cs with
+    | c :: r => if (c == 'N' || c == 'n') && r.head?.any Char.isDigit then
+        (r.dropWhile Char.isDigit).dropWhile (· == ' ') else cs
+    | [] => cs
+  cs.head? == some '#' || (ctlHead raw).isSome
+
+/-- The number `N` of a line (`N10 G0 X1`), if it has one. -/
+def labelOf (raw : String) : Option Nat :=
+  match raw.toList.dropWhile (· == ' ') with
+  | c :: r => if (c == 'N' || c == 'n') && r.head?.any Char.isDigit then
+      (String.ofList (r.takeWhile Char.isDigit)).toNat? else none
+  | [] => none
+
+/-- A condition `[a EQ b]` (or `NE`, `GT`, `LT`, `GE`, `LE`), exact, and the rest of the line. -/
+def condition (vars : List (Nat × Frac)) (cs : List Char) : Except String (Bool × List Char) := do
+  match cs.dropWhile (· == ' ') with
+  | '[' :: r =>
+    let (a, r1) ← expr vars r
+    let (op, r2) := (r1.dropWhile (· == ' ')).span Char.isAlpha
+    let (b, r3) ← expr vars r2
+    match r3.dropWhile (· == ' ') with
+    | ']' :: r4 =>
+      let l : Int := a.1 * (b.2 : Int)
+      let h : Int := b.1 * (a.2 : Int)
+      let res ← match (String.ofList op).toUpper with
+        | "EQ" => pure (l == h)
+        | "NE" => pure (l != h)
+        | "GT" => pure (h < l)
+        | "LT" => pure (l < h)
+        | "GE" => pure (h ≤ l)
+        | "LE" => pure (l ≤ h)
+        | _ => throw "a condition is [a EQ b], with NE, GT, LT, GE or LE"
+      pure (res, r4)
+    | _ => throw "a condition [a EQ b] is not closed by ]"
+  | _ => throw "a condition is written in brackets, [#1 LT 5]"
+
+/-- The digits that follow the first `key` (in capitals) of a text, as a number. -/
+def numberAfter (key : String) (text : String) : Option Nat :=
+  let digits (s : String) : Option Nat :=
+    (String.ofList ((s.toList.dropWhile (· == ' ')).takeWhile Char.isDigit)).toNat?
+  if key.isEmpty then digits text
+  else match text.toUpper.splitOn key with
+  | _ :: rest :: _ => digits rest
+  | _ => none
+
 /-- Run the lines of a program or subprogram, in order. A call `M98 P.. L..` runs the subprogram
 (`L` times, once if there is no `L`); `M99` is not part of a body. -/
 partial def runLines (cfg : Cfg) (subs : List Sub) (depth : Nat) (lines : Array (Nat × String))
     (r : Run) : Except String Run := do
   let mut r := r
-  for (n, raw) in lines do
-    if r.st.ended || raw.startsWith "%" then continue
+  let mut pc := 0
+  while pc < lines.size do
+    let (n, raw) := lines[pc]!
+    pc := pc + 1
+    if r.st.ended then break
+    if raw.startsWith "%" then continue
     r := { r with count := r.count + 1 }
     if maxRunLines < r.count then fail n "the program runs more lines than the reader allows \
       (a subprogram that calls itself, or a loop that is too long)"
-    match assignment? r.vars raw with
+    let vars := if raw.contains '#' then r.vars ++ sysVars r.st else r.vars
+    match assignment? vars raw with
     | .error e => fail n e
     | .ok (some (k, v)) =>
       r := { r with vars := (k, v) :: r.vars.filter (·.1 != k) }
       continue
     | .ok none => pure ()
-    let raw ← match substVars r.vars raw.toList [] with
+    if let some (kw, rest) := ctlHead raw then
+      let goto (cs : List Char) : Except String Nat := do
+        let (v, r') ← atLine n (primary vars cs)
+        unless r'.all (· == ' ') && v.2 == 1 && 0 ≤ v.1 do
+          fail n "GOTO needs the number N of a line"
+        let k := v.1.toNat
+        match lines.findIdx? (fun l => labelOf l.2 == some k) with
+        | some i => pure i
+        | none => fail n s!"GOTO {k}: no line N{k} in this program or subprogram"
+      match kw with
+      | "GOTO" => pc ← goto rest
+      | "IF" =>
+        let (b, r1) ← atLine n (condition vars rest)
+        let r1 := r1.dropWhile (· == ' ')
+        let (w, r2) := r1.span Char.isAlpha
+        match (String.ofList w).toUpper with
+        | "GOTO" => if b then pc ← goto r2
+        | "THEN" =>
+          if b then
+            match ← atLine n (assignment? vars (String.ofList r2)) with
+            | some (k, v) => r := { r with vars := (k, v) :: r.vars.filter (·.1 != k) }
+            | none => fail n "IF [..] THEN is followed by a parameter set, #1 = ..."
+        | _ => fail n "IF [..] is followed by GOTO n or THEN #1 = ..."
+      | "WHILE" =>
+        let (b, r1) ← atLine n (condition vars rest)
+        let some m := numberAfter "DO" (String.ofList r1) |
+          fail n "WHILE [..] is followed by DO1 (DO2, DO3)"
+        unless b do
+          let isEnd (l : Nat × String) : Bool := match ctlHead l.2 with
+            | some ("END", e) => numberAfter "" (String.ofList e) == some m
+            | _ => false
+          match lines.findIdx? (fun l => isEnd l) with
+          | some i => pc := i + 1
+          | none => fail n s!"WHILE .. DO{m} has no END{m}"
+      | _ =>
+        let some m := (String.ofList ((rest.dropWhile (· == ' ')).takeWhile Char.isDigit)).toNat?
+          | fail n "END needs the number of its loop, END1"
+        let isWhile (l : Nat × String) : Bool := match ctlHead l.2 with
+          | some ("WHILE", w) => numberAfter "DO" (String.ofList w) == some m
+          | _ => false
+        match (List.range (pc - 1)).reverse.find? (fun i => isWhile lines[i]!) with
+        | some i => pc := i
+        | none => fail n s!"END{m} without its WHILE .. DO{m}"
+      continue
+    let raw ← match substVars vars raw.toList [] with
       | .ok cs => pure (String.ofList cs)
       | .error e => fail n e
     let ws ← lineWords n raw
@@ -945,11 +1250,11 @@ def splitProgram (text : String) : Except String (Array (Nat × String) × List 
     if raw.startsWith "%" then continue
     if inMain then
       main := main.push (n, raw)
-      if (raw.toList.dropWhile (· == ' ')).head? == some '#' then continue
+      if startsControl raw then continue
       let ws ← lineWords n (String.ofList (blankExprs raw.toList 0 []))
       if hasM ws 2 || hasM ws 30 then inMain := false
       continue
-    if (raw.toList.dropWhile (· == ' ')).head? == some '#' then
+    if startsControl raw then
       match cur with
       | some (p, body) => cur := some (p, body.push (n, raw))
       | none => pure ()
