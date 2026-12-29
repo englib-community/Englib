@@ -102,7 +102,8 @@ def polygon_obstacle(name: str, corners, z, stock: bool = False) -> dict:
 
 def cnc_program_certificate(program: str, *, start, offsets: dict, travel, max_feed, spindle,
                             tools, obstacles, tie_to_file: bool = True, rapid=None, home=None,
-                            home2=None, peck_clearance=None, arc_tolerance=None) -> dict:
+                            home2=None, peck_clearance=None, arc_tolerance=None,
+                            cutter_compensation_reach=None) -> dict:
     """A ``cnc-program`` certificate.
 
     ``program``: the text of the G-code. ``start``: where the tool tip is before the first line.
@@ -118,7 +119,10 @@ def cnc_program_certificate(program: str, *, start, offsets: dict, travel, max_f
     ``G28`` and ``G30``. ``peck_clearance``: how far above the depth reached a peck of ``G83``
     starts again (a parameter of the controller, in mm). ``arc_tolerance``: how much the radius of
     an arc may differ between its start and its end (a parameter of the controller, in mm);
-    without it, arcs (``G2``, ``G3``) are refused. The
+    without it, arcs (``G2``, ``G3``) given by ``I`` and ``J`` are refused (an arc given by ``R``
+    does not need it). ``cutter_compensation_reach``: with ``G41``/``G42`` on, the largest distance
+    in the plane between the tool axis and the programmed point (the radius offset and what the
+    controller adds at corners, in mm); without it they are refused. The
     obstacles and their triangles are put in the order of a tree of boxes: the checker is much
     faster with many obstacles."""
     cert = {"kind": "cnc-program", "unit": "mm", "program": program,
@@ -139,6 +143,8 @@ def cnc_program_certificate(program: str, *, start, offsets: dict, travel, max_f
         machine["peckClearance"] = _n(peck_clearance)
     if arc_tolerance is not None:
         machine["arcTolerance"] = _n(arc_tolerance)
+    if cutter_compensation_reach is not None:
+        machine["cutterCompensationReach"] = _n(cutter_compensation_reach)
     if tie_to_file:
         cert["programSha256"] = hashlib.sha256(program.encode("utf-8")).hexdigest()
     return cert

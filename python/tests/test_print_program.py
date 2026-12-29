@@ -61,5 +61,40 @@ class Checker(unittest.TestCase):
         self.assertFalse(verdict(START + "M83\nG1 E-1 F300\nG1 E3 F6000\n")[0])
 
 
+class Part(unittest.TestCase):
+    def test_head_against_printed_material(self):
+        # a tower of 20 layers; the head has a block of 15 mm radius, 5 to 50 mm above the tip
+        def tower(x0, z_start=0.0):
+            lines = []
+            for k in range(1, 21):
+                z = round(z_start + 0.2 * k, 3)
+                lines += [f"G1 Z{z} F600", f"G1 X{x0} Y100 F7200", f"G1 X{x0 + 10} Y100 E0.3 F1500",
+                          f"G1 X{x0 + 10} Y110 E0.3 F1500"]
+            return lines
+
+        def run(second_x, lift=0.2, hop=10, bead=(0.6, 0.2)):
+            program = START.replace("M82", "M83") + "\n".join(
+                tower(50) + [f"G1 Z{4 + hop} F600", f"G1 X{second_x} Y100 F7200"] + tower(second_x)
+            ) + "\n"
+            return check([make(program, bead=bead, head=[(3, 0, 5), (15, 5, 50)],
+                               travel_lift=lift)])[0]
+        self.assertTrue(run(100).ok, run(100).error)
+        near = run(62)
+        self.assertFalse(near.ok)
+        self.assertIn("the head may touch what is already printed", near.error)
+        # a hop that is too low: the nozzle travels too near the top of the first tower
+        low = run(100, hop=0.1)
+        self.assertIn("may touch", low.error)
+        # a bead that is too small for what the program pushes out
+        thin = run(100, bead=(0.1, 0.05))
+        self.assertIn("more plastic than a bead", thin.error)
+
+    def test_producer_checks_its_arguments(self):
+        with self.assertRaises(ValueError):
+            make("G21\n", bead=(0.4, 0.2))
+        with self.assertRaises(ValueError):
+            make("G21\n", travel_lift=0.2)
+
+
 if __name__ == "__main__":
     unittest.main()

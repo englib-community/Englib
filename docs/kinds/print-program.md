@@ -8,8 +8,9 @@ A slicer or a simulator looks at the program in small steps. This certificate sp
 point of every move. Englib reads the G-code itself (the text is in the certificate), so no
 translation by another program is trusted.
 
-It says nothing about the part: not the nozzle against the material already printed, not the
-overhangs and supports, not the quality. Those come later.
+Without `part`, it says nothing about the part: not the nozzle against the material already printed,
+not the overhangs and supports, not the quality. With `part` (below) it also checks the head
+against the material that earlier moves printed. Overhangs and supports come later.
 
 Schema: [`schemas/print-program.schema.json`](../../schemas/print-program.schema.json); definitions:
 `Englib/Manufacturing/Print/Defs.lean`, `Englib/Manufacturing/Print.lean`,
@@ -23,6 +24,7 @@ Schema: [`schemas/print-program.schema.json`](../../schemas/print-program.schema
 | `programSha256` | optional: the SHA-256 of the program file, so that the certificate is tied to it |
 | `start` | where the nozzle is before the first line |
 | `home` | where `G28` brings it |
+| `part` | optional: `bead` (`width`, `height`, mm) and `head` (`cylinders`: `radius`, `bottom`, `top`, heights above the tip of the nozzle; `travelLift`, mm) |
 | `printer` | `volume` (`min`, `max` corners), `maxFeed` (mm/min), `filamentDiameter` (mm), `maxFlow` (mm³/s), `maxHotend`, `maxBed`, `minExtrusionTemp` (degrees), `maxRetraction` (mm of filament) |
 
 ## What is proved
@@ -37,6 +39,30 @@ Schema: [`schemas/print-program.schema.json`](../../schemas/print-program.schema
   (`M109`) for `minExtrusionTemp`. A plain `M104` does not count: it only asks.
 * **Retraction.** The filament pulled back and not yet put back never exceeds `maxRetraction`.
 * **Temperatures.** Every `M104`, `M109`, `M140`, `M190` is between 0 and the limit.
+
+## The head against what is already printed (`part`)
+
+Each move that pushes plastic out (and goes somewhere) leaves a **bead**: the box of its path,
+widened by half the stated `width` on every side, from `height` below the lowest end to the highest
+end. A box holds the bead whatever the direction of the line, and so it holds more than the bead
+(a diagonal line leaves a big box): the check errs on the safe side. The checker draws these boxes
+itself from the program, in the order of the moves, and:
+
+* **The plastic fits.** The plastic of a move (its `dNet`, the section of the filament rounded up
+  with `π < 3.15`) is at most the volume of a bead of the stated width and height along its path.
+  So the stated bead is not smaller than what the program really pushes (and a bead a few
+  tenths of a percent wider than the line is needed, for the rounding of `π`).
+* **The head is clear.** For move number `j`, no cylinder of the `head` (a radius and the heights
+  above the tip) contains a point of a bead of a move before `j`, at any place of the nozzle along
+  the move. Touching is allowed: the nozzle sits on the top of the beads that it lays. A move that
+  goes sideways without pushing plastic out stays `travelLift` higher: it must have gone up (a
+  `Z` hop) first. This is the check that catches the heater block or the gantry hitting a tall
+  part that was printed before (printing one object after the other), or a travel that drags the
+  nozzle through the last layer.
+
+The heights of a move are taken together (the head at its lowest and highest at once), which is
+exact for horizontal and vertical moves and a little strict for oblique ones. Not checked: the
+overhangs, whether each layer rests on the layer below, the quality of the part.
 
 ## The part of G-code that is read
 

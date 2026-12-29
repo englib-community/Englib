@@ -57,15 +57,27 @@ protected can be a stack of such obstacles.
   from the start. An arc with no `X` and `Y`, or whose end is its start, is a whole circle. The
   controller accepts that the radius at the end of an arc differs a little from the radius at its
   start (the path is then a spiral): the certificate gives how much, `machine.arcTolerance`
-  (mm); without it arcs are refused. The form with a radius `R`, `K`, and the planes `G18` and
-  `G19` are refused.
+  (mm); without it arcs given by `I J` are refused. **The form with a radius `R`**: a positive `R`
+  is the shorter arc, a negative one the longer; the centre is computed by the checker from the
+  chord and `R` (whole numbers, a square root rounded down, the centre rounded to the micrometre)
+  and the arc is widened by 2 µm on each side, which covers that rounding; the tolerance is not
+  needed. `K`, and the planes `G18` and `G19`, are refused.
+* **Cutter compensation** `G41`, `G42` (with `D`), ended by `G40`. The controller offsets the path
+  by the radius in its table, and what it adds at corners is not computed here: the certificate
+  gives the largest distance in the plane between the tool axis and the programmed point
+  (`machine.cutterCompensationReach`, mm); without it `G41` and `G42` are refused. While it is on,
+  every cylinder of the tool is wider by that reach and the travel is smaller by it on each side
+  in the plane: the tool is safe wherever it really is within the reach.
+* More cycles: `G73` (peck with a short retraction in the hole; needs `Q` and
+  `peckClearance`), `G84` (tapping), `G85`, `G89` (boring: out at the feed), `G86` (boring: out
+  in a rapid move); the spindle direction and the dwell are not used by the checks.
 * `G4` (a dwell: its `X` or `P` is a time).
-* No effect: `G17 G40 G49 G61 G64 G80 G94`, `G43 H`, `M0 M1 M7 M8 M9`.
+* No effect: `G17 G49 G61 G64 G80 G94`, `G43 H`, `M0 M1 M7 M8 M9`.
 * End: `M2` or `M30`; later lines are not read.
 
 **Everything else is refused**, with its line: `line 9: G18 is not in the subset`. Arcs in the
-other planes, the other canned cycles (`G73`, `G84`, ...), cutter compensation (`G41 G42`), `G92`,
-subprograms and macros come later or never. `G43` is accepted, and the programmed `Z` is taken as the position
+other planes, the other canned cycles (`G74`, `G76`, ...), `G92`, subprograms and macros come
+later or never. `G43` is accepted, and the programmed `Z` is taken as the position
 of the tool tip: that tool length compensation is right is an assumption (see below).
 
 ## What is proved (`VerifiedCncProgram.safe`)

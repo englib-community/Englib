@@ -51,7 +51,8 @@ ANZSRC 2020 `401408`
 
 namespace Englib.Manufacturing.Print
 
-open Englib.Manufacturing.Cnc (P3 OnSeg between_in)
+open Englib.Manufacturing.Cnc (P3 Cyl OnSeg between_in legClear_sound)
+open Englib.Core.Clearance (Prism InTri Tree)
 
 /-- Where the nozzle may be during the move `m`, in micrometres: on the straight line. -/
 def PMove.Reach (m : PMove) (x y z : ℝ) : Prop := OnSeg m.a m.b x y z
@@ -144,5 +145,46 @@ theorem checkPrint_sound {M : PMachine} {moves : Array PMove} {heats : Array Hea
   have := h.2 t ht
   simp only [PMachine.heatOk, Bool.and_eq_true, decide_eq_true_eq] at this
   exact this
+
+/-- The material printed before the moment `now`: a point of the box of a bead (see
+`PMove.beadPrisms`) of a move that came before (`born < now`). -/
+def Material (ps : List Prism) (now : Nat) (x y z : ℝ) : Prop :=
+  ∃ s ∈ ps, s.born < now ∧ (s.lo : ℝ) ≤ z ∧ z ≤ s.hi ∧ InTri s.t x y
+
+/-- **The head is clear of the material printed before the move `j`**: no cylinder of the head,
+lowered by the lift if the move goes sideways without extruding, contains a point of that
+material, at any place of the nozzle along the move. -/
+def PMove.HeadClear (hd : Head) (ps : List Prism) (j : Nat) (m : PMove) : Prop :=
+  ∀ c ∈ hd.cyls, ∀ x y z : ℝ, OnSeg m.a m.b x y z → ∀ x' y' z' : ℝ, Material ps j x' y' z' →
+    ¬ (c.lowered (if m.lifts then hd.lift else 0)).Contains x y z x' y' z'
+
+/-- **Every bead fits, and the head is clear of the material of every earlier move.** If
+`checkPart` says yes (and no cylinder has a negative radius), then for each move, the plastic that
+it pushes out fits in a bead of the stated width and height along its path (the square of
+`dNet · area` is at most the square of `1000 · w · h` times the squared length), and the head is
+clear of the beads of the moves before it. -/
+theorem checkPart_sound {bd : Bead} {hd : Head} {moves : Array PMove}
+    (hr : ∀ c ∈ hd.cyls, 0 ≤ c.r) (h : checkPart bd hd moves = true) :
+    (∀ m ∈ moves, m.extrudes = true →
+      (m.dNet * bd.area) * (m.dNet * bd.area) ≤
+        (1000 * bd.w * bd.h) * (1000 * bd.w * bd.h) * m.len2) ∧
+    ∀ j (hj : j < moves.size), (moves[j]).HeadClear hd (beadPrisms bd moves) j := by
+  unfold checkPart at h
+  simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
+    Array.all_eq_true_iff_forall_mem] at h
+  obtain ⟨⟨⟨hf, hok⟩, hps⟩, hh⟩ := h
+  refine ⟨fun m hm he => ?_, fun j hj => ?_⟩
+  · have := hf m hm
+    simpa [Bead.fits, he] using this
+  · intro c hc x y z hs x' y' z' hmat hcont
+    have hj' := hh j hj
+    simp only [headClear, List.all_eq_true] at hj'
+    have hget : moves[j]! = moves[j] := by simp [hj]
+    rw [hget] at hj'
+    obtain ⟨s, hsm, hn, hlo, hhi, hi⟩ := hmat
+    exact legClear_sound (c := c.lowered (if (moves[j]).lifts then hd.lift else 0))
+      (T := Tree.ofList (beadPrisms bd moves).length (beadPrisms bd moves)) (now := j)
+      (by simpa [Cyl.lowered] using hr c hc) hok (hj' c hc) hs x' y' z'
+      ⟨s, by rw [hps]; exact hsm, hn, hlo, hhi, hi⟩ hcont
 
 end Englib.Manufacturing.Print

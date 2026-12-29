@@ -37,7 +37,8 @@ structure Tri where
   c : Pt
   deriving Inhabited, DecidableEq
 
-/-- A triangle of the plane between two heights. -/
+/-- A triangle of the plane between two heights, which exists from a moment on: `born` counts the
+moves of a program that came before it (0 for what is there from the start: a clamp, a vise). -/
 structure Prism where
   /-- The triangle. -/
   t : Tri
@@ -45,6 +46,8 @@ structure Prism where
   lo : Int
   /-- The highest height. -/
   hi : Int
+  /-- The moment from which it is there (see `Tree.clear`). -/
+  born : Nat := 0
   deriving Inhabited, DecidableEq
 
 /-- A box with sides along the axes. -/
@@ -61,6 +64,8 @@ structure Box where
   z0 : Int
   /-- Highest height. -/
   z1 : Int
+  /-- The earliest moment of birth of the prisms inside. -/
+  b0 : Nat
   deriving Inhabited, DecidableEq
 
 /-- `nx x + ny y`. -/
@@ -104,11 +109,12 @@ def Box.holds (b : Box) (p : Pt) : Bool := b.x0 ≤ p.x && p.x ≤ b.x1 && b.y0 
 
 /-- The box holds the prism. -/
 def Box.holdsPrism (b : Box) (s : Prism) : Bool :=
-  b.holds s.t.a && b.holds s.t.b && b.holds s.t.c && b.z0 ≤ s.lo && s.hi ≤ b.z1
+  b.holds s.t.a && b.holds s.t.b && b.holds s.t.c && b.z0 ≤ s.lo && s.hi ≤ b.z1 && b.b0 ≤ s.born
 
 /-- The first box lies in the second. -/
 def Box.inside (b c : Box) : Bool :=
-  c.x0 ≤ b.x0 && b.x1 ≤ c.x1 && c.y0 ≤ b.y0 && b.y1 ≤ c.y1 && c.z0 ≤ b.z0 && b.z1 ≤ c.z1
+  c.x0 ≤ b.x0 && b.x1 ≤ c.x1 && c.y0 ≤ b.y0 && b.y1 ≤ c.y1 && c.z0 ≤ b.z0 && b.z1 ≤ c.z1 &&
+    c.b0 ≤ b.b0
 
 /-- Every prism of the tree lies in the box `b`, and every node holds what is below it. -/
 def Tree.within (b : Box) : Tree → Bool
@@ -127,21 +133,22 @@ def Tree.ok : Tree → Bool
   max p.x q.x + r ≤ b.x0 || b.x1 + r ≤ min p.x q.x || max p.y q.y + r ≤ b.y0 ||
     b.y1 + r ≤ min p.y q.y
 
-/-- The segment `p q` is at least `r` from every prism of the tree whose heights meet `z0 .. z1`.
-A prism that is wholly above or below does not count. -/
-def Tree.clear (p q : Pt) (r z0 z1 : Int) : Tree → Bool
+/-- The segment `p q` is at least `r` from every prism of the tree that is there at the moment `now`
+(`born < now`) and whose heights overlap the open interval `z0 .. z1`. A prism that is wholly above
+or below (touching included) does not count. -/
+def Tree.clear (p q : Pt) (r z0 z1 : Int) (now : Nat) : Tree → Bool
   | .empty => true
-  | .leaf s => z1 < s.lo || s.hi < z0 || Clearance.clear p q r s.t
-  | .node b l u => z1 < b.z0 || b.z1 < z0 || b.far p q r || l.clear p q r z0 z1 &&
-    u.clear p q r z0 z1
+  | .leaf s => now ≤ s.born || z1 ≤ s.lo || s.hi ≤ z0 || Clearance.clear p q r s.t
+  | .node b l u => now ≤ b.b0 || z1 ≤ b.z0 || b.z1 ≤ z0 || b.far p q r ||
+    l.clear p q r z0 z1 now && u.clear p q r z0 z1 now
 
 /-- The smallest box of the plane that holds a triangle (the heights are not used). -/
 def Tri.box (t : Tri) : Box :=
   ⟨min t.a.x (min t.b.x t.c.x), min t.a.y (min t.b.y t.c.y),
-    max t.a.x (max t.b.x t.c.x), max t.a.y (max t.b.y t.c.y), 0, 0⟩
+    max t.a.x (max t.b.x t.c.x), max t.a.y (max t.b.y t.c.y), 0, 0, 0⟩
 
 /-- The smallest box that holds a prism. -/
-def Prism.box (s : Prism) : Box := { s.t.box with z0 := s.lo, z1 := s.hi }
+def Prism.box (s : Prism) : Box := { s.t.box with z0 := s.lo, z1 := s.hi, b0 := s.born }
 
 /-- Four points with a common denominator: `(x i / d, y i / d)` for `i = 0, 1, 2, 3`, and their
 convex hull (`d > 0`). A segment, a box, a trapezoid: a shape that a tool takes during a move. The
@@ -199,20 +206,22 @@ def clearQ (q : Quad) (r : Int) (t : Tri) : Bool := (q.dirs t).any fun n => apar
   max (max q.y0 q.y1) (max q.y2 q.y3) + r * q.d ≤ b.y0 * q.d ||
   b.y1 * q.d + r * q.d ≤ min (min q.y0 q.y1) (min q.y2 q.y3)
 
-/-- The quad is at least `r` from every prism of the tree whose heights meet `z0 .. z1`. -/
-def Tree.clearQ (q : Quad) (r z0 z1 : Int) : Tree → Bool
+/-- The quad is at least `r` from every prism of the tree that is there at the moment `now` and
+whose heights overlap the open interval `z0 .. z1` (as `Tree.clear`). -/
+def Tree.clearQ (q : Quad) (r z0 z1 : Int) (now : Nat) : Tree → Bool
   | .empty => true
-  | .leaf s => z1 < s.lo || s.hi < z0 || Clearance.clearQ q r s.t
-  | .node b l u => z1 < b.z0 || b.z1 < z0 || b.apartQ q r || l.clearQ q r z0 z1 &&
-    u.clearQ q r z0 z1
+  | .leaf s => now ≤ s.born || z1 ≤ s.lo || s.hi ≤ z0 || Clearance.clearQ q r s.t
+  | .node b l u => now ≤ b.b0 || z1 ≤ b.z0 || b.z1 ≤ z0 || b.apartQ q r ||
+    l.clearQ q r z0 z1 now && u.clearQ q r z0 z1 now
 
 /-- The smallest box that holds two boxes. -/
 def Box.join (a b : Box) : Box :=
-  ⟨min a.x0 b.x0, min a.y0 b.y0, max a.x1 b.x1, max a.y1 b.y1, min a.z0 b.z0, max a.z1 b.z1⟩
+  ⟨min a.x0 b.x0, min a.y0 b.y0, max a.x1 b.x1, max a.y1 b.y1, min a.z0 b.z0, max a.z1 b.z1,
+    min a.b0 b.b0⟩
 
 /-- The box at the top of a tree (an empty box for an empty tree). -/
 def Tree.box : Tree → Box
-  | .empty => ⟨0, 0, 0, 0, 0, 0⟩
+  | .empty => ⟨0, 0, 0, 0, 0, 0, 0⟩
   | .leaf s => s.box
   | .node b _ _ => b
 

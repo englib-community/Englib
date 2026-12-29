@@ -133,6 +133,50 @@ class Checker(unittest.TestCase):
         no_tolerance = run(beside(24.04), quarter, tolerance=None)
         self.assertIn("no radius tolerance", no_tolerance.error)
 
+    def test_arcs_by_radius(self):
+        # the same arcs as above, with R in place of I and J: no tolerance needed
+        def run(clamp, program):
+            return check([make(program, offsets={"G54": (0, 0, 0)}, obstacles=[clamp],
+                               start=(20, 0, 0), rapid="straight",
+                               travel=((-100, -100, -50), (100, 100, 300)))])[0]
+        quarter = "G21 G90 G54\nT1 M6\nM3 S1000\nG3 X0 Y20 R20 F100\nM30\n"
+        long_way = quarter.replace("G3 X0 Y20 R20", "G2 X0 Y20 R-20")
+        on_the_circle = box_obstacle("clamp", (-16, -12), (-16, -12), (-5, 5))
+        self.assertTrue(run(on_the_circle, quarter).ok)
+        self.assertIn("may touch", run(on_the_circle, long_way).error)
+        beside = lambda c: box_obstacle("clamp", (c - 1, c + 1), (c - 1, c + 1), (-5, 5))
+        self.assertTrue(run(beside(24.04), quarter).ok)
+        self.assertFalse(run(beside(16.97), quarter).ok)
+        self.assertIn("less than half the chord", run(
+            beside(24.04), quarter.replace("R20", "R10")).error)
+
+    def test_cutter_compensation_and_more_cycles(self):
+        # a clamp 8 mm from the line of the tool of 6 mm radius: free, until the tool axis may be
+        # up to 3 mm off the programmed line
+        clamp = box_obstacle("clamp", (10, 12), (8, 12), (-5, 5))
+        program = "G21 G90 G54\nT1 M6\nM3 S1000\nG41 D1\nG1 X40 F100\nG40\nM30\n"
+        kw = dict(offsets={"G54": (0, 0, 0)}, obstacles=[clamp], start=(0, 0, 0), rapid="straight",
+                  travel=((-100, -100, -50), (100, 100, 300)))
+        none, small, big = check([make(program, **kw),
+                                  make(program, cutter_compensation_reach=1, **kw),
+                                  make(program, cutter_compensation_reach=3, **kw)])
+        self.assertIn("no reach for cutter compensation", none.error)
+        self.assertTrue(small.ok, small.error)
+        self.assertIn("may touch", big.error)
+        # tapping and boring leave the hole at the feed; G73 needs its peck clearance
+        hole = "G21 G90 G54\nT1 M6\nM3 S1000\nG84 X10 Y10 Z-5 R2 F100\nG80\nM30\n"
+        far = box_obstacle("far", (60, 61), (60, 61), (-5, 5))
+        ok73, no73 = check([
+            make(hole.replace("G84", "G73").replace("R2", "R2 Q2"), peck_clearance=1,
+                 offsets={"G54": (0, 0, 20)}, obstacles=[far], start=(0, 0, 100), rapid="straight"),
+            make(hole.replace("G84", "G73").replace("R2", "R2 Q2"), offsets={"G54": (0, 0, 20)},
+                 obstacles=[far], start=(0, 0, 100), rapid="straight")])
+        self.assertTrue(ok73.ok, ok73.error)
+        self.assertIn("peck clearance", no73.error)
+        tap = check([make(hole, offsets={"G54": (0, 0, 20)}, obstacles=[far], start=(0, 0, 100),
+                          rapid="straight")])[0]
+        self.assertTrue(tap.ok, tap.error)
+
 
 if __name__ == "__main__":
     unittest.main()

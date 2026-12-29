@@ -168,7 +168,11 @@
         },
         "arcTolerance": {
           "$ref": "common.schema.json#/$defs/rat",
-          "description": "How much the radius of an arc may differ between its start and its end (a parameter of the controller), in mm. Without it, arcs are refused."
+          "description": "How much the radius of an arc may differ between its start and its end (a parameter of the controller), in mm. Without it, arcs given by I and J are refused."
+        },
+        "cutterCompensationReach": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "With G41 and G42 on: the largest distance in the plane between the tool axis and the programmed point, in mm. Without it, G41 and G42 are refused."
         }
       }
     },

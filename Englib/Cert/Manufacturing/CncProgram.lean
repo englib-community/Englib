@@ -131,6 +131,10 @@ structure CncMachineLit where
   /-- How much the radius of an arc may differ between its start and its end (a parameter of the
   controller), in millimetres. Without it, arcs are refused. -/
   arcTolerance : Option RatLit := none
+  /-- With cutter compensation on (`G41`, `G42`): the largest distance in the plane between the
+  tool axis and the programmed point (the radius offset and what the controller adds at corners),
+  in millimetres. Without it, `G41` and `G42` are refused. -/
+  cutterCompensationReach : Option RatLit := none
   /-- How its rapid moves go: `"box"` (not known: the default), `"straight"`, or the three axes,
   such as `["z", "x", "y"]`, in the order in which they move one after the other. -/
   rapid : Option Json := none
@@ -264,7 +268,7 @@ def cncObstacles (os : Array CncObstacleLit) : Except String (Array Named) := do
     let hi ← cncMicro o.name o.z[1]!
     unless lo ≤ hi do throw s!"{o.name}: the lowest height is above the highest"
     let mut ps : List Prism := []
-    for t in o.triangles do ps := ps ++ [⟨← cncTriangle o.name t, lo, hi⟩]
+    for t in o.triangles do ps := ps ++ [⟨← cncTriangle o.name t, lo, hi, 0⟩]
     out := out.push ⟨o.name, ps, o.stock.getD false⟩
   pure out
 
@@ -287,7 +291,8 @@ def verifyCncProgram (c : CncProgramLit) : Except String VerifiedCncProgram := d
   let home2 ← c.machine.home2.mapM (cncPoint "home2")
   let peck ← c.machine.peckClearance.mapM (cncMicro "peckClearance")
   let arcTol ← c.machine.arcTolerance.mapM (cncMicro "arcTolerance")
-  let cfg : Cfg := { offsets := offs, start, home, home2, peck, arcTol }
+  let compReach ← c.machine.cutterCompensationReach.mapM (cncMicro "cutterCompensationReach")
+  let cfg : Cfg := { offsets := offs, start, home, home2, peck, arcTol, compReach }
   match hp : parse cfg c.program with
   | .error e => throw e
   | .ok moves =>

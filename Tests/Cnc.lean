@@ -47,8 +47,8 @@ def refused (s : String) : Option String := match parse cfg s with
 
 /- Everything that is not in the subset is refused, with its line. -/
 #guard refused "G21\nG18" ==
-  some "line 2: G18 is not in the subset (arcs in the planes of Z, cutter compensation and the \
-  other canned cycles are not read yet)"
+  some "line 2: G18 is not in the subset (arcs in the planes of Z, subprograms, left-hand tapping \
+  and the other canned cycles are not read yet)"
 #guard refused "G20\nG0 X1" == some "line 1: G20 (inches) is not in the subset: write the program \
   in millimetres, G21"
 #guard refused "G0 X1" == some "line 1: a motion before G21: the unit is not known"
@@ -66,7 +66,7 @@ def refused (s : String) : Option String := match parse cfg s with
 open Englib.Core.Clearance in
 /-- A prism of the tests: a unit square on a base `n`, between heights 0 and 5, as two triangles. -/
 def prismsAt (n : Int) : List Prism :=
-  [⟨⟨⟨n, 0⟩, ⟨n + 1, 0⟩, ⟨n + 1, 1⟩⟩, 0, 5⟩, ⟨⟨⟨n, 0⟩, ⟨n + 1, 1⟩, ⟨n, 1⟩⟩, 0, 5⟩]
+  [⟨⟨⟨n, 0⟩, ⟨n + 1, 0⟩, ⟨n + 1, 1⟩⟩, 0, 5, 0⟩, ⟨⟨⟨n, 0⟩, ⟨n + 1, 1⟩, ⟨n, 1⟩⟩, 0, 5, 0⟩]
 
 open Englib.Core.Clearance in
 /- The tree built from a list holds exactly that list, in order, and its boxes are in order. -/
@@ -78,9 +78,14 @@ open Englib.Core.Clearance in
 open Englib.Core.Clearance in
 /- A move beside a row of prisms: 3 units away is clear for a radius of 2, 1 unit away is not; a
 move above them is clear, whatever the radius. -/
-#guard (Tree.ofList 14 (prismsAt 0)).clear ⟨-3, 0⟩ ⟨-3, 1⟩ 2 0 5 &&
-  !(Tree.ofList 14 (prismsAt 0)).clear ⟨-1, 0⟩ ⟨-1, 1⟩ 2 0 5 &&
-  (Tree.ofList 14 (prismsAt 0)).clear ⟨0, 0⟩ ⟨1, 1⟩ 100 6 9
+#guard (Tree.ofList 14 (prismsAt 0)).clear ⟨-3, 0⟩ ⟨-3, 1⟩ 2 0 5 1 &&
+  !(Tree.ofList 14 (prismsAt 0)).clear ⟨-1, 0⟩ ⟨-1, 1⟩ 2 0 5 1 &&
+  (Tree.ofList 14 (prismsAt 0)).clear ⟨0, 0⟩ ⟨1, 1⟩ 100 6 9 1 &&
+  -- touching from above or below is allowed, and what is not yet there does not count
+  (Tree.ofList 14 (prismsAt 0)).clear ⟨0, 0⟩ ⟨1, 1⟩ 100 5 9 1 &&
+  (Tree.ofList 14 (prismsAt 0)).clear ⟨0, 0⟩ ⟨1, 1⟩ 100 (-3) 0 1 &&
+  !(Tree.ofList 14 (prismsAt 0)).clear ⟨0, 0⟩ ⟨1, 1⟩ 100 4 9 1 &&
+  (Tree.ofList 14 (prismsAt 0)).clear ⟨0, 0⟩ ⟨1, 1⟩ 100 0 9 0
 
 /-- The moves as (rapid, from, to) with the heights, in millimetres, to keep the tests short. -/
 def route (s : String) : Option (List (Bool × (Int × Int × Int) × (Int × Int × Int))) :=
@@ -178,8 +183,6 @@ def arcs (s : String) : Option (List (Bool × Int × Int × Bool)) :=
 
 /- Arcs are refused when they are not read: the form with a radius, a missing tolerance, ends that
 are not on a circle, K, and I or J with a straight move. -/
-#guard refused "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 X0 Y10 R10 F100" ==
-  some "line 3: the radius form (R) of an arc is not read: give I and J"
 #guard refused "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 X0 Y10 F100" ==
   some "line 3: an arc without I and J"
 #guard refused "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 X0 Y12 I-10 J0 F100" ==
@@ -189,3 +192,49 @@ are not on a circle, K, and I or J with a straight move. -/
   some "line 3: K is not read: arcs are in the plane of X and Y (G17)"
 #guard refused "G21 G90 G54 M3 S1000\nG1 X10 Y0 F100 I3" ==
   some "line 2: I and J are read only with G2 or G3"
+
+/- The radius form: from (10, 0) to (0, 10) of the work, counter-clockwise, `R10` is the shorter arc
+with its centre at the work origin, (100, 50) of the machine; `R-10` is the longer one, with its
+centre on the other side of the chord. A clockwise arc has its centre on the other side again. -/
+#guard ((parse cfg "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 X0 Y10 R10 F100").toOption.map fun a =>
+  a.toList.map fun m => m.arc.map fun r => (r.c.x, r.c.y, r.ccw, r.pad)) ==
+  some [none, some (100000, 50000, true, rFormPad)]
+#guard ((parse cfg "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 X0 Y10 R-10 F100").toOption.map fun a =>
+  a.toList.map fun m => m.arc.map fun r => (r.c.x, r.c.y)) ==
+  some [none, some (110000, 60000)]
+#guard ((parse cfg "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG2 X0 Y10 R10 F100").toOption.map fun a =>
+  a.toList.map fun m => m.arc.map fun r => (r.c.x, r.c.y, r.ccw)) ==
+  some [none, some (110000, 60000, false)]
+/- An arc of 180 degrees: the chord is a diameter, the radius is half of it. -/
+#guard ((parse cfg "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 X-10 Y0 R10 F100").toOption.map fun a =>
+  a.toList.map fun m => m.arc.map fun r => (r.c.x, r.c.y)) ==
+  some [none, some (100000, 50000)]
+#guard refused "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 X-10 Y0 R9 F100" ==
+  some "line 3: the radius R is less than half the chord"
+#guard refused "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 R10 F100" ==
+  some "line 3: an arc with R needs a different end (a whole circle needs I and J)"
+#guard refused "G21 G90 G54 M3 S1000\nG0 X10 Y0 Z0\nG3 X0 Y10 R10 I-10 F100" ==
+  some "line 3: an arc with both R and I or J"
+
+/- The other cycles: `G73` retracts a little in the hole, tapping and boring (`G84 G85 G89`) come
+out at the feed, `G86` comes out in a rapid move. -/
+#guard ((parse cfg "G21 G90 G54\nM3 S1000\nG73 X10 Y5 Z-5 R2 Q2 F100").toOption.map fun a =>
+  a.toList.map fun m => (m.rapid, m.a.z, m.b.z)) ==
+  some [(true, 50000, 50000), (true, 50000, 2000), (false, 2000, 0), (true, 0, 1000),
+    (false, 1000, -2000), (true, -2000, -1000), (false, -1000, -4000), (true, -4000, -3000),
+    (false, -3000, -5000), (true, -5000, 50000)]
+#guard ((parse cfg "G21 G90 G54\nM3 S1000\nG85 X10 Y5 Z-5 R2 F100").toOption.map fun a =>
+  a.toList.map fun m => (m.rapid, m.a.z, m.b.z)) ==
+  some [(true, 50000, 50000), (true, 50000, 2000), (false, 2000, -5000), (false, -5000, 2000),
+    (true, 2000, 50000)]
+#guard (parse cfg "G21 G90 G54\nM3 S1000\nG86 X10 Y5 Z-5 R2 F100").toOption.map (·.size) == some 4
+#guard (parse cfg "G21 G90 G54\nM3 S1000\nG84 X10 Y5 Z-5 R2 F100").toOption.map (·.size) == some 5
+
+/- Cutter compensation: refused without a reach in the certificate, and then the moves carry it. -/
+#guard refused "G21 G90 G54\nG40 D1" == some "line 2: D is read only with G41 or G42"
+#guard refused "G21 G90 G54\nG41 D1" ==
+  some "line 2: G41: the certificate gives no reach for cutter compensation (the largest distance \
+    between the tool axis and the programmed point)"
+#guard ((parse { cfg with compReach := some 4000 }
+    "G21 G90 G54 M3 S1000\nG0 X1\nG41 D1\nG1 X5 F100\nG40\nG1 X9").toOption.map fun a =>
+  a.toList.map (·.grow)) == some [0, 4000, 0]

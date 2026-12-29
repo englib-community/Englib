@@ -25,11 +25,17 @@ skipped.
 * Units: `G21`, millimetres, must come before the first motion. `G20` is refused.
 * Work offset: `G54` to `G59`, from the certificate. `G54` is active at the start.
 * Spindle: `S` (whole revolutions per minute), `M3`, `M4`, `M5`. Tools: `T` and `M6`.
-* Without effect: `G17 G40 G49 G80 G94`, `G43 H`, `M0 M1 M7 M8 M9`.
+* Arcs `G2`, `G3` in the plane of `X` and `Y` (`G17`), with `I J` (the centre, from the start) or
+  `R` (the radius: positive for the shorter arc, negative for the longer; the centre is computed
+  without any approximation beyond a micrometre, and the arc is widened by `rFormPad`).
+* Canned cycles `G73 G81 G82 G83 G84 G85 G86 G89` (`G80` ends them, `G98 G99`), `G28 G30 G53 G4`.
+* Cutter compensation `G41 G42` (`G40` ends it), if the certificate gives its reach: the tool
+  axis may then be anywhere within that reach of the programmed point.
+* Without effect: `G17 G49 G61 G64 G94`, `G43 H`, `M0 M1 M7 M8 M9`.
 * End: `M2` or `M30`. Later lines are not read.
 
-Not read yet, and refused: arcs (`G2 G3`), inches, canned cycles, cutter compensation (`G41 G42`),
-returns to the machine's home (`G28 G30 G53`), subprograms, macros, other axes.
+Not read yet, and refused: inches, arcs in the planes of `Z` (`G18 G19`), left-hand tapping and
+the other cycles, subprograms and macros, other axes.
 
 ## What a number is
 
@@ -84,7 +90,17 @@ structure Arc where
   c : Englib.Core.Clearance.Pt
   /-- Counter-clockwise. -/
   ccw : Bool
+  /-- How much wider than the two radii of its ends the arc is taken, on each side, in
+  micrometres: 0 for a centre given by `I` and `J`; `rFormPad` for a centre computed from `R`
+  (the centre is rounded to a whole number of micrometres, so the circle is a little off). -/
+  pad : Int := 0
   deriving Inhabited, DecidableEq, Repr
+
+/-- How much an arc whose centre is computed from its radius (`R`) is widened, in micrometres:
+the centre is rounded to the nearest micrometre (an error under 0.71) and its square root is
+rounded down (an error under 0.01 for a chord of a millimetre), so each distance to the true
+circle's points changes by under 1 on each side, and the two sides make 2. -/
+def rFormPad : Int := 2
 
 /-- One move of the tool tip, in the machine's coordinates. -/
 structure Move where
@@ -110,6 +126,9 @@ structure Move where
   /-- A circular arc (`G2`, `G3`) in the plane of `x` and `y`, with `z` changing in a straight line
   (a helix); `none` for a straight move. -/
   arc : Option Arc := none
+  /-- How far the tool axis may be from the programmed point in the plane while cutter
+  compensation (`G41`, `G42`) is on, in micrometres; 0 when it is off. -/
+  grow : Int := 0
   deriving Inhabited, DecidableEq, Repr
 
 /-- What the program is run on. -/
@@ -128,6 +147,10 @@ structure Cfg where
   /-- How much the radius of an arc at its end may differ from its radius at its start: a
   parameter of the controller, in micrometres. -/
   arcTol : Option Int := none
+  /-- With cutter compensation on (`G41`, `G42`), the largest distance in the plane between the
+  tool axis and the programmed point: the radius offset in the controller's table, and what the
+  controller adds at corners. A parameter of the controller and of the set-up, in micrometres. -/
+  compReach : Option Int := none
   deriving Inhabited
 
 /-- The digits of a number, or `none` if there is another character. -/
@@ -180,7 +203,7 @@ partial def words : List Char → List (Char × String) → Except String (List 
 /-- A canned cycle that is on (`G81`, `G82`, `G83`): its depth, its plane of return and the step of
 a peck, in machine coordinates, and the height at which the cycle began. -/
 structure Cyc where
-  /-- 81, 82 or 83. -/
+  /-- 73, 81, 82, 83, 84, 85, 86 or 89. -/
   code : Nat
   /-- The depth. -/
   z : Option Int
@@ -232,6 +255,8 @@ structure St where
   cycle : Option Cyc := none
   /-- `G99`: a cycle returns to the plane `R`; with `G98` (the default) to where it began. -/
   retractR : Bool := false
+  /-- The reach of the cutter compensation that is on (`G41`, `G42`); 0 when it is off. -/
+  grow : Int := 0
   deriving Inhabited
 
 /-- An error, with the line of the program. -/
@@ -249,7 +274,7 @@ def legs (n : Nat) (st : St) (feed : Int) (rpm : Nat) (p : P3) (ws : List (Bool 
   for (rapid, cut, b) in ws do
     if p != b then
       out := out.push
-        ⟨n, rapid, p, b, if rapid then 0 else feed, st.spinning, rpm, st.tool, cut, none⟩
+        ⟨n, rapid, p, b, if rapid then 0 else feed, st.spinning, rpm, st.tool, cut, none, st.grow⟩
       p := b
   return (p, out)
 
@@ -260,7 +285,7 @@ def holeWaypoints (st : St) (c : Cyc) (z r : Int) (x y : Int) (clr : Int) :
   let mut ws : List (Bool × Bool × P3) := []
   if st.pos.z < r then ws := ws ++ [(true, false, ⟨st.pos.x, st.pos.y, r⟩)]
   ws := ws ++ [(true, false, ⟨x, y, top⟩), (true, false, ⟨x, y, r⟩)]
-  if c.code == 83 then
+  if c.code == 83 || c.code == 73 then
     let q := c.q.getD 1
     let mut depth := r
     for _ in [0:((r - z).toNat / q.toNat + 2)] do
@@ -269,9 +294,15 @@ def holeWaypoints (st : St) (c : Cyc) (z r : Int) (x y : Int) (clr : Int) :
       ws := ws ++ [(false, false, ⟨x, y, next⟩)]
       depth := next
       if next > z then
-        ws := ws ++ [(true, false, ⟨x, y, r⟩), (true, true, ⟨x, y, min r (depth + clr)⟩)]
+        if c.code == 73 then
+          -- a short retraction in the hole, that breaks the chip
+          ws := ws ++ [(true, true, ⟨x, y, min r (depth + clr)⟩)]
+        else
+          ws := ws ++ [(true, false, ⟨x, y, r⟩), (true, true, ⟨x, y, min r (depth + clr)⟩)]
   else
     ws := ws ++ [(false, false, ⟨x, y, z⟩)]
+    -- tapping, boring: the way out is at the feed
+    if c.code == 84 || c.code == 85 || c.code == 89 then ws := ws ++ [(false, false, ⟨x, y, r⟩)]
   let back := if st.retractR then r else max c.init r
   return ws ++ [(true, false, ⟨x, y, back⟩)]
 
@@ -295,6 +326,8 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
   let mut dwell := false
   let mut home : Option Nat := none
   let mut hword := false
+  let mut dword := false
+  let mut comp := false
   let mut ms : List Nat := []
   for (c, s) in ws do
     let some v := milli s | fail n s!"{c}{s} is not a number with at most 3 decimals"
@@ -310,6 +343,7 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
     | 'K' => fail n "K is not read: arcs are in the plane of X and Y (G17)"
     | 'P' => pw := true
     | 'H' => hword := true
+    | 'D' => dword := true
     | 'F' =>
       unless 0 < v do fail n "F: the feed must be positive"
       st := { st with feed := some v }
@@ -335,7 +369,7 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
         motion := true
         cancel := true
         st := { st with mode := some (if g == 2 then .cw else .ccw) }
-      | 81 | 82 | 83 =>
+      | 73 | 81 | 82 | 83 | 84 | 85 | 86 | 89 =>
         if motion then fail n "two motion codes (G0, G1, G81 ...) on one line"
         motion := true
         cycleCode := some g
@@ -345,7 +379,14 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
       | 53 => g53 := true
       | 98 => st := { st with retractR := false }
       | 99 => st := { st with retractR := true }
-      | 17 | 40 | 49 | 61 | 64 | 94 => pure ()
+      | 17 | 49 | 61 | 64 | 94 => pure ()
+      | 40 => st := { st with grow := 0 }
+      | 41 | 42 =>
+        comp := true
+        match cfg.compReach with
+        | some k => st := { st with grow := k }
+        | none => fail n s!"G{g}: the certificate gives no reach for cutter compensation (the \
+            largest distance between the tool axis and the programmed point)"
       | 43 => g43 := true
       | 20 => fail n "G20 (inches) is not in the subset: write the program in millimetres, G21"
       | 21 => st := { st with metric := true }
@@ -354,10 +395,11 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
       | 54 | 55 | 56 | 57 | 58 | 59 =>
         let some o := cfg.offsets.lookup g | fail n s!"G{g}: the certificate gives no offset for it"
         st := { st with off := some o }
-      | _ => fail n s!"G{g} is not in the subset (arcs in the planes of Z, cutter compensation and \
-          the other canned cycles are not read yet)"
+      | _ => fail n s!"G{g} is not in the subset (arcs in the planes of Z, subprograms, left-hand \
+          tapping and the other canned cycles are not read yet)"
     | _ => fail n s!"the word {c}{s} is not in the subset"
   if hword && !g43 then fail n "H is read only with G43"
+  if dword && !comp then fail n "D is read only with G41 or G42"
   for m in ms do
     match m with
     | 0 | 1 | 7 | 8 | 9 => pure ()
@@ -427,14 +469,14 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
       let some rr := c.r | fail n "a canned cycle without a plane of return (R)"
       unless zz < rr do fail n "the depth Z of a canned cycle must be below its plane R"
       let mut clr := 0
-      if c.code == 83 then
+      if c.code == 83 || c.code == 73 then
         match c.q with
-        | some q => unless 0 < q do fail n "G83: Q must be positive"
-        | none => fail n "G83 needs the depth of a peck (Q)"
+        | some q => unless 0 < q do fail n s!"G{c.code}: Q must be positive"
+        | none => fail n s!"G{c.code} needs the depth of a peck (Q)"
         match cfg.peck with
         | some k => clr := k
-        | none => fail n "G83: the certificate gives no peck clearance (a parameter of the \
-            controller)"
+        | none => fail n s!"G{c.code}: the certificate gives no peck clearance (a parameter of \
+            the controller)"
       let (feed, rpm) ← cutting
       let hx := tx.map (· + off.x) |>.getD st.pos.x
       let hy := ty.map (· + off.y) |>.getD st.pos.y
@@ -446,7 +488,7 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
   if !arcMode && (rw.isSome || qw.isSome) then fail n "R and Q are read only in a canned cycle"
   if !arcMode && (iw.isSome || jw.isSome) then fail n "I and J are read only with G2 or G3"
   if pw then fail n "P is read only with G4 or in a canned cycle"
-  if moves || (arcMode && (iw.isSome || jw.isSome)) then
+  if moves || (arcMode && (iw.isSome || jw.isSome || rw.isSome)) then
     let some mo := st.mode | fail n "a motion without G0, G1, G2 or G3"
     let (off, abs) ← needs
     let tgt := target off abs
@@ -454,14 +496,34 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
     | .rapid | .line =>
       let rapid := mo == .rapid
       let (feed, rpm) ← if rapid then do pure (0, ← rpmOf) else cutting
-      let mv : Move := ⟨n, rapid, st.pos, tgt, feed, st.spinning, rpm, st.tool, false, none⟩
+      let mv : Move := ⟨n, rapid, st.pos, tgt, feed, st.spinning, rpm, st.tool, false, none,
+        st.grow⟩
       st := { st with pos := tgt }
       if mv.a != mv.b then return (st, out.push mv)
     | .cw | .ccw =>
-      let some tol := cfg.arcTol
+      let some tol := if rw.isSome then some 0 else cfg.arcTol
         | fail n "G2 and G3: the certificate gives no radius tolerance (a parameter of the \
             controller)"
-      if rw.isSome then fail n "the radius form (R) of an arc is not read: give I and J"
+      if let some rr := rw then
+        -- the radius form: the centre is on the bisector of the chord, rounded to a micrometre
+        if iw.isSome || jw.isSome then fail n "an arc with both R and I or J"
+        if rr == 0 then fail n "an arc of radius 0"
+        let dx := tgt.x - st.pos.x
+        let dy := tgt.y - st.pos.y
+        let dd := dx * dx + dy * dy
+        if dd == 0 then fail n "an arc with R needs a different end (a whole circle needs I and J)"
+        if 4 * rr * rr < dd then fail n "the radius R is less than half the chord"
+        let s : Int := isqrtDown ((4 * rr * rr - dd) * dd).toNat
+        -- a positive radius is the shorter arc: its centre is on the left of a counter-clockwise
+        -- chord and on the right of a clockwise one; a negative radius is the longer arc
+        let side : Int := if (mo == .ccw) == (0 < rr) then 1 else -1
+        let cx := ((st.pos.x + tgt.x) * dd - side * s * dy + dd) / (2 * dd)
+        let cy := ((st.pos.y + tgt.y) * dd + side * s * dx + dd) / (2 * dd)
+        let (feed, rpm) ← cutting
+        let mv : Move := ⟨n, false, st.pos, tgt, feed, st.spinning, rpm, st.tool, false,
+          some ⟨⟨cx, cy⟩, mo == .ccw, rFormPad⟩, st.grow⟩
+        st := { st with pos := tgt }
+        return (st, out.push mv)
       if iw.isNone && jw.isNone then fail n "an arc without I and J"
       let i := iw.getD 0
       let j := jw.getD 0
@@ -477,7 +539,7 @@ def step (cfg : Cfg) (n : Nat) (ws : List (Char × String)) (st : St) (out : Arr
           about {rhi - rlo} micrometres, more than the tolerance"
       let (feed, rpm) ← cutting
       let mv : Move := ⟨n, false, st.pos, tgt, feed, st.spinning, rpm, st.tool, false,
-        some ⟨⟨cx, cy⟩, mo == .ccw⟩⟩
+        some ⟨⟨cx, cy⟩, mo == .ccw, 0⟩, st.grow⟩
       st := { st with pos := tgt }
       return (st, out.push mv)
   return (st, out)
@@ -578,6 +640,18 @@ structure Machine where
   rapid : RapidMode := .box
   deriving Inhabited
 
+/-- The machine whose travel is smaller by `g` on each side in the plane: where the tool axis may
+be programmed when cutter compensation may move it by `g` (a negative `g` counts as 0). -/
+def Machine.shrink (M : Machine) (g : Int) : Machine :=
+  { M with lo := { M.lo with x := M.lo.x + max 0 g, y := M.lo.y + max 0 g },
+           hi := { M.hi with x := M.hi.x - max 0 g, y := M.hi.y - max 0 g } }
+
+/-- The cylinder, wider by `g` all around (a negative `g` counts as 0). -/
+def Cyl.grown (c : Cyl) (g : Int) : Cyl := { c with r := c.r + max 0 g }
+
+/-- The cylinder lowered by `g` (a negative `g` counts as 0): its bottom is `g` lower. -/
+def Cyl.lowered (c : Cyl) (g : Int) : Cyl := { c with lo := c.lo - max 0 g }
+
 /-- The point is in the travel of the machine. -/
 def P3.inside (p : P3) (M : Machine) : Bool :=
   M.lo.x ≤ p.x && p.x ≤ M.hi.x && M.lo.y ≤ p.y && p.y ≤ M.hi.y && M.lo.z ≤ p.z && p.z ≤ M.hi.z
@@ -603,14 +677,14 @@ from its centre. -/
 def Move.arcRlo (m : Move) (arc : Arc) : Int :=
   let ra := (m.a.x - arc.c.x) * (m.a.x - arc.c.x) + (m.a.y - arc.c.y) * (m.a.y - arc.c.y)
   let rb := (m.b.x - arc.c.x) * (m.b.x - arc.c.x) + (m.b.y - arc.c.y) * (m.b.y - arc.c.y)
-  (isqrtDown (min ra rb).toNat : Int)
+  max 0 ((isqrtDown (min ra rb).toNat : Int) - arc.pad)
 
 /-- The larger radius of an arc: the whole number above the larger of the distances of its ends
 from its centre. -/
 def Move.arcRhi (m : Move) (arc : Arc) : Int :=
   let ra := (m.a.x - arc.c.x) * (m.a.x - arc.c.x) + (m.a.y - arc.c.y) * (m.a.y - arc.c.y)
   let rb := (m.b.x - arc.c.x) * (m.b.x - arc.c.x) + (m.b.y - arc.c.y) * (m.b.y - arc.c.y)
-  (isqrtUp (max ra rb).toNat : Int)
+  (isqrtUp (max ra rb).toNat : Int) + arc.pad
 
 /-- How many times a piece of an arc may be cut in two, where the test fails. -/
 def arcCuts : Nat := 7
@@ -666,11 +740,15 @@ def Move.boxQuad (m : Move) : Englib.Core.Clearance.Quad :=
 The tool is already where it starts, so its cutting part only leaves the material that it cut. -/
 def Move.rises (m : Move) : Bool := m.rapid && m.a.risesTo m.b
 
+/-- The moment at which every obstacle of a milling program is there: the obstacles are born at 0,
+before the first move (`Prism.born`), and the tree is looked at from moment 1. -/
+def allBorn : Nat := 1
+
 /-- One straight piece of a path, in a tree of prisms: the cylinder is at least `r` from every
 prism, at the heights that it takes along the piece. The heights are taken together, for the whole
 piece: exact for a vertical and for a horizontal piece, and a little strict for an oblique one. -/
-def Cyl.legClear (c : Cyl) (T : Englib.Core.Clearance.Tree) (a b : P3) : Bool :=
-  T.clear ⟨a.x, a.y⟩ ⟨b.x, b.y⟩ c.r (min a.z b.z + c.lo) (max a.z b.z + c.hi)
+def Cyl.legClear (c : Cyl) (T : Englib.Core.Clearance.Tree) (now : Nat) (a b : P3) : Bool :=
+  T.clear ⟨a.x, a.y⟩ ⟨b.x, b.y⟩ c.r (min a.z b.z + c.lo) (max a.z b.z + c.hi) now
 
 /-- The cylinder carried by the arc of a move, in a tree of prisms: every piece of the arc, cut as
 needed, has its quad at least `r` from every prism, at the heights that the cylinder takes during
@@ -679,7 +757,7 @@ def Move.arcClear (m : Move) (arc : Arc) (c : Cyl) (T : Englib.Core.Clearance.Tr
   let z0 := min m.a.z m.b.z + c.lo
   let z1 := max m.a.z m.b.z + c.hi
   (m.arcCones arc).all fun uv =>
-    coneAll (fun q => T.clearQ q c.r z0 z1) arc.c (m.arcRlo arc) (m.arcRhi arc) arcCuts uv.1 uv.2
+    coneAll (fun q => T.clearQ q c.r z0 z1 allBorn) arc.c (m.arcRlo arc) (m.arcRhi arc) arcCuts uv.1 uv.2
 
 /-- The cylinder carried by the move, in a tree of prisms (`stock`: the tree is the stock, which the
 cutting part may enter when the tool cuts, goes straight up, or goes down into the hole that it just
@@ -692,9 +770,9 @@ def Move.clearTree (mode : RapidMode) (m : Move) (c : Cyl) (T : Englib.Core.Clea
   match m.legs mode with
   | none =>
     (stock && c.cutting && (m.rises || m.inCut)) ||
-      T.clearQ m.boxQuad c.r (min m.a.z m.b.z + c.lo) (max m.a.z m.b.z + c.hi)
+      T.clearQ m.boxQuad c.r (min m.a.z m.b.z + c.lo) (max m.a.z m.b.z + c.hi) allBorn
   | some ls => ls.all fun l =>
-    (stock && c.cutting && (!m.rapid || m.inCut || l.1.risesTo l.2)) || c.legClear T l.1 l.2
+    (stock && c.cutting && (!m.rapid || m.inCut || l.1.risesTo l.2)) || c.legClear T allBorn l.1 l.2
 
 /-- The cylinder, carried by the move, stays clear of the scene. -/
 def Cyl.clearOf (mode : RapidMode) (c : Cyl) (m : Move) (S : Scene) : Bool :=
@@ -704,14 +782,14 @@ def Cyl.clearOf (mode : RapidMode) (c : Cyl) (m : Move) (S : Scene) : Bool :=
 def moveClear (mode : RapidMode) (tools : List Tool) (S : Scene) (m : Move) : Bool :=
   match tools.find? (·.number == m.tool) with
   | none => false
-  | some t => t.cyls.all fun c => c.clearOf mode m S
+  | some t => t.cyls.all fun c => (c.grown m.grow).clearOf mode m S
 
 /-- No tool has a negative radius. -/
 def toolsOk (tools : List Tool) : Bool := tools.all fun t => t.cyls.all fun c => 0 ≤ c.r
 
 /-- Every move is allowed by the machine and clear of the scene. -/
 def checkMoves (M : Machine) (tools : List Tool) (S : Scene) (moves : Array Move) : Bool :=
-  moves.all fun m => M.allows m && moveClear M.rapid tools S m
+  moves.all fun m => (M.shrink m.grow).allows m && moveClear M.rapid tools S m
 
 /-- The scene made of one obstacle (to tell which one is hit). -/
 def Named.scene (o : Named) : Scene :=
@@ -725,6 +803,7 @@ def diagnose (M : Machine) (tools : List Tool) (S : Scene) (named : Array Named)
   let um := fun (v : Int) => s!"{(v : Int) / 1000}.{(v.natAbs % 1000) / 100}{(v.natAbs % 100) / 10}\
     {v.natAbs % 10}"
   for m in moves do
+    let M := M.shrink m.grow
     unless m.a.inside M && m.b.inside M && M.legsInside m && M.arcInside m do
       return some s!"line {m.line}: the tool leaves the travel of the machine \
         ({um m.b.x}, {um m.b.y}, {um m.b.z})"
@@ -739,7 +818,8 @@ def diagnose (M : Machine) (tools : List Tool) (S : Scene) (named : Array Named)
     match tools.find? (·.number == m.tool) with
     | none => return some s!"line {m.line}: tool {m.tool} is not in the list of tools"
     | some t =>
-      for c in t.cyls do
+      for c0 in t.cyls do
+        let c := c0.grown m.grow
         unless c.clearOf M.rapid m S do
           let hit := named.find? fun o => !c.clearOf M.rapid m o.scene
           let how := if m.rapid && M.rapid == .box then " (a rapid move is taken as the whole box \

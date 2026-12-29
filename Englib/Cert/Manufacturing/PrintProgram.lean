@@ -22,8 +22,15 @@ nozzle hot when it extrudes: at **every point** of every move.
   "start": [0, 0, 10], "home": [0, 0, 0],
   "printer": { "volume": { "min": [0, 0, 0], "max": [220, 220, 250] },
                "maxFeed": 12000, "filamentDiameter": 1.75, "maxFlow": 15,
-               "maxHotend": 260, "maxBed": 110, "minExtrusionTemp": 180, "maxRetraction": 5 } }
+               "maxHotend": 260, "maxBed": 110, "minExtrusionTemp": 180, "maxRetraction": 5 },
+  "part": { "bead": { "width": 0.45, "height": 0.2 },
+            "head": { "cylinders": [{ "radius": 4, "bottom": 0, "top": 5 },
+                                    { "radius": 25, "bottom": 5, "top": 60 }],
+                      "travelLift": 0.4 } } }
 ```
+
+`part` is optional. With it, the checker also draws the beads of plastic that the extruding moves
+leave (the box of each, see `PMove.beadPrisms`) and checks the head against what is already there.
 
 Lengths in millimetres (at most three decimals), feeds in millimetres per minute, `maxFlow` in cubic
 millimetres per second, temperatures in degrees.
@@ -76,6 +83,31 @@ structure PrintPrinterLit where
   maxRetraction : RatLit
   deriving FromJson, ToJson
 
+/-- The bead of plastic that a line is taken to be (raw). -/
+structure PrintBeadLit where
+  /-- The width of the line, millimetres. -/
+  width : RatLit
+  /-- The height of the line (the layer height), millimetres. -/
+  height : RatLit
+  deriving FromJson, ToJson
+
+/-- The printing head (raw): what hangs around the nozzle. -/
+structure PrintHeadLit where
+  /-- The cylinders of the head around the axis of the nozzle: the radius and the heights of the
+  bottom and the top above the tip. -/
+  cylinders : Array CncCylLit
+  /-- How far above the plastic already printed a move that does not extrude stays, millimetres. -/
+  travelLift : Option RatLit := none
+  deriving FromJson, ToJson
+
+/-- What is printed and what moves above it (raw). -/
+structure PrintPartLit where
+  /-- The bead. -/
+  bead : PrintBeadLit
+  /-- The head. -/
+  head : PrintHeadLit
+  deriving FromJson, ToJson
+
 /-- A raw `print-program` certificate. -/
 structure PrintProgramLit where
   /-- Must be `"print-program"`. -/
@@ -92,6 +124,8 @@ structure PrintProgramLit where
   home : Array RatLit
   /-- The printer. -/
   printer : PrintPrinterLit
+  /-- The bead and the head, if the head is to be checked against what is already printed. -/
+  part : Option PrintPartLit := none
   deriving FromJson, ToJson
 
 /-- A verified `print-program` certificate. -/
@@ -114,6 +148,12 @@ structure VerifiedPrintProgram where
   parsed : parse cfg program = Except.ok (moves, heats)
   /-- **Proof**: the limit on `dE · feed / length` is the flow limit, with `π` taken as `3.15`. -/
   flowF : (M.flowF : Rat) * (63 / 20 * d * d / 4) ≤ 60000000 * q
+  /-- The bead and the head, if they are checked. -/
+  part : Option (Bead × Head)
+  /-- **Proof**: the cylinders of the head have no negative radius, the section of the filament
+  is at most `area`, and every bead fits and the head is clear of the material printed before. -/
+  partOk : ∀ p, part = some p → (∀ c ∈ p.2.cyls, 0 ≤ c.r) ∧
+    (63 / 20 * d * d / 4) * 1000000 ≤ (p.1.area : Rat) ∧ checkPart p.1 p.2 moves = true
   /-- **Proof**: the limit on `dE · feed / length` is not negative. -/
   flowNonneg : 0 ≤ M.flowF
   /-- **Proof**: every move and every temperature is within the limits. -/
@@ -141,6 +181,26 @@ def printMachine (p : PrintPrinterLit) : Except String (PMachine × Rat × Rat) 
     throw "maxRetraction: at most six decimals, not negative"
   pure (⟨lo, hi, feed, flowF, hot, bed, minE, ret.num⟩, d, q)
 
+/-- The bead and the head, from their raw form. -/
+def printPart (d : Rat) (p : PrintPartLit) : Except String (Bead × Head) := do
+  let w ← cncMicro "bead width" p.bead.width
+  let h ← cncMicro "bead height" p.bead.height
+  unless 0 < w && 0 < h do throw "the width and the height of the bead must be positive"
+  let area : Int := ((63 / 20 * d * d / 4) * 1000000).ceil
+  let mut cs : List Englib.Manufacturing.Cnc.Cyl := []
+  for c in p.head.cylinders do
+    let r ← cncMicro "head" c.radius
+    let lo ← cncMicro "head" c.bottom
+    let hi ← cncMicro "head" c.top
+    unless 0 ≤ r do throw "head: a negative radius"
+    unless lo ≤ hi do throw "head: a cylinder with its bottom above its top"
+    cs := cs ++ [⟨r, lo, hi, false⟩]
+  let lift ← match p.head.travelLift with
+    | some l => cncMicro "travelLift" l
+    | none => pure 0
+  unless 0 ≤ lift do throw "travelLift must not be negative"
+  pure (⟨w, h, area⟩, ⟨cs, lift⟩)
+
 /-- Validate a raw `print-program` certificate. -/
 def verifyPrintProgram (c : PrintProgramLit) : Except String VerifiedPrintProgram := do
   unless c.kind = "print-program" do throw s!"kind: expected \"print-program\", got \"{c.kind}\""
@@ -159,9 +219,28 @@ def verifyPrintProgram (c : PrintProgramLit) : Except String VerifiedPrintProgra
       if h0 : 0 ≤ M.flowF then
         if h2 : checkPrint M moves heats = true then
           let extruding := moves.foldl (fun n m => if 0 < m.dE then n + 1 else n) 0
-          pure ⟨cfg, c.program, M, d, q, moves, heats, hp, h1, h0, h2,
-            s!"{moves.size} moves ({extruding} that extrude) stay in the build volume, within \
-              the limits of feed, flow and temperature, and extrude only with the nozzle hot"⟩
+          let base := s!"{moves.size} moves ({extruding} that extrude) stay in the build volume, \
+            within the limits of feed, flow and temperature, and extrude only with the nozzle hot"
+          match c.part with
+          | none =>
+            pure ⟨cfg, c.program, M, d, q, moves, heats, hp, h1, none, fun _ h => by simp at h,
+              h0, h2, base⟩
+          | some pl =>
+            let p ← printPart d pl
+            if hr : ∀ c ∈ p.2.cyls, 0 ≤ c.r then
+              if ha : (63 / 20 * d * d / 4) * 1000000 ≤ (p.1.area : Rat) then
+                if hc : checkPart p.1 p.2 moves = true then
+                  pure ⟨cfg, c.program, M, d, q, moves, heats, hp, h1, some p,
+                    fun p' hp' => by
+                      obtain rfl : p = p' := by simpa using hp'
+                      exact ⟨hr, ha, hc⟩,
+                    h0, h2,
+                    s!"{base}; the plastic of each move fits in a bead of the stated width and \
+                      height, and the head stays clear of the material already printed"⟩
+                else throw ((diagnosePart p.1 p.2 moves).getD "the check of the part failed (a \
+                  problem in the checker: please report)")
+              else throw "the section of the filament is not bounded (a problem in the checker)"
+            else throw "head: a negative radius"
         else throw ((diagnose M moves heats).getD "the check failed (a problem in the checker: \
           please report)")
       else throw "the flow limit is negative (a problem in the checker)"
@@ -192,12 +271,18 @@ open Englib.Run Englib.Cert
 def checkPrintProgram : KindCheck := .json fun j => do
   let V ← verifyPrintProgramOfJson j
   pure ("moves-within-limits", s!"  ({V.text}; ",
-    ["the printer's volume and limits, and the filament, are those of the real printer",
+    (["the printer's volume and limits, and the filament, are those of the real printer",
       "the firmware reads the program as Englib does: the lines that Englib reads are listed in \
         the page of the kind",
-      "a wait for the temperature (M109) means that the nozzle is at that temperature",
-      "nothing is said about the part: the nozzle against the material already printed, the \
-        support of each layer, or the quality"])
+      "a wait for the temperature (M109) means that the nozzle is at that temperature"] ++
+    (if V.part.isSome then
+      ["the plastic of a line lies within the box of its path, widened by half the stated width, \
+        and as high as the stated bead below the nozzle",
+       "the cylinders of the head are those of the real head, and nothing hangs lower or wider",
+       "nothing is said about the support of each layer, or the quality"]
+    else
+      ["nothing is said about the part: the nozzle against the material already printed, the \
+        support of each layer, or the quality"])))
 
 /-- The certificate kinds of this module, with their handlers and help lines. -/
 def kinds : List KindEntry := [

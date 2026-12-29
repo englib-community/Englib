@@ -113,6 +113,71 @@
           "description": "Millimetres of filament that a move may pull back."
         }
       }
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bead",
+        "head"
+      ],
+      "description": "Optional: the bead of plastic and the head, to check the head against what is already printed.",
+      "properties": {
+        "bead": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width",
+            "height"
+          ],
+          "properties": {
+            "width": {
+              "$ref": "common.schema.json#/$defs/rat",
+              "description": "Millimetres."
+            },
+            "height": {
+              "$ref": "common.schema.json#/$defs/rat",
+              "description": "Millimetres: the layer height."
+            }
+          }
+        },
+        "head": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cylinders"
+          ],
+          "properties": {
+            "cylinders": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "radius",
+                  "bottom",
+                  "top"
+                ],
+                "properties": {
+                  "radius": {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  },
+                  "bottom": {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  },
+                  "top": {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  }
+                }
+              }
+            },
+            "travelLift": {
+              "$ref": "common.schema.json#/$defs/rat",
+              "description": "How far above the plastic already printed a move that does not extrude stays, mm."
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -116,9 +116,10 @@ theorem clear_sound {p q : Pt} {r : Int} {t : Tri} (h : clear p q r t = true) {x
   rcases h with ((((((((((h | h) | h | h) | h | h) | h | h) | h) | h) | h) | h) | h) | h) <;>
     exact apart_sound h hm ht
 
-/-- A point of a tree of prisms: in one of its triangles, between its two heights. -/
-def Tree.Holds (T : Tree) (x y z : ℝ) : Prop :=
-  ∃ s ∈ T.prisms, (s.lo : ℝ) ≤ z ∧ z ≤ s.hi ∧ InTri s.t x y
+/-- A point of a tree of prisms at the moment `now`: in one of its triangles that is there
+(`born < now`), between its two heights. -/
+def Tree.Holds (T : Tree) (now : Nat) (x y z : ℝ) : Prop :=
+  ∃ s ∈ T.prisms, s.born < now ∧ (s.lo : ℝ) ≤ z ∧ z ≤ s.hi ∧ InTri s.t x y
 
 /-- Corners of a triangle in a box: every point of the triangle is in the box. -/
 lemma Box.mem_of_holds3 {b : Box} {t : Tri} (ha : b.holds t.a = true) (hb : b.holds t.b = true)
@@ -149,7 +150,7 @@ lemma Box.mem_of_holds3 {b : Box} {t : Tri} (ha : b.holds t.a = true) (hb : b.ho
 lemma Box.mem_of_holdsPrism {b : Box} {s : Prism} (h : b.holdsPrism s = true) {x y : ℝ}
     (ht : InTri s.t x y) : (b.x0 : ℝ) ≤ x ∧ x ≤ b.x1 ∧ (b.y0 : ℝ) ≤ y ∧ y ≤ b.y1 := by
   simp only [Box.holdsPrism, Bool.and_eq_true] at h
-  exact Box.mem_of_holds3 h.1.1.1.1 h.1.1.1.2 h.1.1.2 ht
+  exact Box.mem_of_holds3 h.1.1.1.1.1 h.1.1.1.1.2 h.1.1.1.2 ht
 
 /-- A box that lies in another passes on what it holds. -/
 lemma Box.holdsPrism_of_inside {b c : Box} {s : Prism} (h : b.inside c = true)
@@ -212,42 +213,45 @@ lemma Box.far_sound {b : Box} {p q : Pt} {r : Int} (hr : 0 ≤ r) (h : b.far p q
     rw [add_comm]; exact sq (Or.inl (by linarith))
 
 /-- **A move and every prism of a tree**: every point of the move is at least `r` from every point
-of every prism of the tree, at the heights `z0 .. z1`. -/
-theorem Tree.clear_sound {p q : Pt} {r z0 z1 : Int} (hr : 0 ≤ r) {T : Tree} (hT : T.ok = true)
-    (h : T.clear p q r z0 z1 = true) {x y : ℝ} (hm : OnMove p q x y) :
-    ∀ s ∈ T.prisms, ∀ x' y' z' : ℝ, InTri s.t x' y' → (s.lo : ℝ) ≤ z' → z' ≤ s.hi →
-      (z0 : ℝ) ≤ z' → z' ≤ z1 → Apart r x y x' y' := by
+of every prism of the tree that is there at the moment `now`, at the heights strictly between
+`z0` and `z1`. -/
+theorem Tree.clear_sound {p q : Pt} {r z0 z1 : Int} {now : Nat} (hr : 0 ≤ r) {T : Tree}
+    (hT : T.ok = true) (h : T.clear p q r z0 z1 now = true) {x y : ℝ} (hm : OnMove p q x y) :
+    ∀ s ∈ T.prisms, s.born < now → ∀ x' y' z' : ℝ, InTri s.t x' y' → (s.lo : ℝ) ≤ z' →
+      z' ≤ s.hi → (z0 : ℝ) < z' → z' < z1 → Apart r x y x' y' := by
   induction T with
   | empty => intro s hs; simp [Tree.prisms] at hs
   | leaf s0 =>
-    intro s hs x' y' z' hi l1 l2 l3 l4
+    intro s hs hn x' y' z' hi l1 l2 l3 l4
     simp only [Tree.prisms, List.mem_singleton] at hs; subst hs
     simp only [Tree.clear, Bool.or_eq_true, decide_eq_true_eq] at h
-    rcases h with (h | h) | h
-    · have h' : (z1 : ℝ) < s.lo := by exact_mod_cast h
+    rcases h with ((h | h) | h) | h
+    · omega
+    · have h' : (z1 : ℝ) ≤ s.lo := by exact_mod_cast h
       linarith
-    · have h' : (s.hi : ℝ) < z0 := by exact_mod_cast h
+    · have h' : (s.hi : ℝ) ≤ z0 := by exact_mod_cast h
       linarith
     · exact Clearance.clear_sound h hm hi
   | node b l u hl hu =>
-    intro s hs x' y' z' hi l1 l2 l3 l4
+    intro s hs hn x' y' z' hi l1 l2 l3 l4
     simp only [Tree.ok, Bool.and_eq_true] at hT
     simp only [Tree.prisms, List.mem_append] at hs
     have hb : b.holdsPrism s = true :=
       hs.elim (Tree.holds_of_within hT.1 s) (Tree.holds_of_within hT.2 s)
     simp only [Box.holdsPrism, Bool.and_eq_true, decide_eq_true_eq] at hb
-    have bz0 : (b.z0 : ℝ) ≤ s.lo := by exact_mod_cast hb.1.2
-    have bz1 : (s.hi : ℝ) ≤ b.z1 := by exact_mod_cast hb.2
+    have bz0 : (b.z0 : ℝ) ≤ s.lo := by exact_mod_cast hb.1.1.2
+    have bz1 : (s.hi : ℝ) ≤ b.z1 := by exact_mod_cast hb.1.2
     simp only [Tree.clear, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
-    rcases h with ((h | h) | h) | h
-    · have h' : (z1 : ℝ) < b.z0 := by exact_mod_cast h
+    rcases h with (((h | h) | h) | h) | h
+    · have := hb.2; omega
+    · have h' : (z1 : ℝ) ≤ b.z0 := by exact_mod_cast h
       linarith
-    · have h' : (b.z1 : ℝ) < z0 := by exact_mod_cast h
+    · have h' : (b.z1 : ℝ) ≤ z0 := by exact_mod_cast h
       linarith
     · exact Box.far_sound hr h hm (Box.mem_of_holdsPrism (hs.elim (Tree.holds_of_within hT.1 s)
         (Tree.holds_of_within hT.2 s)) hi)
-    · exact hs.elim (fun hs => hl (Tree.ok_of_within hT.1) h.1 s hs x' y' z' hi l1 l2 l3 l4)
-        (fun hs => hu (Tree.ok_of_within hT.2) h.2 s hs x' y' z' hi l1 l2 l3 l4)
+    · exact hs.elim (fun hs => hl (Tree.ok_of_within hT.1) h.1 s hs hn x' y' z' hi l1 l2 l3 l4)
+        (fun hs => hu (Tree.ok_of_within hT.2) h.2 s hs hn x' y' z' hi l1 l2 l3 l4)
 
 /-- `(x, y)` is a point of the quad: a convex combination of its four points. -/
 def InQuad (q : Quad) (x y : ℝ) : Prop :=
@@ -455,42 +459,46 @@ lemma Box.apartQ_sound {b : Box} {q : Quad} {r : Int} (hd : 0 < q.d) (hr : 0 ≤
     rw [add_comm]; exact sq (Or.inl (by linarith))
 
 /-- **A quad and every prism of a tree**: every point of the quad is at least `r` from every point
-of every prism of the tree, at the heights `z0 .. z1`. -/
-theorem Tree.clearQ_sound {q : Quad} {r z0 z1 : Int} (hd : 0 < q.d) (hr : 0 ≤ r) {T : Tree}
-    (hT : T.ok = true) (h : T.clearQ q r z0 z1 = true) {x y : ℝ} (hq : InQuad q x y) :
-    ∀ s ∈ T.prisms, ∀ x' y' z' : ℝ, InTri s.t x' y' → (s.lo : ℝ) ≤ z' → z' ≤ s.hi →
-      (z0 : ℝ) ≤ z' → z' ≤ z1 → Apart r x y x' y' := by
+of every prism of the tree that is there at the moment `now`, at the heights strictly between `z0`
+and `z1`. -/
+theorem Tree.clearQ_sound {q : Quad} {r z0 z1 : Int} {now : Nat} (hd : 0 < q.d) (hr : 0 ≤ r)
+    {T : Tree} (hT : T.ok = true) (h : T.clearQ q r z0 z1 now = true) {x y : ℝ}
+    (hq : InQuad q x y) :
+    ∀ s ∈ T.prisms, s.born < now → ∀ x' y' z' : ℝ, InTri s.t x' y' → (s.lo : ℝ) ≤ z' →
+      z' ≤ s.hi → (z0 : ℝ) < z' → z' < z1 → Apart r x y x' y' := by
   induction T with
   | empty => intro s hs; simp [Tree.prisms] at hs
   | leaf s0 =>
-    intro s hs x' y' z' hi l1 l2 l3 l4
+    intro s hs hn x' y' z' hi l1 l2 l3 l4
     simp only [Tree.prisms, List.mem_singleton] at hs; subst hs
     simp only [Tree.clearQ, Bool.or_eq_true, decide_eq_true_eq] at h
-    rcases h with (h | h) | h
-    · have h' : (z1 : ℝ) < s.lo := by exact_mod_cast h
+    rcases h with ((h | h) | h) | h
+    · omega
+    · have h' : (z1 : ℝ) ≤ s.lo := by exact_mod_cast h
       linarith
-    · have h' : (s.hi : ℝ) < z0 := by exact_mod_cast h
+    · have h' : (s.hi : ℝ) ≤ z0 := by exact_mod_cast h
       linarith
     · exact Clearance.clearQ_sound hd h hq hi
   | node b l u hl hu =>
-    intro s hs x' y' z' hi l1 l2 l3 l4
+    intro s hs hn x' y' z' hi l1 l2 l3 l4
     simp only [Tree.ok, Bool.and_eq_true] at hT
     simp only [Tree.prisms, List.mem_append] at hs
     have hb : b.holdsPrism s = true :=
       hs.elim (Tree.holds_of_within hT.1 s) (Tree.holds_of_within hT.2 s)
     have hxy := Box.mem_of_holdsPrism hb hi
     simp only [Box.holdsPrism, Bool.and_eq_true, decide_eq_true_eq] at hb
-    have bz0 : (b.z0 : ℝ) ≤ s.lo := by exact_mod_cast hb.1.2
-    have bz1 : (s.hi : ℝ) ≤ b.z1 := by exact_mod_cast hb.2
+    have bz0 : (b.z0 : ℝ) ≤ s.lo := by exact_mod_cast hb.1.1.2
+    have bz1 : (s.hi : ℝ) ≤ b.z1 := by exact_mod_cast hb.1.2
     simp only [Tree.clearQ, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
-    rcases h with ((h | h) | h) | h
-    · have h' : (z1 : ℝ) < b.z0 := by exact_mod_cast h
+    rcases h with (((h | h) | h) | h) | h
+    · have := hb.2; omega
+    · have h' : (z1 : ℝ) ≤ b.z0 := by exact_mod_cast h
       linarith
-    · have h' : (b.z1 : ℝ) < z0 := by exact_mod_cast h
+    · have h' : (b.z1 : ℝ) ≤ z0 := by exact_mod_cast h
       linarith
     · exact Box.apartQ_sound hd hr h hq hxy
-    · exact hs.elim (fun hs => hl (Tree.ok_of_within hT.1) h.1 s hs x' y' z' hi l1 l2 l3 l4)
-        (fun hs => hu (Tree.ok_of_within hT.2) h.2 s hs x' y' z' hi l1 l2 l3 l4)
+    · exact hs.elim (fun hs => hl (Tree.ok_of_within hT.1) h.1 s hs hn x' y' z' hi l1 l2 l3 l4)
+        (fun hs => hu (Tree.ok_of_within hT.2) h.2 s hs hn x' y' z' hi l1 l2 l3 l4)
 
 /-- A number between two others is a point on the line between them. -/
 lemma exists_lerp {a b x : ℝ} (h0 : a ≤ x) (h1 : x ≤ b) :

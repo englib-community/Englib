@@ -43,7 +43,8 @@ ANZSRC 2020 `401408`
 
 namespace Englib.Manufacturing.Print
 
-open Englib.Manufacturing.Cnc (P3 words milli scaled whole? fail)
+open Englib.Manufacturing.Cnc (P3 Cyl words milli scaled whole? fail)
+open Englib.Core.Clearance (Pt Tri Prism Tree)
 
 /-- One move of the nozzle. -/
 structure PMove where
@@ -297,5 +298,94 @@ def diagnose (M : PMachine) (moves : Array PMove) (heats : Array Heat) : Option 
       unless m.ret ≤ M.maxRetract do
         return some s!"line {m.line}: the filament is pulled back by more than the limit"
     return none
+
+/-! ### The material that is printed, and the head against it -/
+
+/-- What a bead of plastic is taken to be: a strip of this width and height. The extruded volume of
+a move may not exceed the volume of the strip along its length (`Bead.fits`). -/
+structure Bead where
+  /-- The width of the bead, in micrometres. -/
+  w : Int
+  /-- The height of the bead (the layer height), in micrometres. -/
+  h : Int
+  /-- The section of the filament, in square micrometres, rounded up (with `π` at most 3.15). -/
+  area : Int
+  deriving Inhabited
+
+/-- The printing head: the cylinders that hang around the nozzle (the tip, the heater block, the
+fan duct, the gantry), their heights above the tip of the nozzle, and the distance by which a move
+that does not extrude must stay above the plastic already printed (`lift`). -/
+structure Head where
+  /-- The cylinders of the head, around the axis of the nozzle; the radius and the heights above
+  the tip. -/
+  cyls : List Cyl
+  /-- The lift of a move that does not extrude, in micrometres. -/
+  lift : Int
+  deriving Inhabited
+
+/-- The move pushes plastic out, along a path with a length. -/
+def PMove.extrudes (m : PMove) : Bool := 0 < m.dNet && m.len2 != 0
+
+/-- The move goes sideways without pushing plastic out: it must keep above what is printed. -/
+def PMove.lifts (m : PMove) : Bool := !m.extrudes && (m.a.x != m.b.x || m.a.y != m.b.y)
+
+/-- The whole number above `n / d`, for `n ≥ 0` and `d > 0`. -/
+def cdiv (n d : Int) : Int := (n + d - 1) / d
+
+/-- The two triangles of the box of the bead of a move, born at the moment `k` (the index of the
+move): the smallest box of the plane that holds the strip, widened by half its width all around, and
+the heights from one bead below the lowest end to the highest end. This holds the bead (the strip
+and its rounded ends) whatever the direction of the move, and so more than the bead itself. -/
+def PMove.beadPrisms (bd : Bead) (k : Nat) (m : PMove) : List Prism :=
+  if m.extrudes then
+    let hw := (bd.w + 1) / 2
+    let x0 := min m.a.x m.b.x - hw
+    let x1 := max m.a.x m.b.x + hw
+    let y0 := min m.a.y m.b.y - hw
+    let y1 := max m.a.y m.b.y + hw
+    let lo := min m.a.z m.b.z - bd.h
+    let hi := max m.a.z m.b.z
+    [⟨⟨⟨x0, y0⟩, ⟨x1, y0⟩, ⟨x1, y1⟩⟩, lo, hi, k⟩, ⟨⟨⟨x0, y0⟩, ⟨x1, y1⟩, ⟨x0, y1⟩⟩, lo, hi, k⟩]
+  else []
+
+/-- The prisms of the beads of all the moves, each born at the index of its move. -/
+def beadPrisms (bd : Bead) (moves : Array PMove) : List Prism :=
+  (List.range moves.size).flatMap fun k => (moves[k]!).beadPrisms bd k
+
+/-- The plastic that a move pushes out fits in a bead of the stated width and height along its path:
+`dNet · area ≤ 1000 · w · h · length`, squared (`dNet` in millionths of a millimetre, the section in
+square micrometres, the length in micrometres), so that no square root is needed. -/
+def Bead.fits (bd : Bead) (m : PMove) : Bool :=
+  !m.extrudes ||
+    (m.dNet * bd.area) * (m.dNet * bd.area) ≤ (1000 * bd.w * bd.h) * (1000 * bd.w * bd.h) * m.len2
+
+/-- The head, during move number `j`, stays clear of the material printed before (the prisms of the
+tree born before `j`): each cylinder, along the segment, with the heights taken together. A move
+that goes sideways without extruding keeps `lift` more above the plastic. -/
+def headClear (hd : Head) (T : Tree) (j : Nat) (m : PMove) : Bool :=
+  hd.cyls.all fun c0 =>
+    let c := c0.lowered (if m.lifts then hd.lift else 0)
+    c.legClear T j m.a m.b
+
+/-- Every bead fits, and the head is clear of the material, in every move. The tree is built from
+the beads in the order of the moves, and holds exactly their prisms. -/
+def checkPart (bd : Bead) (hd : Head) (moves : Array PMove) : Bool :=
+  let ps := beadPrisms bd moves
+  let T := Tree.ofList ps.length ps
+  moves.all bd.fits && T.ok && T.prisms == ps &&
+    (List.range moves.size).all fun j => headClear hd T j (moves[j]!)
+
+/-- What is wrong with the first move that fails the check of the part, in words. -/
+def diagnosePart (bd : Bead) (hd : Head) (moves : Array PMove) : Option String := Id.run do
+  let ps := beadPrisms bd moves
+  let T := Tree.ofList ps.length ps
+  for j in [0:moves.size] do
+    let m := moves[j]!
+    unless bd.fits m do
+      return some s!"line {m.line}: more plastic than a bead of the stated width and height holds \
+        along this move"
+    unless headClear hd T j m do
+      return some s!"line {m.line}: the head may touch what is already printed"
+  return none
 
 end Englib.Manufacturing.Print

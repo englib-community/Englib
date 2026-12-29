@@ -4,3 +4,9 @@
   limit, **at every point of every move**. Englib reads the G-code itself (`G0 G1` with `X Y Z E F`,
   `G28`, `G90 G91 M82 M83 G92 E`, `M104 M109 M140 M190`) and refuses any other line; arcs, levelling and
   speed or flow changes come later. New `Englib.Manufacturing.Print`. Python: `print_program_certificate`.
+  With `part` (the bead of plastic and the cylinders of the head), the checker draws the beads that the
+  extruding moves leave, in the order of the moves, and proves that each fits in the stated width and height
+  and that the head never touches the material printed before it (a lift for moves that go sideways without
+  extruding): the heater block hitting a first tower while a second is printed, a travel through the last layer.
+  `Englib.Core.Clearance` gives each prism a moment of birth (`born`); and the heights are now open (touching a
+  clamp from above is allowed, as the page says).

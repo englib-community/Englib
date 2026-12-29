@@ -24,7 +24,7 @@ proves that what the checker computes implies it.
   move, on the pieces of its path for a rapid move of a machine whose way of moving is stated,
   anywhere in the box of the two ends for a rapid move of unknown behaviour.
 * `Tree.Holds`, `Cyl.Contains`: a point of a tree of prisms, and a point in a cylinder of the tool
-  (open around the axis, closed in height).
+  (open around the axis and open in height: touching is allowed).
 * `Move.Allowed`, `Cyl.Clear`: the two claims.
 
 ## Main statements
@@ -186,7 +186,7 @@ theorem allows_sound {M : Machine} {m : Move} (h : M.allows m = true) : m.Allowe
 `(x, y)` with its tip at the height `z`: less than the radius from the axis, and between the two
 heights. -/
 def Cyl.Contains (c : Cyl) (x y z x' y' z' : ℝ) : Prop :=
-  (x - x') ^ 2 + (y - y') ^ 2 < (c.r : ℝ) ^ 2 ∧ z + c.lo ≤ z' ∧ z' ≤ z + c.hi
+  (x - x') ^ 2 + (y - y') ^ 2 < (c.r : ℝ) ^ 2 ∧ z + c.lo < z' ∧ z' < z + c.hi
 
 /-- A place of the tip where the cutting part may be in the stock: the tool cuts, or goes straight
 up, or goes down into the hole that it just cut. -/
@@ -198,7 +198,7 @@ def Move.Free (m : Move) (mode : RapidMode) (x y z : ℝ) : Prop :=
 the places where the cutting part is free to be in it are left out. -/
 def Cyl.Misses (c : Cyl) (mode : RapidMode) (m : Move) (T : Tree) (stock : Bool) : Prop :=
   ∀ x y z : ℝ, m.Reach mode x y z → ¬ (stock = true ∧ c.cutting = true ∧ m.Free mode x y z) →
-    ∀ x' y' z' : ℝ, T.Holds x' y' z' → ¬ c.Contains x y z x' y' z'
+    ∀ x' y' z' : ℝ, T.Holds allBorn x' y' z' → ¬ c.Contains x y z x' y' z'
 
 /-- **The cylinder is clear of the scene during the move**: at no place of the tip does it contain
 a point of a solid obstacle, nor of the stock (except the cutting part where it is free to be in
@@ -207,17 +207,17 @@ def Cyl.Clear (mode : RapidMode) (c : Cyl) (m : Move) (S : Scene) : Prop :=
   c.Misses mode m S.solid false ∧ c.Misses mode m S.stock true
 
 /-- One straight piece of a path against a tree is right. -/
-theorem legClear_sound {c : Cyl} {T : Tree} {a b : P3} (hr : 0 ≤ c.r) (hT : T.ok = true)
-    (h : c.legClear T a b = true) {x y z : ℝ} (hs : OnSeg a b x y z) :
-    ∀ x' y' z' : ℝ, T.Holds x' y' z' → ¬ c.Contains x y z x' y' z' := by
-  intro x' y' z' ⟨s, hs', hz1, hz2, hi⟩ ⟨hd, hc1, hc2⟩
+theorem legClear_sound {c : Cyl} {T : Tree} {now : Nat} {a b : P3} (hr : 0 ≤ c.r)
+    (hT : T.ok = true) (h : c.legClear T now a b = true) {x y z : ℝ} (hs : OnSeg a b x y z) :
+    ∀ x' y' z' : ℝ, T.Holds now x' y' z' → ¬ c.Contains x y z x' y' z' := by
+  intro x' y' z' ⟨s, hs', hn, hz1, hz2, hi⟩ ⟨hd, hc1, hc2⟩
   obtain ⟨sp, h0, h1, hx, hy, hz⟩ := hs
   have hb := between a.z b.z h0 h1
   rw [← hz] at hb
-  have z0 : (((min a.z b.z + c.lo : Int)) : ℝ) ≤ z' := by push_cast at hb ⊢; linarith
-  have z1 : z' ≤ (((max a.z b.z + c.hi : Int)) : ℝ) := by push_cast at hb ⊢; linarith
+  have z0 : (((min a.z b.z + c.lo : Int)) : ℝ) < z' := by push_cast at hb ⊢; linarith
+  have z1 : z' < (((max a.z b.z + c.hi : Int)) : ℝ) := by push_cast at hb ⊢; linarith
   have hs'' : (c.r : ℝ) ^ 2 ≤ (x - x') ^ 2 + (y - y') ^ 2 :=
-    Tree.clear_sound hr hT h ⟨sp, h0, h1, hx, hy⟩ s hs' x' y' z' hi hz1 hz2 z0 z1
+    Tree.clear_sound hr hT h ⟨sp, h0, h1, hx, hy⟩ s hs' hn x' y' z' hi hz1 hz2 z0 z1
   linarith
 
 /-- The arc check, for one cylinder and one tree. -/
@@ -226,18 +226,18 @@ theorem arcClear_sound {c : Cyl} {m : Move} {arc : Arc} {T : Tree} (hr : 0 ≤ c
     (hz1 : ((min m.a.z m.b.z : Int) : ℝ) ≤ z) (hz2 : z ≤ ((max m.a.z m.b.z : Int) : ℝ))
     {uv : Pt × Pt} (huv : uv ∈ m.arcCones arc)
     (hp : ConePoint arc.c (m.arcRlo arc) (m.arcRhi arc) uv.1 uv.2 x y) :
-    ∀ x' y' z' : ℝ, T.Holds x' y' z' → ¬ c.Contains x y z x' y' z' := by
-  intro x' y' z' ⟨s, hs', hs1, hs2, hi⟩ ⟨hd, hc1, hc2⟩
+    ∀ x' y' z' : ℝ, T.Holds allBorn x' y' z' → ¬ c.Contains x y z x' y' z' := by
+  intro x' y' z' ⟨s, hs', hn, hs1, hs2, hi⟩ ⟨hd, hc1, hc2⟩
   simp only [Move.arcClear, List.all_eq_true] at h
-  have z0 : (((min m.a.z m.b.z + c.lo : Int)) : ℝ) ≤ z' := by push_cast at hz1 ⊢; linarith
-  have z1 : z' ≤ (((max m.a.z m.b.z + c.hi : Int)) : ℝ) := by push_cast at hz2 ⊢; linarith
-  have hgood := coneAll_sound (good := fun x y => ∀ s ∈ T.prisms, ∀ x' y' z' : ℝ,
-      InTri s.t x' y' → (s.lo : ℝ) ≤ z' → z' ≤ s.hi →
-      (((min m.a.z m.b.z + c.lo : Int)) : ℝ) ≤ z' → z' ≤ (((max m.a.z m.b.z + c.hi : Int)) : ℝ) →
+  have z0 : (((min m.a.z m.b.z + c.lo : Int)) : ℝ) < z' := by push_cast at hz1 ⊢; linarith
+  have z1 : z' < (((max m.a.z m.b.z + c.hi : Int)) : ℝ) := by push_cast at hz2 ⊢; linarith
+  have hgood := coneAll_sound (good := fun x y => ∀ s ∈ T.prisms, s.born < allBorn →
+      ∀ x' y' z' : ℝ, InTri s.t x' y' → (s.lo : ℝ) ≤ z' → z' ≤ s.hi →
+      (((min m.a.z m.b.z + c.lo : Int)) : ℝ) < z' → z' < (((max m.a.z m.b.z + c.hi : Int)) : ℝ) →
       Apart c.r x y x' y')
-    (fun q hq hd' x y hqq => fun s hs x' y' z' hi l1 l2 l3 l4 =>
-      Tree.clearQ_sound hd' hr hT hq hqq s hs x' y' z' hi l1 l2 l3 l4) arcCuts uv.1 uv.2
-    (h uv huv) x y hp s hs' x' y' z' hi hs1 hs2 z0 z1
+    (fun q hq hd' x y hqq => fun s hs hn x' y' z' hi l1 l2 l3 l4 =>
+      Tree.clearQ_sound hd' hr hT hq hqq s hs hn x' y' z' hi l1 l2 l3 l4) arcCuts uv.1 uv.2
+    (h uv huv) x y hp s hs' hn x' y' z' hi hs1 hs2 z0 z1
   unfold Apart at hgood
   linarith
 
@@ -259,14 +259,14 @@ theorem clearTree_sound {c : Cyl} {mode : RapidMode} {m : Move} {T : Tree} {stoc
         rcases h.2 with h2 | h2
         · exact Or.inr (Or.inr (Or.inl h2))
         · exact Or.inr (Or.inl h2)⟩ hfree
-    · intro x' y' z' ⟨s, hs', hz1, hz2, hi⟩ ⟨hd, hc1, hc2⟩
-      have z0 : (((min m.a.z m.b.z + c.lo : Int)) : ℝ) ≤ z' := by
+    · intro x' y' z' ⟨s, hs', hn, hz1, hz2, hi⟩ ⟨hd, hc1, hc2⟩
+      have z0 : (((min m.a.z m.b.z + c.lo : Int)) : ℝ) < z' := by
         push_cast at z1 ⊢; linarith
-      have z1' : z' ≤ (((max m.a.z m.b.z + c.hi : Int)) : ℝ) := by
+      have z1' : z' < (((max m.a.z m.b.z + c.hi : Int)) : ℝ) := by
         push_cast at z2 ⊢; linarith
       have hq : InQuad m.boxQuad x y := InQuad.of_rect x1 x2 y1 y2
       have hs'' : (c.r : ℝ) ^ 2 ≤ (x - x') ^ 2 + (y - y') ^ 2 :=
-        Tree.clearQ_sound (by simp [Move.boxQuad]) hr hT h hq s hs' x' y' z' hi hz1 hz2 z0 z1'
+        Tree.clearQ_sound (by simp [Move.boxQuad]) hr hT h hq s hs' hn x' y' z' hi hz1 hz2 z0 z1'
       linarith
   · have harc0 : m.arc = none := by
       by_contra hne
@@ -305,14 +305,16 @@ theorem clearOf_sound {mode : RapidMode} {c : Cyl} {m : Move} {S : Scene} (hr : 
 theorem moveClear_sound {mode : RapidMode} {tools : List Tool} {S : Scene} {m : Move}
     (hr : ∀ t ∈ tools, ∀ c ∈ t.cyls, 0 ≤ c.r) (hS : S.solid.ok = true) (hs : S.stock.ok = true)
     (h : moveClear mode tools S m = true) :
-    ∃ t ∈ tools, t.number = m.tool ∧ ∀ c ∈ t.cyls, c.Clear mode m S := by
+    ∃ t ∈ tools, t.number = m.tool ∧ ∀ c ∈ t.cyls, (c.grown m.grow).Clear mode m S := by
   unfold moveClear at h
   split at h
   · exact absurd h (by simp)
   · rename_i t hf
     refine ⟨t, List.mem_of_find?_eq_some hf, by simpa using List.find?_some hf, ?_⟩
     simp only [List.all_eq_true] at h
-    exact fun c hc => clearOf_sound (hr t (List.mem_of_find?_eq_some hf) c hc) hS hs (h c hc)
+    exact fun c hc => clearOf_sound (by
+      have := hr t (List.mem_of_find?_eq_some hf) c hc
+      simp only [Cyl.grown]; omega) hS hs (h c hc)
 
 /-- **Every move of the program is allowed and clear.** If `checkMoves` says yes (and the tools
 have no negative radius and the trees are in order), then every move is allowed by the machine,
@@ -321,8 +323,8 @@ of the tip (on the machine's way of making rapid moves). -/
 theorem checkMoves_sound {M : Machine} {tools : List Tool} {S : Scene} {moves : Array Move}
     (hr : ∀ t ∈ tools, ∀ c ∈ t.cyls, 0 ≤ c.r) (hS : S.solid.ok = true) (hs : S.stock.ok = true)
     (h : checkMoves M tools S moves = true) :
-    ∀ m ∈ moves, m.Allowed M ∧
-      ∃ t ∈ tools, t.number = m.tool ∧ ∀ c ∈ t.cyls, c.Clear M.rapid m S := by
+    ∀ m ∈ moves, m.Allowed (M.shrink m.grow) ∧
+      ∃ t ∈ tools, t.number = m.tool ∧ ∀ c ∈ t.cyls, (c.grown m.grow).Clear M.rapid m S := by
   intro m hm
   unfold checkMoves at h
   rw [Array.all_eq_true_iff_forall_mem] at h
