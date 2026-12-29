@@ -77,6 +77,18 @@
     "minDraftSine": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "The least sine of the angle between a face and the pull direction."
+    },
+    "noPinch": {
+      "type": "boolean",
+      "description": "Ask that no vertex be pinched: the triangles that meet at a vertex form one ring."
+    },
+    "noCrossing": {
+      "type": "boolean",
+      "description": "Ask that no two triangles that have no corner in common meet."
+    },
+    "minWall": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The wall to keep, in millimetres (at most three decimals): from the centre of each triangle, a segment of that length going into the part meets no other triangle."
     }
   }
 }

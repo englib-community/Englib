@@ -1815,6 +1815,8 @@ public import Englib.Manufacturing.Maintenance
 public import Englib.Manufacturing.Makespan
 public import Englib.Manufacturing.Mold
 public import Englib.Manufacturing.Mold.Defs
+public import Englib.Manufacturing.Mold.Surface
+public import Englib.Manufacturing.Mold.Surface.Defs
 public import Englib.Manufacturing.OEE
 public import Englib.Manufacturing.OEE.Defs
 public import Englib.Manufacturing.Packaging

@@ -50,13 +50,33 @@ alternately. Above the plane of parting it can only leave (every face looks up),
 surface at most once there; the same below. So each half of the mould lifts away without touching
 the part: **no undercut**, with a draft.
 
+## Three more checks, when asked
+
+Each is a field of the certificate, and each has its theorem in `Englib.Cert.Manufacturing.MoldPart.Meaning`.
+
+* `"noPinch": true`: the triangles round each vertex form one ring. Going round a vertex, from the
+  triangle of one edge to the triangle that has the next edge, meets every edge that leaves the vertex.
+  A vertex where two rings meet (two parts that touch at a point) is refused, with its number.
+* `"noCrossing": true`: two triangles that have no corner in common (by index) have no point in
+  common. A grid of cubes finds the pairs that are near; each pair is tried with the separating-axis
+  test, in whole numbers. The mesh is not compared at the corners it shares, so two triangles that share a
+  corner and cross each other are not seen.
+* `"minWall": 1.5` (mm, at most three decimals): from the centre of each triangle, the segment that goes
+  into the part along the normal, of that length (a little longer, so that the whole length is tried),
+  meets no other triangle. This is the thickness at one point of each triangle: a thin rib between two
+  centres is not seen, and the check says nothing about a wall that is thin elsewhere. A triangle
+  that shares a corner with the one in front of the segment is not compared with it.
+
+Their time is near-linear in the number of triangles for a mesh of triangles of about the same
+size; a triangle that touches more than 512 cubes of the grid is compared with all the others.
+
 ## What is not checked
 
 * That the surface does not cross itself, and that each vertex has a single ring of triangles:
-  this is an assumption of the certificate.
+  this is an assumption of the certificate, unless it asks for the checks below.
 * The form of the parting: it is a plane. A part whose parting surface is stepped (shut-offs,
   side actions, lifters) is refused where a face is across the plane, or is an undercut.
-* Wall thickness, ribs and bosses, the gate and the vents, the cooling, the shrinkage, the
+* Wall thickness (but see below), ribs and bosses, the gate and the vents, the cooling, the shrinkage, the
   surface finish, and the access of the tools that make the mould (those are other checks).
 
 An example of each way to fail is in `examples/certificates/invalid_mold_part_*.json`: no draft, an

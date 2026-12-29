@@ -39,7 +39,8 @@ def _n(x):
 
 
 def mold_part_certificate(vertices, triangles, *, pull, parting_point, min_draft_degrees=None,
-                          min_draft_sine=None) -> dict:
+                          min_draft_sine=None, no_pinch=False, no_crossing=False,
+                          min_wall=None) -> dict:
     """A ``mold-part`` certificate.
 
     ``vertices``: the points ``(x, y, z)`` in mm, at most three decimals. ``triangles``: triples of
@@ -48,7 +49,13 @@ def mold_part_certificate(vertices, triangles, *, pull, parting_point, min_draft
     numbers (the lower half goes the other way). ``parting_point``: a point of the plane of parting
     (perpendicular to ``pull``), in mm. The least draft is given in degrees (``min_draft_degrees``,
     which is turned into a sine rounded up, see :func:`draft_sine`) or as a sine
-    (``min_draft_sine``)."""
+    (``min_draft_sine``).
+
+    Three more checks are asked for by name: ``no_pinch`` (no vertex where two rings of triangles
+    meet), ``no_crossing`` (no two triangles without a corner in common meet) and ``min_wall``
+    (in mm, at most three decimals: from the centre of each triangle, the segment of that length
+    going into the part meets no other triangle; one segment for each triangle, not a proof that
+    the wall is thick everywhere)."""
     if (min_draft_degrees is None) == (min_draft_sine is None):
         raise ValueError("give the draft either in degrees or as a sine")
     if any(len(v) != 3 for v in vertices) or any(len(t) != 3 for t in triangles):
@@ -56,11 +63,18 @@ def mold_part_certificate(vertices, triangles, *, pull, parting_point, min_draft
     if len(pull) != 3 or any(Fraction(exact_number(p)).denominator != 1 for p in pull):
         raise ValueError("pull: three whole numbers")
     sine = draft_sine(min_draft_degrees) if min_draft_degrees is not None else _n(min_draft_sine)
-    return {"kind": "mold-part", "unit": "mm",
+    cert = {"kind": "mold-part", "unit": "mm",
             "mesh": {"vertices": [[_n(c) for c in v] for v in vertices],
                      "triangles": [[int(i) for i in t] for t in triangles]},
             "pull": [_n(p) for p in pull], "partingPoint": [_n(c) for c in parting_point],
             "minDraftSine": sine}
+    if no_pinch:
+        cert["noPinch"] = True
+    if no_crossing:
+        cert["noCrossing"] = True
+    if min_wall is not None:
+        cert["minWall"] = _n(min_wall)
+    return cert
 
 
 #: The size of a record of a binary STL file: the normal, three vertices (float32) and two bytes.

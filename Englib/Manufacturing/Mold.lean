@@ -28,8 +28,9 @@ between its plane and the pull direction is at least the stated one.
 ## What this does not say
 
 The mesh may still cross itself, and a vertex may be shared by two rings of triangles: neither is
-checked (see `Englib.Manufacturing.Mold.Defs`). The conclusion that the two halves of the mould
-open without touching the part holds for a surface that does not cross itself.
+checked here (`Englib.Manufacturing.Mold.Surface` checks both, when asked, with proofs; a
+triangle is not compared with the ones that share a corner with it). The conclusion that the two
+halves of the mould open without touching the part holds for a surface that does not cross itself.
 
 ## Summary
 

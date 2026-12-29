@@ -108,6 +108,31 @@ class Checker(unittest.TestCase):
         self.assertIn("less than the draft", steep.error)
         self.assertIn("crosses the plane of parting", crossing.error)
 
+    def test_surface_checks(self):
+        """The three checks that are asked for: a pinched vertex, a crossing, a thin wall."""
+        twin = [(x + 3, y, z) for x, y, z in VERTS]
+        two = VERTS + twin
+        two_tris = TRIS + [(a + 4, b + 4, c + 4) for a, b, c in TRIS]
+        # an inverted pyramid that has the corner 1 of the first as its corner 0
+        down = [(10 + x + 10, -10 + y + 10, -z) for x, y, z in VERTS]
+        index = {0: 1, 1: 4, 2: 5, 3: 6}
+        pinch_tris = TRIS + [(index[a], index[c], index[b]) for a, b, c in TRIS]
+        good, pinched, pinch_off, crossing, cross_off, thin, thick, bad_wall = check([
+            make(no_pinch=True, no_crossing=True, min_wall=1),
+            make(verts=VERTS + down[1:], tris=pinch_tris, min_draft_sine="0.1", no_pinch=True),
+            make(verts=VERTS + down[1:], tris=pinch_tris, min_draft_sine="0.1"),
+            make(verts=two, tris=two_tris, no_crossing=True),
+            make(verts=two, tris=two_tris),
+            make(min_wall=11), make(min_wall=1), make(min_wall=0)])
+        self.assertTrue(good.ok, good.error)
+        self.assertIn("is pinched", pinched.error)
+        self.assertTrue(pinch_off.ok, pinch_off.error)
+        self.assertIn("meet", crossing.error)
+        self.assertTrue(cross_off.ok, cross_off.error)
+        self.assertIn("thinner", thin.error)
+        self.assertTrue(thick.ok, thick.error)
+        self.assertIn("positive", bad_wall.error)
+
     def test_vertex_out_of_the_list_and_decimals(self):
         res = check([make(tris=TRIS + [(0, 1, 9)]), make(verts=[(0.0005, 0, 0)] + VERTS[1:])])
         self.assertIn("not in the list", res[0].error)

@@ -28,10 +28,11 @@ If the surface is closed and does not cross itself, a line parallel to the pull 
 and leaves the solid alternately; above the parting plane it can only leave (every triangle faces
 up), so it meets the surface at most once there, and the same below. So the upper half of the
 mould can be lifted along `pull`, and the lower half along `-pull`, without touching the part: no
-undercut. That the surface does **not cross itself** is not checked, nor that every vertex has a
-single ring of triangles around it. Not checked either: wall thickness, ribs, the form of the
-parting surface (it must be a plane), the gate and the cooling, the shrinkage, and the access of
-the tools that make the mould.
+undercut. That the surface does **not cross itself**, and that every vertex has a
+single ring of triangles around it, are not checked here: `Englib.Manufacturing.Mold.Surface`
+has those checks, and a wall test along one segment of each triangle. Not checked: ribs, the
+form of the parting surface (it must be a plane), the gate and the cooling, the shrinkage, and
+the access of the tools that make the mould.
 
 ## Summary
 

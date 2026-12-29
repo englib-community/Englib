@@ -8,6 +8,7 @@ module
 public import Englib.Cert.Basic
 public import Englib.Cert.Manufacturing.CncProgram
 public import Englib.Manufacturing.Mold.Defs
+public import Englib.Manufacturing.Mold.Surface.Defs
 
 /-!
 # Moulded part certificates (JSON)
@@ -22,6 +23,13 @@ down, and every face is drafted by at least the stated angle.
   "mesh": { "vertices": [[0, 0, 0], [10, 0, 0], ...], "triangles": [[0, 2, 1], ...] },
   "pull": [0, 0, 1], "partingPoint": [0, 0, 5], "minDraftSine": 0.0175 }
 ```
+
+Three more checks may be asked for, each by a field of its own: `"noPinch": true` (no vertex where
+two rings of triangles meet), `"noCrossing": true` (no two triangles that have no corner in common
+meet) and `"minWall": 1.5` (millimetres: from the centre of each triangle, the segment of that
+length going into the part, a little longer than the triangle is wide, meets no other triangle).
+A triangle that shares a corner with another is not compared with it; the wall is tried at one
+point of each triangle.
 
 Lengths in millimetres (at most three decimals); `pull` is a vector of whole numbers; the triangles
 are listed counter-clockwise as seen from outside; `minDraftSine` is the least sine of the angle
@@ -69,6 +77,12 @@ structure MoldPartLit where
   partingPoint : Array RatLit
   /-- The least sine of the angle between a face and the pull direction. -/
   minDraftSine : RatLit
+  /-- Ask that no vertex be pinched (default: not checked). -/
+  noPinch : Option Bool := none
+  /-- Ask that no two triangles without a common corner meet (default: not checked). -/
+  noCrossing : Option Bool := none
+  /-- The wall to keep, in millimetres (default: not checked). -/
+  minWall : Option RatLit := none
   deriving FromJson, ToJson
 
 /-- A verified `mold-part` certificate. -/
@@ -79,6 +93,18 @@ structure VerifiedMoldPart where
   M : Mould
   /-- **Proof**: the mesh is a closed oriented surface, and every face is in order. -/
   ok : checkMould M mesh = true
+  /-- Whether the absence of pinched vertices was asked. -/
+  noPinch : Bool
+  /-- **Proof**: if it was asked, no vertex is pinched. -/
+  pinchOk : noPinch = true → mesh.fansOk = true
+  /-- Whether the absence of crossings was asked. -/
+  noCrossing : Bool
+  /-- **Proof**: if it was asked, no two triangles without a common corner meet. -/
+  crossOk : noCrossing = true → mesh.noCross mesh.cellSize = true
+  /-- The wall to keep, in micrometres (0: not asked). -/
+  wall : Nat
+  /-- **Proof**: if a wall was asked, it is kept from the centre of every triangle. -/
+  wallOk : 0 < wall → mesh.wallOk wall mesh.cellSize = true
   /-- The report. -/
   text : String
 
@@ -107,12 +133,33 @@ def verifyMoldPart (c : MoldPartLit) : Except String VerifiedMoldPart := do
   unless 0 ≤ s && s ≤ 1 do throw "minDraftSine: expected a number from 0 to 1"
   let M : Mould := ⟨pull, ⟨pp.x, pp.y, pp.z⟩, s.num.toNat, s.den⟩
   let mesh : Mesh := ⟨verts, tris⟩
+  let noPinch := c.noPinch.getD false
+  let noCrossing := c.noCrossing.getD false
+  let wall ← match c.minWall with
+    | none => pure 0
+    | some r => do
+      let u ← cncMicro "minWall" r
+      unless 0 < u do throw "minWall: expected a positive length"
+      pure u.toNat
   if h : checkMould M mesh = true then
-    let vol := mesh.six * 100 / 6000000000
-    let cents := (vol % 100).toNat
-    pure ⟨mesh, M, h, s!"{tris.size} triangles enclose {vol / 100}.{if cents < 10 then "0" else ""}\
-      {cents} mm³; every face is on the right side of the parting plane, faces the way its half \
-      of the mould opens and is drafted by at least the sine {s.num}/{s.den}"⟩
+    if hp : noPinch = true → mesh.fansOk = true then
+      if hc : noCrossing = true → mesh.noCross mesh.cellSize = true then
+        if hw : 0 < wall → mesh.wallOk wall mesh.cellSize = true then
+          let vol := mesh.six * 100 / 6000000000
+          let cents := (vol % 100).toNat
+          let extra := (if noPinch then "; no vertex is pinched" else "") ++
+            (if noCrossing then "; no two triangles without a common corner meet" else "") ++
+            (if 0 < wall then s!"; the wall is at least {wall} µm from the centre of each triangle"
+              else "")
+          pure ⟨mesh, M, h, noPinch, hp, noCrossing, hc, wall, hw, s!"{tris.size} triangles \
+            enclose {vol / 100}.{if cents < 10 then "0" else ""}{cents} mm³; every face is on the \
+            right side of the parting plane, faces the way its half of the mould opens and is \
+            drafted by at least the sine {s.num}/{s.den}{extra}"⟩
+        else throw s!"the wall is thinner than {wall} µm near the triangle \
+          {((mesh.thin? wall mesh.cellSize).map (·.1)).getD 0}, or the check could not decide"
+      else throw s!"triangles {((mesh.crossing? mesh.cellSize).map (·.1)).getD 0} and \
+        {((mesh.crossing? mesh.cellSize).map (·.2)).getD 0} meet, or the check could not decide"
+    else throw s!"the vertex {(mesh.pinched?).getD 0} is pinched: two rings of triangles meet there"
   else throw ((diagnoseMould M mesh).getD "the check failed (a problem in the checker: please \
     report)")
 
@@ -141,7 +188,8 @@ open Englib.Run Englib.Cert
 def checkMoldPart : KindCheck := .json fun j => do
   let V ← verifyMoldPartOfJson j
   pure ("demoldable", s!"  ({V.text}; ",
-    ["the mesh is the surface of the part, and it does not cross itself (not checked)",
+    ["the mesh is the surface of the part; that it does not cross itself, has no pinched vertex \
+      and keeps a wall is said only if asked (`noCrossing`, `noPinch`, `minWall`)",
      "the mould opens along the pull direction and the parting is the plane stated",
      "nothing is said about the wall thickness, the gate, the cooling or the shrinkage"])
 
