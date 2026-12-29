@@ -4,7 +4,7 @@ checker, as the other tests)."""
 import struct
 import unittest
 
-from englib_cert import check, draft_sine, mold_part_certificate, read_stl
+from englib_cert import check, draft_sine, mold_part_certificate, read_stl, suggest_pull
 
 #: A pyramid on a triangle in the plane z = 0 (mm): closed, counter-clockwise from outside.
 VERTS = [(-10, -10, 0), (10, -10, 0), (0, 10, 0), (0, 0, 10)]
@@ -70,6 +70,28 @@ class Stl(unittest.TestCase):
         self.assertEqual([str(c) for c in verts[0]], ["0.1", "0.2", "0.3"])
         with self.assertRaises(ValueError):
             read_stl(b"not an stl file")
+
+
+class Suggestion(unittest.TestCase):
+    def test_finds_the_direction_and_the_checker_agrees(self):
+        found = suggest_pull(VERTS, TRIS, min_draft_sine="0.4")
+        self.assertEqual(found["pull"], (0, 0, 1))
+        cert = mold_part_certificate(VERTS, TRIS, min_draft_sine="0.4", **found)
+        self.assertEqual(check([cert])[0].verdict, "demoldable")
+
+    def test_none_when_there_is_no_direction(self):
+        self.assertIsNone(suggest_pull(VERTS, TRIS, min_draft_sine="0.95"))
+        self.assertIsNone(suggest_pull(VERTS, TRIS, min_draft_sine="0.4", candidates=[(1, 0, 0)]))
+
+    def test_a_tilted_part_needs_the_normal_of_a_face(self):
+        # the pyramid turned by a rotation of 3-4-5, and made 5 times larger in x: no axis works
+        tilted = [(5 * x, 4 * y - 3 * z, 3 * y + 4 * z) for x, y, z in VERTS]
+        axes = [(1, 0, 0), (0, 1, 0), (0, 0, 1)]
+        self.assertIsNone(suggest_pull(tilted, TRIS, min_draft_sine="0.4", candidates=axes))
+        found = suggest_pull(tilted, TRIS, min_draft_sine="0.4")
+        self.assertEqual(found["pull"], (0, 3, -4))
+        cert = mold_part_certificate(tilted, TRIS, min_draft_sine="0.4", **found)
+        self.assertEqual(check([cert])[0].verdict, "demoldable")
 
 
 class Checker(unittest.TestCase):

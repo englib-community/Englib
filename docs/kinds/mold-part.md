@@ -11,7 +11,7 @@ only.
 
 Schema: [`schemas/mold-part.schema.json`](../../schemas/mold-part.schema.json); definitions:
 `Englib/Manufacturing/Mold/Defs.lean`, `Englib/Manufacturing/Mold.lean`,
-`Englib/Cert/Manufacturing/MoldPart.lean`. Python: `mold_part_certificate`, `draft_sine`, `read_stl`. Example:
+`Englib/Cert/Manufacturing/MoldPart.lean`. Python: `mold_part_certificate`, `draft_sine`, `read_stl`, `suggest_pull`. Example:
 `examples/python/mold_part.py`.
 
 ```json
@@ -71,3 +71,11 @@ equal after the rounding become one vertex, so the triangles that STL keeps apar
 is about the rounded mesh, within half a micrometre of the file. The normals of the file are ignored: the
 order of the corners decides which side is outside (counter-clockwise from outside, the usual rule).
 When several triangles are not in order, the answer names the first and says how many more there are.
+
+## Which way does the mould open?
+
+`suggest_pull(vertices, triangles, min_draft_degrees=2)` looks for a pull direction and a point of the plane of
+parting that the checker will accept: it tries the three axes and the normals of the 20 largest faces, and
+returns `{"pull": ..., "parting_point": ...}` (the arguments of `mold_part_certificate`) or `None`. It
+only proposes: the certificate is checked as always. `None` means that none of these directions works, not
+that the part cannot be moulded (a part with a side action, or a direction that is not in the list).

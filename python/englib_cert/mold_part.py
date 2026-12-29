@@ -13,7 +13,7 @@ from fractions import Fraction
 from ._common import exact_number, fraction_text
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
-__all__ = ["mold_part_certificate", "draft_sine", "read_stl"]
+__all__ = ["mold_part_certificate", "draft_sine", "read_stl", "suggest_pull"]
 
 #: The digits kept by :func:`draft_sine`: the sine is rounded up to a multiple of 10⁻⁶.
 _SINE_DIGITS = 1000000
@@ -131,3 +131,73 @@ def _stl_text(data):
         raise ValueError("not an STL file: no vertices, or their number is not a multiple of 3")
     for i in range(0, len(points), 3):
         yield points[i:i + 3]
+
+
+def _cross(u, v):
+    """The cross product of two integer vectors."""
+    return (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+
+
+def _dot(u, v):
+    return u[0] * v[0] + u[1] * v[1] + u[2] * v[2]
+
+
+def _try_pull(points, tris, normals, d, sine):
+    """The parting point for the pull ``d`` if the checker's test of the faces would pass, else
+    ``None``. The test is the one of the checker: the face has a draft (``sine² |n|² |d|² <=
+    (n.d)²``, which needs ``n.d != 0``), the faces that face up are above the plane of parting and
+    the faces that face down below it; the plane goes through the highest corner of the faces that
+    face down."""
+    dd = _dot(d, d)
+    low_up = None          # the lowest corner height of the faces that face up
+    high_down = None       # the highest corner of the faces that face down, and where it is
+    for tri, n in zip(tris, normals):
+        nd = _dot(n, d)
+        if nd == 0 or sine * sine * _dot(n, n) * dd > nd * nd:
+            return None
+        heights = [_dot(points[i], d) for i in tri]
+        if nd > 0:
+            low = min(heights)
+            low_up = low if low_up is None else min(low_up, low)
+        else:
+            k = max(range(3), key=lambda j: heights[j])
+            if high_down is None or heights[k] > high_down[0]:
+                high_down = (heights[k], tri[k])
+    if low_up is None or high_down is None or high_down[0] > low_up:
+        return None
+    return high_down[1]
+
+
+def suggest_pull(vertices, triangles, *, min_draft_degrees=None, min_draft_sine=None,
+                 candidates=None, largest_faces=20):
+    """A pull direction and a point of the plane of parting that the checker will accept, or
+    ``None``: ``{"pull": (x, y, z), "parting_point": (x, y, z)}``, ready for
+    :func:`mold_part_certificate`. The directions tried are the axes (``candidates``, a list of
+    vectors of whole numbers, replaces them) and the normals of the ``largest_faces`` biggest faces.
+    The mesh must be closed and oriented (the checker says if it is not): this function only looks
+    for the direction, and the certificate is checked as always, so a wrong suggestion cannot be
+    accepted."""
+    if (min_draft_degrees is None) == (min_draft_sine is None):
+        raise ValueError("give the draft either in degrees or as a sine")
+    sine = Fraction(draft_sine(min_draft_degrees) if min_draft_degrees is not None
+                    else _n(min_draft_sine))
+    scale = 1000
+    points = [tuple(int(Fraction(exact_number(c)) * scale) for c in v) for v in vertices]
+    tris = [tuple(int(i) for i in t) for t in triangles]
+    normals = []
+    for a, b, c in tris:
+        u = tuple(points[b][k] - points[a][k] for k in range(3))
+        w = tuple(points[c][k] - points[a][k] for k in range(3))
+        normals.append(_cross(u, w))
+    if candidates is None:
+        biggest = sorted(range(len(tris)), key=lambda i: -_dot(normals[i], normals[i]))
+        candidates = [(1, 0, 0), (0, 1, 0), (0, 0, 1)]
+        for i in biggest[:largest_faces]:
+            g = math.gcd(math.gcd(abs(normals[i][0]), abs(normals[i][1])), abs(normals[i][2]))
+            if g:
+                candidates.append(tuple(c // g for c in normals[i]))
+    for d in dict.fromkeys(tuple(int(c) for c in d) for d in candidates):
+        k = _try_pull(points, tris, normals, d, sine)
+        if k is not None:
+            return {"pull": d, "parting_point": tuple(Fraction(c, scale) for c in points[k])}
+    return None
