@@ -800,6 +800,8 @@ public import Englib.Cert.Manufacturing.LithographyResolution
 public import Englib.Cert.Manufacturing.LithographyResolution.Meaning
 public import Englib.Cert.Manufacturing.MachiningCost
 public import Englib.Cert.Manufacturing.MachiningCost.Meaning
+public import Englib.Cert.Manufacturing.MoldPart
+public import Englib.Cert.Manufacturing.MoldPart.Meaning
 public import Englib.Cert.Manufacturing.OrderCost
 public import Englib.Cert.Manufacturing.OrderCost.Meaning
 public import Englib.Cert.Manufacturing.PrintProgram
@@ -1811,6 +1813,8 @@ public import Englib.Manufacturing.Machining
 public import Englib.Manufacturing.Machining.Defs
 public import Englib.Manufacturing.Maintenance
 public import Englib.Manufacturing.Makespan
+public import Englib.Manufacturing.Mold
+public import Englib.Manufacturing.Mold.Defs
 public import Englib.Manufacturing.OEE
 public import Englib.Manufacturing.OEE.Defs
 public import Englib.Manufacturing.Packaging

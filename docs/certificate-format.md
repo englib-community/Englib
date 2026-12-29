@@ -221,7 +221,7 @@ written for v0.1 (no `kind` field) remain valid.
 
 <!-- kinds:begin -->
 
-The 486 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 487 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -703,6 +703,7 @@ The 486 kinds, by the field of the module that checks them. Each page gives the 
 | `"lithography-resolution"` | an exposure tool prints a feature size with at least a depth of focus, and so does any shorter wavelength | [Lithography resolution certificates](kinds/lithography-resolution.md) |
 | `"machines"` | each part is within what its machine can do | [Machine certificates](kinds/machines.md) |
 | `"machining-cost"` | cutting at a speed costs at most an amount per part, and so does the best speed | [Machining cost certificates](kinds/machining-cost.md) |
+| `"mold-part"` | the surface of a part, as a triangle mesh, is closed and oriented, and every face is on the right side of the plane of parting, faces the way of its half of a two-part mould and is drafted by at least the stated angle | [Moulded part certificates](kinds/mold-part.md) |
 | `"order-cost"` | ordering a quantity at a time costs at most an amount per year in ordering and holding | [Order quantity cost certificates](kinds/order-cost.md) |
 | `"print-program"` | a program for a filament printer stays in the build volume and within the limits of feed, flow of plastic and temperature, and the filament moves only with the nozzle hot, at every point of every move | [3D printing program certificates](kinds/print-program.md) |
 | `"queue"` | a waiting line with few places loses few customers | [Queue certificates](kinds/queue.md) |

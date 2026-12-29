@@ -299,6 +299,7 @@
         "mode-frequencies",
         "mode-residuals",
         "model-references",
+        "mold-part",
         "monod-growth",
         "mooring-wind",
         "motion-profile",
@@ -4875,6 +4876,21 @@
       },
       "then": {
         "$ref": "model-references.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "mold-part"
+          }
+        }
+      },
+      "then": {
+        "$ref": "mold-part.schema.json"
       }
     },
     {

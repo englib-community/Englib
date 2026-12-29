@@ -689,6 +689,8 @@
 | `Cert.Manufacturing.LithographyResolution` | [`"lithography-resolution"`](../kinds/lithography-resolution.md) |
 | `Cert.Manufacturing.MachiningCost.Meaning` | Machining cost certificates: what a verified one means |
 | `Cert.Manufacturing.MachiningCost` | [`"machining-cost"`](../kinds/machining-cost.md) |
+| `Cert.Manufacturing.MoldPart.Meaning` | Moulded part certificates: what a verified one means |
+| `Cert.Manufacturing.MoldPart` | [`"mold-part"`](../kinds/mold-part.md) |
 | `Cert.Manufacturing.OrderCost.Meaning` | Order quantity cost certificates: what a verified one means |
 | `Cert.Manufacturing.OrderCost` | [`"order-cost"`](../kinds/order-cost.md) |
 | `Cert.Manufacturing.PrintProgram.Meaning` | 3D printing program certificates: what a verified one means |

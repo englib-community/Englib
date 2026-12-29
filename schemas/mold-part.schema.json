@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/mold-part.schema.json",
+  "title": "Englib moulded part certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "unit",
+    "mesh",
+    "pull",
+    "partingPoint",
+    "minDraftSine"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "mold-part"
+    },
+    "unit": {
+      "const": "mm"
+    },
+    "mesh": {
+      "type": "object",
+      "required": [
+        "vertices",
+        "triangles"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "vertices": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "A vertex, in millimetres."
+          },
+          "description": "The vertices of the surface."
+        },
+        "triangles": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "description": "The triangles: three indices of vertices, counter-clockwise as seen from outside."
+        }
+      }
+    },
+    "pull": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "The direction in which the upper half of the mould is pulled (whole numbers)."
+    },
+    "partingPoint": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "A point of the plane of parting, in millimetres."
+    },
+    "minDraftSine": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The least sine of the angle between a face and the pull direction."
+    }
+  }
+}

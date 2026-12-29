@@ -299,6 +299,7 @@ kind                                   producers
 ``mode-frequencies``                   ``mode_frequencies_certificate``
 ``mode-residuals``                     ``mode_residuals_certificate``
 ``model-references``                   ``model_references_certificate``
+``mold-part``                          ``mold_part_certificate``
 ``monod-growth``                       ``monod_growth_certificate``
 ``mooring-wind``                       ``mooring_wind_certificate``
 ``motion-profile``                     ``motion_profile_certificate``
@@ -1378,6 +1379,10 @@ from .mode_residuals import (  # noqa: F401
     mode_range,
     mode_residuals_certificate,
     residual_sums,
+)
+from .mold_part import (  # noqa: F401
+    draft_sine,
+    mold_part_certificate,
 )
 from .money_checks import (  # noqa: F401
     carbon_abatement_certificate,

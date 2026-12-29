@@ -17,6 +17,8 @@
 | `Manufacturing.Machining` | cutting metal | **best speed** |
 | `Manufacturing.Maintenance` | machines that break down | share of time working; best time between stops |
 | `Manufacturing.Makespan` | lower bounds for the length of a production plan | **no plan on `m` machines finishes before the total work over `m`** |
+| `Manufacturing.Mold` | the soundness of the check of a triangle mesh for a two-part mould | **a closed oriented mesh whose every triangle faces the way of its half of the mould and is drafted by at least the stated angle** |
+| `Manufacturing.Mold.Defs` | a triangle mesh against a closed surface, a pull direction, a parting plane and a draft | **the mesh is a closed oriented surface; every triangle faces the way of its half of the mould and is drafted by at least the stated angle**, with whole numbers only |
 | `Manufacturing.OEE` | overall equipment effectiveness (OEE) | **OEE is good output over the output possible in the planned time** |
 | `Manufacturing.Packaging` | stacking boxes | **the bottom box holds the stack**; one more box would be too many |
 | `Manufacturing.Precision` | measuring when it is warm | **a part and a scale of the same material read true at any temperature** |
