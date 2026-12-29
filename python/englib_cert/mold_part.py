@@ -6,12 +6,14 @@ mesh and the mould into the certificate."""
 from __future__ import annotations
 
 import math
+import re
+import struct
 from fractions import Fraction
 
 from ._common import exact_number, fraction_text
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
-__all__ = ["mold_part_certificate", "draft_sine"]
+__all__ = ["mold_part_certificate", "draft_sine", "read_stl"]
 
 #: The digits kept by :func:`draft_sine`: the sine is rounded up to a multiple of 10⁻⁶.
 _SINE_DIGITS = 1000000
@@ -59,3 +61,73 @@ def mold_part_certificate(vertices, triangles, *, pull, parting_point, min_draft
                      "triangles": [[int(i) for i in t] for t in triangles]},
             "pull": [_n(p) for p in pull], "partingPoint": [_n(c) for c in parting_point],
             "minDraftSine": sine}
+
+
+#: The size of a record of a binary STL file: the normal, three vertices (float32) and two bytes.
+_STL_RECORD = 50
+#: The size of the header of a binary STL file, with the count of triangles.
+_STL_HEADER = 84
+
+
+def _round_mm(x, decimals):
+    """The float ``x`` as an exact number of mm, rounded to ``decimals`` decimals."""
+    scale = 10 ** decimals
+    return Fraction(round(Fraction(x) * scale), scale)
+
+
+def read_stl(source, *, decimals=3):
+    """The mesh of an STL file, ready for :func:`mold_part_certificate`: ``(vertices, triangles)``.
+
+    ``source`` is the path of the file or its bytes, binary or text (ASCII). The coordinates are
+    taken as mm and **rounded to** ``decimals`` **decimals** (3, a micrometre, is what the checker
+    reads); points that are equal after the rounding become one vertex, which joins the triangles
+    that the file keeps apart. The certificate then speaks of the rounded mesh, within half a
+    micrometre of the file. A triangle that the rounding makes degenerate (two equal vertices) is
+    dropped; if that leaves a hole, the checker finds that the surface is not closed. The order of
+    the vertices of a triangle is the one of the file (the right
+    hand rule, counter-clockwise from outside); the normals of the file are ignored.
+    """
+    data = source if isinstance(source, (bytes, bytearray)) else open(source, "rb").read()
+    corners = _stl_binary(data) if _is_binary_stl(data) else _stl_text(data)
+    index = {}
+    vertices = []
+    triangles = []
+    for tri in corners:
+        ids = []
+        for p in tri:
+            key = tuple(_round_mm(c, decimals) for c in p)
+            if key not in index:
+                index[key] = len(vertices)
+                vertices.append(key)
+            ids.append(index[key])
+        if len(set(ids)) == 3:
+            triangles.append(ids)
+    return [[fraction_text(c) for c in v] for v in vertices], triangles
+
+
+def _is_binary_stl(data):
+    """Whether the bytes are a binary STL file: its size is that of its count of triangles."""
+    if len(data) < _STL_HEADER:
+        return False
+    (count,) = struct.unpack_from("<I", data, _STL_HEADER - 4)
+    return len(data) == _STL_HEADER + count * _STL_RECORD
+
+
+def _stl_binary(data):
+    """The triangles (three points of three floats) of a binary STL file."""
+    (count,) = struct.unpack_from("<I", data, _STL_HEADER - 4)
+    for i in range(count):
+        v = struct.unpack_from("<12f", data, _STL_HEADER + i * _STL_RECORD)
+        yield [v[3:6], v[6:9], v[9:12]]
+
+
+_STL_VERTEX = re.compile(rb"vertex\s+(\S+)\s+(\S+)\s+(\S+)")
+
+
+def _stl_text(data):
+    """The triangles of an ASCII STL file: three ``vertex`` lines for each ``facet``."""
+    points = [tuple(Fraction(c.decode()) for c in m.groups()) for m in _STL_VERTEX.finditer(data)]
+    if not points or len(points) % 3:
+        raise ValueError("not an STL file: no vertices, or their number is not a multiple of 3")
+    for i in range(0, len(points), 3):
+        yield points[i:i + 3]

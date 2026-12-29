@@ -1,9 +1,10 @@
 """The producer of ``mold-part`` certificates, and the checker's answers on small meshes (needs the
 checker, as the other tests)."""
 
+import struct
 import unittest
 
-from englib_cert import check, draft_sine, mold_part_certificate
+from englib_cert import check, draft_sine, mold_part_certificate, read_stl
 
 #: A pyramid on a triangle in the plane z = 0 (mm): closed, counter-clockwise from outside.
 VERTS = [(-10, -10, 0), (10, -10, 0), (0, 10, 0), (0, 0, 10)]
@@ -34,6 +35,41 @@ class Producer(unittest.TestCase):
             make(pull=(0, 0, 0.5))
         with self.assertRaises(ValueError):
             make(tris=[(0, 1)])
+
+
+def stl_binary(verts, tris) -> bytes:
+    """The pyramid as a binary STL file: every corner is a separate float32 point."""
+    out = bytearray(80) + struct.pack("<I", len(tris))
+    for t in tris:
+        out += struct.pack("<12fH", 0, 0, 0, *[c for i in t for c in verts[i]], 0)
+    return bytes(out)
+
+
+def stl_text(verts, tris) -> bytes:
+    """The same as an ASCII STL file."""
+    s = "solid pyramid\n"
+    for t in tris:
+        s += "facet normal 0 0 0\nouter loop\n"
+        s += "".join("vertex %s %s %s\n" % tuple(verts[i]) for i in t)
+        s += "endloop\nendfacet\n"
+    return (s + "endsolid pyramid\n").encode()
+
+
+class Stl(unittest.TestCase):
+    def test_both_forms_give_the_same_mesh(self):
+        for data in (stl_binary(VERTS, TRIS), stl_text(VERTS, TRIS)):
+            verts, tris = read_stl(data)
+            self.assertEqual(len(verts), 4)                # the corners are welded
+            self.assertEqual(len(tris), 4)
+            cert = mold_part_certificate(verts, tris, pull=(0, 0, 1), parting_point=(0, 0, 0),
+                                         min_draft_sine="0.4")
+            self.assertEqual(check([cert])[0].verdict, "demoldable")
+
+    def test_rounding_and_errors(self):
+        verts, _ = read_stl(stl_text([(0.1, 0.2, 0.3), (1, 0, 0), (0, 1, 0)], [(0, 1, 2)]))
+        self.assertEqual([str(c) for c in verts[0]], ["0.1", "0.2", "0.3"])
+        with self.assertRaises(ValueError):
+            read_stl(b"not an stl file")
 
 
 class Checker(unittest.TestCase):

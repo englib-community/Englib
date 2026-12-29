@@ -34,11 +34,11 @@ base is along the pull direction: no draft. -/
 #guard checkMould { up with pull := ⟨0, 0, -1⟩ } pyramid
 #guard !checkMould { up with pull := ⟨1, 0, 0⟩ } pyramid
 #guard diagnoseMould { up with pull := ⟨1, 0, 0⟩ } pyramid ==
-  some "triangle 0 (0, 2, 1) crosses the plane of parting"
+  some "triangle 0 (0, 2, 1) crosses the plane of parting; 1 more triangles are not in order"
 /- A parting plane through the middle crosses the side faces. -/
 #guard !checkMould { up with parting := ⟨0, 0, 5000⟩ } pyramid
 #guard diagnoseMould { up with parting := ⟨0, 0, 5000⟩ } pyramid ==
-  some "triangle 1 (0, 1, 3) crosses the plane of parting"
+  some "triangle 1 (0, 1, 3) crosses the plane of parting; 2 more triangles are not in order"
 /- A hole (a triangle missing), the triangles in the other order, a vertex that does not exist. -/
 #guard !({ pyramid with tris := pyramid.tris.pop }).closed
 #guard !checkMould up { pyramid with tris := pyramid.tris.pop }

@@ -11,7 +11,7 @@ only.
 
 Schema: [`schemas/mold-part.schema.json`](../../schemas/mold-part.schema.json); definitions:
 `Englib/Manufacturing/Mold/Defs.lean`, `Englib/Manufacturing/Mold.lean`,
-`Englib/Cert/Manufacturing/MoldPart.lean`. Python: `mold_part_certificate`, `draft_sine`. Example:
+`Englib/Cert/Manufacturing/MoldPart.lean`. Python: `mold_part_certificate`, `draft_sine`, `read_stl`. Example:
 `examples/python/mold_part.py`.
 
 ```json
@@ -62,3 +62,12 @@ the part: **no undercut**, with a draft.
 An example of each way to fail is in `examples/certificates/invalid_mold_part_*.json`: no draft, an
 undercut (a waist), a hole in the mesh, the triangles in the other order, a plane of parting that
 crosses a face. Each is refused with the triangle concerned.
+
+## From an STL file
+
+`read_stl(path_or_bytes)` reads a binary or a text (ASCII) STL file and returns `(vertices, triangles)` for
+`mold_part_certificate`. The file is taken in mm and rounded to a micrometre (`decimals=3`); points that are
+equal after the rounding become one vertex, so the triangles that STL keeps apart are joined. The certificate
+is about the rounded mesh, within half a micrometre of the file. The normals of the file are ignored: the
+order of the corners decides which side is outside (counter-clockwise from outside, the usual rule).
+When several triangles are not in order, the answer names the first and says how many more there are.

@@ -192,7 +192,9 @@ def diagnoseMould (M : Mould) (m : Mesh) : Option String := Id.run do
         else if m.upper M t && nd < 0 then
           "is above the plane of parting but faces down: an undercut"
         else "is below the plane of parting but faces up: an undercut"
-      return some s!"triangle {i} ({t.1}, {t.2.1}, {t.2.2}) {why}"
+      let bad := (m.tris.filter fun u => !(M.triOk m u)).size
+      let more := if bad > 1 then s!"; {bad - 1} more triangles are not in order" else ""
+      return some s!"triangle {i} ({t.1}, {t.2.1}, {t.2.2}) {why}{more}"
     i := i + 1
   return none
 

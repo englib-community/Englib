@@ -1,0 +1,1 @@
+- `mold-part`: Python `read_stl` reads a binary or text STL file (welded, rounded to a micrometre); the answer for a part with several faces out of order says how many more there are.
