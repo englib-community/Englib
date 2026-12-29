@@ -757,7 +757,8 @@ def Move.arcClear (m : Move) (arc : Arc) (c : Cyl) (T : Englib.Core.Clearance.Tr
   let z0 := min m.a.z m.b.z + c.lo
   let z1 := max m.a.z m.b.z + c.hi
   (m.arcCones arc).all fun uv =>
-    coneAll (fun q => T.clearQ q c.r z0 z1 allBorn) arc.c (m.arcRlo arc) (m.arcRhi arc) arcCuts uv.1 uv.2
+    coneAll (fun q => T.clearQ q c.r z0 z1 allBorn) arc.c (m.arcRlo arc) (m.arcRhi arc) arcCuts
+      uv.1 uv.2
 
 /-- The cylinder carried by the move, in a tree of prisms (`stock`: the tree is the stock, which the
 cutting part may enter when the tool cuts, goes straight up, or goes down into the hole that it just

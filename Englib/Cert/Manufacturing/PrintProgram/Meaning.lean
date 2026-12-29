@@ -7,6 +7,7 @@ module
 
 public import Englib.Cert.Manufacturing.PrintProgram
 public import Englib.Manufacturing.Print
+public import Englib.Manufacturing.Print.Rest
 public import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -44,7 +45,9 @@ gives the bead and the head: the plastic of each move that extrudes fits in a be
 width and height along its path (the square of `dNet · area` is at most the square of
 `1000 · w · h` times `m.len2`, with `area` at least the section of the filament in square
 micrometres), and for each move the head is clear of the material of the beads of the moves before
-it (`PMove.HeadClear`). -/
+it (`PMove.HeadClear`). If it also gives what the lines rest on: each line that goes sideways and
+pushes plastic out has its bottom at the bed, or each point of it within the overhang of a line
+of an earlier move whose top is within the tolerance of its bottom (`PMove.Rests`). -/
 theorem VerifiedPrintProgram.safe (V : VerifiedPrintProgram) :
     (∀ m ∈ V.moves, m.Allowed V.M) ∧
     (∀ m ∈ V.moves, 0 < m.dNet → m.len2 ≠ 0 →
@@ -59,6 +62,8 @@ theorem VerifiedPrintProgram.safe (V : VerifiedPrintProgram) :
       (Real.pi * (V.d : ℝ) ^ 2 / 4) * 1000000 ≤ p.1.area ∧
       ∀ j (hj : j < V.moves.size),
         (V.moves[j]).HeadClear p.2 (beadPrisms p.1 V.moves) j) ∧
+    (∀ r p, V.rest = some r → V.part = some p →
+      ∀ k (hk : k < V.moves.size), (V.moves[k]).Rests p.1 r V.moves k) ∧
     ∀ t ∈ V.heats, 0 ≤ t.value ∧ t.value ≤ (if t.bed then V.M.maxBed else V.M.maxHotend) := by
   obtain ⟨hmoves, hheats⟩ := checkPrint_sound V.ok
   have hpi : Real.pi < 3.15 := Real.pi_lt_d2
@@ -73,7 +78,8 @@ theorem VerifiedPrintProgram.safe (V : VerifiedPrintProgram) :
         ((60000000 * V.q : ℚ) : ℝ) := by exact_mod_cast h
     push_cast at h2
     exact h2
-  refine ⟨hmoves, fun m hm hpos hlen => ?_, fun m hm hpos hlen => ?_, fun p hp => ?_, hheats⟩
+  refine ⟨hmoves, fun m hm hpos hlen => ?_, fun m hm hpos hlen => ?_, fun p hp => ?_,
+    fun r p hr hp => checkRest_sound (V.restOk r p hr hp), hheats⟩
   · obtain ⟨-, -, -, -, hx, -⟩ := hmoves m hm
     exact flow_sq hA0 hAA V.flowNonneg hFA m.len2_nonneg ((hx hpos).2 hlen)
   · obtain ⟨-, hf0, -, -, hx, -⟩ := hmoves m hm

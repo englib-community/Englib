@@ -100,12 +100,24 @@ structure PrintHeadLit where
   travelLift : Option RatLit := none
   deriving FromJson, ToJson
 
+/-- What a line may rest on (raw). -/
+structure PrintRestLit where
+  /-- The height of the top of the bed, millimetres. -/
+  bed : RatLit
+  /-- The gap that is accepted between the bottom of a line and what it rests on, millimetres. -/
+  tolerance : RatLit
+  /-- How far a line may hang over the line below it, measured across, millimetres. -/
+  overhang : RatLit
+  deriving FromJson, ToJson
+
 /-- What is printed and what moves above it (raw). -/
 structure PrintPartLit where
   /-- The bead. -/
   bead : PrintBeadLit
   /-- The head. -/
   head : PrintHeadLit
+  /-- What each line must rest on, if that is to be checked. -/
+  rest : Option PrintRestLit := none
   deriving FromJson, ToJson
 
 /-- A raw `print-program` certificate. -/
@@ -150,6 +162,10 @@ structure VerifiedPrintProgram where
   flowF : (M.flowF : Rat) * (63 / 20 * d * d / 4) ≤ 60000000 * q
   /-- The bead and the head, if they are checked. -/
   part : Option (Bead × Head)
+  /-- What each line must rest on, if that is checked. -/
+  rest : Option Rest
+  /-- **Proof**: every line rests on the bed or on the lines below it. -/
+  restOk : ∀ r p, rest = some r → part = some p → checkRest p.1 r moves = true
   /-- **Proof**: the cylinders of the head have no negative radius, the section of the filament
   is at most `area`, and every bead fits and the head is clear of the material printed before. -/
   partOk : ∀ p, part = some p → (∀ c ∈ p.2.cyls, 0 ≤ c.r) ∧
@@ -201,6 +217,14 @@ def printPart (d : Rat) (p : PrintPartLit) : Except String (Bead × Head) := do
   unless 0 ≤ lift do throw "travelLift must not be negative"
   pure (⟨w, h, area⟩, ⟨cs, lift⟩)
 
+/-- What a line rests on, from its raw form. -/
+def printRest (r : PrintRestLit) : Except String Rest := do
+  let bed ← cncMicro "bed" r.bed
+  let tol ← cncMicro "tolerance" r.tolerance
+  let overhang ← cncMicro "overhang" r.overhang
+  unless 0 ≤ tol && 0 ≤ overhang do throw "tolerance and overhang must not be negative"
+  pure ⟨bed, tol, overhang⟩
+
 /-- Validate a raw `print-program` certificate. -/
 def verifyPrintProgram (c : PrintProgramLit) : Except String VerifiedPrintProgram := do
   unless c.kind = "print-program" do throw s!"kind: expected \"print-program\", got \"{c.kind}\""
@@ -223,20 +247,31 @@ def verifyPrintProgram (c : PrintProgramLit) : Except String VerifiedPrintProgra
             within the limits of feed, flow and temperature, and extrude only with the nozzle hot"
           match c.part with
           | none =>
-            pure ⟨cfg, c.program, M, d, q, moves, heats, hp, h1, none, fun _ h => by simp at h,
-              h0, h2, base⟩
+            pure ⟨cfg, c.program, M, d, q, moves, heats, hp, h1, none, none,
+              fun _ _ h => by simp at h, fun _ h => by simp at h, h0, h2, base⟩
           | some pl =>
             let p ← printPart d pl
+            let rs ← pl.rest.mapM printRest
             if hr : ∀ c ∈ p.2.cyls, 0 ≤ c.r then
               if ha : (63 / 20 * d * d / 4) * 1000000 ≤ (p.1.area : Rat) then
                 if hc : checkPart p.1 p.2 moves = true then
-                  pure ⟨cfg, c.program, M, d, q, moves, heats, hp, h1, some p,
-                    fun p' hp' => by
-                      obtain rfl : p = p' := by simpa using hp'
-                      exact ⟨hr, ha, hc⟩,
-                    h0, h2,
-                    s!"{base}; the plastic of each move fits in a bead of the stated width and \
-                      height, and the head stays clear of the material already printed"⟩
+                  if hrest : ∀ r, rs = some r → checkRest p.1 r moves = true then
+                    let more := if rs.isSome then "; every line rests on the bed or on the lines \
+                      below it" else ""
+                    pure ⟨cfg, c.program, M, d, q, moves, heats, hp, h1, some p, rs,
+                      fun r p' hr' hp' => by
+                        obtain rfl : p = p' := by simpa using hp'
+                        exact hrest r hr',
+                      fun p' hp' => by
+                        obtain rfl : p = p' := by simpa using hp'
+                        exact ⟨hr, ha, hc⟩,
+                      h0, h2,
+                      s!"{base}; the plastic of each move fits in a bead of the stated width and \
+                        height, and the head stays clear of the material already printed{more}"⟩
+                  else throw (match rs with
+                    | some r => (diagnoseRest p.1 r moves).getD "the check of the lines that \
+                        rest failed (a problem in the checker: please report)"
+                    | none => "a problem in the checker: please report")
                 else throw ((diagnosePart p.1 p.2 moves).getD "the check of the part failed (a \
                   problem in the checker: please report)")
               else throw "the section of the filament is not bounded (a problem in the checker)"

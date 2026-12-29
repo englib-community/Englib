@@ -74,6 +74,15 @@ def box(layers_count: int = 5, feed: int = 1500, factor: float = 1.0, heat: str 
     return "\n".join(lines) + "\n"
 
 
+def leaning_tower(shift: float) -> str:
+    """A tower of 30 layers whose every layer is shifted sideways by `shift` mm from the one
+    below: with a shift of 0.1 mm it leans a little; with 3 mm each layer hangs in the air."""
+    lines = []
+    for k in range(30):
+        lines += layers(1, 100.0 + shift * k, side=10.0, z_start=0.2 * k)
+    return "\n".join(HEADER + lines + FOOTER) + "\n"
+
+
 def two_towers(second_x: float) -> str:
     """Two towers of 60 layers (12 mm), printed one after the other: the nozzle goes up 5 mm after
     the first, moves across, comes down at the start of the second."""
@@ -89,12 +98,16 @@ def two_towers(second_x: float) -> str:
 HEAD = [(4, 0, 5), (20, 5, 50)]
 
 
-def certificate(program: str, with_head: bool = False) -> dict:
-    """The printer of the description, with the program. With the head, the head is checked
+def certificate(program: str, with_head: bool = False, rest: bool = False) -> dict:
+    """The printer of the description, with the program. With `rest`, every line must rest on the
+    bed or lie within 0.3 mm (across) of a line that tops out within 0.05 mm of its bottom. With
+    the head, the head is checked
     against what is printed: a bead of 0.46 mm by 0.2 mm (it holds the lines of 0.45 mm by 0.2 mm
     that the program prints, with the 0.3 % that the rounding of π takes), and a lift of 0.2 mm for
     a move that goes sideways without extruding."""
     extra = dict(bead=(0.46, 0.2), head=HEAD, travel_lift=0.2) if with_head else {}
+    if rest:
+        extra["rest"] = (0, 0.05, 0.3)
     return print_program_certificate(
         program, start=(0, 0, 10), home=(0, 0, 0), volume=((0, 0, 0), (220, 220, 250)),
         max_feed=12000, filament_diameter=1.75, max_flow=15, max_hotend=260, max_bed=110,
@@ -102,7 +115,8 @@ def certificate(program: str, with_head: bool = False) -> dict:
 
 
 def main() -> int:
-    good = {"": certificate(box()), "towers": certificate(two_towers(140.0), True)}
+    good = {"": certificate(box()), "towers": certificate(two_towers(140.0), True, True),
+            "leaning": certificate(leaning_tower(0.1), True, True)}
     bad = {
         "too_fast": certificate(box(feed=15000)),
         "cold": certificate(box(heat="M104 S200")),
@@ -110,18 +124,21 @@ def main() -> int:
         "leaves_volume": certificate(box(x0=210.0)),
         "too_hot": certificate(box().replace("M104 S200", "M104 S300")),
         "head_hits_tower": certificate(two_towers(75.0), True),
+        "overhang": certificate(leaning_tower(3.0), True, True),
+        "floating": certificate(box().replace("G1 Z0.2 F600", "G1 Z2.0 F600", 1), True, True),
         "arc": certificate(box().replace("G1 X120.0 Y100.0 E", "G2 X120.0 Y100.0 I10 J0 E")),
     }
     results = check(list(good.values()) + list(bad.values()))
     ok_all = True
-    for name, res in zip(["box", "towers"] + list(bad), results):
+    for name, res in zip(["box", "towers", "leaning"] + list(bad), results):
         print(f"{name:18s} {res.verdict if res.ok else 'REJECTED: ' + str(res.error)}")
-        ok_all &= res.ok == (name in ("box", "towers"))
+        ok_all &= res.ok == (name in ("box", "towers", "leaning"))
     if "--write" in sys.argv:
         out = ENGLIB_HOME / "examples" / "certificates"
         (out / "valid_print_program.json").write_text(json.dumps(good[""], indent=1) + "\n")
-        (out / "valid_print_program_towers.json").write_text(
-            json.dumps(good["towers"], indent=1) + "\n")
+        for name in ("towers", "leaning"):
+            (out / f"valid_print_program_{name}.json").write_text(
+                json.dumps(good[name], indent=1) + "\n")
         for name, cert in bad.items():
             path = out / f"invalid_print_program_{name}.json"
             path.write_text(json.dumps(cert, indent=1) + "\n")

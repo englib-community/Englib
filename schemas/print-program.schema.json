@@ -176,6 +176,30 @@
               "description": "How far above the plastic already printed a move that does not extrude stays, mm."
             }
           }
+        },
+        "rest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bed",
+            "tolerance",
+            "overhang"
+          ],
+          "description": "Optional: every line rests on the bed or on the lines below it.",
+          "properties": {
+            "bed": {
+              "$ref": "common.schema.json#/$defs/rat",
+              "description": "Height of the top of the bed, mm."
+            },
+            "tolerance": {
+              "$ref": "common.schema.json#/$defs/rat",
+              "description": "Accepted gap between the bottom of a line and what it rests on, mm."
+            },
+            "overhang": {
+              "$ref": "common.schema.json#/$defs/rat",
+              "description": "How far a line may hang over the line below it, measured across, mm."
+            }
+          }
         }
       }
     }

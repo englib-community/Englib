@@ -21,6 +21,7 @@
 | `Manufacturing.Packaging` | stacking boxes | **the bottom box holds the stack**; one more box would be too many |
 | `Manufacturing.Precision` | measuring when it is warm | **a part and a scale of the same material read true at any temperature** |
 | `Manufacturing.Print` | the moves of a printing program against the build volume and the limits of a printer | **at every point of every move the nozzle is in the build volume; every move is within the limits of speed and flow; the nozzle is hot when it extrudes; the temperatures are within the limits** |
+| `Manufacturing.Print.Rest` | the lines of a printing program against the lines below them | **every line that extrudes rests on the bed or is within the stated overhang of a line below it, at every one of its points** |
 | `Manufacturing.Quality` | quality control | **both risks of a sampling plan**; Chebyshev |
 | `Manufacturing.Queue` | waiting lines | mean length; **share of customers lost** |
 | `Manufacturing.Schedule` | project planning, orders | **a checked plan is the shortest** |

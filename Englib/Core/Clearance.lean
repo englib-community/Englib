@@ -253,6 +253,32 @@ theorem Tree.clear_sound {p q : Pt} {r z0 z1 : Int} {now : Nat} (hr : 0 ≤ r) {
     · exact hs.elim (fun hs => hl (Tree.ok_of_within hT.1) h.1 s hs hn x' y' z' hi l1 l2 l3 l4)
         (fun hs => hu (Tree.ok_of_within hT.2) h.2 s hs hn x' y' z' hi l1 l2 l3 l4)
 
+/-- What `Tree.collect` returns is in the tree, is there at the moment `now`, and has its heights
+meeting `z0 .. z1`. -/
+theorem Tree.mem_collect {x0 y0 x1 y1 z0 z1 : Int} {now : Nat} {T : Tree} {s : Prism}
+    (h : s ∈ T.collect x0 y0 x1 y1 z0 z1 now) :
+    s ∈ T.prisms ∧ s.born < now ∧ z0 ≤ s.hi ∧ s.lo ≤ z1 := by
+  induction T with
+  | empty => simp [Tree.collect] at h
+  | leaf p =>
+    simp only [Tree.collect] at h
+    split at h
+    · simp at h
+    · rename_i hc
+      simp only [List.mem_singleton] at h
+      subst h
+      simp only [Bool.or_eq_true, decide_eq_true_eq, not_or] at hc
+      refine ⟨by simp [Tree.prisms], by omega, by omega, by omega⟩
+  | node b l u hl hu =>
+    simp only [Tree.collect] at h
+    split at h
+    · simp at h
+    · rcases List.mem_append.1 h with h | h
+      · obtain ⟨h1, h2⟩ := hl h
+        exact ⟨by simp [Tree.prisms, h1], h2⟩
+      · obtain ⟨h1, h2⟩ := hu h
+        exact ⟨by simp [Tree.prisms, h1], h2⟩
+
 /-- `(x, y)` is a point of the quad: a convex combination of its four points. -/
 def InQuad (q : Quad) (x y : ℝ) : Prop :=
   ∃ w0 w1 w2 w3 : ℝ, 0 ≤ w0 ∧ 0 ≤ w1 ∧ 0 ≤ w2 ∧ 0 ≤ w3 ∧ w0 + w1 + w2 + w3 = 1 ∧

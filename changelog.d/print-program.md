@@ -10,3 +10,7 @@
   extruding): the heater block hitting a first tower while a second is printed, a travel through the last layer.
   `Englib.Core.Clearance` gives each prism a moment of birth (`born`); and the heights are now open (touching a
   clamp from above is allowed, as the page says).
+  With `part.rest`, the checker also proves that every line rests on the bed or on the lines below it
+  (within a stated overhang across and a stated gap): a leaning tower passes, a staircase of layers that
+  hang in the air, or a first layer above the bed, is refused with its line. Python: `rest=(bed, tolerance,
+  overhang)`.

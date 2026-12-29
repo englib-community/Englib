@@ -388,4 +388,117 @@ def diagnosePart (bd : Bead) (hd : Head) (moves : Array PMove) : Option String :
       return some s!"line {m.line}: the head may touch what is already printed"
   return none
 
+/-! ### What each line rests on -/
+
+/-- What a line may rest on, and how far it may hang over: a parameter of the process. -/
+structure Rest where
+  /-- The height of the top of the bed, in micrometres. -/
+  bed : Int
+  /-- How much a gap between the bottom of a line and the top of what it rests on may be, or a line
+  and the bed, in micrometres. -/
+  tol : Int
+  /-- How far a line may hang over the line below it, in micrometres, measured across. -/
+  overhang : Int
+  deriving Inhabited
+
+/-- A fraction `n / d` with `d > 0`, as a pair. -/
+abbrev Frac := Int × Int
+
+/-- `a ≤ b` for two fractions. -/
+def Frac.le (a b : Frac) : Bool := a.1 * b.2 ≤ b.1 * a.2
+
+/-- The fraction `a`, or `b` if it is larger. -/
+def Frac.max (a b : Frac) : Frac := if a.le b then b else a
+
+/-- The fraction `a`, or `b` if it is smaller. -/
+def Frac.min (a b : Frac) : Frac := if a.le b then a else b
+
+/-- The values of `s` between two fractions for which `α + s β ≥ 0` (with `β` a whole number),
+cut from the interval `[lo, hi]`: `none` if nothing is left. -/
+def clip (α β : Int) (iv : Frac × Frac) : Option (Frac × Frac) :=
+  let (lo, hi) := iv
+  let r : Frac × Frac :=
+    if 0 < β then (Frac.max lo (-α, β), hi)
+    else if β < 0 then (lo, Frac.min hi (α, -β))
+    else if 0 ≤ α then (lo, hi)
+    else ((1, 0), (0, 1))
+  if r.1.2 == 0 then none else if r.1.le r.2 then some r else none
+
+/-- The values of `s` in `[0, 1]` for which the point `a + s (b - a)` is in the rectangle round the
+line `p q`: at most `ρ · Ld` from it across, with `Ld` a whole number whose square is at most the
+squared length of `p q`, and between `p` and `q` along it. -/
+def rectCover (a b p q : Pt) (ρ : Int) : Option (Frac × Frac) :=
+  let dx := q.x - p.x
+  let dy := q.y - p.y
+  let dd := dx * dx + dy * dy
+  let ld : Int := Englib.Core.Clearance.isqrtDown dd.toNat
+  if dd ≤ 0 || dd < ld * ld || ρ < 0 then none else
+  let c0 := dx * (a.y - p.y) - dy * (a.x - p.x)
+  let c1 := dx * (b.y - a.y) - dy * (b.x - a.x)
+  let e0 := (a.x - p.x) * dx + (a.y - p.y) * dy
+  let e1 := (b.x - a.x) * dx + (b.y - a.y) * dy
+  let w := ρ * ld
+  (some ((0, 1), (1, 1))).bind fun iv => (clip (w - c0) (-c1) iv).bind fun iv =>
+    (clip (w + c0) c1 iv).bind fun iv => (clip e0 e1 iv).bind fun iv => clip (dd - e0) (-e1) iv
+
+/-- One step of the sweep over the intervals: `none` while nothing is covered from 0, then the end
+of what is covered from 0. -/
+def sweepStep (cur : Option Frac) (iv : Frac × Frac) : Option Frac :=
+  match cur with
+  | none => if iv.1.le (0, 1) then some iv.2 else none
+  | some c => if iv.1.le c then some (Frac.max c iv.2) else cur
+
+/-- Whether the intervals cover `[0, 1]`: sorted by their lower end, each starts where the cover
+so far has not ended. -/
+def coversUnit (ivs : List (Frac × Frac)) : Bool :=
+  let sorted := ivs.mergeSort fun x y => x.1.le y.1
+  match sorted.foldl sweepStep none with
+  | some c => Frac.le (1, 1) c
+  | none => false
+
+/-- The segment of a move in the plane, as a degenerate triangle at the height of the top of its
+bead and born at its index: what a line above may rest on. -/
+def PMove.restPrism (k : Nat) (m : PMove) : List Prism :=
+  if m.extrudes && (m.a.x != m.b.x || m.a.y != m.b.y) then
+    let top := max m.a.z m.b.z
+    [⟨⟨⟨m.a.x, m.a.y⟩, ⟨m.b.x, m.b.y⟩, ⟨m.b.x, m.b.y⟩⟩, top, top, k⟩]
+  else []
+
+/-- The segments that lines may rest on, in the order of the moves. -/
+def restPrisms (moves : Array PMove) : List Prism :=
+  (List.range moves.size).flatMap fun k => (moves[k]!).restPrism k
+
+/-- The bottom of the bead of a move: one bead below its lowest end. -/
+def PMove.bottom (bd : Bead) (m : PMove) : Int := min m.a.z m.b.z - bd.h
+
+/-- The line of move number `k` rests on something: the bed, or the lines below it, which cover
+the whole of it (each point of it within `overhang` across of the segment of a line that tops out
+within `tol` of its bottom, and lies before it). -/
+def restsOn (bd : Bead) (rs : Rest) (T : Tree) (k : Nat) (m : PMove) : Bool :=
+  !(m.extrudes && (m.a.x != m.b.x || m.a.y != m.b.y)) ||
+  m.bottom bd ≤ rs.bed + rs.tol ||
+  let a : Pt := ⟨m.a.x, m.a.y⟩
+  let b : Pt := ⟨m.b.x, m.b.y⟩
+  let z := m.bottom bd
+  let cands := T.collect (min a.x b.x - rs.overhang - 1) (min a.y b.y - rs.overhang - 1)
+    (max a.x b.x + rs.overhang + 1) (max a.y b.y + rs.overhang + 1) (z - rs.tol) (z + rs.tol) k
+  coversUnit (cands.filterMap fun s => rectCover a b s.t.a s.t.b rs.overhang)
+
+/-- Every line rests on something. -/
+def checkRest (bd : Bead) (rs : Rest) (moves : Array PMove) : Bool :=
+  let ps := restPrisms moves
+  let T := Tree.ofList ps.length ps
+  T.ok && T.prisms == ps && (List.range moves.size).all fun k => restsOn bd rs T k (moves[k]!)
+
+/-- The first line that rests on nothing, in words. -/
+def diagnoseRest (bd : Bead) (rs : Rest) (moves : Array PMove) : Option String := Id.run do
+  let ps := restPrisms moves
+  let T := Tree.ofList ps.length ps
+  for k in [0:moves.size] do
+    unless restsOn bd rs T k (moves[k]!) do
+      return some s!"line {(moves[k]!).line}: this line hangs over nothing (more than \
+        {rs.overhang / 1000}.{(rs.overhang % 1000) / 100}{(rs.overhang % 100) / 10}\
+        {rs.overhang % 10} mm from the lines below it, which are not there or not at its height)"
+  return none
+
 end Englib.Manufacturing.Print

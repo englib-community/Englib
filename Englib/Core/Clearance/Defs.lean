@@ -214,6 +214,15 @@ def Tree.clearQ (q : Quad) (r z0 z1 : Int) (now : Nat) : Tree → Bool
   | .node b l u => now ≤ b.b0 || z1 ≤ b.z0 || b.z1 ≤ z0 || b.apartQ q r ||
     l.clearQ q r z0 z1 now && u.clearQ q r z0 z1 now
 
+/-- The prisms of a tree that are there at the moment `now`, whose heights meet `z0 .. z1` and whose
+boxes meet the box `x0 .. x1`, `y0 .. y1`. -/
+def Tree.collect (x0 y0 x1 y1 z0 z1 : Int) (now : Nat) : Tree → List Prism
+  | .empty => []
+  | .leaf s => if now ≤ s.born || s.hi < z0 || z1 < s.lo then [] else [s]
+  | .node b l u =>
+    if now ≤ b.b0 || b.z1 < z0 || z1 < b.z0 || b.x1 < x0 || x1 < b.x0 || b.y1 < y0 || y1 < b.y0
+    then [] else l.collect x0 y0 x1 y1 z0 z1 now ++ u.collect x0 y0 x1 y1 z0 z1 now
+
 /-- The smallest box that holds two boxes. -/
 def Box.join (a b : Box) : Box :=
   ⟨min a.x0 b.x0, min a.y0 b.y0, max a.x1 b.x1, max a.y1 b.y1, min a.z0 b.z0, max a.z1 b.z1,

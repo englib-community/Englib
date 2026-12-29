@@ -1819,6 +1819,7 @@ public import Englib.Manufacturing.Precision
 public import Englib.Manufacturing.Precision.Defs
 public import Englib.Manufacturing.Print
 public import Englib.Manufacturing.Print.Defs
+public import Englib.Manufacturing.Print.Rest
 public import Englib.Manufacturing.Quality
 public import Englib.Manufacturing.Quality.Defs
 public import Englib.Manufacturing.Queue

@@ -61,8 +61,25 @@ itself from the program, in the order of the moves, and:
   nozzle through the last layer.
 
 The heights of a move are taken together (the head at its lowest and highest at once), which is
-exact for horizontal and vertical moves and a little strict for oblique ones. Not checked: the
-overhangs, whether each layer rests on the layer below, the quality of the part.
+exact for horizontal and vertical moves and a little strict for oblique ones.
+
+## What each line rests on (`part.rest`)
+
+With `rest` (`bed`, `tolerance`, `overhang`, all in mm; it needs `bead`), every extruding move that
+goes sideways (a line) must **rest on something**: either its bottom (lowest height minus the bead
+`height`) is at most `tolerance` above the height `bed` of the bed, or each point of the line is
+within `overhang`, measured across in the plane, of a line of an earlier move whose top is within
+`tolerance` of its bottom. The checker proves it from the program: for each line it keeps the lines
+below it that are near, cuts out of its length the part that each of them covers (a rectangle
+round the line below, with integer square roots rounded down), and verifies that the pieces cover
+the whole line. A line is covered only between the two ends of the line below it (a line that sticks out past the end
+of the one below it, along its own direction, by more than a hair is refused). A line that leans
+sideways by less than `overhang` on each layer passes; one that leans by
+more, a bridge across a gap, an island above nothing, and a first layer too high above the bed are
+refused with the first line concerned. The `overhang` is the largest distance that the material
+is trusted to bridge, a figure that depends on the plastic, the cooling and the printer: Englib
+does not claim a value, and it does not check the quality of the part, only that the program asks
+for nothing in the air beyond the figure stated.
 
 ## The part of G-code that is read
 

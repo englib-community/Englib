@@ -23,7 +23,7 @@ def _point(p) -> list:
 
 def print_program_certificate(program: str, *, start, home, volume, max_feed, filament_diameter,
                               max_flow, max_hotend, max_bed, min_extrusion_temp, max_retraction,
-                              bead=None, head=None, travel_lift=None,
+                              bead=None, head=None, travel_lift=None, rest=None,
                               tie_to_file: bool = True) -> dict:
     """A ``print-program`` certificate.
 
@@ -54,8 +54,10 @@ def print_program_certificate(program: str, *, start, home, volume, max_feed, fi
         if travel_lift is not None:
             part["head"]["travelLift"] = _n(travel_lift)
         cert["part"] = part
-    elif travel_lift is not None:
-        raise ValueError("travel_lift needs the bead and the head")
+        if rest is not None:
+            part["rest"] = {"bed": _n(rest[0]), "tolerance": _n(rest[1]), "overhang": _n(rest[2])}
+    elif travel_lift is not None or rest is not None:
+        raise ValueError("travel_lift and rest need the bead and the head")
     if tie_to_file:
         cert["programSha256"] = hashlib.sha256(program.encode("utf-8")).hexdigest()
     return cert

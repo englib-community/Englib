@@ -80,3 +80,21 @@ def verdict (s : String) : Bool := match parse pcfg s with
 #guard !verdict (sample.replace "G1 X0 F6000" "G1 E2.8 F6000\nG1 X0 F6000")
 /- A flow too high: 10 mm of path with 5 mm of filament at 100 mm/s. -/
 #guard !verdict (sample.replace "X10 Y0 E0.5 F1200" "X10 Y0 E9.0 F6000")
+
+/- The cover of the unit interval: the pieces must meet and reach both ends. -/
+open Englib.Manufacturing.Print in
+#guard coversUnit [((0, 1), (1, 2)), ((1, 3), (1, 1))]
+open Englib.Manufacturing.Print in
+#guard !coversUnit [((0, 1), (1, 3)), ((1, 2), (1, 1))]
+open Englib.Manufacturing.Print in
+#guard !coversUnit [((0, 1), (9, 10))]
+open Englib.Manufacturing.Print in
+#guard !coversUnit ([] : List (Frac × Frac))
+/- A rectangle of half-width 1 round the segment from (0, 0) to (10, 0) holds the line
+from (2, 1) to (6, 1) whole, and half of the line from (5, 0) to (15, 0). -/
+open Englib.Manufacturing.Print in
+#guard rectCover ⟨2, 1⟩ ⟨6, 1⟩ ⟨0, 0⟩ ⟨10, 0⟩ 1 == some ((0, 1), (1, 1))
+open Englib.Manufacturing.Print in
+#guard (rectCover ⟨5, 0⟩ ⟨15, 0⟩ ⟨0, 0⟩ ⟨10, 0⟩ 1).map (fun r => r.2.1 * 2 == r.2.2) == some true
+open Englib.Manufacturing.Print in
+#guard (rectCover ⟨2, 3⟩ ⟨6, 3⟩ ⟨0, 0⟩ ⟨10, 0⟩ 1).isNone

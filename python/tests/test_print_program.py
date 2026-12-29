@@ -89,6 +89,22 @@ class Part(unittest.TestCase):
         thin = run(100, bead=(0.1, 0.05))
         self.assertIn("more plastic than a bead", thin.error)
 
+    def test_lines_rest_on_something(self):
+        def lean(shift, bed_gap=0.0):
+            lines = []
+            for k in range(30):
+                y = round(100.0 + shift * k, 3)
+                lines += [f"G1 Z{round(bed_gap + 0.2 * (k + 1), 3)} F600", f"G1 X100 Y{y} F7200",
+                          f"G1 X110 Y{y} E0.3 F1500"]
+            program = START.replace("M82", "M83") + "\n".join(lines) + "\n"
+            return check([make(program, bead=(0.6, 0.2), head=[(3, 0, 5)], travel_lift=0.2,
+                               rest=(0, 0.05, 0.3))])[0]
+        self.assertTrue(lean(0.1).ok, lean(0.1).error)
+        self.assertIn("hangs over nothing", lean(3.0).error)
+        self.assertIn("hangs over nothing", lean(0.0, bed_gap=2.0).error)
+        with self.assertRaises(ValueError):
+            make("G21\n", rest=(0, 0.05, 0.3))
+
     def test_producer_checks_its_arguments(self):
         with self.assertRaises(ValueError):
             make("G21\n", bead=(0.4, 0.2))
