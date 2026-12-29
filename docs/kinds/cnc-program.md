@@ -64,10 +64,11 @@ protected can be a stack of such obstacles.
   needed.
 * **Arcs in the other planes**: `G18` (`Z` and `X`, centre by `I K`) and `G19` (`Y` and `Z`, centre
   by `J K`), with `R` as well; `G2` is clockwise seen from the positive end of the third axis. The
-  checker does not follow the arc but a **box** round it: the two ends and the extreme point of the
-  circle in each direction that the arc passes, widened by the difference of the radii of its ends
-  (and, with `R`, 2 µm). The box must be in the travel and clear of every obstacle, so a tight
-  fit is refused where `G17` would be accepted. Cutter compensation and canned cycles are read in
+  checker does not follow the arc but the **boxes** round its pieces: the arc is cut at the extreme
+  points of the circle that it passes (at most five pieces), each piece lies in one quarter and has
+  the box of its two ends, widened by the difference of the radii of the ends (and, with `R`, 2 µm).
+  The boxes must be in the travel and clear of every obstacle, so a tight fit is refused where `G17`
+  would be accepted. Cutter compensation and canned cycles are read in
   `G17` only.
 * **Cutter compensation** `G41`, `G42` (with `D`), ended by `G40`. The controller offsets the path
   by the radius in its table, and what it adds at corners is not computed here: the certificate
@@ -79,6 +80,9 @@ protected can be a stack of such obstacles.
   `peckClearance`), `G84` (tapping), `G85`, `G89` (boring: out at the feed), `G86` (boring: out
   in a rapid move); the spindle direction and the dwell are not used by the checks.
 * `G4` (a dwell: its `X` or `P` is a time). `G74` (left-hand tapping, as `G84`).
+* `G10 L2 P1..6` sets the work offset `G54` to `G59` (it must be one that the certificate gives); `G90.1`
+  and `G91.1` say whether `I J K` are coordinates of the centre or from the start; `G64 P Q` is
+  read and has no effect on the moves.
 * `G92`: the tool is where the given coordinates say, for the axes named. A later `G54` to `G59` is
   then refused, because controllers differ on whether the shift stays.
 * **Subprograms**: after the end (`M2`, `M30`) of the program, `O1000 ... M99` (the `O` word alone

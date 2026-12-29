@@ -266,19 +266,30 @@ out at the feed, `G86` comes out in a rapid move. -/
 #guard (run "G21 G54 G0 X1 Z10\nG1 F100 S500 M4\nG74 X2 Y2 Z-5 R2\nG80").toOption.map (·.length) ==
   some 6
 
-/-- The box that holds the arc of the first move of a program, if it has one. -/
+/-- The box that holds the arcs of the last move of a program (the least and the greatest corner of
+all its boxes), if it has some. -/
 def box (s : String) : Option (P3 × P3) := match parse cfg s with
-  | .ok a => a.back?.bind (·.box)
+  | .ok a => a.back?.bind fun m => match m.box with
+    | [] => none
+    | b :: bs => some (bs.foldl (fun (lo, hi) c =>
+        (⟨min lo.x c.1.x, min lo.y c.1.y, min lo.z c.1.z⟩,
+         ⟨max hi.x c.2.x, max hi.y c.2.y, max hi.z c.2.z⟩)) b)
   | .error _ => none
+
+/-- The number of boxes of the last move. -/
+def boxes (s : String) : Nat := match parse cfg s with
+  | .ok a => (a.back?.map (·.box.length)).getD 0
+  | .error _ => 0
 
 /- An arc in the plane of Z and X (G18), clockwise as seen from +Y (`G2`): from the work origin to
 10 mm to the right and 10 mm down, with its centre 10 mm to the right of the start: a quarter of a
-circle of 10 mm, in a box of 10 mm and a margin of a few micrometres. (`G3` takes the other way
-round: three quarters.) -/
+circle of 10 mm, in boxes of 10 mm and a margin of a few micrometres. (`G3` takes the other way
+round: three quarters, in boxes that follow it.) -/
 #guard (box "G21 G54 G0 X0 Y0 Z0\nG18 G1 F100\nG2 X10 Z-10 I10 K0").map
     (fun b => (b.1.x, b.1.z, b.2.x, b.2.z)) == some (99998, -10001, 110001, 1)
 #guard (box "G21 G54 G0 X0 Y0 Z0\nG18 G1 F100\nG3 X10 Z-10 I10 K0").map
     (fun b => (b.1.x, b.1.z, b.2.x, b.2.z)) == some (99999, -10002, 120002, 10002)
+#guard boxes "G21 G54 G0 X0 Y0 Z0\nG18 G1 F100\nG3 X10 Z-10 I10 K0" == 4
 /- The same in the plane of Y and Z (G19), with a helix along X. -/
 #guard (box "G21 G54 G0 X0 Y0 Z0\nG19 G1 F100\nG2 X4 Y10 Z10 J10 K0").map
     (fun b => (b.1.x, b.1.y, b.1.z, b.2.x, b.2.y, b.2.z)) ==
@@ -293,3 +304,19 @@ round: three quarters.) -/
   some "line 2: G81: canned cycles are read in the plane G17 only"
 #guard refused "G21 G54 G18\nG41 G1 X1 F100" ==
   some "line 2: G41 in a plane other than G17 is not read"
+
+/- G64 P Q (a tolerance for the path) has no effect on the moves; L is read only with G10. -/
+#guard (run "G21 G54 G64 P0.05 Q0.02\nG0 X1").toOption.map (·.length) == some 1
+#guard refused "G21 G0 X1 L2" == some "line 1: L is read only with G10"
+/- G10 L2: the offset G55 is set to (200, 20, 0) and used; with G91 it is added to. -/
+#guard (parse { cfg with offsets := (55, ⟨0, 0, 0⟩) :: cfg.offsets }
+    "G21 G90 G54\nG10 L2 P2 X200 Y20 Z0\nG55 G0 X1 Y1").toOption.map (·.map (·.b)) ==
+  some #[⟨201000, 21000, 50000⟩]
+#guard refused "G21\nG10 L2 P7 X1" == some "line 2: G10 L2: P is 1 to 6 (G54 to G59)"
+#guard refused "G21\nG10 L1 P1 X1" == some "line 2: G10 is read as G10 L2 (the work offsets) only"
+/- G90.1: the centre of an arc by the coordinates of the program (here a quarter circle round the
+work origin, from (10, 0) to (0, 10)): the same moves as with I and J from the start. -/
+#guard (parse cfg "G21 G54 G0 X10 Y0 Z0 \nG90.1 G3 X0 Y10 I0 J0 F100").toOption.map
+    (·.back?.map (·.arc.map (·.c.x))) == some (some (some 100000))
+#guard refused "G21 G54 G90.1\nG3 X0 Y10 I0 F100" ==
+  some "line 2: G90.1: the centre needs both of its coordinates"

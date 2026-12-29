@@ -73,11 +73,11 @@ def Move.Reach (m : Move) (mode : RapidMode) (x y z : ℝ) : Prop :=
     ((min m.a.y m.b.y : Int) : ℝ) ≤ y ∧ y ≤ ((max m.a.y m.b.y : Int) : ℝ) ∧
     ((min m.a.z m.b.z : Int) : ℝ) ≤ z ∧ z ≤ ((max m.a.z m.b.z : Int) : ℝ)) ∨
   (∃ ls, m.legs mode = some ls ∧ ∃ l ∈ ls, OnSeg l.1 l.2 x y z) ∨
-  (∃ arc, m.arc = some arc ∧ m.box = none ∧ ((min m.a.z m.b.z : Int) : ℝ) ≤ z ∧
+  (∃ arc, m.arc = some arc ∧ m.box = [] ∧ ((min m.a.z m.b.z : Int) : ℝ) ≤ z ∧
     z ≤ ((max m.a.z m.b.z : Int) : ℝ) ∧
     ∃ uv ∈ m.arcCones arc, ConePoint arc.c (m.arcRlo arc) (m.arcRhi arc) uv.1 uv.2 x y) ∨
-  (∃ lo hi, m.box = some (lo, hi) ∧ (lo.x : ℝ) ≤ x ∧ x ≤ hi.x ∧ (lo.y : ℝ) ≤ y ∧ y ≤ hi.y ∧
-    (lo.z : ℝ) ≤ z ∧ z ≤ hi.z)
+  (∃ b ∈ m.box, (b.1.x : ℝ) ≤ x ∧ x ≤ b.2.x ∧ (b.1.y : ℝ) ≤ y ∧ y ≤ b.2.y ∧
+    (b.1.z : ℝ) ≤ z ∧ z ≤ b.2.z)
 
 /-- A coordinate on the line from `a` to `c` lies between them. -/
 lemma between (a c : Int) {s : ℝ} (h0 : 0 ≤ s) (h1 : s ≤ 1) :
@@ -162,7 +162,7 @@ theorem allows_sound {M : Machine} {m : Move} (h : M.allows m = true) : m.Allowe
     hc⟩, hr⟩ := h
   refine ⟨fun x y z hx => ?_, fun hrapid => ?_, hr⟩
   · rcases hx with ⟨-, x1, x2, y1, y2, z1, z2⟩ | ⟨ls, hls, l, hlm, hs⟩ |
-      ⟨arc, harc, -, hz1, hz2, uv, huv, hp⟩ | ⟨lo, hi, hb, l1, l2, l3, l4, l5, l6⟩
+      ⟨arc, harc, -, hz1, hz2, uv, huv, hp⟩ | ⟨b, hb, l1, l2, l3, l4, l5, l6⟩
     · have e1 : (M.lo.x : ℝ) ≤ ((min m.a.x m.b.x : Int) : ℝ) := by exact_mod_cast le_min a1 b1
       have e2 : ((max m.a.x m.b.x : Int) : ℝ) ≤ M.hi.x := by exact_mod_cast max_le a2 b2
       have e3 : (M.lo.y : ℝ) ≤ ((min m.a.y m.b.y : Int) : ℝ) := by exact_mod_cast le_min a3 b3
@@ -181,15 +181,16 @@ theorem allows_sound {M : Machine} {m : Move} (h : M.allows m = true) : m.Allowe
       have e5 : (M.lo.z : ℝ) ≤ ((min m.a.z m.b.z : Int) : ℝ) := by exact_mod_cast le_min a5 b5
       have e6 : ((max m.a.z m.b.z : Int) : ℝ) ≤ M.hi.z := by exact_mod_cast max_le a6 b6
       exact ⟨hxy.1, hxy.2.1, hxy.2.2.1, hxy.2.2.2, by linarith, by linarith⟩
-    · -- a box round the arc: both its corners are in the travel
-      simp only [Machine.boxInside, hb, Bool.and_eq_true, P3.inside, decide_eq_true_eq] at hbx
-      obtain ⟨⟨⟨⟨⟨⟨p1, p2⟩, p3⟩, p4⟩, p5⟩, p6⟩, ⟨⟨⟨⟨⟨q1, q2⟩, q3⟩, q4⟩, q5⟩, q6⟩⟩ := hbx
-      have c1 : (M.lo.x : ℝ) ≤ lo.x := by exact_mod_cast p1
-      have c2 : (hi.x : ℝ) ≤ M.hi.x := by exact_mod_cast q2
-      have c3 : (M.lo.y : ℝ) ≤ lo.y := by exact_mod_cast p3
-      have c4 : (hi.y : ℝ) ≤ M.hi.y := by exact_mod_cast q4
-      have c5 : (M.lo.z : ℝ) ≤ lo.z := by exact_mod_cast p5
-      have c6 : (hi.z : ℝ) ≤ M.hi.z := by exact_mod_cast q6
+    · -- a box round a piece of the arc: both its corners are in the travel
+      simp only [Machine.boxInside, List.all_eq_true, Bool.and_eq_true, P3.inside,
+        decide_eq_true_eq] at hbx
+      obtain ⟨⟨⟨⟨⟨⟨p1, p2⟩, p3⟩, p4⟩, p5⟩, p6⟩, ⟨⟨⟨⟨⟨q1, q2⟩, q3⟩, q4⟩, q5⟩, q6⟩⟩ := hbx b hb
+      have c1 : (M.lo.x : ℝ) ≤ b.1.x := by exact_mod_cast p1
+      have c2 : (b.2.x : ℝ) ≤ M.hi.x := by exact_mod_cast q2
+      have c3 : (M.lo.y : ℝ) ≤ b.1.y := by exact_mod_cast p3
+      have c4 : (b.2.y : ℝ) ≤ M.hi.y := by exact_mod_cast q4
+      have c5 : (M.lo.z : ℝ) ≤ b.1.z := by exact_mod_cast p5
+      have c6 : (b.2.z : ℝ) ≤ M.hi.z := by exact_mod_cast q6
       exact ⟨by linarith, by linarith, by linarith, by linarith, by linarith, by linarith⟩
   · rw [hrapid] at hc
     simp only [Bool.false_eq_true, false_or] at hc
@@ -260,29 +261,27 @@ theorem clearTree_sound {c : Cyl} {mode : RapidMode} {m : Move} {T : Tree} {stoc
     c.Misses mode m T stock := by
   intro x y z hx hfree
   unfold Move.clearTree at h
-  have hno : m.legs mode = none → m.arc = none ∧ m.box = none := by
+  have hno : m.legs mode = none → m.arc = none ∧ m.box = [] := by
     intro hnone
     by_contra hne
-    have hs : (m.arc.isSome || m.box.isSome) = true := by
+    have hs : (m.arc.isSome || !m.box.isEmpty) = true := by
       by_contra hs
       apply hne
-      simp only [Bool.not_eq_true, Bool.or_eq_false_iff] at hs
-      exact ⟨Option.isNone_iff_eq_none.1 (by simpa using hs.1),
-        Option.isNone_iff_eq_none.1 (by simpa using hs.2)⟩
+      simp only [Bool.not_eq_true, Bool.or_eq_false_iff, Bool.not_eq_eq_eq_not] at hs
+      exact ⟨Option.isNone_iff_eq_none.1 (by simpa using hs.1), List.isEmpty_iff.1 hs.2⟩
     simp [Move.legs, hs] at hnone
-  have hempty : ∀ ls, m.legs mode = some ls → (m.arc ≠ none ∨ m.box ≠ none) → ls = [] := by
+  have hempty : ∀ ls, m.legs mode = some ls → (m.arc ≠ none ∨ m.box ≠ []) → ls = [] := by
     intro ls hls hne
-    have hs : (m.arc.isSome || m.box.isSome) = true := by
+    have hs : (m.arc.isSome || !m.box.isEmpty) = true := by
       rcases hne with hne | hne
       · obtain ⟨a, ha⟩ := Option.ne_none_iff_exists'.1 hne
         simp [ha]
-      · obtain ⟨a, ha⟩ := Option.ne_none_iff_exists'.1 hne
-        simp [ha]
+      · simp [hne]
     unfold Move.legs at hls
     simp only [hs, ↓reduceIte] at hls
     exact (Option.some.inj hls).symm
   rcases hx with ⟨hnone, x1, x2, y1, y2, z1, z2⟩ | ⟨ls, hls, l, hl, hs⟩ |
-      ⟨arc, harc, hbox, hz1, hz2, uv, huv, hp⟩ | ⟨lo, hh, hb, l1, l2, l3, l4, l5, l6⟩
+      ⟨arc, harc, hbox, hz1, hz2, uv, huv, hp⟩ | ⟨bb, hbb, l1, l2, l3, l4, l5, l6⟩
   · obtain ⟨harc0, hbox0⟩ := hno hnone
     simp only [hbox0, harc0, hnone, Bool.or_eq_true, Bool.and_eq_true] at h
     rcases h with h | h
@@ -299,7 +298,7 @@ theorem clearTree_sound {c : Cyl} {mode : RapidMode} {m : Move} {T : Tree} {stoc
       have hs'' : (c.r : ℝ) ^ 2 ≤ (x - x') ^ 2 + (y - y') ^ 2 :=
         Tree.clearQ_sound (by simp [Move.boxQuad]) hr hT h hq s hs' hn x' y' z' hi hz1 hz2 z0 z1'
       linarith
-  · by_cases hne : m.arc ≠ none ∨ m.box ≠ none
+  · by_cases hne : m.arc ≠ none ∨ m.box ≠ []
     · rw [hempty ls hls hne] at hl
       exact absurd hl List.not_mem_nil
     · rw [not_or, not_not, not_not] at hne
@@ -318,15 +317,23 @@ theorem clearTree_sound {c : Cyl} {mode : RapidMode} {m : Move} {T : Tree} {stoc
     rcases h with ⟨⟨hst, hcu⟩, hrap⟩ | hcl
     · exact absurd ⟨hst, hcu, Or.inl hrap⟩ hfree
     · exact arcClear_sound hr hT hcl hz1 hz2 huv hp
-  · simp only [hb, Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true'] at h
+  · have hne : m.box ≠ [] := List.ne_nil_of_mem hbb
+    obtain ⟨c0, cs, hcs⟩ : ∃ c0 cs, m.box = c0 :: cs := by
+      cases hb : m.box with
+      | nil => exact absurd hb hne
+      | cons c0 cs => exact ⟨c0, cs, rfl⟩
+    simp only [hcs, Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true'] at h
     rcases h with ⟨⟨hst, hcu⟩, hrap⟩ | hcl
     · exact absurd ⟨hst, hcu, Or.inl hrap⟩ hfree
-    · intro x' y' z' ⟨s, hs', hn, hz1, hz2, hi⟩ ⟨hd, hc1, hc2⟩
-      have z0 : (((lo.z + c.lo : Int)) : ℝ) < z' := by push_cast; linarith
-      have z1' : z' < (((hh.z + c.hi : Int)) : ℝ) := by push_cast; linarith
-      have hq : InQuad (P3.rectQuad lo hh) x y := InQuad.of_rect l1 l2 l3 l4
+    · rw [← hcs] at hcl
+      simp only [List.all_eq_true] at hcl
+      have hcl' := hcl bb hbb
+      intro x' y' z' ⟨s, hs', hn, hz1, hz2, hi⟩ ⟨hd, hc1, hc2⟩
+      have z0 : (((bb.1.z + c.lo : Int)) : ℝ) < z' := by push_cast; linarith
+      have z1' : z' < (((bb.2.z + c.hi : Int)) : ℝ) := by push_cast; linarith
+      have hq : InQuad (P3.rectQuad bb.1 bb.2) x y := InQuad.of_rect l1 l2 l3 l4
       have hs'' : (c.r : ℝ) ^ 2 ≤ (x - x') ^ 2 + (y - y') ^ 2 :=
-        Tree.clearQ_sound (by simp [P3.rectQuad]) hr hT hcl hq s hs' hn x' y' z' hi hz1 hz2 z0 z1'
+        Tree.clearQ_sound (by simp [P3.rectQuad]) hr hT hcl' hq s hs' hn x' y' z' hi hz1 hz2 z0 z1'
       linarith
 
 /-- The check of a cylinder and the scene is right. -/
