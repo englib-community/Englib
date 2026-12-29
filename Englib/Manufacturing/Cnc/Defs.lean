@@ -1156,6 +1156,7 @@ def labelOf (raw : String) : Option Nat :=
       (String.ofList (r.takeWhile Char.isDigit)).toNat? else none
   | [] => none
 
+mutual
 /-- A condition `[a EQ b]` (or `NE`, `GT`, `LT`, `GE`, `LE`), exact, and the rest of the line.
 Conditions in brackets may be joined: `[[#1 GT 0] AND [#2 LT 5]]` (`AND`, `OR`, `XOR`). -/
 partial def condition (vars : List (Nat × Frac)) (cs : List Char) :
@@ -1164,22 +1165,7 @@ partial def condition (vars : List (Nat × Frac)) (cs : List Char) :
   | '[' :: r =>
     if (r.dropWhile (· == ' ')).head? == some '[' then
       let (b, r1) ← condition vars r
-      let rec more (b : Bool) (r1 : List Char) (fuel : Nat) : Except String (Bool × List Char) :=
-        match fuel with
-        | 0 => throw "a condition is too long"
-        | fuel + 1 =>
-        match r1.dropWhile (· == ' ') with
-        | ']' :: r4 => pure (b, r4)
-        | rest =>
-          let (op, r2) := rest.span Char.isAlpha
-          if op.isEmpty then throw "a condition [[a EQ b] AND [c EQ d]] is not closed by ]" else
-          match (String.ofList op).toUpper with
-          | "AND" | "OR" | "XOR" => do
-            let (b2, r3) ← condition vars r2
-            let o := (String.ofList op).toUpper
-            more (if o == "AND" then b && b2 else if o == "OR" then b || b2 else b != b2) r3 fuel
-          | _ => throw "conditions are joined by AND, OR or XOR"
-      more b r1 100
+      condMore vars b r1 100
     else
     let (a, r1) ← expr vars r
     let (op, r2) := (r1.dropWhile (· == ' ')).span Char.isAlpha
@@ -1199,6 +1185,25 @@ partial def condition (vars : List (Nat × Frac)) (cs : List Char) :
       pure (res, r4)
     | _ => throw "a condition [a EQ b] is not closed by ]"
   | _ => throw "a condition is written in brackets, [#1 LT 5]"
+
+/-- Conditions joined by `AND`, `OR`, `XOR`, after the first one, up to the closing `]`. -/
+partial def condMore (vars : List (Nat × Frac)) (b : Bool) (r1 : List Char) (fuel : Nat) :
+    Except String (Bool × List Char) :=
+  match fuel with
+  | 0 => throw "a condition is too long"
+  | fuel + 1 =>
+  match r1.dropWhile (· == ' ') with
+  | ']' :: r4 => pure (b, r4)
+  | rest =>
+    let (op, r2) := rest.span Char.isAlpha
+    if op.isEmpty then throw "a condition [[a EQ b] AND [c EQ d]] is not closed by ]" else
+    match (String.ofList op).toUpper with
+    | "AND" | "OR" | "XOR" => do
+      let (b2, r3) ← condition vars r2
+      let o := (String.ofList op).toUpper
+      condMore vars (if o == "AND" then b && b2 else if o == "OR" then b || b2 else b != b2) r3 fuel
+    | _ => throw "conditions are joined by AND, OR or XOR"
+end
 
 /-- The digits that follow the first `key` (in capitals) of a text, as a number. -/
 def numberAfter (key : String) (text : String) : Option Nat :=
