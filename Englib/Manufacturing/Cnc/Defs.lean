@@ -39,7 +39,12 @@ skipped.
 * Without effect: `G49 G61 G64 G94`, `G43 H`, `M0 M1 M7 M8 M9`.
 * End: `M2` or `M30`. Later lines are not read.
 
-Not read, and refused: inches, `G76` and `G87`, macros, other axes.
+* Parameters `#1` to `#199` and `#500` to `#999`, set by a line `#n = expression` (alone on its
+  line) and used in any word as `#n` or `[expression]` (`+ - * /`, brackets, exact fractions:
+  a value is refused if it has more than three decimals where it is used). They are global.
+
+Not read, and refused: inches, `G76` and `G87`, `IF`, `WHILE`, `GOTO`, functions, the
+parameters of the controller, other axes.
 
 ## What a number is
 
@@ -206,6 +211,152 @@ partial def words : List Char → List (Char × String) → Except String (List 
       if p.1.isEmpty then .error s!"the letter {c} has no number"
       else words p.2 ((c.toUpper, String.ofList p.1) :: acc)
     else .error s!"unexpected character {c}"
+
+/-- An exact fraction (numerator, denominator above 0): the value of a parameter or of an
+expression of a program. Nothing is rounded: a result that is not a number of at most three
+decimals is refused where it is used. -/
+abbrev Frac := Int × Nat
+
+/-- The fraction `p / d` in lowest terms. -/
+def Frac.norm (p : Int) (d : Nat) : Frac :=
+  let g := Nat.gcd p.natAbs d
+  if g == 0 then (p, d) else (p / (g : Int), d / g)
+
+/-- The number as the text of a word, with three decimals, if it has at most three. -/
+def Frac.text? (a : Frac) : Option String :=
+  let m := a.1 * 1000
+  if a.2 == 0 || m % (a.2 : Int) != 0 then none else
+    let k := m / (a.2 : Int)
+    let w := k.natAbs
+    let fr := toString (w % 1000)
+    some ((if k < 0 then "-" else "") ++ toString (w / 1000) ++ "." ++
+      String.ofList (List.replicate (3 - fr.length) '0') ++ fr)
+
+/-- The parameters of a program that may be set: `#1` to `#199` and `#500` to `#999` (the others
+are the controller's own). Their values are global to the program and its subprograms. -/
+def userVar (k : Nat) : Bool := (1 ≤ k && k ≤ 199) || (500 ≤ k && k ≤ 999)
+
+/-- Digits of a number, with the rest of the characters. -/
+def numberChars (cs : List Char) : List Char × List Char :=
+  cs.span fun d => d.isDigit || d == '.'
+
+mutual
+/-- A value `[..]`, `#n` or a number, with an optional sign before it. -/
+partial def primary (vars : List (Nat × Frac)) (cs : List Char) :
+    Except String (Frac × List Char) :=
+  match cs.dropWhile (· == ' ') with
+  | '-' :: r => do
+    let (v, r') ← primary vars r
+    pure ((-v.1, v.2), r')
+  | '+' :: r => primary vars r
+  | '[' :: r => do
+    let (v, r') ← expr vars r
+    match r'.dropWhile (· == ' ') with
+    | ']' :: r'' => pure (v, r'')
+    | _ => throw "a [ is not closed by ] in an expression"
+  | '#' :: r =>
+    let (ds, r') := r.span Char.isDigit
+    match (String.ofList ds).toNat? with
+    | none => throw "# needs the number of a parameter (#1, #2, ...)"
+    | some k =>
+      if !userVar k then throw s!"#{k} is a variable of the controller, not read"
+      else match vars.lookup k with
+        | some v => pure (v, r')
+        | none => throw s!"#{k} is used before it is set"
+  | cs' =>
+    let (ds, r') := numberChars cs'
+    match scaled 3 (String.ofList ds) with
+    | some m => if ds.isEmpty then throw "a number was expected in an expression"
+        else pure (Frac.norm m 1000, r')
+    | none => throw s!"{String.ofList ds} is not a number with at most 3 decimals"
+
+/-- A product or a quotient of values. -/
+partial def term (vars : List (Nat × Frac)) (cs : List Char) :
+    Except String (Frac × List Char) := do
+  let (v, r) ← primary vars cs
+  termRest vars v r
+
+/-- The rest of a product, after its first value. -/
+partial def termRest (vars : List (Nat × Frac)) (v : Frac) (cs : List Char) :
+    Except String (Frac × List Char) :=
+  match cs.dropWhile (· == ' ') with
+  | '*' :: r => do
+    let (w, r') ← primary vars r
+    termRest vars (Frac.norm (v.1 * w.1) (v.2 * w.2)) r'
+  | '/' :: r => do
+    let (w, r') ← primary vars r
+    if w.1 == 0 then throw "a division by zero in an expression"
+    let s : Int := if w.1 < 0 then -1 else 1
+    termRest vars (Frac.norm (s * v.1 * w.2) (v.2 * w.1.natAbs)) r'
+  | _ => pure (v, cs)
+
+/-- A sum of products. -/
+partial def expr (vars : List (Nat × Frac)) (cs : List Char) :
+    Except String (Frac × List Char) := do
+  let (v, r) ← term vars cs
+  exprRest vars v r
+
+/-- The rest of a sum, after its first product. -/
+partial def exprRest (vars : List (Nat × Frac)) (v : Frac) (cs : List Char) :
+    Except String (Frac × List Char) :=
+  match cs.dropWhile (· == ' ') with
+  | '+' :: r => do
+    let (w, r') ← term vars r
+    exprRest vars (Frac.norm (v.1 * w.2 + w.1 * v.2) (v.2 * w.2)) r'
+  | '-' :: r => do
+    let (w, r') ← term vars r
+    exprRest vars (Frac.norm (v.1 * w.2 - w.1 * v.2) (v.2 * w.2)) r'
+  | _ => pure (v, cs)
+end
+
+/-- Replace each `#n` and `[expression]` of the text of a line by its value, outside the
+comments. -/
+partial def substVars (vars : List (Nat × Frac)) (cs acc : List Char) : Except String (List Char) :=
+  match cs with
+  | [] => .ok acc.reverse
+  | c :: r =>
+    if c == ';' then .ok (acc.reverse ++ cs)
+    else if c == '(' then
+      let (cm, rest) := r.span (· != ')')
+      substVars vars (rest.drop 1) ((')' :: cm.reverse) ++ '(' :: acc)
+    else if c == '#' || c == '[' || ((c == '-' || c == '+') && (r.head? == some '#' ||
+        r.head? == some '[')) then do
+      let (v, r') ← primary vars cs
+      let some s := v.text? | throw "an expression whose value is not a number of at most three \
+        decimals"
+      substVars vars r' (s.toList.reverse ++ acc)
+    else substVars vars r (c :: acc)
+
+/-- The text of a line with every `#n` and every `[...]` (brackets may nest) replaced by `0`, to
+look for its codes (`M2`, `M30`, `M99`, `O`) without knowing the values. -/
+partial def blankExprs (cs : List Char) (depth : Nat) (acc : List Char) : List Char :=
+  match cs with
+  | [] => acc.reverse
+  | c :: r =>
+    if depth > 0 then
+      blankExprs r (if c == '[' then depth + 1 else if c == ']' then depth - 1 else depth) acc
+    else if c == '[' then blankExprs r 1 ('0' :: acc)
+    else if c == '#' then blankExprs (r.dropWhile Char.isDigit) 0 ('0' :: acc)
+    else blankExprs r 0 (c :: acc)
+
+/-- A line that sets a parameter, `#n = expression`, and nothing else: the parameter and its value.
+-/
+def assignment? (vars : List (Nat × Frac)) (raw : String) :
+    Except String (Option (Nat × Frac)) :=
+  match raw.toList.dropWhile (· == ' ') with
+  | '#' :: r =>
+    let (ds, r') := r.span Char.isDigit
+    match (String.ofList ds).toNat?, r'.dropWhile (· == ' ') with
+    | some k, '=' :: e => do
+      unless userVar k do throw s!"#{k} is a variable of the controller, not set here"
+      let (v, rest) ← expr vars e
+      match rest.dropWhile (· == ' ') with
+      | [] => pure (some (k, v))
+      | ';' :: _ => pure (some (k, v))
+      | '(' :: _ => pure (some (k, v))
+      | _ => throw "a line that sets a parameter has nothing else on it"
+    | _, _ => pure none
+  | _ => pure none
 
 /-- A canned cycle that is on (`G81`, `G82`, `G83`): its depth, its plane of return and the step of
 a peck, in machine coordinates, and the height at which the cycle began. -/
@@ -717,6 +868,8 @@ structure Run where
   out : Array Move
   /-- The lines run so far. -/
   count : Nat
+  /-- The parameters that the program set (`#1 = 5`). -/
+  vars : List (Nat × Frac) := []
 
 /-- A subprogram: its number, and its lines with their numbers in the file. -/
 abbrev Sub := Nat × Array (Nat × String)
@@ -745,6 +898,15 @@ partial def runLines (cfg : Cfg) (subs : List Sub) (depth : Nat) (lines : Array 
     r := { r with count := r.count + 1 }
     if maxRunLines < r.count then fail n "the program runs more lines than the reader allows \
       (a subprogram that calls itself, or a loop that is too long)"
+    match assignment? r.vars raw with
+    | .error e => fail n e
+    | .ok (some (k, v)) =>
+      r := { r with vars := (k, v) :: r.vars.filter (·.1 != k) }
+      continue
+    | .ok none => pure ()
+    let raw ← match substVars r.vars raw.toList [] with
+      | .ok cs => pure (String.ofList cs)
+      | .error e => fail n e
     let ws ← lineWords n raw
     if ws.isEmpty then continue
     if hasM ws 99 then fail n "M99 outside the end of a subprogram"
@@ -783,10 +945,16 @@ def splitProgram (text : String) : Except String (Array (Nat × String) × List 
     if raw.startsWith "%" then continue
     if inMain then
       main := main.push (n, raw)
-      let ws ← lineWords n raw
+      if (raw.toList.dropWhile (· == ' ')).head? == some '#' then continue
+      let ws ← lineWords n (String.ofList (blankExprs raw.toList 0 []))
       if hasM ws 2 || hasM ws 30 then inMain := false
       continue
-    let ws ← match lineWords n raw with
+    if (raw.toList.dropWhile (· == ' ')).head? == some '#' then
+      match cur with
+      | some (p, body) => cur := some (p, body.push (n, raw))
+      | none => pure ()
+      continue
+    let ws ← match lineWords n (String.ofList (blankExprs raw.toList 0 [])) with
       | .ok ws => pure ws
       | .error e => if cur.isSome then throw e else continue
     if ws.isEmpty then continue
@@ -828,7 +996,7 @@ def parse (cfg : Cfg) (text : String) : Except String (Array Move) := do
       metric := false
       ended := false }
   let (main, subs) ← splitProgram text
-  let r ← runLines cfg subs 0 main ⟨st, #[], 0⟩
+  let r ← runLines cfg subs 0 main ⟨st, #[], 0, []⟩
   return r.out
 
 /-! ### The machine, the tools and the obstacles -/

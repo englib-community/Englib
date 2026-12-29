@@ -90,10 +90,15 @@ protected can be a stack of such obstacles.
   nest 8 deep, a program runs 2 000 000 lines at most, and a call has no other words.
 * No effect: `G49 G61 G64 G80 G94`; `G17` (the plane of `X` and `Y`), `G43 H`, `M0 M1 M7 M8 M9`.
 * End: `M2` or `M30`; later lines are not read.
+* Parameters: a line `#1 = 10` (alone on its line) sets `#1` to `#199` or `#500` to `#999`; a word may then
+  be `X#1`, `X-#1` or `X[#1 * 2 + 5]` (`+ - * /` and brackets). The values are exact fractions: one that
+  has more than three decimals where it is used (`#1 = 1/3`, then `X#1`) is refused. A parameter is global
+  (a subprogram changes it for the caller) and one that is not set is refused. The parameters of the
+  controller (`#3000` and others) are refused.
 
 **Everything else is refused**, with its line: `line 9: G76 is not in the subset`. `G76` and
-`G87` (the tool is shifted by a direction that the controller chooses), macros with variables and
-loops, `G20` and the other axes are refused, and may stay so. `G43` is accepted, and the programmed `Z` is taken as the position
+`G87` (the tool is shifted by a direction that the controller chooses), `IF`, `WHILE` and `GOTO`,
+functions in expressions, `G20` and the other axes are refused, and may stay so. `G43` is accepted, and the programmed `Z` is taken as the position
 of the tool tip: that tool length compensation is right is an assumption (see below).
 
 ## What is proved (`VerifiedCncProgram.safe`)

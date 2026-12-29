@@ -320,3 +320,18 @@ work origin, from (10, 0) to (0, 10)): the same moves as with I and J from the s
     (·.back?.map (·.arc.map (·.c.x))) == some (some (some 100000))
 #guard refused "G21 G54 G90.1\nG3 X0 Y10 I0 F100" ==
   some "line 2: G90.1: the centre needs both of its coordinates"
+
+/- Parameters: a line `#n = expression`, and `#n` or `[expression]` in a word. -/
+#guard (run "G21 G54 \n#1 = 10\n#2 = [#1 * 2 + 5]\nG0 X#1 Y[#2/4] Z-#1").toOption ==
+  some [(4, true, ⟨0, 0, 50000⟩, ⟨110000, 56250, -10000⟩, 0, 0)]
+/- A parameter changed by a subprogram that is called twice: the second call is 5 mm further. -/
+#guard (run "G21 G54\n#1 = 0\nM98 P1 L2\nM30\nO1\nG0 X[#1]\n#1 = #1 + 5\nM99").toOption.map
+    (·.map (·.2.2.2.1.x)) == some [100000, 105000]
+#guard refused "G21 G54\nG0 X#1" == some "line 2: #1 is used before it is set"
+#guard refused "G21 G54\n#1 = 1/3\nG0 X#1" ==
+  some "line 3: an expression whose value is not a number of at most three decimals"
+#guard refused "G21 G54\n#3000 = 1" ==
+  some "line 2: #3000 is a variable of the controller, not set here"
+#guard refused "G21 G54\n#1 = 4 / 0" == some "line 2: a division by zero in an expression"
+#guard refused "G21 G54\n#1 = 4 G0 X1" ==
+  some "line 2: a line that sets a parameter has nothing else on it"
