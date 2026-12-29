@@ -58,7 +58,7 @@ Certificates can also be checked in GitHub Actions without a local Lean
 installation:
 
 ```yaml
-- uses: englib-community/Englib@v0.9.5
+- uses: englib-community/Englib@v0.9.6
   with:
     certificates: certificates/*.json
 ```

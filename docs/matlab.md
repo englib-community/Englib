@@ -62,7 +62,7 @@ proved, and does nothing otherwise.
 ## What a `struct` of this kind is
 
 You describe a claim in a `struct`. The field `kind` says which check to use, and every kind has a page
-that lists its fields: [the 484 kinds](certificate-kinds.md). The checker never trusts your numbers:
+that lists its fields: [the 487 kinds](certificate-kinds.md). The checker never trusts your numbers:
 it proves the claim for them, or says what is wrong.
 
 A claim about **a whole range of inputs** (every span from 5.8 to 6.2 m, every load from 20 to

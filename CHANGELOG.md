@@ -6,6 +6,53 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.6] - 2026-12-29
+
+- `cnc-program` reads more G-code: arcs by their radius (`G2 G3` with `R`, the shorter arc for a positive
+  radius and the longer for a negative one; the centre is computed with whole numbers and the arc is widened
+  by 2 µm on each side for the rounding; no radius tolerance needed), cutter compensation `G41 G42` (the
+  certificate gives the largest distance between the tool axis and the programmed point,
+  `machine.cutterCompensationReach`; the tool is then checked wider by it, in a travel smaller by it) and the
+  cycles `G73 G84 G85 G86 G89`. The theorem `safe` now says `(c.grown m.grow).Clear` and `Allowed (M.shrink
+  m.grow)` for each move. Python: `cutter_compensation_reach`.
+- CNC: `G92`, subprograms (`M98 P L`, `O .. M99` after the end of the program), `G74`, and arcs in the planes
+  `G18` and `G19` (the checker takes the whole box round the arc: its ends and the extreme points of the circle
+  that it passes). `G76` and `G87` stay refused: the controller chooses the direction of the shift.
+- New kind `cnc-program`: a milling program (G-code) stays inside the travel of a machine, within its feed and
+  spindle limits, and clear of every obstacle (clamps, vise, stock), **at every point of every move** and not at
+  sampled steps. Englib reads the G-code itself and refuses any line outside the part that it reads: `G0 G1`,
+  offsets `G54`-`G59` and `G53`, spindle and tools, drilling cycles `G81 G82 G83` (`G98 G99`, `R`, `Q`), `G28`
+  and `G30`, `G4`, and arcs `G2` and `G3` in the plane of `X` and `Y` (helices too; the controller's radius
+  tolerance is given in the certificate; other cycles and cutter compensation come later). The machine states how it makes rapid
+  moves (`"straight"`, one axis after the other, or not known: the whole box of the two ends, the strictest).
+  The obstacles are prisms of triangles in one tree of boxes, so a program of a million moves takes seconds.
+  New `Englib.Core.Clearance` (a segment, a box or an arc against prisms, proved without angles or square roots) and `Englib.Manufacturing.Cnc`.
+  Python: `cnc_program_certificate`, `end_mill`, `box_obstacle`, `polygon_obstacle`.
+- **MATLAB Online and computers without `xz`**: the release holds the checker also as a `.zip` archive for each system, and `englib.setup` takes it in MATLAB (MATLAB opens it by itself); Octave keeps the `.tar.xz`. `englib.setup` made the program executable after unpacking. The first page of the toolbox and the new page [Englib in MATLAB and Octave](docs/matlab.md) start with a beam checked with no Python, and say first that the toolbox has to be installed.
+- New kind `mold-part`: the surface of a part as a triangle mesh is a closed oriented surface (every directed
+  edge once, with its reverse once; the edges are sorted, never compared two by two), and every face is on the
+  right side of the plane of parting of a two-part mould, faces the way its half of the mould opens (no
+  undercut) and is drafted by at least a stated angle (a sine, rounded up by `draft_sine`), with whole numbers
+  only. Not checked: self-intersection, wall thickness, the form of the parting, shrinkage. New
+  `Englib.Manufacturing.Mold`. Python: `mold_part_certificate`, `draft_sine`. 1 million triangles take
+  4.4 s and 460 MB.
+- New kind `print-program`: a program (G-code) for a filament printer stays in the build volume and within
+  the limits of feed, flow of plastic (whole numbers and squares only) and temperature, with the filament
+  moving only after the wait for a temperature at which the firmware lets it, and the retraction within its
+  limit, **at every point of every move**. Englib reads the G-code itself (`G0 G1` with `X Y Z E F`,
+  `G28`, `G90 G91 M82 M83 G92 E`, `M104 M109 M140 M190`) and refuses any other line; arcs, levelling and
+  speed or flow changes come later. New `Englib.Manufacturing.Print`. Python: `print_program_certificate`.
+  With `part` (the bead of plastic and the cylinders of the head), the checker draws the beads that the
+  extruding moves leave, in the order of the moves, and proves that each fits in the stated width and height
+  and that the head never touches the material printed before it (a lift for moves that go sideways without
+  extruding): the heater block hitting a first tower while a second is printed, a travel through the last layer.
+  `Englib.Core.Clearance` gives each prism a moment of birth (`born`); and the heights are now open (touching a
+  clamp from above is allowed, as the page says).
+  With `part.rest`, the checker also proves that every line rests on the bed or on the lines below it
+  (within a stated overhang across and a stated gap): a leaning tower passes, a staircase of layers that
+  hang in the air, or a first layer above the bed, is refused with its line. Python: `rest=(bed, tolerance,
+  overhang)`.
+
 ## [0.9.5] - 2026-12-28
 
 **Check again the certificates that you made with 0.9.4 or before.** The first entries say where an older
