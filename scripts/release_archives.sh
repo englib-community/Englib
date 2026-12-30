@@ -2,7 +2,10 @@
 # Downloads the native checker archives of a published GitHub release, with their .sha256 files:
 #   scripts/release_archives.sh VERSION DIR
 # (packages/stage.py checks each archive against its SHA-256). A draft release has no public
-# download: publish it first. With CHECKER_RUN set to the id of a run of
+# download, so with gh and GH_TOKEN (a token that may read the repository's releases) the files are
+# taken with `gh release download`: the toolbox can then be built and attached to a release while
+# it is still a draft (File Exchange wants the .mltbx to be there when the release is published).
+# With CHECKER_RUN set to the id of a run of
 # .github/workflows/checker.yml, the archives come from that run's artifacts instead (to test the
 # packages before a release; needs gh and GH_TOKEN). Used by .github/workflows/npm.yml,
 # crates.yml and maven.yml.
@@ -28,6 +31,10 @@ if [ -n "${CHECKER_RUN:-}" ]; then
     done
   done
   rm -r "$tmp"
+elif [ -n "${GH_TOKEN:-}" ] && command -v gh >/dev/null &&
+    [ "$(gh release view "v$version" --repo "$repo" --json isDraft -q .isDraft 2>/dev/null)" = true ]; then
+  gh release download "v$version" --repo "$repo" --dir "$dir" --clobber \
+    --pattern 'englib-check-*.tar.xz*' --pattern 'englib-check-*.zip*'
 else
   for platform in $platforms; do
     for name in "englib-check-$version-$platform.tar.xz" "englib-check-$version-$platform.zip"; do

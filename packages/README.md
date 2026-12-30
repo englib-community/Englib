@@ -58,11 +58,18 @@ python3 packages/stage_matlab.py --version X.Y.Z --archives archives --out out
 packages/octave/try.sh out/octave/englib-octave-X.Y.Z.tar.gz       # needs Octave
 ```
 
-1. **Test in MATLAB.** Start the workflow `matlab.yml` by hand for a published release, and mend what
-   it finds. It tests several releases of MATLAB on Linux and Windows, and gives the `.mltbx` and
-   the Octave archive as artifacts. It attaches and publishes nothing.
-2. **Attach both files to the GitHub release**: `Englib-X.Y.Z.mltbx` and
-   `englib-octave-X.Y.Z.tar.gz`, the same bytes as those whose SHA-256 is in `englib.yaml`.
+1. **The order of a release matters.** File Exchange reads a GitHub release when it is published, and
+   serves the `.mltbx` only if that file is attached by then; one attached later is not used (the
+   entry then fails to build, or serves the zip of the source). So: push the tag (`checker.yml` makes
+   the release, a draft, with the archives); start `matlab.yml` by hand with the version and
+   `attach` checked (it tests several releases of MATLAB on Linux and Windows, builds the `.mltbx`
+   and the Octave archive, and uploads both to the draft, refusing a release that is published
+   already); publish the release; then start `matlab.yml` again without `attach`, which tests
+   `englib.setup` on the real download (a draft has none).
+2. **Both files are on the release**: `Englib-X.Y.Z.mltbx` (the only `.mltbx`, with the version of
+   the release) and `englib-octave-X.Y.Z.tar.gz`, the same bytes as those whose SHA-256 is in
+   `englib.yaml`. The checker archives of each system (`.tar.xz`, and `.zip` for MATLAB, which opens
+   it with its own `unzip`) stay on the release: `englib.setup` needs them.
 3. **File Exchange** (https://www.mathworks.com/matlabcentral/fileexchange/), once: sign in with a
    MathWorks account, press Publish, connect the GitHub repository and choose GitHub Releases.
    Connect it rather than upload the file: a file that is uploaded must have a BSD license, and

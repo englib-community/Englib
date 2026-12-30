@@ -5,8 +5,13 @@ name: MATLAB toolbox and Octave package
 # englib.setup installs from the archive of the trial and does not download.
 #
 # Tests the functions of matlab/ on several releases of MATLAB, on Linux and Windows, then builds the
-# MATLAB toolbox (.mltbx) and the Octave package as artifacts of the run. It is started by hand only,
-# and publishes nothing: packages/README.md says what a person does with the files.
+# MATLAB toolbox (.mltbx) and the Octave package as artifacts of the run. It is started by hand only.
+# With `attach`, it also uploads both files to the release, which must still be a draft: File
+# Exchange reads a release when it is published, and serves the .mltbx only if it is attached by
+# then (a toolbox attached later is not used). So the order of a release is: the tag (checker.yml
+# makes the draft with the archives), this workflow with `attach`, then the person publishes the
+# release; after that, this workflow again without `attach` tests `englib.setup` on the real
+# download. packages/README.md says what a person does with the files.
 #
 # matlab-actions/setup-matlab gives a public repository a license by itself (from R2021a on), but not
 # for the interfaces to other languages (py. in MATLAB). Englib does not use these: it starts Python
@@ -16,8 +21,12 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release to package, such as 0.9.5 (its GitHub release must be published)"
+        description: "Release to package, such as 0.9.7 (its GitHub release: a draft, or published)"
         required: true
+      attach:
+        description: "Attach the toolbox and the Octave package to the draft release"
+        type: boolean
+        default: false
       checker_run:
         description: "Take the programs from this run of checker.yml, not from the release (tests)"
         required: false
@@ -46,8 +55,22 @@ jobs:
     name: Stage both packages and test the Octave one
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      contents: write  # a draft release can be read only by who may write to the repository
+      actions: read
+    outputs:
+      draft: ${{ steps.state.outputs.draft }}
     steps:
       - uses: actions/checkout@v7
+      - name: Is the release a draft (then it has no public download)?
+        id: state
+        run: |
+          draft=$(gh release view "v$ENGLIB_VERSION" --json isDraft -q .isDraft 2>/dev/null || echo none)
+          echo "draft=$draft" >> "$GITHUB_OUTPUT"
+          if [ "${{ inputs.attach }}" = true ] && [ "$draft" != true ]; then
+            echo "attach: the release v$ENGLIB_VERSION must be a draft (File Exchange reads a published one)" >&2
+            exit 1
+          fi
       - name: The files of the packages, from the archives of the release
         run: |
           scripts/release_archives.sh "$ENGLIB_VERSION" "$RUNNER_TEMP/archives"
@@ -140,6 +163,7 @@ jobs:
     timeout-minutes: 30
     env:
       STAGE: ${{ github.workspace }}/stage
+      RELEASE_DRAFT: ${{ needs.stage.outputs.draft }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -159,7 +183,7 @@ jobs:
             matlab.addons.toolbox.installToolbox(file);
             disp(which('guarded_pump'));
             guarded_pump;
-            if isempty(getenv('CHECKER_RUN')), englib.setup;
+            if isempty(getenv('CHECKER_RUN')) && ~strcmp(getenv('RELEASE_DRAFT'), 'true'), englib.setup;
             else
             a = fullfile(getenv('STAGE'), 'archives', ['englib-check-' getenv('ENGLIB_VERSION')
             '-linux-x86_64']);
@@ -172,3 +196,24 @@ jobs:
           path: |
             stage/Englib-*.mltbx
             stage/octave/*
+
+  attach:
+    name: Attach both files to the draft release
+    if: ${{ inputs.attach }}
+    needs: [stage, toolbox]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages
+      - name: Upload (the release is still a draft, publish it afterwards)
+        run: |
+          find packages -type f
+          gh release upload "v$ENGLIB_VERSION" --repo "$GITHUB_REPOSITORY" --clobber \
+            packages/Englib-*.mltbx packages/octave/englib-octave-*.tar.gz
+          gh release view "v$ENGLIB_VERSION" --repo "$GITHUB_REPOSITORY" --json isDraft,assets \
+            -q '"draft: \(.isDraft)", (.assets[].name)'
