@@ -6,6 +6,25 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.7] - 2026-12-30
+
+- CNC: `G10 L2` (set a work offset), `G90.1` and `G91.1` (centre of an arc by coordinates or from the start), `G64 P Q`;
+  the arcs of `G18` and `G19` are held by boxes round each piece of the arc (cut at the extreme points of the circle),
+  not by one box.
+- CNC: parameters and expressions (`#1 = 10`, `X[#1 * 2 + 5]`, exact fractions, set by a line of their own).
+- CNC: `G20` (inches, rounded to a micrometre, the tool wider by 3 µm), `GOTO`, `IF`, `WHILE`, functions and `MOD`, the parameters `#5001` ... of the controller, `G76` and `G87` (the tool anywhere in the square of the shift).
+- CNC: `AND`, `OR`, `XOR` (values and conditions) and `G65` (a macro call: the arguments are the local variables `#1` to `#33`).
+- MATLAB: `matlab.yml` can attach the toolbox and the Octave package to the draft release (`attach`),
+so that File Exchange finds the `.mltbx` when the release is published; `release_archives.sh` reads
+the archives of a draft release. The order of a release is written in `packages/README.md`.
+- `mold-part`: Python `read_stl` reads a binary or text STL file (welded, rounded to a micrometre); the answer for a part with several faces out of order says how many more there are.
+- `mold-part`: Python `suggest_pull` looks for a pull direction and a plane of parting that the checker accepts (the axes, and the normals of the largest faces).
+- `mold-part`: three checks that a certificate may ask for, each with its theorem: `noPinch` (the
+triangles round each vertex form one ring), `noCrossing` (two triangles without a corner in common
+do not meet; a grid of cubes keeps it near-linear) and `minWall` (from the centre of each
+triangle, a segment into the part of that length meets no other triangle). The Python producer
+has `no_pinch`, `no_crossing` and `min_wall`. Four examples.
+
 ## [0.9.6] - 2026-12-29
 
 - `cnc-program` reads more G-code: arcs by their radius (`G2 G3` with `R`, the shorter arc for a positive
