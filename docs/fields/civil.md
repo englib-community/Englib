@@ -2,6 +2,29 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*Is a timber beam strong and stiff enough?* `pip install "englib-cert[check]"`, then:
+
+```python
+from fractions import Fraction as F
+from englib_cert import beam_certificate, check
+
+def beam(stress):
+    return beam_certificate("simple", span=4000, uniform=2, point=1000, modulus=11000,
+                            inertia=F(100 * 200 ** 3, 12), fibre=100, stress=stress,
+                            deflection=F(4000, 250))
+
+good = beam(stress=10)
+bad = beam(stress=2)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+A 100 × 200 mm timber beam of 4 m, simply supported, with 2 N/mm of load and a 1 kN point load. The stress limit of 10 N/mm² is met; a limit of 2 N/mm² is not. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Civil.Asset.Depreciation` | value of an asset over time | straight line ends at the salvage value; **declining balance never reaches zero** |

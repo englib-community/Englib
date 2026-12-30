@@ -2,6 +2,27 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*Is each layer of a mirror a quarter wave thick?* `pip install "englib-cert[check]"`, then:
+
+```python
+from fractions import Fraction as F
+from englib_cert import bragg_certificate, check
+
+W = 1550  # nm
+N = [F(145, 100), F(21, 10), F(145, 100), F(21, 10)]
+
+good = bragg_certificate(wavelength=W, index=N, thickness=[F(W) / (4 * n) for n in N])
+bad = bragg_certificate(wavelength=W, index=N, thickness=[round(F(W) / (4 * n)) for n in N])
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+Four layers for light of 1550 nm. The exact quarter-wave thicknesses are accepted; rounding them to whole nanometres is not. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Nanotechnology.AtomicLayer` | cycles of atomic layer deposition | **`⌈t / g⌉` cycles is the fewest that reaches the thickness `t`** |

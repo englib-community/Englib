@@ -2,6 +2,27 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*Does a feed split into liquid and vapour in a flash drum?* `pip install "englib-cert[check]"`, then:
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, flash_certificate
+
+Z = [F(1, 2), F(3, 10), F(1, 5)]
+K = [3, 1, F(1, 4)]
+
+good = flash_certificate(Z, K)
+bad = flash_certificate(Z, [1, 1, 1], bracket=(0, 1))
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+A feed of three components (mole fractions 0.5, 0.3, 0.2) with equilibrium ratios 3, 1 and 1/4 splits into two phases. If every ratio is 1 nothing separates, and the claim is refused. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Chemical.BatteryPack` | cells in series and in parallel | **the energy depends only on the number of cells** |

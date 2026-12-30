@@ -2,6 +2,24 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*Does the feed of a digester give the energy that was promised?* `pip install "englib-cert[check]"`, then:
+
+```python
+from fractions import Fraction as F
+from englib_cert import biogas_certificate, check
+
+good = biogas_certificate(solids=1000, methane_yield=F(3, 10), heating_value=36, energy=10000)
+bad = biogas_certificate(solids=900, methane_yield=F(3, 10), heating_value=36, energy=10000)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+1000 kg of solids a day give the 10 000 MJ that were promised; 900 kg do not. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `EnvironmentalBiotech.Biofilter` | residence time and loading of a biofilter | **the loading is the concentration over the residence time** |

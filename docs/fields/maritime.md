@@ -2,6 +2,24 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*Can a ship leave a harbour with this draught in river water?* `pip install "englib-cert[check]"`, then:
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, draught_certificate
+
+good = draught_certificate(draught=F(95, 10), density=1025, lowest_density=1000, max_draught=F(98, 10))
+bad = draught_certificate(draught=F(95, 10), density=1025, lowest_density=1000, max_draught=F(97, 10))
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+9.5 m in sea water (1025 kg/m³) grows deeper in river water (1000 kg/m³): 9.74 m. A limit of 9.8 m is met, 9.7 m is not. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Maritime.Deadweight` | deadweight and cargo capacity | **a cargo fits exactly when lightship + consumables + cargo ≤ displacement** |

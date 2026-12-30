@@ -2,6 +2,24 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*How many lines does a telephone centre need?* `pip install "englib-cert[check]"`, then:
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, erlang_certificate
+
+good = erlang_certificate(traffic=5, lines=11, target=F(1, 100))
+bad = erlang_certificate(traffic=5, lines=8, target=F(1, 100))
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+5 erlangs in the busy hour, at most 1 call in 100 blocked. Eleven lines are enough, eight are not. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Communications.Aloha` | throughput of pure ALOHA | **never more than `1 / (2e)`** |

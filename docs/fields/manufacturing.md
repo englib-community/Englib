@@ -2,6 +2,24 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*Are enough waiting places provided for the customers of a machine?* `pip install "englib-cert[check]"`, then:
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, queue_certificate
+
+good = queue_certificate(arrive=8, serve=10, places=10, lost=F(3, 100))
+bad = queue_certificate(arrive=8, serve=10, places=5, lost=F(3, 100))
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+8 customers an hour arrive, 10 are served. With 10 places at most 3 % are turned away; with 5 places more are. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Manufacturing.Additive` | 3D printing in layers | **the layers cover the part**, with less than one layer to spare |

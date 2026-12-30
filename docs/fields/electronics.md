@@ -2,6 +2,29 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*Does a voltage divider stay in its window with 1 % resistors?* `pip install "englib-cert[check]"`, then:
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, divider_certificate
+
+def divider(tol):
+    return divider_certificate(supply=5, r1_low=10000 * (1 - tol), r1_high=10000 * (1 + tol),
+                               r2_low=5000 * (1 - tol), r2_high=5000 * (1 + tol),
+                               low=F(16, 10), high=F(172, 100))
+
+good = divider(F(1, 100))
+bad = divider(F(5, 100))
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+10 kΩ over 5 kΩ from 5 V, with the output between 1.6 and 1.72 V. Resistors of 1 % keep it there; resistors of 5 % do not. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Electronics.Amplifier` | amplifiers with feedback | **gain within limits** despite tolerances |

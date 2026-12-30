@@ -2,6 +2,28 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*Does a house keep warm with its heating, without damp walls?* `pip install "englib-cert[check]"`, then:
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, heat_loss_certificate
+
+wall = (100, F(13, 100), F(1, 25), [(F(1, 5), 1), (F(1, 5), F(1, 25))])
+roof = (80, F(1, 10), F(1, 25), [(F(3, 10), F(1, 25))])
+window = (15, F(13, 100), F(1, 25), [(F(1, 50), F(1, 25))])
+
+good = heat_loss_certificate([wall, roof, window], room=20, cold=-10, extra=60, heating=5000, dew=12)
+bad = heat_loss_certificate([wall, roof, window], room=20, cold=-10, extra=60, heating=3000, dew=12)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+Walls, roof and windows made of layers (W, m, °C). A heating of 3000 W is too small on a day at -10 °C. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Building.Clash` | clash detection in building models (BIM) | **two boxes share a point exactly when they overlap on every axis** |

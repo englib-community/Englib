@@ -2,6 +2,24 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*Does an aeration tank keep enough oxygen in the water?* `pip install "englib-cert[check]"`, then:
+
+```python
+from fractions import Fraction as F
+from englib_cert import aeration_certificate, check
+
+good = aeration_certificate(kla=100, saturation=F(15, 2), uptake=400, minimum=2)
+bad = aeration_certificate(kla=100, saturation=F(15, 2), uptake=600, minimum=2)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+Saturation 7.5 mg/L and at least 2 mg/L wanted. With an uptake of 400 the tank keeps it; with 600 the oxygen runs short. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `IndustrialBiotech.Aeration` | oxygen for cells in a fermenter | **the cells get enough oxygen exactly when their demand is below `kLa C*`** |

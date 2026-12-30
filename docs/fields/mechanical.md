@@ -2,6 +2,28 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*Is a coil spring strong enough, and does it fit?* `pip install "englib-cert[check]"`, then:
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, spring_certificate
+
+def spring(wire):
+    return spring_certificate(force=200, coil=30, wire=wire, turns=8, modulus=80000,
+                              correction=F(6, 5), allowed=400, room=30)
+
+good = spring(wire=4)
+bad = spring(wire=3)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+A coil of 30 mm under 200 N, wire of 4 mm (N, mm): the stress is allowed. With a wire of 3 mm it is not. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Mechanical.Acoustics` | adding noise levels in decibels | **two equal sources: +10 log₁₀ 2 dB**; doubling the distance: −20 log₁₀ 2 dB |

@@ -2,6 +2,24 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*Is a light aircraft above its stall speed on approach?* `pip install "englib-cert[check]"`, then:
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, stall_certificate
+
+good = stall_certificate(weight=10000, density=F(1225, 1000), area=16, lift_coefficient=F(16, 10), speed=30)
+bad = stall_certificate(weight=10000, density=F(1225, 1000), area=16, lift_coefficient=F(16, 10), speed=24)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+10 kN of weight, a wing of 16 m², flaps down (lift coefficient 1.6), sea level. At 24 m/s the aircraft would stall. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Aerospace.AirData` | airspeed from the pitot tube | **up high, the true airspeed is above the indicated one**; both give the same dynamic pressure |

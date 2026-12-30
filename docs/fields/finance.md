@@ -2,6 +2,24 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*Is the monthly payment enough to repay a loan?* `pip install "englib-cert[check]"`, then:
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, loan_certificate
+
+good = loan_certificate(amount=200000, rate=F(1, 300), periods=240, payment=1212)
+bad = loan_certificate(amount=200000, rate=F(1, 300), periods=240, payment=1100)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+200 000 over 240 months at 4 % a year (1/300 a month). A payment of 1212 repays it; 1100 does not. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Finance.Bond` | bond prices | **a bond paying its yield is worth its face value**; higher yields, lower prices |

@@ -2,6 +2,24 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*Is a PID loop stable?* `pip install "englib-cert[check]"`, then:
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, pid_certificate
+
+good = pid_certificate(mass=(1, 2), damping=F(1, 2), stiffness=2, kp=20, ki=10, kd=5)
+bad = pid_certificate(mass=(1, 2), damping=F(1, 2), stiffness=2, kp=20, ki=100, kd=5)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+A mass-spring-damper with a PID controller. With an integral gain of 10 the closed loop is stable; with 100 it is not. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Control.Adaptive` | model-reference adaptive control with unknown constant parameters and the update law `θ̂̇ = −γ e φ` | **`V = e² + (b/γ)|θ̂ − θ*|²` never increases** (`V̇ = −2 a e²`), so the tracking error and the parameter errors stay bounded, whatever the true parameters (convergence is not proved) |

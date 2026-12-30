@@ -117,6 +117,7 @@ jobs:
           python3 scripts/check_ml_guide.py
           python3 scripts/check_docs.py
           python3 -m unittest discover -s python/tests
+          python3 scripts/check_field_starts.py
           lake env lean scripts/LitFields.lean > "$RUNNER_TEMP/fields.json"
           python3 scripts/schemas.py --check --lean "$RUNNER_TEMP/fields.json"
           lake build --wfail Englib

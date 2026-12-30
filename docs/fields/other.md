@@ -2,6 +2,24 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*Can a belt carry the grain that is asked for?* `pip install "englib-cert[check]"`, then:
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, conveyor_certificate
+
+good = conveyor_certificate(density=800, area=F(5, 100), speed=2, demand=75)
+bad = conveyor_certificate(density=800, area=F(5, 100), speed=F(15, 10), demand=75)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+Grain of 800 kg/m³ on a belt with 0.05 m² of section. At 2 m/s it carries 80 kg/s, more than the 75 asked; at 1.5 m/s it carries 60. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `OtherEngineering.Calibration` | two-point calibration of a sensor | **a two-point calibration line passes through both points and keeps the order of readings** |

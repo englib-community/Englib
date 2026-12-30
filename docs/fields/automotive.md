@@ -2,6 +2,24 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*Does a car stop before the obstacle?* `pip install "englib-cert[check]"`, then:
+
+```python
+from fractions import Fraction as F
+from englib_cert import braking_certificate, check
+
+good = braking_certificate(speed=14, reaction=F(3, 2), slowing=5, distance=45)
+bad = braking_certificate(speed=28, reaction=F(3, 2), slowing=5, distance=45)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+14 m/s (about 50 km/h), a reaction time of 1.5 s, a slowing of 5 m/s² on a wet road, 45 m to the obstacle. At 28 m/s the same car does not stop in time. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Automotive.Braking` | stopping a car | **stops in time** |

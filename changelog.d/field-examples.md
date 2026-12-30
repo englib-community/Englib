@@ -1,0 +1,1 @@
+- Each page of a field in `docs/fields/` starts with a short example (`## Try it`): a certificate that is accepted and one that is refused. `scripts/check_field_starts.py` runs them in CI.

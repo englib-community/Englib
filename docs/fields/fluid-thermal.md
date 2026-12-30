@@ -2,6 +2,32 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*Is the motor of a pump strong enough for its duty?* `pip install "englib-cert[check]"`, then:
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, pump_certificate
+
+TESTS = [{"flow": F(1, 100), "speed": 1450}, {"flow": F(5, 100), "speed": 1450}]   # m³/s
+
+def pump(motor=20000):
+    return pump_certificate(shutoff=40, fall=5000, curve_error=F(1, 2), static=20, loss=8000,
+                            pipe_error=F(1, 2), suction=9, suction_loss=500, required=3, margin=1,
+                            weight=9810, efficiency=F(7, 10), motor=motor, tests=TESTS,
+                            conditions={"speed": 1450})
+
+good = pump()
+bad = pump(motor=10000)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+A pump (invented curve and test data) lifting water 20 m, with a 20 kW motor, is accepted; with a 10 kW motor it is refused, because the motor cannot deliver the power the pump needs. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `FluidThermal.Fluid.Drag` | air resistance | twice the speed: four times the drag, **eight times the power** |

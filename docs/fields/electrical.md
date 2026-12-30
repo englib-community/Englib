@@ -2,6 +2,30 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*Do the currents of a resistor network obey the limit?* `pip install "englib-cert[check]"`, then:
+
+```python
+from englib_cert import Branch, check, circuit_certificate
+
+from fractions import Fraction as F
+
+def bridge(limit):
+    pairs = [(1, 2, 10), (1, 3, 20), (2, 0, 30), (3, 0, 40), (2, 3, 50)]
+    return circuit_certificate([Branch(0, 1, 1, limit, source=(12, 0))] +
+                               [Branch(u, v, r, limit) for u, v, r in pairs], [0, 12, 12, 12])
+
+good = bridge(limit=2)
+bad = bridge(limit=F(1, 10))
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+A 12 V battery of 1 Ω and a bridge of five resistors. No branch carries more than 2 A; a limit of 0.1 A is exceeded. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Electrical.Cable.VoltageDrop` | voltage drop in a cable | **the cable is within the drop limit exactly when its section is at least `minSection`** |

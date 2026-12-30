@@ -2,6 +2,24 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*Do repeated doses keep the drug between its limits?* `pip install "englib-cert[check]"`, then:
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, dosing_certificate
+
+good = dosing_certificate(dose=10, keep_low=F(2, 5), keep_high=F(3, 5), after=3, low=6, high=25)
+bad = dosing_certificate(dose=12, keep_low=F(2, 5), keep_high=F(3, 5), after=3, low=6, high=25)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+A dose of 10 mg/L, with 40 % to 60 % left when the next dose comes, stays between 6 and 25 mg/L. A dose of 12 goes above the upper limit. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Biomedical.ActionPotential` | activation time, action potential duration and conduction velocity from traces | **each is the first crossing of the interpolated trace**; velocity within tolerance |

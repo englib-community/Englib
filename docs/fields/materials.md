@@ -2,6 +2,24 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*Will a ceramic plate survive a sudden change of temperature?* `pip install "englib-cert[check]"`, then:
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, thermal_shock_certificate
+
+good = thermal_shock_certificate(modulus=300 * 10**9, expansion=F(8, 10**6), poisson=F(22, 100), jump=90, strength=300 * 10**6)
+bad = thermal_shock_certificate(modulus=300 * 10**9, expansion=F(8, 10**6), poisson=F(22, 100), jump=120, strength=300 * 10**6)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+A jump of 90 K stays below the strength of 300 MPa; a jump of 120 K breaks the plate. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Materials.Ceramics` | brittle materials | larger parts are weaker |

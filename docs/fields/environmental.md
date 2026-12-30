@@ -2,6 +2,24 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
+## Try it
+
+*Does the runoff of a site stay below the allowed flow?* `pip install "englib-cert[check]"`, then:
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, runoff_certificate
+
+good = runoff_certificate(coefficient=[F(9, 10), F(85, 100), F(2, 10)], area=[300, 200, 500], limit=F(6, 10))
+bad = runoff_certificate(coefficient=[F(9, 10), F(85, 100), F(2, 10)], area=[300, 200, 100], limit=F(6, 10))
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+A roof, paving and lawn with their runoff coefficients. With 500 m² of lawn the runoff is within the limit; with 100 m² (less ground to soak it up) it is not. The first certificate is accepted; the second is refused, with the reason. See the other
+[examples by problem](../examples-by-problem.md).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Environmental.AirQuality` | limit values of ambient air quality, jurisdiction as data; EU: Directive (EU) 2024/2881, Annex I, Tables 1 and 2 | compliance of a year of averages with every limit value on that pollutant and period |
