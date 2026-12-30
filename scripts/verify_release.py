@@ -6,8 +6,8 @@
 Looks (read only, nothing is changed) at the GitHub release (not a draft, exactly one `.mltbx`
 of the version, an archive and its SHA-256 for each system in `.tar.xz` and `.zip`, the Octave
 and CMake packages), PyPI, npm, crates.io, Maven Central and the container image (it must be
-public). Prints one line for each and exits with 1 if something is missing, with the command that mends the usual cause (a
-macOS job that a runner cancelled: `gh run rerun ID --failed`). Maven Central only shows a
+public). Prints one line for each and exits with 1 if something is missing, with the command
+that mends the usual cause (a macOS job that a runner cancelled: `gh run rerun ID --failed`). Maven Central only shows a
 package after a person has approved it in the Central Portal: that is reported as waiting, and
 is not an error.
 """
