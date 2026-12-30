@@ -149,6 +149,7 @@ jobs:
             guarded_pump;
             assertSuccess(runtests('proofsTest'));
             setenv('ENGLIB_CHECK', englib.setup());
+            if ~ispc, assert(system(['test -x ''' getenv('ENGLIB_CHECK') '''']) == 0, 'the checker is not executable'); end;
             rmpath(fullfile(stage, 'matlab', 'toolbox'));
             rmpath(fullfile(stage, 'matlab', 'toolbox', 'examples', 'matlab'));
             clear all;

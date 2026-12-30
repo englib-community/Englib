@@ -1,1 +1,0 @@
-- MATLAB: `englib.setup` gives the checker its permission to run again after moving it (`movefile` drops it in MATLAB Online, where the checker was then refused with status 126); the error of a checker that gives no answer names the exit status.

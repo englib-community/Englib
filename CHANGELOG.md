@@ -6,6 +6,10 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.8] - 2026-12-30
+
+- MATLAB: `englib.setup` gives the checker its permission to run again after moving it (`movefile` drops it in MATLAB Online, where the checker was then refused with status 126); the error of a checker that gives no answer names the exit status.
+
 ## [0.9.7] - 2026-12-30
 
 - CNC: `G10 L2` (set a work offset), `G90.1` and `G91.1` (centre of an arc by coordinates or from the start), `G64 P Q`;
