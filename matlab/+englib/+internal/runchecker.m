@@ -12,8 +12,14 @@ function r = runchecker(files)
   names = cellfun(@(f) [' ' englib.internal.quoted(f)], files, 'UniformOutput', false);
   if ispc, null = 'NUL'; else, null = '/dev/null'; end
   % The answer goes through a file: it is UTF-8, which a Windows console may not be.
-  status = system([englib.internal.quoted(program) ' --json' [names{:}] ' > ' ...
-                   englib.internal.quoted(out) ' 2> ' null]);
+  command = [' --json' [names{:}] ' > ' englib.internal.quoted(out) ' 2> ' null];
+  status = system([englib.internal.quoted(program) command]);
+  if ~any(status == [0 1]) && ~isempty(englib.internal.loader())
+    % started directly, the program may be refused (status 126 or 137 in MATLAB Online): the
+    % loader of the system can start it
+    status = system([englib.internal.quoted(englib.internal.loader()) ' ' ...
+                     englib.internal.quoted(program) command]);
+  end
   lines = {};
   if any(status == [0 1]) && englib.internal.filethere(out)
     lines = strsplit(char(englib.internal.readbytes(out)), char(10));
