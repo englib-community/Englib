@@ -104,6 +104,8 @@ function program = setup(varargin)
   end
   [ok, why] = movefile(found, program, 'f');
   if ~ok, failed(['the program cannot be written: ' why]); end
+  % `movefile` may drop the permission to run (MATLAB Online does): give it again, after the move.
+  if ~ispc, system(['chmod +x ' quoted(program)]); end
 
   before = getenv('ENGLIB_CHECK');
   setenv('ENGLIB_CHECK', program);
