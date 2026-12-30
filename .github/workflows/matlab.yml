@@ -150,6 +150,13 @@ jobs:
             assertSuccess(runtests('proofsTest'));
             setenv('ENGLIB_CHECK', englib.setup());
             if ~ispc, assert(system(['test -x ''' getenv('ENGLIB_CHECK') '''']) == 0, 'the checker is not executable'); end;
+            if isunix && ~ismac, q = fullfile(tempname(), 'noexec'); mkdir(fileparts(q));
+            copyfile(getenv('ENGLIB_CHECK'), q); system(['chmod -x ' q]); keep = getenv('ENGLIB_CHECK');
+            setenv('ENGLIB_CHECK', q);
+            r = englib.require(struct('kind', 'noise-dose', 'country', 'US', 'law', '29-cfr-1910-95',
+            'periods', {{struct('level', 90, 'hours', 4)}}));
+            assert(strcmp(r.verdict, 'complies'), 'the checker is not started through the loader');
+            setenv('ENGLIB_CHECK', keep); end;
             rmpath(fullfile(stage, 'matlab', 'toolbox'));
             rmpath(fullfile(stage, 'matlab', 'toolbox', 'examples', 'matlab'));
             clear all;

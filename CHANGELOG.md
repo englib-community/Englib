@@ -6,6 +6,10 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.9] - 2026-12-30
+
+- MATLAB: if the checker is killed when started directly (MATLAB Online, status 137), the toolbox starts it through the loader of the system (`ld-linux`), with which it runs.
+
 ## [0.9.8] - 2026-12-30
 
 - MATLAB: `englib.setup` gives the checker its permission to run again after moving it (`movefile` drops it in MATLAB Online, where the checker was then refused with status 126); the error of a checker that gives no answer names the exit status.

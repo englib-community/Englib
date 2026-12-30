@@ -1,1 +1,0 @@
-- MATLAB: if the checker is killed when started directly (MATLAB Online, status 137), the toolbox starts it through the loader of the system (`ld-linux`), with which it runs.
