@@ -13,12 +13,21 @@ function r = runchecker(files)
   if ispc, null = 'NUL'; else, null = '/dev/null'; end
   % The answer goes through a file: it is UTF-8, which a Windows console may not be.
   command = [' --json' [names{:}] ' > ' englib.internal.quoted(out) ' 2> ' null];
-  status = system([englib.internal.quoted(program) command]);
-  if ~any(status == [0 1]) && ~isempty(englib.internal.loader())
-    % started directly, the program may be refused (status 126 or 137 in MATLAB Online): the
-    % loader of the system can start it
-    status = system([englib.internal.quoted(englib.internal.loader()) ' ' ...
+  % Once the loader was needed, it is used at once: a refused start prints a message of the shell
+  persistent viaLoader
+  if isempty(viaLoader), viaLoader = ''; end
+  if ~isempty(viaLoader) && strcmp(viaLoader{1}, program)
+    status = system([englib.internal.quoted(viaLoader{2}) ' ' ...
                      englib.internal.quoted(program) command]);
+  else
+    status = system([englib.internal.quoted(program) command]);
+    if ~any(status == [0 1]) && ~isempty(englib.internal.loader())
+      % started directly, the program may be refused (status 126 or 137 in MATLAB Online): the
+      % loader of the system can start it
+      status = system([englib.internal.quoted(englib.internal.loader()) ' ' ...
+                       englib.internal.quoted(program) command]);
+      if any(status == [0 1]), viaLoader = {program, englib.internal.loader()}; end
+    end
   end
   lines = {};
   if any(status == [0 1]) && englib.internal.filethere(out)
