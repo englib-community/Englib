@@ -1,0 +1,1 @@
+- A script and a workflow, `scripts/verify_release.py` and `verify-release.yml`, check after a release that every package is published (GitHub release, PyPI, npm, crates.io, Maven Central, image).

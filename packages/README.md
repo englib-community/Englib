@@ -66,6 +66,9 @@ packages/octave/try.sh out/octave/englib-octave-X.Y.Z.tar.gz       # needs Octav
    and the Octave archive, and uploads both to the draft, refusing a release that is published
    already); publish the release; then start `matlab.yml` again without `attach`, which tests
    `englib.setup` on the real download (a draft has none).
+   Last, `python3 scripts/verify_release.py X.Y.Z` (or the workflow `verify-release.yml`) lists what
+   is missing among the GitHub release, PyPI, npm, crates.io, Maven Central and the image. A macOS job
+   that a runner cancelled is the usual cause: `gh run rerun ID --failed`.
 2. **Both files are on the release**: `Englib-X.Y.Z.mltbx` (the only `.mltbx`, with the version of
    the release) and `englib-octave-X.Y.Z.tar.gz`, the same bytes as those whose SHA-256 is in
    `englib.yaml`. The checker archives of each system (`.tar.xz`, and `.zip` for MATLAB, which opens

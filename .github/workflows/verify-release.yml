@@ -1,0 +1,23 @@
+# After a release is published: is every package of it there? (scripts/verify_release.py)
+# Started by hand with the version, when the package workflows (npm, crates, Maven, image, PyPI)
+# have run. npm may show a version 10 to 20 minutes after its workflow.
+name: Verify a release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release to verify, such as 0.9.9"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Every package of the release is published
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/verify_release.py "${{ inputs.version }}"
