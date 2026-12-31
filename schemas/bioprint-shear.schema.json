@@ -31,6 +31,9 @@
     "maxShear": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Largest wall shear claimed (Pa)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

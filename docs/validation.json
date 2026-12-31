@@ -75,7 +75,11 @@
    "class": "law"
   },
   "binding-fraction": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "kd",
+    "concentration"
+   ]
   },
   "biofilter-load": {
    "class": "empirical"
@@ -88,10 +92,20 @@
    ]
   },
   "bioprint-shear": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "viscosity",
+    "flow"
+   ]
   },
   "boiler": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "feedPressure",
+    "feedTemperature",
+    "steamPressure",
+    "steamTemperature"
+   ]
   },
   "bolts": {
    "class": "compliance"
@@ -106,7 +120,11 @@
    "class": "law"
   },
   "box-model": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "wind",
+    "mixingHeight"
+   ]
   },
   "box-stack": {
    "class": "law"
@@ -115,7 +133,13 @@
    "class": "law"
   },
   "brake-power": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "hull",
+    "openWater",
+    "rotative",
+    "speed"
+   ]
   },
   "braking": {
    "class": "empirical",
@@ -129,7 +153,12 @@
    "class": "law"
   },
   "breguet-range": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "liftToDrag",
+    "fuelConsumption",
+    "speed"
+   ]
   },
   "brick-error": {
    "class": "proof"
@@ -141,7 +170,7 @@
    "class": "proof"
   },
   "build-time": {
-   "class": "empirical"
+   "class": "law"
   },
   "cable": {
    "class": "law"
@@ -156,7 +185,11 @@
    "class": "proof"
   },
   "cancer-risk": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "slopeFactor",
+    "concentration"
+   ]
   },
   "cantilever-frequency": {
    "class": "law"
@@ -189,7 +222,7 @@
    "class": "empirical"
   },
   "carrier-density": {
-   "class": "empirical"
+   "class": "law"
   },
   "cash-flow": {
    "class": "proof"
@@ -213,16 +246,29 @@
    "class": "proof"
   },
   "charge-time": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "efficiency",
+    "power"
+   ]
   },
   "chemical-equilibrium": {
    "class": "empirical"
   },
   "chemostat-biomass": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "muMax",
+    "halfSaturation",
+    "yield",
+    "dilution"
+   ]
   },
   "chip-yield": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "density"
+   ]
   },
   "chute-slide": {
    "class": "law"
@@ -237,7 +283,7 @@
    "class": "proof"
   },
   "clock-bias": {
-   "class": "empirical"
+   "class": "law"
   },
   "cnc-program": {
    "class": "proof"
@@ -249,7 +295,10 @@
    "class": "empirical"
   },
   "column-capacity": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "capacity"
+   ]
   },
   "combinations": {
    "class": "proof"
@@ -258,7 +307,7 @@
    "class": "empirical"
   },
   "composite-modulus": {
-   "class": "empirical"
+   "class": "law"
   },
   "compost": {
    "class": "empirical"
@@ -313,7 +362,7 @@
    "class": "law"
   },
   "coulomb-blockade": {
-   "class": "empirical"
+   "class": "law"
   },
   "covering-array": {
    "class": "validated"
@@ -345,13 +394,19 @@
    ]
   },
   "crew-duration": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "productivity"
+   ]
   },
   "critical-speeds": {
    "class": "proof"
   },
   "crystal-size": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "shapeFactor"
+   ]
   },
   "ctlti-bounded-real": {
    "class": "proof"
@@ -378,7 +433,11 @@
    "class": "empirical"
   },
   "cutoff-grade": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "recovery",
+    "price"
+   ]
   },
   "dc-motor-speed": {
    "class": "empirical",
@@ -403,10 +462,18 @@
    "class": "validated"
   },
   "detection-limit": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "sigma",
+    "slope",
+    "concentration"
+   ]
   },
   "diafiltration": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "sieving"
+   ]
   },
   "diffusion-time": {
    "class": "law"
@@ -460,13 +527,18 @@
    "class": "proof"
   },
   "dose-accumulation": {
-   "class": "empirical"
+   "class": "law"
   },
   "dosing": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "dose",
+    "keepLow",
+    "keepHigh"
+   ]
   },
   "downstream-recovery": {
-   "class": "empirical"
+   "class": "law"
   },
   "drag-power": {
    "class": "empirical",
@@ -479,7 +551,11 @@
    "class": "law"
   },
   "drawbar-power": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "efficiency",
+    "speed"
+   ]
   },
   "drift": {
    "class": "proof"
@@ -508,16 +584,20 @@
    "class": "empirical"
   },
   "earned-value": {
-   "class": "empirical"
+   "class": "law"
   },
   "eclipse-battery": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "efficiency",
+    "depth"
+   ]
   },
   "egress-width": {
    "class": "compliance"
   },
   "eirp-limit": {
-   "class": "empirical"
+   "class": "law"
   },
   "elastic-brick-error": {
    "class": "proof"
@@ -529,10 +609,14 @@
    "class": "proof"
   },
   "electrowinning-mass": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "efficiency",
+    "current"
+   ]
   },
   "end-of-life": {
-   "class": "empirical"
+   "class": "law"
   },
   "endowment-spending": {
    "class": "law"
@@ -541,10 +625,14 @@
    "class": "law"
   },
   "engine-efficiency": {
-   "class": "empirical"
+   "class": "law"
   },
   "enzyme-activity": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "rate",
+    "time"
+   ]
   },
   "enzyme-rate": {
    "class": "empirical",
@@ -570,7 +658,7 @@
    "class": "proof"
   },
   "escape-speed": {
-   "class": "empirical"
+   "class": "law"
   },
   "ev-range": {
    "class": "empirical",
@@ -599,7 +687,7 @@
    "class": "proof"
   },
   "far-field": {
-   "class": "empirical"
+   "class": "law"
   },
   "fatigue": {
    "class": "validated"
@@ -633,10 +721,18 @@
    ]
   },
   "field-capacity": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "efficiency",
+    "speed"
+   ]
   },
   "film-thickness": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "rate",
+    "time"
+   ]
   },
   "fit": {
    "class": "law"
@@ -645,7 +741,11 @@
    "class": "proof"
   },
   "flame-temperature": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "airRatio",
+    "inletTemperature"
+   ]
   },
   "flash": {
    "class": "empirical"
@@ -714,19 +814,32 @@
    "class": "law"
   },
   "fuel-range": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "consumption",
+    "speed"
+   ]
   },
   "gas-heating": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "t1",
+    "t2",
+    "p1",
+    "p2"
+   ]
   },
   "gate-budget": {
    "class": "law"
   },
   "gauge-temperature": {
-   "class": "empirical"
+   "class": "law"
   },
   "glide-reach": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "glideRatio"
+   ]
   },
   "grade": {
    "class": "empirical",
@@ -742,7 +855,7 @@
    "class": "proof"
   },
   "ground-sample": {
-   "class": "empirical"
+   "class": "law"
   },
   "guccione-stress": {
    "class": "proof"
@@ -759,7 +872,7 @@
    ]
   },
   "hazard": {
-   "class": "empirical"
+   "class": "compliance"
   },
   "heart-rate-range": {
    "class": "proof"
@@ -778,10 +891,13 @@
    "class": "empirical"
   },
   "horizon-range": {
-   "class": "empirical"
+   "class": "law"
   },
   "hot-water": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "efficiency"
+   ]
   },
   "hover-cushion": {
    "class": "law"
@@ -837,10 +953,17 @@
    "class": "validated"
   },
   "lagoon-outflow": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "rate",
+    "detention"
+   ]
   },
   "lake-balance": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "decay"
+   ]
   },
   "laminate": {
    "class": "proof"
@@ -860,28 +983,36 @@
    ]
   },
   "laplace-pressure": {
-   "class": "empirical"
+   "class": "law"
   },
   "lapse-stability": {
-   "class": "empirical"
+   "class": "law"
   },
   "lattice-match": {
    "class": "empirical"
   },
   "levelling-loop": {
-   "class": "empirical"
+   "class": "law"
   },
   "lifts": {
    "class": "compliance"
   },
   "light-depth": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "attenuation",
+    "depth"
+   ]
   },
   "light-tie": {
    "class": "law"
   },
   "lighting-count": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "utilisation",
+    "maintenance"
+   ]
   },
   "line-loss": {
    "class": "law"
@@ -935,7 +1066,10 @@
    "class": "proof"
   },
   "machining-cost": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "speed"
+   ]
   },
   "main-circuit": {
    "class": "compliance"
@@ -944,10 +1078,10 @@
    "class": "proof"
   },
   "map-area": {
-   "class": "empirical"
+   "class": "law"
   },
   "mass-sensor": {
-   "class": "empirical"
+   "class": "law"
   },
   "mealy-equivalence": {
    "class": "proof"
@@ -956,7 +1090,7 @@
    "class": "proof"
   },
   "mercator-scale": {
-   "class": "empirical"
+   "class": "law"
   },
   "mesh-quality": {
    "class": "proof"
@@ -991,13 +1125,17 @@
    ]
   },
   "mooring-wind": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "coefficient",
+    "wind"
+   ]
   },
   "motion-profile": {
    "class": "proof"
   },
   "muscle-force": {
-   "class": "empirical"
+   "class": "law"
   },
   "nasa-credibility": {
    "class": "compliance"
@@ -1045,22 +1183,30 @@
    "class": "validated"
   },
   "orbit-period": {
-   "class": "empirical"
+   "class": "law"
   },
   "orbit-transfer": {
-   "class": "empirical"
+   "class": "law"
   },
   "order-cost": {
-   "class": "empirical"
+   "class": "law"
   },
   "order-of-accuracy": {
    "class": "proof"
   },
   "oxide-reduction": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "temperature"
+   ]
   },
   "oxygen-sag": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "deoxygenation",
+    "reaeration",
+    "time"
+   ]
   },
   "packed-bed": {
    "class": "empirical",
@@ -1088,7 +1234,7 @@
    "class": "law"
   },
   "passage-time": {
-   "class": "empirical"
+   "class": "law"
   },
   "pcmm": {
    "class": "compliance"
@@ -1100,10 +1246,16 @@
    ]
   },
   "pest-balance": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "growth",
+    "attack",
+    "conversion",
+    "death"
+   ]
   },
   "photo-overlap": {
-   "class": "empirical"
+   "class": "law"
   },
   "pi-groups": {
    "class": "proof"
@@ -1112,7 +1264,11 @@
    "class": "proof"
   },
   "piezo-stroke": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "coefficient",
+    "voltage"
+   ]
   },
   "pipe-insulation": {
    "class": "empirical",
@@ -1129,7 +1285,11 @@
    "class": "proof"
   },
   "planet-temperature": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "albedo",
+    "emissivity"
+   ]
   },
   "plastic-collapse": {
    "class": "proof"
@@ -1150,7 +1310,7 @@
    ]
   },
   "poiseuille-flow": {
-   "class": "empirical"
+   "class": "law"
   },
   "polygon-section": {
    "class": "proof"
@@ -1201,40 +1361,62 @@
    ]
   },
   "radio-link": {
-   "class": "empirical"
+   "class": "law"
   },
   "radioactive-decay": {
-   "class": "empirical"
+   "class": "law"
   },
   "rain-harvest": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "coefficient",
+    "rainfall"
+   ]
   },
   "ramp": {
    "class": "proof"
   },
   "rankine-cycle": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "pressure",
+    "steamTemperature",
+    "condenserTemperature"
+   ]
   },
   "rc-interaction": {
    "class": "compliance"
   },
   "reactor-conversion": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "rateConstant",
+    "residenceTime"
+   ]
   },
   "reactor-temperature": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "cooling",
+    "feedTemperature",
+    "coolantTemperature"
+   ]
   },
   "real-rate": {
    "class": "law"
   },
   "recycling": {
-   "class": "empirical"
+   "class": "law"
   },
   "recycling-cap": {
-   "class": "empirical"
+   "class": "law"
   },
   "regen-energy": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "efficiency",
+    "fromSpeed"
+   ]
   },
   "relu-bounds": {
    "class": "proof"
@@ -1255,7 +1437,11 @@
    "class": "proof"
   },
   "remediation": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "rate",
+    "time"
+   ]
   },
   "repetition-code": {
    "class": "proof"
@@ -1306,13 +1492,13 @@
    "class": "proof"
   },
   "rocket-delta-v": {
-   "class": "empirical"
+   "class": "law"
   },
   "rocket-thrust": {
-   "class": "empirical"
+   "class": "law"
   },
   "rollover-threshold": {
-   "class": "empirical"
+   "class": "law"
   },
   "root": {
    "class": "proof"
@@ -1379,7 +1565,7 @@
    "class": "proof"
   },
   "slope-reduction": {
-   "class": "empirical"
+   "class": "law"
   },
   "sludge-age": {
    "class": "empirical"
@@ -1388,7 +1574,10 @@
    "class": "proof"
   },
   "solar-efficiency": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "irradiance"
+   ]
   },
   "solar-gain": {
    "class": "empirical",
@@ -1405,7 +1594,12 @@
    "class": "proof"
   },
   "space-charge": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "voltage",
+    "thickness",
+    "mobility"
+   ]
   },
   "space-frame": {
    "class": "proof"
@@ -1426,7 +1620,7 @@
    "class": "law"
   },
   "speedometer-error": {
-   "class": "empirical"
+   "class": "law"
   },
   "sprayer": {
    "class": "empirical"
@@ -1440,7 +1634,7 @@
    ]
   },
   "stagnation-temperature": {
-   "class": "empirical"
+   "class": "law"
   },
   "stall": {
    "class": "empirical",
@@ -1472,7 +1666,12 @@
    "class": "law"
   },
   "stimulus-current": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "rheobase",
+    "chronaxie",
+    "width"
+   ]
   },
   "storage": {
    "class": "proof"
@@ -1488,16 +1687,19 @@
    ]
   },
   "stream-mix": {
-   "class": "empirical"
+   "class": "law"
   },
   "stress-field": {
    "class": "proof"
   },
   "stretch-resistance": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "stretch"
+   ]
   },
   "sustainable-harvest": {
-   "class": "empirical"
+   "class": "law"
   },
   "switching-power": {
    "class": "law"
@@ -1551,7 +1753,7 @@
    "class": "proof"
   },
   "treatment-train": {
-   "class": "empirical"
+   "class": "law"
   },
   "tree-ensemble-proof": {
    "class": "proof"
@@ -1566,7 +1768,7 @@
    "class": "law"
   },
   "true-airspeed": {
-   "class": "empirical"
+   "class": "law"
   },
   "truss-certificate": {
    "class": "proof"
@@ -1578,16 +1780,26 @@
    "class": "proof"
   },
   "tunnel-current": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "decay",
+    "gap"
+   ]
   },
   "turbine": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "inPressure",
+    "inTemperature",
+    "outPressure",
+    "outTemperature"
+   ]
   },
   "turn-radius": {
-   "class": "empirical"
+   "class": "law"
   },
   "ultrasound-echo": {
-   "class": "empirical"
+   "class": "law"
   },
   "uncertainty-budget": {
    "class": "proof"
@@ -1635,10 +1847,14 @@
    ]
   },
   "voyage-fuel": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "coefficient",
+    "speed"
+   ]
   },
   "wash-stages": {
-   "class": "empirical"
+   "class": "law"
   },
   "water": {
    "class": "empirical"
@@ -1662,22 +1878,38 @@
    "class": "empirical"
   },
   "wet-turbine": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "inPressure",
+    "inTemperature",
+    "outTemperature"
+   ]
   },
   "wetland-outflow": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "rate",
+    "inflow"
+   ]
   },
   "wheatstone-bridge": {
-   "class": "empirical"
+   "class": "law"
   },
   "wood-shrinkage": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "totalShrinkage",
+    "fibreSaturation"
+   ]
   },
   "worker-dose": {
    "class": "compliance"
   },
   "yield-balance": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "yield"
+   ]
   }
  }
 }

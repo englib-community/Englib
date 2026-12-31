@@ -17,3 +17,7 @@ grade and recovery are those of the material delivered to the plant.
 Schema: [`schemas/cutoff-grade.schema.json`](../../schemas/cutoff-grade.schema.json);
 authoritative definitions: `Englib/Resources/Mining/Cutoff.lean`,
 `Englib/Cert/Resources/CutoffGrade.lean`.
+
+<!-- validity -->
+**Range of validity** (`cutoff-grade`). The numbers `recovery`, `price` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

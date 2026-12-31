@@ -7,14 +7,14 @@ A certificate proves a claim about a model. For some kinds the model is only ari
 | Class | Kinds | Meaning |
 |---|---|---|
 | `validated` | 14 | has its own tests and range of validity, and refuses use outside it |
-| `empirical` | 181 | uses measured or fitted numbers; `range` says which ones a `validity` block must cover |
-| `law` | 65 | the arithmetic of a closed formula, with its assumptions in the documentation |
-| `compliance` | 23 | a case meets a cited rule; the rule is data |
+| `empirical` | 133 | uses measured or fitted numbers; `range` says which ones a `validity` block must cover |
+| `law` | 112 | the arithmetic of a closed formula, with its assumptions in the documentation |
+| `compliance` | 24 | a case meets a cited rule; the rule is data |
 | `proof` | 204 | a mathematical fact about the data; there is no model to validate |
 
 ## Range of validity for measured numbers
 
-47 of the 181 empirical kinds can carry a `validity` block, and the checker then refuses a certificate whose measured numbers lie outside the tests. Example (a car on a wet road; the friction was measured at speeds from 8 to 25 m/s and decelerations from 4 to 6 m/s²):
+103 of the 133 empirical kinds can carry a `validity` block, and the checker then refuses a certificate whose measured numbers lie outside the tests. Example (a car on a wet road; the friction was measured at speeds from 8 to 25 m/s and decelerations from 4 to 6 m/s²):
 
 ```json
 {
@@ -37,7 +37,7 @@ Has its own tests and range of validity, and refuses use outside it.
 
 `conformal-coverage`, `conformal-groups`, `containment`, `covering-array`, `design-of-experiments`, `fatigue`, `few-tests-validation`, `heat-exchanger`, `k-eff-validation`, `optimal-design`, `pipe-loss`, `pump`, `steam-generator`, `testability`
 
-## `empirical` (181)
+## `empirical` (133)
 
 Uses measured or fitted numbers; `range` says which ones a `validity` block must cover.
 
@@ -47,195 +47,147 @@ Uses measured or fitted numbers; `range` says which ones a `validity` block must
 | `ald` | `growth` |
 | `battery-pack` | *not chosen yet* |
 | `bearing` | `rating` |
-| `binding-fraction` | *not chosen yet* |
+| `binding-fraction` | `kd`, `concentration` |
 | `biofilter-load` | *not chosen yet* |
 | `biogas` | `methaneYield`, `heatingValue` |
-| `bioprint-shear` | *not chosen yet* |
-| `boiler` | *not chosen yet* |
+| `bioprint-shear` | `viscosity`, `flow` |
+| `boiler` | `feedPressure`, `feedTemperature`, `steamPressure`, `steamTemperature` |
 | `bone-strain` | *not chosen yet* |
-| `box-model` | *not chosen yet* |
-| `brake-power` | *not chosen yet* |
+| `box-model` | `wind`, `mixingHeight` |
+| `brake-power` | `hull`, `openWater`, `rotative`, `speed` |
 | `braking` | `slowing`, `speed`, `reaction` |
-| `breguet-range` | *not chosen yet* |
-| `build-time` | *not chosen yet* |
-| `cancer-risk` | *not chosen yet* |
+| `breguet-range` | `liftToDrag`, `fuelConsumption`, `speed` |
+| `cancer-risk` | `slopeFactor`, `concentration` |
 | `cardiac-output` | *not chosen yet* |
-| `carrier-density` | *not chosen yet* |
 | `casting-riser` | `factor` |
-| `charge-time` | *not chosen yet* |
+| `charge-time` | `efficiency`, `power` |
 | `chemical-equilibrium` | *not chosen yet* |
-| `chemostat-biomass` | *not chosen yet* |
-| `chip-yield` | *not chosen yet* |
-| `clock-bias` | *not chosen yet* |
+| `chemostat-biomass` | `muMax`, `halfSaturation`, `yield`, `dilution` |
+| `chip-yield` | `density` |
 | `column` | *not chosen yet* |
-| `column-capacity` | *not chosen yet* |
+| `column-capacity` | `capacity` |
 | `combustion-air` | *not chosen yet* |
-| `composite-modulus` | *not chosen yet* |
 | `compost` | *not chosen yet* |
 | `cornering` | `grip`, `speed` |
-| `coulomb-blockade` | *not chosen yet* |
 | `crack` | `shape`, `toughness`, `stress` |
 | `crack-growth` | `toughness` |
 | `creep-strain` | `modulus`, `timeConstant`, `stress`, `time` |
-| `crew-duration` | *not chosen yet* |
-| `crystal-size` | *not chosen yet* |
+| `crew-duration` | `productivity` |
+| `crystal-size` | `shapeFactor` |
 | `curvature-correction` | *not chosen yet* |
-| `cutoff-grade` | *not chosen yet* |
+| `cutoff-grade` | `recovery`, `price` |
 | `dc-motor-speed` | `constant`, `torque` |
-| `detection-limit` | *not chosen yet* |
-| `diafiltration` | *not chosen yet* |
-| `dose-accumulation` | *not chosen yet* |
-| `dosing` | *not chosen yet* |
-| `downstream-recovery` | *not chosen yet* |
+| `detection-limit` | `sigma`, `slope`, `concentration` |
+| `diafiltration` | `sieving` |
+| `dosing` | `dose`, `keepLow`, `keepHigh` |
 | `drag-power` | `dragCoefficient`, `speed` |
-| `drawbar-power` | *not chosen yet* |
+| `drawbar-power` | `efficiency`, `speed` |
 | `drug-loading` | *not chosen yet* |
 | `dry-slope` | `friction`, `depth`, `gradient` |
 | `dye-dilution` | *not chosen yet* |
-| `earned-value` | *not chosen yet* |
-| `eclipse-battery` | *not chosen yet* |
-| `eirp-limit` | *not chosen yet* |
-| `electrowinning-mass` | *not chosen yet* |
-| `end-of-life` | *not chosen yet* |
-| `engine-efficiency` | *not chosen yet* |
-| `enzyme-activity` | *not chosen yet* |
+| `eclipse-battery` | `efficiency`, `depth` |
+| `electrowinning-mass` | `efficiency`, `current` |
+| `enzyme-activity` | `rate`, `time` |
 | `enzyme-rate` | `vmax`, `km`, `substrate` |
-| `escape-speed` | *not chosen yet* |
 | `ev-range` | `rolling`, `drag`, `speed` |
-| `far-field` | *not chosen yet* |
 | `fatigue-history` | *not chosen yet* |
 | `fermenter-productivity` | *not chosen yet* |
 | `fibre` | `attenuation`, `length` |
-| `field-capacity` | *not chosen yet* |
-| `film-thickness` | *not chosen yet* |
-| `flame-temperature` | *not chosen yet* |
+| `field-capacity` | `efficiency`, `speed` |
+| `film-thickness` | `rate`, `time` |
+| `flame-temperature` | `airRatio`, `inletTemperature` |
 | `flash` | *not chosen yet* |
 | `following` | `leaderBraking`, `followerBraking`, `reaction`, `speed` |
-| `fuel-range` | *not chosen yet* |
-| `gas-heating` | *not chosen yet* |
-| `gauge-temperature` | *not chosen yet* |
-| `glide-reach` | *not chosen yet* |
+| `fuel-range` | `consumption`, `speed` |
+| `gas-heating` | `t1`, `t2`, `p1`, `p2` |
+| `glide-reach` | `glideRatio` |
 | `grade` | `rolling`, `grade` |
-| `ground-sample` | *not chosen yet* |
 | `hall-petch` | `friction`, `coefficient`, `grain` |
-| `hazard` | *not chosen yet* |
 | `heat-loss` | `cold`, `dew` |
 | `helmert-fit` | *not chosen yet* |
-| `horizon-range` | *not chosen yet* |
-| `hot-water` | *not chosen yet* |
+| `hot-water` | `efficiency` |
 | `hydro-power` | `efficiency`, `lossCoefficient`, `flow`, `grossHead` |
 | `implant-share` | *not chosen yet* |
 | `infusion-dose` | *not chosen yet* |
 | `irrigation` | `kc`, `et0`, `efficiency` |
-| `lagoon-outflow` | *not chosen yet* |
-| `lake-balance` | *not chosen yet* |
+| `lagoon-outflow` | `rate`, `detention` |
+| `lake-balance` | `decay` |
 | `landfill-life` | *not chosen yet* |
 | `langmuir-uptake` | `capacity`, `affinity`, `concentration` |
-| `laplace-pressure` | *not chosen yet* |
-| `lapse-stability` | *not chosen yet* |
 | `lattice-match` | *not chosen yet* |
-| `levelling-loop` | *not chosen yet* |
-| `light-depth` | *not chosen yet* |
-| `lighting-count` | *not chosen yet* |
-| `machining-cost` | *not chosen yet* |
-| `map-area` | *not chosen yet* |
-| `mass-sensor` | *not chosen yet* |
-| `mercator-scale` | *not chosen yet* |
+| `light-depth` | `attenuation`, `depth` |
+| `lighting-count` | `utilisation`, `maintenance` |
+| `machining-cost` | `speed` |
 | `monod-growth` | `muMax`, `halfSaturation`, `substrate` |
-| `mooring-wind` | *not chosen yet* |
-| `muscle-force` | *not chosen yet* |
-| `orbit-period` | *not chosen yet* |
-| `orbit-transfer` | *not chosen yet* |
-| `order-cost` | *not chosen yet* |
-| `oxide-reduction` | *not chosen yet* |
-| `oxygen-sag` | *not chosen yet* |
+| `mooring-wind` | `coefficient`, `wind` |
+| `oxide-reduction` | `temperature` |
+| `oxygen-sag` | `deoxygenation`, `reaeration`, `time` |
 | `packed-bed` | `voidFraction`, `particleDiameter`, `speed`, `density`, `viscosity` |
 | `packing-density` | `porosity` |
-| `passage-time` | *not chosen yet* |
 | `pcr` | `efficiency` |
-| `pest-balance` | *not chosen yet* |
-| `photo-overlap` | *not chosen yet* |
-| `piezo-stroke` | *not chosen yet* |
+| `pest-balance` | `growth`, `attack`, `conversion`, `death` |
+| `piezo-stroke` | `coefficient`, `voltage` |
 | `pipe-insulation` | `conductivity`, `outsideCoefficient`, `temperatureDifference` |
-| `planet-temperature` | *not chosen yet* |
+| `planet-temperature` | `albedo`, `emissivity` |
 | `plume-ground` | `spreadY`, `spreadZ`, `wind`, `height` |
-| `poiseuille-flow` | *not chosen yet* |
 | `pv-string` | `beta`, `tmin` |
 | `radiation-loss` | `emissivity`, `surface`, `surroundings` |
-| `radio-link` | *not chosen yet* |
-| `radioactive-decay` | *not chosen yet* |
-| `rain-harvest` | *not chosen yet* |
-| `rankine-cycle` | *not chosen yet* |
-| `reactor-conversion` | *not chosen yet* |
-| `reactor-temperature` | *not chosen yet* |
-| `recycling` | *not chosen yet* |
-| `recycling-cap` | *not chosen yet* |
-| `regen-energy` | *not chosen yet* |
-| `remediation` | *not chosen yet* |
+| `rain-harvest` | `coefficient`, `rainfall` |
+| `rankine-cycle` | `pressure`, `steamTemperature`, `condenserTemperature` |
+| `reactor-conversion` | `rateConstant`, `residenceTime` |
+| `reactor-temperature` | `cooling`, `feedTemperature`, `coolantTemperature` |
+| `regen-energy` | `efficiency`, `fromSpeed` |
+| `remediation` | `rate`, `time` |
 | `retaining-wall` | `k`, `friction` |
 | `reverberation` | *not chosen yet* |
 | `reverse-osmosis` | `permeability`, `pressure`, `concentration`, `temperature` |
 | `road-power` | `rolling`, `drag`, `speed` |
-| `rocket-delta-v` | *not chosen yet* |
-| `rocket-thrust` | *not chosen yet* |
-| `rollover-threshold` | *not chosen yet* |
 | `rtd-temperature` | `coefficient`, `resistance` |
 | `runoff` | *not chosen yet* |
 | `screening-hits` | *not chosen yet* |
 | `settling-capture` | `diameter`, `viscosity`, `flowSpeed` |
 | `silo-pressure` | `friction`, `depth` |
-| `slope-reduction` | *not chosen yet* |
 | `sludge-age` | *not chosen yet* |
-| `solar-efficiency` | *not chosen yet* |
+| `solar-efficiency` | `irradiance` |
 | `solar-gain` | `shading`, `transmittance`, `irradiance` |
-| `space-charge` | *not chosen yet* |
-| `speedometer-error` | *not chosen yet* |
+| `space-charge` | `voltage`, `thickness`, `mobility` |
 | `sprayer` | *not chosen yet* |
 | `spring` | `modulus`, `correction`, `allowed` |
-| `stagnation-temperature` | *not chosen yet* |
 | `stall` | `liftCoefficient`, `density`, `speed` |
 | `sterile-release` | *not chosen yet* |
 | `sterilization` | *not chosen yet* |
-| `stimulus-current` | *not chosen yet* |
+| `stimulus-current` | `rheobase`, `chronaxie`, `width` |
 | `strain-gauge` | `gaugeFactor`, `strain` |
-| `stream-mix` | *not chosen yet* |
-| `stretch-resistance` | *not chosen yet* |
-| `sustainable-harvest` | *not chosen yet* |
+| `stretch-resistance` | `stretch` |
 | `thermal-shock` | `modulus`, `expansion`, `strength`, `jump` |
 | `tractive-force` | `efficiency`, `ratio` |
 | `transformer-efficiency` | `ironLoss`, `copperLoss`, `load` |
-| `treatment-train` | *not chosen yet* |
-| `true-airspeed` | *not chosen yet* |
-| `tunnel-current` | *not chosen yet* |
-| `turbine` | *not chosen yet* |
-| `turn-radius` | *not chosen yet* |
-| `ultrasound-echo` | *not chosen yet* |
+| `tunnel-current` | `decay`, `gap` |
+| `turbine` | `inPressure`, `inTemperature`, `outPressure`, `outTemperature` |
 | `ventilation-flow` | *not chosen yet* |
 | `venturi-flow` | `dischargeCoefficient`, `beta`, `pressureDifference` |
 | `vortex-shedding` | `strouhal`, `diameter` |
-| `voyage-fuel` | *not chosen yet* |
-| `wash-stages` | *not chosen yet* |
+| `voyage-fuel` | `coefficient`, `speed` |
 | `water` | *not chosen yet* |
 | `wave-speed` | *not chosen yet* |
 | `weibull-survival` | `referenceVolume`, `referenceStress`, `volume`, `stress` |
 | `wet-steam` | *not chosen yet* |
-| `wet-turbine` | *not chosen yet* |
-| `wetland-outflow` | *not chosen yet* |
-| `wheatstone-bridge` | *not chosen yet* |
-| `wood-shrinkage` | *not chosen yet* |
-| `yield-balance` | *not chosen yet* |
+| `wet-turbine` | `inPressure`, `inTemperature`, `outTemperature` |
+| `wetland-outflow` | `rate`, `inflow` |
+| `wood-shrinkage` | `totalShrinkage`, `fibreSaturation` |
+| `yield-balance` | `yield` |
 
-## `law` (65)
+## `law` (112)
 
 The arithmetic of a closed formula, with its assumptions in the documentation.
 
-`adc-resolution`, `amplifier`, `ballast-capacity`, `beam`, `betz-limit`, `bill`, `box-gap`, `box-stack`, `bragg`, `break-even`, `cable`, `cables`, `cantilever-frequency`, `capture-intensity`, `carbon-abatement`, `carbon-nitrogen`, `chute-slide`, `confinement-energy`, `contour`, `conveyor`, `cost-index`, `crash-pulse`, `deadweight`, `diffusion-time`, `dive-depth`, `divider`, `draught`, `drying-water`, `elastic-strain`, `endowment-spending`, `energy-payback`, `equipment-effectiveness`, `fit`, `floating`, `forward-rate`, `frame`, `froude-model`, `fuel-co2`, `gate-budget`, `hover-cushion`, `hull-girder`, `instrument-lag`, `joint-group`, `landauer`, `light-tie`, `line-loss`, `lithography-resolution`, `load-power`, `loan`, `loop-load`, `microchannel-flow`, `particle-diffusion`, `plate-capacitor`, `real-rate`, `risk-reserve`, `savings-goal`, `scaffold`, `shaft-strength`, `similitude`, `specific-surface`, `step-response`, `stiff-tie-mass`, `switching-power`, `torsion-box`, `trim-change`
+`adc-resolution`, `amplifier`, `ballast-capacity`, `beam`, `betz-limit`, `bill`, `box-gap`, `box-stack`, `bragg`, `break-even`, `build-time`, `cable`, `cables`, `cantilever-frequency`, `capture-intensity`, `carbon-abatement`, `carbon-nitrogen`, `carrier-density`, `chute-slide`, `clock-bias`, `composite-modulus`, `confinement-energy`, `contour`, `conveyor`, `cost-index`, `coulomb-blockade`, `crash-pulse`, `deadweight`, `diffusion-time`, `dive-depth`, `divider`, `dose-accumulation`, `downstream-recovery`, `draught`, `drying-water`, `earned-value`, `eirp-limit`, `elastic-strain`, `end-of-life`, `endowment-spending`, `energy-payback`, `engine-efficiency`, `equipment-effectiveness`, `escape-speed`, `far-field`, `fit`, `floating`, `forward-rate`, `frame`, `froude-model`, `fuel-co2`, `gate-budget`, `gauge-temperature`, `ground-sample`, `horizon-range`, `hover-cushion`, `hull-girder`, `instrument-lag`, `joint-group`, `landauer`, `laplace-pressure`, `lapse-stability`, `levelling-loop`, `light-tie`, `line-loss`, `lithography-resolution`, `load-power`, `loan`, `loop-load`, `map-area`, `mass-sensor`, `mercator-scale`, `microchannel-flow`, `muscle-force`, `orbit-period`, `orbit-transfer`, `order-cost`, `particle-diffusion`, `passage-time`, `photo-overlap`, `plate-capacitor`, `poiseuille-flow`, `radio-link`, `radioactive-decay`, `real-rate`, `recycling`, `recycling-cap`, `risk-reserve`, `rocket-delta-v`, `rocket-thrust`, `rollover-threshold`, `savings-goal`, `scaffold`, `shaft-strength`, `similitude`, `slope-reduction`, `specific-surface`, `speedometer-error`, `stagnation-temperature`, `step-response`, `stiff-tie-mass`, `stream-mix`, `sustainable-harvest`, `switching-power`, `torsion-box`, `treatment-train`, `trim-change`, `true-airspeed`, `turn-radius`, `ultrasound-echo`, `wash-stages`, `wheatstone-bridge`
 
-## `compliance` (23)
+## `compliance` (24)
 
 A case meets a cited rule; the rule is data.
 
-`air-quality`, `bolts`, `capital-ratio`, `concrete-section`, `core-cooling`, `derating`, `design-code`, `drinking-water`, `egress-width`, `footing`, `joists`, `lifts`, `main-circuit`, `nasa-credibility`, `noise-dose`, `nuclear-steel`, `operating-range`, `pcmm`, `rc-interaction`, `risk-informed-credibility`, `storeys`, `vessel`, `worker-dose`
+`air-quality`, `bolts`, `capital-ratio`, `concrete-section`, `core-cooling`, `derating`, `design-code`, `drinking-water`, `egress-width`, `footing`, `hazard`, `joists`, `lifts`, `main-circuit`, `nasa-credibility`, `noise-dose`, `nuclear-steel`, `operating-range`, `pcmm`, `rc-interaction`, `risk-informed-credibility`, `storeys`, `vessel`, `worker-dose`
 
 ## `proof` (204)
 

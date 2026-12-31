@@ -31,6 +31,9 @@
     "high": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Thickest claimed (nm)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

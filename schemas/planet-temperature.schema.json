@@ -31,6 +31,9 @@
     "maxTemperature": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Largest temperature claimed (K)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

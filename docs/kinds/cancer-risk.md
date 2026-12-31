@@ -17,3 +17,7 @@ values; the acceptable risk is set by that authority.
 Schema: [`schemas/cancer-risk.schema.json`](../../schemas/cancer-risk.schema.json);
 authoritative definitions: `Englib/Environmental/CancerRisk.lean`,
 `Englib/Cert/Environmental/CancerRisk.lean`.
+
+<!-- validity -->
+**Range of validity** (`cancer-risk`). The numbers `slopeFactor`, `concentration` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

@@ -13,3 +13,7 @@ consistent kWh units).
 Schema: [`schemas/hot-water.schema.json`](../../schemas/hot-water.schema.json);
 authoritative definitions: `Englib/Building/HotWater.lean`,
 `Englib/Cert/Building/HotWater.lean`.
+
+<!-- validity -->
+**Range of validity** (`hot-water`). The numbers `efficiency` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

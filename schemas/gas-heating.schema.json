@@ -84,6 +84,9 @@
     "entropyTolerance": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Tolerance on the entropy change, W/K."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

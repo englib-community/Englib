@@ -16,3 +16,7 @@ not included; the weights are those given.
 
 Schema: [`schemas/breguet-range.schema.json`](../../schemas/breguet-range.schema.json);
 authoritative definitions: `Englib/Aerospace/Range.lean`, `Englib/Cert/Aerospace/Range.lean`.
+
+<!-- validity -->
+**Range of validity** (`breguet-range`). The numbers `liftToDrag`, `fuelConsumption`, `speed` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

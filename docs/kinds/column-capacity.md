@@ -16,3 +16,7 @@ lowers it.
 Schema: [`schemas/column-capacity.schema.json`](../../schemas/column-capacity.schema.json);
 authoritative definitions: `Englib/IndustrialBiotech/ColumnCapacity.lean`,
 `Englib/Cert/IndustrialBiotech/ColumnCapacity.lean`.
+
+<!-- validity -->
+**Range of validity** (`column-capacity`). The numbers `capacity` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

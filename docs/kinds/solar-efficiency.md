@@ -16,3 +16,7 @@ temperature), with the area defined as in the test report.
 Schema: [`schemas/solar-efficiency.schema.json`](../../schemas/solar-efficiency.schema.json);
 authoritative definitions: `Englib/Electronics/SolarCell.lean`,
 `Englib/Cert/Electronics/SolarEfficiency.lean`.
+
+<!-- validity -->
+**Range of validity** (`solar-efficiency`). The numbers `irradiance` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

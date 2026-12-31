@@ -16,3 +16,7 @@ height too.
 Schema: [`schemas/glide-reach.schema.json`](../../schemas/glide-reach.schema.json);
 authoritative definitions: `Englib/Aerospace/Glide.lean`,
 `Englib/Cert/Aerospace/GlideReach.lean`.
+
+<!-- validity -->
+**Range of validity** (`glide-reach`). The numbers `glideRatio` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

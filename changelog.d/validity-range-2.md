@@ -1,0 +1,1 @@
+- The range of validity now covers 103 kinds; `docs/validation.md` was corrected (65 kinds are laws, not empirical).

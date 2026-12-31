@@ -31,6 +31,9 @@
     "fuel": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Fuel on board less the reserve, t."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

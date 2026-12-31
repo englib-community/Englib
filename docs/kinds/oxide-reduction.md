@@ -16,3 +16,7 @@ standard pressure; thermodynamics says that it can run, not how fast.
 Schema: [`schemas/oxide-reduction.schema.json`](../../schemas/oxide-reduction.schema.json);
 authoritative definitions: `Englib/Resources/Ellingham.lean`,
 `Englib/Cert/Resources/OxideReduction.lean`.
+
+<!-- validity -->
+**Range of validity** (`oxide-reduction`). The numbers `temperature` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

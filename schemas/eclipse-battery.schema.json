@@ -36,6 +36,9 @@
     "capacity": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Battery energy (Wh)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

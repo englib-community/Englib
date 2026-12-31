@@ -17,3 +17,7 @@ operator's choice.
 Schema: [`schemas/voyage-fuel.schema.json`](../../schemas/voyage-fuel.schema.json);
 authoritative definitions: `Englib/Maritime/SlowSteaming.lean`,
 `Englib/Cert/Maritime/SlowSteaming.lean`.
+
+<!-- validity -->
+**Range of validity** (`voyage-fuel`). The numbers `coefficient`, `speed` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

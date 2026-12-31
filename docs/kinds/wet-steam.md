@@ -17,3 +17,7 @@ saturation pressure is not a rational number; it is bounded between two rational
 Lipschitz bound turns that into exact bounds of the enthalpy (about 10⁻¹² kJ/kg wide). Covered from
 273.15 K to 623.15 K. A `wet-turbine` must also pass the second law: the entropy of the steam
 may not fall.
+
+<!-- validity -->
+**Range of validity** (`wet-turbine`). The numbers `inPressure`, `inTemperature`, `outTemperature` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

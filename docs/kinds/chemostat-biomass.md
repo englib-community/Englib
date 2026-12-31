@@ -16,3 +16,7 @@ steady state is reached and stable, and maintenance and death of the cells, are 
 Schema: [`schemas/chemostat-biomass.schema.json`](../../schemas/chemostat-biomass.schema.json);
 authoritative definitions: `Englib/EnvironmentalBiotech/Chemostat.lean`,
 `Englib/Cert/EnvironmentalBiotech/ChemostatBiomass.lean`.
+
+<!-- validity -->
+**Range of validity** (`chemostat-biomass`). The numbers `muMax`, `halfSaturation`, `yield`, `dilution` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

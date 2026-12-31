@@ -31,6 +31,9 @@
     "product": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Product per cycle (g)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

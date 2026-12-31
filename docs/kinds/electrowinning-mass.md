@@ -17,3 +17,7 @@ the exact N_A e.
 Schema: [`schemas/electrowinning-mass.schema.json`](../../schemas/electrowinning-mass.schema.json);
 authoritative definitions: `Englib/Resources/Electrowinning.lean`, `Englib/Core/Constants.lean`,
 `Englib/Cert/Resources/Electrowinning.lean`.
+
+<!-- validity -->
+**Range of validity** (`electrowinning-mass`). The numbers `efficiency`, `current` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

@@ -16,3 +16,7 @@ brakes take their part first.
 Schema: [`schemas/regen-energy.schema.json`](../../schemas/regen-energy.schema.json);
 authoritative definitions: `Englib/Automotive/Regen.lean`,
 `Englib/Cert/Automotive/Regen.lean`.
+
+<!-- validity -->
+**Range of validity** (`regen-energy`). The numbers `efficiency`, `fromSpeed` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

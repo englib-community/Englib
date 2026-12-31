@@ -36,6 +36,9 @@
     "minCurrent": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Smallest current density claimed (A/m²)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

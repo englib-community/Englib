@@ -42,6 +42,9 @@
     "illuminance": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Smallest mean illuminance claimed (lux)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

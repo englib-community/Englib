@@ -17,3 +17,7 @@ keep tissue safe are other checks.
 Schema: [`schemas/stimulus-current.schema.json`](../../schemas/stimulus-current.schema.json);
 authoritative definitions: `Englib/Biomedical/StrengthDuration.lean`,
 `Englib/Cert/Biomedical/Stimulus.lean`.
+
+<!-- validity -->
+**Range of validity** (`stimulus-current`). The numbers `rheobase`, `chronaxie`, `width` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

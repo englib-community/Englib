@@ -51,6 +51,9 @@
     "maxRisk": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Largest risk claimed."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

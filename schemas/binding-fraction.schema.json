@@ -26,6 +26,9 @@
     "minBound": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Smallest share bound claimed."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

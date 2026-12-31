@@ -31,6 +31,9 @@
     "grade": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Grade of the rock."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

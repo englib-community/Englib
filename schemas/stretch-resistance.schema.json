@@ -26,6 +26,9 @@
     "maxResistance": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Largest resistance claimed (ohm)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

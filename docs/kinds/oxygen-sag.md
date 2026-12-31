@@ -18,3 +18,7 @@ rules that apply.
 Schema: [`schemas/oxygen-sag.schema.json`](../../schemas/oxygen-sag.schema.json);
 authoritative definitions: `Englib/Environmental/River.lean`,
 `Englib/Cert/Environmental/OxygenSag.lean`.
+
+<!-- validity -->
+**Range of validity** (`oxygen-sag`). The numbers `deoxygenation`, `reaeration`, `time` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

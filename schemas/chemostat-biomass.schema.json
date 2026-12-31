@@ -41,6 +41,9 @@
     "minBiomass": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Smallest steady biomass claimed."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

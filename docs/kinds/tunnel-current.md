@@ -15,3 +15,7 @@ measurements; image forces and the bias change the decay.
 Schema: [`schemas/tunnel-current.schema.json`](../../schemas/tunnel-current.schema.json);
 authoritative definitions: `Englib/Nanotechnology/Tunneling.lean`,
 `Englib/Cert/Nanotechnology/TunnelCurrent.lean`.
+
+<!-- validity -->
+**Range of validity** (`tunnel-current`). The numbers `decay`, `gap` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

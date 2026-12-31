@@ -31,6 +31,9 @@
     "minActivity": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Smallest activity claimed."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

@@ -17,3 +17,7 @@ of IAPWS-IF97), and flow times enthalpy difference is within the tolerance of th
 A `turbine` must also pass the **second law**: the entropy of the steam may not fall (Englib
 bounds it exactly; see `Core.Water.Entropy`). Wet steam is handled by `wet-turbine`. Heat losses
 are not modelled.
+
+<!-- validity -->
+**Range of validity** (`turbine`). The numbers `inPressure`, `inTemperature`, `outPressure`, `outTemperature` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

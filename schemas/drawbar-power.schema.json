@@ -31,6 +31,9 @@
     "power": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Engine power available (W)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

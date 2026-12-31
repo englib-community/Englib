@@ -20,3 +20,7 @@ tube, and the rate constant at the operating temperature, which comes from tests
 
 Schema: [`schemas/reactor-conversion.schema.json`](../../schemas/reactor-conversion.schema.json);
 authoritative definitions: `Englib/Chemical/Reactor.lean`, `Englib/Cert/Chemical/Reactor.lean`.
+
+<!-- validity -->
+**Range of validity** (`reactor-conversion`). The numbers `rateConstant`, `residenceTime` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

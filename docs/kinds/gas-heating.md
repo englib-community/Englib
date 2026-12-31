@@ -30,3 +30,7 @@ approximately; the checker uses the lower range at 1000 K exactly.
 Schema: [`schemas/gas-heating.schema.json`](../../schemas/gas-heating.schema.json);
 authoritative definitions: `Englib/Core/Gas.lean`, `Englib/Core/Gas/Mixture.lean`,
 `Englib/Cert/Core/Gas/Mixture.lean`.
+
+<!-- validity -->
+**Range of validity** (`gas-heating`). The numbers `t1`, `t2`, `p1`, `p2` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

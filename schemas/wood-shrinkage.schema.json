@@ -41,6 +41,9 @@
     "maxShrinkage": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Largest shrinkage claimed."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

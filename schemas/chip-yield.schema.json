@@ -26,6 +26,9 @@
     "minYield": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Smallest yield claimed (a fraction)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

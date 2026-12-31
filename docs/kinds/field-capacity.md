@@ -15,3 +15,7 @@ machine and field.
 Schema: [`schemas/field-capacity.schema.json`](../../schemas/field-capacity.schema.json);
 authoritative definitions: `Englib/OtherEngineering/FieldCapacity.lean`,
 `Englib/Cert/OtherEngineering/FieldCapacity.lean`.
+
+<!-- validity -->
+**Range of validity** (`field-capacity`). The numbers `efficiency`, `speed` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

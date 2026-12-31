@@ -15,3 +15,7 @@ raise the resistance further, and fatigue under repeated stretching is another c
 Schema: [`schemas/stretch-resistance.schema.json`](../../schemas/stretch-resistance.schema.json);
 authoritative definitions: `Englib/Materials/Stretchable.lean`,
 `Englib/Cert/Materials/StretchResistance.lean`.
+
+<!-- validity -->
+**Range of validity** (`stretch-resistance`). The numbers `stretch` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

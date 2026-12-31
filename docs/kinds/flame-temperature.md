@@ -22,3 +22,7 @@ own data); constant pressure.
 Schema: [`schemas/flame-temperature.schema.json`](../../schemas/flame-temperature.schema.json);
 authoritative definitions: `Englib/Chemical/FlameTemperature.lean`,
 `Englib/Cert/Chemical/FlameTemperature.lean`.
+
+<!-- validity -->
+**Range of validity** (`flame-temperature`). The numbers `airRatio`, `inletTemperature` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

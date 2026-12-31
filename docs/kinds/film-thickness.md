@@ -13,3 +13,7 @@ separately.
 Schema: [`schemas/film-thickness.schema.json`](../../schemas/film-thickness.schema.json);
 authoritative definitions: `Englib/Nanotechnology/Deposition.lean`,
 `Englib/Cert/Nanotechnology/FilmThickness.lean`.
+
+<!-- validity -->
+**Range of validity** (`film-thickness`). The numbers `rate`, `time` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

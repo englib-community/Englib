@@ -13,3 +13,7 @@ the capacity comes from the mooring design.
 Schema: [`schemas/mooring-wind.schema.json`](../../schemas/mooring-wind.schema.json);
 authoritative definitions: `Englib/Maritime/Mooring.lean`,
 `Englib/Cert/Maritime/MooringWind.lean`.
+
+<!-- validity -->
+**Range of validity** (`mooring-wind`). The numbers `coefficient`, `wind` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

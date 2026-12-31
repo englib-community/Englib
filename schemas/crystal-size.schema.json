@@ -36,6 +36,9 @@
     "maxSize": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Largest size claimed."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

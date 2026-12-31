@@ -31,6 +31,9 @@
     "minLight": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Smallest light claimed at the depth."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

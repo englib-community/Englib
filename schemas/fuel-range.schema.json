@@ -31,6 +31,9 @@
     "minRange": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Shortest range claimed (nmi)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

@@ -31,6 +31,9 @@
     "maxDays": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Largest duration claimed (days)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

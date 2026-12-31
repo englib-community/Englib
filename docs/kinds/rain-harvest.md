@@ -17,3 +17,7 @@ check.
 Schema: [`schemas/rain-harvest.schema.json`](../../schemas/rain-harvest.schema.json);
 authoritative definitions: `Englib/Building/RainHarvest.lean`,
 `Englib/Cert/Building/RainHarvest.lean`.
+
+<!-- validity -->
+**Range of validity** (`rain-harvest`). The numbers `coefficient`, `rainfall` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

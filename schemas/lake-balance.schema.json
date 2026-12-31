@@ -36,6 +36,9 @@
     "maxConcentration": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Largest concentration claimed (g/m³)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

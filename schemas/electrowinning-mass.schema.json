@@ -41,6 +41,9 @@
     "minMass": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Smallest mass claimed (g)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

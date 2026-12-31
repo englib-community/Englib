@@ -16,3 +16,7 @@ grow); the surface light as given (clouds, season, reflection at the surface).
 Schema: [`schemas/light-depth.schema.json`](../../schemas/light-depth.schema.json);
 authoritative definitions: `Englib/EnvironmentalBiotech/LightDepth.lean`,
 `Englib/Cert/EnvironmentalBiotech/LightDepth.lean`.
+
+<!-- validity -->
+**Range of validity** (`light-depth`). The numbers `attenuation`, `depth` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

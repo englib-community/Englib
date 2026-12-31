@@ -41,6 +41,9 @@
     "maxDeficit": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Largest deficit claimed (mg/L)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

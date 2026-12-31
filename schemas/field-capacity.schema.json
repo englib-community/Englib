@@ -31,6 +31,9 @@
     "minRate": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Smallest area rate claimed (m²/h)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

@@ -26,3 +26,7 @@ proved.
 Schema: [`schemas/rankine-cycle.schema.json`](../../schemas/rankine-cycle.schema.json);
 authoritative definitions: `Englib/Mechanical/Thermal/Rankine.lean`, `Englib/Core/Water.lean`,
 `Englib/Cert/Mechanical/Thermal/Rankine.lean`.
+
+<!-- validity -->
+**Range of validity** (`rankine-cycle`). The numbers `pressure`, `steamTemperature`, `condenserTemperature` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

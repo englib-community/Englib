@@ -45,6 +45,9 @@
         "CO"
       ],
       "description": "The fuel."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

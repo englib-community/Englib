@@ -36,6 +36,9 @@
     "maxEnergy": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Largest energy claimed (J)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

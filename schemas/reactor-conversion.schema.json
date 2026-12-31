@@ -39,6 +39,9 @@
       "type": "integer",
       "minimum": 1,
       "description": "Number of equal tanks (for tanks; 1 by default)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

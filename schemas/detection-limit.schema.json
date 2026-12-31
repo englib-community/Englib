@@ -36,6 +36,9 @@
     "concentration": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Concentration claimed detected."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

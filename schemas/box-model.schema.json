@@ -41,6 +41,9 @@
     "maxConcentration": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Largest concentration claimed."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

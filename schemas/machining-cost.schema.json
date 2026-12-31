@@ -37,6 +37,9 @@
     "maxCost": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Largest cost per part claimed."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

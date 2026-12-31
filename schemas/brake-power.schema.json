@@ -46,6 +46,9 @@
     "installed": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Installed brake power (kW)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

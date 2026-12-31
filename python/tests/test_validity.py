@@ -4,7 +4,8 @@ import json
 import unittest
 from pathlib import Path
 
-from englib_cert import aeration_certificate, braking_certificate, check, with_validity
+from englib_cert import (aeration_certificate, braking_certificate, check, read_fraction,
+                         with_validity)
 
 ROOT = Path(__file__).resolve().parents[2]
 TESTS = [{"speed": 8, "slowing": 4, "reaction": 1}, {"speed": 25, "slowing": 6, "reaction": 2}]
@@ -63,6 +64,37 @@ class Range(unittest.TestCase):
         cert = json.loads((ROOT / "examples/certificates/valid_triangle.json").read_text())
         r = check([with_validity(cert, TESTS)])[0]
         self.assertFalse(r.ok)
+
+
+class EveryRangedKind(unittest.TestCase):
+    """For each kind with a range, its valid examples pass with tests around their values and are
+    refused with tests that all lie above them (so the fields of the table are the real ones)."""
+
+    def cases(self):
+        kinds = json.loads((ROOT / "docs/validation.json").read_text())["kinds"]
+        ranged = {k: v["range"] for k, v in kinds.items() if v.get("range")}
+        for f in sorted((ROOT / "examples/certificates").glob("valid_*.json")):
+            cert = json.loads(f.read_text())
+            fields = ranged.get(cert.get("kind"))
+            if fields and "sha256" not in f.read_text():
+                yield f.name, cert, fields
+
+    def test_around_and_above(self):
+        names, good, bad = [], [], []
+        for name, cert, fields in self.cases():
+            if not all(f in cert for f in fields):
+                continue
+            v = {f: read_fraction(cert[f]) for f in fields}
+            around = [{f: x / 2 - 1 for f, x in v.items()}, {f: 2 * x + 1 for f, x in v.items()}]
+            above = [{f: x + 1 for f, x in v.items()}, {f: x + 2 for f, x in v.items()}]
+            names.append(name)
+            good.append(with_validity(cert, around))
+            bad.append(with_validity(cert, above))
+        self.assertGreater(len(names), 20)
+        for name, g, b in zip(names, check(good), check(bad)):
+            self.assertTrue(g.ok, f"{name}: {g.error}")
+            self.assertFalse(b.ok, name)
+            self.assertIn("outside the range", b.error, name)
 
 
 if __name__ == "__main__":

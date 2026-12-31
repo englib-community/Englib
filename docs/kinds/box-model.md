@@ -16,3 +16,7 @@ limit comes from the standard that applies.
 Schema: [`schemas/box-model.schema.json`](../../schemas/box-model.schema.json);
 authoritative definitions: `Englib/Environmental/BoxModel.lean`,
 `Englib/Cert/Environmental/BoxModel.lean`.
+
+<!-- validity -->
+**Range of validity** (`box-model`). The numbers `wind`, `mixingHeight` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->
