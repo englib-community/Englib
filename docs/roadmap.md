@@ -188,8 +188,9 @@ gives the order.
    errors, kept apart, and proves the range of the real quantity against the requirement.
    The parts are *inside* the certificate and the bounds are read from the verified parts, so
    nobody can quote a smaller error than the one proved. See the first case below.
-2. **Importers** of meshes and results: VTK (`.vtu`: done for plane triangles, `vtu_triangles`), then Abaqus and CalculiX, FEniCS, and later FMI and
-   SSP Traceability. An importer is a producer: it is never trusted.
+2. **Importers** of meshes and results: VTK (`.vtu`: done for plane triangles, `vtu_triangles`);
+   Abaqus and CalculiX (`.inp`: meshes and sets of plane triangles done, `inp_triangles`; next: their
+   result files); then FEniCS, and later FMI and SSP Traceability. An importer is a producer: it is never trusted.
 3. **Finite element bounds at useful sizes**: faster checks (17280 triangles in about 8 seconds on
    several cores: done for `tri-error`), tetrahedra, stresses over a small region,
    heat over time, then nonlinear problems (arXiv:2602.01636).

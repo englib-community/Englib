@@ -1,0 +1,1 @@
+- Python: `read_inp`, `inp_triangles` read meshes and sets from input files of Abaqus and CalculiX (`.inp`); what would change the mesh and is not read (moved instances, included files, generated nodes, other coordinate systems) is refused. `sides_between` gives the edge sides of a node set.

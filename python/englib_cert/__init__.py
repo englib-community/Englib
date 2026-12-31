@@ -1263,6 +1263,11 @@ from .industrialbiotech import (  # noqa: F401
     pcr_certificate,
     sterilization_certificate,
 )
+from .inp import (  # noqa: F401
+    inp_triangles,
+    read_inp,
+    sides_between,
+)
 from .instrument_checks import (  # noqa: F401
     calibration_line_certificate,
     froude_model_certificate,
