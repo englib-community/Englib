@@ -78,23 +78,23 @@ def lowerRes (w : ℕ → List (List ℚ)) : ℚ :=
 def lowerNorm (w : ℕ → List (List ℚ)) : ℚ :=
   ∑ k ∈ Finset.range M.n, intTri (M.normPoly w k) (M.p k 0) (M.p k 1) (M.p k 2)
 
-lemma downBits_le (x : ℚ) : downBits x ≤ x := by
-  unfold downBits; linarith [le_upBits (-x)]
-
 /-- The checker's rounded residual is at most `r`. -/
 theorem lowerResPar_le (w : ℕ → List (List ℚ)) : M.lowerResPar w ≤ M.lowerRes w := by
   rw [lowerResPar, Par.sum_range]
+  simp only [intTriZ_eq]
   exact Finset.sum_le_sum fun _ _ => downBits_le _
 
 /-- The checker's rounded energy of `w` is at least `N`. -/
 theorem lowerNorm_le (w : ℕ → List (List ℚ)) : M.lowerNorm w ≤ M.lowerNormPar w := by
   rw [lowerNormPar, Par.sum_range]
+  simp only [intTriZ_eq]
   exact Finset.sum_le_sum fun _ _ => le_upBits _
 
 /-- The checker's estimate of a recovered flux, rounded down, is at most the exact one. -/
 theorem recDownPar_le (rsx rsy : ℕ → List (List ℚ)) :
     M.recDownPar rsx rsy ≤ (M.withFlux rsx rsy).eta2 := by
   rw [recDownPar, Par.sum_range, eta2]
+  simp only [intTriZ_eq]
   exact Finset.sum_le_sum fun _ _ => downBits_le _
 
 /-- What `testOk` says about one side, for real numbers. -/

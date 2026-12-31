@@ -26,9 +26,6 @@ variable (M : Mesh)
 
 open Poly2 PolyTri
 
-/-- `x` rounded down to a short fraction (`upBits` of `−x`, negated): at most `x`. -/
-def downBits (x : Rat) : Rat := -upBits (-x)
-
 /-- The checks on side `i` of triangle `k` for a test function `w` (one polynomial per
 triangle): on a shared side, `w` is the same seen from both triangles; on a fixed side, `w = 0`;
 on an insulated side, nothing. -/
@@ -58,13 +55,13 @@ def normPoly (w : Nat → List (List Rat)) (k : Nat) : List (List Rat) :=
 /-- The residual `r = Σ ∫ resPoly` with each triangle's share rounded down (`downBits`), summed
 on several cores: at most the exact sum. -/
 def lowerResPar (w : Nat → List (List Rat)) : Rat :=
-  Par.sum (fun k => downBits (intTri (M.resPoly w k) (M.p k 0) (M.p k 1) (M.p k 2)))
+  Par.sum (fun k => downBits (intTriZ (M.resPoly w k) (M.p k 0) (M.p k 1) (M.p k 2)))
     (List.range M.n)
 
 /-- The energy `N = Σ ∫ (a |∇w|² + c w²)` of `w`, each triangle's share rounded up (`upBits`),
 summed on several cores: at least the exact sum. -/
 def lowerNormPar (w : Nat → List (List Rat)) : Rat :=
-  Par.sum (fun k => upBits (intTri (M.normPoly w k) (M.p k 0) (M.p k 1) (M.p k 2)))
+  Par.sum (fun k => upBits (intTriZ (M.normPoly w k) (M.p k 0) (M.p k 1) (M.p k 2)))
     (List.range M.n)
 
 /-- The same mesh and solution with another flux `(rsx, rsy)`, such as a recovered one. -/
@@ -74,7 +71,7 @@ def withFlux (rsx rsy : Nat → List (List Rat)) : Mesh := { M with sx := rsx, s
 flux, as in Zienkiewicz–Zhu), each triangle's share rounded down: at most the exact value. The
 value rounded up is `(M.withFlux rsx rsy).eta2Par`. -/
 def recDownPar (rsx rsy : Nat → List (List Rat)) : Rat :=
-  Par.sum (fun k => downBits (intTri ((M.withFlux rsx rsy).q k) (M.p k 0) (M.p k 1) (M.p k 2)))
+  Par.sum (fun k => downBits (intTriZ ((M.withFlux rsx rsy).q k) (M.p k 0) (M.p k 1) (M.p k 2)))
     (List.range M.n)
 
 end Mesh

@@ -399,9 +399,10 @@ structure VerifiedTriGoal where
   okD : (V.M.withDual w0 wx wy zh dsx dsy).okPar = true
   /-- **Proof**: the energy bound of the dual problem (rounded up, `eta2Par`). -/
   boundD : (V.M.withDual w0 wx wy zh dsx dsy).eta2Par ≤ tolD ^ 2
-  /-- **Proof**: the range holds the estimate with room `tol · tolD` on both sides. -/
-  range : lo ≤ V.M.goalEstQ (V.M.withDual w0 wx wy zh dsx dsy) - V.tol * tolD ∧
-    V.M.goalEstQ (V.M.withDual w0 wx wy zh dsx dsy) + V.tol * tolD ≤ hi
+  /-- **Proof**: the range holds the estimate (rounded down and rounded up) with room
+  `tol · tolD` on both sides. -/
+  range : lo ≤ V.M.goalDownPar (V.M.withDual w0 wx wy zh dsx dsy) - V.tol * tolD ∧
+    V.M.goalUpPar (V.M.withDual w0 wx wy zh dsx dsy) + V.tol * tolD ≤ hi
 
 /-- Polynomials per triangle from JSON (`[]`, that is 0, for each triangle if left out). -/
 def triPolys (n : Nat) (A : Option (Array Poly2Lit)) : Array (List (List Rat)) :=
@@ -444,16 +445,17 @@ def verifyTriGoal (c : TriErrorLit) : Except String (Option VerifiedTriGoal) := 
   unless decide (e2 ≤ tolD ^ 2) do
     throw s!"goal: the error of the dual problem may exceed goal.tol: the smallest that can be \
       proved is about {showDecUp (plateSqrtUp e2) 9}"
-  let est := V.M.goalEstQ D
+  let est := V.M.goalDownPar D
+  let up := V.M.goalUpPar D
   let lo := g.lo.toRat
   let hi := g.hi.toRat
   let w := V.tol * tolD
-  unless decide (lo ≤ est - w ∧ est + w ≤ hi) do
+  unless decide (lo ≤ est - w ∧ up + w ≤ hi) do
     throw s!"goal: the range may be too narrow: the estimate is {showDec est 9} and the proved \
       half-width is {showDecUp w 9}, so the smallest range is [{showDec (est - w) 9}, \
-      {showDecUp (est + w) 9}]"
+      {showDecUp (up + w) 9}]"
   if h : 0 < V.tol ∧ 0 < tolD ∧ D.okPar = true ∧ D.eta2Par ≤ tolD ^ 2 ∧
-      (lo ≤ est - w ∧ est + w ≤ hi) then
+      (lo ≤ est - w ∧ up + w ≤ hi) then
     return some ⟨V, w0, wx, wy, zh, dsx, dsy, tolD, lo, hi, h.1, h.2.1, h.2.2.1, h.2.2.2.1,
       h.2.2.2.2⟩
   else

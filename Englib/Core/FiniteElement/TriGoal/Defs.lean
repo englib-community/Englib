@@ -43,11 +43,20 @@ def restPoly (D : Mesh) (k : Nat) : List (List Rat) :=
     (add (smul (M.a k) (add (mul (dx (M.uh k)) (dx (D.uh k))) (mul (dy (M.uh k)) (dy (D.uh k)))))
       (smul (M.c k) (mul (M.uh k) (D.uh k))))
 
-/-- **The estimate** `Q(u_h) + R`, computed with fractions.
-Over `Rat`, the model's `goalEst` (`goalEstQ_eq`). -/
-def goalEstQ (D : Mesh) : Rat :=
-  (List.ofFn fun k : Fin M.n => intTri (M.goalPoly D k) (M.p k 0) (M.p k 1) (M.p k 2) +
-    intTri (M.restPoly D k) (M.p k 0) (M.p k 1) (M.p k 2)).sum
+/-- The share of triangle `k` in the estimate `Q(u_h) + R`. -/
+def goalTri (D : Mesh) (k : Nat) : Rat :=
+  intTriZ (M.goalPoly D k) (M.p k 0) (M.p k 1) (M.p k 2) +
+    intTriZ (M.restPoly D k) (M.p k 0) (M.p k 1) (M.p k 2)
+
+/-- The estimate `Q(u_h) + R` with each triangle's share rounded down (`downBits`), summed on
+several cores: at most the exact estimate, the model's `goalEst` (`goalDownPar_le`). -/
+def goalDownPar (D : Mesh) : Rat :=
+  Par.sum (fun k => downBits (M.goalTri D k)) (List.range M.n)
+
+/-- The estimate with each triangle's share rounded up (`upBits`): at least `goalEst`
+(`le_goalUpPar`). -/
+def goalUpPar (D : Mesh) : Rat :=
+  Par.sum (fun k => upBits (M.goalTri D k)) (List.range M.n)
 
 end Mesh
 

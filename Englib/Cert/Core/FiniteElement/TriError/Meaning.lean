@@ -72,12 +72,15 @@ theorem VerifiedTriGoal.within (G : VerifiedTriGoal) (S : HyperTri.Sol G.V.M)
   have okD : D.ok = true := D.okPar_eq ▸ G.okD
   have boundD : D.eta2 ≤ G.tolD ^ 2 := D.eta2_le_eta2Up.trans (D.eta2Par_eq ▸ G.boundD)
   have hr := G.range
-  rw [HyperTri.Mesh.goalEstQ_eq] at hr
+  have hd := G.V.M.goalDownPar_le D
+  have hu := G.V.M.le_goalUpPar D
   have h := S.goal_near G.V.ok' okD Z G.tol_pos G.tolD_pos G.V.bound' boundD
   have r1 : (G.lo : ℝ) ≤ (G.V.M.goalEst (G.V.M.withDual G.w0 G.wx G.wy G.zh G.dsx G.dsy) : ℝ) -
-      (G.V.tol : ℝ) * G.tolD := by exact_mod_cast hr.1
+      (G.V.tol : ℝ) * G.tolD := by
+    exact_mod_cast hr.1.trans (sub_le_sub_right hd _)
   have r2 : (G.V.M.goalEst (G.V.M.withDual G.w0 G.wx G.wy G.zh G.dsx G.dsy) : ℝ) +
-      (G.V.tol : ℝ) * G.tolD ≤ G.hi := by exact_mod_cast hr.2
+      (G.V.tol : ℝ) * G.tolD ≤ G.hi := by
+    exact_mod_cast (add_le_add_left hu _).trans hr.2
   rw [abs_le] at h
   constructor <;> linarith [h.1, h.2]
 

@@ -223,12 +223,14 @@ theorem lowerResPar_le (w1 w2 : ℕ → List (List ℚ)) :
 theorem lowerNorm_le (w1 w2 : ℕ → List (List ℚ)) :
     M.lowerNorm w1 w2 ≤ M.lowerNormPar w1 w2 := by
   rw [lowerNormPar, Par.sum_range]
+  simp only [intTriZ_eq]
   exact Finset.sum_le_sum fun _ _ => HyperTri.Mesh.le_upBits _
 
 /-- The checker's estimate of a recovered stress, rounded down, is at most the exact one. -/
 theorem recDownPar_le (rxx ryy rxy : ℕ → List (List ℚ)) :
     M.recDownPar rxx ryy rxy ≤ (M.withStress rxx ryy rxy).eta2 := by
   rw [recDownPar, Par.sum_range, eta2]
+  simp only [intTriZ_eq]
   exact Finset.sum_le_sum fun _ _ => HyperTri.Mesh.downBits_le _
 
 /-- What `testOk` says about one side, for real numbers. -/
@@ -400,7 +402,8 @@ lemma cross_eq (h : M.ok = true) (hw : M.testOk w1 w2 = true) :
         ∑ k ∈ Finset.range M.n, ∑ i ∈ Finset.range 3,
           M.bd k i (fun z => ev (w1 k) z) (fun z => ev (w2 k) z) := wk
   rw [z1, Mesh.lowerRes, Rat.cast_sum]
-  simp only [Mesh.bd_eq, Mesh.resTri, Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
+  simp only [Mesh.bd_eq, Mesh.resTri, intTriZ_eq, Finset.sum_range_succ, Finset.sum_range_zero,
+    zero_add,
     Rat.cast_add]
   simp only [Finset.sum_add_distrib]
   ring

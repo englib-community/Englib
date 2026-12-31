@@ -42,6 +42,55 @@ def _solve(A, b):
         return _solve_py(A, b)
     return [float(v) for v in np.linalg.solve(np.array(A, dtype=float), np.array(b, dtype=float))]
 
+
+#: Up to this many unknowns a linear system is solved as a full matrix.
+_FULL_MATRIX = 500
+
+
+def _solve_rows(rows, b):
+    """Solve a symmetric positive definite system in floats. ``rows[r]`` is a dict ``{column:
+    value}`` of the entries that are not 0. Large systems: scipy's sparse solver if it is installed,
+    else conjugate gradients in plain Python. The result is not trusted either way."""
+    n = len(b)
+    if n <= _FULL_MATRIX:
+        full = [[0.0] * n for _ in range(n)]
+        for r, row in enumerate(rows):
+            for s, v in row.items():
+                full[r][s] = v
+        return _solve(full, b)
+    try:
+        from scipy.sparse import csc_matrix
+        from scipy.sparse.linalg import spsolve
+    except ImportError:
+        return _conjugate_gradients(rows, b)
+    at = [(r, s, v) for r, row in enumerate(rows) for s, v in row.items()]
+    A = csc_matrix(([v for _, _, v in at], ([r for r, _, _ in at], [s for _, s, _ in at])), (n, n))
+    return [float(v) for v in spsolve(A, b)]
+
+
+def _conjugate_gradients(rows, b, rel=1e-13):
+    """Conjugate gradients, scaled by the diagonal, until the residual is ``rel`` times ``b``."""
+    n = len(b)
+    at = [list(row.items()) for row in rows]
+    diag = [rows[r][r] for r in range(n)]
+    x, res = [0.0] * n, [float(v) for v in b]
+    z = [v / d for v, d in zip(res, diag)]
+    p, rz = z[:], sum(u * v for u, v in zip(res, z))
+    stop = rel * rel * sum(v * v for v in res)
+    for _ in range(10 * n):
+        if sum(v * v for v in res) <= stop:
+            break
+        Ap = [sum(v * p[s] for s, v in row) for row in at]
+        step = rz / sum(u * v for u, v in zip(p, Ap))
+        x = [u + step * v for u, v in zip(x, p)]
+        res = [u - step * v for u, v in zip(res, Ap)]
+        z = [v / d for v, d in zip(res, diag)]
+        new = sum(u * v for u, v in zip(res, z))
+        p = [u + new / rz * v for u, v in zip(z, p)]
+        rz = new
+    return x
+
+
 # ---------------------------------------------------------------------------------------------
 # Polynomials in x and y
 # ---------------------------------------------------------------------------------------------
@@ -160,6 +209,18 @@ def _int_tri_f(p, pts):
     """The integral of ``p`` with the points of ``_quad_points`` (floats)."""
     fp = _floats(p)
     return sum(w * sum(c * x ** i * y ** j for i, j, c in fp) for x, y, w in pts)
+
+
+def _at_points(p, pts):
+    """The values of ``p`` at the points of ``_quad_points`` (floats)."""
+    fp = _floats(p)
+    return [sum(c * x ** i * y ** j for i, j, c in fp) for x, y, _ in pts]
+
+
+def _dot(u, v, pts):
+    """The integral of the dot product of two fields, each given by its two lists of values at the
+    points of ``_quad_points`` (floats)."""
+    return sum(w * (a * c + b * d) for a, b, c, d, (_, _, w) in zip(*u, *v, pts))
 
 
 def _on_side(p, P, Q):
@@ -308,7 +369,7 @@ def tri_fem(*, nodes, triangles, a, f, fixed, c=0, g=None, a_cells=None, c_cells
             held[nd] = float(_value(gp, *P[nd]))
     free = [nd for nd in range(len(nodes)) if nd not in held]
     col = {nd: r for r, nd in enumerate(free)}
-    K = [[0.0] * len(free) for _ in free]
+    K = [{} for _ in free]
     rhs = [0.0] * len(free)
     for k, t in enumerate(triangles):
         Q = [P[nd] for nd in t]
@@ -332,12 +393,13 @@ def tri_fem(*, nodes, triangles, a, f, fixed, c=0, g=None, a_cells=None, c_cells
                       + float(C[k]) * area / 12 * (2 if r == s else 1))
                 if t[r] in col:
                     if t[s] in col:
-                        K[col[t[r]]][col[t[s]]] += kv
+                        row = K[col[t[r]]]
+                        row[col[t[s]]] = row.get(col[t[s]], 0.0) + kv
                     else:
                         rhs[col[t[r]]] -= kv * held[t[s]]
             if t[r] in col:
                 rhs[col[t[r]]] += loads[r]
-    sol = _solve(K, rhs) if free else []
+    sol = _solve_rows(K, rhs) if free else []
     return [held[nd] if nd in held else sol[col[nd]] for nd in range(len(nodes))]
 
 
@@ -459,7 +521,7 @@ def tri_error_certificate(*, nodes, triangles, a, f, U, fixed, insulated=(), c=0
             tg = (tg - grad_flow(*other)) / 2
         target.append(tg)
     # 1. Least squares: the flows closest to the target that balance every triangle.
-    L = [[0.0] * n_t for _ in range(n_t)]
+    L = [{} for _ in range(n_t)]
     res = [float(load[k]) for k in range(n_t)]
     cols = []
     for s, (k, i, other) in enumerate(sides):
@@ -469,8 +531,8 @@ def tri_error_certificate(*, nodes, triangles, a, f, U, fixed, insulated=(), c=0
             res[r] -= sg * target[s]
         for r1, b1 in entries:
             for r2, b2 in entries:
-                L[r1][r2] += b1 * b2
-    lam = _solve(L, res)
+                L[r1][r2] = L[r1].get(r2, 0.0) + b1 * b2
+    lam = _solve_rows(L, res)
     flow = [fr(target[s] + sum(sg * lam[r] for r, sg in cols[s])) for s in range(len(sides))]
     # Make the balance exact: spanning trees grown from triangles with a fixed side.
     parent, order = {}, []
@@ -533,9 +595,10 @@ def tri_error_certificate(*, nodes, triangles, a, f, U, fixed, insulated=(), c=0
         tx = _add(_add(sig[k][0], FX[k]), _scale(A[k], _diff(uh[k], 0)), -1)
         ty = _add(_add(sig[k][1], FY[k]), _scale(A[k], _diff(uh[k], 1)), -1)
         pts = _quad_points(*Q)
-        G = [[_int_tri_f(_add(_mul(u[0], v[0]), _mul(u[1], v[1])), pts) for v in fields]
-             for u in fields]
-        rh = [-_int_tri_f(_add(_mul(u[0], tx), _mul(u[1], ty)), pts) for u in fields]
+        at = [(_at_points(u[0], pts), _at_points(u[1], pts)) for u in fields]
+        miss = (_at_points(tx, pts), _at_points(ty, pts))
+        G = [[_dot(u, v, pts) for v in at] for u in at]
+        rh = [-_dot(u, miss, pts) for u in at]
         scale = max(abs(G[r][r]) for r in range(3))
         if scale > 0:
             cf = _solve([[G[r][s] + 1e-12 * scale * (r == s) for s in range(3)] for r in range(3)],
@@ -553,7 +616,9 @@ def tri_error_certificate(*, nodes, triangles, a, f, U, fixed, insulated=(), c=0
         for k, Q in enumerate(corner):
             tx = _add(sig[k][0], _scale(A[k], _diff(uh[k], 0)), -1)
             ty = _add(sig[k][1], _scale(A[k], _diff(uh[k], 1)), -1)
-            eta2 += _int_tri_f(_add(_mul(tx, tx), _mul(ty, ty)), _quad_points(*Q)) / float(A[k])
+            pts = _quad_points(*Q)
+            miss = (_at_points(tx, pts), _at_points(ty, pts))
+            eta2 += _dot(miss, miss, pts) / float(A[k])
         tol = Fraction(math.sqrt(eta2) * (1 + 1e-6) + 1e-12).limit_denominator(10 ** 12)
     cert = {"kind": "tri-error",
             "nodes": [[_rat(x), _rat(y)] for x, y in P],
@@ -685,19 +750,22 @@ def _cert_mesh(cert):
     return P, A, C, F, corner
 
 
-def tri_goal(cert, *, weight=None, weight_x=None, weight_y=None, digits=9) -> dict:
+def tri_goal(cert, *, weight=None, weight_x=None, weight_y=None, digits=9,
+             flux_digits=12) -> dict:
     """Add a quantity of interest to a ``tri-error`` certificate, with a proved range.
 
     The quantity is ``Q(u) = Σ ∫ (weight · u + weight_x · ∂u/∂x + weight_y · ∂u/∂y)`` over the
     triangles. Each weight is a list with one value per triangle, or one value for all of them
-    (a number or a dict ``{(i, j): c}``), or ``None`` for 0. Examples: ``weight = 2`` everywhere gives the torsion
+    (a number or a dict ``{(i, j): c}``), or ``None`` for 0. Examples: ``weight = 2`` everywhere
+    gives the torsion
     constant from Prandtl's stress function; ``weight_y = 1 / area`` on a few triangles gives
     the average of ``∂u/∂y`` over them.
 
     It solves the dual problem (same mesh and model, load ``weight`` and ``(weight_x,
     weight_y)`` on the slope, 0 on the fixed sides), builds its balanced flux, and computes the
     estimate ``Q(u_h) + Σ ∫ (f z_h - a grad u_h · grad z_h - c u_h z_h)`` exactly. The range is
-    the estimate plus or minus ``tol · goal.tol``, rounded outwards to ``digits`` decimals. The
+    the estimate plus or minus ``tol · goal.tol``, rounded outwards to ``digits`` decimals
+    (``flux_digits``: the ``digits`` of ``tri_error_certificate`` for the dual problem). The
     checker proves that ``Q(u)`` lies in it for every solution ``u``. Returns a new
     certificate."""
     n_t = len(cert["triangles"])
@@ -715,7 +783,7 @@ def tri_goal(cert, *, weight=None, weight_x=None, weight_y=None, digits=9) -> di
     mesh = dict(nodes=P, triangles=cert["triangles"], a=A[0], a_cells=A, c=C[0], c_cells=C,
                 f=0, f_cells=W0, fx_cells=WX, fy_cells=WY, fixed=fixed)
     Z = tri_fem(**mesh)
-    dual = tri_error_certificate(U=Z, insulated=insulated, **mesh)
+    dual = tri_error_certificate(U=Z, insulated=insulated, digits=flux_digits, **mesh)
     uh = [_from_json(p) for p in cert["uh"]]
     zh = [_from_json(p) for p in dual["uh"]]
     est = Fraction(0)

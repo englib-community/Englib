@@ -77,6 +77,9 @@ def upBits (x : Rat) : Rat :=
   let s : Rat := 2 ^ (etaBits + x.den.log2 - x.num.natAbs.log2)
   ((-(-(x * s)).floor) : Rat) / s
 
+/-- `x` rounded down to a short fraction (`upBits` of `−x`, negated): at most `x`. -/
+def downBits (x : Rat) : Rat := -upBits (-x)
+
 open Poly2 PolyTri
 
 /-- Difference of two polynomials. -/
@@ -137,7 +140,7 @@ def q (k : Nat) : List (List Rat) :=
 /-- `eta2` with each triangle's share rounded up by `upBits`, summed on several cores
 (`Par.sum`). The model proves it equals `eta2Up` (`eta2Par_eq`), which is at least `eta2`. -/
 def eta2Par : Rat :=
-  Par.sum (fun k => upBits (intTri (M.q k) (M.p k 0) (M.p k 1) (M.p k 2))) (List.range M.n)
+  Par.sum (fun k => upBits (intTriZ (M.q k) (M.p k 0) (M.p k 1) (M.p k 2))) (List.range M.n)
 
 end Mesh
 

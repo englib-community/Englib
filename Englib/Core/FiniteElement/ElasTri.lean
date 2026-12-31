@@ -88,7 +88,8 @@ def eta2Up : ℚ :=
 theorem eta2_le_eta2Up : M.eta2 ≤ M.eta2Up :=
   Finset.sum_le_sum fun _ _ => HyperTri.Mesh.le_upBits _
 
-theorem eta2Par_eq : M.eta2Par = M.eta2Up := Par.sum_range _ _
+theorem eta2Par_eq : M.eta2Par = M.eta2Up := by
+  simp only [eta2Par, eta2Up, Par.sum_range, intTriZ_eq]
 
 /-! ### What the checks say, for real numbers -/
 

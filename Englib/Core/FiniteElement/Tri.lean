@@ -82,6 +82,9 @@ lemma le_upBits (x : ℚ) : x ≤ upBits x := by
   rw [le_div_iff₀ hs]
   exact Int.le_ceil _
 
+lemma downBits_le (x : ℚ) : downBits x ≤ x := by
+  unfold downBits; linarith [le_upBits (-x)]
+
 /-- **The bound as the checker computes it**: `eta2` with each triangle's share rounded up by
 `upBits` before the sum. The exact sum has a denominator that grows with every triangle, so its
 cost grows with the square of their number; this one keeps short fractions. It is at least
@@ -92,7 +95,8 @@ def eta2Up : ℚ :=
 theorem eta2_le_eta2Up : M.eta2 ≤ M.eta2Up :=
   Finset.sum_le_sum fun _ _ => le_upBits _
 
-theorem eta2Par_eq : M.eta2Par = M.eta2Up := Par.sum_range _ _
+theorem eta2Par_eq : M.eta2Par = M.eta2Up := by
+  simp only [eta2Par, eta2Up, Par.sum_range, intTriZ_eq]
 
 /-! ### What the checks say, for real numbers -/
 

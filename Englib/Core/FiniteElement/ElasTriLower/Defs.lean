@@ -71,7 +71,7 @@ def edgeRes (w1 w2 : Nat → List (List Rat)) (k i : Nat) : Rat :=
 /-- The share of triangle `k` in the residual: the integral of `resPoly` and the work of the
 loads on its sides. -/
 def resTri (w1 w2 : Nat → List (List Rat)) (k : Nat) : Rat :=
-  intTri (M.resPoly w1 w2 k) (M.p k 0) (M.p k 1) (M.p k 2) +
+  intTriZ (M.resPoly w1 w2 k) (M.p k 0) (M.p k 1) (M.p k 2) +
     (M.edgeRes w1 w2 k 0 + M.edgeRes w1 w2 k 1 + M.edgeRes w1 w2 k 2)
 
 /-- The energy density of `w` on triangle `k`, as a polynomial: `ε(w) · C ε(w)`. -/
@@ -89,7 +89,7 @@ def lowerResPar (w1 w2 : Nat → List (List Rat)) : Rat :=
 /-- The energy `N = Σ ∫ ε(w) · C ε(w)` of `w`, each triangle's share rounded up (`upBits`),
 summed on several cores: at least the exact sum. -/
 def lowerNormPar (w1 w2 : Nat → List (List Rat)) : Rat :=
-  Par.sum (fun k => upBits (intTri (M.normPoly w1 w2 k) (M.p k 0) (M.p k 1) (M.p k 2)))
+  Par.sum (fun k => upBits (intTriZ (M.normPoly w1 w2 k) (M.p k 0) (M.p k 1) (M.p k 2)))
     (List.range M.n)
 
 /-- The same mesh and displacement with another stress `(rxx, ryy, rxy)`, such as a recovered
@@ -101,7 +101,7 @@ def withStress (rxx ryy rxy : Nat → List (List Rat)) : Mesh :=
 balance (a recovered stress, as in Zienkiewicz–Zhu), each triangle's share rounded down: at most
 the exact value. The value rounded up is `(M.withStress rxx ryy rxy).eta2Par`. -/
 def recDownPar (rxx ryy rxy : Nat → List (List Rat)) : Rat :=
-  Par.sum (fun k => downBits (intTri ((M.withStress rxx ryy rxy).q k) (M.p k 0) (M.p k 1)
+  Par.sum (fun k => downBits (intTriZ ((M.withStress rxx ryy rxy).q k) (M.p k 0) (M.p k 1)
     (M.p k 2))) (List.range M.n)
 
 end Mesh

@@ -190,7 +190,8 @@ gives the order.
    nobody can quote a smaller error than the one proved. See the first case below.
 2. **Importers** of meshes and results: VTK (`.vtu`: done for plane triangles, `vtu_triangles`), then Abaqus and CalculiX, FEniCS, and later FMI and
    SSP Traceability. An importer is a producer: it is never trusted.
-3. **Finite element bounds at useful sizes**: faster checks, tetrahedra, stresses over a small region,
+3. **Finite element bounds at useful sizes**: faster checks (17280 triangles in about 8 seconds on
+   several cores: done for `tri-error`), tetrahedra, stresses over a small region,
    heat over time, then nonlinear problems (arXiv:2602.01636).
 4. **Reachability and barrier certificates** for control and hybrid systems.
 5. **Recorded signals** checked against requirements with times (signal temporal logic): test logs, and

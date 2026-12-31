@@ -67,9 +67,20 @@ def goalEst (D : Mesh) : ℚ :=
   ∑ k ∈ Finset.range M.n, (intTri (M.goalPoly D k) (M.p k 0) (M.p k 1) (M.p k 2) +
     intTri (M.restPoly D k) (M.p k 0) (M.p k 1) (M.p k 2))
 
-/-- The checker's `goalEstQ` (over `ℚ`, in `Defs`) is `goalEst`. -/
-theorem goalEstQ_eq (D : Mesh) : M.goalEstQ D = M.goalEst D := by
-  simp only [goalEstQ, goalEst, List.sum_ofFn, Finset.sum_range]
+lemma goalTri_eq (D : Mesh) (k : ℕ) : M.goalTri D k =
+    intTri (M.goalPoly D k) (M.p k 0) (M.p k 1) (M.p k 2) +
+      intTri (M.restPoly D k) (M.p k 0) (M.p k 1) (M.p k 2) := by
+  rw [goalTri, intTriZ_eq, intTriZ_eq]
+
+/-- The checker's estimate rounded down is at most `goalEst`. -/
+theorem goalDownPar_le (D : Mesh) : M.goalDownPar D ≤ M.goalEst D := by
+  rw [goalDownPar, Par.sum_range]
+  exact Finset.sum_le_sum fun k _ => M.goalTri_eq D k ▸ downBits_le _
+
+/-- The checker's estimate rounded up is at least `goalEst`. -/
+theorem le_goalUpPar (D : Mesh) : M.goalEst D ≤ M.goalUpPar D := by
+  rw [goalUpPar, Par.sum_range]
+  exact Finset.sum_le_sum fun k _ => M.goalTri_eq D k ▸ le_upBits _
 
 end Mesh
 
