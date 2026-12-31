@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.FastRat
+
 /-!
 # Water and steam (IAPWS-IF97, regions 1, 2 and 4): definitions
 

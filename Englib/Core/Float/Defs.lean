@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.FastRat
+
 /-!
 # Binary floating-point formats and rounding to nearest: definitions
 

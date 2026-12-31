@@ -1,0 +1,64 @@
+/-
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
+import Englib
+
+/-!
+# Tests: finite elements on tetrahedra (`tet-error`), and the faster fractions
+
+Checked when `Tests` is built (`lake build Tests` or `lake test`): `#guard` fails the build if
+its Boolean is `false`.
+
+The case: the tetrahedron with corners `(0,0,0)`, `(1,0,0)`, `(0,1,0)`, `(0,0,1)` and `a = 1`,
+`f = 0`. The exact solution is `u = x`, given on the three faces through the origin; its slope
+`(1, 0, 0)` sends `1/2` out through face 0 and takes `1/2` in through face 1 (area 1/2), so any
+bound above 0 is proved.
+-/
+
+open Englib.Cert
+
+namespace Englib.Tests.Tet
+
+/-- The error of a refused certificate (empty if it passes). -/
+def error (s : String) : String := match verifyTetErrorJson s with
+  | .ok _ => ""
+  | .error e => e
+
+/-- A certificate for the tetrahedron: node values, flows, corners, and more fields. -/
+def cert (u : String := "[0,1,0,0]") (flow : String := "[[\"1/2\",\"-1/2\",0,0]]")
+    (corners : String := "[0,1,2,3]") (inflow : String := "\"1/2\"") (more : String := "") :
+    String :=
+  s!"\{\"kind\":\"tet-error\",\"nodes\":[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],\
+  \"tetrahedra\":[{corners}],\"a\":1,\"f\":0,\"u\":{u},\"flow\":{flow},\
+  \"fixed\":[\{\"faces\":[[0,1],[0,2],[0,3]],\"value\":0,\"slope\":[1,0,0]}],\
+  \"inflow\":[\{\"face\":[0,0],\"value\":{inflow}}],\"tol\":\"1/1000\"{more}}"
+
+#guard error cert = ""
+-- a flow that differs from the given inflow, does not balance, or a wrong solution
+#guard error (cert (inflow := "\"1/3\"")) ≠ ""
+#guard error (cert (flow := "[[\"1/2\",0,0,0]]")) ≠ ""
+#guard error (cert (u := "[0,2,0,0]")) ≠ ""
+-- balanced, but far from the slope of `u`: the bound is too small
+#guard error (cert (flow := "[[\"1/2\",0,\"-1/2\",0]]")) ≠ ""
+-- corners in the wrong order
+#guard error (cert (corners := "[1,0,2,3]")) ≠ ""
+
+/-! ### The faster fractions agree with Lean's -/
+
+/-- Fractions with small, large and negative parts. -/
+def samples : List Rat :=
+  [0, 1, -1, 7 / 3, -5 / 6, 1 / 1000000007, 123456789012345678901234567890 / 7,
+    -4611686018427387904 / 9, 3 / 4611686018427387903]
+
+-- sums, differences and products, against cross multiplication in whole numbers
+#guard samples.all fun x => samples.all fun y =>
+  let d : Int := x.den * y.den
+  (x + y).num * d == (x.num * y.den + y.num * x.den) * (x + y).den &&
+    (x - y).num * d == (x.num * y.den - y.num * x.den) * (x - y).den &&
+    (x * y).num * d == x.num * y.num * (x * y).den &&
+    [x + y, x - y, x * y].all fun z => Nat.gcd z.num.natAbs z.den == 1
+#guard samples.all fun x => samples.all fun y => y == 0 || x / y * y == x
+
+end Englib.Tests.Tet

@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.FastRat
+
 /-!
 # Polynomials with fraction coefficients, and their exact integrals: definitions
 

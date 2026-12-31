@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.FastRat
+
 /-!
 # A bound over a whole domain from a few tests: definitions
 

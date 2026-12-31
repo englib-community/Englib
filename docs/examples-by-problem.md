@@ -478,6 +478,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is my explicit time step small enough for this mesh? [`explicit_step.py`](../examples/python/explicit_step.py)
 - Do my few tests cover every condition of use, and where should the next one be? [`few_tests.py`](../examples/python/few_tests.py)
 - How far can a sum, dot product, polynomial, linear solve, loop or formula computed in [`float_error_bound.py`](../examples/python/float_error_bound.py)
+- How hot does the chip get? [`heat_bracket.py`](../examples/python/heat_bracket.py)
 - Is the real quantity within its limit, with the errors of the mesh, the inputs and the model all counted? [`heated_plate.py`](../examples/python/heated_plate.py)
 - Does an 8-bit network on a microcontroller keep its answer when every pixel may change a [`integer_cnn.py`](../examples/python/integer_cnn.py)
 - How far can an 8-bit network be from the original, and does it keep its answers? [`integer_cnn_gap.py`](../examples/python/integer_cnn_gap.py)

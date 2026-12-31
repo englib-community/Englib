@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.FastRat
+
 /-!
 # Polynomials in any number of variables, with exact identities: definitions
 

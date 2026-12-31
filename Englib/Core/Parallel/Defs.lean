@@ -52,6 +52,77 @@ def sum {α : Type u} {β : Type v} [Add β] [Zero β] (f : α → β) (l : List
   let tasks := ((chunks chunkSize l).map fun ch => Task.spawn fun _ => (ch.map f).sum).toArray
   (tasks.toList.map Task.get).sum
 
+/-! ### Data close to a task
+
+Every task that reads an object shared with other tasks updates its reference counter, and the
+cores then wait for each other. A table read hundreds of times per piece can make many cores as slow
+as one. The functions below are a table with a private copy of the few entries a piece needs. They
+are equal to the table itself (`near_eq`, `near3_eq`, `near4_eq`). To use one, name the copy first
+(`let L := Par.near k f`) and then give `L.get` for the table: the copy is then made once. -/
+
+/-- A table and a copy of its entry `k`. -/
+structure Near (α : Type u) where
+  /-- Which entry is copied. -/
+  k : Nat
+  /-- The copy. -/
+  v : α
+  /-- The table. -/
+  f : Nat → α
+
+/-- Entry `i`, from the copy if possible. -/
+@[noinline] def Near.get {α : Type u} (L : Near α) (i : Nat) : α := if i = L.k then L.v else L.f i
+
+/-- The table `f`, with entry `k` at hand. -/
+@[noinline] def near {α : Type u} (k : Nat) (f : Nat → α) : Near α :=
+  ⟨k, f k, f⟩
+
+/-- A table with three entries per piece, and a copy of those of piece `k`. -/
+structure Near3 (α : Type u) where
+  /-- Which piece is copied. -/
+  k : Nat
+  /-- Entry 0. -/
+  v0 : α
+  /-- Entry 1. -/
+  v1 : α
+  /-- Entry 2. -/
+  v2 : α
+  /-- The table. -/
+  f : Nat → Fin 3 → α
+
+/-- Entry `j` of piece `i`, from the copy if possible. -/
+@[noinline] def Near3.get {α : Type u} (L : Near3 α) (i : Nat) (j : Fin 3) : α :=
+  if i = L.k then (if j = 0 then L.v0 else if j = 1 then L.v1 else L.v2) else L.f i j
+
+/-- The table `f`, with the entries of piece `k` at hand. -/
+@[noinline] def near3 {α : Type u} (k : Nat) (f : Nat → Fin 3 → α) : Near3 α :=
+  ⟨k, f k 0, f k 1, f k 2, f⟩
+
+/-- A table with several entries per piece, and a copy of the first four of piece `k`. -/
+structure Near4 (α : Type u) where
+  /-- Which piece is copied. -/
+  k : Nat
+  /-- Entry 0. -/
+  v0 : α
+  /-- Entry 1. -/
+  v1 : α
+  /-- Entry 2. -/
+  v2 : α
+  /-- Entry 3. -/
+  v3 : α
+  /-- The table. -/
+  f : Nat → Nat → α
+
+/-- Entry `j` of piece `i`, from the copy if possible. -/
+@[noinline] def Near4.get {α : Type u} (L : Near4 α) (i j : Nat) : α :=
+  if i = L.k then
+    if j = 0 then L.v0 else if j = 1 then L.v1 else if j = 2 then L.v2
+    else if j = 3 then L.v3 else L.f i j
+  else L.f i j
+
+/-- The table `f`, with the first four entries of piece `k` at hand. -/
+@[noinline] def near4 {α : Type u} (k : Nat) (f : Nat → Nat → α) : Near4 α :=
+  ⟨k, f k 0, f k 1, f k 2, f k 3, f⟩
+
 end Par
 
 end Englib

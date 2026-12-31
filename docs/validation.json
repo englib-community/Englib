@@ -1108,6 +1108,9 @@
   "mass-sensor": {
    "class": "law"
   },
+  "mcdc-coverage": {
+   "class": "proof"
+  },
   "mealy-equivalence": {
    "class": "proof"
   },
@@ -1344,6 +1347,9 @@
    "class": "proof"
   },
   "potential-network": {
+   "class": "proof"
+  },
+  "prediction": {
    "class": "proof"
   },
   "print-program": {
@@ -1738,6 +1744,9 @@
   "testability": {
    "class": "validated"
   },
+  "tet-error": {
+   "class": "proof"
+  },
   "thermal-shock": {
    "class": "empirical",
    "range": [
@@ -1758,6 +1767,9 @@
   },
   "torsion-box": {
    "class": "law"
+  },
+  "trace-matrix": {
+   "class": "proof"
   },
   "tractive-force": {
    "class": "empirical",
@@ -1941,15 +1953,6 @@
    "range": [
     "yield"
    ]
-  },
-  "trace-matrix": {
-   "class": "proof"
-  },
-  "mcdc-coverage": {
-   "class": "proof"
-  },
-  "prediction": {
-   "class": "proof"
   }
  }
 }

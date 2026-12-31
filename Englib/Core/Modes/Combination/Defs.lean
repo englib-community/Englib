@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.FastRat
+
 /-!
 # Combining the peaks of modal responses (SRSS, CQC), with exact bounds: definitions
 

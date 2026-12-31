@@ -448,6 +448,7 @@ kind                                   producers
 ``sustainable-harvest``                ``sustainable_harvest_certificate``
 ``switching-power``                    ``switching_power_certificate``
 ``testability``                        ``testability_certificate``
+``tet-error``                          ``tet_error_certificate``
 ``thermal-shock``                      ``thermal_shock_certificate``
 ``tolerance``                          ``linkage_variant``, ``tolerance_certificate``
 ``tool-room``                          ``tool_room_certificate``
@@ -680,6 +681,11 @@ from ._common import (  # noqa: F401
     tan,
     warren_truss,
     with_validity,
+)
+from .abaqus import (  # noqa: F401
+    inp_triangles,
+    read_inp,
+    sides_between,
 )
 from .aerospace import (  # noqa: F401
     stall_certificate,
@@ -1263,11 +1269,6 @@ from .industrialbiotech import (  # noqa: F401
     pcr_certificate,
     sterilization_certificate,
 )
-from .inp import (  # noqa: F401
-    inp_triangles,
-    read_inp,
-    sides_between,
-)
 from .instrument_checks import (  # noqa: F401
     calibration_line_certificate,
     froude_model_certificate,
@@ -1765,6 +1766,15 @@ from .survey import (  # noqa: F401
     ground_sample_certificate,
     helmert_fit_certificate,
     levelling_loop_certificate,
+)
+from .tet import (  # noqa: F401
+    tet_boundary,
+    tet_error_certificate,
+    tet_fem,
+    tet_goal,
+    tet_grid,
+    tet_orient,
+    tet_spread,
 )
 from .therapy_checks import (  # noqa: F401
     bioprint_shear_certificate,

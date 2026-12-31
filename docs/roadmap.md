@@ -180,6 +180,9 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
 
 ## Order of work from 2026-12-31
 
+The plan for the years after this list, with the state of research in verification and validation
+(robotics and machine learning in detail), is in the [long-term plan](long-term-plan.md).
+
 Englib has many small checks. The aim now is depth: take the result of a real simulation, at a real
 size, and prove one total error for the prediction. The sections further down keep the full lists; this one
 gives the order.
@@ -192,7 +195,8 @@ gives the order.
    Abaqus and CalculiX (`.inp`: meshes and sets of plane triangles done, `inp_triangles`; next: their
    result files); then FEniCS, and later FMI and SSP Traceability. An importer is a producer: it is never trusted.
 3. **Finite element bounds at useful sizes**: faster checks (17280 triangles in about 8 seconds on
-   several cores: done for `tri-error`), tetrahedra, stresses over a small region,
+   several cores: done for `tri-error`), tetrahedra (steady heat done: `tet-error`; next:
+   elasticity, heat lost to the air), stresses over a small region,
    heat over time, then nonlinear problems (arXiv:2602.01636).
 4. **Reachability and barrier certificates** for control and hybrid systems.
 5. **Recorded signals** checked against requirements with times (signal temporal logic): test logs, and

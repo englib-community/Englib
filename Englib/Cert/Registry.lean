@@ -156,6 +156,7 @@ public import Englib.Cert.Core.FiniteElement.ElasticBrickError
 public import Englib.Cert.Core.FiniteElement.ElasticTriError
 public import Englib.Cert.Core.FiniteElement.MeshQuality
 public import Englib.Cert.Core.FiniteElement.PlateError
+public import Englib.Cert.Core.FiniteElement.TetError
 public import Englib.Cert.Core.FiniteElement.TriError
 public import Englib.Cert.Core.Float.Error
 public import Englib.Cert.Core.FlowNetwork.Balance
@@ -642,6 +643,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.CoreElasticTriError.kinds,
   Englib.Cert.Kinds.CoreFiniteElementMeshQuality.kinds,
   Englib.Cert.Kinds.CorePlateError.kinds,
+  Englib.Cert.Kinds.CoreTetError.kinds,
   Englib.Cert.Kinds.CoreTriError.kinds,
   Englib.Cert.Kinds.CoreFloatError.kinds,
   Englib.Cert.Kinds.CoreFlowNetworkBalance.kinds,

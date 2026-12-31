@@ -29,31 +29,39 @@
 \newcommand{\EF}{\textsc{Englib}}
 \newcommand{\code}[1]{\texttt{#1}}
 
-\title{\EF: Machine-Checked Engineering Facts\\ and Certificate Checking in Lean~4}
+\title{\EF: Machine-Checked Engineering Models and\\ Certificate Checking for Verification and Validation in Lean~4}
 \author{Luca Dall'Olio\\ \small Alter Ego Engineering\\ \small\url{https://github.com/englib-community/Englib}}
-\date{Preprint, version 0.1 --- November 2026}
+\date{Preprint, version 0.2 --- December 2026 (library version 0.9.9)}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
 Engineering software is mostly imperative, numerical and unverified, yet its
-outputs end up in bridges, buildings and control loops. We present \EF, an
-open-source Lean~4 library that takes a pragmatic route to raising the
-assurance of such software \emph{without rewriting it}. \EF{} formalizes
-engineering models (dimensional quantities, finite graphs, linear
-state-space systems, Lyapunov and ranking-function arguments,
-interconnections, pin-jointed trusses, supports and static equilibrium) as
-dependent types with machine-checked theorems, and turns them into
-\emph{proof-carrying certificate checkers}: an external solver in any
-language emits a small JSON certificate with exact rationals, and Lean either
-returns a value that contains a proof of the claimed property or a precise
-diagnostic. The current version comprises about 2{,}380 lines of Lean with 121 theorems,
-no \code{sorry} and no \code{native\_decide}, depends only on Lean's standard
-axioms, and ships integrations for Python (including a Jupyter notebook that
-certifies a floating-point solve), C++, Java and Rust. We describe the design,
-the trust model, and, at length, what a verified certificate does \emph{not}
-mean.
+outputs end up in bridges, machines, control loops and, increasingly, in
+systems that contain learned components. We present \EF, an open-source
+Lean~4 library that raises the assurance of such software \emph{without
+rewriting it}. \EF{} formalizes engineering models as definitions with
+machine-checked theorems and turns them into \emph{proof-carrying certificate
+checkers}: a solver, a planner, a verifier or a training program in any
+language writes a JSON certificate with exact numbers, and a small native
+program accepts it (a Lean value that contains a proof of the claim exists)
+or says what is wrong. The producer is never trusted. The development version
+that follows release 0.9.9 has 491
+kinds of certificate over 24 fields of engineering, about 327{,}000 lines of
+Lean with 7{,}750 theorems, no \code{sorry} and no \code{native\_decide}, and
+depends only on Lean's standard axioms. The checker is a 21\,MB program with
+no proof library inside, packaged for Python, C++, Fortran, Java, Rust,
+TypeScript and MATLAB. Beyond structural and control certificates, the
+library now addresses verification and validation directly: it proves a
+bound, with no unknown constant, on the error of a finite element result read
+from a solver's file, in two and three dimensions; it proves claims on neural
+networks as they run, with rounding; and it joins numerical, input and
+model-form errors in one certificate per prediction. On a public benchmark of
+eight programs for one heat problem, a grid convergence study accepts four of
+the six results that are more than 1\,\% off; \EF{} proves all six wrong. We
+describe the design, the trust model, a plan for the next years, and, at
+length, what a verified certificate does \emph{not} mean.
 \end{abstract}
 
 \section{Introduction}
@@ -101,10 +109,19 @@ ordered fields and finite sums. \EF{} builds on both.
   systems, with
   proved exponential decay, explicit transient bounds and convergence
   (Section~\ref{sec:control}).
+\item Proved a posteriori error bounds for finite element results on meshes
+  of triangles, bricks and tetrahedra, with ranges for quantities of
+  interest, a proof that the mesh has no overlap and no hidden crack, one
+  certificate per prediction, and a benchmark of right and wrong solver
+  results (Section~\ref{sec:vv}).
+\item Checkers for claims on neural networks: exact and floating-point
+  semantics, integer networks, the formats of the verification competition,
+  and statistical claims on data (Section~\ref{sec:ml}).
 \item A proof-carrying certificate checker with a language-neutral JSON
-  format and a command-line interface (Section~\ref{sec:cert}).
-\item Reference integrations in Python, C++, Java and Rust, and a notebook
-  that certifies a floating-point solution (Section~\ref{sec:integration}).
+  format, compiled to a small native program that contains no proof library
+  (Section~\ref{sec:cert}).
+\item Packages for seven languages, and a notebook that certifies a
+  floating-point solution (Section~\ref{sec:integration}).
 \item An explicit trust model and responsible-use guidance
   (Section~\ref{sec:trust}).
 \end{itemize}
@@ -128,27 +145,33 @@ possible, so they hold over any commutative ring and can be decided exactly
 over $\mathbb{Z}$ or $\mathbb{Q}$. Floating point appears only on the
 untrusted side of a certificate.
 
-\paragraph{An external map of the domains.} The library is organised in two
-layers and a set of domains. \code{Core} holds mathematics and physics that
-several engineering fields share (units, graphs and flows, quadratic forms,
-potentials, dynamical systems and Lyapunov theory). Each domain is a field of
-the OECD \emph{Fields of Research and Development} (FORD) classification of
-the Frascati Manual~\cite{oecd2015frascati}: \code{Civil} (2.1),
-\code{Electrical} (2.2, where we place control systems),
-\code{Mechanical} (2.3), one folder for each of the remaining engineering
-fields 2.4--2.11 (Section~\ref{sec:fields}), and \code{Economics} (5.2). FORD is the
-classification used by research funders and bibliographic databases, so
-contributors and users find a module where they expect it, and new fields
-are added without reorganising existing ones. Subjects that span fields,
-such as energy, are indexes in the documentation rather than folders.
-(After version 0.5.0 the library moved to a finer classification, ANZSRC 2020; the
-folders named in this paper are those of 0.5.0.)
-Domains import \code{Core} and never each other; material needed by a second
-domain moves to \code{Core}, as state-space systems and Lyapunov theory did
-(used by control and by vibrations). The certificate checkers in
-\code{Cert} mirror this tree. A script checks the layering in continuous
-integration. As in Mathlib, declaration names follow mathematical objects,
-not folders.
+\paragraph{An external map of the domains.} The library is organised in
+layers and domains. \code{Core} holds mathematics and physics that several
+engineering fields share (units, graphs and flows, quadratic forms,
+polynomials, finite elements, dynamical systems, neural networks, statistics).
+Each domain is a group of the ANZSRC~2020 classification of fields of
+research (for example 4005 civil engineering, 4007 control engineering,
+mechatronics and robotics, 4017 mechanical engineering); every model states
+its six-digit field. Versions up to 0.5.0 used the coarser OECD
+classification~\cite{oecd2015frascati}, and the folder names in
+Sections~\ref{sec:control}--\ref{sec:economics} are those of that version
+(control now has its own domain, and \code{Economics} is \code{Finance}).
+An external classification means that contributors and users find a module
+where they expect it, and that new fields are added without reorganising
+existing ones. Domains import \code{Core} and never each other; material
+needed by a second domain moves to \code{Core}, as state-space systems and
+Lyapunov theory did (used by control and by vibrations). The certificate
+checkers in \code{Cert} mirror this tree. A script checks the layering in
+continuous integration. As in Mathlib, declaration names follow mathematical
+objects, not folders.
+
+\paragraph{Light run-time code.} What the checker executes imports only
+Lean's core and standard library. A model is split into a file of
+definitions (what runs) and a file of theorems (which needs Mathlib), and a
+checker into its code and the theorems on its meaning. The native program
+therefore links no proof library, starts at once and stays small
+(Section~\ref{sec:cert}); the theorems are checked when the library is built,
+not when a certificate is.
 
 \paragraph{Generic carriers and small imports.} Models are stated over
 arbitrary rings and finite index types. Two foundational modules depend only
@@ -560,9 +583,10 @@ axis (via $M_A = M_O - A \times \sum F$).
 
 \section{The other engineering fields}\label{sec:fields}
 
-Every second-level field of FORD~2 has a first module, a classical model
+Every field had a first module in version 0.5.0, a classical model
 with proved properties, chosen to be useful on its own and to seed the
-field. \emph{Chemical engineering} (2.4): a reaction is balanced when its
+field; we list them here. The library now has 24 domains, each with between
+21 and 67 modules, and the documentation holds one generated page per field. \emph{Chemical engineering} (2.4): a reaction is balanced when its
 composition matrix annihilates the stoichiometric vector, a decidable check
 over $\mathbb{Z}$; a balanced reaction conserves mass for any atomic masses
 and leaves element amounts invariant along the extent of reaction.
@@ -600,6 +624,92 @@ returns) the NPV is strictly decreasing, so the IRR is unique and the project
 is profitable exactly at rates below it. A heat-pump retrofit is certified with
 an IRR in $[4.2166\,\%, 4.2167\,\%]$; with several sign changes only existence
 is claimed.
+
+\section{Verification and validation of simulation results}\label{sec:vv}
+
+Engineering practice separates \emph{verification} (are the equations solved
+right?) from \emph{validation} (are they the right equations for the real
+thing?)~\cite{asme2006vv10}. The usual evidence for the first is a grid
+convergence study~\cite{roache1994gci}: solve on three meshes, estimate the
+order, extrapolate. It rests on the assumption that the meshes are in the
+asymptotic range, and it compares the program with itself.
+
+\paragraph{A bound with no unknown constant.} For
+$-\operatorname{div}(a\nabla u) + c\,u = f$ with mixed boundary conditions,
+let $u_h$ be any conforming approximation and $\sigma$ any field that is
+\emph{balanced}: $\operatorname{div}\sigma = c\,u_h - f$ in each element, the
+same flow on both sides of each shared face, and the given flow on the
+boundary. Then for every weak solution $u$,
+\[
+  \int a\,|\nabla u - \nabla u_h|^2 + c\,(u-u_h)^2
+  \;\le\; \eta^2 \;=\; \sum_K \int_K \frac{|\sigma - a\nabla u_h|^2}{a},
+\]
+the hypercircle bound of Prager and Synge~\cite{prager1947approximations}.
+\EF{} proves it in Lean for meshes of triangles and of tetrahedra (and the
+analogue for plane and three-dimensional elasticity), from the divergence
+theorem on one element, which we also prove. The certificate holds the node
+values of the solver and the flows of $\sigma$ through the faces; the checker
+rebuilds the polynomials, tests balance and continuity as polynomial
+identities with fractions, and computes $\eta^2$ exactly. Nothing is assumed
+about the mesh size, the regularity of $u$ (its gradient may be unbounded at
+re-entrant corners) or the solver. A bad $\sigma$ only makes the bound
+larger; it cannot make it wrong.
+
+\paragraph{Quantities of interest.} An engineer rarely needs the energy
+norm. For a linear quantity $Q(u)$ (an average temperature over a face, an
+average stress over a region) a second, \emph{dual} problem is solved on the
+same mesh, with its own balanced field, and the checker proves
+$|Q(u) - Q^\ast| \le \eta\,\eta_{\mathrm{dual}}$ for an estimate $Q^\ast$ it
+computes exactly: a two-sided range for the number that matters.
+
+\paragraph{The mesh is part of the claim.} A sum of integrals over elements
+is an integral over the part only if the elements do not overlap. The
+checker proves this by a separating plane for each pair of near elements,
+found through a grid so that the work stays near-linear, and it refuses a
+\emph{hidden crack}: two boundary faces that lie on each other, as happens
+when two parts are meshed separately. That the union of the elements is the
+drawing of the part is not checked, and the verdict says so.
+
+\paragraph{One certificate per prediction.} The kind \code{prediction} joins
+the numerical error above, the ranges of the inputs and a model-form error
+obtained from tests, and proves the range of the real quantity against its
+requirement. The parts are inside the certificate and the bounds are read
+from the verified parts, so a smaller error than the proved one cannot be
+quoted.
+
+\paragraph{A benchmark of right and wrong results.} Eight programs solve one
+heat conduction problem on a plate; one is right, and each of the others has
+one mistake of a kind that people make (a soft support, a wrong material
+group, a unit conversion, a missing row of elements, an iteration stopped
+early, the wrong number reported). All run without a warning. Six of the
+eight report a number more than 1\,\% off. A grid convergence study with the
+usual acceptance criteria accepts four of these six, since most of the
+mistakes change the equations and not their convergence. From the same
+result files \EF{} proves a range for the exact answer of the specified
+problem and so proves all six wrong and the other two right. The benchmark
+is public (\code{benchmarks/solver-results}).
+
+\section{Machine learning}\label{sec:ml}
+
+Claims about a learned model are of different kinds and need different
+evidence. \emph{What the network computes on a set of inputs}: interval and
+linear bounds, and proofs by case splits with dual multipliers, in the
+tradition of the verification competition~\cite{brix2023vnncomp}; \EF{}
+reads ONNX networks and VNN-LIB properties in the checker itself. Of 431
+competition instances with networks small enough for it, with two minutes of
+search each, 221 were proved and 175 answered with a checked
+counterexample; 35 had no answer. \emph{What the
+deployed arithmetic does}: the same claims with every rounding of the
+floating-point operations counted, in any order of summation, and for
+integer networks with the rounding rules of the common runtimes. The
+competition itself observed that a counterexample valid on one machine need
+not be one on another; a claim proved for the arithmetic as specified
+settles this. \emph{How the model behaves on data}: exact confidence bounds
+of an error rate, split conformal prediction and monitors of change in
+service. \emph{Closed loops}: a neural controller with a nonlinear plant,
+for every real time. In each case the search (branching, slopes,
+multipliers) is done by an untrusted program, including existing verifiers
+whose case trees are used as hints.
 
 \section{Certificates}\label{sec:cert}
 
@@ -667,12 +777,26 @@ entry of $S G$ or the member that the claimed mode stretches.
 stated as a theorem and proved by \code{decide +kernel}, so the Lean kernel
 itself evaluates the checker; our tests do this for a 3-bar truss and for
 trajectories of a discretised double integrator. (ii)~For certificates
-arriving at run time, \code{scripts/englib-check} runs \code{verify} in
-Lean's interpreter. Here the guarantee is that the verified \code{verify}
-function produced a proof-carrying value, under the additional assumption
-that the Lean runtime executes it faithfully. We deliberately never use
-\code{native\_decide}, which would add the compiler to the kernel-level trusted
-base.
+arriving at run time, \code{englib-check} is a native program compiled from
+the same \code{verify} functions. Here the guarantee is that a function
+proved sound produced a proof-carrying value, under the additional
+assumption that Lean's compiler and runtime execute it faithfully. We never
+use \code{native\_decide}, which would add the compiler to the kernel-level
+trusted base.
+
+\paragraph{Fast without new trust.} Exact arithmetic is the cost of
+certainty, and three techniques keep it low while the statements stay the
+same. Integrals of polynomials are computed with integers after clearing
+denominators, by a function proved equal to the one over fractions.
+Per-element sums are rounded to short fractions \emph{on the safe side}
+(upwards for a bound), with a proved inequality. Loops over elements run on
+several cores through functions proved equal to the plain ones; a private
+copy of each element's data, again proved equal to the original, removes the
+contention on shared reference counters that otherwise made 32 cores slower
+than one. Finally, the arithmetic of Lean's fractions is replaced, for the
+compiler only, by versions that skip the greatest common divisor for whole
+numbers and use machine words when they fit; each is proved equal to the
+original, so no theorem changes.
 
 \section{Cross-language integration}\label{sec:integration}
 
@@ -682,7 +806,8 @@ The integration surface is deliberately minimal: write JSON, run
 reference program per language that solves the same parametric Warren truss
 by exact rational Gauss--Jordan elimination: Python
 (\code{fractions}), C++ (64-bit rationals with \code{\_\_int128} overflow
-detection), Java (\code{BigInteger}), and Rust (checked \code{i128}). Each one
+detection), Java (\code{BigInteger}), and Rust (checked \code{i128});
+Fortran and TypeScript followed. Each one
 emits an equilibrium certificate, two stability certificates (the exact
 inverse of the square statics matrix of the determinate truss, and an
 assembly sequence found by the same greedy search in all four languages) and
@@ -692,12 +817,12 @@ $A^\top P A - P = -I$ and exact $LDL^\top$ factorisations), has them
 verified, then tampers with one force density and confirms the rejection.
 
 For other software the producers are packaged (\code{englib-cert}, Python
-standard library only, installable with \code{pip}), and the repository is a
-reusable GitHub Action: a workflow step
-\code{uses: englib-community/Englib@v0.5.0} with a list of certificate
-files checks them on a hosted runner with the prebuilt Mathlib cache, so an
-engineering code base can certify its outputs in continuous integration
-without installing Lean. The first intended user is an open engineering suite
+standard library only, with a producer for each kind and readers of mesh and
+result files such as VTK and Abaqus or CalculiX input), the native checker
+is distributed as wheels on PyPI and in packages for npm, crates.io, Maven
+Central, CMake and MATLAB or Octave, and the repository is a reusable GitHub
+Action and a container image, so an engineering code base can certify its
+outputs in continuous integration without installing Lean. The first intended user is an open engineering suite
 whose frame analyses, modal analyses and retrofit appraisals map onto the
 \code{static-equilibrium}, \code{vibration-frequency} and \code{cash-flow}
 kinds.
@@ -723,7 +848,12 @@ rationalisation heuristic is itself untrusted; the checker arbitrates.
 
 \section{Evaluation}\label{sec:eval}
 
-Table~\ref{tab:modules} summarises the library. All timings below were
+We report two sets of measurements: those of version 0.5.0, when
+certificates were checked by Lean's interpreter (this paragraph,
+Table~\ref{tab:bench} and Table~\ref{tab:modules}), and those of the native
+checker of version 0.9.9 at the end of the section. Table~\ref{tab:modules}
+summarises the library as it was in version 0.5.0. The timings of that
+version were
 measured on GitHub-hosted runners (4 cores) by the project's continuous
 integration and benchmark workflows. On top of the prebuilt Mathlib cache,
 every module compiles in under 3\,s; the whole Lean job (fetching the
@@ -770,11 +900,26 @@ certificates for random stable systems with 2 to 8 states are checked in
 1.6--1.8\,s. Continuous integration builds the library, runs the tests,
 audits the axioms, runs every language example and the notebook, and builds
 this paper; a weekly workflow records the checking times above.
-Avoiding a native executable was a deliberate choice: linking one requires
-compiling all imported Mathlib modules to object code (about 8{,}700 C files
-in our configuration), which is too costly for a shared machine and
-unnecessary for checking. All 227 library theorems depend only on
-\code{propext}, \code{Quot.sound} and \code{Classical.choice}.
+In that version we avoided a native executable, because linking one
+required compiling all imported Mathlib modules to object code (about
+8{,}700 C files).
+
+\paragraph{The native checker (version 0.9.9).} Once the run-time code was
+separated from the theorems (Section~\ref{sec:design}), the checker became
+one native program of 21\,MB for all 491 kinds, built from about 3{,}000
+small modules. A small certificate is checked in a few hundredths of a
+second instead of 1.6\,s. The following times were measured on a shared
+machine with 32 cores, so they are indications. For the finite element
+bounds of Section~\ref{sec:vv} with a quantity of interest, meshes of
+1{,}920, 7{,}680 and 17{,}280 triangles are checked in 1.0, 2.0 and 6.0\,s
+on 16 threads. A mesh of 7{,}776 tetrahedra is checked in 5.2\,s on one
+thread and 1.4\,s on 32, with about 85\,MB of memory; before each task was given a private copy of its data, the same
+check used 113\,s of processor time, almost all of it waiting. The library
+has 2{,}133 modules, 327{,}000 lines and 7{,}750 theorems, of which
+\code{Core} holds 3{,}700. Continuous integration audits every declaration:
+all depend only on \code{propext}, \code{Quot.sound} and
+\code{Classical.choice}; a separate job replays every declaration through
+Lean's kernel.
 
 \begin{table}[t]
 \centering\small
@@ -841,7 +986,7 @@ Cert.Mechanical.Vibration.Frequency & 159 & 2 & frequency certificates \\
 Total & 8{,}389 & 282 & \\
 \bottomrule
 \end{tabular}
-\caption{\EF{} modules (generated by \code{scripts/module\_stats.py}). Lines include docstrings; theorem counts include \code{@[simp]} lemmas.}\label{tab:modules}
+\caption{\EF{} modules in version 0.5.0 (generated by \code{scripts/module\_stats.py}). Lines include docstrings; theorem counts include \code{@[simp]} lemmas.}\label{tab:modules}
 \end{table}
 
 \section{Trust model and responsible use}\label{sec:trust}
@@ -857,10 +1002,15 @@ We stress the limits, because \emph{engineering can bite}. A verified
 certificate shows that a stated mathematical model is internally consistent.
 It does not show that the model represents the real structure (geometry,
 joints, supports, load paths, units), that the loads and load combinations
-are right, or that the structure is safe: strength, buckling, fatigue,
-deflection, connections, dynamics and code compliance are outside the current
-models. The same applies to control: linear time-invariant models say nothing
-about saturation, delays, quantisation or implementation. \EF{} is
+are right, or that the structure is safe: whatever a certificate does not
+state is outside it, and each verdict lists the evidence still needed. The
+same applies to control and to learned components: a proof about a model of
+the plant, or about a network on a set of inputs, says nothing about what
+lies outside that model or that set. Where a model was validated against
+tests, its range of validity is part of its type, and the checker refuses
+use outside it. For use in a safety process the documentation describes the
+checker as a verification tool and supplies requirements, tests traced to
+them and coverage; it does not say that the tool is qualified. \EF{} is
 distributed under the Apache~2.0 license without warranty, and its
 documentation states explicitly that it is not a substitute for qualified
 engineering judgement, design codes or independent checks
@@ -928,6 +1078,34 @@ continued-fraction rationalisation~\cite{szeider2026vorc}, the same pattern
 as our notebook. Lean also supports SMT proof reconstruction~\cite{mohamed2025leansmt}
 and LP duality theory~\cite{dvorak2024duality}.
 
+\paragraph{Error estimation and credibility of simulations.} Bounds by
+equilibrated fields go back to Prager and
+Synge~\cite{prager1947approximations}; practice relies on grid
+studies~\cite{roache1994gci} and on verification and validation
+processes~\cite{asme2006vv10}. Recent work certifies solutions computed by
+neural networks with a posteriori bounds that ignore how the network was
+trained~\cite{ernst2025certification}, the same stance as ours towards
+solvers. We know of no other machine-checked proof of such a bound, nor of a
+checker that applies one to a solver's result file.
+
+\paragraph{Neural network verification.} Verifiers are compared yearly on
+common formats~\cite{brix2023vnncomp}, and some now write proofs that an
+independent checker validates, in one case a checker certified in a theorem
+prover. \EF{} takes the checker's side only: exact arithmetic, the rounding
+of the deployed arithmetic, and a soundness theorem for each check.
+
+\paragraph{Robotics and hybrid systems.} A structured survey of formal
+methods for autonomous robots finds a rise of synthesis and of probabilistic
+verification, and learned components as the main open
+problem~\cite{azaiez2025robots}. Many results there are answers with a
+witness: collision-free regions of configuration space with sum-of-squares
+multipliers~\cite{dai2024certified}, learned Lyapunov and barrier
+functions~\cite{dawson2023certificates}, conformal bounds inside a
+planner~\cite{lindemann2024conformal}, fixed-point certificates for Markov
+decision processes with a checker verified in
+Isabelle~\cite{chatterjee2025fixedpoint}. Small, exact, proved checkers for
+these witnesses are the natural next kinds of certificate.
+
 \paragraph{Floating point.} Flocq~\cite{boldo2011flocq} and
 LAProof~\cite{kellison2023laproof} give machine-checked rounding-error
 analyses in Coq/Rocq, and Immler's verified ODE solver certified the Lorenz
@@ -937,20 +1115,41 @@ trusted base.
 
 \section{Limitations and future work}
 
-\EF{} is still a vertical slice. Planned work includes: completeness of the
-connectivity checker; Henneberg's type-II step and Laman's theorem; frames with rotational degrees of freedom; strength and
-buckling checks with typed units; Lyapunov certificates
-for robust and performance properties (e.g.\ $\mathcal{H}_\infty$
-bounds via the bounded-real lemma); controllability and observability; certificates with explicit
-floating-point error budgets; generation of kernel-checked Lean files from
-certificates; migration to Lean's module system; and a SciLean bridge.
+\paragraph{Limitations.} The finite element bounds cover linear problems
+with linear elements, and need a balanced field that today our own producer
+computes. Large networks are out of reach of the exact proofs. Many of the 491 kinds check a formula with its range of
+validity and are only as good as the review of their statement against its
+source; a record of that review per kind is not yet complete. Run-time
+checking trusts Lean's compiler. Rules of design codes are present only
+where a reviewed, cited text exists.
+
+\paragraph{Plan.} The documentation holds a plan to 2032
+(\code{docs/long-term-plan.md}) with the state of research it starts from.
+In short: \emph{simulation}: elasticity and heat over time on tetrahedra,
+meshes of a million elements, nonlinear materials and contact, reduced
+models with a proved error. \emph{Dynamics}: reachable sets and barrier
+functions in a format that reachability tools can write, and recorded
+signals against timed requirements. \emph{Robotics}: exact rigid motions,
+forward kinematics with interval joints, joint and torque limits at every
+time of a trajectory, collision-free motion by separating planes with
+multipliers, shields with a proved invariant, contact and balance,
+probabilistic claims, and contracts that join perception, planning, control
+and monitoring. \emph{Machine learning}: one proof format shared with the
+verifiers, attention, statistics reported over training seeds with exact
+intervals, evidence about data and training, learned models of physics with
+the error bound of Section~\ref{sec:vv}, and large models only through
+verified interfaces and monitors. \emph{Foundations}: units checked in the
+certificates, a full theory of floating point shared with other Lean
+libraries, and kernel-level replay of any certificate.
 
 \section{Conclusion}
 
-\EF{} shows that a few hundred lines of dependent types and proofs can turn
-ordinary engineering solvers, in any language, into producers of checkable
-evidence, at negligible cost to their authors. We invite engineers and
-formalizers to contribute models, checkers and integrations.
+\EF{} shows that definitions and proofs in Lean can turn ordinary
+engineering software, in any language, into a producer of checkable
+evidence, at small cost to its authors: the solver stays as it is, and a
+program of 21\,MB decides whether its answer can be believed, and to what
+accuracy. We invite engineers and formalizers to contribute models, checkers,
+benchmarks and case studies.
 
 \paragraph{Availability and citation.} \EF{} is open source under the
 Apache~2.0 license. If you use it, please cite this paper and the software

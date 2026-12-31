@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.FastRat
+
 /-!
 # Maturity of a simulation effort: PCMM, NASA-STD-7009B, risk-informed credibility: definitions
 

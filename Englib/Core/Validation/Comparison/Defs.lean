@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.FastRat
+
 /-!
 # The validation comparison: comparison error, validation uncertainty, model error: definitions
 

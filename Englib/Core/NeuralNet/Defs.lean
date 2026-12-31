@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.FastRat
+
 /-!
 # Feed-forward ReLU networks: bounds on the outputs over a box of inputs: definitions
 

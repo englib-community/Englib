@@ -448,6 +448,7 @@
         "sustainable-harvest",
         "switching-power",
         "testability",
+        "tet-error",
         "thermal-shock",
         "tolerance",
         "tool-room",
@@ -7114,6 +7115,21 @@
       },
       "then": {
         "$ref": "testability.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "tet-error"
+          }
+        }
+      },
+      "then": {
+        "$ref": "tet-error.schema.json"
       }
     },
     {

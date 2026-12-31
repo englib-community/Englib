@@ -415,6 +415,8 @@ public import Englib.Cert.Core.FiniteElement.MeshQuality
 public import Englib.Cert.Core.FiniteElement.MeshQuality.Meaning
 public import Englib.Cert.Core.FiniteElement.PlateError
 public import Englib.Cert.Core.FiniteElement.PlateError.Meaning
+public import Englib.Cert.Core.FiniteElement.TetError
+public import Englib.Cert.Core.FiniteElement.TetError.Meaning
 public import Englib.Cert.Core.FiniteElement.TriError
 public import Englib.Cert.Core.FiniteElement.TriError.Meaning
 public import Englib.Cert.Core.Float.Error
@@ -1298,11 +1300,13 @@ public import Englib.Core.Experiment.Covering.Defs
 public import Englib.Core.Experiment.Defs
 public import Englib.Core.Experiment.Optimal
 public import Englib.Core.Experiment.Optimal.Defs
+public import Englib.Core.FastRat
 public import Englib.Core.FiniteElement.Bar
 public import Englib.Core.FiniteElement.Bar.Defs
 public import Englib.Core.FiniteElement.Brick
 public import Englib.Core.FiniteElement.Brick.Defs
 public import Englib.Core.FiniteElement.DivBox
+public import Englib.Core.FiniteElement.DivTet
 public import Englib.Core.FiniteElement.DivTri
 public import Englib.Core.FiniteElement.ElasBrick
 public import Englib.Core.FiniteElement.ElasBrick.Defs
@@ -1316,6 +1320,12 @@ public import Englib.Core.FiniteElement.PlateGoal
 public import Englib.Core.FiniteElement.PlateGoal.Defs
 public import Englib.Core.FiniteElement.Quality
 public import Englib.Core.FiniteElement.Quality.Defs
+public import Englib.Core.FiniteElement.Tet
+public import Englib.Core.FiniteElement.Tet.Defs
+public import Englib.Core.FiniteElement.TetCover
+public import Englib.Core.FiniteElement.TetCover.Defs
+public import Englib.Core.FiniteElement.TetGoal
+public import Englib.Core.FiniteElement.TetGoal.Defs
 public import Englib.Core.FiniteElement.Tri
 public import Englib.Core.FiniteElement.Tri.Defs
 public import Englib.Core.FiniteElement.TriCover
@@ -1473,6 +1483,8 @@ public import Englib.Core.Poly
 public import Englib.Core.Poly.Defs
 public import Englib.Core.Poly.Multi
 public import Englib.Core.Poly.Multi.Defs
+public import Englib.Core.Poly.Tet
+public import Englib.Core.Poly.Tet.Defs
 public import Englib.Core.Poly.Three
 public import Englib.Core.Poly.Three.Defs
 public import Englib.Core.Poly.Track

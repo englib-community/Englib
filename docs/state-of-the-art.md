@@ -213,6 +213,9 @@ finite elements).
 
 ---
 
+The state of research on verification and validation in robotics, machine learning and simulation
+(December 2026), with what it means for Englib, is in the [long-term plan](long-term-plan.md#where-the-research-stands).
+
 ## 10. Sources
 
 Lean ecosystem

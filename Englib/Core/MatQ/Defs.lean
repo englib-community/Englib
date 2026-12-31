@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.FastRat
+
 /-!
 # Matrices over `Rat` without Mathlib: they are Mathlib's: definitions
 
