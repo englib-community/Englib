@@ -227,6 +227,7 @@
   "power-balance",
   "power-ok",
   "predicted",
+  "prediction-within-limits",
   "pressure-ok",
   "price-ok",
   "prints",

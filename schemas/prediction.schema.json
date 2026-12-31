@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/prediction.schema.json",
+  "title": "Englib prediction certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "inputs",
+    "numerical",
+    "modelForm"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "prediction"
+    },
+    "quantity": {
+      "type": "string",
+      "description": "What is predicted (for the report)."
+    },
+    "units": {
+      "type": "string",
+      "description": "Its units (for the report)."
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The inputs, in the order of those of modelForm.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "role",
+          "reference",
+          "low",
+          "high"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "units": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "load",
+              "coefficient"
+            ]
+          },
+          "reference": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Its value in the numerical problem."
+          },
+          "low": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "The least value in use."
+          },
+          "high": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "The greatest value in use."
+          }
+        }
+      }
+    },
+    "numerical": {
+      "$ref": "tri-error.schema.json",
+      "description": "A tri-error certificate with a goal."
+    },
+    "scale": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The quantity predicted is this times the goal (default 1)."
+    },
+    "modelForm": {
+      "$ref": "few-tests-validation.schema.json",
+      "description": "A few-tests-validation certificate with maxError."
+    },
+    "low": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The real quantity must be at least this."
+    },
+    "high": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The real quantity must be at most this."
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "low"
+      ]
+    },
+    {
+      "required": [
+        "high"
+      ]
+    }
+  ]
+}

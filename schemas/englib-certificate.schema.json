@@ -351,6 +351,7 @@
         "polygon-section",
         "portfolio-risk",
         "potential-network",
+        "prediction",
         "print-program",
         "pump",
         "pv-string",
@@ -5658,6 +5659,21 @@
       },
       "then": {
         "$ref": "potential-network.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "prediction"
+          }
+        }
+      },
+      "then": {
+        "$ref": "prediction.schema.json"
       }
     },
     {

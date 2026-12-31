@@ -121,6 +121,7 @@ error changes: see [few tests](#few-tests-which-ones-and-what-they-show).
 | Validation | How far are the model's predictions from measured data? | [`area-metric`](kinds/area-metric.md) | `examples/python/cardiac_verification.py` |
 | Validation | Is the model error, seen through one experiment with its uncertainties, within a bound (ASME V&V 20)? | [`validation-comparison`](kinds/validation-comparison.md) | `examples/python/validation_comparison.py` |
 | Validation | Does a simulated map (activation times, APD) agree with the measured one at the same sites, by RMS error and correlation? | [`paired-comparison`](kinds/paired-comparison.md) | `examples/python/cardiac_map_validation.py` |
+| The whole prediction | Is the real quantity within its limit, with the errors of the mesh, the inputs and the model all counted? | [`prediction`](kinds/prediction.md) | `examples/python/heated_plate.py` |
 | Uncertainty | How uncertain is a result computed from measured inputs? | [`measurement-uncertainty`](kinds/measurement-uncertainty.md) | |
 | Machine learning | Does a neural network surrogate stay within bounds for every input of a range, inside its training range? | [`relu-bounds`](kinds/relu-bounds.md) | `examples/python/surrogate_bounds.py` |
 | Credibility | Is each element of the effort as mature as the project requires? | [`pcmm`](kinds/pcmm.md) | `examples/python/cardiac_verification.py` |

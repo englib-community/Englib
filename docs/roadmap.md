@@ -178,6 +178,79 @@ and what to add. Most useful first.
 finished system solves the real problem, security against tampering, installation procedures,
 and why a trade-off was chosen. Englib can still hold the result of these as evidence.
 
+## Order of work from 2026-12-31
+
+Englib has many small checks. The aim now is depth: take the result of a real simulation, at a real
+size, and prove one total error for the prediction. The sections further down keep the full lists; this one
+gives the order.
+
+1. **One certificate per prediction** (first version done: `prediction`). It holds the numerical, input and model-form
+   errors, kept apart, and proves the range of the real quantity against the requirement.
+   The parts are *inside* the certificate and the bounds are read from the verified parts, so
+   nobody can quote a smaller error than the one proved. See the first case below.
+2. **Importers** of meshes and results: VTK (`.vtu`: done for plane triangles, `vtu_triangles`), then Abaqus and CalculiX, FEniCS, and later FMI and
+   SSP Traceability. An importer is a producer: it is never trusted.
+3. **Finite element bounds at useful sizes**: faster checks, tetrahedra, stresses over a small region,
+   heat over time, then nonlinear problems (arXiv:2602.01636).
+4. **Reachability and barrier certificates** for control and hybrid systems.
+5. **Recorded signals** checked against requirements with times (signal temporal logic): test logs, and
+   models that are validated again while in service.
+6. **Proof formats of other tools**: VIPR for integer programs, then duals of semidefinite and
+   second-order cone programs.
+7. **Uncertainty with a guarantee**: probability boxes, Monte Carlo with a confidence bound, Sobol' indices of
+   polynomial models.
+8. **Functional safety numbers**: probability of failure of redundant architectures. The formulas need a
+   source that can be cited, and a review.
+
+After these, three foundations. They are large, other projects work on them too, and each is part of the plan:
+
+9. **A general library of units.** `Core.Units` uses the dimensions of Physlib. Next: units of every field with
+   exact conversion factors, each cited; temperatures with an offset, logarithmic units and angles;
+   typed quantities in the models themselves, field by field; units in the certificates, checked and
+   converted by the checker and not only printed. Missing pieces go to Physlib when they are general.
+10. **Training of neural networks.** Englib checks trained networks. Next: a proof that a recorded training step is the
+    one stated (gradient by the chain rule, optimizer update, in exact numbers and then with
+    rounding); that the data for training, calibration and test are disjoint; training that carries a
+    certificate (interval and slope bounds in the loss, checked at the end); bounds on what one
+    example can change, for privacy and unlearning. See also "What the training did" below, and TorchLean
+    (arXiv:2602.22631), whose definitions we should share where we can.
+11. **A full theory of floating point.** `Core.Float` has an exact model of rounding for the kinds that need it.
+    Next: every IEEE 754 operation and rounding direction, with infinities, NaN, signed zeros
+    and subnormal numbers; fused multiply-add, division and square root; error-free transformations and compensated sums;
+    elementary functions with a stated error; bounds for the loops of numerical
+    linear algebra; a link to the binary the compiler makes. Compare with Flocq, and with FloatSpec and
+    Flean in Lean, before writing: a shared theory is better than a third one.
+
+Next to all of these: a public **benchmark** of right, wrong and machine-written solver results, showing what
+Englib finds and what a grid study misses; a **version field** in certificates; a **review record** for
+each kind (who compared the statement with which source); and case studies with engineers outside
+the project.
+
+### The first case: a heated plate, from solver file to verdict
+
+Done: [`heated_plate.py`](../examples/python/heated_plate.py), [`prediction`](kinds/prediction.md).
+
+*Question.* A plate has a heat source and a cooled edge. Is the average temperature rise under the source
+below its limit, for every power and conductivity in their ranges, in reality and not only in the model?
+
+| Part | Comes from | What the checker reads from it |
+|---|---|---|
+| numerical error | a `tri-error` certificate with a `goal`, built from the solver's `.vtu` file | the range of the exact solution's average at the reference inputs |
+| input ranges | the power (a load) and the conductivity (a coefficient), each with a reference and a range | the range of the exact model over the ranges: the problem is linear, so the answer scales with load / coefficient |
+| model-form error | a `few-tests-validation` certificate on the error of the model | the greatest error, on a domain that must cover the input ranges |
+| requirement | lowest and highest value allowed | the verdict |
+
+*What it proves.* For every input in the ranges, the real quantity is within the exact model's range widened by
+the model-form error, and that is within the requirement. A refusal says which of the three parts takes the most
+room, so that the engineer knows whether to refine the mesh, measure an input or make a test.
+
+*What stays evidence.* That the mesh and loads are those of the part, that the tests were read correctly, and that the
+slopes assumed for the model's error are right.
+
+*Limits of the first version.* Steady linear problems in the plane, with `c = 0` and fixed values of 0, and
+inputs that scale the whole load or the whole coefficient. The next versions take other numerical parts
+(elasticity, bricks) and inputs that act on a part of the region.
+
 ## Verification and validation: the methods to add
 
 Englib's part in verification and validation is the part that can be checked exactly: a

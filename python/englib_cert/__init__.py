@@ -351,6 +351,7 @@ kind                                   producers
 ``polygon-section``                    ``polygon_section_certificate``
 ``portfolio-risk``                     ``portfolio_risk_certificate``
 ``potential-network``                  ``potential_network_certificate``
+``prediction``                         ``prediction_certificate``
 ``print-program``                      ``print_program_certificate``
 ``pump``                               ``pump_certificate``
 ``pv-string``                          ``pv_string_certificate``
@@ -1576,6 +1577,10 @@ from .practice import (  # noqa: F401
     trade_off_certificate,
     uncertainty_budget_certificate,
 )
+from .prediction import (  # noqa: F401
+    prediction_certificate,
+    prediction_model,
+)
 from .print_program import (  # noqa: F401
     print_program_certificate,
 )
@@ -1847,6 +1852,10 @@ from .vnnlib import (  # noqa: F401
     vnnlib_cases,
     vnnlib_proof_certificate,
     vnnlib_unsafe,
+)
+from .vtu import (  # noqa: F401
+    read_vtu,
+    vtu_triangles,
 )
 from .wind_checks import (  # noqa: F401
     betz_limit_certificate,

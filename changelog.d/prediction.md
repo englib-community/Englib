@@ -1,0 +1,4 @@
+- New kind `prediction`: a real quantity predicted by a finite element model is within its limits, with the numerical error, the ranges of the inputs and the error of the model all counted. The parts are inside the certificate, and the values the tests compare with are checked to be those of the same model.
+- Python: `vtu_triangles` and `read_vtu` read VTK result files (`.vtu`), `prediction_certificate` joins the parts; example `heated_plate.py`.
+- `Core.FiniteElement.TriScale`: the answer of a linear problem is proportional to its load and inversely proportional to its coefficient.
+- Roadmap: the order of work from now on, with a general library of units, the training of neural networks and a full theory of floating point.

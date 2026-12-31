@@ -536,6 +536,8 @@ public import Englib.Cert.Core.Validation
 public import Englib.Cert.Core.Validation.FewTests
 public import Englib.Cert.Core.Validation.FewTests.Meaning
 public import Englib.Cert.Core.Validation.Meaning
+public import Englib.Cert.Core.Validation.Prediction
+public import Englib.Cert.Core.Validation.Prediction.Meaning
 public import Englib.Cert.Core.VarietyReduction
 public import Englib.Cert.Core.VarietyReduction.Meaning
 public import Englib.Cert.Core.Verification
@@ -1322,6 +1324,7 @@ public import Englib.Core.FiniteElement.TriGoal
 public import Englib.Core.FiniteElement.TriGoal.Defs
 public import Englib.Core.FiniteElement.TriLower
 public import Englib.Core.FiniteElement.TriLower.Defs
+public import Englib.Core.FiniteElement.TriScale
 public import Englib.Core.FixedPoint
 public import Englib.Core.FixedPoint.Defs
 public import Englib.Core.Float
@@ -1549,6 +1552,8 @@ public import Englib.Core.Validation.FewTests.Groups
 public import Englib.Core.Validation.FewTests.Groups.Defs
 public import Englib.Core.Validation.Paired
 public import Englib.Core.Validation.Paired.Defs
+public import Englib.Core.Validation.Prediction
+public import Englib.Core.Validation.Prediction.Defs
 public import Englib.Core.Validity
 public import Englib.Core.Validity.Defs
 public import Englib.Core.VarietyReduction

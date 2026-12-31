@@ -240,7 +240,7 @@ written for v0.1 (no `kind` field) remain valid.
 
 <!-- kinds:begin -->
 
-The 489 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 490 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -316,6 +316,7 @@ The 489 kinds, by the field of the module that checks them. Each page gives the 
 | `"plate-error"` | the energy of the error of a finite element solution on a rectangular plate is at most `tol²` | [Plate-error certificates](kinds/plate-error.md) |
 | `"polygon-section"` | the exact area, centroid and second moments (and section moduli) of a cross-section bounded by polygons, with holes; the rings are simple, apart, and the holes inside | [Cross-section certificates](kinds/polygon-section.md) |
 | `"potential-network"` | the potentials and flows of a network (electric, thermal, groundwater) found by a solver are within limits | [Potential network certificates](kinds/potential-network.md) |
+| `"prediction"` | a real quantity predicted by a simulation is within its limits for all inputs in their ranges, with the numerical error, the inputs and the error of the model all counted | [Prediction certificates](kinds/prediction.md) |
 | `"quantized-graph-proof"` | every integer input in a box gives integer outputs `y` of an int8 network graph, under the requantisation rule of a named runtime, with `objective · y ≤ bound` (and each further claim), and no 32-bit accumulator overflows | [Integer networks with convolutions: a property proved for the integers that the device runs](kinds/quantized-graph-proof.md) |
 | `"quantized-net-bounds"` | every input in a box gives outputs of a quantised network, run in integer arithmetic, within the claimed bounds, and no accumulator overflows | [Quantised neural networks in integer arithmetic: output bounds over a box of inputs](kinds/quantized-net-bounds.md) |
 | `"quantized-net-gap"` | at every input of a box, a quantised network run in integer arithmetic on the quantised input gives dequantised outputs within the claimed gaps of its reference network at the same input | [Quantised neural networks: the gap to their reference network](kinds/quantized-net-gap.md) |
