@@ -13,6 +13,9 @@ testDriver = "Tests"
 # Every file under Englib/ is a module, like Mathlib's (scripts/to_modules.py converts a file).
 # Tests and scripts/ are ordinary files, which this allows.
 allowNonModules = true
+# Compile the C code of the checker for size: 15 % smaller together with the options that
+# scripts/build_checker.py adds on Linux, and as fast (measured on every example certificate).
+moreLeancArgs = ["-Os"]
 
 [leanOptions]
 pp.unicode.fun = true

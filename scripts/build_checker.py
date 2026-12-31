@@ -30,6 +30,12 @@ ROOT = Path(__file__).resolve().parent.parent
 CERT = ROOT / "Englib" / "Cert"
 WORK = ROOT / ".lake" / "custom"
 KIND = re.compile(r'kind := "([a-z0-9-]+)"')
+#: The line of lakefile.toml with the options of the C compiler.
+SIZE_LINE = 'moreLeancArgs = ["-Os"]'
+#: More of them on Linux: no tables for C++ exceptions, which never cross the code Lean compiles.
+NO_UNWIND = ["-fno-asynchronous-unwind-tables", "-fno-unwind-tables"]
+#: Linker (Linux): functions with the same machine code are kept once.
+FOLD = "-Wl,--icf=all"
 #: The linker's option in lakefile.toml that drops the code nothing calls.
 GC_LINE = 'moreLinkArgs = ["-Wl,--gc-sections"]'
 #: On Linux, leave out CaDiCaL, a SAT solver that Lean's runtime starts and nothing uses: the call
@@ -105,12 +111,17 @@ def lakefile(custom: bool) -> str:
     text = (ROOT / "lakefile.toml").read_text(encoding="utf-8")
     args = ["-Wl,-dead_strip" if sys.platform == "darwin" else "-Wl,--gc-sections"]
     if sys.platform == "linux":
-        args += NO_CADICAL
+        args += [*NO_CADICAL, FOLD]
         args.append(f"-Wl,-T,{ROOT / 'scripts' / 'startup.ld'}")
     line = "moreLinkArgs = [" + ", ".join(f"'{a}'" for a in args) + "]"
     if GC_LINE not in text:
         sys.exit("build_checker: lakefile.toml no longer has the line " + GC_LINE)
     text = text.replace(GC_LINE, line)
+    if SIZE_LINE not in text:
+        sys.exit("build_checker: lakefile.toml no longer has the line " + SIZE_LINE)
+    if sys.platform == "linux":
+        flags = ", ".join(f'"{a}"' for a in ["-Os", *NO_UNWIND])
+        text = text.replace(SIZE_LINE, f"moreLeancArgs = [{flags}]")
     if custom:
         text += ('\n[[lean_exe]]\nname = "englib-check-custom"\nroot = "CustomCheck"\n'
                  f'srcDir = ".lake/custom"\n{line}\n')

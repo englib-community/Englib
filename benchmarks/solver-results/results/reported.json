@@ -1,0 +1,106 @@
+{
+ "right": {
+  "mistake": null,
+  "steps": [
+   1.0,
+   0.5,
+   0.25
+  ],
+  "reported": [
+   57.815518,
+   58.580681,
+   58.79528
+  ]
+ },
+ "soft-support": {
+  "mistake": "the support is a spring of 2 W/(cm K) per cm of edge, meant to be stiff",
+  "steps": [
+   1.0,
+   0.5,
+   0.25
+  ],
+  "reported": [
+   59.482189,
+   60.247349,
+   60.461948
+  ]
+ },
+ "wrong-group": {
+  "mistake": "the first centimetre of the plate has the conductivity of another alloy",
+  "steps": [
+   1.0,
+   0.5,
+   0.25
+  ],
+  "reported": [
+   59.89886,
+   60.664018,
+   60.878617
+  ]
+ },
+ "inch-area": {
+  "mistake": "the area of the heater was converted from 0.63 square inches",
+  "steps": [
+   1.0,
+   0.5,
+   0.25
+  ],
+  "reported": [
+   56.897925,
+   57.650944,
+   57.862137
+  ]
+ },
+ "typing-error": {
+  "mistake": "a typing error makes the plate conduct 10 % less along its width",
+  "steps": [
+   1.0,
+   0.5,
+   0.25
+  ],
+  "reported": [
+   58.041413,
+   58.844149,
+   59.069436
+  ]
+ },
+ "lost-row": {
+  "mistake": "a loop ends one element early: the last row of elements is missing",
+  "steps": [
+   1.0,
+   0.5,
+   0.25
+  ],
+  "reported": [
+   68.475851,
+   63.278138,
+   61.010436
+  ]
+ },
+ "stopped-early": {
+  "mistake": "the iteration stops when one sweep changes no value by more than 0.001 K",
+  "steps": [
+   1.0,
+   0.5,
+   0.25
+  ],
+  "reported": [
+   57.744484,
+   58.293868,
+   57.646023
+  ]
+ },
+ "peak-reported": {
+  "mistake": "the field is right, but the number reported is the value at the centre",
+  "steps": [
+   1.0,
+   0.5,
+   0.25
+  ],
+  "reported": [
+   60.684041,
+   60.845428,
+   60.892359
+  ]
+ }
+}

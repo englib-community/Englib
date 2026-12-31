@@ -1,0 +1,90 @@
+[
+ {
+  "solver": "right",
+  "mistake": null,
+  "reported": 58.79528,
+  "usual": "accepted",
+  "usualWhy": "order 1.83, index 0.18%",
+  "low": 58.667,
+  "high": 58.924,
+  "englib": "proved right",
+  "englibWhy": "within 1 % for every value of the range"
+ },
+ {
+  "solver": "soft-support",
+  "mistake": "the support is a spring of 2 W/(cm K) per cm of edge, meant to be stiff",
+  "reported": 60.461948,
+  "usual": "accepted",
+  "usualWhy": "order 1.83, index 0.17%",
+  "low": 58.317,
+  "high": 59.274,
+  "englib": "proved wrong",
+  "englibWhy": "at least 2.0% off"
+ },
+ {
+  "solver": "wrong-group",
+  "mistake": "the first centimetre of the plate has the conductivity of another alloy",
+  "reported": 60.878617,
+  "usual": "accepted",
+  "usualWhy": "order 1.83, index 0.17%",
+  "low": 58.482,
+  "high": 59.109,
+  "englib": "proved wrong",
+  "englibWhy": "at least 3.0% off"
+ },
+ {
+  "solver": "inch-area",
+  "mistake": "the area of the heater was converted from 0.63 square inches",
+  "reported": 57.862137,
+  "usual": "accepted",
+  "usualWhy": "order 1.83, index 0.18%",
+  "low": 58.659,
+  "high": 58.932,
+  "englib": "proved wrong",
+  "englibWhy": "at least 1.4% off"
+ },
+ {
+  "solver": "typing-error",
+  "mistake": "a typing error makes the plate conduct 10 % less along its width",
+  "reported": 59.069436,
+  "usual": "accepted",
+  "usualWhy": "order 1.83, index 0.19%",
+  "low": 58.653,
+  "high": 58.938,
+  "englib": "proved right",
+  "englibWhy": "within 1 % for every value of the range"
+ },
+ {
+  "solver": "lost-row",
+  "mistake": "a loop ends one element early: the last row of elements is missing",
+  "reported": 61.010436,
+  "usual": "doubtful",
+  "usualWhy": "order 1.20, index 3.60%",
+  "low": 58.61,
+  "high": 58.98,
+  "englib": "proved wrong",
+  "englibWhy": "at least 3.4% off"
+ },
+ {
+  "solver": "stopped-early",
+  "mistake": "the iteration stops when one sweep changes no value by more than 0.001 K",
+  "reported": 57.646023,
+  "usual": "doubtful",
+  "usualWhy": "does not converge steadily",
+  "low": 58.654,
+  "high": 58.937,
+  "englib": "proved wrong",
+  "englibWhy": "at least 1.7% off"
+ },
+ {
+  "solver": "peak-reported",
+  "mistake": "the field is right, but the number reported is the value at the centre",
+  "reported": 60.892359,
+  "usual": "accepted",
+  "usualWhy": "order 1.78, index 0.04%",
+  "low": 58.667,
+  "high": 58.924,
+  "englib": "proved wrong",
+  "englibWhy": "at least 3.3% off"
+ }
+]

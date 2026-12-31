@@ -1,0 +1,1 @@
+- `benchmarks/solver-results`: eight programs solve the same heated plate, one right and seven with one mistake each. A grid study accepts four of the six numbers that are more than 1 % off; the range proved by the checker shows all six to be wrong.

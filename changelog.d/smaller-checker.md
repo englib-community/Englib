@@ -1,0 +1,1 @@
+- The native checker is 15 % smaller on Linux (20.8 MB instead of 24.4 MB; 5.3 MB compressed) and as fast: its C code is compiled for size, functions with the same machine code are kept once, and tables that nothing uses are left out. The verdicts and reports are the same, byte for byte, on every example.

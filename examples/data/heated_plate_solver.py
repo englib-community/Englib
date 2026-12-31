@@ -5,7 +5,8 @@ Englib does not need this program or these packages: ``examples/python/heated_pl
 file. It is here to show where the file comes from.
 
     pip install scikit-fem meshio
-    python3 heated_plate_solver.py heated_plate.vtu
+    python3 heated_plate_solver.py heated_plate.vtu          # squares of 0.5 cm
+    python3 heated_plate_solver.py heated_plate.vtu 0.25     # another size
 """
 
 import sys
@@ -15,7 +16,7 @@ import numpy as np
 from skfem import Basis, BilinearForm, ElementTriP1, LinearForm, MeshTri, condense, solve
 from skfem.helpers import dot, grad
 
-STEP = 0.5                      # cm, size of the squares that are cut into triangles
+STEP = float(sys.argv[2]) if len(sys.argv) > 2 else 0.5     # cm, size of the squares that are cut into triangles
 WIDTH, HEIGHT = 10, 6           # cm
 SHEET = 2.0 * 0.2               # W/K, conductivity (W/(cm K)) times thickness (cm)
 POWER, SIDE = 20.0, 2.0         # W, and cm: the heater is a square from (6, 2) to (8, 4)

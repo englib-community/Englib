@@ -221,8 +221,10 @@ After these, three foundations. They are large, other projects work on them too,
     linear algebra; a link to the binary the compiler makes. Compare with Flocq, and with FloatSpec and
     Flean in Lean, before writing: a shared theory is better than a third one.
 
-Next to all of these: a public **benchmark** of right, wrong and machine-written solver results, showing what
-Englib finds and what a grid study misses; a **version field** in certificates; a **review record** for
+Next to all of these: a public **benchmark** of right and wrong solver results, showing what Englib
+finds and what a grid study misses (started: [`benchmarks/solver-results`](../benchmarks/solver-results/README.md),
+one plate, eight programs; next: solvers written by others and by AI models without a mistake planted,
+other problems); a **version field** in certificates; a **review record** for
 each kind (who compared the statement with which source); and case studies with engineers outside
 the project.
 
