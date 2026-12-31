@@ -84,5 +84,7 @@ The Python producer: `tet_grid` cuts a grid of boxes into tetrahedra, `tet_fem` 
 finite element solution, `tet_error_certificate` builds the certificate from node values (its own, or
 those of another solver), and `tet_goal` adds a quantity of interest. `tet_spread` shares a total
 inflow, or an average, out over several faces. The flux is the closest one of its kind to `a ∇uh`
-when scipy is installed, and one nearly as close otherwise. Example:
+when scipy is installed, and one nearly as close otherwise. `inp_tetrahedra` reads the mesh, sets
+and surfaces of an Abaqus or CalculiX input file (`.inp`), and `faces_between` gives the faces of a
+node set. Example:
 [`heat_bracket.py`](../../examples/python/heat_bracket.py).

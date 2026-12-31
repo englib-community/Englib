@@ -683,6 +683,8 @@ from ._common import (  # noqa: F401
     with_validity,
 )
 from .abaqus import (  # noqa: F401
+    faces_between,
+    inp_tetrahedra,
     inp_triangles,
     read_inp,
     sides_between,

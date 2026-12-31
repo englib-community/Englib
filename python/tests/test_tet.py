@@ -3,14 +3,16 @@
 import copy
 import math
 import sys
+import tempfile
 import unittest
 from fractions import Fraction as F
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from englib_cert import (ENGLIB_HOME, check, read_fraction, tet_error_certificate,  # noqa: E402
-                         tet_fem, tet_goal, tet_grid, tet_orient, tet_spread)
+from englib_cert import (ENGLIB_HOME, check, inp_tetrahedra, read_fraction,  # noqa: E402
+                         tet_error_certificate, tet_fem, tet_goal, tet_grid, tet_orient,
+                         tet_spread)
 from englib_cert.tet import _FACE, _normals, _points, _six_volumes  # noqa: E402
 
 
@@ -141,6 +143,29 @@ class Checked(unittest.TestCase):
         self.assertTrue(check([two_boxes(F(3, 2))], CHECKER)[0].ok)
         self.refused(two_boxes(F(1, 2)), "overlap")
         self.refused(two_boxes(F(1)), "hidden crack")
+
+    def test_mesh_from_an_input_file(self):
+        mesh, left, right = bar(3)
+        # the file names a face by a label: S1 to S4 are opposite corners 4, 3, 1 and 2
+        label = {3: "S1", 2: "S2", 0: "S3", 1: "S4"}
+        lines = ["*NODE"]
+        lines += [", ".join([str(i + 1), *(str(float(x)) for x in p)])
+                  for i, p in enumerate(mesh["nodes"])]
+        lines += ["*ELEMENT, TYPE=DC3D4, ELSET=BODY"]
+        lines += [", ".join(str(v) for v in [k + 1, *(a + 1 for a in t)])
+                  for k, t in enumerate(mesh["tetrahedra"])]
+        for name, faces in (("COLD", left), ("HOT", right)):
+            lines += [f"*SURFACE, NAME={name}"] + [f"{k + 1}, {label[i]}" for k, i in faces]
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "bar.inp"
+            path.write_text("\n".join(lines) + "\n")
+            m = inp_tetrahedra(path)
+        self.assertEqual(m["surfaces"], {"COLD": sorted(left), "HOT": sorted(right)})
+        mesh = {k: m[k] for k in ("nodes", "tetrahedra")}
+        problem = dict(mesh, a=2, f=1, fixed=[{"faces": m["surfaces"]["COLD"], "value": 0}],
+                       inflow=tet_spread(faces=m["surfaces"]["HOT"], total=5, **mesh))
+        verdict = check([tet_error_certificate(U=tet_fem(**problem), **problem)], CHECKER)[0]
+        self.assertTrue(verdict.ok, verdict.error)
 
 
 class Producer(unittest.TestCase):
