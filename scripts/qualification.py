@@ -114,7 +114,8 @@ def tool_tests(checker: list[str], version_text: str) -> list[dict]:
         (t / "kind.json").write_text(json.dumps({**text, "kind": "no-such-kind"}))
         (t / "broken.json").write_text('{"kind": "braking", "speed": ')
         (t / "empty.json").write_text("")
-        block = {"fields": ["speed"], "tests": [{"speed": 8}, {"speed": 25}]}
+        block = {"fields": ["speed", "slowing", "reaction"], "tests": [
+            {"speed": 8, "slowing": 4, "reaction": 1}, {"speed": 25, "slowing": 6, "reaction": 2}]}
         (t / "outside.json").write_text(json.dumps(
             {**text, "speed": 28, "distance": 150, "validity": block}))
         (t / "inside.json").write_text(json.dumps({**text, "validity": block}))
