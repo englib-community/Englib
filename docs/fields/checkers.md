@@ -882,6 +882,8 @@
 | `Cert.Practice.FaultSpread` | [`"fault-spread"`](../kinds/fault-spread.md) |
 | `Cert.Practice.Margin.Meaning` | Capacity certificates: what a verified one means |
 | `Cert.Practice.Margin` | [`"capacity"`](../kinds/capacity.md) |
+| `Cert.Practice.McDc.Meaning` | MC/DC certificates: what a verified one means |
+| `Cert.Practice.McDc` | [`"mcdc-coverage"`](../kinds/mcdc-coverage.md) |
 | `Cert.Practice.MixUps.Meaning` | Mix-up certificates: what a verified one means |
 | `Cert.Practice.MixUps` | [`"mix-ups"`](../kinds/mix-ups.md) |
 | `Cert.Practice.OperatingRange.Meaning` | Operating-range certificates: what a verified one means |
@@ -899,6 +901,8 @@
 | `Cert.Practice.Testability` | [`"testability"`](../kinds/testability.md) |
 | `Cert.Practice.ToolRoom.Meaning` | Tool-room certificates: what a verified one means |
 | `Cert.Practice.ToolRoom` | [`"tool-room"`](../kinds/tool-room.md) |
+| `Cert.Practice.TraceMatrix.Meaning` | Trace matrix certificates: what a verified one means |
+| `Cert.Practice.TraceMatrix` | [`"trace-matrix"`](../kinds/trace-matrix.md) |
 | `Cert.Practice.TradeOff.Meaning` | Trade-off certificates: what a verified one means |
 | `Cert.Practice.TradeOff` | [`"trade-off"`](../kinds/trade-off.md) |
 | `Cert.Practice.UncertaintyBudget.Meaning` | Uncertainty-budget certificates: what a verified one means |

@@ -993,6 +993,8 @@ public import Englib.Cert.Practice.FaultSpread
 public import Englib.Cert.Practice.FaultSpread.Meaning
 public import Englib.Cert.Practice.Margin
 public import Englib.Cert.Practice.Margin.Meaning
+public import Englib.Cert.Practice.McDc
+public import Englib.Cert.Practice.McDc.Meaning
 public import Englib.Cert.Practice.MixUps
 public import Englib.Cert.Practice.MixUps.Meaning
 public import Englib.Cert.Practice.OperatingRange
@@ -1010,6 +1012,8 @@ public import Englib.Cert.Practice.Testability
 public import Englib.Cert.Practice.Testability.Meaning
 public import Englib.Cert.Practice.ToolRoom
 public import Englib.Cert.Practice.ToolRoom.Meaning
+public import Englib.Cert.Practice.TraceMatrix
+public import Englib.Cert.Practice.TraceMatrix.Meaning
 public import Englib.Cert.Practice.TradeOff
 public import Englib.Cert.Practice.TradeOff.Meaning
 public import Englib.Cert.Practice.UncertaintyBudget
@@ -2033,6 +2037,8 @@ public import Englib.Practice.FaultSpread.Defs
 public import Englib.Practice.Grading
 public import Englib.Practice.Margin
 public import Englib.Practice.Margin.Defs
+public import Englib.Practice.McDc
+public import Englib.Practice.McDc.Defs
 public import Englib.Practice.MixUps
 public import Englib.Practice.MixUps.Defs
 public import Englib.Practice.OperatingRange
@@ -2053,6 +2059,8 @@ public import Englib.Practice.Testability.Defs
 public import Englib.Practice.Tolerance
 public import Englib.Practice.ToolRoom
 public import Englib.Practice.ToolRoom.Defs
+public import Englib.Practice.TraceMatrix
+public import Englib.Practice.TraceMatrix.Defs
 public import Englib.Practice.TradeOff
 public import Englib.Practice.TradeOff.Defs
 public import Englib.Practice.UncertaintyBudget

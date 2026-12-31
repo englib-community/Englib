@@ -289,6 +289,7 @@
         "manufactured-solution",
         "map-area",
         "mass-sensor",
+        "mcdc-coverage",
         "mealy-equivalence",
         "measurement-uncertainty",
         "mercator-scale",
@@ -451,6 +452,7 @@
         "tool-room",
         "tools",
         "torsion-box",
+        "trace-matrix",
         "tractive-force",
         "trade-off",
         "trajectory",
@@ -4735,6 +4737,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "mcdc-coverage"
+          }
+        }
+      },
+      "then": {
+        "$ref": "mcdc-coverage.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "mealy-equivalence"
           }
         }
@@ -7156,6 +7173,21 @@
       },
       "then": {
         "$ref": "torsion-box.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "trace-matrix"
+          }
+        }
+      },
+      "then": {
+        "$ref": "trace-matrix.schema.json"
       }
     },
     {

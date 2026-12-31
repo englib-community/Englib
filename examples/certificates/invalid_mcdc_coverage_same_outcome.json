@@ -1,0 +1,60 @@
+{
+ "kind": "mcdc-coverage",
+ "conditions": [
+  "A",
+  "B",
+  "C"
+ ],
+ "decision": {
+  "and": [
+   "A",
+   {
+    "or": [
+     "B",
+     "C"
+    ]
+   }
+  ]
+ },
+ "tests": [
+  {
+   "A": true,
+   "B": true,
+   "C": false
+  },
+  {
+   "A": false,
+   "B": true,
+   "C": false
+  },
+  {
+   "A": true,
+   "B": false,
+   "C": false
+  },
+  {
+   "A": true,
+   "B": false,
+   "C": true
+  },
+  {
+   "A": false,
+   "B": false,
+   "C": false
+  }
+ ],
+ "pairs": {
+  "A": [
+   2,
+   4
+  ],
+  "B": [
+   0,
+   2
+  ],
+  "C": [
+   2,
+   3
+  ]
+ }
+}

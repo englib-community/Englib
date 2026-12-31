@@ -445,6 +445,7 @@ public import Englib.Cert.Practice.FMEA
 public import Englib.Cert.Practice.FailureTolerance
 public import Englib.Cert.Practice.FaultSpread
 public import Englib.Cert.Practice.Margin
+public import Englib.Cert.Practice.McDc
 public import Englib.Cert.Practice.MixUps
 public import Englib.Cert.Practice.OperatingRange
 public import Englib.Cert.Practice.Requirements
@@ -454,6 +455,7 @@ public import Englib.Cert.Practice.SpannerSwing
 public import Englib.Cert.Practice.Spares
 public import Englib.Cert.Practice.Testability
 public import Englib.Cert.Practice.ToolRoom
+public import Englib.Cert.Practice.TraceMatrix
 public import Englib.Cert.Practice.TradeOff
 public import Englib.Cert.Practice.UncertaintyBudget
 public import Englib.Cert.Resources.CutoffGrade
@@ -928,6 +930,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.PracticeFailureTolerance.kinds,
   Englib.Cert.Kinds.PracticeFaultSpread.kinds,
   Englib.Cert.Kinds.PracticeMargin.kinds,
+  Englib.Cert.Kinds.PracticeMcDc.kinds,
   Englib.Cert.Kinds.PracticeMixUps.kinds,
   Englib.Cert.Kinds.PracticeOperatingRange.kinds,
   Englib.Cert.Kinds.PracticeRequirements.kinds,
@@ -937,6 +940,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.PracticeSpares.kinds,
   Englib.Cert.Kinds.PracticeTestability.kinds,
   Englib.Cert.Kinds.PracticeToolRoom.kinds,
+  Englib.Cert.Kinds.PracticeTraceMatrix.kinds,
   Englib.Cert.Kinds.PracticeTradeOff.kinds,
   Englib.Cert.Kinds.PracticeUncertaintyBudget.kinds,
   Englib.Cert.Kinds.ResourcesCutoffGrade.kinds,

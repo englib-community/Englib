@@ -289,6 +289,7 @@ kind                                   producers
 ``manufactured-solution``              ``manufactured_solution_certificate``
 ``map-area``                           ``map_area_certificate``
 ``mass-sensor``                        ``mass_sensor_certificate``
+``mcdc-coverage``                      ``mcdc_coverage_certificate``
 ``mealy-equivalence``                  ``mealy_equivalence_certificate``
 ``measurement-uncertainty``            ``measurement_uncertainty_certificate``
 ``mercator-scale``                     ``mercator_scale_certificate``
@@ -451,6 +452,7 @@ kind                                   producers
 ``tool-room``                          ``tool_room_certificate``
 ``tools``                              ``tools_certificate``
 ``torsion-box``                        ``torsion_box_certificate``
+``trace-matrix``                       ``trace_matrix_certificate``
 ``tractive-force``                     ``tractive_force_certificate``
 ``trade-off``                          ``trade_off_certificate``
 ``trajectory``                         ``trajectory_certificate``
@@ -1759,6 +1761,10 @@ from .therapy_checks import (  # noqa: F401
     bone_strain_certificate,
     dose_accumulation_certificate,
     implant_share_certificate,
+)
+from .trace_matrix import (  # noqa: F401
+    mcdc_coverage_certificate,
+    trace_matrix_certificate,
 )
 from .tree_ensemble import (  # noqa: F401
     TreeCounterexample,

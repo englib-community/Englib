@@ -1,0 +1,87 @@
+{
+ "kind": "trace-matrix",
+ "levels": [
+  "system requirement",
+  "high-level requirement",
+  "low-level requirement",
+  "test"
+ ],
+ "items": [
+  {
+   "id": "SR1",
+   "level": "system requirement",
+   "text": "The car stops within 45 m from 50 km/h."
+  },
+  {
+   "id": "HR1",
+   "level": "high-level requirement",
+   "text": "Braking starts within 1.5 s of the pedal."
+  },
+  {
+   "id": "HR2",
+   "level": "high-level requirement",
+   "text": "The brake force is at least 5 m/s2."
+  },
+  {
+   "id": "LR1",
+   "level": "low-level requirement",
+   "text": "The pedal signal is read every 10 ms."
+  },
+  {
+   "id": "LR2",
+   "level": "low-level requirement",
+   "text": "The force command is limited to 8 m/s2."
+  },
+  {
+   "id": "LR3",
+   "level": "low-level requirement",
+   "text": "The pedal sensor is tested every second.",
+   "derived": true
+  },
+  {
+   "id": "T1",
+   "level": "test",
+   "status": "passed"
+  },
+  {
+   "id": "T2",
+   "level": "test",
+   "status": "failed"
+  },
+  {
+   "id": "T3",
+   "level": "test",
+   "status": "passed"
+  }
+ ],
+ "links": [
+  {
+   "from": "SR1",
+   "to": "HR1"
+  },
+  {
+   "from": "SR1",
+   "to": "HR2"
+  },
+  {
+   "from": "HR1",
+   "to": "LR1"
+  },
+  {
+   "from": "HR2",
+   "to": "LR2"
+  },
+  {
+   "from": "LR1",
+   "to": "T1"
+  },
+  {
+   "from": "LR2",
+   "to": "T2"
+  },
+  {
+   "from": "LR3",
+   "to": "T3"
+  }
+ ]
+}

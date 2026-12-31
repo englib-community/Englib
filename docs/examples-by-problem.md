@@ -391,11 +391,13 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Loss of cooling in a plant: is it less likely than 1 in 1,000 per year? [`fault_tree_cooling.py`](../examples/python/fault_tree_cooling.py)
 - A protection system with 2-out-of-3 voting: three pressure sensors watch a vessel, and the system acts when at least 2 of them see high pressure. It fails to act if at least 2 of the 3 sensors fail, or if both of its two relief valves fail. Is a failure to act on demand less likely than 1 in 50,000? [`fault_tree_voting.py`](../examples/python/fault_tree_voting.py)
 - Is my calibration right over the span, how dense is my packing, when can I read my thermometer, how fast should my model run? [`instrument_checks.py`](../examples/python/instrument_checks.py)
+- Does a set of tests show that each condition of a decision independently changes its outcome (modified condition/decision coverage)? [`mcdc_coverage.py`](../examples/python/mcdc_coverage.py)
 - How uncertain is my measurement result, given the uncertainty of each input? [`measurement_uncertainty.py`](../examples/python/measurement_uncertainty.py)
 - How likely is an accident with several causes? [`risk.py`](../examples/python/risk.py)
 - Does a reserve cover the expected cost of the risks? [`risk_reserve.py`](../examples/python/risk_reserve.py)
 - Is a process capable for every mean and spread in range? [`robust_capability.py`](../examples/python/robust_capability.py)
 - Does a plan to accept or refuse batches of parts work? [`sampling.py`](../examples/python/sampling.py)
+- Are the requirements, design items and tests of a life cycle traced in both directions, with nothing untraced but what is declared? [`trace_matrix.py`](../examples/python/trace_matrix.py)
 
 ## Surveying and drawings
 

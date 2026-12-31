@@ -240,7 +240,7 @@ written for v0.1 (no `kind` field) remain valid.
 
 <!-- kinds:begin -->
 
-The 487 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 489 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -597,6 +597,7 @@ The 487 kinds, by the field of the module that checks them. Each page gives the 
 | `"failure-tolerance"` | a network keeps a source and a target connected after any `failures` failed links (or parts) | [Failure tolerance (k failures of a network) certificates](kinds/failure-tolerance.md) |
 | `"fault-spread"` | no fault can reach a hazard, given what affects what and the barriers | [Fault-spread certificates](kinds/fault-spread.md) |
 | `"fmea"` | a table of failure modes is complete and every serious mode has an action | [FMEA certificates](kinds/fmea.md) |
+| `"mcdc-coverage"` | a set of test vectors reaches unique-cause modified condition/decision coverage of a Boolean decision | [MC/DC coverage certificates](kinds/mcdc-coverage.md) |
 | `"mix-ups"` | no part fits another's place, none goes in the wrong way round | [Mix-up certificates](kinds/mix-ups.md) |
 | `"operating-range"` | every part is rated for the conditions of the place where it is used | [Operating-range certificates](kinds/operating-range.md) |
 | `"requirements"` | every requirement is shown by passing evidence, or split into requirements that are | [Requirements certificates](kinds/requirements.md) |
@@ -607,6 +608,7 @@ The 487 kinds, by the field of the module that checks them. Each page gives the 
 | `"spares"` | the stocks of spare parts last a period, with the chance asked for | [Spares certificates](kinds/spares.md) |
 | `"testability"` | every fault is seen by at least one test | [Testability certificates](kinds/testability.md) |
 | `"tool-room"` | a tool fits over each bolt: no obstacle in the way, enough height | [Tool-room certificates](kinds/tool-room.md) |
+| `"trace-matrix"` | the items of a life cycle (requirements, design, code, tests) are traced in both directions: nothing is untraced, except what is declared | [Trace matrix certificates](kinds/trace-matrix.md) |
 | `"trade-off"` | no option beats the chosen one on every point | [Trade-off certificates](kinds/trade-off.md) |
 | `"uncertainty-budget"` | the uncertainty of a measurement is within what it needs | [Uncertainty-budget certificates](kinds/uncertainty-budget.md) |
 

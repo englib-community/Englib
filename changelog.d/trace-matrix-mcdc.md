@@ -1,0 +1,2 @@
+- New kind `trace-matrix`: the items of a life cycle (requirements, design, code, tests) are traced in both directions, with derived items and waivers declared and counted, and test statuses checked.
+- New kind `mcdc-coverage`: a set of test vectors reaches unique-cause modified condition/decision coverage of a Boolean decision; the checker evaluates the decision itself and checks each independence pair.

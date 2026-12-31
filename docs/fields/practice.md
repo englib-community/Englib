@@ -19,6 +19,7 @@
 | `Practice.FaultSpread` | faults that spread, and the barriers that stop them | **a closed set with no hazard: no fault reaches a hazard** |
 | `Practice.Grading` | weighted marks | **the weighted mean lies between the lowest and the highest mark** |
 | `Practice.Margin` | factor of safety and margin | **margin ≥ 0 exactly when the demand is within the capacity**; partial factors multiply |
+| `Practice.McDc` | modified condition/decision coverage of a decision | **every condition independently affects the outcome in two of the tests** |
 | `Practice.MixUps` | mistake-proofing: plugs and parts that could be swapped or turned round | **no part fits another's place; none goes in the wrong way round** |
 | `Practice.OperatingRange` | parts rated for where they are used | **every value the place reaches is within the rating** |
 | `Practice.Pareto` | choosing between designs | **best for weights is never beaten everywhere** |
@@ -31,6 +32,7 @@
 | `Practice.Testability` | faults and the tests that see them | **every fault is seen by some test** |
 | `Practice.Tolerance` | stacks of tolerances | statistical stack ≤ worst case |
 | `Practice.ToolRoom` | room for a socket or key over each bolt | **no obstacle in the tool's way, enough height**; checked without comparing every pair |
+| `Practice.TraceMatrix` | trace matrix of a life cycle | **every item traces down and up, or is a declared exception** |
 | `Practice.TradeOff` | trade-offs between options | **no option beats the chosen one on every point** |
 | `Practice.UncertaintyBudget` | measurement uncertainty budgets (GUM) | **expanded uncertainty within the limit, exactly** |
 | `Practice.WaterSupply` | water for a camp or a village | **the taps planned are enough**; the tank lasts the days computed |
