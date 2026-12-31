@@ -16,3 +16,7 @@ and temperature; the efficiency asked by a regulation is data from that regulati
 Schema: [`schemas/transformer-efficiency.schema.json`](../../schemas/transformer-efficiency.schema.json);
 authoritative definitions: `Englib/Core/Elementary/Sqrt.lean`,
 `Englib/Cert/Electrical/TransformerEfficiency.lean`.
+
+<!-- validity -->
+**Range of validity** (`transformer-efficiency`). The numbers `ironLoss`, `copperLoss`, `load` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

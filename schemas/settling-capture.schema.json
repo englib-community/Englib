@@ -46,6 +46,9 @@
     "flowSpeed": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Speed of the water along the tank (m/s)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

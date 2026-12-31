@@ -15,3 +15,7 @@ the force the tyres can pass to the road, and that is another check.
 Schema: [`schemas/tractive-force.schema.json`](../../schemas/tractive-force.schema.json);
 authoritative definitions: `Englib/Automotive/Gearing.lean`,
 `Englib/Cert/Automotive/Tractive.lean`.
+
+<!-- validity -->
+**Range of validity** (`tractive-force`). The numbers `efficiency`, `ratio` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

@@ -41,6 +41,9 @@
     "maxLoss": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Largest heat loss claimed, W/m."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

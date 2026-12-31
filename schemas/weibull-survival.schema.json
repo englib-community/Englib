@@ -42,6 +42,9 @@
       "type": "integer",
       "minimum": 0,
       "description": "Weibull modulus m (a whole number)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

@@ -17,3 +17,7 @@ tank with even flow; turbulence, short-circuiting, scour and flocculation change
 Schema: [`schemas/settling-capture.schema.json`](../../schemas/settling-capture.schema.json);
 authoritative definitions: `Englib/FluidThermal/Fluid/Settling.lean`,
 `Englib/Cert/FluidThermal/SettlingCapture.lean`.
+
+<!-- validity -->
+**Range of validity** (`settling-capture`). The numbers `diameter`, `viscosity`, `flowSpeed` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

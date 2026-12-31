@@ -31,6 +31,9 @@
     "minYield": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Smallest yield stress claimed (MPa)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

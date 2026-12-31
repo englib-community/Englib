@@ -1574,6 +1574,14 @@ class CheckResult:
     raw: dict | None = None
 
     @property
+    def validity(self) -> str | None:
+        """For a kind with measured numbers: ``"in-range"`` when the certificate's ``validity``
+        block holds (the numbers lie in the span of its tests), ``"none"`` when it has no block
+        (the formula is checked, but nothing says it applies here); ``None`` for the other kinds.
+        A certificate outside its range is refused. See ``docs/validation.md``."""
+        return (self.raw or {}).get("validity")
+
+    @property
     def outcome(self) -> str | None:
         """For a refused certificate: ``"not-proved"`` when its evidence (multipliers, a split of
         a box, ...) does not prove its claim but better evidence may, ``"refused"`` otherwise (a

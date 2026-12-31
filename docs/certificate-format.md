@@ -127,6 +127,25 @@ The schemas of the kinds describe the certificate after the replacement: validat
 with file references after `resolve`, or against `common.schema.json#/$defs/arrayFile` where it
 refers to a file.
 
+## Range of validity
+
+A formula that uses measured numbers (a friction, a coefficient of a correlation) holds where
+they were measured. A certificate of such a kind may carry a `validity` block: the tests, and the
+fields of the certificate that they cover.
+
+```json
+"validity": {"fields": ["speed", "slowing", "reaction"],
+             "tests": [{"speed": 8, "slowing": 4, "reaction": 1},
+                       {"speed": 25, "slowing": 6, "reaction": 2}]}
+```
+
+The range is computed from the tests (the lowest and the highest value of each field), and the
+checker refuses the certificate if a field of it lies outside, or if the block leaves out one of
+the fields that the kind needs. `--require-range` also refuses a certificate without a block.
+The JSON line of an accepted certificate has `"validity": "in-range"` or `"none"`. The
+[page on validation](validation.md) says which kinds have such a range and which only check
+arithmetic. Python: `with_validity`.
+
 ## Advice: margins, sensitivity and fixes
 
 Some checks compare one value with a limit: a stopping distance, a stress, a settlement. For

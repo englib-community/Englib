@@ -15,16 +15,23 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, braking_certificate
+from englib_cert import ENGLIB_HOME, check, braking_certificate, with_validity
 
 def car(speed=14, reaction=F(3, 2), slowing=5, distance=45):
     """About 50 km/h on a wet road (m, s)."""
     return braking_certificate(speed=speed, reaction=reaction, slowing=slowing, distance=distance)
 
 
-GOOD = {"braking": car()}
-BAD = {"braking_fast": car(speed=28), "braking_late": car(reaction=3), "braking_ice": car(slowing=1),
-       "braking_sign": car(slowing=0)}
+# Friction, speed and reaction time were measured on a wet road in two tests (invented).
+TESTS = [{"speed": 8, "slowing": 4, "reaction": 1}, {"speed": 25, "slowing": 6, "reaction": 2}]
+
+GOOD = {"braking": car(), "braking_range": with_validity(car(), TESTS)}
+BAD = {"braking_fast": car(speed=28), "braking_late": car(reaction=3),
+       "braking_ice": car(slowing=1), "braking_sign": car(slowing=0),
+       # a speed of 28 m/s was never tested: the stop is short enough, but the friction is not known
+       "braking_range_outside": with_validity(car(speed=28, distance=150), TESTS),
+       # the tests do not say how the reaction time was measured: the block must cover it
+       "braking_range_missing": with_validity(car(), TESTS, fields=["speed", "slowing"])}
 
 
 def main() -> int:

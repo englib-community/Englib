@@ -41,6 +41,9 @@
     "minFlux": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Smallest flux claimed (m/s)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

@@ -1014,6 +1014,9 @@ public import Englib.Cert.Practice.TradeOff
 public import Englib.Cert.Practice.TradeOff.Meaning
 public import Englib.Cert.Practice.UncertaintyBudget
 public import Englib.Cert.Practice.UncertaintyBudget.Meaning
+public import Englib.Cert.Range
+public import Englib.Cert.Range.Meaning
+public import Englib.Cert.Range.Required
 public import Englib.Cert.Registry
 public import Englib.Cert.Resources.CutoffGrade
 public import Englib.Cert.Resources.CutoffGrade.Meaning

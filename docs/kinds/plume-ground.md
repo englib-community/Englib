@@ -17,3 +17,7 @@ regulation that applies and must be cited by whoever writes the certificate.
 
 Schema: [`schemas/plume-ground.schema.json`](../../schemas/plume-ground.schema.json);
 authoritative definitions: `Englib/Environmental/Plume.lean`, `Englib/Cert/Environmental/Plume.lean`.
+
+<!-- validity -->
+**Range of validity** (`plume-ground`). The numbers `spreadY`, `spreadZ`, `wind`, `height` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

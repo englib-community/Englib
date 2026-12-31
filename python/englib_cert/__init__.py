@@ -676,6 +676,7 @@ from ._common import (  # noqa: F401
     table2,
     tan,
     warren_truss,
+    with_validity,
 )
 from .aerospace import (  # noqa: F401
     stall_certificate,

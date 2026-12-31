@@ -31,6 +31,9 @@
     "minTemperature": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Lowest temperature claimed (K above the reference)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

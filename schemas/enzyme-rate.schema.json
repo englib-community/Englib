@@ -31,6 +31,9 @@
     "minRate": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Smallest rate claimed (same unit as vmax)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

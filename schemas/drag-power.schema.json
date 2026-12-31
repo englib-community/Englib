@@ -36,6 +36,9 @@
     "maxPower": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Largest power claimed (W)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

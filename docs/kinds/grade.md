@@ -10,3 +10,7 @@ A `grade` certificate gives the `mass` (kg), `gravity` (m/s²), the `rolling` co
 **What it proves**: `m g (f + s)` is at most the force, so `s ≤ F / (m g) − f` (small grades).
 
 **Inputs refused**: a negative `mass`, `gravity` or `rolling`.
+
+<!-- validity -->
+**Range of validity** (`grade`). The numbers `rolling`, `grade` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

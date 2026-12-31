@@ -27,6 +27,9 @@
     },
     "energy": {
       "$ref": "common.schema.json#/$defs/rat"
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

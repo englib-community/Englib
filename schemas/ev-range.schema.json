@@ -36,6 +36,9 @@
     "minRange": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Smallest range claimed, m."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

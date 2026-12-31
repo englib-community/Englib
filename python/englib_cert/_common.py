@@ -16,6 +16,7 @@ from typing import Sequence
 __all__ = [
     "compact",
     "fraction_text",
+    "with_validity",
     "read_fraction",
     "BOX_GROW_DOUBLINGS",
     "BOX_GROW_STEPS",
@@ -268,6 +269,23 @@ def gauss_solve(A: Sequence[Sequence[Fraction]], b: Sequence[Fraction]) -> list[
 def _rat(x: Fraction | int):
     """A fraction as certificates write it: its short form (``fraction_text``)."""
     return fraction_text(x)
+
+
+def with_validity(cert: dict, tests: Sequence[dict], fields: Sequence[str] | None = None) -> dict:
+    """A copy of a certificate with the range of validity of its measured numbers.
+
+    ``tests`` are the conditions of the tests that measured them: one dictionary per test, with
+    the value that each named field had in it (the certificate's own field names, such as
+    ``{"speed": 8, "slowing": 4}``). ``fields`` are the fields of the certificate that must lie
+    in the span of the tests (by default the names that the tests give). The checker computes the
+    range from the tests, refuses a value outside it, and for a kind with measured numbers
+    refuses a block that leaves one of them out (``docs/validation.md`` lists them). Not
+    every kind takes a block; the others refuse the field.
+    """
+    names = list(fields) if fields is not None else list(dict.fromkeys(k for t in tests for k in t))
+    block = {"fields": names,
+             "tests": [{k: _rat(Fraction(v)) for k, v in t.items()} for t in tests]}
+    return {**cert, "validity": block}
 
 
 def read_fraction(v) -> Fraction:

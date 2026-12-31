@@ -41,6 +41,9 @@
     "power": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Power available at the wheels, W."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

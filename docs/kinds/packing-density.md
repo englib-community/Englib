@@ -15,3 +15,7 @@ is measured on the packing as placed.
 Schema: [`schemas/packing-density.schema.json`](../../schemas/packing-density.schema.json);
 authoritative definitions: `Englib/OtherEngineering/Packing.lean`,
 `Englib/Cert/OtherEngineering/PackingDensity.lean`.
+
+<!-- validity -->
+**Range of validity** (`packing-density`). The numbers `porosity` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

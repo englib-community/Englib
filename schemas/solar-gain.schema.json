@@ -36,6 +36,9 @@
     "maxGain": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Largest gain claimed (W)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

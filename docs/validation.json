@@ -1,0 +1,1683 @@
+{
+ "kinds": {
+  "ac-grid": {
+   "class": "proof"
+  },
+  "ac-power-flow": {
+   "class": "proof"
+  },
+  "activation-times": {
+   "class": "proof"
+  },
+  "adc-resolution": {
+   "class": "law"
+  },
+  "aeration": {
+   "class": "empirical",
+   "range": [
+    "kla",
+    "saturation",
+    "uptake"
+   ]
+  },
+  "air-quality": {
+   "class": "compliance"
+  },
+  "ald": {
+   "class": "empirical",
+   "range": [
+    "growth"
+   ]
+  },
+  "aloha-throughput": {
+   "class": "proof"
+  },
+  "amdahl-speedup": {
+   "class": "proof"
+  },
+  "amplifier": {
+   "class": "law"
+  },
+  "area-metric": {
+   "class": "proof"
+  },
+  "assembly": {
+   "class": "proof"
+  },
+  "assurance-case": {
+   "class": "proof"
+  },
+  "availability": {
+   "class": "proof"
+  },
+  "ballast-capacity": {
+   "class": "law"
+  },
+  "bar-error": {
+   "class": "proof"
+  },
+  "battery-pack": {
+   "class": "empirical"
+  },
+  "beam": {
+   "class": "law"
+  },
+  "bearing": {
+   "class": "empirical",
+   "range": [
+    "rating"
+   ]
+  },
+  "betz-limit": {
+   "class": "law"
+  },
+  "bill": {
+   "class": "law"
+  },
+  "binding-fraction": {
+   "class": "empirical"
+  },
+  "biofilter-load": {
+   "class": "empirical"
+  },
+  "biogas": {
+   "class": "empirical",
+   "range": [
+    "methaneYield",
+    "heatingValue"
+   ]
+  },
+  "bioprint-shear": {
+   "class": "empirical"
+  },
+  "boiler": {
+   "class": "empirical"
+  },
+  "bolts": {
+   "class": "compliance"
+  },
+  "bond-price": {
+   "class": "proof"
+  },
+  "bone-strain": {
+   "class": "empirical"
+  },
+  "box-gap": {
+   "class": "law"
+  },
+  "box-model": {
+   "class": "empirical"
+  },
+  "box-stack": {
+   "class": "law"
+  },
+  "bragg": {
+   "class": "law"
+  },
+  "brake-power": {
+   "class": "empirical"
+  },
+  "braking": {
+   "class": "empirical",
+   "range": [
+    "slowing",
+    "speed",
+    "reaction"
+   ]
+  },
+  "break-even": {
+   "class": "law"
+  },
+  "breguet-range": {
+   "class": "empirical"
+  },
+  "brick-error": {
+   "class": "proof"
+  },
+  "buckling": {
+   "class": "proof"
+  },
+  "budget": {
+   "class": "proof"
+  },
+  "build-time": {
+   "class": "empirical"
+  },
+  "cable": {
+   "class": "law"
+  },
+  "cables": {
+   "class": "law"
+  },
+  "calibration-chain": {
+   "class": "proof"
+  },
+  "calibration-line": {
+   "class": "proof"
+  },
+  "cancer-risk": {
+   "class": "empirical"
+  },
+  "cantilever-frequency": {
+   "class": "law"
+  },
+  "capacity": {
+   "class": "proof"
+  },
+  "capacity-design": {
+   "class": "proof"
+  },
+  "capital-ratio": {
+   "class": "compliance"
+  },
+  "capture-intensity": {
+   "class": "law"
+  },
+  "carbon-abatement": {
+   "class": "law"
+  },
+  "carbon-nitrogen": {
+   "class": "law"
+  },
+  "cardiac-bath-convergence": {
+   "class": "proof"
+  },
+  "cardiac-ep-convergence": {
+   "class": "proof"
+  },
+  "cardiac-output": {
+   "class": "empirical"
+  },
+  "carrier-density": {
+   "class": "empirical"
+  },
+  "cash-flow": {
+   "class": "proof"
+  },
+  "casting-riser": {
+   "class": "empirical",
+   "range": [
+    "factor"
+   ]
+  },
+  "cfg-ambiguous": {
+   "class": "proof"
+  },
+  "cfg-ll1": {
+   "class": "proof"
+  },
+  "cfg-lr1": {
+   "class": "proof"
+  },
+  "cfg-useful": {
+   "class": "proof"
+  },
+  "charge-time": {
+   "class": "empirical"
+  },
+  "chemical-equilibrium": {
+   "class": "empirical"
+  },
+  "chemostat-biomass": {
+   "class": "empirical"
+  },
+  "chip-yield": {
+   "class": "empirical"
+  },
+  "chute-slide": {
+   "class": "law"
+  },
+  "circuit": {
+   "class": "proof"
+  },
+  "circuit-topology": {
+   "class": "proof"
+  },
+  "clash": {
+   "class": "proof"
+  },
+  "clock-bias": {
+   "class": "empirical"
+  },
+  "cnc-program": {
+   "class": "proof"
+  },
+  "cohort-convergence": {
+   "class": "proof"
+  },
+  "column": {
+   "class": "empirical"
+  },
+  "column-capacity": {
+   "class": "empirical"
+  },
+  "combinations": {
+   "class": "proof"
+  },
+  "combustion-air": {
+   "class": "empirical"
+  },
+  "composite-modulus": {
+   "class": "empirical"
+  },
+  "compost": {
+   "class": "empirical"
+  },
+  "compound-return": {
+   "class": "proof"
+  },
+  "concrete-section": {
+   "class": "compliance"
+  },
+  "confinement-energy": {
+   "class": "law"
+  },
+  "conformal-alarm": {
+   "class": "proof"
+  },
+  "conformal-coverage": {
+   "class": "validated"
+  },
+  "conformal-groups": {
+   "class": "validated"
+  },
+  "conformal-risk-control": {
+   "class": "proof"
+  },
+  "conformal-shift-monitor": {
+   "class": "proof"
+  },
+  "containment": {
+   "class": "validated"
+  },
+  "contour": {
+   "class": "law"
+  },
+  "controllability": {
+   "class": "proof"
+  },
+  "conveyor": {
+   "class": "law"
+  },
+  "core-cooling": {
+   "class": "compliance"
+  },
+  "cornering": {
+   "class": "empirical",
+   "range": [
+    "grip",
+    "speed"
+   ]
+  },
+  "cost-index": {
+   "class": "law"
+  },
+  "coulomb-blockade": {
+   "class": "empirical"
+  },
+  "covering-array": {
+   "class": "validated"
+  },
+  "crack": {
+   "class": "empirical",
+   "range": [
+    "shape",
+    "toughness",
+    "stress"
+   ]
+  },
+  "crack-growth": {
+   "class": "empirical",
+   "range": [
+    "toughness"
+   ]
+  },
+  "crash-pulse": {
+   "class": "law"
+  },
+  "creep-strain": {
+   "class": "empirical",
+   "range": [
+    "modulus",
+    "timeConstant",
+    "stress",
+    "time"
+   ]
+  },
+  "crew-duration": {
+   "class": "empirical"
+  },
+  "critical-speeds": {
+   "class": "proof"
+  },
+  "crystal-size": {
+   "class": "empirical"
+  },
+  "ctlti-bounded-real": {
+   "class": "proof"
+  },
+  "ctlti-h2": {
+   "class": "proof"
+  },
+  "ctlti-invariant-ellipsoid": {
+   "class": "proof"
+  },
+  "ctlti-lyapunov": {
+   "class": "proof"
+  },
+  "ctlti-passivity": {
+   "class": "proof"
+  },
+  "ctlti-popov": {
+   "class": "proof"
+  },
+  "ctlti-sector": {
+   "class": "proof"
+  },
+  "curvature-correction": {
+   "class": "empirical"
+  },
+  "cutoff-grade": {
+   "class": "empirical"
+  },
+  "dc-motor-speed": {
+   "class": "empirical",
+   "range": [
+    "constant",
+    "torque"
+   ]
+  },
+  "dc-power-flow": {
+   "class": "proof"
+  },
+  "deadweight": {
+   "class": "law"
+  },
+  "derating": {
+   "class": "compliance"
+  },
+  "design-code": {
+   "class": "compliance"
+  },
+  "design-of-experiments": {
+   "class": "validated"
+  },
+  "detection-limit": {
+   "class": "empirical"
+  },
+  "diafiltration": {
+   "class": "empirical"
+  },
+  "diffusion-time": {
+   "class": "law"
+  },
+  "dimension-chain": {
+   "class": "proof"
+  },
+  "dive-depth": {
+   "class": "law"
+  },
+  "divider": {
+   "class": "law"
+  },
+  "dlti-bounded-real": {
+   "class": "proof"
+  },
+  "dlti-contraction": {
+   "class": "proof"
+  },
+  "dlti-dwell-time": {
+   "class": "proof"
+  },
+  "dlti-dwell-time-disturbance": {
+   "class": "proof"
+  },
+  "dlti-h2": {
+   "class": "proof"
+  },
+  "dlti-invariant-ellipsoid": {
+   "class": "proof"
+  },
+  "dlti-lqr": {
+   "class": "proof"
+  },
+  "dlti-lyapunov": {
+   "class": "proof"
+  },
+  "dlti-passivity": {
+   "class": "proof"
+  },
+  "dlti-sector": {
+   "class": "proof"
+  },
+  "dlti-small-gain": {
+   "class": "proof"
+  },
+  "dlti-switched-invariant-ellipsoid": {
+   "class": "proof"
+  },
+  "dlti-switched-lyapunov": {
+   "class": "proof"
+  },
+  "dose-accumulation": {
+   "class": "empirical"
+  },
+  "dosing": {
+   "class": "empirical"
+  },
+  "downstream-recovery": {
+   "class": "empirical"
+  },
+  "drag-power": {
+   "class": "empirical",
+   "range": [
+    "dragCoefficient",
+    "speed"
+   ]
+  },
+  "draught": {
+   "class": "law"
+  },
+  "drawbar-power": {
+   "class": "empirical"
+  },
+  "drift": {
+   "class": "proof"
+  },
+  "drinking-water": {
+   "class": "compliance"
+  },
+  "drug-loading": {
+   "class": "empirical"
+  },
+  "dry-slope": {
+   "class": "empirical",
+   "range": [
+    "friction",
+    "depth",
+    "gradient"
+   ]
+  },
+  "drying-water": {
+   "class": "law"
+  },
+  "dt-sos-lyapunov": {
+   "class": "proof"
+  },
+  "dye-dilution": {
+   "class": "empirical"
+  },
+  "earned-value": {
+   "class": "empirical"
+  },
+  "eclipse-battery": {
+   "class": "empirical"
+  },
+  "egress-width": {
+   "class": "compliance"
+  },
+  "eirp-limit": {
+   "class": "empirical"
+  },
+  "elastic-brick-error": {
+   "class": "proof"
+  },
+  "elastic-strain": {
+   "class": "law"
+  },
+  "elastic-tri-error": {
+   "class": "proof"
+  },
+  "electrowinning-mass": {
+   "class": "empirical"
+  },
+  "end-of-life": {
+   "class": "empirical"
+  },
+  "endowment-spending": {
+   "class": "law"
+  },
+  "energy-payback": {
+   "class": "law"
+  },
+  "engine-efficiency": {
+   "class": "empirical"
+  },
+  "enzyme-activity": {
+   "class": "empirical"
+  },
+  "enzyme-rate": {
+   "class": "empirical",
+   "range": [
+    "vmax",
+    "km",
+    "substrate"
+   ]
+  },
+  "equations": {
+   "class": "proof"
+  },
+  "equipment-effectiveness": {
+   "class": "law"
+  },
+  "erlang": {
+   "class": "proof"
+  },
+  "error-accumulation": {
+   "class": "proof"
+  },
+  "error-rate-bound": {
+   "class": "proof"
+  },
+  "escape-speed": {
+   "class": "empirical"
+  },
+  "ev-range": {
+   "class": "empirical",
+   "range": [
+    "rolling",
+    "drag",
+    "speed"
+   ]
+  },
+  "evacuation": {
+   "class": "proof"
+  },
+  "expected-loss": {
+   "class": "proof"
+  },
+  "explicit-step": {
+   "class": "proof"
+  },
+  "failure-probability-bound": {
+   "class": "proof"
+  },
+  "failure-rate-bound": {
+   "class": "proof"
+  },
+  "failure-tolerance": {
+   "class": "proof"
+  },
+  "far-field": {
+   "class": "empirical"
+  },
+  "fatigue": {
+   "class": "validated"
+  },
+  "fatigue-history": {
+   "class": "empirical"
+  },
+  "fault-spread": {
+   "class": "proof"
+  },
+  "fault-tree": {
+   "class": "proof"
+  },
+  "feature-control": {
+   "class": "proof"
+  },
+  "feedback-linearization": {
+   "class": "proof"
+  },
+  "fermenter-productivity": {
+   "class": "empirical"
+  },
+  "few-tests-validation": {
+   "class": "validated"
+  },
+  "fibre": {
+   "class": "empirical",
+   "range": [
+    "attenuation",
+    "length"
+   ]
+  },
+  "field-capacity": {
+   "class": "empirical"
+  },
+  "film-thickness": {
+   "class": "empirical"
+  },
+  "fit": {
+   "class": "law"
+  },
+  "fixed-point-controller": {
+   "class": "proof"
+  },
+  "flame-temperature": {
+   "class": "empirical"
+  },
+  "flash": {
+   "class": "empirical"
+  },
+  "float-error-bound": {
+   "class": "proof"
+  },
+  "floating": {
+   "class": "law"
+  },
+  "flow-network-balance": {
+   "class": "proof"
+  },
+  "fmea": {
+   "class": "proof"
+  },
+  "following": {
+   "class": "empirical",
+   "range": [
+    "leaderBraking",
+    "followerBraking",
+    "reaction",
+    "speed"
+   ]
+  },
+  "footing": {
+   "class": "compliance"
+  },
+  "forced-vibration": {
+   "class": "proof"
+  },
+  "formula-cases": {
+   "class": "proof"
+  },
+  "forward-rate": {
+   "class": "law"
+  },
+  "frame": {
+   "class": "law"
+  },
+  "frame-capacity-design": {
+   "class": "proof"
+  },
+  "frame-collapse": {
+   "class": "proof"
+  },
+  "frame-ductile": {
+   "class": "proof"
+  },
+  "frame-removal": {
+   "class": "proof"
+  },
+  "frequency-bands": {
+   "class": "proof"
+  },
+  "frequency-response": {
+   "class": "proof"
+  },
+  "friction-contact": {
+   "class": "proof"
+  },
+  "froude-model": {
+   "class": "law"
+  },
+  "fuel-co2": {
+   "class": "law"
+  },
+  "fuel-range": {
+   "class": "empirical"
+  },
+  "gas-heating": {
+   "class": "empirical"
+  },
+  "gate-budget": {
+   "class": "law"
+  },
+  "gauge-temperature": {
+   "class": "empirical"
+  },
+  "glide-reach": {
+   "class": "empirical"
+  },
+  "grade": {
+   "class": "empirical",
+   "range": [
+    "rolling",
+    "grade"
+   ]
+  },
+  "grid-cascade": {
+   "class": "proof"
+  },
+  "grid-convergence": {
+   "class": "proof"
+  },
+  "ground-sample": {
+   "class": "empirical"
+  },
+  "guccione-stress": {
+   "class": "proof"
+  },
+  "guccione-uniaxial": {
+   "class": "proof"
+  },
+  "hall-petch": {
+   "class": "empirical",
+   "range": [
+    "friction",
+    "coefficient",
+    "grain"
+   ]
+  },
+  "hazard": {
+   "class": "empirical"
+  },
+  "heart-rate-range": {
+   "class": "proof"
+  },
+  "heat-exchanger": {
+   "class": "validated"
+  },
+  "heat-loss": {
+   "class": "empirical",
+   "range": [
+    "cold",
+    "dew"
+   ]
+  },
+  "helmert-fit": {
+   "class": "empirical"
+  },
+  "horizon-range": {
+   "class": "empirical"
+  },
+  "hot-water": {
+   "class": "empirical"
+  },
+  "hover-cushion": {
+   "class": "law"
+  },
+  "hull-girder": {
+   "class": "law"
+  },
+  "hydro-power": {
+   "class": "empirical",
+   "range": [
+    "efficiency",
+    "lossCoefficient",
+    "flow",
+    "grossHead"
+   ]
+  },
+  "implant-share": {
+   "class": "empirical"
+  },
+  "infusion-dose": {
+   "class": "empirical"
+  },
+  "instrument-lag": {
+   "class": "law"
+  },
+  "insurance-pool": {
+   "class": "proof"
+  },
+  "integer-cases": {
+   "class": "proof"
+  },
+  "integer-ranges": {
+   "class": "proof"
+  },
+  "irrigation": {
+   "class": "empirical",
+   "range": [
+    "kc",
+    "et0",
+    "efficiency"
+   ]
+  },
+  "joint-group": {
+   "class": "law"
+  },
+  "joists": {
+   "class": "compliance"
+  },
+  "k-eff-bounds": {
+   "class": "proof"
+  },
+  "k-eff-validation": {
+   "class": "validated"
+  },
+  "lagoon-outflow": {
+   "class": "empirical"
+  },
+  "lake-balance": {
+   "class": "empirical"
+  },
+  "laminate": {
+   "class": "proof"
+  },
+  "landauer": {
+   "class": "law"
+  },
+  "landfill-life": {
+   "class": "empirical"
+  },
+  "langmuir-uptake": {
+   "class": "empirical",
+   "range": [
+    "capacity",
+    "affinity",
+    "concentration"
+   ]
+  },
+  "laplace-pressure": {
+   "class": "empirical"
+  },
+  "lapse-stability": {
+   "class": "empirical"
+  },
+  "lattice-match": {
+   "class": "empirical"
+  },
+  "levelling-loop": {
+   "class": "empirical"
+  },
+  "lifts": {
+   "class": "compliance"
+  },
+  "light-depth": {
+   "class": "empirical"
+  },
+  "light-tie": {
+   "class": "law"
+  },
+  "lighting-count": {
+   "class": "empirical"
+  },
+  "line-loss": {
+   "class": "law"
+  },
+  "linear-system": {
+   "class": "proof"
+  },
+  "link-window": {
+   "class": "proof"
+  },
+  "linkage": {
+   "class": "proof"
+  },
+  "linkage-forces": {
+   "class": "proof"
+  },
+  "lithography-resolution": {
+   "class": "law"
+  },
+  "load-power": {
+   "class": "law"
+  },
+  "loan": {
+   "class": "law"
+  },
+  "logic": {
+   "class": "proof"
+  },
+  "logic-arithmetic": {
+   "class": "proof"
+  },
+  "logic-equivalence": {
+   "class": "proof"
+  },
+  "logic-levels": {
+   "class": "proof"
+  },
+  "logic-property": {
+   "class": "proof"
+  },
+  "logic-schematic": {
+   "class": "proof"
+  },
+  "loop-load": {
+   "class": "law"
+  },
+  "lp-optimal": {
+   "class": "proof"
+  },
+  "machines": {
+   "class": "proof"
+  },
+  "machining-cost": {
+   "class": "empirical"
+  },
+  "main-circuit": {
+   "class": "compliance"
+  },
+  "manufactured-solution": {
+   "class": "proof"
+  },
+  "map-area": {
+   "class": "empirical"
+  },
+  "mass-sensor": {
+   "class": "empirical"
+  },
+  "mealy-equivalence": {
+   "class": "proof"
+  },
+  "measurement-uncertainty": {
+   "class": "proof"
+  },
+  "mercator-scale": {
+   "class": "empirical"
+  },
+  "mesh-quality": {
+   "class": "proof"
+  },
+  "microchannel-flow": {
+   "class": "law"
+  },
+  "mix-ups": {
+   "class": "proof"
+  },
+  "modal-combination": {
+   "class": "proof"
+  },
+  "mode-frequencies": {
+   "class": "proof"
+  },
+  "mode-residuals": {
+   "class": "proof"
+  },
+  "model-references": {
+   "class": "proof"
+  },
+  "mold-part": {
+   "class": "proof"
+  },
+  "monod-growth": {
+   "class": "empirical",
+   "range": [
+    "muMax",
+    "halfSaturation",
+    "substrate"
+   ]
+  },
+  "mooring-wind": {
+   "class": "empirical"
+  },
+  "motion-profile": {
+   "class": "proof"
+  },
+  "muscle-force": {
+   "class": "empirical"
+  },
+  "nasa-credibility": {
+   "class": "compliance"
+  },
+  "net-graph-bounds": {
+   "class": "proof"
+  },
+  "net-graph-deployed": {
+   "class": "proof"
+  },
+  "net-graph-float-bounds": {
+   "class": "proof"
+  },
+  "net-graph-proof": {
+   "class": "proof"
+  },
+  "net-graph-slopes": {
+   "class": "proof"
+  },
+  "neural-loop": {
+   "class": "proof"
+  },
+  "niederer-benchmark": {
+   "class": "proof"
+  },
+  "noise-dose": {
+   "class": "compliance"
+  },
+  "normalized-equation": {
+   "class": "proof"
+  },
+  "nuclear-steel": {
+   "class": "compliance"
+  },
+  "nyquist-rate": {
+   "class": "proof"
+  },
+  "onnx-vnnlib-proof": {
+   "class": "proof"
+  },
+  "operating-range": {
+   "class": "compliance"
+  },
+  "optimal-design": {
+   "class": "validated"
+  },
+  "orbit-period": {
+   "class": "empirical"
+  },
+  "orbit-transfer": {
+   "class": "empirical"
+  },
+  "order-cost": {
+   "class": "empirical"
+  },
+  "order-of-accuracy": {
+   "class": "proof"
+  },
+  "oxide-reduction": {
+   "class": "empirical"
+  },
+  "oxygen-sag": {
+   "class": "empirical"
+  },
+  "packed-bed": {
+   "class": "empirical",
+   "range": [
+    "voidFraction",
+    "particleDiameter",
+    "speed",
+    "density",
+    "viscosity"
+   ]
+  },
+  "packing-density": {
+   "class": "empirical",
+   "range": [
+    "porosity"
+   ]
+  },
+  "paired-comparison": {
+   "class": "proof"
+  },
+  "parcel-area": {
+   "class": "proof"
+  },
+  "particle-diffusion": {
+   "class": "law"
+  },
+  "passage-time": {
+   "class": "empirical"
+  },
+  "pcmm": {
+   "class": "compliance"
+  },
+  "pcr": {
+   "class": "empirical",
+   "range": [
+    "efficiency"
+   ]
+  },
+  "pest-balance": {
+   "class": "empirical"
+  },
+  "photo-overlap": {
+   "class": "empirical"
+  },
+  "pi-groups": {
+   "class": "proof"
+  },
+  "pid": {
+   "class": "proof"
+  },
+  "piezo-stroke": {
+   "class": "empirical"
+  },
+  "pipe-insulation": {
+   "class": "empirical",
+   "range": [
+    "conductivity",
+    "outsideCoefficient",
+    "temperatureDifference"
+   ]
+  },
+  "pipe-loss": {
+   "class": "validated"
+  },
+  "pipe-network": {
+   "class": "proof"
+  },
+  "planet-temperature": {
+   "class": "empirical"
+  },
+  "plastic-collapse": {
+   "class": "proof"
+  },
+  "plate-capacitor": {
+   "class": "law"
+  },
+  "plate-error": {
+   "class": "proof"
+  },
+  "plume-ground": {
+   "class": "empirical",
+   "range": [
+    "spreadY",
+    "spreadZ",
+    "wind",
+    "height"
+   ]
+  },
+  "poiseuille-flow": {
+   "class": "empirical"
+  },
+  "polygon-section": {
+   "class": "proof"
+  },
+  "portfolio-risk": {
+   "class": "proof"
+  },
+  "potential-network": {
+   "class": "proof"
+  },
+  "print-program": {
+   "class": "proof"
+  },
+  "pump": {
+   "class": "validated"
+  },
+  "pv-string": {
+   "class": "empirical",
+   "range": [
+    "beta",
+    "tmin"
+   ]
+  },
+  "quantise-error": {
+   "class": "proof"
+  },
+  "quantized-graph-proof": {
+   "class": "proof"
+  },
+  "quantized-net-bounds": {
+   "class": "proof"
+  },
+  "quantized-net-gap": {
+   "class": "proof"
+  },
+  "queue": {
+   "class": "proof"
+  },
+  "queue-delay": {
+   "class": "proof"
+  },
+  "radiation-loss": {
+   "class": "empirical",
+   "range": [
+    "emissivity",
+    "surface",
+    "surroundings"
+   ]
+  },
+  "radio-link": {
+   "class": "empirical"
+  },
+  "radioactive-decay": {
+   "class": "empirical"
+  },
+  "rain-harvest": {
+   "class": "empirical"
+  },
+  "ramp": {
+   "class": "proof"
+  },
+  "rankine-cycle": {
+   "class": "empirical"
+  },
+  "rc-interaction": {
+   "class": "compliance"
+  },
+  "reactor-conversion": {
+   "class": "empirical"
+  },
+  "reactor-temperature": {
+   "class": "empirical"
+  },
+  "real-rate": {
+   "class": "law"
+  },
+  "recycling": {
+   "class": "empirical"
+  },
+  "recycling-cap": {
+   "class": "empirical"
+  },
+  "regen-energy": {
+   "class": "empirical"
+  },
+  "relu-bounds": {
+   "class": "proof"
+  },
+  "relu-deployed": {
+   "class": "proof"
+  },
+  "relu-equivalence": {
+   "class": "proof"
+  },
+  "relu-float-bounds": {
+   "class": "proof"
+  },
+  "relu-float-gap": {
+   "class": "proof"
+  },
+  "relu-proof": {
+   "class": "proof"
+  },
+  "remediation": {
+   "class": "empirical"
+  },
+  "repetition-code": {
+   "class": "proof"
+  },
+  "requirements": {
+   "class": "proof"
+  },
+  "response-time-jitter": {
+   "class": "proof"
+  },
+  "retaining-wall": {
+   "class": "empirical",
+   "range": [
+    "k",
+    "friction"
+   ]
+  },
+  "reverberation": {
+   "class": "empirical"
+  },
+  "reverse-osmosis": {
+   "class": "empirical",
+   "range": [
+    "permeability",
+    "pressure",
+    "concentration",
+    "temperature"
+   ]
+  },
+  "risk": {
+   "class": "proof"
+  },
+  "risk-informed-credibility": {
+   "class": "compliance"
+  },
+  "risk-reserve": {
+   "class": "law"
+  },
+  "road-power": {
+   "class": "empirical",
+   "range": [
+    "rolling",
+    "drag",
+    "speed"
+   ]
+  },
+  "robust": {
+   "class": "proof"
+  },
+  "rocket-delta-v": {
+   "class": "empirical"
+  },
+  "rocket-thrust": {
+   "class": "empirical"
+  },
+  "rollover-threshold": {
+   "class": "empirical"
+  },
+  "root": {
+   "class": "proof"
+  },
+  "route": {
+   "class": "proof"
+  },
+  "rtd-temperature": {
+   "class": "empirical",
+   "range": [
+    "coefficient",
+    "resistance"
+   ]
+  },
+  "runoff": {
+   "class": "empirical"
+  },
+  "sampling": {
+   "class": "proof"
+  },
+  "savings-goal": {
+   "class": "law"
+  },
+  "scaffold": {
+   "class": "law"
+  },
+  "schedule": {
+   "class": "proof"
+  },
+  "screening-hits": {
+   "class": "empirical"
+  },
+  "servo-tracking": {
+   "class": "proof"
+  },
+  "settling-capture": {
+   "class": "empirical",
+   "range": [
+    "diameter",
+    "viscosity",
+    "flowSpeed"
+   ]
+  },
+  "shaft-strength": {
+   "class": "law"
+  },
+  "shakedown": {
+   "class": "proof"
+  },
+  "silo-pressure": {
+   "class": "empirical",
+   "range": [
+    "friction",
+    "depth"
+   ]
+  },
+  "similitude": {
+   "class": "law"
+  },
+  "single-points": {
+   "class": "proof"
+  },
+  "sliding-mode": {
+   "class": "proof"
+  },
+  "slope-reduction": {
+   "class": "empirical"
+  },
+  "sludge-age": {
+   "class": "empirical"
+  },
+  "smoothing-radius": {
+   "class": "proof"
+  },
+  "solar-efficiency": {
+   "class": "empirical"
+  },
+  "solar-gain": {
+   "class": "empirical",
+   "range": [
+    "shading",
+    "transmittance",
+    "irradiance"
+   ]
+  },
+  "sos-lyapunov": {
+   "class": "proof"
+  },
+  "sos-region": {
+   "class": "proof"
+  },
+  "space-charge": {
+   "class": "empirical"
+  },
+  "space-frame": {
+   "class": "proof"
+  },
+  "spanner-swing": {
+   "class": "proof"
+  },
+  "spares": {
+   "class": "proof"
+  },
+  "sparse-model": {
+   "class": "proof"
+  },
+  "sparse-system": {
+   "class": "proof"
+  },
+  "specific-surface": {
+   "class": "law"
+  },
+  "speedometer-error": {
+   "class": "empirical"
+  },
+  "sprayer": {
+   "class": "empirical"
+  },
+  "spring": {
+   "class": "empirical",
+   "range": [
+    "modulus",
+    "correction",
+    "allowed"
+   ]
+  },
+  "stagnation-temperature": {
+   "class": "empirical"
+  },
+  "stall": {
+   "class": "empirical",
+   "range": [
+    "liftCoefficient",
+    "density",
+    "speed"
+   ]
+  },
+  "state-machine": {
+   "class": "proof"
+  },
+  "static-equilibrium": {
+   "class": "proof"
+  },
+  "steam-generator": {
+   "class": "validated"
+  },
+  "step-response": {
+   "class": "law"
+  },
+  "sterile-release": {
+   "class": "empirical"
+  },
+  "sterilization": {
+   "class": "empirical"
+  },
+  "stiff-tie-mass": {
+   "class": "law"
+  },
+  "stimulus-current": {
+   "class": "empirical"
+  },
+  "storage": {
+   "class": "proof"
+  },
+  "storeys": {
+   "class": "compliance"
+  },
+  "strain-gauge": {
+   "class": "empirical",
+   "range": [
+    "gaugeFactor",
+    "strain"
+   ]
+  },
+  "stream-mix": {
+   "class": "empirical"
+  },
+  "stress-field": {
+   "class": "proof"
+  },
+  "stretch-resistance": {
+   "class": "empirical"
+  },
+  "sustainable-harvest": {
+   "class": "empirical"
+  },
+  "switching-power": {
+   "class": "law"
+  },
+  "testability": {
+   "class": "validated"
+  },
+  "thermal-shock": {
+   "class": "empirical",
+   "range": [
+    "modulus",
+    "expansion",
+    "strength",
+    "jump"
+   ]
+  },
+  "tolerance": {
+   "class": "proof"
+  },
+  "tool-room": {
+   "class": "proof"
+  },
+  "tools": {
+   "class": "proof"
+  },
+  "torsion-box": {
+   "class": "law"
+  },
+  "tractive-force": {
+   "class": "empirical",
+   "range": [
+    "efficiency",
+    "ratio"
+   ]
+  },
+  "trade-off": {
+   "class": "proof"
+  },
+  "trajectory": {
+   "class": "proof"
+  },
+  "transformer-efficiency": {
+   "class": "empirical",
+   "range": [
+    "ironLoss",
+    "copperLoss",
+    "load"
+   ]
+  },
+  "traverse": {
+   "class": "proof"
+  },
+  "treatment-train": {
+   "class": "empirical"
+  },
+  "tree-ensemble-proof": {
+   "class": "proof"
+  },
+  "tri-error": {
+   "class": "proof"
+  },
+  "trilateration": {
+   "class": "proof"
+  },
+  "trim-change": {
+   "class": "law"
+  },
+  "true-airspeed": {
+   "class": "empirical"
+  },
+  "truss-certificate": {
+   "class": "proof"
+  },
+  "truss-design": {
+   "class": "proof"
+  },
+  "truss-stability": {
+   "class": "proof"
+  },
+  "tunnel-current": {
+   "class": "empirical"
+  },
+  "turbine": {
+   "class": "empirical"
+  },
+  "turn-radius": {
+   "class": "empirical"
+  },
+  "ultrasound-echo": {
+   "class": "empirical"
+  },
+  "uncertainty-budget": {
+   "class": "proof"
+  },
+  "unit-consistency": {
+   "class": "proof"
+  },
+  "upwind-courant": {
+   "class": "proof"
+  },
+  "validation-comparison": {
+   "class": "proof"
+  },
+  "variety-reduction": {
+   "class": "proof"
+  },
+  "ventilation-flow": {
+   "class": "empirical"
+  },
+  "venturi-flow": {
+   "class": "empirical",
+   "range": [
+    "dischargeCoefficient",
+    "beta",
+    "pressureDifference"
+   ]
+  },
+  "vessel": {
+   "class": "compliance"
+  },
+  "vibration-decay": {
+   "class": "proof"
+  },
+  "vibration-frequency": {
+   "class": "proof"
+  },
+  "vnnlib-proof": {
+   "class": "proof"
+  },
+  "vortex-shedding": {
+   "class": "empirical",
+   "range": [
+    "strouhal",
+    "diameter"
+   ]
+  },
+  "voyage-fuel": {
+   "class": "empirical"
+  },
+  "wash-stages": {
+   "class": "empirical"
+  },
+  "water": {
+   "class": "empirical"
+  },
+  "wave-speed": {
+   "class": "empirical"
+  },
+  "weibull-survival": {
+   "class": "empirical",
+   "range": [
+    "referenceVolume",
+    "referenceStress",
+    "volume",
+    "stress"
+   ]
+  },
+  "weight-balance": {
+   "class": "proof"
+  },
+  "wet-steam": {
+   "class": "empirical"
+  },
+  "wet-turbine": {
+   "class": "empirical"
+  },
+  "wetland-outflow": {
+   "class": "empirical"
+  },
+  "wheatstone-bridge": {
+   "class": "empirical"
+  },
+  "wood-shrinkage": {
+   "class": "empirical"
+  },
+  "worker-dose": {
+   "class": "compliance"
+  },
+  "yield-balance": {
+   "class": "empirical"
+  }
+ }
+}

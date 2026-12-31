@@ -46,6 +46,9 @@
     "maxPressureDrop": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Largest pressure drop claimed, Pa."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

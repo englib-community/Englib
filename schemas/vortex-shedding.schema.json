@@ -36,6 +36,9 @@
     "margin": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Margin on the frequency (at least 1)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

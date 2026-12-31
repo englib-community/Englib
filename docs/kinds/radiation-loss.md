@@ -18,3 +18,7 @@ convection and conduction are other heat losses. The emissivity is an input.
 Schema: [`schemas/radiation-loss.schema.json`](../../schemas/radiation-loss.schema.json);
 authoritative definitions: `Englib/FluidThermal/Heat/Radiation.lean`, `Englib/Core/Constants.lean`,
 `Englib/Cert/FluidThermal/RadiationLoss.lean`.
+
+<!-- validity -->
+**Range of validity** (`radiation-loss`). The numbers `emissivity`, `surface`, `surroundings` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

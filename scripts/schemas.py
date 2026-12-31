@@ -225,9 +225,9 @@ def main() -> int:
     # The schemas list exactly the fields of the Lean readers.
     if "--lean" in sys.argv:
         lit = json.loads(Path(sys.argv[sys.argv.index("--lean") + 1]).read_text())
-        sets = {x["name"]: set(x["fields"]) - {"kind"} for x in lit}
+        sets = {x["name"]: set(x["fields"]) - {"kind"} for x in lit}   # `validity`: Cert.Range
         for k, f in sorted(kinds.items()):
-            p = set(props[k]) - {"kind"}
+            p = set(props[k]) - {"kind", "validity"}
             if k in READERS:
                 if set().union(*(sets.get(n, set()) for n in READERS[k])) != p:
                     problems.append(f"{f}: fields differ from {', '.join(READERS[k])}")

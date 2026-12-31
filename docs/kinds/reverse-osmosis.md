@@ -18,3 +18,7 @@ The gas constant is an input.
 Schema: [`schemas/reverse-osmosis.schema.json`](../../schemas/reverse-osmosis.schema.json);
 authoritative definitions: `Englib/FluidThermal/Fluid/Osmosis.lean`, `Englib/Core/Constants.lean`,
 `Englib/Cert/FluidThermal/ReverseOsmosis.lean`.
+
+<!-- validity -->
+**Range of validity** (`reverse-osmosis`). The numbers `permeability`, `pressure`, `concentration`, `temperature` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

@@ -14,3 +14,7 @@ class applies.
 Schema: [`schemas/rtd-temperature.schema.json`](../../schemas/rtd-temperature.schema.json);
 authoritative definitions: `Englib/OtherEngineering/Rtd.lean`,
 `Englib/Cert/OtherEngineering/RtdTemperature.lean`.
+
+<!-- validity -->
+**Range of validity** (`rtd-temperature`). The numbers `coefficient`, `resistance` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

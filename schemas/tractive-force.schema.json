@@ -36,6 +36,9 @@
     "minForce": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Smallest force claimed at the wheels (N)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

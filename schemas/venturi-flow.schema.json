@@ -46,6 +46,9 @@
     "maxFlow": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Largest flow claimed, m³/s."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

@@ -36,6 +36,9 @@
     "factor": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Smallest ratio of moduli asked (often 1.2), from the method that applies."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

@@ -9,6 +9,7 @@ public import Englib.Cert.Basic
 public import Englib.Cert.Fields
 public import Englib.Run.Sha256
 public import Englib.Cert.Arrays
+public import Englib.Cert.Range
 
 /-!
 # The command-line checker's driver
@@ -37,13 +38,16 @@ def only (names : List String) (kinds : List (List KindEntry)) : List (List Kind
 
 /-- The first lines of the help text. -/
 def usageHead : String :=
-  "usage: englib-check [--json | --report] [--strict] CERT.json [CERT.json ...]\n" ++
+  "usage: englib-check [--json | --report] [--strict] [--require-range] CERT.json\n" ++
+  "                    [CERT.json ...]\n" ++
   "       englib-check --version\n\n" ++
   "  --json:    one JSON line per certificate\n" ++
   "  --report:  the same, plus the SHA-256 of the file, the Englib version and commit, and the\n" ++
   "             Lean function and type (its proofs) the verdict rests on\n" ++
   "  --strict:  exit status 1 also for a certificate that is right and proves bad news\n" ++
   "             (WARN; \"badNews\" in JSON), such as an alarm or a structure that can move\n" ++
+  "  --require-range: refuse a certificate of a kind with measured numbers that has no\n" ++
+  "             `validity` block (the range of its tests; docs/validation.md)\n" ++
   "  --version: the version (and, for a custom build, its certificate kinds)\n\n" ++
   "Checks Englib certificates (exact rationals):\n"
 
@@ -165,6 +169,11 @@ def bareText (text : String) : String :=
   let s := (text.trimAscii.toString.dropPrefix ": ").toString
   if inBrackets s then ((s.dropPrefix "(").toString.dropSuffix ")").toString else s
 
+/-- The text of a verdict with the note on the range of validity: inside its last bracket if it
+ends with one, after it otherwise. -/
+def noteText (text note : String) : String :=
+  if text.endsWith ")" then (text.dropEnd 1).toString ++ s!"; {note})" else text ++ s!" ({note})"
+
 /-- Check the certificate files named in `args` with the handlers of `kinds` and print one verdict
 per file; `--help` or no file prints the help text. `custom` says that `kinds` is a part of
 Englib's kinds: `--version` and `--report` then list them, and a certificate of another kind of
@@ -183,7 +192,9 @@ def run (kinds : List (List KindEntry)) (args : List String) (custom : Bool := f
   let full := args.contains "--report"
   let json := args.contains "--json" || full
   let strict := args.contains "--strict"
-  let files := args.filter fun a => a != "--json" && a != "--report" && a != "--strict"
+  let requireRange := args.contains "--require-range"
+  let files := args.filter fun a =>
+    a != "--json" && a != "--report" && a != "--strict" && a != "--require-range"
   let commit ← IO.getEnv "ENGLIB_COMMIT"
   if files.isEmpty then
     IO.eprintln (usage kinds)
@@ -202,7 +213,21 @@ def run (kinds : List (List KindEntry)) (args : List String) (custom : Bool := f
       | none => (certKind raw).toOption.getD "truss-equilibrium"
     -- the hash is taken now, so that `report` does not keep the text alive while it is checked
     let sha := if full then Englib.Run.Sha256.hex raw.toUTF8 else ""
-    let report : Report := fun ok fields text => do
+    -- the range of validity (`Englib.Cert.Range`): it can only turn an acceptance into a refusal
+    let ranged := (Range.required.lookup kind).isSome
+    let range : Except String (Option String) :=
+      if raw.contains "\"validity\"" || (requireRange && ranged) then
+        match Json.parse raw with
+        | .ok j => Range.check kind j requireRange
+        | .error _ => pure none
+      else pure none
+    let report : Report := fun ok0 fields0 text0 => do
+      let (ok, fields, text) := match (if ok0 then range else .ok none) with
+        | .error e => (false, [("kind", toJson kind), ("error", toJson e)], s!": {e}")
+        | .ok (some note) => (true, fields0 ++ [("validity", toJson "in-range"),
+            ("validityNote", toJson note)], noteText text0 note)
+        | .ok none => (ok0, if ok0 && ranged then fields0 ++ [("validity", toJson "none")]
+            else fields0, text0)
       unless ok do failed.set true
       let news := if ok then newsOf fields else none
       let fields := match news with

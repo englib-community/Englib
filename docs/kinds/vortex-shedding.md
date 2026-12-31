@@ -21,3 +21,7 @@ checked; the wind speed at the height of the structure comes from the applicable
 Schema: [`schemas/vortex-shedding.schema.json`](../../schemas/vortex-shedding.schema.json);
 authoritative definitions: `Englib/FluidThermal/Fluid/VortexShedding.lean`,
 `Englib/Cert/FluidThermal/Fluid/VortexShedding.lean`.
+
+<!-- validity -->
+**Range of validity** (`vortex-shedding`). The numbers `strouhal`, `diameter` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

@@ -16,3 +16,7 @@ applies gives the factors to use.
 Schema: [`schemas/silo-pressure.schema.json`](../../schemas/silo-pressure.schema.json);
 authoritative definitions: `Englib/OtherEngineering/Silo.lean`,
 `Englib/Cert/OtherEngineering/Silo.lean`.
+
+<!-- validity -->
+**Range of validity** (`silo-pressure`). The numbers `friction`, `depth` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

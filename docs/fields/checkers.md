@@ -903,6 +903,9 @@
 | `Cert.Practice.TradeOff` | [`"trade-off"`](../kinds/trade-off.md) |
 | `Cert.Practice.UncertaintyBudget.Meaning` | Uncertainty-budget certificates: what a verified one means |
 | `Cert.Practice.UncertaintyBudget` | [`"uncertainty-budget"`](../kinds/uncertainty-budget.md) |
+| `Cert.Range.Meaning` | What an accepted range of validity means |
+| `Cert.Range.Required` | The fields that the range of validity of a kind must cover |
+| `Cert.Range` | The range of validity of a certificate |
 | `Cert.Registry` | Registry of certificate kinds |
 | `Cert.Resources.CutoffGrade.Meaning` | Cut-off grade certificates: what a verified one means |
 | `Cert.Resources.CutoffGrade` | [`"cutoff-grade"`](../kinds/cutoff-grade.md) |

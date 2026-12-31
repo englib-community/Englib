@@ -36,6 +36,9 @@
     "modules": {
       "type": "integer",
       "minimum": 0
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

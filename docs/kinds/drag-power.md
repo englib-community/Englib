@@ -14,3 +14,7 @@ fluid. Rolling resistance, drivetrain losses and climbing are other loads.
 Schema: [`schemas/drag-power.schema.json`](../../schemas/drag-power.schema.json);
 authoritative definitions: `Englib/FluidThermal/Fluid/Drag.lean`,
 `Englib/Cert/FluidThermal/DragPower.lean`.
+
+<!-- validity -->
+**Range of validity** (`drag-power`). The numbers `dragCoefficient`, `speed` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->
