@@ -271,7 +271,8 @@ def _rat(x: Fraction | int):
     return fraction_text(x)
 
 
-def with_validity(cert: dict, tests: Sequence[dict], fields: Sequence[str] | None = None) -> dict:
+def with_validity(cert: dict, tests: Sequence[dict], fields: Sequence[str] | None = None,
+                  conditions: dict | None = None) -> dict:
     """A copy of a certificate with the range of validity of its measured numbers.
 
     ``tests`` are the conditions of the tests that measured them: one dictionary per test, with
@@ -280,11 +281,18 @@ def with_validity(cert: dict, tests: Sequence[dict], fields: Sequence[str] | Non
     in the span of the tests (by default the names that the tests give). The checker computes the
     range from the tests, refuses a value outside it, and for a kind with measured numbers
     refuses a block that leaves one of them out (``docs/validation.md`` lists them). Not
-    every kind takes a block; the others refuse the field.
+    every kind takes a block; the others refuse the field. A field may be a list of numbers.
+    ``conditions`` states what the certificate does not contain, such as ``{"temperature": 350}``
+    for an equilibrium constant: the tests then record it too, and the value must lie in their
+    span (that the place of use really has it is evidence you supply).
     """
-    names = list(fields) if fields is not None else list(dict.fromkeys(k for t in tests for k in t))
+    given = set(conditions or {})
+    names = list(fields) if fields is not None else [
+        k for k in dict.fromkeys(k for t in tests for k in t) if k not in given]
     block = {"fields": names,
              "tests": [{k: _rat(Fraction(v)) for k, v in t.items()} for t in tests]}
+    if conditions:
+        block["conditions"] = {k: _rat(Fraction(v)) for k, v in conditions.items()}
     return {**cert, "validity": block}
 
 

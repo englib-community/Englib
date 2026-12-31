@@ -260,7 +260,13 @@
    ]
   },
   "chemical-equilibrium": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "constant"
+   ],
+   "conditions": [
+    "temperature"
+   ]
   },
   "chemostat-biomass": {
    "class": "empirical",
@@ -706,7 +712,7 @@
    "class": "validated"
   },
   "fatigue-history": {
-   "class": "empirical"
+   "class": "validated"
   },
   "fault-spread": {
    "class": "proof"
@@ -761,7 +767,13 @@
    ]
   },
   "flash": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "k"
+   ],
+   "conditions": [
+    "temperature"
+   ]
   },
   "float-error-bound": {
    "class": "proof"
@@ -1473,7 +1485,10 @@
    ]
   },
   "reverberation": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "coefficient"
+   ]
   },
   "reverse-osmosis": {
    "class": "empirical",
@@ -1527,7 +1542,10 @@
    ]
   },
   "runoff": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "coefficient"
+   ]
   },
   "sampling": {
    "class": "proof"

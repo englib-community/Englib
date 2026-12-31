@@ -179,7 +179,7 @@
       }
     },
     "validity": {
-      "description": "The range in which the empirical numbers of a model were measured: the names of fields of the certificate (fields) and, for each test, the value of each of them in that test (tests). The checker refuses the certificate if a named field lies outside the span of the tests (docs/validation.md).",
+      "description": "The range in which the empirical numbers of a model were measured: the names of fields of the certificate (fields) and, for each test, the value of each of them in that test (tests); conditions gives the conditions of use that the certificate does not contain, such as a temperature (docs/validation.md). The checker refuses the certificate if a named field lies outside the span of the tests (docs/validation.md).",
       "type": "object",
       "required": [
         "fields",
@@ -203,6 +203,13 @@
             "additionalProperties": {
               "$ref": "#/$defs/rat"
             }
+          }
+        },
+        "conditions": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/rat"
           }
         }
       }

@@ -1,0 +1,1 @@
+- The range of validity takes lists of numbers and conditions that the certificate does not contain (a temperature): `runoff`, `reverberation`, `flash` and `chemical-equilibrium` have one, 111 kinds in all; `fatigue-history` is listed as validated (its S-N curve refuses a cycle outside it).

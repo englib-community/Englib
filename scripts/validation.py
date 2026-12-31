@@ -62,14 +62,18 @@ def kind_page(kind: str) -> Path | None:
     return None
 
 
-def block(kind: str, fields: list[str]) -> str:
+def block(kind: str, fields: list[str], conditions: list[str]) -> str:
     """The paragraph on the range of validity, for the page of a kind."""
     names = ", ".join(f"`{f}`" for f in fields)
+    extra = (" The block must also state the conditions " +
+             ", ".join(f"`{c}`" for c in conditions) + " (`conditions`: where they were measured). "
+             if conditions else " ")
     return (f"{BEGIN}\n**Range of validity** (`{kind}`). The numbers {names} are measured or "
             "fitted. The certificate may carry a `validity` block, the tests that measured them "
             "(`with_validity` in Python); the checker then refuses it if one of them lies "
             "outside the span of the tests, and `--require-range` refuses a certificate "
-            "without one. See [what each kind validates](../validation.md).\n" + END + "\n")
+            "without one." + extra.rstrip() + " See [what each kind validates](../validation.md).\n"
+            + END + "\n")
 
 
 def with_block(text: str, new: str | None) -> str:
@@ -83,7 +87,7 @@ def with_block(text: str, new: str | None) -> str:
     return text.rstrip("\n") + "\n\n" + new
 
 
-def lean(ranged: dict[str, list[str]]) -> str:
+def lean(ranged: dict[str, tuple[list[str], list[str]]]) -> str:
     """The text of Englib/Cert/Range/Required.lean."""
     out = ["/-", "Copyright (c) 2026 Alter Ego Engineering. All rights reserved.",
            "Released under Apache 2.0 license as described in the file LICENSE.",
@@ -93,11 +97,14 @@ def lean(ranged: dict[str, list[str]]) -> str:
            "-/", "", "@[expose] public section", "",
            "namespace Englib.Cert.Range", "",
            "/-- For each kind with a range of validity: the fields of its certificate whose values",
-           "the tests must cover. A kind that is not here accepts no `validity` block. -/",
-           "def required : List (String × List String) := ["]
+           "the tests must cover, and the conditions (such as a temperature) that the block must",
+           "state. A kind that is not here accepts no `validity` block. -/",
+           "def required : List (String × List String × List String) := ["]
     items = sorted(ranged.items())
     for i, (k, fs) in enumerate(items):
-        text = f'  ("{k}", [' + ", ".join(f'"{f}"' for f in fs) + "])"
+        names = ", ".join(f'"{f}"' for f in fs[0])
+        conds = ", ".join(f'"{c}"' for c in fs[1])
+        text = f'  ("{k}", [{names}], [{conds}])'
         out.append(text + ("," if i < len(items) - 1 else "]"))
     out += ["", "end Englib.Cert.Range", ""]
     return "\n".join(out)
@@ -132,6 +139,10 @@ def page(data: dict[str, dict]) -> str:
               "each field), never declared.",
               "* The fields must include every one listed below for the kind: leaving out the "
               "awkward one is refused.",
+              "* A field may be a list (the coefficients of the surfaces of a site): every number of "
+              "it must lie in the span of the tests. A kind may also need a **condition** that "
+              "the certificate does not contain, such as the temperature of an equilibrium "
+              "constant: the block states it in `conditions`, and it is checked in the same way.",
               "* A certificate of such a kind without a `validity` block is still accepted, "
               "and the checker reports `\"validity\": \"none\"`; with `--require-range` it is "
               "refused.",
@@ -146,6 +157,8 @@ def page(data: dict[str, dict]) -> str:
             for k in names:
                 r = data[k].get("range")
                 cell = ", ".join(f"`{f}`" for f in r) if r else "*not chosen yet*"
+                if data[k].get("conditions"):
+                    cell += "; conditions " + ", ".join(f"`{c}`" for c in data[k]["conditions"])
                 lines.append(f"| `{k}` | {cell} |")
         else:
             lines.append(", ".join(f"`{k}`" for k in names))
@@ -172,9 +185,11 @@ def main() -> int:
             problems.append(f"{k}: only an empirical kind has a range")
         props = json.loads((SCHEMAS / f"{k}.schema.json").read_text())["properties"]
         for f in v.get("range", []):
-            if not str(props.get(f, {}).get("$ref", "")).endswith("/rat"):
-                problems.append(f"{k}: range field {f!r} is not a fraction of its schema")
-    ranged = {k: v["range"] for k, v in data.items() if v.get("range") and k in names}
+            p = props.get(f, {})
+            if not str(p.get("$ref", "")).endswith(("/rat", "/vector")) and p.get("type") != "array":
+                problems.append(f"{k}: range field {f!r} is not a fraction or a list of its schema")
+    ranged = {k: (v["range"], v.get("conditions", [])) for k, v in data.items()
+              if v.get("range") and k in names}
     texts = {LEAN: lean(ranged), PAGE: page(data)}
     for k in names:
         path = SCHEMAS / f"{k}.schema.json"
@@ -195,7 +210,7 @@ def main() -> int:
         if page_ is None:
             continue
         old = page_.read_text()
-        new = with_block(texts.get(page_, old), block(k, ranged[k]) if k in ranged else None)
+        new = with_block(texts.get(page_, old), block(k, *ranged[k]) if k in ranged else None)
         if new != old or page_ in texts:
             texts[page_] = new
     for path, text in texts.items():

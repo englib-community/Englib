@@ -21,11 +21,17 @@ A kind that rests on measured numbers (a friction, a coefficient of a correlatio
 ```
 
 `fields` names fields of the certificate itself; each test gives the value that each of them had
-when the number was measured. The checker builds the point of use from the certificate (nobody
-declares it) and requires it to lie in the hull of the tests, `Validity.InHull`: for every field,
-between the lowest and the highest test, and every field that a test records is given. The fields
-that `Englib.Cert.Range.required` lists for the kind must all be named. Outside the range the
-certificate is refused, with the field and the span of the tests.
+when the number was measured. A field may be a list of numbers (the coefficients of the surfaces
+of a site): then every number of the list must lie in the span of the tests. The checker builds the
+point of use from the certificate (nobody declares it) and requires it to lie in the hull of the
+tests, `Validity.InHull`: for every field, between the lowest and the highest test, and every field
+that a test records is given. Some kinds also need a condition that the certificate does not
+contain, such as the temperature at which an equilibrium constant was measured: the block states
+it in `conditions` (`{"temperature": 350}`), as the pump certificates do, and it is checked in the
+same way; that the place of use really has this condition is evidence that stays with the person
+who states it. The fields and conditions that `Englib.Cert.Range.required` lists for the kind must
+all be named. Outside the range the certificate is refused, with the field and the span of the
+tests.
 
 The check is applied after the kind's own check has accepted the certificate, so it can only turn
 an acceptance into a refusal. `Range.check_sound` (in `Englib.Cert.Range.Meaning`) says what an
@@ -77,19 +83,19 @@ def whyNot (tests : List Point) (a : Point) : String :=
     | some x => s!"the fields do not include {x.1}, which the tests record"
     | none => "the block names no field"
 
-/-- The fields that the tests record are in the point; none of the names is repeated. -/
+/-- None of the names is repeated. -/
 def noRepeat (names : List String) : Bool := names.eraseDups.length == names.length
 
 /-- **The verdict on the `validity` block of a certificate of the kind `kind`.** `j` is the whole
 certificate. `none` when it has no block (and `require` is false); a note when the point of use lies
 in the range of the tests; an error otherwise. -/
 def check (kind : String) (j : Json) (require : Bool) : Except String (Option String) := do
-  let needs := (required.lookup kind).getD []
+  let (needs, needsC) := (required.lookup kind).getD ([], [])
   match j.getObjVal? "validity" with
   | .error _ =>
     if require && !needs.isEmpty then
       throw s!"no range of validity: the certificate needs a validity block with the fields \
-        {", ".intercalate needs}"
+        {", ".intercalate (needs ++ needsC)}"
     else pure none
   | .ok v =>
     if needs.isEmpty then throw s!"the kind {kind} has no range of validity"
@@ -99,12 +105,26 @@ def check (kind : String) (j : Json) (require : Bool) : Except String (Option St
     unless noRepeat names do throw "validity: a field is named twice"
     if let some f := needs.find? fun f => !names.contains f then
       throw s!"validity: the fields must include {f} (the kind needs {", ".intercalate needs})"
-    let a ← names.mapM fun n => do
-      let r ← RatLit.fromJson? (← j.getObjVal? n)
-      if r.den = 0 then throw s!"{n}: denominator 0"
-      pure (n, r.toRat)
+    let conditions ← match v.getObjVal? "conditions" with
+      | .ok c => point c
+      | .error _ => pure []
+    if let some c := needsC.find? fun c => !conditions.any (·.1 == c) then
+      throw s!"validity: the conditions must include {c} (the kind needs         {", ".intercalate needsC})"
+    unless noRepeat (conditions.map (·.1) ++ names) do
+      throw "validity: a name is used twice among the fields and the conditions"
+    let rows ← names.mapM fun n => do
+      let x ← j.getObjVal? n
+      let items ← match x.getArr? with
+        | .ok xs => pure xs.toList
+        | .error _ => pure [x]
+      items.mapM fun item => do
+        let r ← (RatLit.fromJson? item).mapError fun e => s!"validity: the field {n}: {e}"
+        if r.den = 0 then throw s!"{n}: denominator 0"
+        pure (n, r.toRat)
+    let a := rows.flatten ++ conditions
     if inHullB tests a then
-      pure (some s!"inside the range of {tests.length} tests: {", ".intercalate names}")
+      pure (some s!"inside the range of {tests.length} tests: \
+        {", ".intercalate (names ++ conditions.map (·.1))}")
     else throw s!"outside the range of the tests: {whyNot tests a}"
 
 end Englib.Cert.Range

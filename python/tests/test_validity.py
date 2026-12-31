@@ -72,7 +72,8 @@ class EveryRangedKind(unittest.TestCase):
 
     def cases(self):
         kinds = json.loads((ROOT / "docs/validation.json").read_text())["kinds"]
-        ranged = {k: v["range"] for k, v in kinds.items() if v.get("range")}
+        ranged = {k: (v["range"], v.get("conditions", [])) for k, v in kinds.items()
+                  if v.get("range")}
         for f in sorted((ROOT / "examples/certificates").glob("valid_*.json")):
             cert = json.loads(f.read_text())
             fields = ranged.get(cert.get("kind"))
@@ -81,21 +82,48 @@ class EveryRangedKind(unittest.TestCase):
 
     def test_around_and_above(self):
         names, good, bad = [], [], []
-        for name, cert, fields in self.cases():
+        for name, cert, (fields, conditions) in self.cases():
             if not all(f in cert for f in fields):
                 continue
-            v = {f: read_fraction(cert[f]) for f in fields}
-            around = [{f: x / 2 - 1 for f, x in v.items()}, {f: 2 * x + 1 for f, x in v.items()}]
-            above = [{f: x + 1 for f, x in v.items()}, {f: x + 2 for f, x in v.items()}]
+            lists = {f: [read_fraction(x) for x in (cert[f] if isinstance(cert[f], list)
+                                                   else [cert[f]])] for f in fields}
+            low = {f: min(v) for f, v in lists.items()}
+            high = {f: max(v) for f, v in lists.items()}
+            cond = {c: 300 for c in conditions}
+            for c in conditions:
+                low[c] = high[c] = 300
+            around = [{f: x / 2 - 1 for f, x in low.items()},
+                      {f: 2 * x + 1 for f, x in high.items()}]
+            above = [{f: x + 1 for f, x in high.items()}, {f: x + 2 for f, x in high.items()}]
+            above = [{**t, **{c: 300 for c in conditions}} for t in above]
+            around = [{**t, **{c: 300 + 100 * i for c in conditions}}
+                      for i, t in zip((-1, 1), around)]
             names.append(name)
-            good.append(with_validity(cert, around))
-            bad.append(with_validity(cert, above))
+            good.append(with_validity(cert, around, fields, cond))
+            bad.append(with_validity(cert, above, fields, cond))
         self.assertGreater(len(names), 20)
         for name, g, b in zip(names, check(good), check(bad)):
             self.assertTrue(g.ok, f"{name}: {g.error}")
             self.assertFalse(b.ok, name)
             self.assertIn("outside the range", b.error, name)
 
+    def test_a_list_and_a_condition(self):
+        cert = json.loads((ROOT / "examples/certificates/valid_runoff.json").read_text())
+        tests = [{"coefficient": "1/10"}, {"coefficient": "19/20"}]
+        self.assertTrue(check([with_validity(cert, tests)])[0].ok)
+        narrow = [{"coefficient": "1/4"}, {"coefficient": "19/20"}]       # the lawn is 0.2
+        r = check([with_validity(cert, narrow)])[0]
+        self.assertFalse(r.ok)
+        self.assertIn("coefficient = 0.2 is below every test", r.error)
+        flash = json.loads((ROOT / "examples/certificates/valid_flash.json").read_text())
+        ks = [{"k": 3, "temperature": 340}, {"k": "1/5", "temperature": 360}]
+        self.assertTrue(check([with_validity(flash, ks, ["k"], {"temperature": 350})])[0].ok)
+        hot = check([with_validity(flash, ks, ["k"], {"temperature": 400})])[0]
+        self.assertFalse(hot.ok)
+        self.assertIn("temperature = 400 is above every test", hot.error)
+        none = check([with_validity(flash, ks, ["k"])])[0]
+        self.assertFalse(none.ok)
+        self.assertIn("conditions must include temperature", none.error)
 
 if __name__ == "__main__":
     unittest.main()

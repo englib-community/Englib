@@ -6,15 +6,15 @@ A certificate proves a claim about a model. For some kinds the model is only ari
 
 | Class | Kinds | Meaning |
 |---|---|---|
-| `validated` | 15 | has its own tests and range of validity, and refuses use outside it |
-| `empirical` | 112 | uses measured or fitted numbers; `range` says which ones a `validity` block must cover |
+| `validated` | 16 | has its own tests and range of validity, and refuses use outside it |
+| `empirical` | 111 | uses measured or fitted numbers; `range` says which ones a `validity` block must cover |
 | `law` | 131 | the arithmetic of a closed formula, with its assumptions in the documentation |
 | `compliance` | 24 | a case meets a cited rule; the rule is data |
 | `proof` | 205 | a mathematical fact about the data; there is no model to validate |
 
 ## Range of validity for measured numbers
 
-107 of the 112 empirical kinds can carry a `validity` block, and the checker then refuses a certificate whose measured numbers lie outside the tests. Example (a car on a wet road; the friction was measured at speeds from 8 to 25 m/s and decelerations from 4 to 6 m/s²):
+111 of the 111 empirical kinds can carry a `validity` block, and the checker then refuses a certificate whose measured numbers lie outside the tests. Example (a car on a wet road; the friction was measured at speeds from 8 to 25 m/s and decelerations from 4 to 6 m/s²):
 
 ```json
 {
@@ -28,16 +28,17 @@ A certificate proves a claim about a model. For some kinds the model is only ari
 
 * The range is **computed from the tests** (the lowest and the highest value of each field), never declared.
 * The fields must include every one listed below for the kind: leaving out the awkward one is refused.
+* A field may be a list (the coefficients of the surfaces of a site): every number of it must lie in the span of the tests. A kind may also need a **condition** that the certificate does not contain, such as the temperature of an equilibrium constant: the block states it in `conditions`, and it is checked in the same way.
 * A certificate of such a kind without a `validity` block is still accepted, and the checker reports `"validity": "none"`; with `--require-range` it is refused.
 * The range is a box, one field at a time (`Core.Validity`): an unusual combination of usual values is not detected. What the tests measured, and whether they were done well, is evidence that stays with the person who made them.
 
-## `validated` (15)
+## `validated` (16)
 
 Has its own tests and range of validity, and refuses use outside it.
 
-`conformal-coverage`, `conformal-groups`, `containment`, `covering-array`, `design-of-experiments`, `fatigue`, `few-tests-validation`, `heat-exchanger`, `k-eff-validation`, `optimal-design`, `pipe-loss`, `pump`, `steam-generator`, `testability`, `water`
+`conformal-coverage`, `conformal-groups`, `containment`, `covering-array`, `design-of-experiments`, `fatigue`, `fatigue-history`, `few-tests-validation`, `heat-exchanger`, `k-eff-validation`, `optimal-design`, `pipe-loss`, `pump`, `steam-generator`, `testability`, `water`
 
-## `empirical` (112)
+## `empirical` (111)
 
 Uses measured or fitted numbers; `range` says which ones a `validity` block must cover.
 
@@ -59,7 +60,7 @@ Uses measured or fitted numbers; `range` says which ones a `validity` block must
 | `cancer-risk` | `slopeFactor`, `concentration` |
 | `casting-riser` | `factor` |
 | `charge-time` | `efficiency`, `power` |
-| `chemical-equilibrium` | *not chosen yet* |
+| `chemical-equilibrium` | `constant`; conditions `temperature` |
 | `chemostat-biomass` | `muMax`, `halfSaturation`, `yield`, `dilution` |
 | `chip-yield` | `density` |
 | `column` | `volatility` |
@@ -84,12 +85,11 @@ Uses measured or fitted numbers; `range` says which ones a `validity` block must
 | `enzyme-activity` | `rate`, `time` |
 | `enzyme-rate` | `vmax`, `km`, `substrate` |
 | `ev-range` | `rolling`, `drag`, `speed` |
-| `fatigue-history` | *not chosen yet* |
 | `fibre` | `attenuation`, `length` |
 | `field-capacity` | `efficiency`, `speed` |
 | `film-thickness` | `rate`, `time` |
 | `flame-temperature` | `airRatio`, `inletTemperature` |
-| `flash` | *not chosen yet* |
+| `flash` | `k`; conditions `temperature` |
 | `following` | `leaderBraking`, `followerBraking`, `reaction`, `speed` |
 | `fuel-range` | `consumption`, `speed` |
 | `gas-heating` | `t1`, `t2`, `p1`, `p2` |
@@ -127,11 +127,11 @@ Uses measured or fitted numbers; `range` says which ones a `validity` block must
 | `regen-energy` | `efficiency`, `fromSpeed` |
 | `remediation` | `rate`, `time` |
 | `retaining-wall` | `k`, `friction` |
-| `reverberation` | *not chosen yet* |
+| `reverberation` | `coefficient` |
 | `reverse-osmosis` | `permeability`, `pressure`, `concentration`, `temperature` |
 | `road-power` | `rolling`, `drag`, `speed` |
 | `rtd-temperature` | `coefficient`, `resistance` |
-| `runoff` | *not chosen yet* |
+| `runoff` | `coefficient` |
 | `settling-capture` | `diameter`, `viscosity`, `flowSpeed` |
 | `silo-pressure` | `friction`, `depth` |
 | `solar-efficiency` | `irradiance` |
