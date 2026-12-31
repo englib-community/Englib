@@ -34,7 +34,8 @@ never `import Mathlib`. `Core.Units` needs only the dimensions of Physlib, and `
 | **the model and its numbers** | yes | only you can know if they fit the real thing |
 
 A theorem can also be checked without the compiler of Lean, for one design: see [certificate flow](#certificate-flow).
-The [disclaimer](../DISCLAIMER.md) says what no proof covers.
+The [disclaimer](../DISCLAIMER.md) says what no proof covers. For use in a safety process with standards that ask for an assessment of tools, see
+[using englib-check as a verification tool](qualification.md).
 
 ## Kinds of claim
 

@@ -1,0 +1,1 @@
+- `scripts/qualification.py` and `docs/qualification.md`: evidence for assessing englib-check as a verification tool (twelve tool-level tests, every example linked to its kind, its claim and its theorems, a comparison with an earlier run, the gaps); CI runs it and keeps the report.

@@ -44,6 +44,9 @@ def main() -> int:
     c = copy.deepcopy(enzyme)
     c["substrate"] = 0.2
     bad["enzyme_low_substrate"] = c
+    c = copy.deepcopy(purification)
+    c["minOverall"] = "0.8"          # the four steps keep 0.95 * 0.9 * 0.85 * 0.97 = 0.705
+    bad["purification_low_yield"] = c
     c = copy.deepcopy(fermenter)
     c["turnaround"] = 12
     bad["fermenter_slow_turnaround"] = c

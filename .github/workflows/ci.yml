@@ -133,6 +133,12 @@ jobs:
           python3 scripts/check_light.py
       - name: Custom builds of the checker (the same answers, the other kinds refused)
         run: python3 scripts/check_custom.py
+      - name: Qualification evidence (tool-level tests and every example, docs/qualification.md)
+        run: python3 scripts/qualification.py --checker .lake/build/bin/englib-check --out qualification
+      - uses: actions/upload-artifact@v7
+        with:
+          name: qualification-report
+          path: qualification/
 
   action:
     name: Reusable GitHub Action (englib-check)
