@@ -20,6 +20,26 @@ for r in results:
 10 kN of weight, a wing of 16 m², flaps down (lift coefficient 1.6), sea level. At 24 m/s the aircraft would stall. The first certificate is accepted; the second is refused, with the reason. See the other
 [examples by problem](../examples-by-problem.md).
 
+**With the range of its tests.** Numbers that were measured hold where they were
+measured, so the certificate can carry the tests (`with_validity`), and the checker refuses a value
+outside them ([what each kind validates](../validation.md)).
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, with_validity, stall_certificate
+
+tests = [{"liftCoefficient": F(14, 10), "density": F(11, 10), "speed": 25},
+         {"liftCoefficient": F(17, 10), "density": F(13, 10), "speed": 45}]
+
+good = with_validity(stall_certificate(weight=10000, density=F(1225, 1000), area=16, lift_coefficient=F(16, 10), speed=30), tests)
+bad = with_validity(stall_certificate(weight=10000, density=F(1225, 1000), area=16, lift_coefficient=F(16, 10), speed=60), tests)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+The lift coefficient was measured in tests at 25 to 45 m/s. An approach at 30 m/s is inside the range; 60 m/s is above the stall speed but beyond what the tests show.
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Aerospace.AirData` | airspeed from the pitot tube | **up high, the true airspeed is above the indicated one**; both give the same dynamic pressure |

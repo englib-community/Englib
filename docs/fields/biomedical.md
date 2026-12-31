@@ -20,6 +20,26 @@ for r in results:
 A dose of 10 mg/L, with 40 % to 60 % left when the next dose comes, stays between 6 and 25 mg/L. A dose of 12 goes above the upper limit. The first certificate is accepted; the second is refused, with the reason. See the other
 [examples by problem](../examples-by-problem.md).
 
+**With the range of its tests.** Numbers that were measured hold where they were
+measured, so the certificate can carry the tests (`with_validity`), and the checker refuses a value
+outside them ([what each kind validates](../validation.md)).
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, with_validity, dosing_certificate
+
+tests = [{"dose": 8, "keepLow": F(35, 100), "keepHigh": F(55, 100)},
+         {"dose": 11, "keepLow": F(45, 100), "keepHigh": F(65, 100)}]
+
+good = with_validity(dosing_certificate(dose=10, keep_low=F(2, 5), keep_high=F(3, 5), after=3, low=6, high=25), tests)
+bad = with_validity(dosing_certificate(dose=10, keep_low=F(1, 2), keep_high=F(3, 5), after=3, low=6, high=25), tests)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+The fractions that stay in the body were measured on patients, with doses of 8 to 11 mg/L. The first plan is inside the range. The second counts on 50 % being left at the trough, more than any test measured.
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Biomedical.ActionPotential` | activation time, action potential duration and conduction velocity from traces | **each is the first crossing of the interpolated trace**; velocity within tolerance |

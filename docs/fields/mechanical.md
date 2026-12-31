@@ -24,6 +24,26 @@ for r in results:
 A coil of 30 mm under 200 N, wire of 4 mm (N, mm): the stress is allowed. With a wire of 3 mm it is not. The first certificate is accepted; the second is refused, with the reason. See the other
 [examples by problem](../examples-by-problem.md).
 
+**With the range of its tests.** Numbers that were measured hold where they were
+measured, so the certificate can carry the tests (`with_validity`), and the checker refuses a value
+outside them ([what each kind validates](../validation.md)).
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, with_validity, spring_certificate
+
+tests = [{"modulus": 78000, "correction": F(11, 10), "allowed": 350},
+         {"modulus": 82000, "correction": F(13, 10), "allowed": 450}]
+
+good = with_validity(spring_certificate(force=200, coil=30, wire=5, turns=8, modulus=80000, correction=F(6, 5), allowed=400, room=30), tests)
+bad = with_validity(spring_certificate(force=200, coil=30, wire=5, turns=8, modulus=80000, correction=F(6, 5), allowed=600, room=30), tests)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+The shear modulus, the correction factor and the allowed stress come from tests of the wire. An allowed stress of 400 is inside their range; 600 is higher than any test.
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Mechanical.Acoustics` | adding noise levels in decibels | **two equal sources: +10 log₁₀ 2 dB**; doubling the distance: −20 log₁₀ 2 dB |

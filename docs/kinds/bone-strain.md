@@ -15,3 +15,7 @@ between bones; the loading history matters too.
 Schema: [`schemas/bone-strain.schema.json`](../../schemas/bone-strain.schema.json);
 authoritative definitions: `Englib/Biomedical/Mechanostat.lean`,
 `Englib/Cert/Biomedical/BoneStrain.lean`.
+
+<!-- validity -->
+**Range of validity** (`bone-strain`). The numbers `modulus`, `stress` are measured or fitted. The certificate may carry a `validity` block, the tests that measured them (`with_validity` in Python); the checker then refuses it if one of them lies outside the span of the tests, and `--require-range` refuses a certificate without one. See [what each kind validates](../validation.md).
+<!-- /validity -->

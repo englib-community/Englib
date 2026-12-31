@@ -31,6 +31,9 @@
     "high": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Upper end of the band."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

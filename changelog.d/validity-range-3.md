@@ -1,0 +1,1 @@
+- The field pages of docs/fields/ show, for eight fields, a certificate with the range of its tests; the range now covers 107 kinds and `docs/validation.md` was corrected again.

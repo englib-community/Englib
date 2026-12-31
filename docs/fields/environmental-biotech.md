@@ -20,6 +20,26 @@ for r in results:
 1000 kg of solids a day give the 10 000 MJ that were promised; 900 kg do not. The first certificate is accepted; the second is refused, with the reason. See the other
 [examples by problem](../examples-by-problem.md).
 
+**With the range of its tests.** Numbers that were measured hold where they were
+measured, so the certificate can carry the tests (`with_validity`), and the checker refuses a value
+outside them ([what each kind validates](../validation.md)).
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, with_validity, biogas_certificate
+
+tests = [{"methaneYield": F(25, 100), "heatingValue": 35},
+         {"methaneYield": F(35, 100), "heatingValue": 37}]
+
+good = with_validity(biogas_certificate(solids=1000, methane_yield=F(3, 10), heating_value=36, energy=10000), tests)
+bad = with_validity(biogas_certificate(solids=1000, methane_yield=F(3, 10), heating_value=40, energy=10000), tests)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+The methane yield and the heating value were measured on samples of the feed. A heating value of 36 is inside the range of the samples; 40 is higher than any of them.
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `EnvironmentalBiotech.Biofilter` | residence time and loading of a biofilter | **the loading is the concentration over the residence time** |

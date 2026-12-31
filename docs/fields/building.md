@@ -24,6 +24,28 @@ for r in results:
 Walls, roof and windows made of layers (W, m, °C). A heating of 3000 W is too small on a day at -10 °C. The first certificate is accepted; the second is refused, with the reason. See the other
 [examples by problem](../examples-by-problem.md).
 
+**With the range of its tests.** Numbers that were measured hold where they were
+measured, so the certificate can carry the tests (`with_validity`), and the checker refuses a value
+outside them ([what each kind validates](../validation.md)).
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, with_validity, heat_loss_certificate
+
+wall = (100, F(13, 100), F(1, 25), [(F(1, 5), 1), (F(1, 5), F(1, 25))])
+roof = (80, F(1, 10), F(1, 25), [(F(3, 10), F(1, 25))])
+window = (15, F(13, 100), F(1, 25), [(F(1, 50), F(1, 25))])
+tests = [{"cold": -15, "dew": 8}, {"cold": -5, "dew": 14}]
+
+good = with_validity(heat_loss_certificate([wall, roof, window], room=20, cold=-10, extra=60, heating=9000, dew=12), tests)
+bad = with_validity(heat_loss_certificate([wall, roof, window], room=20, cold=-25, extra=60, heating=9000, dew=6), tests)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+The tests of the walls were done between -15 and -5 degrees outside. The design day of -10 is inside the range; -25 is colder than any test (the heating is enough and the walls stay dry, but they were never tested so cold).
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Building.Clash` | clash detection in building models (BIM) | **two boxes share a point exactly when they overlap on every axis** |

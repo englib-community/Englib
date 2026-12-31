@@ -57,7 +57,10 @@
    "class": "proof"
   },
   "battery-pack": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "current"
+   ]
   },
   "beam": {
    "class": "law"
@@ -82,7 +85,7 @@
    ]
   },
   "biofilter-load": {
-   "class": "empirical"
+   "class": "law"
   },
   "biogas": {
    "class": "empirical",
@@ -114,7 +117,11 @@
    "class": "proof"
   },
   "bone-strain": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "modulus",
+    "stress"
+   ]
   },
   "box-gap": {
    "class": "law"
@@ -219,7 +226,7 @@
    "class": "proof"
   },
   "cardiac-output": {
-   "class": "empirical"
+   "class": "law"
   },
   "carrier-density": {
    "class": "law"
@@ -292,7 +299,10 @@
    "class": "proof"
   },
   "column": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "volatility"
+   ]
   },
   "column-capacity": {
    "class": "empirical",
@@ -304,13 +314,13 @@
    "class": "proof"
   },
   "combustion-air": {
-   "class": "empirical"
+   "class": "law"
   },
   "composite-modulus": {
    "class": "law"
   },
   "compost": {
-   "class": "empirical"
+   "class": "law"
   },
   "compound-return": {
    "class": "proof"
@@ -430,7 +440,10 @@
    "class": "proof"
   },
   "curvature-correction": {
-   "class": "empirical"
+   "class": "empirical",
+   "range": [
+    "refraction"
+   ]
   },
   "cutoff-grade": {
    "class": "empirical",
@@ -564,7 +577,7 @@
    "class": "compliance"
   },
   "drug-loading": {
-   "class": "empirical"
+   "class": "law"
   },
   "dry-slope": {
    "class": "empirical",
@@ -581,7 +594,7 @@
    "class": "proof"
   },
   "dye-dilution": {
-   "class": "empirical"
+   "class": "law"
   },
   "earned-value": {
    "class": "law"
@@ -708,7 +721,7 @@
    "class": "proof"
   },
   "fermenter-productivity": {
-   "class": "empirical"
+   "class": "law"
   },
   "few-tests-validation": {
    "class": "validated"
@@ -888,7 +901,7 @@
    ]
   },
   "helmert-fit": {
-   "class": "empirical"
+   "class": "proof"
   },
   "horizon-range": {
    "class": "law"
@@ -915,10 +928,10 @@
    ]
   },
   "implant-share": {
-   "class": "empirical"
+   "class": "law"
   },
   "infusion-dose": {
-   "class": "empirical"
+   "class": "law"
   },
   "instrument-lag": {
    "class": "law"
@@ -972,7 +985,7 @@
    "class": "law"
   },
   "landfill-life": {
-   "class": "empirical"
+   "class": "law"
   },
   "langmuir-uptake": {
    "class": "empirical",
@@ -989,7 +1002,7 @@
    "class": "law"
   },
   "lattice-match": {
-   "class": "empirical"
+   "class": "law"
   },
   "levelling-loop": {
    "class": "law"
@@ -1529,7 +1542,7 @@
    "class": "proof"
   },
   "screening-hits": {
-   "class": "empirical"
+   "class": "law"
   },
   "servo-tracking": {
    "class": "proof"
@@ -1568,7 +1581,7 @@
    "class": "law"
   },
   "sludge-age": {
-   "class": "empirical"
+   "class": "law"
   },
   "smoothing-radius": {
    "class": "proof"
@@ -1623,7 +1636,7 @@
    "class": "law"
   },
   "sprayer": {
-   "class": "empirical"
+   "class": "law"
   },
   "spring": {
    "class": "empirical",
@@ -1657,10 +1670,10 @@
    "class": "law"
   },
   "sterile-release": {
-   "class": "empirical"
+   "class": "law"
   },
   "sterilization": {
-   "class": "empirical"
+   "class": "law"
   },
   "stiff-tie-mass": {
    "class": "law"
@@ -1817,7 +1830,7 @@
    "class": "proof"
   },
   "ventilation-flow": {
-   "class": "empirical"
+   "class": "law"
   },
   "venturi-flow": {
    "class": "empirical",
@@ -1857,10 +1870,10 @@
    "class": "law"
   },
   "water": {
-   "class": "empirical"
+   "class": "validated"
   },
   "wave-speed": {
-   "class": "empirical"
+   "class": "law"
   },
   "weibull-survival": {
    "class": "empirical",
@@ -1875,7 +1888,7 @@
    "class": "proof"
   },
   "wet-steam": {
-   "class": "empirical"
+   "class": "law"
   },
   "wet-turbine": {
    "class": "empirical",

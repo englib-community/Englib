@@ -48,6 +48,9 @@
     "minHours": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Shortest running time claimed (h)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

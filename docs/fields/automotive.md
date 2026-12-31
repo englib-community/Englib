@@ -20,6 +20,26 @@ for r in results:
 14 m/s (about 50 km/h), a reaction time of 1.5 s, a slowing of 5 m/s² on a wet road, 45 m to the obstacle. At 28 m/s the same car does not stop in time. The first certificate is accepted; the second is refused, with the reason. See the other
 [examples by problem](../examples-by-problem.md).
 
+**With the range of its tests.** Numbers that were measured hold where they were
+measured, so the certificate can carry the tests (`with_validity`), and the checker refuses a value
+outside them ([what each kind validates](../validation.md)).
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, with_validity, braking_certificate
+
+tests = [{"speed": 8, "slowing": 4, "reaction": 1},
+         {"speed": 25, "slowing": 6, "reaction": 2}]
+
+good = with_validity(braking_certificate(speed=14, reaction=F(3, 2), slowing=5, distance=45), tests)
+bad = with_validity(braking_certificate(speed=28, reaction=F(3, 2), slowing=5, distance=150), tests)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+The friction, the speeds and the reaction times were measured in two tests. A car at 14 m/s is inside their range. At 28 m/s the stop would be short enough, but nobody measured the friction at that speed, so the certificate is refused.
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Automotive.Braking` | stopping a car | **stops in time** |

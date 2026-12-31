@@ -31,6 +31,9 @@
     "maxCorrection": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Largest correction claimed (m)."
+    },
+    "validity": {
+      "$ref": "common.schema.json#/$defs/validity"
     }
   }
 }

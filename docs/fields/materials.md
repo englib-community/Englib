@@ -20,6 +20,26 @@ for r in results:
 A jump of 90 K stays below the strength of 300 MPa; a jump of 120 K breaks the plate. The first certificate is accepted; the second is refused, with the reason. See the other
 [examples by problem](../examples-by-problem.md).
 
+**With the range of its tests.** Numbers that were measured hold where they were
+measured, so the certificate can carry the tests (`with_validity`), and the checker refuses a value
+outside them ([what each kind validates](../validation.md)).
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, with_validity, thermal_shock_certificate
+
+tests = [{"modulus": 280 * 10**9, "expansion": F(7, 10**6), "strength": 280 * 10**6, "jump": 60},
+         {"modulus": 320 * 10**9, "expansion": F(9, 10**6), "strength": 320 * 10**6, "jump": 100}]
+
+good = with_validity(thermal_shock_certificate(modulus=300 * 10**9, expansion=F(8, 10**6), poisson=F(22, 100), jump=90, strength=300 * 10**6), tests)
+bad = with_validity(thermal_shock_certificate(modulus=300 * 10**9, expansion=F(8, 10**6), poisson=F(22, 100), jump=50, strength=300 * 10**6), tests)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+The ceramic was tested with jumps of 60 to 100 K. A jump of 90 K is inside; 50 K would be milder, but the plate was never tested at it, so the strength measured may not apply.
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Materials.Ceramics` | brittle materials | larger parts are weaker |

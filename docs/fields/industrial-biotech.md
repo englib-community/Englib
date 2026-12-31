@@ -20,6 +20,26 @@ for r in results:
 Saturation 7.5 mg/L and at least 2 mg/L wanted. With an uptake of 400 the tank keeps it; with 600 the oxygen runs short. The first certificate is accepted; the second is refused, with the reason. See the other
 [examples by problem](../examples-by-problem.md).
 
+**With the range of its tests.** Numbers that were measured hold where they were
+measured, so the certificate can carry the tests (`with_validity`), and the checker refuses a value
+outside them ([what each kind validates](../validation.md)).
+
+```python
+from fractions import Fraction as F
+from englib_cert import check, with_validity, aeration_certificate
+
+tests = [{"kla": 80, "saturation": 7, "uptake": 300},
+         {"kla": 150, "saturation": 8, "uptake": 500}]
+
+good = with_validity(aeration_certificate(kla=100, saturation=F(15, 2), uptake=400, minimum=2), tests)
+bad = with_validity(aeration_certificate(kla=200, saturation=F(15, 2), uptake=400, minimum=2), tests)
+results = check([good, bad])
+for r in results:
+    print(r.verdict if r.ok else "REFUSED: " + r.error)
+```
+
+The transfer coefficient was measured at 80 to 150 per hour. A tank at 100 is inside the range; a claim at 200 would give more oxygen, but the coefficient was never measured there.
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `IndustrialBiotech.Aeration` | oxygen for cells in a fermenter | **the cells get enough oxygen exactly when their demand is below `kLa C*`** |
