@@ -1,1 +1,1 @@
-- `signal-requirement`: past-time operators `once` and `historically`, for requirements such as "the valve opens only if a command was seen in the last second".
+- `signal-requirement`: past-time operators `once`, `historically` and `since`, for requirements such as "the valve opens only if a command was seen in the last second".

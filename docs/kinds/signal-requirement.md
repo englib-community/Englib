@@ -21,8 +21,9 @@ requirement or not, and the checker says which, with exact fractions.
 
 Operators: `atLeast`, `atMost` (`signal`, `value`), `not`, `and`, `or` (`of`), `implies` (`if`,
 `then`), `always`, `eventually` (`from`, `to`, `of`), `once` and `historically` (the same, looking
-back: `from` and `to` are times before) and `until` (`from`, `to`, `hold`, `reach`: `reach` is met
-in the window and `hold` is true until then). The requirement is read at the first sample time.
+back: `from` and `to` are times before), `until` (`from`, `to`, `hold`, `reach`: `reach` is met
+in the window and `hold` is true until then) and `since` (the same, looking back: `reach` was met
+in the window and `hold` has been true from then on). The requirement is read at the first sample time.
 
 **Two readings.** Without `rate`, the claim is about the samples only: a short spike between two
 of them is not seen, and the verdict says so. With a `rate` for every signal (the most it changes
@@ -43,8 +44,7 @@ Python: `signal_requirement_certificate(times, signals, requirement, rates=None,
 The checking time grows as the number of samples times the size of the requirement, up to a
 logarithm.
 
-**What it does not cover.** That the sensors read the true values and the clock is right; the past
-operator "since"; requirements on several signals at once other than by combining conditions on each.
+**What it does not cover.** That the sensors read the true values and the clock is right; requirements on several signals at once other than by combining conditions on each.
 
 The logic: O. Maler and D. Nickovic, *Monitoring temporal properties of continuous signals*,
 FORMATS 2004; the margin: A. Donzé and O. Maler, *Robust satisfaction of temporal logic over

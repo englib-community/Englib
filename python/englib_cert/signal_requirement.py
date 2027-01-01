@@ -44,7 +44,7 @@ def signal_requirement_certificate(times, signals: dict, requirement: dict, rate
     ``requirement`` is a tree of ``{"op": ...}``:
     ``atLeast`` and ``atMost`` (``signal``, ``value``); ``not`` (``of``); ``and`` and ``or``
     (``of``, a list); ``implies`` (``if``, ``then``); ``always`` and ``eventually`` (``from``,
-    ``to``, ``of``); ``once`` and ``historically`` (the same, looking back); ``until`` (``from``, ``to``, ``hold``, ``reach``).
+    ``to``, ``of``); ``once`` and ``historically`` (the same, looking back); ``until`` (``from``, ``to``, ``hold``, ``reach``) and ``since`` (the same, looking back).
 
     Numbers may be integers, fractions, strings or floats (read as the decimal they print as).
     The checker decides; a requirement that is neither shown to hold nor to be violated is

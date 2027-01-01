@@ -34,6 +34,8 @@ inductive Formula where
   | once (a b : Rat) (f : Formula)
   /-- `f` at every time from `a` to `b` earlier. -/
   | historically (a b : Rat) (f : Formula)
+  /-- `g` at some time from `a` to `b` earlier, and `f` from then until now. -/
+  | since (a b : Rat) (f g : Formula)
   /-- `g` at some time from `a` to `b` later, and `f` from now until then. -/
   | upTo (a b : Rat) (f g : Formula)
 
@@ -136,6 +138,14 @@ def Cells.upToFails (c : Cells) (a b : Rat) (fFails fFailsNo gFails : Row) (j : 
       decide (i = j) || decide (c.l i ≤ x) || gFails.all first (min last i)
     else gFails.all first last)
 
+/-- The record run backwards: time `t` becomes `−t`, and the last cell comes first. -/
+def Cells.mirror (c : Cells) : Cells :=
+  { m := c.m, l := fun j => -c.r (c.m - 1 - j), r := fun j => -c.l (c.m - 1 - j), stop := -c.l 0,
+    lo := fun i j => c.lo i (c.m - 1 - j), hi := fun i j => c.hi i (c.m - 1 - j) }
+
+/-- A row read backwards. -/
+def Cells.flip (c : Cells) (a : Row) : Row := Row.of c.m fun j => a.get (c.m - 1 - j)
+
 /-- For every cell: is the requirement shown to hold at all its times, and to fail at all its
 times, each by the margin `margin`? -/
 def Cells.eval (c : Cells) (margin : Rat) : Formula → Row × Row
@@ -181,6 +191,19 @@ def Cells.eval (c : Cells) (margin : Rat) : Formula → Row × Row
     (Row.of c.m fun j =>
         decide (c.l 0 ≤ c.l j - b) && c.everywhere p.1 (c.l j - b) (c.r j - a),
      Row.of c.m fun j => c.somewhere p.2 no (c.r j - b) (c.l j - a))
+  | .since a b f g =>
+    -- "since" is "until" on the record run backwards
+    let p := c.eval margin f
+    let q := c.eval margin g
+    let d := c.mirror
+    let f1 := c.flip p.1
+    let g1 := c.flip q.1
+    let f2 := c.flip p.2
+    let g2 := c.flip q.2
+    let g1No := d.negate g1
+    let f2No := d.negate f2
+    (c.flip (Row.of d.m fun j => d.upToHolds a b f1 g1 g1No j),
+     c.flip (Row.of d.m fun j => d.upToFails a b f2 f2No g2 j))
   | .upTo a b f g =>
     let p := c.eval margin f
     let q := c.eval margin g
@@ -197,7 +220,7 @@ def Formula.forward : Formula → Bool
   | .and f g | .or f g => f.forward && g.forward
   | .always a _ f | .eventually a _ f | .once a _ f | .historically a _ f =>
     decide (0 ≤ a) && f.forward
-  | .upTo a _ f g => decide (0 ≤ a) && f.forward && g.forward
+  | .since a _ f g | .upTo a _ f g => decide (0 ≤ a) && f.forward && g.forward
 
 /-- A record: sample times and the values of each signal at them. -/
 structure Record where

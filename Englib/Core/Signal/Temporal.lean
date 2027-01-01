@@ -31,7 +31,7 @@ signals* (2004); the margin is a claimed lower bound of the robustness of A. Don
 O. Maler, *Robust satisfaction of temporal logic over real-valued signals* (2010).
 
 What it does not cover: that the sensor reads the true value; that the clock is right; a signal
-that changes faster than the stated rate; the past-time operator "since".
+that changes faster than the stated rate.
 
 ## Field
 
@@ -74,6 +74,11 @@ def meaning : Formula → ℝ → Prop × Prop
   | .historically a b f => fun t =>
     (start ≤ t - b ∧ ∀ s ∈ D, t - b ≤ s → s ≤ t - a → (meaning f s).1,
      ∃ s ∈ D, t - b ≤ s ∧ s ≤ t - a ∧ (meaning f s).2)
+  | .since a b f g => fun t =>
+    (∃ s ∈ D, t - b ≤ s ∧ s ≤ t - a ∧ (meaning g s).1 ∧
+        ∀ u ∈ D, s ≤ u → u ≤ t → (meaning f u).1,
+     start ≤ t - b ∧ ∀ s ∈ D, t - b ≤ s → s ≤ t - a →
+        (meaning g s).2 ∨ ∃ u ∈ D, s ≤ u ∧ u ≤ t ∧ (meaning f u).2)
   | .upTo a b f g => fun t =>
     (∃ s ∈ D, t + a ≤ s ∧ s ≤ t + b ∧ (meaning g s).1 ∧
         ∀ u ∈ D, t ≤ u → u ≤ s → (meaning f u).1,
@@ -308,6 +313,60 @@ lemma Cells.upToFails_sound (hf : c.Fits D x) {pf pg : ℕ → Bool} {fNo : Row}
       · have h1 : (c.l i : ℝ) ≤ c.l k := by exact_mod_cast hf.l_mono i k hki hk
         exact later hij (le_trans h1 hl)
 
+/-! ### The record run backwards -/
+
+lemma Cells.mirror_fits (hf : c.Fits D x) :
+    c.mirror.Fits (Neg.neg ⁻¹' D) fun t i => x (-t) i where
+  l_le_r j hj := by
+    replace hj : j < c.m := hj
+    exact neg_le_neg (hf.l_le_r _ (by omega))
+  l_mono i j hij hj := by
+    replace hj : j < c.m := hj
+    exact neg_le_neg (hf.r_mono _ _ (by omega) (by omega))
+  r_mono i j hij hj := by
+    replace hj : j < c.m := hj
+    exact neg_le_neg (hf.l_mono _ _ (by omega) (by omega))
+  r_le_l i j hij hj := by
+    replace hj : j < c.m := hj
+    exact neg_le_neg (hf.r_le_l _ _ (by omega) (by omega))
+  times t := by
+    rw [Set.mem_preimage, hf.times]
+    constructor
+    · rintro ⟨j, hj, h1, h2⟩
+      refine ⟨c.m - 1 - j, show c.m - 1 - j < c.m by omega, ?_⟩
+      have e : c.m - 1 - (c.m - 1 - j) = j := by omega
+      simp only [Cells.mirror, e, Rat.cast_neg]
+      exact ⟨by linarith, by linarith⟩
+    · rintro ⟨j, hj, h1, h2⟩
+      replace hj : j < c.m := hj
+      simp only [Cells.mirror, Rat.cast_neg] at h1 h2
+      exact ⟨c.m - 1 - j, by omega, by linarith, by linarith⟩
+  lo_le i j t hj h1 h2 := by
+    replace hj : j < c.m := hj
+    simp only [Cells.mirror, Rat.cast_neg] at h1 h2
+    exact hf.lo_le i _ (-t) (by omega) (by linarith) (by linarith)
+  le_hi i j t hj h1 h2 := by
+    replace hj : j < c.m := hj
+    simp only [Cells.mirror, Rat.cast_neg] at h1 h2
+    exact hf.le_hi i _ (-t) (by omega) (by linarith) (by linarith)
+
+/-- A claim about the record is a claim about the record run backwards. -/
+lemma Cells.claims_mirror {p : ℕ → Bool} {P : ℝ → Prop} (h : c.Claims (Row.of c.m p) P) :
+    c.mirror.Claims (c.flip (Row.of c.m p)) fun t => P (-t) := by
+  refine c.mirror.claims_of fun j hj hp t h1 h2 => ?_
+  replace hj : j < c.m := hj
+  simp only [Cells.mirror, Rat.cast_neg] at h1 h2
+  exact (h _ hp).2 (-t) (by linarith) (by linarith)
+
+/-- And back. -/
+lemma Cells.claims_flip {p : ℕ → Bool} {P : ℝ → Prop}
+    (h : c.mirror.Claims (Row.of c.m p) fun t => P (-t)) : c.Claims (c.flip (Row.of c.m p)) P := by
+  refine c.claims_of fun j hj hp t h1 h2 => ?_
+  have e : c.m - 1 - (c.m - 1 - j) = j := by omega
+  have := (h _ hp).2 (-t) (by simp only [Cells.mirror, e, Rat.cast_neg]; linarith)
+    (by simp only [Cells.mirror, e, Rat.cast_neg]; linarith)
+  simpa using this
+
 /-- **Soundness**: on a record that fits the signals, what the evaluation claims for a cell is
 true at all its times. -/
 theorem Cells.sound (hf : c.Fits D x) (f : Formula) (hw : f.forward = true) :
@@ -399,6 +458,34 @@ theorem Cells.sound (hf : c.Fits D x) (f : Formula) (hw : f.forward = true) :
     · obtain ⟨s, hs, h1, h2, hP⟩ := c.somewhere_sound hf f2 h
       push_cast at h1 h2
       exact ⟨s, hs, by linarith, by linarith, hP⟩
+  | since a b f g ihf ihg =>
+    simp only [Formula.forward, Bool.and_eq_true, decide_eq_true_eq] at hw
+    obtain ⟨f1, f2⟩ := ihf hw.1.2
+    obtain ⟨g1, g2⟩ := ihg hw.2
+    obtain ⟨pf1, hf1⟩ := (c.eval_made margin f).1
+    obtain ⟨pf2, hf2⟩ := (c.eval_made margin f).2
+    obtain ⟨pg1, hg1⟩ := (c.eval_made margin g).1
+    obtain ⟨pg2, hg2⟩ := (c.eval_made margin g).2
+    rw [hf1] at f1
+    rw [hf2] at f2
+    rw [hg1] at g1
+    rw [hg2] at g2
+    have hm := Cells.mirror_fits hf
+    simp only [Cells.eval, hf1, hf2, hg1, hg2]
+    refine ⟨Cells.claims_flip (c.mirror.claims_of fun j hj h t ht ht' => ?_),
+      Cells.claims_flip (c.mirror.claims_of fun j hj h t ht ht' => ?_)⟩
+    · obtain ⟨s, hs, h1, h2, hQ, hP⟩ := c.mirror.upToHolds_sound hm (Cells.claims_mirror f1)
+        (Cells.claims_mirror g1) hj h ht ht'
+      refine ⟨-s, hs, by linarith, by linarith, hQ, fun u hu hsu hut => ?_⟩
+      have := hP (-u) (by simpa using hu) (by linarith) (by linarith)
+      simpa only [neg_neg, holds] using this
+    · obtain ⟨hstop, hall⟩ := c.mirror.upToFails_sound hm (Cells.claims_mirror f2)
+        (Cells.claims_mirror g2) hw.1.1 hj h ht ht'
+      simp only [Cells.mirror, Rat.cast_neg] at hstop
+      refine ⟨by linarith, fun s hs h1 h2 => ?_⟩
+      rcases hall (-s) (by simpa using hs) (by linarith) (by linarith) with hQ | ⟨u, hu, h3, h4, hP⟩
+      · exact Or.inl (by simpa only [neg_neg, fails] using hQ)
+      · exact Or.inr ⟨-u, hu, by linarith, by linarith, hP⟩
   | upTo a b f g ihf ihg =>
     simp only [Formula.forward, Bool.and_eq_true, decide_eq_true_eq] at hw
     obtain ⟨f1, f2⟩ := ihf hw.1.2

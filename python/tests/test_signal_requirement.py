@@ -88,6 +88,19 @@ class Past(unittest.TestCase):
         self.assertEqual(self.answer([0, 1, 1, 0], "historically").verdict,
                          "requirement-violated")
 
+    def test_since(self):
+        """The level has stayed high since a start command."""
+        def answer(level):
+            requirement = {"op": "since", "from": 0, "to": 3,
+                           "hold": at_least("level", 1), "reach": at_least("command", 1)}
+            requirement = window("eventually", 3, 3, requirement)
+            signals = {"command": [0, 1, 0, 0], "level": level}
+            result = check([signal_requirement_certificate([0, 1, 2, 3], signals, requirement)])[0]
+            return result.verdict if result.ok else result.error
+
+        self.assertEqual(answer([0, 1, 1, 1]), HOLDS)
+        self.assertEqual(answer([1, 1, 0, 1]), VIOLATED)
+
 
 if __name__ == "__main__":
     unittest.main()
