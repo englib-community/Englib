@@ -1,0 +1,1 @@
+- `tet-error`: faces that lose heat to the air (`exchange`: what flows in is a coefficient times the difference from the temperature outside). The bound and the range for a quantity of interest hold with them, also for a part with no fixed face. Python: the argument `exchange` of `tet_fem` and `tet_error_certificate`, and `tet_film`; example `heat_sink.py`.

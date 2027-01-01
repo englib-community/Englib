@@ -1,7 +1,8 @@
 """Finite elements on a mesh of tetrahedra, and the ``tet-error`` certificate.
 
 The model: ``-div (a grad u) + c u = f`` in a solid made of tetrahedra, for example steady heat in a
-part. Each face on the surface has a fixed value, a given inflow, or is insulated. ``tet_fem``
+part. Each face on the surface has a fixed value, a given inflow, exchanges heat with the air, or is
+insulated. ``tet_fem``
 solves it with linear elements (floats, not trusted). ``tet_error_certificate`` turns its answer, or
 the node values of any other solver with linear elements, into a certificate. The Lean checker then
 proves a bound on the energy of the error (``Englib.Core.FiniteElement.Tet``); ``tet_goal`` adds a
@@ -11,12 +12,15 @@ A mesh is a list of ``nodes`` ``(x, y, z)`` and a list of ``tetrahedra``: four n
 order with a signed volume above 0 (``tet_orient`` puts them so). Face ``i`` of a tetrahedron is the
 one opposite its corner ``i``; a face is named ``(tetrahedron, i)``.
 
-What the surface does is given in two arguments:
+What the surface does is given in three arguments:
 
 * ``fixed``: a list of ``{"faces": [...], "value": v}``, with an optional ``"slope": [sx, sy, sz]``
   for a value that changes linearly: ``v + sx x + sy y + sz z``;
 * ``inflow``: a dict ``{face: amount}``, the amount that enters through that face (for heat, a
-  power). ``tet_spread`` shares a total out over several faces.
+  power). ``tet_spread`` shares a total out over several faces;
+* ``exchange``: a dict ``{face: (h, outside)}``: what enters is ``h (outside - u)``, for heat lost
+  to the air at the temperature ``outside``. ``h`` is for the whole face: the film coefficient times
+  the area. ``tet_film`` gives it for several faces.
 
 Every other face on the surface is insulated.
 """
@@ -34,6 +38,7 @@ __all__ = [
     "tet_boundary",
     "tet_error_certificate",
     "tet_fem",
+    "tet_film",
     "tet_goal",
     "tet_grid",
     "tet_orient",
@@ -134,6 +139,21 @@ def tet_boundary(tetrahedra):
     return sorted(f[0] for f in _faces_by_nodes(tetrahedra).values() if len(f) == 1)
 
 
+def tet_film(nodes, tetrahedra, faces, film, outside, digits=9):
+    """A dict for ``exchange``: the ``faces`` lose heat to surroundings at ``outside``, with the
+    coefficient ``film`` per unit of area. The coefficient of each face, ``film`` times its area, is
+    rounded to ``digits`` digits."""
+    out = {}
+    for k, i in faces:
+        a, b, c = (tuple(float(v) for v in nodes[tetrahedra[k][j]]) for j in _FACE[i])
+        n = _cross(_minus(b, a), _minus(c, a))
+        h = float(film) * math.sqrt(_dot(n, n)) / 2
+        if h <= 0:
+            raise ValueError("film: must be above 0")
+        out[(k, i)] = (Fraction(f"{h:.{digits - 1}e}"), read_fraction(outside))
+    return out
+
+
 def tet_spread(nodes, tetrahedra, faces, total, digits=9):
     """The inflow ``total`` shared out over ``faces`` in proportion to their areas: a dict for
     ``inflow``. The shares are rounded, and add up to ``total`` exactly."""
@@ -178,7 +198,7 @@ def _fixed_values(nodes, tetrahedra, fixed):
     return held
 
 
-def _fem(P, tetrahedra, A, C, F, held, inflow, L=None):
+def _fem(P, tetrahedra, A, C, F, held, inflow, L=None, exchange=None):
     """Node values of the linear finite element solution (floats)."""
     held = {nd: float(v) for nd, v in held.items()}
     free = [nd for nd in range(len(P)) if nd not in held]
@@ -209,6 +229,18 @@ def _fem(P, tetrahedra, A, C, F, held, inflow, L=None):
             row = col.get(tetrahedra[k][j])
             if row is not None:
                 rhs[row] += float(q) / 3
+    for (k, i), h in (exchange or {}).items():
+        on = [tetrahedra[k][j] for j in _FACE[i]]
+        for p in on:
+            row = col.get(p)
+            if row is None:
+                continue
+            for q in on:
+                v = float(h) / 12 * (2 if p == q else 1)
+                if q in col:
+                    K[row][col[q]] = K[row].get(col[q], 0.0) + v
+                else:
+                    rhs[row] -= v * held[q]
     used = {nd for t in tetrahedra for nd in t}
     for nd in free:
         if nd not in used:
@@ -218,14 +250,24 @@ def _fem(P, tetrahedra, A, C, F, held, inflow, L=None):
 
 
 def tet_fem(*, nodes, tetrahedra, a, f, fixed, inflow=None, c=0, a_cells=None, c_cells=None,
-            f_cells=None):
-    """Linear finite elements for ``-div (a grad u) + c u = f``. ``fixed`` and ``inflow`` say what
-    the surface does (see the module's docstring). Returns the value at each node (floats)."""
+            f_cells=None, exchange=None):
+    """Linear finite elements for ``-div (a grad u) + c u = f``. ``fixed``, ``inflow`` and
+    ``exchange`` say what the surface does (see the module's docstring). Returns the value at each
+    node (floats)."""
     n = len(tetrahedra)
     P = [tuple(Fraction(v) for v in p) for p in nodes]
     held = _fixed_values(P, tetrahedra, fixed)
     return _fem(P, tetrahedra, _cells(a, a_cells, n), _cells(c, c_cells, n),
-                _cells(f, f_cells, n), held, dict(inflow or {}))
+                _cells(f, f_cells, n), held, *_entering(inflow, exchange))
+
+
+def _entering(inflow, exchange):
+    """``(amounts, None, coefficients)`` for ``_fem``: what enters each face if ``u`` is 0 there,
+    and the exchange coefficients."""
+    amount = dict(inflow or {})
+    coef = {x: read_fraction(h) for x, (h, _) in (exchange or {}).items()}
+    amount.update({x: coef[x] * read_fraction(v) for x, (_, v) in (exchange or {}).items()})
+    return amount, None, coef
 
 
 # ---------------------------------------------------------------------------------------------
@@ -237,9 +279,10 @@ class _Mesh:
     """The mesh and the model of a certificate, as fractions, with what the two problems (the
     solution and its dual) share."""
 
-    def __init__(self, P, tetrahedra, A, C, fixed, given):
+    def __init__(self, P, tetrahedra, A, C, fixed, given, exchange=None):
         self.P, self.T, self.A, self.C = P, tetrahedra, A, C
         self.fixed, self.given = fixed, given        # sets of faces
+        self.exchange = exchange or {}               # {face: coefficient}
         self.n = len(tetrahedra)
         self.corner = [[P[nd] for nd in t] for t in tetrahedra]
         self.J = [_six_volumes(Q) for Q in self.corner]
@@ -259,9 +302,10 @@ class _Mesh:
             if len(at) == 2:
                 self.other[at[0]], self.other[at[1]] = at[1], at[0]
             self.faces.append(at)
-        # A tree of tetrahedra grown from the fixed faces, to make the balance exact.
+        # A tree of tetrahedra grown from the faces where any flow may leave (those that are fixed
+        # or exchange), to make the balance exact.
         self.parent, self.order = {}, []
-        for k, i in sorted(fixed):
+        for k, i in sorted(set(fixed) | set(self.exchange)):
             if k not in self.parent:
                 self.parent[k] = (self.face_id[(k, i)], None)
                 self.order.append(k)
@@ -273,18 +317,22 @@ class _Mesh:
                     self.order.append(o[0])
         if len(self.order) < self.n:
             k = next(k for k in range(self.n) if k not in self.parent)
-            raise ValueError(f"tetrahedron {k}: this part of the solid has no fixed face")
+            raise ValueError(f"tetrahedron {k}: this part of the solid has no face that is "
+                             "fixed or exchanges")
 
     def flows(self, U, load, inflow, L, digits):
         """The flows of a balanced field close to ``a grad u_h - L``: exactly ``load[k]`` out of
-        each tetrahedron, exactly the given inflows, the same on both sides of a shared face."""
+        each tetrahedron, exactly the given inflows, the same on both sides of a shared face.
+        For a face that exchanges, ``inflow`` holds what would enter if ``u`` were 0."""
         n, faces = self.n, self.faces
         out = [[Fraction(0)] * 4 for _ in range(n)]
         for (k, i), q in inflow.items():
-            out[k][i] = q                            # what `a grad u` sends out is what enters
+            if (k, i) not in self.exchange:
+                out[k][i] = q                        # what `a grad u` sends out is what enters
         # The simplest field with flows x (Raviart–Thomas) has, per tetrahedron, the energy
         # x . M x; the flows sought minimise the energy of the mismatch, under the balance.
         local, target = [], []
+        self.wanted = {}
         for k in range(n):
             Q, J = self.floats[k], float(self.J[k])
             m = [sum(p[j] for p in Q) / 4 for j in range(3)]
@@ -298,6 +346,12 @@ class _Mesh:
             fld = [float(self.A[k]) * grad[j] - float(L[k][j]) for j in range(3)]
             # The integral of the target field against each basis field, over a.
             b = [2 / J * J / 6 / float(self.A[k]) * _dot(fld, _minus(m, Q[r])) for r in range(4)]
+            for i in range(4):                       # the mismatch with the exchange, over h
+                if (k, i) in self.exchange:
+                    M[i][i] += 1 / float(self.exchange[(k, i)])
+                    want = self.entering(U, inflow, (k, i))
+                    self.wanted[(k, i)] = sum(want) / 3
+                    b[i] += sum(want) / 3 / float(self.exchange[(k, i)])
             local.append(M)
             target.append((b, [_dot(fld, v) / 2 for v in N]))
         x = self._closest(local, target, load, out)
@@ -359,6 +413,9 @@ class _Mesh:
         for at in self.faces:
             est = [sg * target[k][1][i] for sg, (k, i) in zip((1, -1), at)]
             w = [local[k][i][i] for k, i in at]
+            if at[0] in self.exchange:               # two targets: the slope, and the exchange
+                w1 = 1 / float(self.exchange[at[0]])
+                est, w = [est[0], self.wanted[at[0]]], [w[0] - w1, w1]
             guess.append(sum(e * v for e, v in zip(est, w)) / sum(w))
             weight.append(1 / sum(w))
         Lap = [{} for _ in range(n)]
@@ -372,14 +429,24 @@ class _Mesh:
         return [guess[r] + weight[r] * sum(sg * lam[k] for sg, (k, _) in zip((1, -1), at))
                 for r, at in enumerate(self.faces)]
 
+    def entering(self, U, inflow, x):
+        """What enters a face that exchanges, from the values of ``u_h`` at its three corners
+        (floats, for the whole face)."""
+        q, h = float(inflow.get(x, 0)), float(self.exchange[x])
+        return [q - h * float(U[self.T[x[0]][j]]) for j in _FACE[x[1]]]
+
     def load(self, U, F):
         """The integral of ``c u_h - f`` over each tetrahedron: what must flow out."""
         return [self.J[k] / 6 * ((self.C[k] * sum(U[nd] for nd in self.T[k]) / 4
                                   if self.C[k] else 0) - F[k]) for k in range(self.n)]
 
-    def eta2(self, U, out, L):
-        """The bound ``Σ ∫ |σ - a grad u_h|² / a`` (floats)."""
+    def eta2(self, U, out, L, inflow):
+        """The bound ``Σ ∫ |σ - a grad u_h|² / a``, plus the mismatch on the faces that exchange
+        (floats)."""
         total = 0.0
+        for x, h in self.exchange.items():
+            miss = [float(out[x[0]][x[1]]) - v for v in self.entering(U, inflow, x)]
+            total += (sum(v * v for v in miss) + sum(miss) ** 2) / 12 / float(h)
         for k in range(self.n):
             Q, J, a = self.floats[k], float(self.J[k]), float(self.A[k])
             u, w = [float(U[nd]) for nd in self.T[k]], [float(v) for v in out[k]]
@@ -435,12 +502,12 @@ def _bound(eta2):
 
 
 def tet_error_certificate(*, nodes, tetrahedra, a, f, U, fixed, inflow=None, c=0, a_cells=None,
-                          c_cells=None, f_cells=None, tol=None, digits=9) -> dict:
+                          c_cells=None, f_cells=None, exchange=None, tol=None, digits=9) -> dict:
     """A ``tet-error`` certificate for ``-div (a grad u) + c u = f``, from the values ``U`` of a
     linear finite element solution at the nodes (``tet_fem`` gives them, or any other solver).
-    ``fixed`` and ``inflow`` say what the surface does (see the module's docstring); every other
-    face on the surface is written as insulated. ``f`` is constant, everywhere or on each
-    tetrahedron (``f_cells``).
+    ``fixed``, ``inflow`` and ``exchange`` say what the surface does (see the module's docstring);
+    every other face on the surface is written as insulated. ``f`` is constant, everywhere or on
+    each tetrahedron (``f_cells``).
 
     The certificate holds, besides the node values, how much of a *balanced* flux goes through each
     face: the field of the simplest kind (Raviart–Thomas) closest to ``a grad u_h`` that carries the
@@ -459,24 +526,31 @@ def tet_error_certificate(*, nodes, tetrahedra, a, f, U, fixed, inflow=None, c=0
     fixed = [{"faces": sorted(tuple(x) for x in g["faces"]), "value": fr(g["value"]),
               "slope": [fr(v) for v in g.get("slope", (0, 0, 0))]} for g in fixed]
     inflow = {tuple(x): fr(q) for x, q in (inflow or {}).items()}
+    exchange = {tuple(x): (read_fraction(h), read_fraction(v))
+                for x, (h, v) in (exchange or {}).items()}
     held_faces = {x for g in fixed for x in g["faces"]}
     bnd = set(tet_boundary(tetrahedra))
-    if not held_faces:
-        raise ValueError("at least one face must be fixed")
-    if held_faces & set(inflow):
-        raise ValueError(f"faces both fixed and with an inflow: {sorted(held_faces & set(inflow))}")
-    if (held_faces | set(inflow)) - bnd:
-        raise ValueError(f"not on the surface: {sorted((held_faces | set(inflow)) - bnd)}")
-    insulated = bnd - held_faces - set(inflow)
+    if not held_faces and not exchange:
+        raise ValueError("at least one face must be fixed or exchange")
+    given = [held_faces, set(inflow), set(exchange)]
+    twice = {x for r in range(3) for s in range(r) for x in given[r] & given[s]}
+    if twice:
+        raise ValueError(f"faces in two of fixed, inflow and exchange: {sorted(twice)}")
+    if set().union(*given) - bnd:
+        raise ValueError(f"not on the surface: {sorted(set().union(*given) - bnd)}")
+    if any(h <= 0 for h, _ in exchange.values()):
+        raise ValueError("exchange: the coefficients must be above 0")
+    insulated = bnd - set().union(*given)
     held = _fixed_values(P, tetrahedra, fixed)
     if len(U) != len(P):
         raise ValueError(f"need one value per node ({len(P)}), got {len(U)}")
     Uq = [held.get(nd, fr(v)) for nd, v in enumerate(U)]
-    M = _Mesh(P, tetrahedra, A, C, held_faces, insulated | set(inflow))
+    enter, _, coef = _entering(inflow, exchange)
+    M = _Mesh(P, tetrahedra, A, C, held_faces, insulated | set(inflow), coef)
     zero = [(0, 0, 0)] * n
-    out = M.flows(Uq, M.load(Uq, F), inflow, zero, digits)
+    out = M.flows(Uq, M.load(Uq, F), enter, zero, digits)
     if tol is None:
-        tol = _bound(M.eta2(Uq, out, zero))
+        tol = _bound(M.eta2(Uq, out, zero, enter))
     cert = {"kind": "tet-error",
             "nodes": [[_rat(v) for v in p] for p in P],
             "tetrahedra": tetrahedra,
@@ -490,6 +564,9 @@ def tet_error_certificate(*, nodes, tetrahedra, a, f, U, fixed, inflow=None, c=0
             "tol": _rat(read_fraction(tol))}
     if inflow:
         cert["inflow"] = [{"face": list(x), "value": _rat(q)} for x, q in sorted(inflow.items())]
+    if exchange:
+        cert["exchange"] = [{"face": list(x), "value": _rat(h), "outside": _rat(v)}
+                            for x, (h, v) in sorted(exchange.items())]
     if insulated:
         cert["insulated"] = [list(x) for x in sorted(insulated)]
     if any(v != A[0] for v in A):
@@ -529,23 +606,27 @@ def tet_goal(cert, *, weight=None, weight_slope=None, face_weight=None, digits=9
     held = {tuple(x) for g in cert["fixed"] for x in g["faces"]}
     given = {tuple(e["face"]): read_fraction(e["value"]) for e in cert.get("inflow", [])}
     given.update({tuple(x): Fraction(0) for x in cert.get("insulated", [])})
+    coef = {tuple(e["face"]): read_fraction(e["value"]) for e in cert.get("exchange", [])}
+    enter = dict(given)
+    enter.update({tuple(e["face"]): coef[tuple(e["face"])] * read_fraction(e["outside"])
+                  for e in cert.get("exchange", [])})
     W = [fr(v) for v in weight] if weight is not None else [Fraction(0)] * n
     WL = ([tuple(fr(v) for v in w) for w in weight_slope] if weight_slope is not None
           else [(Fraction(0),) * 3] * n)
     WF = {tuple(x): fr(v) for x, v in (face_weight or {}).items()}
     if len(W) != n or len(WL) != n:
         raise ValueError(f"need one weight per tetrahedron ({n})")
-    if set(WF) - set(given):
-        raise ValueError(f"face_weight: not faces with an inflow or insulated: "
-                         f"{sorted(set(WF) - set(given))}")
-    M = _Mesh(P, T, A, C, held, set(given))
+    if set(WF) - set(enter):
+        raise ValueError(f"face_weight: fixed faces, or not on the surface: "
+                         f"{sorted(set(WF) - set(enter))}")
+    M = _Mesh(P, T, A, C, held, set(given), coef)
     nodes_held = {T[k][j]: 0 for k, i in held for j in _FACE[i]}
     Z = [fr(v) if nd not in nodes_held else Fraction(0)
-         for nd, v in enumerate(_fem(P, T, A, C, W, nodes_held, WF, WL))]
+         for nd, v in enumerate(_fem(P, T, A, C, W, nodes_held, WF, WL, coef))]
     out = M.flows(Z, M.load(Z, W), WF, WL, digits)
-    tol_dual = _bound(M.eta2(Z, out, WL))
+    tol_dual = _bound(M.eta2(Z, out, WL, WF))
     U = [read_fraction(v) for v in cert["u"]]
-    est = _estimate(M, U, Z, F, W, WL, given, WF)
+    est = _estimate(M, U, Z, F, W, WL, enter, WF)
     half = read_fraction(cert["tol"]) * tol_dual
     room = max(abs(est), half) * Fraction(1, 10 ** 12)     # the checker rounds each share
     lo = Fraction(math.floor((est - half - room) * 10 ** digits), 10 ** digits)
@@ -574,6 +655,9 @@ def _estimate(M, U, Z, F, W, WL, inflow, WF):
         total += vol * (W[k] * su / 4 + _dot(WL[k], gu) + F[k] * sz / 4 - M.A[k] * _dot(gu, gz))
         if M.C[k]:
             total -= M.C[k] * vol / 20 * (sum(p * q for p, q in zip(u, z)) + su * sz)
+    for (k, i), h in M.exchange.items():
+        u, z = ([v[M.T[k][j]] for j in _FACE[i]] for v in (U, Z))
+        total -= h * (sum(p * q for p, q in zip(u, z)) + sum(u) * sum(z)) / 12
     for loads, v in ((inflow, Z), (WF, U)):
         for (k, i), q in loads.items():
             if q:

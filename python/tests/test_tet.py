@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from englib_cert import (ENGLIB_HOME, check, inp_tetrahedra, read_fraction,  # noqa: E402
-                         tet_error_certificate, tet_fem, tet_goal, tet_grid, tet_orient,
+                         tet_error_certificate, tet_fem, tet_film, tet_goal, tet_grid, tet_orient,
                          tet_spread)
 from englib_cert.tet import _FACE, _normals, _points, _six_volumes  # noqa: E402
 
@@ -120,6 +120,56 @@ class Checked(unittest.TestCase):
             with self.subTest(name):
                 self.known_solution(name)
 
+    def test_wall_and_air(self):
+        """A wall with one side at 100 and the other in air at 20: the solution is linear, and the
+        flow is the difference over the sum of the two resistances."""
+        mesh, left, right = bar(2)
+        a, film = 3, 2
+        problem = dict(mesh, a=a, f=0, fixed=[{"faces": left, "value": 100}],
+                       exchange=tet_film(faces=right, film=film, outside=20, **mesh))
+        cert = tet_error_certificate(U=tet_fem(**problem), **problem)
+        cert = tet_goal(cert, face_weight=tet_spread(faces=right, total=1, **mesh))
+        verdict = check([cert], CHECKER)[0]
+        self.assertTrue(verdict.ok, verdict.error)
+        self.assertLess(read_fraction(cert["tol"]), F(1, 1000))
+        flow = F(80) / (F(1, a) + F(1, film))
+        lo, hi = (read_fraction(cert["goal"][e]) for e in ("lo", "hi"))
+        self.assertTrue(lo <= 20 + flow / film <= hi)
+        self.assertLess(hi - lo, F(1, 1000))
+
+        def edit(change):
+            bad = copy.deepcopy(cert)
+            change(bad)
+            return bad
+        self.refused(edit(lambda c: c["exchange"][0].update(outside=90)), "exceed tol")
+        self.refused(edit(lambda c: c["exchange"][0].update(value="-1/10")), "above 0")
+        self.refused(edit(lambda c: c["exchange"].pop()), "listed neither")
+        self.refused(edit(lambda c: c["insulated"].append(c["exchange"][0]["face"])), "twice")
+
+    def test_only_air(self):
+        """A bar with no fixed face: heat made inside leaves into the air at both ends. The solution
+        is ``u = f / (2 h) + f x (1 - x) / (2 a)``; the energy of the error with the exchange."""
+        last = None
+        for n in (2, 4):
+            mesh, left, right = bar(n)
+            area = F(2, n) ** 2
+            problem = dict(mesh, a=1, f=2, fixed=[],
+                           exchange=tet_film(faces=left + right, film=4, outside=0, **mesh))
+            U = tet_fem(**problem)
+            cert = tet_error_certificate(U=U, **problem)
+            many = len(mesh["tetrahedra"])
+            cert = tet_goal(cert, weight=[1 / area] * many)
+            verdict = check([cert], CHECKER)[0]
+            self.assertTrue(verdict.ok, verdict.error)
+            inside = energy_error(mesh, U, lambda x: 1 - 2 * x, lambda x: 0, 1, 0)
+            tol = float(read_fraction(cert["tol"]))
+            self.assertTrue(inside <= tol * (1 + 1e-9))
+            self.assertLess(tol, 2.5 * inside)
+            self.assertTrue(last is None or tol / float(area) ** 0.5 < 0.6 * last)
+            last = tol / float(area) ** 0.5
+            lo, hi = (read_fraction(cert["goal"][e]) for e in ("lo", "hi"))
+            self.assertTrue(lo <= F(1, 4) + F(1, 6) <= hi)
+
     def test_wrong_certificates(self):
         good, right = small()
         self.assertTrue(check([good], CHECKER)[0].ok)
@@ -176,7 +226,7 @@ class Producer(unittest.TestCase):
         U = [0] * len(mesh["nodes"])
         with self.assertRaisesRegex(ValueError, "at least one face"):
             tet_error_certificate(U=U, a=1, f=0, fixed=[], **mesh)
-        with self.assertRaisesRegex(ValueError, "both fixed"):
+        with self.assertRaisesRegex(ValueError, "two of fixed"):
             tet_error_certificate(U=U, a=1, f=0, fixed=[{"faces": left, "value": 0}],
                                   inflow={left[0]: 1}, **mesh)
         flipped = [[t[1], t[0], t[2], t[3]] for t in mesh["tetrahedra"]]

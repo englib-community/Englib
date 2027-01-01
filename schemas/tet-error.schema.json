@@ -130,6 +130,29 @@
         "$ref": "#/$defs/face"
       }
     },
+    "exchange": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "face",
+          "value",
+          "outside"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "face": {
+            "$ref": "#/$defs/face"
+          },
+          "value": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "outside": {
+            "$ref": "common.schema.json#/$defs/rat"
+          }
+        }
+      }
+    },
     "tol": {
       "$ref": "common.schema.json#/$defs/rat"
     },

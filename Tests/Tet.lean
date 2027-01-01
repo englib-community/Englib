@@ -45,6 +45,23 @@ def cert (u : String := "[0,1,0,0]") (flow : String := "[[\"1/2\",\"-1/2\",0,0]]
 -- corners in the wrong order
 #guard error (cert (corners := "[1,0,2,3]")) ≠ ""
 
+/-! ### A face in the air -/
+
+/-- The same tetrahedron, with face 0 in air at `outside`. -/
+def airCert (outside : String) (tol : String) (h : String := "1000000") : String :=
+  s!"\{\"kind\":\"tet-error\",\"nodes\":[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],\
+  \"tetrahedra\":[[0,1,2,3]],\"a\":1,\"f\":0,\"u\":[5,5,5,5],\"flow\":[[0,0,0,0]],\
+  \"fixed\":[\{\"faces\":[[0,1],[0,2],[0,3]],\"value\":5}],\
+  \"exchange\":[\{\"face\":[0,0],\"value\":{h},\"outside\":{outside}}],\"tol\":{tol}}"
+
+-- everything at the temperature of the air: nothing flows
+#guard error (airCert "5" "\"1/1000\"") = ""
+-- air at another temperature: with no flow the mismatch is `h (outside − u)²`, here 4
+#guard error (airCert "7" "\"199/100\"" (h := "1")) ≠ ""
+#guard error (airCert "7" "2" (h := "1")) = ""
+-- a coefficient that is not above 0
+#guard error (airCert "5" "1" (h := "0")) ≠ ""
+
 /-! ### Elasticity (`elastic-tet-error`)
 
 The same tetrahedron, with the stiffness 1 (the identity). The true displacement is `(x, 0, 0)`,

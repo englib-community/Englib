@@ -1780,6 +1780,7 @@ from .tet import (  # noqa: F401
     tet_boundary,
     tet_error_certificate,
     tet_fem,
+    tet_film,
     tet_goal,
     tet_grid,
     tet_orient,

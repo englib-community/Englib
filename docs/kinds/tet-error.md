@@ -14,14 +14,17 @@ corners, as indices into `nodes`, in an order with a signed volume above 0:
 `i`. Two tetrahedra that share a face must both have its three corners.
 
 **The surface.** Every face that no other tetrahedron shares is on the surface, and must be in one
-of three lists:
+of four lists:
 - `fixed`: groups of faces, each with a `value`: `u = value` there. An optional `slope`
   `[sx, sy, sz]` makes it `value + sx x + sy y + sz z`;
 - `inflow`: for each face, the amount that enters through it, spread evenly over the face (for
   heat, a power, not a power per area);
-- `insulated`: nothing flows across the face.
+- `insulated`: nothing flows across the face;
+- `exchange`: the face loses heat to its surroundings, or takes heat from them. What flows in is
+  `value · (outside − u)`, spread over the face (Newton's law of cooling). `outside` is the
+  temperature of the air, and `value` is for the whole face: the film coefficient times the area.
 
-A face in none of them is refused. At least one face must be fixed.
+A face in none of them is refused. At least one face must be fixed or exchange.
 
 **Materials and load.** `a`, `c` (0 if left out) and `f` are the same everywhere, or are given
 tetrahedron by tetrahedron in `aCells`, `cCells` and `fCells`.
@@ -40,15 +43,18 @@ divergence (Raviart–Thomas; when `c` is not 0, plus a part with no flow across
 - in each tetrahedron, `div σ = c uh − f`;
 - on each shared face, `uh` is the same seen from both tetrahedra, and so is the flow of `σ`;
 - on each fixed face, `uh` is the given value; on each other face of the surface, `σ` carries
-  exactly the given inflow (0 where insulated);
+  exactly the given inflow (0 where insulated); on a face in `exchange`, `value > 0`;
 - `η² = Σ ∫ |σ − a ∇uh|² / a ≤ tol²` (the integrals over the tetrahedra are computed exactly).
+  On each face in `exchange`, `σ` may carry any flow: its difference from `value · (outside − uh)` is
+  squared, divided by `value`, averaged over the face and added to `η²`.
 
 **What it proves**: for every solution `u` of the model, the energy of the error
 `Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)` is at most `tol²` (the Prager–Synge bound,
-`Cert.VerifiedTetError.energy_le`). "Solution" has its usual meaning for this kind of equation (the
+`Cert.VerifiedTetError.energy_le`). On the left, each face in `exchange` adds `value` times the
+average of `(u − u_h)²` on it. "Solution" has its usual meaning for this kind of equation (the
 *weak* form): `u` is continuous on each tetrahedron, its slope has finite energy, it takes the given
 values on the fixed faces, and `Σ ∫ (a ∇u · ∇v + c u v) = Σ ∫ f v + (the inflow weighted by v)` for
-every test function `v` that is 0 on the fixed faces. The slope of `u` may grow without limit near
+every test function `v` that is 0 on the fixed faces (with the exchange on both sides). The slope of `u` may grow without limit near
 edges and corners. This is not a bound at each point.
 
 **The mesh itself.** The checker also proves that no two tetrahedra overlap: for each pair of close
@@ -76,15 +82,17 @@ proves:** for every solution `u` of the model and every solution of the dual pro
 `[lo, hi]` (`Englib/Core/FiniteElement/TetGoal.lean`, `Cert.VerifiedTetGoal.within`). It does not
 prove that the dual problem has a solution.
 
-**Not covered yet**: a surface that loses heat to the air at a rate that depends on its temperature
-(convection), a load that varies inside a tetrahedron, and elements other than linear ones.
+**Not covered yet**: heat lost by radiation, a film coefficient that depends on the temperature, a
+load that varies inside a tetrahedron, and elements other than linear ones.
 For displacements and stresses, see [`elastic-tet-error`](elastic-tet-error.md).
 
 The Python producer: `tet_grid` cuts a grid of boxes into tetrahedra, `tet_fem` gives a linear
 finite element solution, `tet_error_certificate` builds the certificate from node values (its own, or
 those of another solver), and `tet_goal` adds a quantity of interest. `tet_spread` shares a total
-inflow, or an average, out over several faces. The flux is the closest one of its kind to `a ∇uh`
+inflow, or an average, out over several faces, and `tet_film` gives the exchange of several faces
+from a film coefficient. The flux is the closest one of its kind to `a ∇uh`
 when scipy is installed, and one nearly as close otherwise. `inp_tetrahedra` reads the mesh, sets
 and surfaces of an Abaqus or CalculiX input file (`.inp`), and `faces_between` gives the faces of a
 node set. Example:
-[`heat_bracket.py`](../../examples/python/heat_bracket.py).
+[`heat_bracket.py`](../../examples/python/heat_bracket.py), and with air
+[`heat_sink.py`](../../examples/python/heat_sink.py).

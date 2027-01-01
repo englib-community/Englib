@@ -187,7 +187,8 @@ def eta2Par : Rat := Par.sum (fun k => HyperTri.Mesh.upBits ((M.near k).share k)
 matter), to reuse its proof that no two tetrahedra overlap. A face on the surface is of kind 2. -/
 def shape : HyperTet.Mesh :=
   { n := M.n, p := M.p, a := fun _ => 1, c := fun _ => 0, f := fun _ => [], uh := fun _ => [],
-    s := fun _ _ => [], g := fun _ _ => [], inflow := fun _ _ => 0, nbr := M.nbr,
+    s := fun _ _ => [], g := fun _ _ => [], inflow := fun _ _ => 0, h := fun _ _ => 0,
+    nbr := M.nbr,
     kind := fun k i => if M.kind k i = 0 then 0 else 2, l := fun _ _ => [] }
 
 end Mesh

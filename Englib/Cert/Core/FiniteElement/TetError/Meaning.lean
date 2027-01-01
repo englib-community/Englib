@@ -38,7 +38,8 @@ theorem VerifiedTetError.bound' (V : VerifiedTetError) : V.M.eta2 ≤ V.tol ^ 2 
 /-- **The energy of the error is at most `tol²`**: for every solution `u` of the model
 (`HyperTet.Sol`: continuous on each tetrahedron, with a slope of finite energy, `u = g` on the
 fixed faces, and the model with its inflows holding in the weak sense),
-`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²) ≤ tol²` over the tetrahedra. -/
+`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²) ≤ tol²` over the tetrahedra; on the left, each face that
+exchanges with its surroundings adds its coefficient times the average of `(u − u_h)²` on it. -/
 theorem VerifiedTetError.energy_le (V : VerifiedTetError) (S : HyperTet.Sol V.M) :
     S.energy ≤ (V.tol : ℝ) ^ 2 :=
   (S.energy_le V.ok').trans (by exact_mod_cast V.bound')

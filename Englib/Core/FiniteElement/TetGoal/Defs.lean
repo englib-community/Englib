@@ -25,8 +25,9 @@ namespace Mesh
 variable (M : Mesh)
 
 /-- The dual problem on the same mesh: the load is the quantity of interest (`w0` on `u`, `w` on
-its slope, and `ws` on its average over each face with a given inflow), the fixed faces are held at
-0, `zh` is its finite element solution and `ds` its balanced flux. -/
+its slope, and `ws` on its average over each face that is not fixed), the fixed faces are held at
+0, the exchange coefficients are the same, `zh` is its finite element solution and `ds` its balanced
+flux. -/
 def withDual (w0 : Nat → Poly) (w : Nat → Fin 3 → Poly) (ws : Nat → Nat → Rat) (zh : Nat → Poly)
     (ds : Nat → Fin 3 → Poly) : Mesh :=
   { M with f := w0, l := w, inflow := ws, uh := zh, s := ds, g := fun _ _ => [] }
@@ -52,8 +53,16 @@ def inOn (D : Mesh) (k : Nat) : Rat :=
 /-- The inflow of the problem `D` through face `i` of tetrahedron `k`, times the average of the
 polynomial `v` on the face. -/
 def faceLoad (D : Mesh) (v : Poly) (k i : Nat) : Rat :=
-  if M.kind k i = 1 then
+  if M.kind k i = 1 ∨ M.kind k i = 3 then
     2 * D.inflow k i * PolyTet.intRef (PolyTet.onFace (M.fP k i) (M.fQ k i) (M.fR k i) v)
+  else 0
+
+/-- What the exchange on face `i` of tetrahedron `k` adds to the form: `h` times the average of
+`u_h z_h` on a face of kind 3, and 0 for the others. -/
+def faceForm (D : Mesh) (k i : Nat) : Rat :=
+  if M.kind k i = 3 then
+    let on := PolyTet.onFace (M.fP k i) (M.fQ k i) (M.fR k i)
+    2 * M.h k i * PolyTet.intRef (Poly2.mul (on (M.uh k)) (on (D.uh k)))
   else 0
 
 /-- The share of tetrahedron `k` in the estimate of the quantity of interest: the quantity of
@@ -63,7 +72,8 @@ def goalTet (D : Mesh) (k : Nat) : Rat :=
     (M.faceLoad D (M.uh k) k 0 + M.faceLoad D (M.uh k) k 1 + M.faceLoad D (M.uh k) k 2 +
       M.faceLoad D (M.uh k) k 3) +
     (M.faceLoad M (D.uh k) k 0 + M.faceLoad M (D.uh k) k 1 + M.faceLoad M (D.uh k) k 2 +
-      M.faceLoad M (D.uh k) k 3)
+      M.faceLoad M (D.uh k) k 3) -
+    (M.faceForm D k 0 + M.faceForm D k 1 + M.faceForm D k 2 + M.faceForm D k 3)
 
 /-- The estimate with each tetrahedron's share rounded down, summed on several cores: at most the
 exact estimate, the model's `goalEst` (`goalDownPar_le`). -/

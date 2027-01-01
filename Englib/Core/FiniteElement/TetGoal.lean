@@ -14,7 +14,7 @@ public import Englib.Core.FiniteElement.Tet
 The energy bound (`HyperTet.Sol.energy_le`) is about the whole solid. Often one number matters
 most: the average temperature of a small volume, or of the face a chip sits on, or an average heat
 flow. Such a number is
-`Q(u) = Σ ∫ (w₀ u + w · ∇u) + Σ (wₛ times the average of u on a face with a given inflow)`.
+`Q(u) = Σ ∫ (w₀ u + w · ∇u) + Σ (wₛ times the average of u on a face that is not fixed)`.
 
 With the solution `z` of a second problem, the *dual* problem, whose load is `Q`, on the same mesh
 and held at 0 on the fixed faces, the error of `Q` splits into a part that is computed exactly and a
@@ -109,13 +109,87 @@ lemma inOn_eq (D : Mesh) {k : ℕ} (hF : M.TetFacts k) :
 
 /-- `faceLoad` is one term of `inflowOf`, for a polynomial. -/
 lemma faceLoad_eq (D : Mesh) (v : Poly) (k i : ℕ) : (M.faceLoad D v k i : ℝ) =
-    if M.kind k i = 1 then
+    if M.kind k i = 1 ∨ M.kind k i = 3 then
       ∫ t in DivTri.T0, 2 * (D.inflow k i : ℝ) * Poly3.ev v (M.on k i t) else 0 := by
   unfold faceLoad
   split_ifs
   · push_cast
     rw [← integral_ref, ← integral_const_mul]
     simp only [ev_onFace, on]
+  · simp
+
+/-- `faceForm` is one term of `exch`, for two polynomials. -/
+lemma faceForm_eq (D : Mesh) (k i : ℕ) : (M.faceForm D k i : ℝ) = if M.kind k i = 3 then
+    ∫ t in DivTri.T0, 2 * (M.h k i : ℝ) *
+      (Poly3.ev (M.uh k) (M.on k i t) * Poly3.ev (D.uh k) (M.on k i t)) else 0 := by
+  unfold faceForm
+  split_ifs
+  · push_cast
+    rw [← integral_ref, ← integral_const_mul]
+    simp only [Poly2.ev_mul, ev_onFace, on]
+  · simp
+
+/-- The sum of `faceForm` over the faces is `exch`. -/
+lemma exch_poly (D : Mesh) :
+    M.exch (fun k => Poly3.ev (M.uh k)) (fun k => Poly3.ev (D.uh k)) = ∑ k ∈ Finset.range M.n,
+      ((M.faceForm D k 0 + M.faceForm D k 1 + M.faceForm D k 2 + M.faceForm D k 3 : ℚ) : ℝ) := by
+  rw [exch, Finset.sum_product]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  push_cast
+  simp only [faceForm_eq, Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
+
+/-- `exch` of a difference on the left, for functions continuous on each tetrahedron. -/
+lemma exch_sub_left {u v w : ℕ → P3 → ℝ} (hu : ∀ k < M.n, ContinuousOn (u k) (M.T k))
+    (hv : ∀ k < M.n, ContinuousOn (v k) (M.T k)) (hw : ∀ k < M.n, ContinuousOn (w k) (M.T k)) :
+    M.exch (fun k z => u k z - v k z) w = M.exch u w - M.exch v w := by
+  rw [exch, exch, exch, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun x hx => ?_
+  obtain ⟨hk, hi⟩ : x.1 < M.n ∧ x.2 < 4 := by simpa using hx
+  split_ifs
+  · have i : ∀ {u : ℕ → P3 → ℝ}, (∀ k < M.n, ContinuousOn (u k) (M.T k)) →
+        IntegrableOn (fun t => 2 * (M.h x.1 x.2 : ℝ) *
+          (u x.1 (M.on x.1 x.2 t) * w x.1 (M.on x.1 x.2 t))) DivTri.T0 :=
+      fun hu => (M.int_on hi ((hu _ hk).mul (hw _ hk))).const_mul _
+    rw [← integral_sub (i hu) (i hv)]
+    refine setIntegral_congr_fun DivTri.T0_meas fun t _ => ?_
+    ring
+  · simp
+
+/-- `exch` is symmetric. -/
+lemma exch_comm (v w : ℕ → P3 → ℝ) : M.exch v w = M.exch w v := by
+  simp only [exch, mul_comm]
+
+/-- `exch` of two functions is at most a weighted mean of their own. -/
+lemma exch_le (h : M.ok = true) {lam : ℝ} (hl : 0 < lam) {p q : ℕ → P3 → ℝ}
+    (hp : ∀ k < M.n, ContinuousOn (p k) (M.T k)) (hq : ∀ k < M.n, ContinuousOn (q k) (M.T k)) :
+    |M.exch q p| ≤ (lam * M.exch p p + M.exch q q / lam) / 2 := by
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  rw [exch, exch, Finset.mul_sum, Finset.sum_div, ← Finset.sum_add_distrib, Finset.sum_div]
+  refine Finset.sum_le_sum fun x hx => ?_
+  obtain ⟨hk, hi⟩ : x.1 < M.n ∧ x.2 < 4 := by simpa using hx
+  split_ifs with h3
+  · have hh : (0 : ℝ) < M.h x.1 x.2 := ((M.facts h hk).face x.2 hi).h_pos h3
+    have i : ∀ {u v : ℕ → P3 → ℝ}, (∀ k < M.n, ContinuousOn (u k) (M.T k)) →
+        (∀ k < M.n, ContinuousOn (v k) (M.T k)) →
+        IntegrableOn (fun t => 2 * (M.h x.1 x.2 : ℝ) *
+          (u x.1 (M.on x.1 x.2 t) * v x.1 (M.on x.1 x.2 t))) DivTri.T0 :=
+      fun hu hv => (M.int_on hi ((hu _ hk).mul (hv _ hk))).const_mul _
+    have i1 := (i hp hp).const_mul lam
+    have i2 := (i hq hq).div_const lam
+    refine abs_integral_le_integral_abs.trans ?_
+    rw [← integral_const_mul, ← integral_div, ← integral_add i1 i2, ← integral_div]
+    refine setIntegral_mono (i hq hp).abs ((i1.add i2).div_const 2) fun t => ?_
+    set a := p x.1 (M.on x.1 x.2 t)
+    set b := q x.1 (M.on x.1 x.2 t)
+    set H : ℝ := (M.h x.1 x.2 : ℝ)
+    have hl0 : lam ≠ 0 := hl.ne'
+    have e1 : (lam * (2 * H * (a * a)) + 2 * H * (b * b) / lam) / 2 - 2 * H * (b * a) =
+        H * (lam * a - b) ^ 2 / lam := by field_simp; ring
+    have e2 : (lam * (2 * H * (a * a)) + 2 * H * (b * b) / lam) / 2 + 2 * H * (b * a) =
+        H * (lam * a + b) ^ 2 / lam := by field_simp; ring
+    have f1 : 0 ≤ H * (lam * a - b) ^ 2 / lam := by positivity
+    have f2 : 0 ≤ H * (lam * a + b) ^ 2 / lam := by positivity
+    rw [abs_le]; constructor <;> linarith
   · simp
 
 /-- The sum of `faceLoad` over the faces is `inflowOf`, for a mesh `D` with the same shape. -/
@@ -129,25 +203,6 @@ lemma inflowOf_poly {D : Mesh} (hn : D.n = M.n) (hk : D.kind = M.kind) (hp : D.p
   refine Finset.sum_congr rfl fun k _ => ?_
   push_cast
   simp only [faceLoad_eq, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, hk, ho]
-
-/-- The point `on k i t` of a face lies in the closed tetrahedron. -/
-lemma on_mem {k i : ℕ} (hi : i < 4) {t : ℝ × ℝ} (ht : t ∈ DivTri.T0) : M.on k i t ∈ M.T k := by
-  obtain ⟨h1, h2, h3⟩ := ht
-  have key : ∀ q ∈ K0, M.on k i t = phi (pt (M.p k 0)) (pt (M.p k 1)) (pt (M.p k 2))
-      (pt (M.p k 3)) q → M.on k i t ∈ M.T k := fun q hq e => e ▸ mem_image_of_mem _ hq
-  interval_cases i
-  · refine key (1 - t.1 - t.2, t) ⟨by simp only; linarith, h1, h2, by simp only; linarith⟩ ?_
-    rw [phi, L_apply]
-    ext <;> simp [on, fp, fP, fQ, fR, fc] <;> ring
-  · refine key (0, (t.2, t.1)) ⟨le_rfl, h2, h1, by simp only; linarith⟩ ?_
-    rw [phi, L_apply]
-    ext <;> simp [on, fp, fP, fQ, fR, fc] <;> ring
-  · refine key (t.1, (0, t.2)) ⟨h1, le_rfl, h2, by simp only; linarith⟩ ?_
-    rw [phi, L_apply]
-    ext <;> simp [on, fp, fP, fQ, fR, fc]
-  · refine key (t.2, (t.1, 0)) ⟨h2, h1, le_rfl, by simp only; linarith⟩ ?_
-    rw [phi, L_apply]
-    ext <;> simp [on, fp, fP, fQ, fR, fc] <;> ring
 
 /-- `inflowOf` of a difference, for functions continuous on each tetrahedron. -/
 lemma inflowOf_sub {v w : ℕ → P3 → ℝ} (hv : ∀ k < M.n, ContinuousOn (v k) (M.T k))
@@ -172,7 +227,7 @@ namespace Sol
 variable {M : Mesh}
 
 /-- The quantity of interest for the true solution:
-`Σ ∫ (w₀ u + w · ∇u) + Σ (wₛ times the average of u on a face with a given inflow)`, with the
+`Σ ∫ (w₀ u + w · ∇u) + Σ (wₛ times the average of u on a face that is not fixed)`, with the
 weights of the dual problem `D`. -/
 noncomputable def goal (S : Sol M) (D : Mesh) : ℝ :=
   (∑ k ∈ Finset.range M.n, ∫ z in M.T k,
@@ -322,21 +377,38 @@ theorem goal_near (h : M.ok = true) (hd : (M.withDual w0 w ws zh ds).ok = true)
     simp only [Mesh.inR, Lu, Bee, Bze, Le, Buz, Fz, e, ed, D, Mesh.withDual,
       Fin.sum_univ_three]
     ring
-  -- 5. Sum over the tetrahedra: the weak forms make everything but `Bee` vanish.
-  have hsum : S.goal D - (M.goalEst D : ℝ) = ∑ k ∈ Finset.range M.n, ∫ z in M.T k, Bee k z := by
+  -- 5. Sum over the tetrahedra: by the weak forms, only the product of the errors is left.
+  have hsum : S.goal D - (M.goalEst D : ℝ) =
+      (∑ k ∈ Finset.range M.n, ∫ z in M.T k, Bee k z) + M.exch Z.e S.e := by
     have hest : (M.goalEst D : ℝ) = (∑ k ∈ Finset.range M.n, (M.inOn D k : ℝ)) +
-        D.inflowOf (fun k => Poly3.ev (M.uh k)) + M.inflowOf (fun k => Poly3.ev (zh k)) := by
-      rw [M.inflowOf_poly (D := D) rfl rfl rfl, M.inflowOf_poly (D := M) rfl rfl rfl,
-        ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, Mesh.goalEst, Rat.cast_sum]
+        D.inflowOf (fun k => Poly3.ev (M.uh k)) + M.inflowOf (fun k => Poly3.ev (zh k)) -
+          M.exch (fun k => Poly3.ev (M.uh k)) (fun k => Poly3.ev (zh k)) := by
+      have hx := M.exch_poly D
+      change M.exch _ (fun k => Poly3.ev (zh k)) = _ at hx
+      rw [M.inflowOf_poly (D := D) rfl rfl rfl, M.inflowOf_poly (D := M) rfl rfl rfl, hx,
+        ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib,
+        Mesh.goalEst, Rat.cast_sum]
       refine Finset.sum_congr rfl fun k _ => ?_
       rw [Mesh.goalTet]; push_cast; rfl
     have hDe : D.inflowOf S.e = D.inflowOf (fun _ => S.u) -
         D.inflowOf (fun k => Poly3.ev (M.uh k)) :=
       D.inflowOf_sub (fun k hk => S.cont k hk) (fun k _ => (Poly3.continuous_ev _).continuousOn)
-    have z1 : ∑ k ∈ Finset.range M.n, ∫ z in M.T k, Bze k z =
+    have cS : ∀ k < M.n, ContinuousOn S.u (M.T k) := S.cont
+    have cZ : ∀ k < M.n, ContinuousOn Z.u (M.T k) := Z.cont
+    have cp : ∀ (p : ℕ → Poly) (k : ℕ), k < M.n → ContinuousOn (Poly3.ev (p k)) (M.T k) :=
+      fun p k _ => (Poly3.continuous_ev _).continuousOn
+    -- `exch (Z − z_h) (S − u_h)`, multiplied out.
+    have x1 : M.exch Z.e S.e = M.exch (fun _ => Z.u) S.e - M.exch (fun k => Poly3.ev (zh k)) S.e :=
+      M.exch_sub_left cZ (cp zh) fun k hk => S.e_cont hk
+    have x2 : M.exch S.e (fun k => Poly3.ev (zh k)) = M.exch (fun _ => S.u)
+        (fun k => Poly3.ev (zh k)) - M.exch (fun k => Poly3.ev (M.uh k)) fun k => Poly3.ev (zh k) :=
+      M.exch_sub_left cS (cp M.uh) (cp zh)
+    have x3 := M.exch_comm (fun k => Poly3.ev (zh k)) S.e
+    have z1 : (∑ k ∈ Finset.range M.n, ∫ z in M.T k, Bze k z) + M.exch (fun _ => Z.u) S.e =
         (∑ k ∈ Finset.range M.n, ∫ z in M.T k, Le k z) + D.inflowOf S.e := wD
-    have z2 : ∑ k ∈ Finset.range M.n, ∫ z in M.T k, Buz k z =
-        (∑ k ∈ Finset.range M.n, ∫ z in M.T k, Fz k z) +
+    have z2 : (∑ k ∈ Finset.range M.n, ∫ z in M.T k, Buz k z) +
+        M.exch (fun _ => S.u) (fun k => Poly3.ev (zh k)) =
+          (∑ k ∈ Finset.range M.n, ∫ z in M.T k, Fz k z) +
           M.inflowOf (fun k => Poly3.ev (zh k)) := wP
     have p := Finset.sum_congr rfl fun k hk => per k (Finset.mem_range.1 hk)
     rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_sub_distrib,
@@ -356,13 +428,14 @@ theorem goal_near (h : M.ok = true) (hd : (M.withDual w0 w ws zh ds).ok = true)
   -- 7. The bound.
   have tu2 : S.energy ≤ (t : ℝ) ^ 2 := (S.energy_le h).trans (by exact_mod_cast bu)
   have tz2 : Z.energy ≤ (tz : ℝ) ^ 2 := (Z.energy_le hd).trans (by exact_mod_cast bz)
-  have sS : S.energy = ∑ k ∈ Finset.range M.n, ∫ z in M.T k, S.en k z := rfl
-  have sZ : Z.energy = ∑ k ∈ Finset.range M.n, ∫ z in M.T k, Z.en k z := rfl
+  set vS : ℝ := ∑ k ∈ Finset.range M.n, ∫ z in M.T k, S.en k z with hvS
+  set vZ : ℝ := ∑ k ∈ Finset.range M.n, ∫ z in M.T k, Z.en k z with hvZ
+  have sS : S.energy = vS + M.exch S.e S.e := rfl
+  have sZ : Z.energy = vZ + M.exch Z.e Z.e := rfl
   rw [hsum]
-  have hb : |∑ k ∈ Finset.range M.n, ∫ z in M.T k, Bee k z| ≤
-      (lam * S.energy + Z.energy / lam) / 2 := by
+  have hv : |∑ k ∈ Finset.range M.n, ∫ z in M.T k, Bee k z| ≤ (lam * vS + vZ / lam) / 2 := by
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-    rw [sS, sZ, Finset.mul_sum, Finset.sum_div, ← Finset.sum_add_distrib, Finset.sum_div]
+    rw [hvS, hvZ, Finset.mul_sum, Finset.sum_div, ← Finset.sum_add_distrib, Finset.sum_div]
     refine Finset.sum_le_sum fun k hk => ?_
     have hk := Finset.mem_range.1 hk
     have iS : IntegrableOn (fun z => lam * S.en k z) (M.T k) := (S.int_en hk).const_mul lam
@@ -371,6 +444,12 @@ theorem goal_near (h : M.ok = true) (hd : (M.withDual w0 w ws zh ds).ok = true)
     rw [← integral_const_mul, ← integral_div, ← integral_add iS iZ, ← integral_div]
     exact setIntegral_mono_on (iBee k hk).abs ((iS.add iZ).div_const 2) (M.T_meas k)
       fun z _ => pw k hk z
+  have hx := M.exch_le h hl (p := S.e) (q := Z.e) (fun k hk => S.e_cont hk)
+    fun k hk => Z.e_cont (k := k) hk
+  have hb : |(∑ k ∈ Finset.range M.n, ∫ z in M.T k, Bee k z) + M.exch Z.e S.e| ≤
+      (lam * S.energy + Z.energy / lam) / 2 := by
+    refine (abs_add_le _ _).trans ((add_le_add hv hx).trans (le_of_eq ?_))
+    rw [sS, sZ]; ring
   refine hb.trans ?_
   have : (lam * S.energy + Z.energy / lam) / 2 ≤ (lam * (t : ℝ) ^ 2 + (tz : ℝ) ^ 2 / lam) / 2 := by
     gcongr

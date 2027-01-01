@@ -27,8 +27,13 @@ A solver gives an approximation `u_h`, a polynomial on each tetrahedron, and a *
   both, and so is the flow of `σ` across the face;
 * on a face with a given inflow, `σ` carries exactly that; on a fixed face, `u_h = g`.
 
+A face can also exchange with its surroundings (kind 3): what flows in is `q − h u`, spread over the
+face, with `h > 0`. This is heat lost to the air (Newton's law of cooling). There `σ` may be
+anything, and its mismatch counts in the bound.
+
 Then, for the true solution `u`, whatever it is, the error in energy
-`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)` is at most `η² = Σ ∫ |σ − a ∇u_h|² / a`, a fraction
+`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)`, plus `h` times the average of `(u − u_h)²` on each face that
+exchanges, is at most `η² = Σ ∫ |σ − a ∇u_h|² / a` plus the mismatch on these faces, a fraction
 computed exactly (`energy_le`).
 
 What "the true solution" means here (`Sol`): `u` is continuous on each tetrahedron, has a
@@ -79,7 +84,8 @@ theorem near_eq (k : ℕ) : M.near k = M := by
 theorem okPar_eq : M.okPar = M.ok := by
   simp only [okPar, near_eq]; exact Par.all_eq _ _
 
-/-- **The bound** `η² = Σ ∫ |σ − a ∇u_h|² / a` over the tetrahedra, computed with fractions. -/
+/-- **The bound** `η² = Σ ∫ |σ − a ∇u_h|² / a` over the tetrahedra, plus the mismatch on the faces
+that exchange, computed with fractions. -/
 def eta2 : ℚ := ∑ k ∈ Finset.range M.n, M.share k
 
 theorem eta2_le_eta2Par : M.eta2 ≤ M.eta2Par := by
@@ -119,7 +125,7 @@ lemma ev_flux (P Q R : Pt) (s : Fin 3 → Poly) (v : ℝ × ℝ) :
 
 /-- What `ok` says about one face, for real numbers. -/
 structure FaceFacts (k i : ℕ) : Prop where
-  kind_le : M.kind k i ≤ 2
+  kind_le : M.kind k i ≤ 3
   nbr_lt : M.kind k i = 0 → (M.nbr k i).1 < M.n ∧ (M.nbr k i).2 < 4
   nbr_nbr : M.kind k i = 0 → M.nbr (M.nbr k i).1 (M.nbr k i).2 = (k, i)
   nbr_kind : M.kind k i = 0 → M.kind (M.nbr k i).1 (M.nbr k i).2 = 0
@@ -137,6 +143,7 @@ structure FaceFacts (k i : ℕ) : Prop where
         2 * M.inflow k i
   fix : M.kind k i = 2 → ∀ v : ℝ × ℝ,
     Poly3.ev (M.uh k) (M.on k i v) = Poly3.ev (M.g k i) (M.on k i v)
+  h_pos : M.kind k i = 3 → (0 : ℝ) < M.h k i
 
 lemma faceFacts {k i : ℕ} (h : M.faceOk k i = true) : M.FaceFacts k i := by
   unfold faceOk at h
@@ -145,7 +152,8 @@ lemma faceFacts {k i : ℕ} (h : M.faceOk k i = true) : M.FaceFacts k i := by
     simp only [Bool.and_eq_true, decide_eq_true_eq] at h
     obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
     refine ⟨by omega, fun _ => ⟨h1, h2⟩, fun _ => h3, fun _ => h4, fun _ => h5,
-      fun _ v => ?_, fun _ v => ?_, fun h => absurd h (by omega), fun h => absurd h (by omega)⟩
+      fun _ v => ?_, fun _ v => ?_, fun h => absurd h (by omega), fun h => absurd h (by omega),
+      fun h => absurd h (by omega)⟩
     · have := Poly2.ev_eq_zero_of_isZero _ h6 v
       rw [ev_onFace, ev_sub3] at this
       exact sub_eq_zero.1 this
@@ -156,7 +164,7 @@ lemma faceFacts {k i : ℕ} (h : M.faceOk k i = true) : M.FaceFacts k i := by
     · rw [ite_eq_right h0, ite_eq_left h1] at h
       refine ⟨by omega, fun h => absurd h h0, fun h => absurd h h0, fun h => absurd h h0,
         fun h => absurd h h0, fun h => absurd h h0, fun h => absurd h h0, fun _ v => ?_,
-        fun h => absurd h (by omega)⟩
+        fun h => absurd h (by omega), fun h => absurd h (by omega)⟩
       have := Poly2.ev_eq_zero_of_isZero _ h v
       rw [Poly2.ev_add, ev_flux] at this
       simp only [Poly2.ev, Poly.ev, mul_zero, add_zero] at this
@@ -166,11 +174,15 @@ lemma faceFacts {k i : ℕ} (h : M.faceOk k i = true) : M.FaceFacts k i := by
       · rw [ite_eq_right h0, ite_eq_right h1, ite_eq_left h2] at h
         refine ⟨by omega, fun h => absurd h h0, fun h => absurd h h0, fun h => absurd h h0,
           fun h => absurd h h0, fun h => absurd h h0, fun h => absurd h h0, fun h => absurd h h1,
-          fun _ v => ?_⟩
+          fun _ v => ?_, fun h => absurd h (by omega)⟩
         have := Poly2.ev_eq_zero_of_isZero _ h v
         rw [ev_onFace, ev_sub3] at this
         exact sub_eq_zero.1 this
-      · simp [h0, h1, h2] at h
+      · rw [ite_eq_right h0, ite_eq_right h1, ite_eq_right h2] at h
+        simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+        exact ⟨by omega, fun h => absurd h h0, fun h => absurd h h0, fun h => absurd h h0,
+          fun h => absurd h h0, fun h => absurd h h0, fun h => absurd h h0, fun h => absurd h h1,
+          fun h => absurd h h2, fun _ => by exact_mod_cast h.2⟩
 
 /-- What `ok` says about one tetrahedron, for real numbers. -/
 structure TetFacts (k : ℕ) : Prop where
@@ -238,15 +250,68 @@ lemma missq_cont (k : ℕ) : ContinuousOn (M.missq k) (M.T k) :=
   (continuous_const.mul (continuous_finsetSum _ fun j _ =>
     (Poly3.continuous_ev (M.t k j)).pow 2)).continuousOn
 
-/-- `share` is the integral of `|σ − a ∇u_h|² / a`. -/
-lemma share_eq {k : ℕ} (hF : M.TetFacts k) : (M.share k : ℝ) = ∫ w in M.T k, M.missq k w := by
+/-- `volShare` is the integral of `|σ − a ∇u_h|² / a`. -/
+lemma share_eq {k : ℕ} (hF : M.TetFacts k) : (M.volShare k : ℝ) =
+    ∫ w in M.T k, M.missq k w := by
   simp only [missq]
   have hi : ∀ j ∈ Finset.univ, IntegrableOn (fun w => Poly3.ev (M.t k j) w ^ 2) (M.T k) :=
     fun j _ => M.int_cont ((Poly3.continuous_ev (M.t k j)).pow 2).continuousOn
-  rw [integral_const_mul, integral_finsetSum _ hi, share]
+  rw [integral_const_mul, integral_finsetSum _ hi, volShare]
   push_cast
   simp only [M.mulOn_eq hF, Fin.sum_univ_three, sq]
   ring
+
+/-- The point `on k i t` of a face lies in the closed tetrahedron. -/
+lemma on_mem {k i : ℕ} (hi : i < 4) {t : ℝ × ℝ} (ht : t ∈ DivTri.T0) : M.on k i t ∈ M.T k := by
+  obtain ⟨h1, h2, h3⟩ := ht
+  have key : ∀ q ∈ K0, M.on k i t = phi (pt (M.p k 0)) (pt (M.p k 1)) (pt (M.p k 2))
+      (pt (M.p k 3)) q → M.on k i t ∈ M.T k := fun q hq e => e ▸ mem_image_of_mem _ hq
+  interval_cases i
+  · refine key (1 - t.1 - t.2, t) ⟨by simp only; linarith, h1, h2, by simp only; linarith⟩ ?_
+    rw [phi, L_apply]
+    ext <;> simp [on, fp, fP, fQ, fR, fc] <;> ring
+  · refine key (0, (t.2, t.1)) ⟨le_rfl, h2, h1, by simp only; linarith⟩ ?_
+    rw [phi, L_apply]
+    ext <;> simp [on, fp, fP, fQ, fR, fc] <;> ring
+  · refine key (t.1, (0, t.2)) ⟨h1, le_rfl, h2, by simp only; linarith⟩ ?_
+    rw [phi, L_apply]
+    ext <;> simp [on, fp, fP, fQ, fR, fc]
+  · refine key (t.2, (t.1, 0)) ⟨h2, h1, le_rfl, by simp only; linarith⟩ ?_
+    rw [phi, L_apply]
+    ext <;> simp [on, fp, fP, fQ, fR, fc] <;> ring
+
+/-- A function continuous on a tetrahedron, on one of its faces: it has a finite integral. -/
+lemma int_on {k i : ℕ} (hi : i < 4) {u : P3 → ℝ} (hu : ContinuousOn u (M.T k)) :
+    IntegrableOn (fun t => u (M.on k i t)) DivTri.T0 :=
+  fi_int hu fun _ ht => M.on_mem hi ht
+
+/-- The mismatch on a face of kind 3, as a function on the tetrahedron. -/
+noncomputable def fmiss (k i : ℕ) (w : P3) : ℝ :=
+  dot (fun j => Poly3.ev (M.r k j))
+    (cross (pt (M.fQ k i) - pt (M.fP k i)) (pt (M.fR k i) - pt (M.fP k i))) w -
+      2 * M.inflow k i + 2 * M.h k i * Poly3.ev (M.uh k) w
+
+lemma fmiss_cont (k i : ℕ) : Continuous (M.fmiss k i) := by
+  have hr := fun j => Poly3.continuous_ev (M.r k j)
+  have hu := Poly3.continuous_ev (M.uh k)
+  unfold fmiss dot
+  fun_prop
+
+lemma ev_faceMiss (k i : ℕ) (v : ℝ × ℝ) :
+    Poly2.ev (M.faceMiss k i) v = M.fmiss k i (M.on k i v) := by
+  simp only [faceMiss, Poly2.ev_add, Poly2.ev_smul, ev_flux, ev_onFace, Poly2.ev, Poly.ev, fmiss,
+    on]
+  push_cast; ring
+
+/-- `faceShare` is the integral of the square of the mismatch over `2 h`. -/
+lemma faceShare_eq (k i : ℕ) : (M.faceShare k i : ℝ) = if M.kind k i = 3 then
+    ∫ t in DivTri.T0, M.fmiss k i (M.on k i t) ^ 2 / (2 * M.h k i) else 0 := by
+  unfold faceShare
+  split_ifs
+  · push_cast
+    rw [← integral_ref, integral_div]
+    simp only [Poly2.ev_mul, ev_faceMiss, sq]
+  · simp
 
 /-- **A face seen from its other side: the flow changes its sign.** -/
 lemma face_turned {V : Fin 3 → P3 → ℝ} {P Q R P' Q' R' : Pt}
@@ -274,11 +339,19 @@ structure Adm (M : Mesh) (v : ℕ → P3 → ℝ) (v' : ℕ → P3 → P3 →L[�
     v k (M.on k i t) = v (M.nbr k i).1 (M.on k i t)
   fixed : ∀ k < M.n, ∀ i < 4, M.kind k i = 2 → ∀ t ∈ DivTri.T0, v k (M.on k i t) = 0
 
-/-- The inflow through the surface, weighted by `v`: over the faces with a given inflow, the inflow
-times the average of `v` on the face (the reference triangle has area 1/2). -/
+/-- The inflow through the surface, weighted by `v`: over the faces with a given inflow or an
+exchange, the amount times the average of `v` on the face (the reference triangle has area 1/2). -/
 noncomputable def Mesh.inflowOf (M : Mesh) (v : ℕ → P3 → ℝ) : ℝ :=
-  ∑ x ∈ Finset.range M.n ×ˢ Finset.range 4, if M.kind x.1 x.2 = 1 then
-    ∫ t in DivTri.T0, 2 * (M.inflow x.1 x.2 : ℝ) * v x.1 (M.on x.1 x.2 t) else 0
+  ∑ x ∈ Finset.range M.n ×ˢ Finset.range 4,
+    if M.kind x.1 x.2 = 1 ∨ M.kind x.1 x.2 = 3 then
+      ∫ t in DivTri.T0, 2 * (M.inflow x.1 x.2 : ℝ) * v x.1 (M.on x.1 x.2 t) else 0
+
+/-- What the exchange with the surroundings adds to the form: over the faces of kind 3, `h` times
+the average of `v w` on the face. -/
+noncomputable def Mesh.exch (M : Mesh) (v w : ℕ → P3 → ℝ) : ℝ :=
+  ∑ x ∈ Finset.range M.n ×ˢ Finset.range 4, if M.kind x.1 x.2 = 3 then
+    ∫ t in DivTri.T0, 2 * (M.h x.1 x.2 : ℝ) * (v x.1 (M.on x.1 x.2 t) * w x.1 (M.on x.1 x.2 t))
+      else 0
 
 /-- A true solution of the model on the mesh: `u` with derivative `u'`.
 * `u` is continuous on each closed tetrahedron and has a derivative inside each one (it may have a
@@ -287,7 +360,8 @@ noncomputable def Mesh.inflowOf (M : Mesh) (v : ℕ → P3 → ℝ) : ℝ :=
 * `u = g` on the fixed faces;
 * `weak`: the model holds in the weak sense, the usual meaning of a solution of
   `−div (a ∇u) + c u = f` with given inflows and fixed faces: for every test function `v`,
-  `Σ ∫ (a ∇u · ∇v + c u v) = Σ ∫ f v + (the inflow weighted by v)`. -/
+  `Σ ∫ (a ∇u · ∇v + c u v) + (h times the average of u v) = Σ ∫ f v + (the inflow weighted by v)`,
+  with the average on the faces that exchange. -/
 structure Sol (M : Mesh) where
   /-- The true solution. -/
   u : P3 → ℝ
@@ -300,8 +374,9 @@ structure Sol (M : Mesh) where
   fixed : ∀ k < M.n, ∀ i < 4, M.kind k i = 2 → ∀ t ∈ DivTri.T0,
     u (M.on k i t) = Poly3.ev (M.g k i) (M.on k i t)
   weak : ∀ v v', Adm M v v' →
-    ∑ k ∈ Finset.range M.n, ∫ w in M.T k,
-        ((M.a k : ℝ) * ∑ j, u' w (E j) * v' k w (E j) + (M.c k : ℝ) * u w * v k w) =
+    (∑ k ∈ Finset.range M.n, ∫ w in M.T k,
+        ((M.a k : ℝ) * ∑ j, u' w (E j) * v' k w (E j) + (M.c k : ℝ) * u w * v k w)) +
+          M.exch (fun _ => u) v =
       (∑ k ∈ Finset.range M.n, ∫ w in M.T k, (Poly3.ev (M.f k) w * v k w +
         ∑ j, Poly3.ev (M.l k j) w * v' k w (E j))) + M.inflowOf v
 
@@ -316,10 +391,11 @@ noncomputable def e (k : ℕ) (w : P3) : ℝ := S.u w - Poly3.ev (M.uh k) w
 noncomputable def ed (k : ℕ) (j : Fin 3) (w : P3) : ℝ :=
   S.u' w (E j) - Poly3.ev (der j (M.uh k)) w
 
-/-- **The error in energy**: `Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)` over the tetrahedra. -/
+/-- **The error in energy**: `Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)` over the tetrahedra, plus `h`
+times the average of `(u − u_h)²` on each face that exchanges with its surroundings. -/
 noncomputable def energy : ℝ :=
-  ∑ k ∈ Finset.range M.n, ∫ w in M.T k,
-    ((M.a k : ℝ) * ∑ j, S.ed k j w ^ 2 + (M.c k : ℝ) * S.e k w ^ 2)
+  (∑ k ∈ Finset.range M.n, ∫ w in M.T k,
+    ((M.a k : ℝ) * ∑ j, S.ed k j w ^ 2 + (M.c k : ℝ) * S.e k w ^ 2)) + M.exch S.e S.e
 
 lemma e_cont {k : ℕ} (hk : k < M.n) : ContinuousOn (S.e k) (M.T k) :=
   (S.cont k hk).sub (Poly3.continuous_ev _).continuousOn
@@ -390,12 +466,19 @@ lemma Sd_pair (h : M.ok = true) {k i : ℕ} (hk : k < M.n) (hi : i < 4) (h0 : M.
     linear_combination (S.e k' w) * hf
   rw [e1, e2]; ring
 
-/-- On a fixed face, the flow of `ρ (u − u_h)` is 0. On a face with a given inflow, it is that
-inflow weighted by the error. -/
+/-- What flows out of `ρ (u − u_h)` through a face, when it is not shared: 0 on a fixed face, and on
+a face with a given inflow that inflow weighted by the error. On a face that exchanges, it is
+kept. -/
+noncomputable def rim (x : ℕ × ℕ) : ℝ :=
+  if M.kind x.1 x.2 = 3 then S.Sd x.1 x.2 else if M.kind x.1 x.2 = 1 then
+    ∫ t in DivTri.T0, 2 * (M.inflow x.1 x.2 : ℝ) * S.e x.1 (M.on x.1 x.2 t) else 0
+
 lemma Sd_edge (h : M.ok = true) {k i : ℕ} (hk : k < M.n) (hi : i < 4) (h0 : M.kind k i ≠ 0) :
-    S.Sd k i = if M.kind k i = 1 then
-      ∫ t in DivTri.T0, 2 * (M.inflow k i : ℝ) * S.e k (M.on k i t) else 0 := by
+    S.Sd k i = S.rim (k, i) := by
   have F := (M.facts h hk).face i hi
+  by_cases h3 : M.kind k i = 3
+  · simp only [rim]; rw [ite_eq_left h3]
+  simp only [rim]; rw [ite_eq_right h3]
   have hk12 : M.kind k i = 1 ∨ M.kind k i = 2 := by have := F.kind_le; omega
   rw [Sd, face, fi]
   rcases hk12 with h1 | h2
@@ -414,23 +497,23 @@ lemma Sd_edge (h : M.ok = true) {k i : ℕ} (hk : k < M.n) (hi : i < 4) (h0 : M.
     simp only [Mesh.on] at h3
     simp only [dot, fld, h3, mul_zero, zero_mul, add_zero]
 
-/-- **The flows of `ρ (u − u_h)` through all the faces add up to the inflow weighted by the
-error**: they cancel on shared faces and are 0 on fixed ones. -/
+/-- **The flows of `ρ (u − u_h)` through all the faces add up to those on the surface**: they cancel
+on shared faces. -/
 lemma faces_sum (h : M.ok = true) :
-    ∑ k ∈ Finset.range M.n, (S.Sd k 0 + S.Sd k 1 + S.Sd k 2 + S.Sd k 3) = M.inflowOf S.e := by
+    ∑ k ∈ Finset.range M.n, (S.Sd k 0 + S.Sd k 1 + S.Sd k 2 + S.Sd k 3) =
+      ∑ x ∈ Finset.range M.n ×ˢ Finset.range 4, S.rim x := by
   have e : ∑ k ∈ Finset.range M.n, (S.Sd k 0 + S.Sd k 1 + S.Sd k 2 + S.Sd k 3) =
       ∑ x ∈ Finset.range M.n ×ˢ Finset.range 4, S.Sd x.1 x.2 := by
     rw [Finset.sum_product]
     refine Finset.sum_congr rfl fun k _ => ?_
     simp [Finset.sum_range_succ]
-  rw [e, Mesh.inflowOf, ← sub_eq_zero, ← Finset.sum_sub_distrib]
+  rw [e, ← sub_eq_zero, ← Finset.sum_sub_distrib]
   have mem : ∀ x ∈ Finset.range M.n ×ˢ Finset.range 4, x.1 < M.n ∧ x.2 < 4 := by
     intro x hx; simpa using hx
   -- What is left of each face.
-  set r : ℕ × ℕ → ℝ := fun x => S.Sd x.1 x.2 - if M.kind x.1 x.2 = 1 then
-    ∫ t in DivTri.T0, 2 * (M.inflow x.1 x.2 : ℝ) * S.e x.1 (M.on x.1 x.2 t) else 0 with hr
+  set r : ℕ × ℕ → ℝ := fun x => S.Sd x.1 x.2 - S.rim x with hr
   have r0 : ∀ x : ℕ × ℕ, M.kind x.1 x.2 = 0 → r x = S.Sd x.1 x.2 := fun x h0 => by
-    simp only [hr]; rw [ite_eq_right (by omega), sub_zero]
+    simp only [hr, rim]; rw [ite_eq_right (by omega), ite_eq_right (by omega), sub_zero]
   have g1 : ∀ x ∈ Finset.range M.n ×ˢ Finset.range 4,
       r x + r (if M.kind x.1 x.2 = 0 then M.nbr x.1 x.2 else x) = 0 := by
     intro x hx
@@ -460,8 +543,9 @@ lemma faces_sum (h : M.ok = true) :
 
 /-- The weak form, used with the error `u − u_h` as the test function. -/
 lemma weak_e (h : M.ok = true) :
-    ∑ k ∈ Finset.range M.n, ∫ w in M.T k,
-        ((M.a k : ℝ) * ∑ j, S.u' w (E j) * S.ed k j w + (M.c k : ℝ) * S.u w * S.e k w) =
+    (∑ k ∈ Finset.range M.n, ∫ w in M.T k,
+        ((M.a k : ℝ) * ∑ j, S.u' w (E j) * S.ed k j w + (M.c k : ℝ) * S.u w * S.e k w)) +
+          M.exch (fun _ => S.u) S.e =
       (∑ k ∈ Finset.range M.n, ∫ w in M.T k, (Poly3.ev (M.f k) w * S.e k w +
         ∑ j, Poly3.ev (M.l k j) w * S.ed k j w)) + M.inflowOf S.e := by
   have w1 : ∀ k w j, (S.u' w - dP (M.uh k) w) (E j) = S.ed k j w := by
@@ -478,8 +562,90 @@ lemma weak_e (h : M.ok = true) :
   have := S.weak _ _ adm
   simpa only [w1] using this
 
+/-- The mismatch on the faces that exchange, weighted by the error. -/
+noncomputable def faceWork : ℝ :=
+  ∑ x ∈ Finset.range M.n ×ˢ Finset.range 4, if M.kind x.1 x.2 = 3 then
+    ∫ t in DivTri.T0, M.fmiss x.1 x.2 (M.on x.1 x.2 t) * S.e x.1 (M.on x.1 x.2 t) else 0
+
+/-- On the surface, what is left of the weak form and of the divergence theorem is the mismatch on
+the faces that exchange. -/
+lemma rim_sum : M.inflowOf S.e - M.exch (fun _ => S.u) S.e -
+    ∑ x ∈ Finset.range M.n ×ˢ Finset.range 4, S.rim x + M.exch S.e S.e = -S.faceWork := by
+  rw [Mesh.inflowOf, Mesh.exch, Mesh.exch, faceWork, ← Finset.sum_sub_distrib,
+    ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib, ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun x hx => ?_
+  obtain ⟨hk, hi⟩ : x.1 < M.n ∧ x.2 < 4 := by simpa using hx
+  by_cases h3 : M.kind x.1 x.2 = 3
+  · have h1 : M.kind x.1 x.2 = 1 ∨ M.kind x.1 x.2 = 3 := Or.inr h3
+    simp only [rim, h3, ite_true, or_true]
+    have cu := S.cont x.1 hk
+    have ce := S.e_cont hk
+    have i1 := (M.int_on hi ce).const_mul (2 * (M.inflow x.1 x.2 : ℝ))
+    have i2 := (M.int_on hi (cu.mul ce)).const_mul (2 * (M.h x.1 x.2 : ℝ))
+    have i3 := (M.int_on hi (ce.mul ce)).const_mul (2 * (M.h x.1 x.2 : ℝ))
+    have cm := (M.fmiss_cont x.1 x.2).continuousOn (s := M.T x.1)
+    have i4 := M.int_on hi (cm.mul ce)
+    simp only [Pi.mul_apply] at i2 i3 i4
+    have e : S.Sd x.1 x.2 = ∫ t in DivTri.T0,
+        (M.fmiss x.1 x.2 (M.on x.1 x.2 t) * S.e x.1 (M.on x.1 x.2 t) +
+          2 * (M.inflow x.1 x.2 : ℝ) * S.e x.1 (M.on x.1 x.2 t) -
+          2 * (M.h x.1 x.2 : ℝ) * (S.u (M.on x.1 x.2 t) * S.e x.1 (M.on x.1 x.2 t)) +
+          2 * (M.h x.1 x.2 : ℝ) * (S.e x.1 (M.on x.1 x.2 t) * S.e x.1 (M.on x.1 x.2 t))) := by
+      rw [Sd, face, fi]
+      refine setIntegral_congr_fun DivTri.T0_meas fun t _ => ?_
+      have hh : Poly3.ev (M.uh x.1) (M.on x.1 x.2 t) =
+          S.u (M.on x.1 x.2 t) - S.e x.1 (M.on x.1 x.2 t) := by rw [Sol.e]; ring
+      simp only [Mesh.fmiss, hh]
+      simp only [Mesh.on, dot, fld]
+      ring
+    have a1 := i4.add i1
+    have a2 := a1.sub i2
+    simp only [Pi.add_def, Pi.sub_def] at a1 a2
+    rw [e, integral_add a2 i3, integral_sub a1 i2, integral_add i4 i1]
+    ring
+  · simp only [rim, h3, ite_false, or_false]; ring
+
+/-- The mismatch on the faces that exchange, weighted by the error, is at most half of their share
+in the bound plus half of their part of the energy. -/
+lemma faceWork_le (h : M.ok = true) : -S.faceWork ≤ (∑ k ∈ Finset.range M.n,
+    ((M.faceShare k 0 + M.faceShare k 1 + M.faceShare k 2 + M.faceShare k 3 : ℚ) : ℝ)) / 2 +
+      M.exch S.e S.e / 2 := by
+  have e1 : ∑ k ∈ Finset.range M.n,
+      ((M.faceShare k 0 + M.faceShare k 1 + M.faceShare k 2 + M.faceShare k 3 : ℚ) : ℝ) =
+        ∑ x ∈ Finset.range M.n ×ˢ Finset.range 4, (M.faceShare x.1 x.2 : ℝ) := by
+    rw [Finset.sum_product]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    push_cast
+    simp [Finset.sum_range_succ]
+  rw [e1, Mesh.exch, faceWork, ← Finset.sum_neg_distrib, Finset.sum_div, Finset.sum_div,
+    ← Finset.sum_add_distrib]
+  refine Finset.sum_le_sum fun x hx => ?_
+  obtain ⟨hk, hi⟩ : x.1 < M.n ∧ x.2 < 4 := by simpa using hx
+  rw [M.faceShare_eq]
+  split_ifs with h3
+  · have hp : (0 : ℝ) < M.h x.1 x.2 := ((M.facts h hk).face x.2 hi).h_pos h3
+    have ce := S.e_cont hk
+    have cm := (M.fmiss_cont x.1 x.2).continuousOn (s := M.T x.1)
+    have i1 := (M.int_on hi (cm.pow 2)).div_const (2 * (M.h x.1 x.2 : ℝ))
+    have i2 := (M.int_on hi (ce.mul ce)).const_mul (2 * (M.h x.1 x.2 : ℝ))
+    have i3 := M.int_on hi (cm.mul ce)
+    simp only [Pi.mul_apply, Pi.pow_apply] at i1 i2 i3
+    rw [← integral_neg, ← integral_div, ← integral_div,
+      ← integral_add (i1.div_const 2) (i2.div_const 2)]
+    refine setIntegral_mono i3.neg ((i1.div_const 2).add (i2.div_const 2)) fun t => ?_
+    set m := M.fmiss x.1 x.2 (M.on x.1 x.2 t)
+    set y := S.e x.1 (M.on x.1 x.2 t)
+    set H : ℝ := (M.h x.1 x.2 : ℝ)
+    have : m ^ 2 / (2 * H) / 2 + 2 * H * (y * y) / 2 - -(m * y) =
+        (m + 2 * H * y) ^ 2 / (4 * H) := by
+      field_simp; ring
+    have : 0 ≤ (m + 2 * H * y) ^ 2 / (4 * H) := by positivity
+    linarith
+  · simp
+
 /-- **The error in energy is at most `η²`**: if the checks pass (`ok`), then for the true
-solution `u`, whatever it is, `Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²) ≤ eta2`. -/
+solution `u`, whatever it is, `Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²) ≤ eta2`, with the exchange on
+the surface counted in both (`energy`, `eta2`). -/
 theorem energy_le (h : M.ok = true) : S.energy ≤ M.eta2 := by
   -- The parts, per tetrahedron.
   set W : ℕ → P3 → ℝ := fun k w =>
@@ -524,15 +690,18 @@ theorem energy_le (h : M.ok = true) : S.energy ≤ M.eta2 := by
       (fun w _ => ?_) (M.T_meas k)
     simp only [Pi.add_apply, Pi.sub_apply, ident k hk w]; ring
   -- The energy is the sum of the integrals of `τ`.
-  have hD : ∑ k ∈ Finset.range M.n, ∫ w in M.T k, D k w = M.inflowOf S.e := by
+  have hD : ∑ k ∈ Finset.range M.n, ∫ w in M.T k, D k w =
+      ∑ x ∈ Finset.range M.n ×ˢ Finset.range 4, S.rim x := by
     rw [← S.faces_sum h]
     refine Finset.sum_congr rfl fun k hk => ?_
     exact S.div_k (Finset.mem_range.1 hk) (M.facts h (Finset.mem_range.1 hk))
   have hWf : ∑ k ∈ Finset.range M.n, ((∫ w in M.T k, W k w) - ∫ w in M.T k, fe k w) =
-      M.inflowOf S.e := by
-    rw [Finset.sum_sub_distrib, S.weak_e h]
-    exact add_sub_cancel_left (_ : ℝ) _
-  have hE : S.energy = ∑ k ∈ Finset.range M.n, ∫ w in M.T k, τ k w := by
+      M.inflowOf S.e - M.exch (fun _ => S.u) S.e := by
+    have hw := S.weak_e h
+    rw [Finset.sum_sub_distrib]
+    simp only [W, fe]
+    linarith
+  have hE : S.energy = (∑ k ∈ Finset.range M.n, ∫ w in M.T k, τ k w) - S.faceWork := by
     have : ∀ k ∈ Finset.range M.n, ∫ w in M.T k, En k w =
         ((∫ w in M.T k, W k w) - ∫ w in M.T k, fe k w) - (∫ w in M.T k, D k w) +
           ∫ w in M.T k, τ k w := by
@@ -549,7 +718,7 @@ theorem energy_le (h : M.ok = true) : S.energy ≤ M.eta2 := by
         _ = _ := by rw [integral_sub (iW k hk) (ife k hk)]
     rw [energy, Finset.sum_congr rfl this, Finset.sum_add_distrib, Finset.sum_sub_distrib, hWf,
       hD]
-    ring
+    linarith [S.rim_sum]
   -- Each `τ` is at most half of `q` plus half of the energy density.
   have hτ : ∀ k < M.n, ∫ w in M.T k, τ k w ≤
       (∫ w in M.T k, M.missq k w) / 2 + (∫ w in M.T k, En k w) / 2 := by
@@ -576,13 +745,16 @@ theorem energy_le (h : M.ok = true) : S.energy ≤ M.eta2 := by
     simp only [τ, En, hq]
     linarith
   -- The bound, computed with fractions.
-  have hη : (M.eta2 : ℝ) = ∑ k ∈ Finset.range M.n, ∫ w in M.T k, M.missq k w := by
-    rw [Mesh.eta2, Rat.cast_sum]
-    exact Finset.sum_congr rfl fun k hk => M.share_eq (M.facts h (Finset.mem_range.1 hk))
+  have hη : (M.eta2 : ℝ) = (∑ k ∈ Finset.range M.n, ∫ w in M.T k, M.missq k w) +
+      ∑ k ∈ Finset.range M.n,
+        ((M.faceShare k 0 + M.faceShare k 1 + M.faceShare k 2 + M.faceShare k 3 : ℚ) : ℝ) := by
+    rw [Mesh.eta2, Rat.cast_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun k hk => ?_
+    rw [← M.share_eq (M.facts h (Finset.mem_range.1 hk)), ← Rat.cast_add]; rfl
   have hsum := Finset.sum_le_sum fun k hk => hτ k (Finset.mem_range.1 hk)
-  rw [← hE, Finset.sum_add_distrib, ← Finset.sum_div, ← Finset.sum_div, ← hη] at hsum
-  have : S.energy = ∑ k ∈ Finset.range M.n, ∫ w in M.T k, En k w := rfl
-  rw [← this] at hsum
+  rw [Finset.sum_add_distrib, ← Finset.sum_div, ← Finset.sum_div] at hsum
+  have hS : S.energy = (∑ k ∈ Finset.range M.n, ∫ w in M.T k, En k w) + M.exch S.e S.e := rfl
+  have hF := S.faceWork_le h
   linarith
 
 end Sol

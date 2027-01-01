@@ -22,6 +22,7 @@ public import Std.Data.HashMap
   "fixed": [{ "faces": [[0, 3], ...], "value": 20 }],
   "inflow": [{ "face": [5, 1], "value": "1/8" }, ...],
   "insulated": [[1, 2], ...],
+  "exchange": [{ "face": [7, 0], "value": "1/50", "outside": 20 }, ...],
   "tol": 0.5 }
 ```
 
@@ -34,7 +35,10 @@ block. `a`, `c` and `f` are the same everywhere, or are given per tetrahedron in
 order with `(P₁ − P₀) · ((P₂ − P₀) × (P₃ − P₀)) > 0`. Face `i` is the one opposite corner `i`. A
 face that two tetrahedra share has the same three corners in both. Every other face is on the
 surface and must be listed: in `fixed` (`u = value`, plus `slope · (x, y, z)` if given), in
-`inflow` (the amount that enters through the face, spread evenly over it) or in `insulated`.
+`inflow` (the amount that enters through the face, spread evenly over it), in `insulated`, or in
+`exchange`: the face loses heat to its surroundings, or takes heat from them, and what flows in is
+`value · (outside − u)`, spread over the face (Newton's law of cooling; `value` is the film
+coefficient times the area of the face).
 
 `u` holds the finite element solution (linear elements), one value per node. `flow` holds, per
 tetrahedron, how much of a balanced flux `σ ≈ a ∇u` goes out through each face. From these the
@@ -44,7 +48,8 @@ across the faces when `c` is not 0).
 
 The checker then tests with exact fractions everything `HyperTet.Mesh.ok` asks for, and proves
 that for **every** solution `u` of the model (in the usual weak sense), the energy of the error
-`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)` is at most `tol²` (`Englib.Core.FiniteElement.Tet`). It also
+`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)` is at most `tol²` (`Englib.Core.FiniteElement.Tet`); a face in
+`exchange` adds `value` times the average of `(u − u_h)²` on it to this energy. The checker also
 proves that no two tetrahedra overlap and that no two faces on the surface lie on each other
 (`Englib.Core.FiniteElement.TetCover`).
 
@@ -88,6 +93,18 @@ structure TetFaceLit where
   value : RatLit
   deriving FromJson, ToJson
 
+/-- A face that exchanges with its surroundings (untrusted): what flows in is
+`value · (outside − u)`, spread over the face. -/
+structure TetExchangeLit where
+  /-- The face, as `[tetrahedron, face]`. -/
+  face : Array Nat
+  /-- The exchange coefficient of the whole face: for heat, a power per degree (the film
+  coefficient times the area). -/
+  value : RatLit
+  /-- The value of `u` outside, for example the temperature of the air. -/
+  outside : RatLit
+  deriving FromJson, ToJson
+
 /-- A quantity of interest and its claimed range (untrusted). The quantity is
 `Q(u) = Σ ∫ (weight · u + weightSlope · ∇u)` over the tetrahedra, plus each `faceWeight` times the
 average of `u` on its face. -/
@@ -96,7 +113,7 @@ structure TetGoalLit where
   weight : Option (Array RatLit) := none
   /-- The weights on the three parts of `∇u`, per tetrahedron (0 if left out). -/
   weightSlope : Option (Array (Array RatLit)) := none
-  /-- The weights on averages over faces; each face must be listed in `inflow`. -/
+  /-- The weights on averages over faces of the surface that are not fixed. -/
   faceWeight : Option (Array TetFaceLit) := none
   /-- The finite element solution of the dual problem, one value per node. -/
   z : Array RatLit
@@ -141,6 +158,8 @@ structure TetErrorLit where
   inflow : Option (Array TetFaceLit) := none
   /-- The insulated faces, as `[tetrahedron, face]`. -/
   insulated : Option (Array (Array Nat)) := none
+  /-- The faces that exchange with their surroundings. -/
+  exchange : Option (Array TetExchangeLit) := none
   /-- The claimed bound on the energy norm of the error. -/
   tol : RatLit
   /-- A quantity of interest and its claimed range (optional). -/
@@ -226,6 +245,8 @@ structure TetFaces where
   fixed : Std.HashMap (Nat × Nat) HyperTet.Poly
   /-- The faces with a given inflow (0 for insulated ones). -/
   inflow : Std.HashMap (Nat × Nat) Rat
+  /-- The faces that exchange: the coefficient, and the coefficient times the value outside. -/
+  exchange : Std.HashMap (Nat × Nat) (Rat × Rat)
 
 /-- A face from its JSON pair. -/
 def tetFaceOf (f : Array Nat) : Nat × Nat := (f.getD 0 0, f.getD 1 0)
@@ -239,12 +260,16 @@ def tetFaces (c : TetErrorLit) : TetFaces :=
       let p := tetLinear g.value.toRat (x 0, x 1, x 2)
       g.faces.foldl (fun m f => m.insert (tetFaceOf f) p) m) {},
     inflow := (c.inflow.getD #[]).foldl (fun m f => m.insert (tetFaceOf f.face) f.value.toRat)
-      ((c.insulated.getD #[]).foldl (fun m f => m.insert (tetFaceOf f) 0) {}) }
+      ((c.insulated.getD #[]).foldl (fun m f => m.insert (tetFaceOf f) 0) {}),
+    exchange := (c.exchange.getD #[]).foldl (fun m f =>
+      let h := f.value.toRat
+      m.insert (tetFaceOf f.face) (h, h * f.outside.toRat)) {} }
 
-/-- The kind of a face: shared, given inflow, fixed, or 3 when the certificate says nothing. -/
+/-- The kind of a face: shared, given inflow, fixed, exchange, or 4 when the certificate says
+nothing. -/
 def TetFaces.kind (F : TetFaces) (x : Nat × Nat) : Nat :=
   if F.nbr.contains x then 0 else if F.inflow.contains x then 1
-  else if F.fixed.contains x then 2 else 3
+  else if F.fixed.contains x then 2 else if F.exchange.contains x then 3 else 4
 
 /-- A list of numbers per tetrahedron: the given one, or the same number for each. -/
 def tetCells (n : Nat) (A : Option (Array RatLit)) (d : RatLit) : Array Rat :=
@@ -285,8 +310,11 @@ def tetMeshOf (c : TetErrorLit) : HyperTet.Mesh :=
     f := fun k => [[[L.getD k 0]]], uh := fun k => U.getD k [],
     s := fun k j => let s := S.getD k ([], [], []); if j = 0 then s.1 else if j = 1 then s.2.1
       else s.2.2,
-    g := fun k i => F.fixed.getD (k, i) [], inflow := fun k i => F.inflow.getD (k, i) 0,
-    nbr := fun k i => F.nbr.getD (k, i) (0, 0), kind := fun k i => (K.getD k #[]).getD i 3,
+    g := fun k i => F.fixed.getD (k, i) [], inflow := fun k i => match F.exchange.get? (k, i) with
+      | some e => e.2
+      | none => F.inflow.getD (k, i) 0,
+    h := fun k i => (F.exchange.getD (k, i) (0, 0)).1,
+    nbr := fun k i => F.nbr.getD (k, i) (0, 0), kind := fun k i => (K.getD k #[]).getD i 4,
     l := fun _ _ => [] }
 
 /-- A checked certificate. -/
@@ -322,8 +350,9 @@ def tetCellErrors (what : String) (M : HyperTet.Mesh) : Except String Unit := do
               inflow (0 for an insulated face)"
           | 2 => s!"{what}tetrahedron {k}, face {i}: the solution differs from the value given on \
               this fixed face"
+          | 3 => s!"{what}tetrahedron {k}, face {i}: the exchange coefficient must be above 0"
           | _ => s!"{what}tetrahedron {k}, face {i}: no other tetrahedron shares this face, and \
-              it is listed neither in fixed, nor in inflow, nor in insulated"
+              it is listed neither in fixed, nor in inflow, nor in insulated, nor in exchange"
 
 /-- Check that every row has the given length and holds fractions. -/
 def checkRows (nm : String) (A : Array (Array RatLit)) (len : Nat) : Except String Unit := do
@@ -339,12 +368,12 @@ def checkTetSurface (c : TetErrorLit) : Except String Unit := do
   let nb := tetNeighbours c.tetrahedra
   let mut seen : Std.HashMap (Nat × Nat) Unit := {}
   let all := c.fixed.flatMap (·.faces) ++ (c.inflow.getD #[]).map (·.face) ++
-    c.insulated.getD #[]
+    c.insulated.getD #[] ++ (c.exchange.getD #[]).map (·.face)
   for f in all do
     let x := tetFaceOf f
     if nb.contains x then
       throw s!"face {f}: another tetrahedron shares it, so it is not on the surface"
-    if seen.contains x then throw s!"face {f}: listed twice (fixed, inflow, insulated)"
+    if seen.contains x then throw s!"face {f}: listed twice (fixed, inflow, insulated, exchange)"
     seen := seen.insert x ()
 
 /-- Validate a raw `tet-error` certificate. -/
@@ -375,6 +404,9 @@ def verifyTetError (c : TetErrorLit) : Except String VerifiedTetError := do
     checkVector "inflow.value" #[f.value] 1
     checkTetFace "inflow" n f.face
   for f in c.insulated.getD #[] do checkTetFace "insulated" n f
+  for f in c.exchange.getD #[] do
+    checkVector "exchange: value, outside" #[f.value, f.outside] 2
+    checkTetFace "exchange" n f.face
   checkTetSurface c
   let M := tetMeshOf c
   let tol := c.tol.toRat
@@ -408,7 +440,7 @@ structure VerifiedTetGoal where
   w0 : Nat → HyperTet.Poly
   /-- The weights on `∇u`, per tetrahedron. -/
   w : Nat → Fin 3 → HyperTet.Poly
-  /-- The weights on the averages of `u` over the faces with a given inflow. -/
+  /-- The weights on the averages of `u` over the faces that are not fixed. -/
   ws : Nat → Nat → Rat
   /-- The dual solution. -/
   zh : Nat → HyperTet.Poly
@@ -446,8 +478,9 @@ def verifyTetGoal (c : TetErrorLit) (V : VerifiedTetError) :
   for f in g.faceWeight.getD #[] do
     checkVector "goal.faceWeight.value" #[f.value] 1
     checkTetFace "goal.faceWeight" n f.face
-    unless M.kind (tetFaceOf f.face).1 (tetFaceOf f.face).2 = 1 do
-      throw s!"goal.faceWeight: face {f.face} is not listed in inflow or insulated"
+    let kd := M.kind (tetFaceOf f.face).1 (tetFaceOf f.face).2
+    unless kd = 1 ∨ kd = 3 do
+      throw s!"goal.faceWeight: face {f.face} is not listed in inflow, insulated or exchange"
   checkVector "goal.z" g.z c.nodes.size
   unless g.flow.size = n do
     throw s!"goal.flow: need {n} rows (one per tetrahedron), got {g.flow.size}"
@@ -532,12 +565,14 @@ def checkTetError : KindCheck := .json fun j => do
     | some G => s!"; for every solution, the quantity of interest lies in [{showDec G.lo 9}, \
         {showDecUp G.hi 9}]"
     | none => ""
+  let exch := if (lit.exchange.getD #[]).isEmpty then "" else
+    " plus the exchange coefficient times the average of (u − u_h)² on each face that exchanges"
   pure ("error-bounded",
     s!"  (the energy of the error of every solution, \
-      Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²), is at most {showDecUp V.tol 9}², \
+      Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²){exch}, is at most {showDecUp V.tol 9}², \
       on {V.M.n} tetrahedra{goal}; ",
-    ["the equation -div (a ∇u) + c u = f, its constants, its load, its fixed values and its \
-        inflows are the right model",
+    ["the equation -div (a ∇u) + c u = f, its constants, its load, its fixed values, its \
+        inflows and its exchange with the surroundings are the right model",
       "the solid made of the tetrahedra has the right shape (the checker proves that they do \
         not overlap and that no two surface faces lie on each other, but not that they match the \
         drawing of the part)",

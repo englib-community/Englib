@@ -38,8 +38,8 @@ def der (j : Fin 3) (p : Poly) : Poly :=
 
 /-- A finite element result on a mesh of `n` tetrahedra. Tetrahedron `k` has corners `p k 0`, …,
 `p k 3`, in an order with `J > 0`. Its face `i` (opposite corner `i`) is of kind `0` (shared with
-face `(nbr k i).2` of tetrahedron `(nbr k i).1`), `1` (a given inflow, 0 for an insulated face) or
-`2` (fixed). -/
+face `(nbr k i).2` of tetrahedron `(nbr k i).1`), `1` (a given inflow, 0 for an insulated face),
+`2` (fixed) or `3` (exchange: what flows in is `inflow − h u`, for example heat lost to the air). -/
 structure Mesh where
   /-- Number of tetrahedra. -/
   n : Nat
@@ -58,11 +58,15 @@ structure Mesh where
   /-- The value `g` on face `i` of tetrahedron `k`, for a fixed face. -/
   g : Nat → Nat → Poly
   /-- The amount that flows in through face `i` of tetrahedron `k`, spread evenly over it, for a
-  face of kind 1 (for heat, a power; 0 for an insulated face). -/
+  face of kind 1 (for heat, a power; 0 for an insulated face). For a face of kind 3, the amount that
+  would flow in if `u` were 0 there: with surroundings at `v`, it is `h v`. -/
   inflow : Nat → Nat → Rat
+  /-- For a face of kind 3: the exchange coefficient of the whole face, what flows out for each unit
+  of `u` (for heat, a power per degree: the film coefficient times the area). -/
+  h : Nat → Nat → Rat
   /-- The other side, for a shared face: (tetrahedron, face). -/
   nbr : Nat → Nat → Nat × Nat
-  /-- Kind of face: 0 shared, 1 given inflow, 2 fixed. -/
+  /-- Kind of face: 0 shared, 1 given inflow, 2 fixed, 3 exchange. -/
   kind : Nat → Nat → Nat
   /-- A load on the slope, `F`, per tetrahedron (usually 0): the model becomes
   `−div (a ∇u − F) + c u = f`. It is used to bound averages of the slope. -/
@@ -134,7 +138,7 @@ def faceOk (k i : Nat) : Bool :=
   else if M.kind k i = 1 then
     Poly2.isZero (Poly2.add (flux P Q R (M.r k)) [[-(2 * M.inflow k i)]])
   else if M.kind k i = 2 then Poly2.isZero (PolyTet.onFace P Q R (sub3 (M.uh k) (M.g k i)))
-  else false
+  else decide (M.kind k i = 3) && decide (0 < M.h k i)
 
 /-- Balance on tetrahedron `k`: `f + div ρ − c u_h`, which must be 0. -/
 def bal (k : Nat) : Poly :=
@@ -174,10 +178,32 @@ def t (k : Nat) (j : Fin 3) : Poly := sub3 (M.s k j) (Poly3.smul (M.a k) (der j 
 def mulOn (k : Nat) (p r : Poly) : Rat :=
   PolyTet.intMul p r (M.p k 0) (M.p k 1) (M.p k 2) (M.p k 3)
 
-/-- The share of tetrahedron `k` in the bound: the integral of `|σ − a ∇u_h|² / a`. -/
-def share (k : Nat) : Rat :=
+/-- The inside part of the share of tetrahedron `k` in the bound: the integral of
+`|σ − a ∇u_h|² / a`. -/
+def volShare (k : Nat) : Rat :=
   (M.mulOn k (M.t k 0) (M.t k 0) + M.mulOn k (M.t k 1) (M.t k 1) +
     M.mulOn k (M.t k 2) (M.t k 2)) / M.a k
+
+/-- The mismatch on a face of kind 3, per unit of the reference triangle: the flow of `ρ` out of the
+face, less what would flow in with `u = u_h`, which is `inflow − h u_h` spread over the face. -/
+def faceMiss (k i : Nat) : List (List Rat) :=
+  let P := M.fP k i
+  let Q := M.fQ k i
+  let R := M.fR k i
+  Poly2.add (flux P Q R (M.r k)) (Poly2.add [[-(2 * M.inflow k i)]]
+    (Poly2.smul (2 * M.h k i) (PolyTet.onFace P Q R (M.uh k))))
+
+/-- The share of face `i` of tetrahedron `k` in the bound: the integral of the square of `faceMiss`
+over `2 h` for a face of kind 3, and 0 for the others. -/
+def faceShare (k i : Nat) : Rat :=
+  if M.kind k i = 3 then
+    let m := M.faceMiss k i
+    PolyTet.intRef (Poly2.mul m m) / (2 * M.h k i)
+  else 0
+
+/-- The share of tetrahedron `k` in the bound: the inside and its faces. -/
+def share (k : Nat) : Rat :=
+  M.volShare k + (M.faceShare k 0 + M.faceShare k 1 + M.faceShare k 2 + M.faceShare k 3)
 
 /-- `eta2` with each tetrahedron's share rounded up to a short fraction, summed on several cores
 (`Par.sum`). The model proves it is at least `eta2` (`eta2_le_eta2Par`). -/
