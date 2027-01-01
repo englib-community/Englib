@@ -76,6 +76,8 @@
             "implies",
             "always",
             "eventually",
+            "once",
+            "historically",
             "until"
           ]
         },

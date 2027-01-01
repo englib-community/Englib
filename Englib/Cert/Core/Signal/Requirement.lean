@@ -103,6 +103,8 @@ def parseTemporal (names : Array String) : Nat → Json → Except String Formul
     | "implies" => pure (.or (.not (← sub "if")) (← sub "then"))
     | "always" => let (a, b) ← window; pure (.always a b (← sub "of"))
     | "eventually" => let (a, b) ← window; pure (.eventually a b (← sub "of"))
+    | "once" => let (a, b) ← window; pure (.once a b (← sub "of"))
+    | "historically" => let (a, b) ← window; pure (.historically a b (← sub "of"))
     | "until" => let (a, b) ← window; pure (.upTo a b (← sub "hold") (← sub "reach"))
     | _ => throw s!"requirement: unknown operator \"{op}\""
 

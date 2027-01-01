@@ -36,4 +36,18 @@ meta def stop (upTo speeds : String) : String :=
 -- The record ends before the window does.
 #guard verdict (stop "5" "2,2,0,0") = none
 
+/-- The valve is open only if a command was seen at most 1 s before. -/
+meta def valve (command : String) : String :=
+  s!"\{\"kind\":\"signal-requirement\",\"times\":[0,1,2,3],\
+  \"signals\":[\{\"name\":\"command\",\"values\":[{command}]},\
+  \{\"name\":\"valve\",\"values\":[0,1,1,0]}],\
+  \"requirement\":\{\"op\":\"always\",\"from\":0,\"to\":3,\"of\":\
+  \{\"op\":\"implies\",\"if\":\{\"op\":\"atLeast\",\"signal\":\"valve\",\"value\":1},\
+  \"then\":\{\"op\":\"once\",\"from\":0,\"to\":1,\"of\":\
+  \{\"op\":\"atLeast\",\"signal\":\"command\",\"value\":1}}}}}"
+
+#guard verdict (valve "1,1,0,0") = some true
+-- At 2 s the command is 2 s old.
+#guard verdict (valve "1,0,0,0") = some false
+
 end Englib.Tests.SignalRequirement

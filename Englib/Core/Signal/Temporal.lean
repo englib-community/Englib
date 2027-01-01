@@ -23,14 +23,15 @@ sample times and the claim is about the samples only. Between samples, `D` is th
 and the claim is about every signal through the samples that changes no faster than a stated rate.
 
 A requirement that looks further ahead than the record is not decided: `always` holds, and
-`eventually` fails, only when the whole window is on record.
+`eventually` fails, only when the whole window is on record. Likewise `once` fails and
+`historically` holds only when their past window is on record.
 
 The logic is that of O. Maler and D. Nickovic, *Monitoring temporal properties of continuous
 signals* (2004); the margin is a claimed lower bound of the robustness of A. Donzé and
 O. Maler, *Robust satisfaction of temporal logic over real-valued signals* (2010).
 
 What it does not cover: that the sensor reads the true value; that the clock is right; a signal
-that changes faster than the stated rate; past-time operators.
+that changes faster than the stated rate; the past-time operator "since".
 
 ## Field
 
@@ -47,10 +48,11 @@ that changes faster than the stated rate; past-time operators.
 
 namespace Englib.Temporal
 
-variable (D : Set ℝ) (stop : ℚ) (x : ℝ → ℕ → ℝ) (margin : ℚ)
+variable (D : Set ℝ) (start stop : ℚ) (x : ℝ → ℕ → ℝ) (margin : ℚ)
 
 /-- What it means for a requirement to hold, and to fail, at time `t`: the first component is
-"holds", the second "fails". The times are those of `D`, the record ends at `stop`. -/
+"holds", the second "fails". The times are those of `D`; the record runs from `start` to
+`stop`. -/
 def meaning : Formula → ℝ → Prop × Prop
   | .atom i atLeast v => fun t =>
     if atLeast then ((v + margin : ℚ) ≤ x t i, x t i < (v - margin : ℚ))
@@ -66,6 +68,12 @@ def meaning : Formula → ℝ → Prop × Prop
   | .eventually a b f => fun t =>
     (∃ s ∈ D, t + a ≤ s ∧ s ≤ t + b ∧ (meaning f s).1,
      t + b ≤ stop ∧ ∀ s ∈ D, t + a ≤ s → s ≤ t + b → (meaning f s).2)
+  | .once a b f => fun t =>
+    (∃ s ∈ D, t - b ≤ s ∧ s ≤ t - a ∧ (meaning f s).1,
+     start ≤ t - b ∧ ∀ s ∈ D, t - b ≤ s → s ≤ t - a → (meaning f s).2)
+  | .historically a b f => fun t =>
+    (start ≤ t - b ∧ ∀ s ∈ D, t - b ≤ s → s ≤ t - a → (meaning f s).1,
+     ∃ s ∈ D, t - b ≤ s ∧ s ≤ t - a ∧ (meaning f s).2)
   | .upTo a b f g => fun t =>
     (∃ s ∈ D, t + a ≤ s ∧ s ≤ t + b ∧ (meaning g s).1 ∧
         ∀ u ∈ D, t ≤ u → u ≤ s → (meaning f u).1,
@@ -73,10 +81,10 @@ def meaning : Formula → ℝ → Prop × Prop
         (meaning g s).2 ∨ ∃ u ∈ D, t ≤ u ∧ u ≤ s ∧ (meaning f u).2)
 
 /-- The requirement holds at `t`. -/
-def holds (f : Formula) (t : ℝ) : Prop := (meaning D stop x margin f t).1
+def holds (f : Formula) (t : ℝ) : Prop := (meaning D start stop x margin f t).1
 
 /-- The requirement fails at `t`. -/
-def fails (f : Formula) (t : ℝ) : Prop := (meaning D stop x margin f t).2
+def fails (f : Formula) (t : ℝ) : Prop := (meaning D start stop x margin f t).2
 
 /-! ### The runs of a row -/
 
@@ -135,7 +143,7 @@ structure Cells.Fits (c : Cells) (D : Set ℝ) (x : ℝ → ℕ → ℝ) : Prop 
 def Cells.Claims (c : Cells) (a : Row) (P : ℝ → Prop) : Prop :=
   ∀ j, a.get j = true → j < c.m ∧ ∀ t : ℝ, (c.l j : ℝ) ≤ t → t ≤ c.r j → P t
 
-variable {D stop x margin} {c : Cells}
+variable {D start stop x margin} {c : Cells}
 
 lemma Cells.claims_of {p : ℕ → Bool} {P : ℝ → Prop}
     (h : ∀ j < c.m, p j = true → ∀ t : ℝ, (c.l j : ℝ) ≤ t → t ≤ c.r j → P t) :
@@ -303,8 +311,8 @@ lemma Cells.upToFails_sound (hf : c.Fits D x) {pf pg : ℕ → Bool} {fNo : Row}
 /-- **Soundness**: on a record that fits the signals, what the evaluation claims for a cell is
 true at all its times. -/
 theorem Cells.sound (hf : c.Fits D x) (f : Formula) (hw : f.forward = true) :
-    c.Claims (c.eval margin f).1 (holds D c.stop x margin f) ∧
-      c.Claims (c.eval margin f).2 (fails D c.stop x margin f) := by
+    c.Claims (c.eval margin f).1 (holds D (c.l 0) c.stop x margin f) ∧
+      c.Claims (c.eval margin f).2 (fails D (c.l 0) c.stop x margin f) := by
   induction f with
   | atom i atLeast v =>
     cases atLeast <;> simp only [Cells.eval, Bool.false_eq_true, ↓reduceIte] <;>
@@ -365,6 +373,32 @@ theorem Cells.sound (hf : c.Fits D x) (f : Formula) (hw : f.forward = true) :
       refine ⟨by linarith, fun s hs h1 h2 => ?_⟩
       rw [hp2] at h f2
       exact c.everywhere_sound hf f2 h.2 s hs (by push_cast; linarith) (by push_cast; linarith)
+  | once a b f ih =>
+    simp only [Formula.forward, Bool.and_eq_true, decide_eq_true_eq] at hw
+    obtain ⟨f1, f2⟩ := ih hw.2
+    obtain ⟨p2, hp2⟩ := (c.eval_made margin f).2
+    refine ⟨c.claims_of fun j hj h t ht ht' => ?_, c.claims_of fun j hj h t ht ht' => ?_⟩
+    · obtain ⟨s, hs, h1, h2, hP⟩ := c.somewhere_sound hf f1 h
+      push_cast at h1 h2
+      exact ⟨s, hs, by linarith, by linarith, hP⟩
+    · rw [Bool.and_eq_true, decide_eq_true_eq] at h
+      have hs' : (c.l 0 : ℝ) ≤ c.l j - b := by exact_mod_cast h.1
+      refine ⟨by linarith, fun s hs h1 h2 => ?_⟩
+      rw [hp2] at h f2
+      exact c.everywhere_sound hf f2 h.2 s hs (by push_cast; linarith) (by push_cast; linarith)
+  | historically a b f ih =>
+    simp only [Formula.forward, Bool.and_eq_true, decide_eq_true_eq] at hw
+    obtain ⟨f1, f2⟩ := ih hw.2
+    obtain ⟨p1, hp1⟩ := (c.eval_made margin f).1
+    refine ⟨c.claims_of fun j hj h t ht ht' => ?_, c.claims_of fun j hj h t ht ht' => ?_⟩
+    · rw [Bool.and_eq_true, decide_eq_true_eq] at h
+      have hs' : (c.l 0 : ℝ) ≤ c.l j - b := by exact_mod_cast h.1
+      refine ⟨by linarith, fun s hs h1 h2 => ?_⟩
+      rw [hp1] at h f1
+      exact c.everywhere_sound hf f1 h.2 s hs (by push_cast; linarith) (by push_cast; linarith)
+    · obtain ⟨s, hs, h1, h2, hP⟩ := c.somewhere_sound hf f2 h
+      push_cast at h1 h2
+      exact ⟨s, hs, by linarith, by linarith, hP⟩
   | upTo a b f g ihf ihg =>
     simp only [Formula.forward, Bool.and_eq_true, decide_eq_true_eq] at hw
     obtain ⟨f1, f2⟩ := ihf hw.1.2

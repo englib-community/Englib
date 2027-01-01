@@ -68,5 +68,26 @@ class SignalRequirement(unittest.TestCase):
         self.assertEqual(verdict(x, requirement), HOLDS)
 
 
+class Past(unittest.TestCase):
+    """The valve is open only if a command was seen at most 1 s before."""
+
+    def answer(self, command, op="once"):
+        requirement = {"op": "always", "from": 0, "to": 3, "of": {
+            "op": "implies", "if": {"op": "atLeast", "signal": "valve", "value": 1},
+            "then": {"op": op, "from": 0, "to": 1,
+                     "of": {"op": "atLeast", "signal": "command", "value": 1}}}}
+        signals = {"command": command, "valve": [0, 1, 1, 0]}
+        return check([signal_requirement_certificate([0, 1, 2, 3], signals, requirement)])[0]
+
+    def test_once(self):
+        self.assertEqual(self.answer([1, 1, 0, 0]).verdict, "requirement-holds")
+        self.assertEqual(self.answer([1, 0, 0, 0]).verdict, "requirement-violated")
+
+    def test_historically(self):
+        self.assertEqual(self.answer([1, 1, 1, 0], "historically").verdict, "requirement-holds")
+        self.assertEqual(self.answer([0, 1, 1, 0], "historically").verdict,
+                         "requirement-violated")
+
+
 if __name__ == "__main__":
     unittest.main()

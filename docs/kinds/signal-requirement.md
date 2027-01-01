@@ -20,9 +20,9 @@ requirement or not, and the checker says which, with exact fractions.
 ```
 
 Operators: `atLeast`, `atMost` (`signal`, `value`), `not`, `and`, `or` (`of`), `implies` (`if`,
-`then`), `always`, `eventually` (`from`, `to`, `of`) and `until` (`from`, `to`, `hold`, `reach`:
-`reach` is met in the window and `hold` is true until then). The requirement is read at the first
-sample time.
+`then`), `always`, `eventually` (`from`, `to`, `of`), `once` and `historically` (the same, looking
+back: `from` and `to` are times before) and `until` (`from`, `to`, `hold`, `reach`: `reach` is met
+in the window and `hold` is true until then). The requirement is read at the first sample time.
 
 **Two readings.** Without `rate`, the claim is about the samples only: a short spike between two
 of them is not seen, and the verdict says so. With a `rate` for every signal (the most it changes
@@ -35,7 +35,7 @@ through the samples that respects it (`Cert.VerifiedRequirement.holds_between`,
 **Verdicts.** `requirement-holds`, `requirement-violated`. If neither can be shown the
 certificate is refused: the record ends before a window does, a value is closer to a limit than
 the margin, or the samples are too far apart for the rate. A window is read strictly: `always`
-holds only when the whole window is on record. Between samples the intervals that touch the end of a window count too, so a value
+holds only when the whole window is on record, and so does `historically`. Between samples the intervals that touch the end of a window count too, so a value
 just after the window can leave it undecided.
 
 Schema: [`schemas/signal-requirement.schema.json`](../../schemas/signal-requirement.schema.json).
@@ -43,8 +43,8 @@ Python: `signal_requirement_certificate(times, signals, requirement, rates=None,
 The checking time grows as the number of samples times the size of the requirement, up to a
 logarithm.
 
-**What it does not cover.** That the sensors read the true values and the clock is right; past-time
-operators; requirements on several signals at once other than by combining conditions on each.
+**What it does not cover.** That the sensors read the true values and the clock is right; the past
+operator "since"; requirements on several signals at once other than by combining conditions on each.
 
 The logic: O. Maler and D. Nickovic, *Monitoring temporal properties of continuous signals*,
 FORMATS 2004; the margin: A. Donzé and O. Maler, *Robust satisfaction of temporal logic over

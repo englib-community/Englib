@@ -41,7 +41,8 @@ private lemma first_claim {c : Cells} {a : Row} {P : ℝ → Prop} (h : c.Claims
 theorem VerifiedSignalRequirement.holds_samples (hr : W.rate = none) (hh : W.holds = true)
     {x : ℝ → ℕ → ℝ}
     (hx : ∀ i j, j < W.record.times.size → x (W.record.t j) i = W.record.v i j) :
-    Temporal.holds W.record.sampleTimes (W.record.bySamples).stop x W.margin W.formula
+    Temporal.holds W.record.sampleTimes (W.record.t 0) (W.record.bySamples).stop
+      x W.margin W.formula
       (W.record.t 0) := by
   have h0 := W.answer
   simp only [hr, hh, ↓reduceIte] at h0
@@ -52,7 +53,8 @@ theorem VerifiedSignalRequirement.holds_samples (hr : W.rate = none) (hh : W.hol
 theorem VerifiedSignalRequirement.fails_samples (hr : W.rate = none) (hh : W.holds = false)
     {x : ℝ → ℕ → ℝ}
     (hx : ∀ i j, j < W.record.times.size → x (W.record.t j) i = W.record.v i j) :
-    Temporal.fails W.record.sampleTimes (W.record.bySamples).stop x W.margin W.formula
+    Temporal.fails W.record.sampleTimes (W.record.t 0) (W.record.bySamples).stop
+      x W.margin W.formula
       (W.record.t 0) := by
   have h0 := W.answer
   simp only [hr, hh, Bool.false_eq_true, ↓reduceIte] at h0
@@ -63,7 +65,8 @@ theorem VerifiedSignalRequirement.fails_samples (hr : W.rate = none) (hh : W.hol
 that changes no faster than the rate limits. -/
 theorem VerifiedSignalRequirement.holds_between {rate : Array ℚ} (hr : W.rate = some rate)
     (hh : W.holds = true) {x : ℝ → ℕ → ℝ} (hx : W.record.Admits rate x) :
-    Temporal.holds W.record.duration (W.record.between rate).stop x W.margin W.formula
+    Temporal.holds W.record.duration (W.record.t 0) (W.record.between rate).stop
+      x W.margin W.formula
       (W.record.t 0) := by
   have h0 := W.answer
   simp only [hr, hh, ↓reduceIte] at h0
@@ -73,7 +76,8 @@ theorem VerifiedSignalRequirement.holds_between {rate : Array ℚ} (hr : W.rate 
 /-- Between samples: a requirement shown to be violated is violated by every such signal. -/
 theorem VerifiedSignalRequirement.fails_between {rate : Array ℚ} (hr : W.rate = some rate)
     (hh : W.holds = false) {x : ℝ → ℕ → ℝ} (hx : W.record.Admits rate x) :
-    Temporal.fails W.record.duration (W.record.between rate).stop x W.margin W.formula
+    Temporal.fails W.record.duration (W.record.t 0) (W.record.between rate).stop
+      x W.margin W.formula
       (W.record.t 0) := by
   have h0 := W.answer
   simp only [hr, hh, Bool.false_eq_true, ↓reduceIte] at h0

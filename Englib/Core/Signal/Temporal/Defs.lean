@@ -30,6 +30,10 @@ inductive Formula where
   | always (a b : Rat) (f : Formula)
   /-- `f` at some time from `a` to `b` later. -/
   | eventually (a b : Rat) (f : Formula)
+  /-- `f` at some time from `a` to `b` earlier. -/
+  | once (a b : Rat) (f : Formula)
+  /-- `f` at every time from `a` to `b` earlier. -/
+  | historically (a b : Rat) (f : Formula)
   /-- `g` at some time from `a` to `b` later, and `f` from now until then. -/
   | upTo (a b : Rat) (f g : Formula)
 
@@ -165,6 +169,18 @@ def Cells.eval (c : Cells) (margin : Rat) : Formula → Row × Row
     (Row.of c.m fun j => c.somewhere p.1 no (c.r j + a) (c.l j + b),
      Row.of c.m fun j =>
         decide (c.r j + b ≤ c.stop) && c.everywhere p.2 (c.l j + a) (c.r j + b))
+  | .once a b f =>
+    let p := c.eval margin f
+    let no := c.negate p.1
+    (Row.of c.m fun j => c.somewhere p.1 no (c.r j - b) (c.l j - a),
+     Row.of c.m fun j =>
+        decide (c.l 0 ≤ c.l j - b) && c.everywhere p.2 (c.l j - b) (c.r j - a))
+  | .historically a b f =>
+    let p := c.eval margin f
+    let no := c.negate p.2
+    (Row.of c.m fun j =>
+        decide (c.l 0 ≤ c.l j - b) && c.everywhere p.1 (c.l j - b) (c.r j - a),
+     Row.of c.m fun j => c.somewhere p.2 no (c.r j - b) (c.l j - a))
   | .upTo a b f g =>
     let p := c.eval margin f
     let q := c.eval margin g
@@ -173,12 +189,14 @@ def Cells.eval (c : Cells) (margin : Rat) : Formula → Row × Row
     (Row.of c.m fun j => c.upToHolds a b p.1 q.1 gNo j,
      Row.of c.m fun j => c.upToFails a b p.2 fNo q.2 j)
 
-/-- Every window starts now or later. -/
+/-- Every window has `0 ≤ a`: it starts no earlier than now, or for a past window ends no later
+than now. -/
 def Formula.forward : Formula → Bool
   | .atom .. => true
   | .not f => f.forward
   | .and f g | .or f g => f.forward && g.forward
-  | .always a _ f | .eventually a _ f => decide (0 ≤ a) && f.forward
+  | .always a _ f | .eventually a _ f | .once a _ f | .historically a _ f =>
+    decide (0 ≤ a) && f.forward
   | .upTo a _ f g => decide (0 ≤ a) && f.forward && g.forward
 
 /-- A record: sample times and the values of each signal at them. -/
