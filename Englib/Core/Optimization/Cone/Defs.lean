@@ -31,37 +31,60 @@ def Cone.dim : Cone → Nat
   | .soc k => k
   | .psd d => d * d
 
-/-- A factorisation `L diag(D) Lᵀ` that shows a matrix to be positive semidefinite. -/
-structure Factor where
-  /-- The factor `L`, row by row. -/
-  L : Nat → Nat → Rat
-  /-- The diagonal `D`. -/
-  D : Nat → Rat
+/-- The entry `(i, j)` of a matrix of integers (0 outside it). -/
+def entry (M : Array (Array Int)) (i j : Nat) : Int := (M.getD i #[]).getD j 0
 
-/-- `Σ_{k < d} L i k D k L j k`. -/
-def Factor.entry (f : Factor) (d i j : Nat) : Rat :=
-  ((List.range d).map fun k => f.L i k * f.D k * f.L j k).sum
+/-- The `d × d` matrix with the entries `f i j`. -/
+def table (d : Nat) (f : Nat → Nat → Int) : Array (Array Int) :=
+  Array.ofFn (n := d) fun i => Array.ofFn (n := d) fun j => f i.val j.val
 
-/-- Is the block of `s` that starts at `o` in the cone? For a matrix block `f` shows it. -/
-def Cone.holds (s : Nat → Rat) (o : Nat) (f : Factor) : Cone → Bool
+/-- Is the symmetric `d × d` integer matrix positive semidefinite? One step of fraction-free
+(Bareiss) elimination: a negative pivot refutes it; a zero pivot needs a zero row; a positive one
+leaves `(p · M − column · row) / prev`, whose division is exact (and is checked to be). `prev` is
+the last positive pivot. -/
+def bareiss : Nat → Int → Array (Array Int) → Bool
+  | 0, _, _ => true
+  | d + 1, prev, M =>
+    let p := entry M 0 0
+    if p < 0 then false
+    else if p = 0 then
+      ((List.range d).all fun j => decide (entry M 0 (j + 1) = 0)) &&
+        bareiss d prev (table d fun i j => entry M (i + 1) (j + 1))
+    else
+      let raw := fun i j => p * entry M (i + 1) (j + 1) - entry M (i + 1) 0 * entry M 0 (j + 1)
+      let next := table d fun i j => raw i j / prev
+      ((List.range d).all fun i => (List.range d).all fun j =>
+          decide (entry next i j * prev = raw i j)) &&
+        bareiss d p next
+
+/-- A common denominator of the block. -/
+def blockDen (s : Nat → Rat) (o d : Nat) : Nat :=
+  (List.range (d * d)).foldl (fun a t => a.lcm (s (o + t)).den) 1
+
+/-- Is the `d × d` block of `s` at `o` a symmetric positive semidefinite matrix? It is scaled to
+integers and eliminated. -/
+def psdBlock (s : Nat → Rat) (o d : Nat) : Bool :=
+  let den := blockDen s o d
+  let M := table d fun i j => (s (o + i * d + j) * den).num
+  decide (0 < den) &&
+    ((List.range d).all fun i => (List.range d).all fun j =>
+      decide ((entry M i j : Rat) = s (o + i * d + j) * den) &&
+        decide (entry M i j = entry M j i)) &&
+    bareiss d 1 M
+
+/-- Is the block of `s` that starts at `o` in the cone? -/
+def Cone.holds (s : Nat → Rat) (o : Nat) : Cone → Bool
   | .nonneg k => (List.range k).all fun j => decide (0 ≤ s (o + j))
   | .soc 0 => false
   | .soc (k + 1) =>
     decide (0 ≤ s o) &&
       decide (((List.range k).map fun j => s (o + 1 + j) * s (o + 1 + j)).sum ≤ s o * s o)
-  | .psd d =>
-    ((List.range d).all fun k => decide (0 ≤ f.D k)) &&
-      (List.range d).all fun i => (List.range d).all fun j =>
-        decide (s (o + i * d + j) = f.entry d i j)
+  | .psd d => psdBlock s o d
 
-/-- Is `s` in the product of the cones from coordinate `o` on? One factor is taken from `fs` for
-each matrix block. -/
-def holdsAll (s : Nat → Rat) : List Cone → Nat → List Factor → Bool
-  | [], _, _ => true
-  | c :: cs, o, fs =>
-    let f := fs.headD ⟨fun _ _ => 0, fun _ => 0⟩
-    c.holds s o f &&
-      holdsAll s cs (o + c.dim) (match c with | .psd _ => fs.tail | _ => fs)
+/-- Is `s` in the product of the cones from coordinate `o` on? -/
+def holdsAll (s : Nat → Rat) : List Cone → Nat → Bool
+  | [], _ => true
+  | c :: cs, o => c.holds s o && holdsAll s cs (o + c.dim)
 
 /-- The number of coordinates of a product of cones. -/
 def dimAll (cs : List Cone) : Nat := (cs.map Cone.dim).sum
@@ -98,20 +121,20 @@ def Program.inRange (P : Program) : Bool :=
   P.c.size == dimAll P.cones && P.rows.all fun r => r.1.all fun t => decide (t.1 < P.c.size)
 
 /-- A dual point `y` with `c − Aᵀy` in the cones shows that `b · y` is a lower bound. -/
-def Program.lowerOk (P : Program) (y : List Rat) (fs : List Factor) (bound : Rat) : Bool :=
+def Program.lowerOk (P : Program) (y : List Rat) (bound : Rat) : Bool :=
   let s := slackFrom P.c P.rows y
-  holdsAll (fun j => s.getD j 0) P.cones 0 fs && decide (bound ≤ objective P.rows y)
+  holdsAll (fun j => s.getD j 0) P.cones 0 && decide (bound ≤ objective P.rows y)
 
 /-- A dual ray `y` with `−Aᵀy` in the cones and `b · y > 0` shows that no point is feasible. -/
-def Program.infeasibleOk (P : Program) (y : List Rat) (fs : List Factor) : Bool :=
+def Program.infeasibleOk (P : Program) (y : List Rat) : Bool :=
   let s := slackFrom (Array.replicate P.c.size 0) P.rows y
-  holdsAll (fun j => s.getD j 0) P.cones 0 fs && decide (0 < objective P.rows y)
+  holdsAll (fun j => s.getD j 0) P.cones 0 && decide (0 < objective P.rows y)
 
 /-- A primal point `x` that satisfies the equations, lies in the cones and costs at most
 `bound`. -/
-def Program.upperOk (P : Program) (x : Array Rat) (fs : List Factor) (bound : Rat) : Bool :=
+def Program.upperOk (P : Program) (x : Array Rat) (bound : Rat) : Bool :=
   let v := fun j => x.getD j 0
-  (P.rows.all fun r => decide (dot v r.1 = r.2)) && holdsAll v P.cones 0 fs &&
+  (P.rows.all fun r => decide (dot v r.1 = r.2)) && holdsAll v P.cones 0 &&
     decide (((List.range P.c.size).map fun j => P.c.getD j 0 * v j).sum ≤ bound)
 
 end Englib.ConeProgram

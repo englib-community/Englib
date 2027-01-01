@@ -22,7 +22,8 @@ in a product of cones.
 - `point` and `upper`: a primal point that satisfies the equations exactly and lies in the cones.
 - `ray`: a `y` with `−Aᵀy` in the cones and `b · y > 0`: no point is feasible.
 
-All numbers are exact. The matrix factorisations are computed by the checker. An interior-point
+All numbers are exact. A matrix is shown positive semidefinite by fraction-free elimination on
+integers; the time grows with the cube of its size and with the length of its numbers. An interior-point
 solver stops near the boundary of the cones, so round its answer to fractions with a margin: solve
 with slightly tighter cones, or move the dual point inwards.
 

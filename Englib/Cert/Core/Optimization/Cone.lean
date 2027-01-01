@@ -13,8 +13,8 @@ public import Englib.Core.Optimization.Cone.Defs
 
 Reads a cone program with a dual point (a lower bound), a primal point (an upper bound) or a dual
 ray (no feasible point), and checks them with exact fractions
-(`Englib.Core.Optimization.Cone`). The solver gives vectors only: the factorisations that show
-matrices to be positive semidefinite are computed here, and it is their check that counts.
+(`Englib.Core.Optimization.Cone`). The solver gives vectors only: matrices are shown to be positive
+semidefinite by an elimination in integers.
 
 ## Main definitions
 
@@ -78,50 +78,19 @@ structure ConeLit where
 /-- The largest matrix size read. Larger programs need a sparse method. -/
 def coneMaxPsd : Nat := 200
 
-/-- A square-root-free factorisation of the `d × d` block of `s` at `o`, for a positive
-semidefinite block. Untrusted: `Cone.holds` compares the product with the block. -/
-def factorise (s : Nat → Rat) (o d : Nat) : Factor := Id.run do
-  let mut L : Array (Array Rat) := Array.replicate d (Array.replicate d 0)
-  let mut D : Array Rat := Array.replicate d 0
-  for k in [0:d] do
-    let mut dk := s (o + k * d + k)
-    for m in [0:k] do
-      dk := dk - (L.getD k #[]).getD m 0 * (L.getD k #[]).getD m 0 * D.getD m 0
-    D := D.set! k dk
-    L := L.modify k (·.set! k 1)
-    unless dk = 0 do
-      for i in [k + 1:d] do
-        let mut v := s (o + i * d + k)
-        for m in [0:k] do
-          v := v - (L.getD i #[]).getD m 0 * (L.getD k #[]).getD m 0 * D.getD m 0
-        L := L.modify i (·.set! k (v / dk))
-  return ⟨fun i k => (L.getD i #[]).getD k 0, fun k => D.getD k 0⟩
-
-/-- The factorisations of the matrix blocks of `s`, in order. -/
-def factoriseAll (s : Nat → Rat) : List Cone → Nat → List Factor
-  | [], _ => []
-  | c :: cs, o =>
-    match c with
-    | .psd d => factorise s o d :: factoriseAll s cs (o + c.dim)
-    | _ => factoriseAll s cs (o + c.dim)
-
 /-- The first factor of the cone that `s` is not in. -/
 def firstOutside (s : Nat → Rat) : List Cone → Nat → Nat → Option Nat
   | [], _, _ => none
-  | c :: cs, o, i =>
-    let f := match c with | .psd d => factorise s o d | _ => ⟨fun _ _ => 0, fun _ => 0⟩
-    if c.holds s o f then firstOutside s cs (o + c.dim) (i + 1) else some i
+  | c :: cs, o, i => if c.holds s o then firstOutside s cs (o + c.dim) (i + 1) else some i
 
-/-- A proved lower bound: the bound, the dual point and the factorisations. -/
+/-- A proved lower bound: the bound and the dual point. -/
 structure ConeLower (P : Program) where
   /-- The bound. -/
   bound : Rat
   /-- The dual point. -/
   y : List Rat
-  /-- The factorisations. -/
-  fs : List Factor
   /-- **Proof** that the dual point shows the bound. -/
-  ok : P.lowerOk y fs bound = true
+  ok : P.lowerOk y bound = true
 
 /-- A proved upper bound. -/
 structure ConeUpper (P : Program) where
@@ -129,19 +98,15 @@ structure ConeUpper (P : Program) where
   bound : Rat
   /-- The point. -/
   x : Array Rat
-  /-- The factorisations. -/
-  fs : List Factor
   /-- **Proof** that the point is feasible and costs at most the bound. -/
-  ok : P.upperOk x fs bound = true
+  ok : P.upperOk x bound = true
 
 /-- A proof that nothing is feasible. -/
 structure ConeNone (P : Program) where
   /-- The dual ray. -/
   y : List Rat
-  /-- The factorisations. -/
-  fs : List Factor
   /-- **Proof** that the ray shows it. -/
-  ok : P.infeasibleOk y fs = true
+  ok : P.infeasibleOk y = true
 
 /-- A verified cone program. -/
 structure VerifiedCone where
@@ -161,15 +126,12 @@ def parseConeVector (name : String) (v : Array RatLit) (n : Nat) : Except String
   checkVector name v n
   pure (v.map RatLit.toRat)
 
-/-- The slack of `y` from `start`, with its factorisations, and the reason if it is outside the
-cones. -/
+/-- Refuses, naming the cone, unless the slack of `y` from `start` is in the cones. -/
 def coneSlack (P : Program) (start : Array Rat) (y : List Rat) (what : String) :
-    Except String (List Factor) := do
+    Except String Unit := do
   let s := slackFrom start P.rows y
-  let v := fun j => s.getD j 0
-  if let some i := firstOutside v P.cones 0 0 then
+  if let some i := firstOutside (fun j => s.getD j 0) P.cones 0 0 then
     throw s!"{what} is outside cone {i} (matrices must be symmetric and positive semidefinite)"
-  pure (factoriseAll v P.cones 0)
 
 /-- Validate a raw certificate, naming the first condition that fails. -/
 def verifyCone (c : ConeLit) : Except String VerifiedCone := do
@@ -204,9 +166,10 @@ def verifyCone (c : ConeLit) : Except String VerifiedCone := do
     | some y, some b => do
       let y := (← parseConeVector "dual" y rows.length).toList
       let b ← bound "lower" b
-      let fs ← coneSlack P P.c y "cost − Aᵀ·dual"
-      if h : P.lowerOk y fs b = true then pure (some ⟨b, y, fs, h⟩)
-      else throw s!"lower: the dual point shows {objective P.rows y}, not {b}"
+      if h : P.lowerOk y b = true then pure (some ⟨b, y, h⟩)
+      else
+        coneSlack P P.c y "cost − Aᵀ·dual"
+        throw s!"lower: the dual point shows {objective P.rows y}, not {b}"
     | _, _ => throw "dual and lower go together"
   let upper : Option (ConeUpper P) ← match c.point, c.upper with
     | none, none => pure none
@@ -216,19 +179,19 @@ def verifyCone (c : ConeLit) : Except String VerifiedCone := do
       let v := fun j => x.getD j 0
       if let some i := (P.rows.zipIdx.find? fun (r, _) => !decide (dot v r.1 = r.2)) then
         throw s!"point: equation {i.2} gives {dot v i.1.1}, not {i.1.2}"
-      if let some i := firstOutside v P.cones 0 0 then
-        throw s!"point is outside cone {i}"
-      let fs := factoriseAll v P.cones 0
-      if h : P.upperOk x fs b = true then pure (some ⟨b, x, fs, h⟩)
-      else throw s!"upper: the point costs more than {b}"
+      if h : P.upperOk x b = true then pure (some ⟨b, x, h⟩)
+      else
+        if let some i := firstOutside v P.cones 0 0 then throw s!"point is outside cone {i}"
+        throw s!"upper: the point costs more than {b}"
     | _, _ => throw "point and upper go together"
   let none_ : Option (ConeNone P) ← match c.ray with
     | none => pure none
     | some y => do
       let y := (← parseConeVector "ray" y rows.length).toList
-      let fs ← coneSlack P (Array.replicate P.c.size 0) y "−Aᵀ·ray"
-      if h : P.infeasibleOk y fs = true then pure (some ⟨y, fs, h⟩)
-      else throw "ray: its value b·ray must be positive"
+      if h : P.infeasibleOk y = true then pure (some ⟨y, h⟩)
+      else
+        coneSlack P (Array.replicate P.c.size 0) y "−Aᵀ·ray"
+        throw "ray: its value b·ray must be positive"
   if lower.isNone && upper.isNone && none_.isNone then throw "nothing is claimed"
   if none_.isSome && upper.isSome then throw "a feasible point and a ray of infeasibility"
   pure { program := P, fits := fits.down, lower, upper, none_ }

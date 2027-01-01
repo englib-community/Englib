@@ -21,9 +21,7 @@ open Englib.Cert Englib.ConeProgram
 meta def eigen : Program :=
   { cones := [.psd 2], c := #[-2, -1, -1, -2], rows := [([(0, 1), (3, 1)], 1)] }
 
-meta def lower (y bound : Rat) : Bool :=
-  let s := slackFrom eigen.c eigen.rows [y]
-  eigen.lowerOk [y] (factoriseAll (fun j => s.getD j 0) eigen.cones 0) bound
+meta def lower (y bound : Rat) : Bool := eigen.lowerOk [y] bound
 
 #guard lower (-3) (-3)
 #guard lower (-4) (-4)
@@ -31,5 +29,11 @@ meta def lower (y bound : Rat) : Bool :=
 #guard !lower (-29 / 10) (-29 / 10)
 -- A dual point does not show more than its value.
 #guard !lower (-3) (-2)
+
+-- A zero pivot needs a zero row.
+#guard bareiss 2 1 #[#[0, 0], #[0, 1]]
+#guard !bareiss 2 1 #[#[0, 1], #[1, 1]]
+#guard bareiss 3 1 #[#[2, 2, 2], #[2, 2, 2], #[2, 2, 3]]
+#guard !bareiss 3 1 #[#[2, 2, 2], #[2, 2, 3], #[2, 3, 3]]
 
 end Englib.Tests.ConeProgram
