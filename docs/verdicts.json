@@ -54,6 +54,7 @@
   "mean-bounded",
   "never-reached",
   "optimum-bounded",
+  "range-bounded",
   "sensitivity-bounded",
   "requirement-holds",
   "complete",

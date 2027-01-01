@@ -1,0 +1,1 @@
+- New certificate kind `linear-range`: the ranges that tolerances and conditions force on lengths or other linear expressions, and for each measure the smallest mistake that is certain to conflict with the others. The producer names the measures that conflict, and what is not limited by any.

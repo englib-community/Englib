@@ -271,6 +271,7 @@
         "light-tie",
         "lighting-count",
         "line-loss",
+        "linear-range",
         "linear-system",
         "link-window",
         "linkage",
@@ -4471,6 +4472,21 @@
       },
       "then": {
         "$ref": "line-loss.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "linear-range"
+          }
+        }
+      },
+      "then": {
+        "$ref": "linear-range.schema.json"
       }
     },
     {

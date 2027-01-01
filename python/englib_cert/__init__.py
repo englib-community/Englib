@@ -271,6 +271,7 @@ kind                                   producers
 ``light-tie``                          ``light_tie_certificate``
 ``lighting-count``                     ``lighting_count_certificate``
 ``line-loss``                          ``line_loss_certificate``
+``linear-range``                       ``linear_range_certificate``
 ``linear-system``                      ``linear_system_certificate``
 ``link-window``                        ``link_window_certificate``
 ``linkage``                            ``linkage_certificate``
@@ -1321,6 +1322,9 @@ from .laminate import (  # noqa: F401
     laminate_peak,
     laminate_stiffness,
     ply_direction,
+)
+from .linear_range import (  # noqa: F401
+    linear_range_certificate,
 )
 from .link import (  # noqa: F401
     link_window_certificate,

@@ -1048,6 +1048,9 @@
   "line-loss": {
    "class": "law"
   },
+  "linear-range": {
+   "class": "proof"
+  },
   "linear-system": {
    "class": "proof"
   },

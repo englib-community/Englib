@@ -452,7 +452,7 @@ reviewed before they are written into Englib.
 
 ### Measuring and setting out (first)
 
-The kinds, in order: `linear-range` (what the measures force on any quantity, with free
+The kinds, in order: `linear-range` (done: what the measures force on any quantity, with free
 unknowns and ranges, and the smallest mistake that is always seen), `least-squares` (the adjusted
 values and their uncertainty), `minimal-conflict` (a smallest set of measures and assumptions
 that cannot all hold), `hypothesis-test` (an assumption rejected, or kept with the smallest
@@ -460,7 +460,7 @@ departure that would have shown), then distances between points (not linear).
 
 | What goes wrong | Report and proposed fix | Today |
 |---|---|---|
-| A misread, swapped digits, a wrong unit (cm for mm) | the suspect measures; a corrected value that restores agreement, to be measured again | `robust` for closed formulas, `cone-program` for linear ranges |
+| A misread, swapped digits, a wrong unit (cm for mm) | the suspect measures; a corrected value that restores agreement, to be measured again | `linear-range` for linear measures, `robust` for closed formulas |
 | A distance taken to the wrong face or point | as above, with the offset that would explain it | new |
 | An instrument out of calibration, a wrong reference point of a laser | the common offset or scale that explains the residuals; recalibrate | `calibration-chain`, `uncertainty-budget` |
 | Temperature or sag of a tape; a slope distance taken as horizontal | the correction with its range; apply it | `slope-reduction`, `curvature-correction` |

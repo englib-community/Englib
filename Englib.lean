@@ -510,6 +510,8 @@ public import Englib.Cert.Core.ODE.Trajectory
 public import Englib.Cert.Core.ODE.Trajectory.Meaning
 public import Englib.Cert.Core.Optimization.Cone
 public import Englib.Cert.Core.Optimization.Cone.Meaning
+public import Englib.Cert.Core.Optimization.LinearRange
+public import Englib.Cert.Core.Optimization.LinearRange.Meaning
 public import Englib.Cert.Core.Optimization.Vipr
 public import Englib.Cert.Core.Optimization.Vipr.Meaning
 public import Englib.Cert.Core.Probability.Sobol
@@ -1519,6 +1521,8 @@ public import Englib.Core.ODE.Path
 public import Englib.Core.ODE.Path.Defs
 public import Englib.Core.Optimization.Cone
 public import Englib.Core.Optimization.Cone.Defs
+public import Englib.Core.Optimization.LinearRange
+public import Englib.Core.Optimization.LinearRange.Defs
 public import Englib.Core.Optimization.Vipr
 public import Englib.Core.Optimization.Vipr.Defs
 public import Englib.Core.Parallel
