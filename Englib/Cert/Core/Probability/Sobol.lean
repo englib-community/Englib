@@ -81,8 +81,12 @@ structure SobolLit where
 /-- The largest number of inputs read. -/
 def sobolMaxInputs : Nat := 100
 
-/-- The largest number of terms read: the work grows with their square. -/
+/-- The largest number of terms read. -/
 def sobolMaxTerms : Nat := 500
+
+/-- The largest number of inputs used, counted over all terms: the work grows with the square of
+this. -/
+def sobolMaxUses : Nat := 2000
 
 /-- The largest exponent read. -/
 def sobolMaxExponent : Nat := 50
@@ -96,15 +100,15 @@ structure SobolClaim where
   /-- The claimed upper bound on the total index. -/
   total : Option Rat
 
-/-- Does the claim hold? -/
-def SobolClaim.ok (n : Nat) (u : Nat → Input) (f : Model) (c : SobolClaim) : Bool :=
+/-- Does the claim hold, given the variance `v`? -/
+def SobolClaim.ok (n : Nat) (u : Nat → Input) (f : Model) (v : Rat) (c : SobolClaim) : Bool :=
   decide (c.input < n) &&
     (match c.first with
       | none => true
-      | some a => decide (a ≤ firstIndex n u f c.input)) &&
+      | some a => decide (a ≤ explained n u f (fun j => j == c.input) / v)) &&
     (match c.total with
       | none => true
-      | some b => decide (totalIndex n u f c.input ≤ b))
+      | some b => decide (1 - explained n u f (fun j => j != c.input) / v ≤ b))
 
 /-- A verified certificate. -/
 structure VerifiedSobol where
@@ -121,7 +125,7 @@ structure VerifiedSobol where
   /-- **Proof** that the variance is positive. -/
   varies : 0 < variance n u f
   /-- **Proof** that the claims hold. -/
-  valid : claims.all (·.ok n u f) = true
+  valid : ∀ c ∈ claims, c.ok n u f (variance n u f) = true
 
 /-- Validate a raw certificate, naming the first claim that fails. -/
 def verifySobol (c : SobolLit) : Except String VerifiedSobol := do
@@ -144,6 +148,8 @@ def verifySobol (c : SobolLit) : Except String VerifiedSobol := do
     if t.e.any (sobolMaxExponent < ·) then
       throw s!"model[{i}]: exponents above {sobolMaxExponent} are not read"
     pure (t.c.toRat, t.e.toList)
+  if sobolMaxUses < (f.map fun t => t.2.countP (· != 0)).sum then
+    throw s!"model: at most {sobolMaxUses} uses of inputs by terms are read"
   let ranges : PLift (∀ i < n, (u i).lo < (u i).hi) ←
     if h : (List.range n).all (fun i => decide ((u i).lo < (u i).hi)) = true then
       pure ⟨fun i hi => of_decide_eq_true (List.all_eq_true.1 h i (List.mem_range.2 hi))⟩
@@ -152,27 +158,28 @@ def verifySobol (c : SobolLit) : Except String VerifiedSobol := do
   let varies : PLift (0 < variance n u f) ←
     if h : 0 < v then pure ⟨h⟩
     else throw "model: its variance is 0, so no input explains any of it"
-  let claims ← c.indices.toList.zipIdx.mapM fun (x, i) => do
-    unless x.input < n do throw s!"indices[{i}]: input {x.input} does not exist"
-    if x.firstAtLeast.isNone && x.totalAtMost.isNone then
-      throw s!"indices[{i}]: nothing is claimed"
-    let read (b : Option RatLit) : Except String (Option Rat) :=
-      match b with
-      | none => pure none
-      | some b =>
-        if b.den = 0 then throw s!"indices[{i}]: zero denominator" else pure (some b.toRat)
-    let first ← read x.firstAtLeast
-    let total ← read x.totalAtMost
-    if let some a := first then
-      let s := firstIndex n u f x.input
-      if s < a then throw s!"indices[{i}]: the first-order index is {s}, below {a}"
-    if let some b := total then
-      let t := totalIndex n u f x.input
-      if b < t then throw s!"indices[{i}]: the total index is {t}, above {b}"
-    pure ({ input := x.input, first, total } : SobolClaim)
-  if h : claims.all (·.ok n u f) = true then
-    pure ⟨n, u, f, claims, ranges.down, varies.down, h⟩
-  else throw "certificate invalid"
+  let claims : List {x : SobolClaim // x.ok n u f v = true} ←
+    c.indices.toList.zipIdx.mapM fun (x, i) => do
+      unless x.input < n do throw s!"indices[{i}]: input {x.input} does not exist"
+      if x.firstAtLeast.isNone && x.totalAtMost.isNone then
+        throw s!"indices[{i}]: nothing is claimed"
+      let read (b : Option RatLit) : Except String (Option Rat) :=
+        match b with
+        | none => pure none
+        | some b =>
+          if b.den = 0 then throw s!"indices[{i}]: zero denominator" else pure (some b.toRat)
+      let claim : SobolClaim :=
+        { input := x.input, first := ← read x.firstAtLeast, total := ← read x.totalAtMost }
+      if h : claim.ok n u f v = true then pure ⟨claim, h⟩
+      else
+        if let some a := claim.first then
+          let s := explained n u f (fun j => j == x.input) / v
+          if s < a then throw s!"indices[{i}]: the first-order index is {s}, below {a}"
+        let t := 1 - explained n u f (fun j => j != x.input) / v
+        throw s!"indices[{i}]: the total index is {t}, above {claim.total.getD 0}"
+  pure ⟨n, u, f, claims.map (·.val), ranges.down, varies.down, fun c hc => by
+    obtain ⟨d, -, rfl⟩ := List.mem_map.1 hc
+    exact d.property⟩
 
 /-- Parse a JSON string and `verifySobol` it. -/
 def verifySobolJson (s : String) : Except String VerifiedSobol := do
@@ -196,7 +203,7 @@ def checkSobol : KindCheck := .custom fun kind contents report => do
   match verifySobolJson contents with
   | .ok W =>
     report true [("kind", kind), ("verdict", "sensitivity-bounded"), ("inputs", W.n),
-      ("mean", toString (mean W.n W.u W.f)), ("variance", toString (variance W.n W.u W.f))]
+      ("mean", toString (mean W.n W.u W.f))]
       (s!"  (sensitivity-bounded: {W.claims.length} inputs with claims, of {W.n}; " ++
         "independent uniform inputs and the polynomial as written)")
   | .error e =>

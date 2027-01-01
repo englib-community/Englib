@@ -22,7 +22,8 @@ are exact fractions, and the checker computes them.
   share of the variance; `totalAtMost`: with everything it does together with others it explains
   at most this share, so fixing it loses at most that much.
 
-Limits: 100 inputs, 500 terms, exponents up to 50.
+Limits: 100 inputs, 500 terms, exponents up to 50, and 2000 uses of inputs by terms. Only pairs of
+terms that share an input cost anything, so models with few inputs per term are quick.
 
 Proved: `Cert.VerifiedSobol.sound`: the bounds hold for the variances of the conditional means,
 as integrals over the input distributions (I. M. Sobol', *Math. Comput. Simulation* 55, 2001;

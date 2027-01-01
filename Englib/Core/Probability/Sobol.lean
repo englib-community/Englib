@@ -128,11 +128,110 @@ lemma integral_monomial (k : Fin n → ℕ) (c : Fin n → ℝ) :
   exact Finset.prod_congr rfl fun i _ => by
     rw [integral_const_mul, (u i).integral_pow (hu i i.isLt)]
 
+/-! ### Only the inputs that a term uses count -/
+
+omit hu in
+lemma prodList_filter (g : ℕ → ℚ) (p : ℕ → Bool) (l : List ℕ)
+    (h : ∀ i ∈ l, p i = false → g i = 1) :
+    prodList ((l.filter p).map g) = prodList (l.map g) := by
+  induction l with
+  | nil => rfl
+  | cons a l ih =>
+    have ih' := ih fun i hi => h i (List.mem_cons_of_mem _ hi)
+    cases hp : p a with
+    | false =>
+      have h1 := h a List.mem_cons_self hp
+      rw [List.filter_cons_of_neg (by simp [hp]), ih', List.map_cons, h1]
+      exact (one_mul _).symm
+    | true =>
+      rw [List.filter_cons_of_pos hp]
+      exact congrArg (g a * ·) ih'
+
+lemma moment_zero {i : ℕ} (hi : i < n) : (u i).moment 0 = 1 := by
+  have hne : (u i).hi - (u i).lo ≠ 0 := (sub_pos.2 (hu i hi)).ne'
+  simp [Input.moment, hne]
+
+lemma termMean_eq (e : List ℕ) :
+    termMean n u e = prodList ((List.range n).map fun i => (u i).moment (e.getD i 0)) := by
+  refine prodList_filter _ _ _ fun i hi h => ?_
+  rw [bne_eq_false_iff_eq] at h
+  rw [h, moment_zero hu (List.mem_range.1 hi)]
+
+lemma pairPart_eq (S : ℕ → Bool) (e e' : List ℕ) :
+    pairPart n u S e e' = prodList ((List.range n).map fun i =>
+      if S i then (u i).moment (e.getD i 0 + e'.getD i 0)
+      else (u i).moment (e.getD i 0) * (u i).moment (e'.getD i 0)) := by
+  refine prodList_filter _ _ _ fun i hi h => ?_
+  rw [Bool.or_eq_false_iff, bne_eq_false_iff_eq, bne_eq_false_iff_eq] at h
+  have h0 := moment_zero hu (List.mem_range.1 hi)
+  simp only [h.1, h.2, Nat.add_zero, h0, mul_one, ite_self]
+
+omit hu in
+lemma not_sharesFrom {S : ℕ → Bool} : ∀ (k : ℕ) (e e' : List ℕ), sharesFrom S k e e' = false →
+    ∀ i, S (k + i) = true → e.getD i 0 = 0 ∨ e'.getD i 0 = 0
+  | _, [], _, _, i, _ => Or.inl (by simp)
+  | _, _ :: _, [], _, i, _ => Or.inr (by simp)
+  | k, a :: l, b :: m, h, i, hS => by
+    rw [sharesFrom, Bool.or_eq_false_iff] at h
+    cases i with
+    | zero =>
+      have h1 := h.1
+      rw [show S k = true from hS, Bool.and_true, Bool.and_eq_false_iff,
+        bne_eq_false_iff_eq, bne_eq_false_iff_eq] at h1
+      simpa using h1
+    | succ i =>
+      have := not_sharesFrom (k + 1) l m h.2 i (by rwa [show k + 1 + i = k + (i + 1) by omega])
+      simpa using this
+
+/-- Two terms that share no input of `S` give the product of their means. -/
+lemma pairPart_of_not_shares {S : ℕ → Bool} {e e' : List ℕ} (h : sharesFrom S 0 e e' = false) :
+    pairPart n u S e e' = termMean n u e * termMean n u e' := by
+  have prod_mul : ∀ (a b : ℕ → ℚ) (l : List ℕ), prodList (l.map fun i => a i * b i) =
+      prodList (l.map a) * prodList (l.map b) := fun a b l => by
+    induction l with
+    | nil => simp [prodList]
+    | cons c l ih =>
+      change a c * b c * prodList (l.map fun i => a i * b i) =
+        a c * prodList (l.map a) * (b c * prodList (l.map b))
+      rw [ih]; ring
+  rw [pairPart_eq hu, termMean_eq hu, termMean_eq hu, ← prod_mul]
+  refine congrArg prodList (List.map_congr_left fun i hi => ?_)
+  split
+  case isFalse => rfl
+  case isTrue hS =>
+    have h0 := moment_zero hu (List.mem_range.1 hi)
+    rcases not_sharesFrom 0 e e' h i (by rwa [Nat.zero_add]) with h | h
+    · simp only [h, Nat.zero_add, h0, one_mul]
+    · simp only [h, Nat.add_zero, h0, mul_one]
+
+/-- The explained variance as the mean of the square minus the square of the mean. -/
+lemma explained_formula (f : Model) (S : ℕ → Bool) :
+    explained n u f S = (f.map fun t => (f.map fun t' =>
+      t.1 * t'.1 * pairPart n u S t.2 t'.2).sum).sum - mean n u f ^ 2 := by
+  have term : ∀ t t' : ℚ × List ℕ,
+      (if sharesFrom S 0 t.2 t'.2 then
+        t.1 * t'.1 * (pairPart n u S t.2 t'.2 - termMean n u t.2 * termMean n u t'.2) else 0) =
+      t.1 * t'.1 * pairPart n u S t.2 t'.2 -
+        (t.1 * termMean n u t.2) * (t'.1 * termMean n u t'.2) := fun t t' => by
+    split
+    case isTrue => ring
+    case isFalse h =>
+      rw [pairPart_of_not_shares hu (Bool.not_eq_true _ ▸ h)]; ring
+  have sum_sub : ∀ (a b : ℚ × List ℕ → ℚ) (l : Model),
+      (l.map fun t => a t - b t).sum = (l.map a).sum - (l.map b).sum := fun a b l => by
+    induction l with
+    | nil => simp
+    | cons c l ih => simp only [List.map_cons, List.sum_cons, ih]; ring
+  unfold explained mean
+  simp only [List.map_map, Function.comp_def, term, sum_sub, pow_two, List.sum_map_mul_left,
+    List.sum_map_mul_right]
+
 /-- The formula for the mean is the integral of the model. -/
 theorem integral_model (f : Model) : ∫ x, eval n f x ∂joint n u = (mean n u f : ℝ) := by
   have h := fun t : ℚ × List ℕ => integral_monomial hu (fun i => t.2.getD i 0) fun _ => 1
   simp only [one_mul] at h
   unfold eval mean
+  simp only [termMean_eq hu]
   rw [(integrable_list f _ fun t _ => (h t).1.const_mul _).2, Rat.cast_list_sum, List.map_map]
   congr 1
   refine List.map_congr_left fun t _ => ?_
@@ -190,7 +289,7 @@ theorem explained_eq_variance (f : Model) (S : ℕ → Bool) :
         simp only [g]; split <;> simp [pow_add]
     simp only [eq]
     refine ⟨h.1, h.2.trans ?_⟩
-    rw [pairPart, cast_prodList]
+    rw [pairPart_eq hu, cast_prodList]
     refine Finset.prod_congr rfl fun i _ => ?_
     split
     · rw [one_mul]
@@ -237,7 +336,9 @@ theorem explained_eq_variance (f : Model) (S : ℕ → Bool) :
   have int_k : Integrable (known n u f S) (joint n u) := by
     rw [show known n u f S = _ from funext hk]; exact lin.1
   have val_k : ∫ x, known n u f S x ∂joint n u = (mean n u f : ℝ) := by
-    rw [show known n u f S = _ from funext hk, lin.2, mean, Rat.cast_list_sum, List.map_map]
+    rw [show known n u f S = _ from funext hk, lin.2, mean]
+    simp only [termMean_eq hu]
+    rw [Rat.cast_list_sum, List.map_map]
     refine congrArg List.sum (List.map_congr_left fun t _ => ?_)
     rw [integral_const_mul, Function.comp_apply, Rat.cast_mul,
       cast_prodList fun i => (u i).moment (t.2.getD i 0)]
@@ -257,7 +358,7 @@ theorem explained_eq_variance (f : Model) (S : ℕ → Bool) :
   simp only [expand]
   rw [integral_add (int_sq.sub' (int_k.const_mul _)) (integrable_const _),
     integral_sub int_sq (int_k.const_mul _), integral_const_mul, val_sq, val_k, integral_const,
-    probReal_univ, one_smul, explained, Rat.cast_sub, Rat.cast_pow]
+    probReal_univ, one_smul, explained_formula hu, Rat.cast_sub, Rat.cast_pow]
   ring
 
 /-- The formula for the variance is the variance of the model. -/

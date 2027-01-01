@@ -40,7 +40,7 @@ theorem VerifiedSobol.sound (W : VerifiedSobol) {c : SobolClaim} (hc : c ∈ W.c
     let V := W.explainedVariance fun _ => true
     (∀ a, c.first = some a → (a : ℝ) * V ≤ W.explainedVariance fun j => j == c.input) ∧
     (∀ b, c.total = some b → V - W.explainedVariance (fun j => j != c.input) ≤ (b : ℝ) * V) := by
-  have h := List.all_eq_true.1 W.valid c hc
+  have h := W.valid c hc
   simp only [SobolClaim.ok, Bool.and_eq_true] at h
   have hv : (0 : ℝ) < variance W.n W.u W.f := by exact_mod_cast W.varies
   simp only [W.explainedVariance_eq]
