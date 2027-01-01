@@ -49,6 +49,7 @@
   "climbs",
   "closes",
   "collapse-bounded",
+  "never-reached",
   "complete",
   "complete-fmea",
   "complies",

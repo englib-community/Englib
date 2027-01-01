@@ -240,7 +240,7 @@ written for v0.1 (no `kind` field) remain valid.
 
 <!-- kinds:begin -->
 
-The 496 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 497 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -248,6 +248,7 @@ The 496 kinds, by the field of the module that checks them. Each page gives the 
 |---|---|---|
 | `"area-metric"` | the area between the distributions of a model's predictions and of measured data is at most a required value | [Validation: area metric](kinds/area-metric.md) |
 | `"bar-error"` | a finite element solution on a bar is within a bound of every exact solution, at every point | [Bar-error certificates](kinds/bar-error.md) |
+| `"barrier"` | a polynomial system that starts in given sets never enters given unsafe sets | [Barrier certificates](kinds/barrier.md) |
 | `"boiler"` | a heat power turns a steam flow of feed water into steam (IAPWS-IF97 values) | [Boiler and turbine certificates](kinds/boiler.md) |
 | `"brick-error"` | the energy of the error of an approximate 3D solution is at most `tol²` | [Brick-error certificates](kinds/brick-error.md) |
 | `"buckling"` | a structure is stable for every load factor up to a given value | [Buckling certificates](kinds/buckling.md) |

@@ -204,7 +204,10 @@ gives the order.
    `nonlinear-tet-error`), and collapse loads of perfectly plastic plane bodies with a lower and an
    upper bound, with or without friction (done: `plane-collapse`); next: collapse in three dimensions,
    and contact (arXiv:2602.01636).
-4. **Reachability and barrier certificates** for control and hybrid systems.
+4. **Reachability and barrier certificates** for control and hybrid systems: polynomial barrier
+   functions by sums of squares, in continuous and discrete time (done: `barrier`); next: barriers
+   that hold only inside a region, disturbances and inputs, switching between modes, and reachable
+   sets over a finite time.
 5. **Recorded signals** checked against requirements with times (signal temporal logic): test logs, and
    models that are validated again while in service.
 6. **Proof formats of other tools**: VIPR for integer programs, then duals of semidefinite and

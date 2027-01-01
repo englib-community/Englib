@@ -655,6 +655,8 @@ def _gram_search(blocks: list[dict], const: dict, R: float = COMMON_BOX):
         lmis = []
         for bi, b in enumerate(blocks):
             m = len(b["z"])
+            if not m:       # every monomial dropped: the zero matrix, nothing to ask of it
+                continue
             low = b["low"](b["z"]) if b["low"] else [[0] * m for _ in range(m)]
             G0 = sym(bi, [float(x) for x in y0])
             Gs = [sym(bi, [float(x) for x in v]) for v in basis]

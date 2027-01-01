@@ -173,6 +173,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Do the vibrations of a pump stay within limits at every speed, not only at those tried? [`frequency_response.py`](../examples/python/frequency_response.py)
 - Does a machine on springs stay clear of its running speed for every stiffness and mass? [`robust_frequency.py`](../examples/python/robust_frequency.py)
 - Does a machine stay within its vibration limit near resonance, for every speed, stiffness, mass, damping and unbalance in their ranges? [`robust_resonance.py`](../examples/python/robust_resonance.py)
+- Does a mass on a spring, let go near rest, ever reach the stops? [`spring_stops.py`](../examples/python/spring_stops.py)
 - Does a damped spring stay within 12 cm while it swings? [`trajectory_spring.py`](../examples/python/trajectory_spring.py)
 - Does a machine on a rubber mount stay within its travel while it shakes? [`trajectory_stiff_mount.py`](../examples/python/trajectory_stiff_mount.py)
 - Are the natural frequencies high enough? [`vibration.py`](../examples/python/vibration.py)

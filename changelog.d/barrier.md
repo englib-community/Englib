@@ -1,0 +1,1 @@
+- New kind `barrier`: a polynomial system (continuous or discrete time) started in given sets never enters given unsafe sets, shown by a barrier function with sums of squares. Proved for every motion. Python: `barrier_certificate`; example `spring_stops.py`.

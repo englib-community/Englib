@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/barrier.schema.json",
+  "title": "Englib barrier certificate: a polynomial system never enters unsafe sets",
+  "description": "Structural shape only. Sizes and the exact identities are checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "f",
+    "B",
+    "lambda",
+    "epsilon",
+    "initial",
+    "unsafeSets",
+    "decrease"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "barrier"
+    },
+    "f": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/poly"
+      },
+      "minItems": 1,
+      "description": "dx_j/dt = f[j](x), or x_j[k+1] = f[j](x[k]) with discrete."
+    },
+    "discrete": {
+      "type": "boolean"
+    },
+    "B": {
+      "$ref": "common.schema.json#/$defs/poly",
+      "description": "The barrier function."
+    },
+    "lambda": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The rate in dB/dt <= lambda B; 0 or more in discrete time."
+    },
+    "epsilon": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "B >= epsilon > 0 on the unsafe sets."
+    },
+    "initial": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/region"
+      },
+      "minItems": 1
+    },
+    "unsafeSets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/region"
+      },
+      "minItems": 1
+    },
+    "decrease": {
+      "$ref": "#/$defs/form"
+    }
+  },
+  "$defs": {
+    "form": {
+      "type": "object",
+      "required": [
+        "z",
+        "L",
+        "D"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "z": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "description": "The monomials z (exponent lists)."
+        },
+        "L": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          }
+        },
+        "D": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "description": "No entry negative: then z' L diag(D) L' z is a sum of squares."
+        }
+      }
+    },
+    "region": {
+      "type": "object",
+      "required": [
+        "g",
+        "multipliers",
+        "gram"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "g": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/poly"
+          },
+          "description": "The set is where every g(x) >= 0."
+        },
+        "multipliers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/form"
+          },
+          "description": "One sum of squares per g."
+        },
+        "gram": {
+          "$ref": "#/$defs/form",
+          "description": "The sum of squares that is left."
+        }
+      }
+    }
+  }
+}

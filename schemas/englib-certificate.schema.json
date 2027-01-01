@@ -23,6 +23,7 @@
         "availability",
         "ballast-capacity",
         "bar-error",
+        "barrier",
         "battery-pack",
         "beam",
         "bearing",
@@ -745,6 +746,21 @@
       },
       "then": {
         "$ref": "bar-error.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "barrier"
+          }
+        }
+      },
+      "then": {
+        "$ref": "barrier.schema.json"
       }
     },
     {

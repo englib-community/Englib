@@ -23,6 +23,7 @@ kind                                   producers
 ``availability``                       ``availability_certificate``
 ``ballast-capacity``                   ``ballast_capacity_certificate``
 ``bar-error``                          ``bar_error_certificate``
+``barrier``                            ``barrier_certificate``
 ``battery-pack``                       ``battery_pack_certificate``
 ``beam``                               ``beam_certificate``
 ``bearing``                            ``bearing_certificate``
@@ -744,6 +745,9 @@ from .automotive import (  # noqa: F401
     braking_certificate,
     following_certificate,
     grade_certificate,
+)
+from .barrier import (  # noqa: F401
+    barrier_certificate,
 )
 from .biofactory_checks import (  # noqa: F401
     column_capacity_certificate,

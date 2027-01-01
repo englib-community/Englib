@@ -69,7 +69,7 @@ Englib. The sources are numbered at the end of the page.
   system identification) [S8, S9].
 - **Open.** A common, exact certificate format for reachable sets and barrier functions that any tool can
   write; nonlinear systems of more than a few states; contact.
-- **For Englib.** Its Lyapunov, sum-of-squares and invariant-set certificates are this pattern. Reachable
+- **For Englib.** Its Lyapunov, sum-of-squares, barrier and invariant-set certificates are this pattern. Reachable
   sets and barrier functions are the missing kinds; the format should be proposed to the competition's
   tools.
 

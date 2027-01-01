@@ -1639,6 +1639,9 @@
   "sos-lyapunov": {
    "class": "proof"
   },
+  "barrier": {
+   "class": "proof"
+  },
   "sos-region": {
    "class": "proof"
   },

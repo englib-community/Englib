@@ -270,6 +270,8 @@
 | `Cert.Core.DesignCode` | [`"design-code"`](../kinds/design-code.md) |
 | `Cert.Core.Dimensional.Meaning` | Dimensional analysis: what a verified certificate means |
 | `Cert.Core.Dimensional` | [`"pi-groups"`](../kinds/pi-groups.md), [`"similitude"`](../kinds/similitude.md), [`"normalized-equation"`](../kinds/normalized-equation.md) |
+| `Cert.Core.Dynamics.Barrier.Meaning` | Barrier certificates: what a verified one means |
+| `Cert.Core.Dynamics.Barrier` | [`"barrier"`](../kinds/barrier.md) |
 | `Cert.Core.Dynamics.Controllability.Meaning` | Controllability certificates: what they prove |
 | `Cert.Core.Dynamics.Controllability` | [`"controllability"`](../kinds/controllability.md) |
 | `Cert.Core.Dynamics.ExplicitStep.Meaning` | What a verified `explicit-step` certificate means |
