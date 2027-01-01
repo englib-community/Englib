@@ -816,6 +816,28 @@ theorem form_le (H : Adm M v v') (S : Pre M) (h : M.Facts) :
 
 end Adm
 
+namespace Pre
+
+variable {M : Mesh} (S : Pre M)
+
+/-- What is missing in the weak form of the model, tested with the error `u − u_h` itself. -/
+noncomputable def defectE : ℝ :=
+  S.defect (fun k => S.e k) (fun k w => S.u' w - dP (M.uh k) w)
+
+/-- **The error in energy of any function of the right kind** is at most `η²` plus twice what is
+missing in its weak form, tested with the error. -/
+theorem energy_le_add (h : M.ok = true) : S.energy ≤ M.eta2 + 2 * S.defectE := by
+  have hF := M.allFacts h
+  have H := S.adm_e hF
+  have w1 : ∀ k w j, (S.u' w - dP (M.uh k) w) (E j) = S.ed k j w := by
+    intro k w j; simp only [sub_apply, Mesh.dP_der, Pre.ed]
+  have := H.form_le S hF
+  simp only [Adm.form, Adm.energy, w1, ← pow_two] at this
+  rw [Pre.energy, defectE]
+  linarith
+
+end Pre
+
 namespace Sol
 
 variable {M : Mesh} (S : Sol M)
@@ -824,16 +846,9 @@ variable {M : Mesh} (S : Sol M)
 solution `u`, whatever it is, `Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²) ≤ eta2`, with the exchange on
 the surface counted in both (`energy`, `eta2`). -/
 theorem energy_le (h : M.ok = true) : S.energy ≤ M.eta2 := by
-  have hF := M.allFacts h
-  have H := S.adm_e hF
-  have hd : S.defect (fun k => S.e k) (fun k w => S.u' w - dP (M.uh k) w) = 0 :=
-    sub_eq_zero.2 (S.weak _ _ H)
-  have w1 : ∀ k w j, (S.u' w - dP (M.uh k) w) (E j) = S.ed k j w := by
-    intro k w j; simp only [sub_apply, Mesh.dP_der, Pre.ed]
-  have := H.form_le S.toPre hF
-  simp only [hd, Adm.form, Adm.energy, w1, ← sq] at this
-  rw [Pre.energy]
-  linarith
+  have hd : S.defectE = 0 := sub_eq_zero.2 (S.weak _ _ (S.adm_e (M.allFacts h)))
+  have := S.toPre.energy_le_add h
+  rwa [hd, mul_zero, add_zero] at this
 
 end Sol
 

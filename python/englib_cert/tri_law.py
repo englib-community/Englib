@@ -6,8 +6,8 @@ is the magnetic field in the cross-section of a long machine: ``u`` is the vecto
 the axis (Wb/m), ``|grad u|`` the flux density ``B`` (T), ``nu`` the reluctivity of air or steel,
 ``f`` the current density (A/m²) and ``F`` the magnets. A material is a dict: ``start``, the
 coefficient at slope 0, and ``knots``, points ``(s, nu)`` with ``s = |grad u|^2``; between two
-points ``nu`` is linear in ``s``, and constant after the last. ``magnetic_curve`` makes one from points
-``(B, H)``.
+points ``nu`` is linear in ``s``, and constant after the last. ``magnetic_curve`` makes one from
+points ``(B, H)``.
 
 ``tri_law_fem`` solves the model with linear elements (Newton's method, floats, not trusted).
 ``tri_law_certificate`` turns its answer, or the node values of any other solver with linear
@@ -268,8 +268,9 @@ def _rounder(values, digits):
 def tri_law_certificate(*, nodes, triangles, materials, material, f, U, fixed, f_cells=None,
                         loads=None, g=None, tol=None, energy=True, digits=10) -> dict:
     """A ``nonlinear-tri-error`` certificate from the values ``U`` of a linear finite element
-    solution at the nodes (``tri_law_fem`` gives them, or any other solver). The other arguments are those of
-    ``tri_law_fem``; every side on the edge that is not in ``fixed`` is written as insulated.
+    solution at the nodes (``tri_law_fem`` gives them, or any other solver). The other arguments
+    are those of ``tri_law_fem``; every side on the edge that is not in ``fixed`` is written as
+    insulated.
 
     The bound found is ``tol`` unless one is given: the checker proves
     ``Σ ∫ m |grad u - grad u_h|^2 <= tol^2``, with ``m`` the growth of the flux of the material seen

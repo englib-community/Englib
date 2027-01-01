@@ -1195,6 +1195,9 @@
   "noise-dose": {
    "class": "compliance"
   },
+  "nonlinear-tet-error": {
+    "class": "proof"
+   },
   "nonlinear-tri-error": {
     "class": "proof"
    },

@@ -446,31 +446,30 @@ class _Mesh:
         return [self.J[k] / 6 * ((self.C[k] * sum(U[nd] for nd in self.T[k]) / 4
                                   if self.C[k] else 0) - F[k]) for k in range(self.n)]
 
-    def eta2(self, U, out, L, inflow):
-        """The bound ``Σ ∫ |σ - a grad u_h|² / a``, plus the mismatch on the faces that exchange
-        (floats)."""
+    def eta2(self, U, out, L, inflow, at_corners=False, faces=1):
+        """The bound ``Σ ∫ |σ - a grad u_h + L|² / a``, plus the mismatch on the faces that exchange
+        (floats, counted ``faces`` times). ``L`` is a vector per tetrahedron, or one at each of its
+        corners."""
         total = 0.0
         for x, h in self.exchange.items():
             miss = [float(out[x[0]][x[1]]) - v for v in self.entering(U, inflow, x)]
-            total += (sum(v * v for v in miss) + sum(miss) ** 2) / 12 / float(h)
+            total += faces * (sum(v * v for v in miss) + sum(miss) ** 2) / 12 / float(h)
         for k in range(self.n):
             Q, J, a = self.floats[k], float(self.J[k]), float(self.A[k])
             u, w = [float(U[nd]) for nd in self.T[k]], [float(v) for v in out[k]]
             N = _normals(Q)
-            sg = [a * sum(u[i] * N[i][j] for i in range(4)) / J + float(L[k][j]) for j in range(3)]
-
-            def miss(p):
-                return [sg[j] + 2 / J * sum(w[i] * (p[j] - Q[i][j]) for i in range(4))
-                        for j in range(3)]
+            sg = [a * sum(u[i] * N[i][j] for i in range(4)) / J for j in range(3)]
+            load = L[k] if at_corners else [L[k]] * 4
+            at = [[sg[j] + float(load[r][j]) +
+                   2 / J * sum(w[i] * (Q[r][j] - Q[i][j]) for i in range(4)) for j in range(3)]
+                  for r in range(4)]
             if not self.C[k]:                        # linear: exact from the corners
-                at = [miss(p) for p in Q]
                 s = [sum(v[j] for v in at) for j in range(3)]
                 total += J / 120 * (sum(_dot(v, v) for v in at) + _dot(s, s)) / a
                 continue
             v = [float(self.C[k]) * x for x in u]
             for lam, wt in _points():
-                p = [sum(lm * q[j] for lm, q in zip(lam, Q)) for j in range(3)]
-                t = miss(p)
+                t = [sum(lm * q[j] for lm, q in zip(lam, at)) for j in range(3)]
                 for r in range(4):
                     for s_ in range(r + 1, 4):
                         cf = (v[r] - v[s_]) / 4 * lam[r] * lam[s_]
@@ -507,6 +506,76 @@ def _bound(eta2):
     return Fraction(math.ceil(v * unit), unit)
 
 
+class _Data:
+    """What a certificate says about the model and its solution, read, rounded to ``digits``
+    decimals, and checked."""
+
+    def __init__(self, nodes, tetrahedra, A, f, U, fixed, inflow, c, c_cells, f_cells, exchange,
+                 digits):
+        def fr(v):
+            return _grid(v, 10 ** digits)
+        n = len(tetrahedra)
+        self.T = [list(t) for t in tetrahedra]
+        self.P = [tuple(fr(v) for v in p) for p in nodes]
+        self.A = [fr(v) for v in A]
+        self.C = [fr(v) for v in _cells(c, c_cells, n)]
+        self.F = [fr(v) for v in _cells(f, f_cells, n)]
+        self.fixed = [{"faces": sorted(tuple(x) for x in g["faces"]), "value": fr(g["value"]),
+                       "slope": [fr(v) for v in g.get("slope", (0, 0, 0))]} for g in fixed]
+        self.inflow = {tuple(x): fr(q) for x, q in (inflow or {}).items()}
+        self.exchange = {tuple(x): (read_fraction(h), read_fraction(v))
+                         for x, (h, v) in (exchange or {}).items()}
+        self.held_faces = {x for g in self.fixed for x in g["faces"]}
+        bnd = set(tet_boundary(self.T))
+        if not self.held_faces and not self.exchange:
+            raise ValueError("at least one face must be fixed or exchange")
+        given = [self.held_faces, set(self.inflow), set(self.exchange)]
+        twice = {x for r in range(3) for s in range(r) for x in given[r] & given[s]}
+        if twice:
+            raise ValueError(f"faces in two of fixed, inflow and exchange: {sorted(twice)}")
+        if set().union(*given) - bnd:
+            raise ValueError(f"not on the surface: {sorted(set().union(*given) - bnd)}")
+        if any(h <= 0 for h, _ in self.exchange.values()):
+            raise ValueError("exchange: the coefficients must be above 0")
+        self.insulated = bnd - set().union(*given)
+        held = _fixed_values(self.P, self.T, self.fixed)
+        if len(U) != len(self.P):
+            raise ValueError(f"need one value per node ({len(self.P)}), got {len(U)}")
+        self.U = [held.get(nd, fr(v)) for nd, v in enumerate(U)]
+        self.enter, _, self.coef = _entering(self.inflow, self.exchange)
+
+    def mesh(self, A):
+        """The mesh with the coefficient ``A`` per tetrahedron."""
+        return _Mesh(self.P, self.T, A, self.C, self.held_faces,
+                     self.insulated | set(self.inflow), self.coef)
+
+    def written(self) -> dict:
+        """The fields of a certificate that say all this."""
+        cert = {"nodes": [[_rat(v) for v in p] for p in self.P],
+                "tetrahedra": self.T,
+                "f": _rat(self.F[0]),
+                "u": [_rat(v) for v in self.U],
+                "fixed": [dict(faces=[list(x) for x in g["faces"]], value=_rat(g["value"]),
+                               **({"slope": [_rat(v) for v in g["slope"]]} if any(g["slope"])
+                                  else {})) for g in self.fixed]}
+        if self.inflow:
+            cert["inflow"] = [{"face": list(x), "value": _rat(q)}
+                              for x, q in sorted(self.inflow.items())]
+        if self.exchange:
+            cert["exchange"] = [{"face": list(x), "value": _rat(h), "outside": _rat(v)}
+                                for x, (h, v) in sorted(self.exchange.items())]
+        if self.insulated:
+            cert["insulated"] = [list(x) for x in sorted(self.insulated)]
+        if any(v != self.F[0] for v in self.F):
+            cert["fCells"] = [_rat(v) for v in self.F]
+        if any(self.C):
+            if all(v == self.C[0] for v in self.C):
+                cert["c"] = _rat(self.C[0])
+            else:
+                cert["cCells"] = [_rat(v) for v in self.C]
+        return cert
+
+
 def tet_error_certificate(*, nodes, tetrahedra, a, f, U, fixed, inflow=None, c=0, a_cells=None,
                           c_cells=None, f_cells=None, exchange=None, tol=None, digits=9) -> dict:
     """A ``tet-error`` certificate for ``-div (a grad u) + c u = f``, from the values ``U`` of a
@@ -521,69 +590,18 @@ def tet_error_certificate(*, nodes, tetrahedra, a, f, U, fixed, inflow=None, c=0
 
     Numbers are rounded to ``digits`` decimals; in units where the values are very small, use more.
     ``tol`` defaults to the bound found, rounded up."""
-    def fr(v):
-        return _grid(v, 10 ** digits)
-    n = len(tetrahedra)
-    tetrahedra = [list(t) for t in tetrahedra]
-    P = [tuple(fr(v) for v in p) for p in nodes]
-    A = [fr(v) for v in _cells(a, a_cells, n)]
-    C = [fr(v) for v in _cells(c, c_cells, n)]
-    F = [fr(v) for v in _cells(f, f_cells, n)]
-    fixed = [{"faces": sorted(tuple(x) for x in g["faces"]), "value": fr(g["value"]),
-              "slope": [fr(v) for v in g.get("slope", (0, 0, 0))]} for g in fixed]
-    inflow = {tuple(x): fr(q) for x, q in (inflow or {}).items()}
-    exchange = {tuple(x): (read_fraction(h), read_fraction(v))
-                for x, (h, v) in (exchange or {}).items()}
-    held_faces = {x for g in fixed for x in g["faces"]}
-    bnd = set(tet_boundary(tetrahedra))
-    if not held_faces and not exchange:
-        raise ValueError("at least one face must be fixed or exchange")
-    given = [held_faces, set(inflow), set(exchange)]
-    twice = {x for r in range(3) for s in range(r) for x in given[r] & given[s]}
-    if twice:
-        raise ValueError(f"faces in two of fixed, inflow and exchange: {sorted(twice)}")
-    if set().union(*given) - bnd:
-        raise ValueError(f"not on the surface: {sorted(set().union(*given) - bnd)}")
-    if any(h <= 0 for h, _ in exchange.values()):
-        raise ValueError("exchange: the coefficients must be above 0")
-    insulated = bnd - set().union(*given)
-    held = _fixed_values(P, tetrahedra, fixed)
-    if len(U) != len(P):
-        raise ValueError(f"need one value per node ({len(P)}), got {len(U)}")
-    Uq = [held.get(nd, fr(v)) for nd, v in enumerate(U)]
-    enter, _, coef = _entering(inflow, exchange)
-    M = _Mesh(P, tetrahedra, A, C, held_faces, insulated | set(inflow), coef)
-    zero = [(0, 0, 0)] * n
-    out = M.flows(Uq, M.load(Uq, F), enter, zero, digits)
+    d = _Data(nodes, tetrahedra, _cells(a, a_cells, len(tetrahedra)), f, U, fixed, inflow, c,
+              c_cells, f_cells, exchange, digits)
+    M = d.mesh(d.A)
+    zero = [(0, 0, 0)] * M.n
+    out = M.flows(d.U, M.load(d.U, d.F), d.enter, zero, digits)
     if tol is None:
-        tol = _bound(M.eta2(Uq, out, zero, enter))
-    cert = {"kind": "tet-error",
-            "nodes": [[_rat(v) for v in p] for p in P],
-            "tetrahedra": tetrahedra,
-            "a": _rat(A[0]),
-            "f": _rat(F[0]),
-            "u": [_rat(v) for v in Uq],
-            "flow": [[_rat(v) for v in w] for w in out],
-            "fixed": [dict(faces=[list(x) for x in g["faces"]], value=_rat(g["value"]),
-                           **({"slope": [_rat(v) for v in g["slope"]]} if any(g["slope"]) else {}))
-                      for g in fixed],
-            "tol": _rat(read_fraction(tol))}
-    if inflow:
-        cert["inflow"] = [{"face": list(x), "value": _rat(q)} for x, q in sorted(inflow.items())]
-    if exchange:
-        cert["exchange"] = [{"face": list(x), "value": _rat(h), "outside": _rat(v)}
-                            for x, (h, v) in sorted(exchange.items())]
-    if insulated:
-        cert["insulated"] = [list(x) for x in sorted(insulated)]
-    if any(v != A[0] for v in A):
-        cert["aCells"] = [_rat(v) for v in A]
-    if any(v != F[0] for v in F):
-        cert["fCells"] = [_rat(v) for v in F]
-    if any(C):
-        if all(v == C[0] for v in C):
-            cert["c"] = _rat(C[0])
-        else:
-            cert["cCells"] = [_rat(v) for v in C]
+        tol = _bound(M.eta2(d.U, out, zero, d.enter))
+    cert = {"kind": "tet-error", "a": _rat(d.A[0]),
+            "flow": [[_rat(v) for v in w] for w in out], "tol": _rat(read_fraction(tol)),
+            **d.written()}
+    if any(v != d.A[0] for v in d.A):
+        cert["aCells"] = [_rat(v) for v in d.A]
     return cert
 
 

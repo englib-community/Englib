@@ -82,6 +82,9 @@ proves:** for every solution `u` of the model and every solution of the dual pro
 `[lo, hi]` (`Englib/Core/FiniteElement/TetGoal.lean`, `Cert.VerifiedTetGoal.within`). It does not
 prove that the dual problem has a solution.
 
+**A conductivity that depends on the temperature** has a kind of its own,
+[`nonlinear-tet-error`](nonlinear-tet-error.md).
+
 **Not covered yet**: heat lost by radiation, a film coefficient that depends on the temperature, a
 load that varies inside a tetrahedron, and elements other than linear ones.
 For displacements and stresses, see [`elastic-tet-error`](elastic-tet-error.md); for a temperature

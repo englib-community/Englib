@@ -200,7 +200,8 @@ gives the order.
    `tet-error`; elasticity, with average displacements and average stresses over a small region,
    `elastic-tet-error`; heat lost to the air, `exchange` in `tet-error`; heat over time,
    `tet-heat-error`), and steel that saturates on triangles, as in motors and transformers (done:
-   `nonlinear-tri-error`); next: materials that depend on the temperature, then plasticity and contact
+   `nonlinear-tri-error`), and a conductivity that depends on the temperature (done:
+   `nonlinear-tet-error`); next: plasticity and contact
    (arXiv:2602.01636).
 4. **Reachability and barrier certificates** for control and hybrid systems.
 5. **Recorded signals** checked against requirements with times (signal temporal logic): test logs, and

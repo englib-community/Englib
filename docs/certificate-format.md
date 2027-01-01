@@ -240,7 +240,7 @@ written for v0.1 (no `kind` field) remain valid.
 
 <!-- kinds:begin -->
 
-The 494 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 495 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -306,6 +306,7 @@ The 494 kinds, by the field of the module that checks them. Each page gives the 
 | `"net-graph-float-bounds"` | every input in a box gives outputs of a network graph, run in a floating-point format, within the claimed bounds | [Network graphs run in floating point: output bounds over a box](kinds/net-graph-float-bounds.md) |
 | `"net-graph-proof"` | every input in a box gives an output `y` of a network graph with `objective · y ≤ bound` (and each further claim; or at least one of several claims), proved by case splits and backward linear bounds | [Network graphs (convolutions, residual connections, pooling): a property proved by case splits](kinds/net-graph-proof.md) |
 | `"net-graph-slopes"` | over a box of inputs, outputs of a network graph grow or fall with given inputs, and change by at most claimed Lipschitz bounds | [Network graphs: monotonicity and Lipschitz bounds over a box](kinds/net-graph-slopes.md) |
+| `"nonlinear-tet-error"` | the error of a finite element solution in a solid whose conductivity depends on the temperature is at most `tol²`, and an average temperature lies in `[lo, hi]` | [Nonlinear-tet-error certificates](kinds/nonlinear-tet-error.md) |
 | `"nonlinear-tri-error"` | the error of a finite element solution with a material that saturates is at most `tol²`, and the energy of the field lies in `[lo, hi]` | [Nonlinear-tri-error certificates](kinds/nonlinear-tri-error.md) |
 | `"normalized-equation"` | the equation holds exactly when its normalized form does, and every normalized coefficient is a number times a dimensionless group of the references | [Normalized equations: the same equation in dimensionless form](kinds/normalized-equation.md) |
 | `"onnx-vnnlib-proof"` | no input of the networks in some ONNX files, with the values they give, meets all the assertions of a VNN-LIB file (the query is `unsat`) | [Networks in ONNX files: a VNN-LIB query](kinds/onnx-vnnlib-proof.md) |

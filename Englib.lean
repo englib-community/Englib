@@ -415,6 +415,8 @@ public import Englib.Cert.Core.FiniteElement.ElasticTriError
 public import Englib.Cert.Core.FiniteElement.ElasticTriError.Meaning
 public import Englib.Cert.Core.FiniteElement.MeshQuality
 public import Englib.Cert.Core.FiniteElement.MeshQuality.Meaning
+public import Englib.Cert.Core.FiniteElement.NonlinearTetError
+public import Englib.Cert.Core.FiniteElement.NonlinearTetError.Meaning
 public import Englib.Cert.Core.FiniteElement.NonlinearTriError
 public import Englib.Cert.Core.FiniteElement.NonlinearTriError.Meaning
 public import Englib.Cert.Core.FiniteElement.PlateError
@@ -1338,6 +1340,10 @@ public import Englib.Core.FiniteElement.TetCover
 public import Englib.Core.FiniteElement.TetCover.Defs
 public import Englib.Core.FiniteElement.TetGoal
 public import Englib.Core.FiniteElement.TetGoal.Defs
+public import Englib.Core.FiniteElement.TetLaw
+public import Englib.Core.FiniteElement.TetLaw.Defs
+public import Englib.Core.FiniteElement.TetLawGoal
+public import Englib.Core.FiniteElement.TetLawGoal.Defs
 public import Englib.Core.FiniteElement.TetTime
 public import Englib.Core.FiniteElement.TetTime.Defs
 public import Englib.Core.FiniteElement.Tri

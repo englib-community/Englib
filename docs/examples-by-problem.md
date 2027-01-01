@@ -483,6 +483,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does the heat sink keep the chip cool? [`heat_sink.py`](../examples/python/heat_sink.py)
 - Does the chip stay cool enough while its heat sink warms up? [`heat_sink_warmup.py`](../examples/python/heat_sink_warmup.py)
 - Is the real quantity within its limit, with the errors of the mesh, the inputs and the model all counted? [`heated_plate.py`](../examples/python/heated_plate.py)
+- How hot is the middle of a steel support? [`hot_support.py`](../examples/python/hot_support.py)
 - Does an 8-bit network on a microcontroller keep its answer when every pixel may change a [`integer_cnn.py`](../examples/python/integer_cnn.py)
 - How far can an 8-bit network be from the original, and does it keep its answers? [`integer_cnn_gap.py`](../examples/python/integer_cnn_gap.py)
 - How far can a measurement error move the score of a network with pooling? [`leaky_maxpool_graph.py`](../examples/python/leaky_maxpool_graph.py)

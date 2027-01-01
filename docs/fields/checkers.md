@@ -304,6 +304,8 @@
 | `Cert.Core.FiniteElement.ElasticTriError` | [`"elastic-tri-error"`](../kinds/elastic-tri-error.md) |
 | `Cert.Core.FiniteElement.MeshQuality.Meaning` | What a verified `mesh-quality` certificate means |
 | `Cert.Core.FiniteElement.MeshQuality` | [`"mesh-quality"`](../kinds/mesh-quality.md) |
+| `Cert.Core.FiniteElement.NonlinearTetError.Meaning` | NonlinearTetError: what a verified one means |
+| `Cert.Core.FiniteElement.NonlinearTetError` | [`"tet-error"`](../kinds/tet-error.md), [`"nonlinear-tet-error"`](../kinds/nonlinear-tet-error.md) |
 | `Cert.Core.FiniteElement.NonlinearTriError.Meaning` | NonlinearTriError: what a verified one means |
 | `Cert.Core.FiniteElement.NonlinearTriError` | [`"nonlinear-tri-error"`](../kinds/nonlinear-tri-error.md) |
 | `Cert.Core.FiniteElement.PlateError.Meaning` | PlateError: what a verified one means |

@@ -315,6 +315,7 @@
         "neural-loop",
         "niederer-benchmark",
         "noise-dose",
+        "nonlinear-tet-error",
         "nonlinear-tri-error",
         "normalized-equation",
         "nuclear-steel",
@@ -5123,6 +5124,21 @@
       },
       "then": {
         "$ref": "noise-dose.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "nonlinear-tet-error"
+          }
+        }
+      },
+      "then": {
+        "$ref": "nonlinear-tet-error.schema.json"
       }
     },
     {

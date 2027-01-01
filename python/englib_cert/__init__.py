@@ -315,6 +315,7 @@ kind                                   producers
 ``neural-loop``                        ``neural_loop_certificate``
 ``niederer-benchmark``                 ``niederer_benchmark_certificate``
 ``noise-dose``                         ``noise_dose_certificate``
+``nonlinear-tet-error``                ``tet_law_certificate``, ``tet_law_goal``
 ``nonlinear-tri-error``                ``tri_law_certificate``
 ``normalized-equation``                ``normalized_equation_certificate``
 ``nuclear-steel``                      ``nuclear_steel_certificate``
@@ -1799,6 +1800,11 @@ from .tet_heat import (  # noqa: F401
     tet_average,
     tet_heat_certificate,
     tet_heat_fem,
+)
+from .tet_law import (  # noqa: F401
+    tet_law_certificate,
+    tet_law_fem,
+    tet_law_goal,
 )
 from .therapy_checks import (  # noqa: F401
     bioprint_shear_certificate,
