@@ -419,6 +419,8 @@ public import Englib.Cert.Core.FiniteElement.NonlinearTetError
 public import Englib.Cert.Core.FiniteElement.NonlinearTetError.Meaning
 public import Englib.Cert.Core.FiniteElement.NonlinearTriError
 public import Englib.Cert.Core.FiniteElement.NonlinearTriError.Meaning
+public import Englib.Cert.Core.FiniteElement.PlaneCollapse
+public import Englib.Cert.Core.FiniteElement.PlaneCollapse.Meaning
 public import Englib.Cert.Core.FiniteElement.PlateError
 public import Englib.Cert.Core.FiniteElement.PlateError.Meaning
 public import Englib.Cert.Core.FiniteElement.TetError
@@ -1348,6 +1350,8 @@ public import Englib.Core.FiniteElement.TetTime
 public import Englib.Core.FiniteElement.TetTime.Defs
 public import Englib.Core.FiniteElement.Tri
 public import Englib.Core.FiniteElement.Tri.Defs
+public import Englib.Core.FiniteElement.TriCollapse
+public import Englib.Core.FiniteElement.TriCollapse.Defs
 public import Englib.Core.FiniteElement.TriCover
 public import Englib.Core.FiniteElement.TriCover.Defs
 public import Englib.Core.FiniteElement.TriGoal

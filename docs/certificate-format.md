@@ -240,7 +240,7 @@ written for v0.1 (no `kind` field) remain valid.
 
 <!-- kinds:begin -->
 
-The 495 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 496 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -315,6 +315,7 @@ The 495 kinds, by the field of the module that checks them. Each page gives the 
 | `"paired-comparison"` | simulated and measured values at the same sites differ by an RMS error of at most `maxRms`, and their Pearson correlation is at least `minCorrelation` | [Validation: RMS error and correlation of paired values](kinds/paired-comparison.md) |
 | `"pcmm"` | every element of a simulation effort is assessed at or above the maturity its project requires | [Simulation maturity: predictive capability maturity model](kinds/pcmm.md) |
 | `"pi-groups"` | the groups are dimensionless, independent and complete: any relation between the quantities that does not depend on the units is a relation between the groups; given values put each bounded group in its range | [Dimensionless groups: a complete set (Buckingham's Π theorem)](kinds/pi-groups.md) |
+| `"plane-collapse"` | a plane body of a rigid, perfectly plastic material carries its loads at a factor `lo`, and no stress field carries them above `hi` | [Plane-collapse certificates](kinds/plane-collapse.md) |
 | `"plastic-collapse"` | a ductile structure carries a required load factor, with its collapse factor bracketed | [Plastic collapse certificates](kinds/plastic-collapse.md) |
 | `"plate-error"` | the energy of the error of a finite element solution on a rectangular plate is at most `tol²` | [Plate-error certificates](kinds/plate-error.md) |
 | `"polygon-section"` | the exact area, centroid and second moments (and section moduli) of a cross-section bounded by polygons, with holes; the rings are simple, apart, and the holes inside | [Cross-section certificates](kinds/polygon-section.md) |

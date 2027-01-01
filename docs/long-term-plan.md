@@ -336,8 +336,8 @@ claim of the roadmap.
 **S-9 to S-15: 2028 to 2029**
 
 - **S-9. Nonlinear materials** (monotone laws on triangles done: `nonlinear-tri-error`;
-  a conductivity that depends on the temperature done: `nonlinear-tet-error`), plasticity with the static theorem as a lower
-  bound of the collapse load.
+  a conductivity that depends on the temperature done: `nonlinear-tet-error`), plasticity: collapse loads in plane
+  strain with both bounds done (`plane-collapse`); next friction (Mohr–Coulomb) and three dimensions.
 - **S-10. Contact** with complementarity checked exactly (shared with R14).
 - **S-11. Eigenvalues with two-sided bounds** on real meshes (vibration, buckling).
 - **S-12. Flow at low speed** (Stokes) and diffusion with convection, with a balanced flux.

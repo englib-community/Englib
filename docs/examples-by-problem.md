@@ -63,6 +63,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 ## Foundations, soil and slopes
 
 - Can the ground carry a footing, and how far does it sink? [`footing.py`](../examples/python/footing.py)
+- How much can a strip footing on clay carry before the ground gives way? [`footing_collapse.py`](../examples/python/footing_collapse.py)
 - Does the water pressure under a dam stay below its limit? [`network_seepage.py`](../examples/python/network_seepage.py)
 - Does a garden retaining wall hold? [`retaining_wall.py`](../examples/python/retaining_wall.py)
 - Is a rock slope stable for every friction and slope angle? [`robust_slope.py`](../examples/python/robust_slope.py)

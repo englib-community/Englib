@@ -345,6 +345,7 @@ kind                                   producers
 ``pipe-insulation``                    ``pipe_insulation_certificate``
 ``pipe-loss``                          ``pipe_loss_certificate``
 ``pipe-network``                       ``pipe_network_certificate``
+``plane-collapse``                     ``plane_collapse``
 ``planet-temperature``                 ``planet_temperature_certificate``
 ``plastic-collapse``                   ``plastic_collapse_certificate``
 ``plate-capacitor``                    ``plate_capacitor_certificate``
@@ -1551,6 +1552,9 @@ from .otherengineering import (  # noqa: F401
     conveyor_certificate,
     irrigation_certificate,
     sprayer_certificate,
+)
+from .plane_collapse import (  # noqa: F401
+    plane_collapse,
 )
 from .planet_checks import (  # noqa: F401
     fuel_co2_certificate,

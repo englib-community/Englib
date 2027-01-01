@@ -1331,6 +1331,9 @@
   "plastic-collapse": {
    "class": "proof"
   },
+  "plane-collapse": {
+   "class": "proof"
+  },
   "plate-capacitor": {
    "class": "law"
   },

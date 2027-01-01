@@ -308,6 +308,8 @@
 | `Cert.Core.FiniteElement.NonlinearTetError` | [`"tet-error"`](../kinds/tet-error.md), [`"nonlinear-tet-error"`](../kinds/nonlinear-tet-error.md) |
 | `Cert.Core.FiniteElement.NonlinearTriError.Meaning` | NonlinearTriError: what a verified one means |
 | `Cert.Core.FiniteElement.NonlinearTriError` | [`"nonlinear-tri-error"`](../kinds/nonlinear-tri-error.md) |
+| `Cert.Core.FiniteElement.PlaneCollapse.Meaning` | PlaneCollapse: what a verified one means |
+| `Cert.Core.FiniteElement.PlaneCollapse` | [`"plane-collapse"`](../kinds/plane-collapse.md) |
 | `Cert.Core.FiniteElement.PlateError.Meaning` | PlateError: what a verified one means |
 | `Cert.Core.FiniteElement.PlateError` | [`"plate-error"`](../kinds/plate-error.md) |
 | `Cert.Core.FiniteElement.TetError.Meaning` | TetError: what a verified one means |

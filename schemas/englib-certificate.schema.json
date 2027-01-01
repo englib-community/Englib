@@ -345,6 +345,7 @@
         "pipe-insulation",
         "pipe-loss",
         "pipe-network",
+        "plane-collapse",
         "planet-temperature",
         "plastic-collapse",
         "plate-capacitor",
@@ -5574,6 +5575,21 @@
       },
       "then": {
         "$ref": "pipe-network.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "plane-collapse"
+          }
+        }
+      },
+      "then": {
+        "$ref": "plane-collapse.schema.json"
       }
     },
     {

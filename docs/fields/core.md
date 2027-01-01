@@ -60,6 +60,7 @@
 | `Core.FiniteElement.TetLawGoal` | ranges for averages on tetrahedra when the conductivity depends on the temperature | **an average temperature of every solution lies in a range the checker computes exactly** |
 | `Core.FiniteElement.TetTime` | error bounds for heat over time on meshes of tetrahedra | **at every time, the error of a computed temperature is at most a number the checker computes exactly**, and an average temperature stays in a proved range |
 | `Core.FiniteElement.Tri` | error bounds for finite elements on triangle meshes | **the error in energy is at most a number the checker computes exactly**, whatever the true solution; its slope may blow up near corners |
+| `Core.FiniteElement.TriCollapse` | collapse loads of plane bodies on triangle meshes | **a checked stress field and a checked mechanism bracket the collapse load factor** |
 | `Core.FiniteElement.TriCover` | triangles that do not overlap | **if a line separates each pair of triangles, the integral over the region is the sum over the triangles** |
 | `Core.FiniteElement.TriGoal` | a range for one number on triangle meshes | **a quantity such as a torsion constant or an average stress lies in a range computed exactly**, whatever the true solution |
 | `Core.FiniteElement.TriLaw` | error bounds for finite elements with a material that saturates | **the error of a computed magnetic field in saturated steel is at most a number the checker computes exactly**, and the energy of the field lies in a proved range |
