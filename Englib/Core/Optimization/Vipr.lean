@@ -169,26 +169,24 @@ lemma eval_whole {isInt : ℕ → Bool} (hx : Whole isInt x) {t : Terms}
     push_cast
     ring
 
-lemma mem_union {a : ℕ} : ∀ {l m : List ℕ}, a ∈ union l m ↔ a ∈ l ∨ a ∈ m
-  | [], m => by simp [union]
-  | b :: l, m => by
-    rw [union]
-    split
-    case isTrue h =>
-      rw [mem_union]
-      have : b ∈ m := by simpa using h
-      constructor
-      · rintro (h' | h')
-        · exact Or.inl (List.mem_cons_of_mem _ h')
-        · exact Or.inr h'
-      · rintro (h' | h')
-        · rcases List.mem_cons.1 h' with rfl | h'
-          · exact Or.inr this
-          · exact Or.inl h'
-        · exact Or.inr h'
-    case isFalse =>
-      simp only [List.mem_cons, mem_union (l := l)]
-      tauto
+lemma mem_union {a : ℕ} {l m : List ℕ} : a ∈ union l m ↔ a ∈ l ∨ a ∈ m := by
+  induction l, m using union.induct with
+  | case1 m => simp [union]
+  | case2 l h => cases l <;> simp [union]
+  | case3 b l c m h ih =>
+    rw [union, ite_eq_left h]
+    simp only [List.mem_cons, ih]
+    tauto
+  | case4 b l c m h h' ih =>
+    rw [union, ite_eq_right h, ite_eq_left h']
+    simp only [List.mem_cons, ih]
+    tauto
+  | case5 b l c m h h' ih =>
+    have : b = c := by omega
+    subst this
+    rw [union, ite_eq_right h, ite_eq_right h']
+    simp only [List.mem_cons, ih]
+    tauto
 
 /-! ### Soundness of the steps -/
 

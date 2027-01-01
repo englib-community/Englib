@@ -89,10 +89,14 @@ structure Done where
   asm : List Nat
   deriving Inhabited
 
-/-- The union of two increasing lists. -/
+/-- The union of two increasing lists, by merging them: one pass over both. -/
 def union : List Nat → List Nat → List Nat
   | [], m => m
-  | a :: l, m => if m.contains a then union l m else a :: union l m
+  | l, [] => l
+  | a :: l, b :: m =>
+    if a < b then a :: union l (b :: m)
+    else if b < a then b :: union (a :: l) m
+    else a :: union l m
 
 /-- A combination of constraints as it is being added up. -/
 structure Sum where
