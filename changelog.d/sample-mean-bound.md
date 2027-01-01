@@ -1,0 +1,1 @@
+- New certificate kind `sample-mean-bound`: from independent samples of a quantity with known limits (a Monte Carlo simulation or tests), a bound on its true mean at a stated confidence, with the proof by Hoeffding's inequality.

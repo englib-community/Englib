@@ -51,6 +51,7 @@
   "climbs",
   "closes",
   "collapse-bounded",
+  "mean-bounded",
   "never-reached",
   "optimum-bounded",
   "sensitivity-bounded",

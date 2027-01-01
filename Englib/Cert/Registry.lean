@@ -211,6 +211,7 @@ public import Englib.Cert.Core.StateMachine
 public import Englib.Cert.Core.Statistics.Binomial
 public import Englib.Cert.Core.Statistics.Conformal
 public import Englib.Cert.Core.Statistics.ConformalGroups
+public import Englib.Cert.Core.Statistics.Hoeffding
 public import Englib.Cert.Core.Statistics.Poisson
 public import Englib.Cert.Core.Statistics.RiskControl
 public import Englib.Cert.Core.Statistics.ShiftMonitor
@@ -708,6 +709,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.CoreStatisticsBinomial.kinds,
   Englib.Cert.Kinds.CoreStatisticsConformal.kinds,
   Englib.Cert.Kinds.CoreStatisticsConformalGroups.kinds,
+  Englib.Cert.Kinds.CoreStatisticsHoeffding.kinds,
   Englib.Cert.Kinds.CoreStatisticsPoisson.kinds,
   Englib.Cert.Kinds.CoreStatisticsRiskControl.kinds,
   Englib.Cert.Kinds.CoreStatisticsShiftMonitor.kinds,

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/sample-mean-bound.schema.json",
+  "title": "Englib sample-mean-bound certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "low",
+    "high",
+    "side",
+    "bound",
+    "risk",
+    "samples"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "sample-mean-bound"
+    },
+    "low": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "least possible value of the quantity"
+    },
+    "high": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "greatest possible value of the quantity"
+    },
+    "side": {
+      "enum": [
+        "upper",
+        "lower"
+      ],
+      "description": "whether bound is above or below the mean"
+    },
+    "bound": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "the claimed bound on the true mean"
+    },
+    "risk": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "the risk alpha, between 0 and 1 (confidence 1 - alpha)"
+    },
+    "samples": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "the independent samples"
+    }
+  }
+}

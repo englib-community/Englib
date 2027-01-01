@@ -240,7 +240,7 @@ written for v0.1 (no `kind` field) remain valid.
 
 <!-- kinds:begin -->
 
-The 501 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 502 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -335,6 +335,7 @@ The 501 kinds, by the field of the module that checks them. Each page gives the 
 | `"risk-informed-credibility"` | a credibility plan or assessment is consistent with its model risk: the risk follows from the grades, every level below the commensurate one has a rationale, and every assessed level reaches its goal | [Risk-informed credibility (FDA 2023 guidance)](kinds/risk-informed-credibility.md) |
 | `"robust"` | a design formula stays within limits for every value of its inputs in their ranges | [Robust check certificates](kinds/robust.md) |
 | `"root"` | an equation has a solution in a given range, for every value of the other inputs | [Root certificates](kinds/root.md) |
+| `"sample-mean-bound"` | independent samples of a quantity with known limits show, at confidence `1 − α`, that its true mean is at most (or at least) a bound | [Sample mean bound certificates](kinds/sample-mean-bound.md) |
 | `"shakedown"` | a ductile structure settles into an elastic answer under loads that vary again and again in a range, with a bound of its total plastic work; or it never stops yielding | [Shakedown certificates](kinds/shakedown.md) |
 | `"signal-requirement"` | a requirement with times (signal temporal logic) holds, or is violated, on a recorded run | [Requirements with times on recorded signals](kinds/signal-requirement.md) |
 | `"similitude"` | the model and the prototype have the same value of every matched group, and the prediction gives the prototype the model's value of the group that holds the measured quantity | [Scale models: similitude and the prediction for the prototype](kinds/similitude.md) |

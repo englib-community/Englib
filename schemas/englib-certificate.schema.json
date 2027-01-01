@@ -405,6 +405,7 @@
         "route",
         "rtd-temperature",
         "runoff",
+        "sample-mean-bound",
         "sampling",
         "savings-goal",
         "scaffold",
@@ -6480,6 +6481,21 @@
       },
       "then": {
         "$ref": "runoff.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "sample-mean-bound"
+          }
+        }
+      },
+      "then": {
+        "$ref": "sample-mean-bound.schema.json"
       }
     },
     {

@@ -530,6 +530,8 @@ public import Englib.Cert.Core.Statistics.Conformal
 public import Englib.Cert.Core.Statistics.Conformal.Meaning
 public import Englib.Cert.Core.Statistics.ConformalGroups
 public import Englib.Cert.Core.Statistics.ConformalGroups.Meaning
+public import Englib.Cert.Core.Statistics.Hoeffding
+public import Englib.Cert.Core.Statistics.Hoeffding.Meaning
 public import Englib.Cert.Core.Statistics.Poisson
 public import Englib.Cert.Core.Statistics.Poisson.Meaning
 public import Englib.Cert.Core.Statistics.RiskControl
@@ -1566,6 +1568,8 @@ public import Englib.Core.Statistics.Conformal
 public import Englib.Core.Statistics.Conformal.Defs
 public import Englib.Core.Statistics.ConformalGroups
 public import Englib.Core.Statistics.Exchangeable
+public import Englib.Core.Statistics.Hoeffding
+public import Englib.Core.Statistics.Hoeffding.Defs
 public import Englib.Core.Statistics.Poisson
 public import Englib.Core.Statistics.Poisson.Defs
 public import Englib.Core.Statistics.RiskControl

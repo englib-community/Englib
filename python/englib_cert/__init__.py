@@ -405,6 +405,7 @@ kind                                   producers
 ``route``                              ``route_certificate``
 ``rtd-temperature``                    ``rtd_temperature_certificate``
 ``runoff``                             ``runoff_certificate``
+``sample-mean-bound``                  ``sample_mean_bound_certificate``
 ``sampling``                           ``sampling_certificate``
 ``savings-goal``                       ``savings_goal_certificate``
 ``scaffold``                           ``scaffold_certificate``
@@ -1705,6 +1706,9 @@ from .rotor import (  # noqa: F401
     critical_speeds,
     critical_speeds_certificate,
     whirl_frequencies,
+)
+from .sample_mean_bound import (  # noqa: F401
+    sample_mean_bound_certificate,
 )
 from .schematics import (  # noqa: F401
     flow_network_certificate,

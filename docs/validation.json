@@ -1568,6 +1568,9 @@
     "coefficient"
    ]
   },
+  "sample-mean-bound": {
+   "class": "proof"
+  },
   "sampling": {
    "class": "proof"
   },

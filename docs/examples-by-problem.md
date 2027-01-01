@@ -515,6 +515,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Do bounds proved in exact arithmetic hold for a residual network run in binary16? [`residual_graph_float.py`](../examples/python/residual_graph_float.py)
 - Which of many factors matter, from few tests, and which effects does the plan confuse? [`screening_plan.py`](../examples/python/screening_plan.py)
 - Has the data of my model in service changed since I validated it? [`shift_monitor.py`](../examples/python/shift_monitor.py)
+- My simulation gives an average: how far can the true mean be from it? [`simulated_energy.py`](../examples/python/simulated_energy.py)
 - How far may an input move before a large classifier changes its answer? [`smoothed_classifier.py`](../examples/python/smoothed_classifier.py)
 - Can a measurement error change the class a neural network gives? [`softmax_classifier.py`](../examples/python/softmax_classifier.py)
 - How sure is a small classifier run in binary32, softmax included? [`softmax_classifier_float.py`](../examples/python/softmax_classifier_float.py)

@@ -419,6 +419,8 @@
 | `Cert.Core.Statistics.Conformal` | [`"error-rate-bound"`](../kinds/error-rate-bound.md), [`"conformal-coverage"`](../kinds/conformal-coverage.md) |
 | `Cert.Core.Statistics.ConformalGroups.Meaning` | Conformal certificates by group: what a verified one means |
 | `Cert.Core.Statistics.ConformalGroups` | [`"conformal-groups"`](../kinds/conformal-groups.md), [`"conformal-alarm"`](../kinds/conformal-alarm.md) |
+| `Cert.Core.Statistics.Hoeffding.Meaning` | Sample mean bounds: what a verified certificate means |
+| `Cert.Core.Statistics.Hoeffding` | [`"sample-mean-bound"`](../kinds/sample-mean-bound.md) |
 | `Cert.Core.Statistics.Poisson.Meaning` | Failure rate bound certificates: what a verified one means |
 | `Cert.Core.Statistics.Poisson` | [`"failure-rate-bound"`](../kinds/failure-rate-bound.md) |
 | `Cert.Core.Statistics.RiskControl.Meaning` | Conformal risk control certificates: what a verified one means |
