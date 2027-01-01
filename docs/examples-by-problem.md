@@ -447,6 +447,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does a production plan break even? [`break_even.py`](../examples/python/break_even.py)
 - Are the NPV and IRR of a retrofit investment right? [`cash_flow.py`](../examples/python/cash_flow.py)
 - What is my bond worth, does my bank hold enough capital, can my fund spend this much? [`finance_checks.py`](../examples/python/finance_checks.py)
+- Can any cutting plan of the bar earn more than the one found? [`integer_proof.py`](../examples/python/integer_proof.py)
 - Does a monthly payment repay a loan? [`loan.py`](../examples/python/loan.py)
 - Is an ore blend the cheapest that meets the tonnage and metal targets? [`lp_blend.py`](../examples/python/lp_blend.py)
 - Do I reach my savings goal, what forward rate is fair, does my project pay at the carbon price, is my pool large enough? [`money_checks.py`](../examples/python/money_checks.py)

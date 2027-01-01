@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/vipr.schema.json",
+  "title": "Englib VIPR certificate: a proof of a mixed-integer linear program",
+  "description": "Structural shape only. The text is read and checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "proof"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "vipr"
+    },
+    "proof": {
+      "type": "string",
+      "description": "The text of a VIPR file, version 1.0 or 1.1."
+    }
+  }
+}

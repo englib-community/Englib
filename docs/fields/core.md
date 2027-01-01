@@ -134,6 +134,7 @@
 | `Core.NeuralNet.TrigLine` | lines below and above the sine and cosine on an interval, and their ranges there | **the functions lie in the computed ranges, at every real point of the interval** |
 | `Core.NeuralNet.Vnnlib` | properties of ReLU networks as VNN-LIB writes them, their normal form, and the query of each disjunct | **a passing check shows that no input and output of the network meet all the assertions** |
 | `Core.ODE`, `Core.ODE.Check`, `Core.ODE.Euclid`, `Core.ODE.Coord`, `Core.ODE.Path`, `Core.ODE.Matrix` | trajectories of differential equations | **every true solution stays within the Grönwall bound of a solver's path; errors shrink when the system damps them, also when it swings (in new coordinates); one path covers a range of parameters** |
+| `Core.Optimization.Vipr` | proofs of mixed-integer linear programs in the VIPR format | **an accepted proof shows that no point is feasible, or that the optimum lies within the claimed bounds** |
 | `Core.Parallel` | sums and checks over a list, one task per chunk | **equal to the plain sum and check, by proof** |
 | `Core.Poly`, `Core.FiniteElement.Bar` | exact integrals of polynomials; error bounds of finite elements on a bar | **every exact solution is within `tol` of the finite element solution when `L η² / (2a) ≤ tol²`** |
 | `Core.Poly.Multi` | polynomials in any number of variables (lists of terms) | sums, products, powers, substitution, partial derivatives, Gram forms `z(x)ᵀQz(x)`; **the chain rule** along a curve; **same coefficients, same values** (exact identity check) |

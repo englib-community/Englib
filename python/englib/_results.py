@@ -18,7 +18,7 @@ import englib_cert as _ec
 #: asked to. The list, with the reasons, is that of docs/verdicts.json, the same in all languages.
 BAD_NEWS = ("ALARM", "ambiguous", "k-bounded", "mechanism", "passive-with-shortage",
             "cannot-balance", "no-shakedown", "supercritical", "unsat-over-reals",
-            "requirement-violated")
+            "requirement-violated", "infeasible")
 
 #: How many lines of each sort the report of a process keeps (a service may run for months).
 REPORT_LINES = 1000

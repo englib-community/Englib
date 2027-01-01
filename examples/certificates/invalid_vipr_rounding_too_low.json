@@ -1,0 +1,1 @@
+{"kind":"vipr","proof":"% maximise x + y over whole x, y >= 0 with 2 x + 2 y <= 3\nVER 1.0\nVAR 2\nx y\nINT 2\n0 1\nOBJ max\n2 0 1 1 1\nCON 3 2\nx_low G 0 1 0 1\ny_low G 0 1 1 1\nroom L 3 2 0 2 1 2\nRTP range 0 0\nSOL 1\ncorner 1 0 1\nDER 1\ncut L 0 OBJ { rnd 1 2 1/2 } -1\n"}

@@ -1,0 +1,1 @@
+- New kind `vipr`: proofs of mixed-integer linear programs in the VIPR format (versions 1.0 and 1.1, without incomplete steps), so the answers of exact solvers can be checked: infeasible, or the optimum within bounds. Python: `vipr_certificate`; example `integer_proof.py`.

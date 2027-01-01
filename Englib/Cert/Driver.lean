@@ -90,6 +90,7 @@ def badNews : List (String × String) := [
   ("no-shakedown", "the structure never stops yielding when its loads keep coming back"),
   ("supercritical", "the chain reaction grows"),
   ("requirement-violated", "the recorded run does not meet the requirement"),
+  ("infeasible", "no point satisfies the constraints: there is no plan"),
   ("unsat-over-reals",
     "the property is about floating-point numbers, and it is shown for real numbers only")]
 

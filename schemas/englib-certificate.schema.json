@@ -490,6 +490,7 @@
         "vessel",
         "vibration-decay",
         "vibration-frequency",
+        "vipr",
         "vnnlib-proof",
         "vortex-shedding",
         "voyage-fuel",
@@ -7752,6 +7753,21 @@
       },
       "then": {
         "$ref": "vibration-frequency.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "vipr"
+          }
+        }
+      },
+      "then": {
+        "$ref": "vipr.schema.json"
       }
     },
     {

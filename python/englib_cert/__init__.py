@@ -489,6 +489,7 @@ kind                                   producers
 ``vessel``                             ``vessel_certificate``
 ``vibration-decay``                    ``vibration_decay_certificate``
 ``vibration-frequency``                ``frequency_certificate``
+``vipr``                               ``vipr_certificate``
 ``vnnlib-proof``                       ``vnnlib_proof_certificate``
 ``vortex-shedding``                    ``vortex_shedding_certificate``
 ``voyage-fuel``                        ``voyage_fuel_certificate``
@@ -1904,6 +1905,9 @@ from .verification import (  # noqa: F401
     risk_informed_credibility_certificate,
     validation_comparison,
     validation_comparison_certificate,
+)
+from .vipr import (  # noqa: F401
+    vipr_certificate,
 )
 from .vnnlib import (  # noqa: F401
     VnnlibAtom,

@@ -508,6 +508,8 @@ public import Englib.Cert.Core.NeuralNetVnnlib.Meaning
 public import Englib.Cert.Core.ODE.AutoCoord
 public import Englib.Cert.Core.ODE.Trajectory
 public import Englib.Cert.Core.ODE.Trajectory.Meaning
+public import Englib.Cert.Core.Optimization.Vipr
+public import Englib.Cert.Core.Optimization.Vipr.Meaning
 public import Englib.Cert.Core.Reliability.FaultTree
 public import Englib.Cert.Core.Reliability.FaultTree.Meaning
 public import Englib.Cert.Core.Reliability.Hierarchy
@@ -1509,6 +1511,8 @@ public import Englib.Core.ODE.Matrix
 public import Englib.Core.ODE.Matrix.Defs
 public import Englib.Core.ODE.Path
 public import Englib.Core.ODE.Path.Defs
+public import Englib.Core.Optimization.Vipr
+public import Englib.Core.Optimization.Vipr.Defs
 public import Englib.Core.Parallel
 public import Englib.Core.Parallel.Defs
 public import Englib.Core.Poly
