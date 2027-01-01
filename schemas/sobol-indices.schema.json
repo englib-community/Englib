@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/sobol-indices.schema.json",
+  "title": "Englib Sobol indices certificate: which inputs of a polynomial model matter",
+  "description": "Structural shape only. The mathematics is checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "inputs",
+    "model",
+    "indices"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "sobol-indices"
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": [
+          "lower",
+          "upper"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "lower": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "upper": {
+            "$ref": "common.schema.json#/$defs/rat"
+          }
+        }
+      }
+    },
+    "model": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "required": [
+          "c",
+          "e"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "c": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "e": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 50
+            }
+          }
+        }
+      }
+    },
+    "indices": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "input"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "firstAtLeast": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "totalAtMost": {
+            "$ref": "common.schema.json#/$defs/rat"
+          }
+        }
+      }
+    }
+  }
+}

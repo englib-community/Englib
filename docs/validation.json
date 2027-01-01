@@ -334,6 +334,9 @@
   "concrete-section": {
    "class": "compliance"
   },
+  "cone-program": {
+   "class": "proof"
+  },
   "confinement-energy": {
    "class": "law"
   },
@@ -1623,6 +1626,9 @@
    "class": "law"
   },
   "smoothing-radius": {
+   "class": "proof"
+  },
+  "sobol-indices": {
    "class": "proof"
   },
   "solar-efficiency": {

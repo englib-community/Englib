@@ -1,0 +1,1 @@
+- New kind `sobol-indices`: the share of the variance of a polynomial model that each uncertain input explains (first-order and total Sobol' indices, independent uniform inputs), computed exactly. Python: `sobol_certificate`; example `heat_loss_drivers.py`.

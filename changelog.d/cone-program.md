@@ -1,0 +1,1 @@
+- New kind `cone-program`: bounds of linear, second-order cone and semidefinite programs from a dual point, a primal point or a ray of infeasibility, in exact arithmetic. Python: `cone_program_certificate`; example `antenna_site.py`.

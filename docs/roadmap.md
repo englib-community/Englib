@@ -212,9 +212,10 @@ gives the order.
    models that are validated again while in service (done: `signal-requirement`); next: past-time
    operators, combinations of several signals, and logs checked as they arrive.
 6. **Proof formats of other tools**: VIPR for integer programs (done: `vipr`), then duals of
-   semidefinite and second-order cone programs, and larger VIPR files read from disk.
+   semidefinite and second-order cone programs (done: `cone-program`), and larger VIPR files read
+   from disk.
 7. **Uncertainty with a guarantee**: probability boxes, Monte Carlo with a confidence bound, Sobol' indices of
-   polynomial models.
+   polynomial models (done: `sobol-indices`).
 8. **Functional safety numbers**: probability of failure of redundant architectures. The formulas need a
    source that can be cited, and a review.
 

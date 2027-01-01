@@ -1,0 +1,1 @@
+{"kind":"sobol-indices","inputs":[{"name":"wall","lower":0.25,"upper":0.45},{"name":"window","lower":1.1,"upper":1.6},{"name":"air","lower":0.2,"upper":1},{"name":"difference","lower":22,"upper":26}],"model":[{"c":100,"e":[1,0,0,1]},{"c":20,"e":[0,1,0,1]},{"c":82.5,"e":[0,0,1,1]}],"indices":[{"input":2,"firstAtLeast":0.5},{"input":1,"totalAtMost":0.03}]}

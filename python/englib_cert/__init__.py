@@ -90,6 +90,7 @@ kind                                   producers
 ``compost``                            ``compost_certificate``
 ``compound-return``                    ``compound_return_certificate``
 ``concrete-section``                   ``concrete_section_certificate``
+``cone-program``                       ``cone_program_certificate``
 ``confinement-energy``                 ``confinement_energy_certificate``
 ``conformal-alarm``                    ``conformal_alarm_certificate``
 ``conformal-coverage``                 ``conformal_coverage_certificate``
@@ -421,6 +422,7 @@ kind                                   producers
 ``slope-reduction``                    ``slope_reduction_certificate``
 ``sludge-age``                         ``sludge_age_certificate``
 ``smoothing-radius``                   ``smoothing_radius_certificate``
+``sobol-indices``                      ``sobol_certificate``
 ``solar-efficiency``                   ``solar_efficiency_certificate``
 ``solar-gain``                         ``solar_gain_certificate``
 ``sos-lyapunov``                       ``sos_lyapunov_certificate``
@@ -902,6 +904,9 @@ from .computing_checks import (  # noqa: F401
     adc_resolution_certificate,
     amdahl_speedup_certificate,
     gate_budget_certificate,
+)
+from .cone_program import (  # noqa: F401
+    cone_program_certificate,
 )
 from .conformal import (  # noqa: F401
     conformal_coverage_certificate,
@@ -1758,6 +1763,9 @@ from .smoothing import (  # noqa: F401
     normal_cdf_upper,
     smoothing_counts,
     smoothing_radius_certificate,
+)
+from .sobol import (  # noqa: F401
+    sobol_certificate,
 )
 from .solid_checks import (  # noqa: F401
     lattice_match_certificate,

@@ -1,0 +1,1 @@
+{"kind":"cone-program","cones":[{"type":"nonneg","size":2}],"cost":[1,1],"rows":[{"coefficients":[[0,1],[1,1]],"value":-1}],"ray":[-1]}

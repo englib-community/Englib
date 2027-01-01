@@ -240,7 +240,7 @@ written for v0.1 (no `kind` field) remain valid.
 
 <!-- kinds:begin -->
 
-The 499 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 501 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -259,6 +259,7 @@ The 499 kinds, by the field of the module that checks them. Each page gives the 
 | `"cfg-useful"` | every production of a context-free grammar is used in some derivation of a string of tokens from the start symbol | [Context-free grammar: every production is useful](kinds/cfg-useful.md) |
 | `"cohort-convergence"` | on the chosen mesh, the discretization error of every case of a cohort, against its finest mesh, is at most a bound | [Solution verification over a cohort: the mesh is fine enough for every case](kinds/cohort-convergence.md) |
 | `"combinations"` | a linear structure holds under every combination of its actions | [Load combination certificates](kinds/combinations.md) |
+| `"cone-program"` | a linear, second-order cone or semidefinite program: bounds on the optimum, or no feasible point | [Bounds of cone programs (linear, second-order cone, semidefinite)](kinds/cone-program.md) |
 | `"conformal-alarm"` | an input like the calibration ones raises an alarm with probability at most `α`, within each group, and the inputs that raise one are those listed | [An alarm for unusual inputs, with a proved rate of false alarms](kinds/conformal-alarm.md) |
 | `"conformal-coverage"` | a threshold on a model's scores, calibrated on `n` items, gives prediction sets that hold the true answer with probability at least `1 − α` for exchangeable data | [Conformal coverage certificates](kinds/conformal-coverage.md) |
 | `"conformal-groups"` | thresholds calibrated in each group of items give prediction sets that hold the true answer with probability at least `1 − α` within each class or operating region | [Prediction sets with a promise for each class or operating region](kinds/conformal-groups.md) |
@@ -338,6 +339,7 @@ The 499 kinds, by the field of the module that checks them. Each page gives the 
 | `"signal-requirement"` | a requirement with times (signal temporal logic) holds, or is violated, on a recorded run | [Requirements with times on recorded signals](kinds/signal-requirement.md) |
 | `"similitude"` | the model and the prototype have the same value of every matched group, and the prediction gives the prototype the model's value of the group that holds the measured quantity | [Scale models: similitude and the prediction for the prototype](kinds/similitude.md) |
 | `"smoothing-radius"` | at a confidence `1 − risk`, the most frequent answer of a classifier to noisy copies of an input stays the same for every input within a radius | [A classifier of any size keeps its answer within a radius, at a confidence](kinds/smoothing-radius.md) |
+| `"sobol-indices"` | an uncertain input of a polynomial model explains at least, or at most, a share of the variance | [Which inputs of a model matter (Sobol' indices)](kinds/sobol-indices.md) |
 | `"sos-lyapunov"` | a polynomial system `ẋ = f(x)` has a polynomial Lyapunov function: every state bounded, or decaying | [Sum-of-squares certificates for polynomial systems](kinds/sos-lyapunov.md) |
 | `"sos-region"` | a polynomial system is stable inside a region `V(x) < c` (region of attraction) | [Region-of-attraction certificates](kinds/sos-region.md) |
 | `"sparse-model"` | a model with few terms fits measured data within a tolerance, and (optionally) no term can be dropped or no model with fewer terms fits | [Sparse model certificates](kinds/sparse-model.md) |

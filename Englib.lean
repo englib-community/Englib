@@ -508,8 +508,12 @@ public import Englib.Cert.Core.NeuralNetVnnlib.Meaning
 public import Englib.Cert.Core.ODE.AutoCoord
 public import Englib.Cert.Core.ODE.Trajectory
 public import Englib.Cert.Core.ODE.Trajectory.Meaning
+public import Englib.Cert.Core.Optimization.Cone
+public import Englib.Cert.Core.Optimization.Cone.Meaning
 public import Englib.Cert.Core.Optimization.Vipr
 public import Englib.Cert.Core.Optimization.Vipr.Meaning
+public import Englib.Cert.Core.Probability.Sobol
+public import Englib.Cert.Core.Probability.Sobol.Meaning
 public import Englib.Cert.Core.Reliability.FaultTree
 public import Englib.Cert.Core.Reliability.FaultTree.Meaning
 public import Englib.Cert.Core.Reliability.Hierarchy
@@ -1511,6 +1515,8 @@ public import Englib.Core.ODE.Matrix
 public import Englib.Core.ODE.Matrix.Defs
 public import Englib.Core.ODE.Path
 public import Englib.Core.ODE.Path.Defs
+public import Englib.Core.Optimization.Cone
+public import Englib.Core.Optimization.Cone.Defs
 public import Englib.Core.Optimization.Vipr
 public import Englib.Core.Optimization.Vipr.Defs
 public import Englib.Core.Parallel
@@ -1529,6 +1535,8 @@ public import Englib.Core.Poly.Tri
 public import Englib.Core.Poly.Tri.Defs
 public import Englib.Core.Poly.Two
 public import Englib.Core.Poly.Two.Defs
+public import Englib.Core.Probability.Sobol
+public import Englib.Core.Probability.Sobol.Defs
 public import Englib.Core.QuadForm
 public import Englib.Core.QuadForm.Convex
 public import Englib.Core.QuadForm.Deriv

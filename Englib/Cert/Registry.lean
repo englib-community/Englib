@@ -200,7 +200,9 @@ public import Englib.Cert.Core.NeuralNetQuantized
 public import Englib.Cert.Core.NeuralNetSlopes
 public import Englib.Cert.Core.NeuralNetVnnlib
 public import Englib.Cert.Core.ODE.Trajectory
+public import Englib.Cert.Core.Optimization.Cone
 public import Englib.Cert.Core.Optimization.Vipr
+public import Englib.Cert.Core.Probability.Sobol
 public import Englib.Cert.Core.Reliability.FaultTree
 public import Englib.Cert.Core.Reliability.Hierarchy
 public import Englib.Cert.Core.Signal.Requirement
@@ -695,7 +697,9 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.CoreNeuralNetSlopes.kinds,
   Englib.Cert.Kinds.CoreNeuralNetVnnlib.kinds,
   Englib.Cert.Kinds.CoreTrajectory.kinds,
+  Englib.Cert.Kinds.CoreOptimizationCone.kinds,
   Englib.Cert.Kinds.CoreOptimizationVipr.kinds,
+  Englib.Cert.Kinds.CoreProbabilitySobol.kinds,
   Englib.Cert.Kinds.CoreReliabilityFaultTree.kinds,
   Englib.Cert.Kinds.CoreReliabilityHierarchy.kinds,
   Englib.Cert.Kinds.CoreSignalRequirement.kinds,

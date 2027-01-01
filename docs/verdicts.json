@@ -53,6 +53,7 @@
   "collapse-bounded",
   "never-reached",
   "optimum-bounded",
+  "sensitivity-bounded",
   "requirement-holds",
   "complete",
   "complete-fmea",

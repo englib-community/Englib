@@ -134,6 +134,7 @@
 | `Core.NeuralNet.TrigLine` | lines below and above the sine and cosine on an interval, and their ranges there | **the functions lie in the computed ranges, at every real point of the interval** |
 | `Core.NeuralNet.Vnnlib` | properties of ReLU networks as VNN-LIB writes them, their normal form, and the query of each disjunct | **a passing check shows that no input and output of the network meet all the assertions** |
 | `Core.ODE`, `Core.ODE.Check`, `Core.ODE.Euclid`, `Core.ODE.Coord`, `Core.ODE.Path`, `Core.ODE.Matrix` | trajectories of differential equations | **every true solution stays within the Grönwall bound of a solver's path; errors shrink when the system damps them, also when it swings (in new coordinates); one path covers a range of parameters** |
+| `Core.Optimization.Cone` | bounds and infeasibility of linear, second-order cone and semidefinite programs | **a dual point in the cones shows that no feasible point costs less than the bound** |
 | `Core.Optimization.Vipr` | proofs of mixed-integer linear programs in the VIPR format | **an accepted proof shows that no point is feasible, or that the optimum lies within the claimed bounds** |
 | `Core.Parallel` | sums and checks over a list, one task per chunk | **equal to the plain sum and check, by proof** |
 | `Core.Poly`, `Core.FiniteElement.Bar` | exact integrals of polynomials; error bounds of finite elements on a bar | **every exact solution is within `tol` of the finite element solution when `L η² / (2a) ≤ tol²`** |
@@ -143,6 +144,7 @@
 | `Core.Poly.Track` | quantities followed by a polynomial and an error (Taylor models) in whole numbers | sums, products, bounds and **solutions of linear equations with varying coefficients**, for every value of the variable |
 | `Core.Poly.Tri` | polynomials on triangles | values along a side, and **the exact integral over a triangle** |
 | `Core.Poly.Two`, `Core.FiniteElement.Plate` | polynomials in two variables; finite element error on a rectangle | **the energy of the error of every exact solution is at most `η²`** (divergence theorem on each cell) |
+| `Core.Probability.Sobol` | exact mean, variance and Sobol' indices of polynomial models with uniform inputs | **the rational formulas are the integrals over the input distributions** |
 | `Core.QuadForm`, `Core.QuadForm.Deriv`, `Core.QuadForm.Convex` | quadratic forms, exact positive-semidefiniteness certificates (`LDLᵀ`), derivatives along trajectories, convexity | transfer from `ℚ` to `ℝ`; **bound on one component** `xᵢ² ≤ (P⁻¹)ᵢᵢ xᵀPx`; a bound `xᵀPx ≤ c` at a few points **holds on their convex hull** |
 | `Core.RankTree` | a search tree that counts its items, for ranking each item of a log among the earlier ones | **the rank given is the number of earlier items below, and an item already present is always reported** |
 | `Core.Reliability` | systems of parts that fail independently | weakest link; spare parts; **voting helps only if each part works more often than not** |

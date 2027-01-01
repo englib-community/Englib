@@ -98,6 +98,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does my room get enough fresh air, are my exits wide enough? [`building_services_checks.py`](../examples/python/building_services_checks.py)
 - Is the clash list of a small building model complete? [`clash.py`](../examples/python/clash.py)
 - Does the heating of a small building cover its heat losses? [`heat_loss.py`](../examples/python/heat_loss.py)
+- Which uncertain number drives the heat loss, and which one can be left as it is? [`heat_loss_drivers.py`](../examples/python/heat_loss_drivers.py)
 - Does my roof collect enough rain, how much energy for hot water, how much sun through my window, does my budget still hold? [`house_checks.py`](../examples/python/house_checks.py)
 - Do the references in this building model hold together, and does every load reach the ground? [`model_references_house.py`](../examples/python/model_references_house.py)
 - Does a wall with a thermal bridge stay above the dew point inside? [`network_wall.py`](../examples/python/network_wall.py)
@@ -182,6 +183,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 ## Electrical power and wiring
 
 - Is the solution of a small AC grid right? [`ac_grid.py`](../examples/python/ac_grid.py)
+- Can any place for the junction box need less cable than the one chosen? [`antenna_site.py`](../examples/python/antenna_site.py)
 - Are the cables of a small workshop thick enough? [`cables.py`](../examples/python/cables.py)
 - Are the currents and voltages of a circuit right, in DC and AC? [`circuit.py`](../examples/python/circuit.py)
 - Is this one-line diagram sound? [`circuit_topology_building.py`](../examples/python/circuit_topology_building.py)

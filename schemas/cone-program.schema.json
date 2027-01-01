@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/cone-program.schema.json",
+  "title": "Englib cone program certificate: bounds of linear, second-order cone and semidefinite programs",
+  "description": "Structural shape only. The mathematics is checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "cones",
+    "cost",
+    "rows"
+  ],
+  "additionalProperties": false,
+  "dependentRequired": {
+    "dual": [
+      "lower"
+    ],
+    "lower": [
+      "dual"
+    ],
+    "point": [
+      "upper"
+    ],
+    "upper": [
+      "point"
+    ]
+  },
+  "properties": {
+    "kind": {
+      "const": "cone-program"
+    },
+    "cones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "size"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "enum": [
+              "nonneg",
+              "soc",
+              "psd"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "cost": {
+      "$ref": "common.schema.json#/$defs/vector"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "coefficients",
+          "value"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "coefficients": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "$ref": "common.schema.json#/$defs/rat"
+                }
+              ]
+            }
+          },
+          "value": {
+            "$ref": "common.schema.json#/$defs/rat"
+          }
+        }
+      }
+    },
+    "dual": {
+      "$ref": "common.schema.json#/$defs/vector"
+    },
+    "lower": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "point": {
+      "$ref": "common.schema.json#/$defs/vector"
+    },
+    "upper": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "ray": {
+      "$ref": "common.schema.json#/$defs/vector"
+    }
+  }
+}

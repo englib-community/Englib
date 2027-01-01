@@ -397,8 +397,12 @@
 | `Cert.Core.ODE.AutoCoord` | Finding new coordinates for a trajectory |
 | `Cert.Core.ODE.Trajectory.Meaning` | Trajectory certificates: what a verified one means |
 | `Cert.Core.ODE.Trajectory` | [`"trajectory"`](../kinds/trajectory.md) |
+| `Cert.Core.Optimization.Cone.Meaning` | Cone programs: what a verified one means |
+| `Cert.Core.Optimization.Cone` | [`"cone-program"`](../kinds/cone-program.md) |
 | `Cert.Core.Optimization.Vipr.Meaning` | VIPR proofs: what a verified one means |
 | `Cert.Core.Optimization.Vipr` | [`"vipr"`](../kinds/vipr.md) |
+| `Cert.Core.Probability.Sobol.Meaning` | Sobol' indices: what a verified certificate means |
+| `Cert.Core.Probability.Sobol` | [`"sobol-indices"`](../kinds/sobol-indices.md) |
 | `Cert.Core.Reliability.FaultTree.Meaning` | FaultTree: what a verified one means |
 | `Cert.Core.Reliability.FaultTree` | [`"fault-tree"`](../kinds/fault-tree.md) |
 | `Cert.Core.Reliability.Hierarchy.Meaning` | Capacity design: what a verified certificate means |

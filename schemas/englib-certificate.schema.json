@@ -90,6 +90,7 @@
         "compost",
         "compound-return",
         "concrete-section",
+        "cone-program",
         "confinement-energy",
         "conformal-alarm",
         "conformal-coverage",
@@ -421,6 +422,7 @@
         "slope-reduction",
         "sludge-age",
         "smoothing-radius",
+        "sobol-indices",
         "solar-efficiency",
         "solar-gain",
         "sos-lyapunov",
@@ -1753,6 +1755,21 @@
       },
       "then": {
         "$ref": "concrete-section.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "cone-program"
+          }
+        }
+      },
+      "then": {
+        "$ref": "cone-program.schema.json"
       }
     },
     {
@@ -6718,6 +6735,21 @@
       },
       "then": {
         "$ref": "smoothing-radius.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "sobol-indices"
+          }
+        }
+      },
+      "then": {
+        "$ref": "sobol-indices.schema.json"
       }
     },
     {
