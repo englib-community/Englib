@@ -51,6 +51,16 @@ class PlaneCollapse(unittest.TestCase):
         self.assertLessEqual(lo, hi)
         self.assertTrue(check([cert])[0].ok)
 
+    def test_square_of_sand(self):
+        """With friction it collapses at 2 c cos(phi) / (1 - sin(phi)) = 5."""
+        cert, (lo, hi) = self.bounds(strength=1, friction="0.6", **square(2))
+        self.assertTrue(4.9 < lo <= 5 <= hi < 5.1, (lo, hi))
+        self.assertTrue(check([cert])[0].ok)
+
+    def test_friction_in_some_triangles_has_no_upper_bound(self):
+        with self.assertRaisesRegex(ValueError, "every triangle or in none"):
+            plane_collapse(strength=1, friction=[0, "0.5"], lower=False, **square(1))
+
     def test_wrong_claims_are_refused(self):
         cert = plane_collapse(strength=1, **square(1))
         high = dict(cert, upper=dict(cert["upper"], factor="19/10"))

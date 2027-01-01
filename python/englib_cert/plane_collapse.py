@@ -1,8 +1,9 @@
 """Collapse loads of plane bodies (plane strain) on triangle meshes, and the ``plane-collapse``
 certificate: finite element limit analysis with a lower and an upper bound.
 
-The body is made of a rigid, perfectly plastic material with shear strength ``c`` (Tresca; von
-Mises with ``c = yield stress / sqrt(3)``). Loads marked *live* are multiplied by a load factor;
+The body is made of a rigid, perfectly plastic material with the Mohr-Coulomb strength: cohesion
+and friction angle for a soil, or without friction the shear strength ``c`` (Tresca; von Mises with
+``c = yield stress / sqrt(3)``). Loads marked *live* are multiplied by a load factor;
 loads marked *dead* are always there. ``plane_collapse`` solves two linear programs (needs numpy
 and scipy), one for a stress field and one for a collapse mechanism, and returns the certificate
 in exact fractions. The stresses are second derivatives of a stress function and the velocities
@@ -28,7 +29,7 @@ __all__ = [
 ]
 
 #: Sides of the polygon that stands for the circle of the strength, in the linear programs.
-_FACES = 24
+_FACES, _FACES_FRICTION = 24, 48
 
 #: How much less than the strength the stress may use, and the digits of the rounded numbers.
 _MARGIN, _DIGITS = 1e-6, 10 ** 10
@@ -37,7 +38,7 @@ _MARGIN, _DIGITS = 1e-6, 10 ** 10
 class _Body:
     """The mesh, its sides and its loads, with fractions."""
 
-    def __init__(self, nodes, triangles, strength, fixed, rollers, loads, body, weight):
+    def __init__(self, nodes, triangles, strength, friction, fixed, rollers, loads, body, weight):
         self.nodes = [(Fraction(str(x)), Fraction(str(y))) for x, y in nodes]
         self.tris = [list(t) for t in triangles]
         n = len(self.tris)
@@ -47,6 +48,10 @@ class _Body:
                 t[1], t[2] = t[2], t[1]
         c = strength if isinstance(strength, (list, tuple)) else [strength] * n
         self.c = [Fraction(str(v)) for v in c]
+        f = friction if isinstance(friction, (list, tuple)) else [friction] * n
+        self.s = [Fraction(str(v)) for v in f]
+        if any(not 0 <= v < 1 for v in self.s):
+            raise ValueError("friction is the sine of the friction angle: from 0 to below 1")
         self.body = tuple(Fraction(str(v)) for v in body)
         self.weight = tuple(Fraction(str(v)) for v in weight)
         directed = {(t[i], t[(i + 1) % 3]): (k, i)
@@ -165,9 +170,9 @@ def _linprog(cost, eq, ub, bounds):
     return r.x
 
 
-def _faces():
+def _faces(count):
     return [(math.cos(a), math.sin(a)) for a in
-            (2 * math.pi * j / _FACES for j in range(_FACES))]
+            (2 * math.pi * j / count for j in range(count))]
 
 
 def _split(B):
@@ -330,17 +335,19 @@ def _lower(B):
     airy, size = _airy(B)
     stress = _stress_of(B, split, airy, size)
     eq = _edge_equations(B, split, stress, size)
-    inside = math.cos(math.pi / _FACES)
+    count = _FACES_FRICTION if any(B.s) else _FACES
+    inside = math.cos(math.pi / count)
 
     def program(factor):
         """The largest factor, or, at a given factor, the most room below the strength."""
         ub = []
         for m, corners in enumerate(stress):
             limit = 2 * float(B.c[m // 3]) * inside
+            slope = float(B.s[m // 3]) * inside
             for (xx, x0), (yy, y0), (xy, z0) in corners:
-                for a, b in _faces():
-                    row = _mix((a, xx), (-a, yy), (2 * b, xy))
-                    right = limit - a * float(x0 - y0) - 2 * b * float(z0)
+                for a, b in _faces(count):
+                    row = _mix((a + slope, xx), (-a + slope, yy), (2 * b, xy))
+                    right = limit - a * float(x0 - y0) - 2 * b * float(z0) - slope * float(x0 + y0)
                     row[size + 1] = limit
                     ub.append((row, right))
         cost = [0.0] * (size + 2)
@@ -363,7 +370,8 @@ def _lower(B):
         here = []
         for parts in corners:
             xx, yy, xy = (sum(v * s[j] for j, v in row.items()) + fixed for row, fixed in parts)
-            if (xx - yy) ** 2 + 4 * xy ** 2 > 4 * B.c[m // 3] ** 2:
+            room = 2 * B.c[m // 3] - (xx + yy) * B.s[m // 3]
+            if room < 0 or (xx - yy) ** 2 + 4 * xy ** 2 > room ** 2:
                 raise ValueError("rounding took the stress above the strength; try another mesh")
             here.append([fraction_text(xx), fraction_text(yy), fraction_text(xy)])
         field.append(here)
@@ -404,7 +412,7 @@ def _slips(B):
 
 
 def _loss(B, v):
-    """The plastic work per time of the mechanism, a little more than it is."""
+    """The plastic work per time of a mechanism without friction, a little more than it is."""
     total = Fraction(0)
     for k in range(len(B.tris)):
         gx, gy = B.gradient(k)
@@ -479,8 +487,115 @@ def _work_factors(B, loads, per_area):
     return out
 
 
+def _claim(B, v, loss):
+    """The smallest factor the mechanism ``v`` proves, rounded up, and the velocities."""
+    work = _work(B, v, B.live, B.body)
+    if work <= 0:
+        raise ValueError("no mechanism on which the live loads do work was found")
+    hi = (loss - _work(B, v, B.dead, B.weight)) / work
+    hi = Fraction(math.ceil((hi + abs(hi) * Fraction(1, 10 ** 7)) * 10 ** 7), 10 ** 7)
+    velocity = [[[fraction_text(v[6 * k + 2 * i]), fraction_text(v[6 * k + 2 * i + 1])]
+                 for i in range(3)] for k in range(len(B.tris))]
+    return {"factor": fraction_text(hi), "velocity": velocity}
+
+
+#: With friction, how much more than the flow rule asks the velocities open, so that rounding does
+#: not break it (the work of the live loads is 1).
+_ROOM = 1e-7
+
+
+def _upper_friction(B):
+    """A mechanism of a body in which every triangle has friction: the flow rule is then a set of
+    inequalities, and the velocities are the unknowns."""
+    n = len(B.tris)
+    free = 6 * n
+    ub, cost = [], [0.0] * free
+    sides = []                               # the sides along which a jump costs work
+    for (k, i), kind in B.kind.items():
+        if kind in (1,):
+            continue
+        dx, dy = B.d(k, i)
+        if kind == 0:
+            k2, i2 = B.nbr[(k, i)]
+            if k2 < k:
+                continue
+            ends = (((k, i), (k2, i2 + 1)), ((k, i + 1), (k2, i2)))
+        else:
+            k2 = k
+            ends = (((k, i), None), ((k, i + 1), None))
+        rows = []
+        for here, there in ends:
+            jump = [{}, {}]
+            for corner, sign in ((there, 1), (here, -1)):
+                if corner is not None:
+                    at = 6 * corner[0] + 2 * (corner[1] % 3)
+                    _add(jump[0], at, sign * dy)
+                    _add(jump[0], at + 1, -sign * dx)
+                    _add(jump[1], at, sign * dx)
+                    _add(jump[1], at + 1, sign * dy)
+            rows.append(jump)
+        sides.append((kind, k, k2, rows, float(dx * dx + dy * dy)))
+    still = []
+    for kind, k, k2, rows, length in sides:
+        # between two materials, the one with the weaker friction, then the smaller strength
+        m = min((k, k2), key=lambda t: (B.s[t], B.c[t]))
+        s = float(B.s[m])
+        steep = s / math.sqrt(1 - s * s) * (1 + 1e-7)
+        for opening, slip in rows:
+            if kind == 3:
+                still.append((opening, Fraction(0)))
+                continue
+            for sign in (1, -1):
+                row = _mix((sign * steep, {u: float(v) for u, v in slip.items()}),
+                           (-1, {u: float(v) for u, v in opening.items()}))
+                ub.append((row, -_ROOM * math.sqrt(length)))
+            for u, v in opening.items():
+                cost[u] += float(B.c[m] / B.s[m] * v / 2)
+    for k in range(n):
+        gx, gy = B.gradient(k)
+        grows, stretch, shear = {}, {}, {}
+        for i in range(3):
+            u, w = 6 * k + 2 * i, 6 * k + 2 * i + 1
+            _add(grows, u, float(gx[i]))
+            _add(grows, w, float(gy[i]))
+            _add(stretch, u, float(gx[i]))
+            _add(stretch, w, -float(gy[i]))
+            _add(shear, u, float(gy[i]))
+            _add(shear, w, float(gx[i]))
+        s = float(B.s[k]) / math.cos(math.pi / _FACES_FRICTION) * (1 + 1e-7)
+        for a, b in _faces(_FACES_FRICTION):
+            ub.append((_mix((s * a, stretch), (s * b, shear), (-1, grows)), -_ROOM))
+        for u, v in grows.items():
+            cost[u] += float(B.c[k] / B.s[k] * B.twice_area(k) / 2) * v
+    live = _work_factors(B, B.live, B.body)
+    for u, v in _work_factors(B, B.dead, B.weight).items():
+        cost[u] -= float(v)
+    x = _linprog(cost, still + [(live, Fraction(1))], ub, (None, None))
+    v = [_grid(float(a), _DIGITS) for a in x]
+    for opening, _ in still:                 # a roller: exactly no movement through it
+        u = max(opening, key=lambda j: abs(opening[j]))
+        v[u] = -sum(f * v[j] for j, f in opening.items() if j != u) / opening[u]
+    loss = sum(B.c[k] / B.s[k] * _growth(B, v, k) * B.twice_area(k) / 2 for k in range(n))
+    for kind, k, k2, rows, _ in sides:
+        if kind == 3:
+            continue
+        m = min((k, k2), key=lambda t: (B.s[t], B.c[t]))
+        loss += B.c[m] / B.s[m] * sum(sum(f * v[j] for j, f in o.items()) for o, _ in rows) / 2
+    return _claim(B, v, loss)
+
+
+def _growth(B, v, k):
+    """The rate at which triangle ``k`` grows."""
+    gx, gy = B.gradient(k)
+    return sum(gx[i] * v[6 * k + 2 * i] + gy[i] * v[6 * k + 2 * i + 1] for i in range(3))
+
+
 def _upper(B):
     """A mechanism with the smallest load factor the linear program finds."""
+    if any(B.s):
+        if not all(B.s):
+            raise ValueError("the upper bound needs friction in every triangle or in none")
+        return _upper_friction(B)
     n = len(B.tris)
     rows, free = _stream(B)
     slips = list(_slips(B))
@@ -499,7 +614,7 @@ def _upper(B):
                         [(6 * k + 2 * i + 1, -gy[i]) for i in range(3)])
         shear = speed([(6 * k + 2 * i, gy[i]) for i in range(3)] +
                       [(6 * k + 2 * i + 1, gx[i]) for i in range(3)])
-        for a, b in _faces():
+        for a, b in _faces(_FACES):
             row = _mix((a, {u: float(v) for u, v in stretch.items()}),
                        (b, {u: float(v) for u, v in shear.items()}))
             row[free + k] = -1.0
@@ -521,14 +636,7 @@ def _upper(B):
     x = _linprog(cost, still + [(live, Fraction(1))], ub, bounds)
     psi = [_grid(float(v), _DIGITS) for v in x[:free]]
     v = [sum(f * psi[u] for u, f in row.items()) for row in rows]
-    work = _work(B, v, B.live, B.body)
-    if work <= 0:
-        raise ValueError("no mechanism on which the live loads do work was found")
-    hi = (_loss(B, v) - _work(B, v, B.dead, B.weight)) / work
-    hi = Fraction(math.ceil((hi + abs(hi) * Fraction(1, 10 ** 7)) * 10 ** 7), 10 ** 7)
-    velocity = [[[fraction_text(v[6 * k + 2 * i]), fraction_text(v[6 * k + 2 * i + 1])]
-                 for i in range(3)] for k in range(n)]
-    return {"factor": fraction_text(hi), "velocity": velocity}
+    return _claim(B, v, _loss(B, v))
 
 
 def _refined(B):
@@ -539,17 +647,20 @@ def _refined(B):
         k, i = s
         return B.tris[k][i], B.tris[k][(i + 1) % 3]
 
-    return _Body(nodes, tris, [c for c in B.c for _ in range(3)], [ends(s) for s in B.fixed],
+    return _Body(nodes, tris, [c for c in B.c for _ in range(3)],
+                 [f for f in B.s for _ in range(3)], [ends(s) for s in B.fixed],
                  [ends(s) for s in B.rollers], [(ends(s), B.live[s], B.dead[s]) for s in B.live],
                  B.body, B.weight)
 
 
 def plane_collapse(nodes, triangles, strength, fixed=(), rollers=(), loads=(), body=(0, 0),
-                   weight=(0, 0), lower=True, upper=True) -> dict:
+                   weight=(0, 0), lower=True, upper=True, friction=0) -> dict:
     """The ``plane-collapse`` certificate of a plane body.
 
     ``nodes``: points ``(x, y)``; ``triangles``: three node numbers each (turned counterclockwise
-    if needed); ``strength``: the shear strength, one number or one per triangle; ``fixed`` and
+    if needed); ``strength``: the strength ``c``, one number or one per triangle (the shear
+    strength, or with friction the cohesion times ``cos phi``); ``friction``: the sine of the
+    friction angle ``phi`` (Mohr-Coulomb), 0 without friction; ``fixed`` and
     ``rollers``: sides on the edge, as pairs of nodes; ``loads``: ``(side, live, dead)`` with the
     total forces ``(Fx, Fy)`` on the side (either may be None); ``body`` and ``weight``: forces per
     area, multiplied by the load factor and always there. ``lower`` and ``upper`` choose which
@@ -558,7 +669,7 @@ def plane_collapse(nodes, triangles, strength, fixed=(), rollers=(), loads=(), b
     The lower bound needs a mesh in one piece without holes (use a line of symmetry otherwise).
     With it, the certificate is on a finer mesh, each triangle cut in three at its centre.
     """
-    B = _Body(nodes, triangles, strength, fixed, rollers, loads, body, weight)
+    B = _Body(nodes, triangles, strength, friction, fixed, rollers, loads, body, weight)
     low = _lower(B) if lower else None
     if lower:
         B = _refined(B)
@@ -571,6 +682,10 @@ def plane_collapse(nodes, triangles, strength, fixed=(), rollers=(), loads=(), b
     }
     if any(c != B.c[0] for c in B.c):
         cert["strengthCells"] = [text(c) for c in B.c]
+    if any(B.s):
+        cert["friction"] = text(B.s[0])
+        if any(f != B.s[0] for f in B.s):
+            cert["frictionCells"] = [text(f) for f in B.s]
     if B.fixed:
         cert["fixed"] = [list(s) for s in B.fixed]
     if B.rollers:

@@ -11,11 +11,13 @@ public import Englib.Core.FiniteElement.Tri
 /-!
 # Collapse loads of plane bodies on triangle meshes (limit analysis with finite elements)
 
-The model: a body in plane strain made of a rigid, perfectly plastic material whose yield
-condition on each triangle is `√((σxx − σyy)² + 4 σxy²) ≤ 2 c` (Tresca with shear strength `c`,
-or von Mises in plane strain with `c = σ_y / √3`), with the associated flow rule and small
-displacements. It carries forces on its sides and per area, some multiplied by a load factor `λ`
-and some always there (`TriCollapse.Mesh`). A side is free or loaded, fixed, or a roller.
+The model: a body in plane strain made of a rigid, perfectly plastic material with the
+Mohr–Coulomb yield condition `√((σxx − σyy)² + 4 σxy²) ≤ 2 c − (σxx + σyy) sin φ` (tension is
+positive; `c` is the cohesion times `cos φ`) and the associated flow rule, with small
+displacements. Without friction (`φ = 0`) this is Tresca with shear strength `c`, or von Mises in
+plane strain with `c = σ_y / √3`. The strength and the friction may differ between triangles. The
+body carries forces on its sides and per area, some multiplied by a load factor `λ` and some
+always there (`TriCollapse.Mesh`). A side is free or loaded, fixed, or a roller.
 
 A **stress field** at load factor `λ` (`Field`) is a stress in balance with the loads that
 nowhere exceeds the strength. By the bound theorems of limit analysis (`LimitAnalysis` for bars
@@ -24,13 +26,15 @@ and beams), a ductile body carries the load factor `λ` when such a field exists
 * **Lower bound** (`Mesh.nonempty_field`): stresses linear on each triangle that pass the exact
   checks of `Mesh.stressOk` are such a field, at every point of the body and not only at the
   corners.
-* **Upper bound** (`Field.le_of_upperOk`): a velocity linear on each triangle, free to slip
-  along the sides, that passes `Mesh.upperOk` shows that no stress field exists above a load
-  factor: its plastic work is less than the work the loads would put in.
+* **Upper bound** (`Field.le_of_upperOk`): a velocity linear on each triangle, which may jump
+  across the sides, that passes `Mesh.upperOk` shows that no stress field exists above a load
+  factor: its plastic work is less than the work the loads would put in. Without friction the
+  velocity keeps the volume and jumps only along a side; with friction the volume grows and a jump
+  opens, as the associated flow rule asks.
 
 Together they bracket the collapse load factor. The checks use fractions only: the yield condition
-is a comparison of squares, slip work needs no square root, and the square root in the work inside
-a triangle is rounded up and checked.
+and the flow rule are comparisons of squares, and without friction the square root in the work
+inside a triangle is rounded up and checked.
 
 What the upper bound covers: stress fields that are continuous up to the sides of each triangle
 of the mesh, with integrable derivatives inside; they may jump across the sides. A field with a
@@ -39,8 +43,9 @@ covered by this theorem.
 
 What is not checked here: that the triangles do not overlap (the checker proves it with
 `Englib.Core.FiniteElement.TriCover`); that the material is ductile enough; large displacements,
-buckling, fracture and non-associated flow (as in many soils). This says nothing about the safety
-of a real structure.
+buckling and fracture. With friction, real soils often dilate less than the associated flow rule
+says (non-associated flow); the upper bound still holds for them, but the lower bound need not.
+This says nothing about the safety of a real structure.
 
 ## Main definitions
 
@@ -98,40 +103,111 @@ unit of the side's parameter: the stress times the outward normal of length `|d|
 def forceR (d : ℝ × ℝ) (sxx syy sxy : ℝ) : ℝ × ℝ :=
   (sxx * d.2 - sxy * d.1, sxy * d.2 - syy * d.1)
 
-/-- **Within the strength, the shear force on a side is at most `c |d|²`.** -/
-lemma shear_le {c sxx syy sxy : ℝ} (hc : 0 ≤ c) (hy : (sxx - syy) ^ 2 + 4 * sxy ^ 2 ≤ 4 * c ^ 2)
-    (d1 d2 : ℝ) :
-    |(forceR (d1, d2) sxx syy sxy).1 * d1 + (forceR (d1, d2) sxx syy sxy).2 * d2| ≤
-      c * (d1 ^ 2 + d2 ^ 2) := by
-  have e : (forceR (d1, d2) sxx syy sxy).1 * d1 + (forceR (d1, d2) sxx syy sxy).2 * d2 =
-      (sxx - syy) * (d1 * d2) + sxy * (d2 ^ 2 - d1 ^ 2) := by simp only [forceR]; ring
-  rw [e]
-  refine abs_le_of_sq_le_sq ?_ (by positivity)
-  have cs : ((sxx - syy) * (d1 * d2) + sxy * (d2 ^ 2 - d1 ^ 2)) ^ 2 ≤
-      ((sxx - syy) ^ 2 + 4 * sxy ^ 2) * ((d1 * d2) ^ 2 + (d2 ^ 2 - d1 ^ 2) ^ 2 / 4) := by
-    nlinarith [sq_nonneg ((sxx - syy) * (d2 ^ 2 - d1 ^ 2) / 2 - 2 * sxy * (d1 * d2))]
-  have e2 : (d1 * d2) ^ 2 + (d2 ^ 2 - d1 ^ 2) ^ 2 / 4 = (d1 ^ 2 + d2 ^ 2) ^ 2 / 4 := by ring
-  rw [e2] at cs
-  have := mul_le_mul_of_nonneg_right hy
-    (show (0 : ℝ) ≤ (d1 ^ 2 + d2 ^ 2) ^ 2 / 4 by positivity)
-  nlinarith
+/-- The work per time of the traction of a stress within the strength, on a jump `(W1, W2)`
+across a side `d`, is at most the plastic work of the jump: `c` times the slip without friction
+(the jump then does not open), `c / sin φ` times the opening with friction (the jump then opens at
+least `tan φ` times as far as it slips). -/
+lemma jump_le {c s sxx syy sxy d1 d2 W1 W2 : ℝ} (hs0 : 0 ≤ s) (hs1 : s < 1)
+    (hroom : 0 ≤ 2 * c - (sxx + syy) * s)
+    (hy : (sxx - syy) ^ 2 + 4 * sxy ^ 2 ≤ (2 * c - (sxx + syy) * s) ^ 2)
+    (hd : 0 < d1 ^ 2 + d2 ^ 2) (h0 : s = 0 → W1 * d2 - W2 * d1 = 0)
+    (h1 : s ≠ 0 → 0 ≤ W1 * d2 - W2 * d1 ∧
+      s ^ 2 * (W1 * d1 + W2 * d2) ^ 2 ≤ (1 - s ^ 2) * (W1 * d2 - W2 * d1) ^ 2) :
+    (forceR (d1, d2) sxx syy sxy).1 * W1 + (forceR (d1, d2) sxx syy sxy).2 * W2 ≤
+      if s = 0 then c * |W1 * d1 + W2 * d2| else c / s * (W1 * d2 - W2 * d1) := by
+  set L := d1 ^ 2 + d2 ^ 2 with hL
+  set op := W1 * d2 - W2 * d1 with hop
+  set sl := W1 * d1 + W2 * d2 with hsl
+  set p := (sxx + syy) / 2 with hp
+  set A := (sxx - syy) / 2 * (d2 ^ 2 - d1 ^ 2) - 2 * sxy * (d1 * d2) with hA
+  set B := (sxx - syy) * (d1 * d2) + sxy * (d2 ^ 2 - d1 ^ 2) with hB
+  set R := (c - p * s) * L with hR
+  have R0 : 0 ≤ R := mul_nonneg (by rw [hp]; linarith) hd.le
+  have AB : A ^ 2 + B ^ 2 ≤ R ^ 2 := by
+    have e : A ^ 2 + B ^ 2 = ((sxx - syy) ^ 2 + 4 * sxy ^ 2) / 4 * L ^ 2 := by
+      rw [hA, hB, hL]; ring
+    have e2 : R ^ 2 = (2 * c - (sxx + syy) * s) ^ 2 / 4 * L ^ 2 := by rw [hR, hp]; ring
+    rw [e, e2]
+    exact mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
+  -- the work, split along the side and across it
+  have split : ((forceR (d1, d2) sxx syy sxy).1 * W1 + (forceR (d1, d2) sxx syy sxy).2 * W2) * L =
+      (p * L + A) * op + B * sl := by
+    simp only [forceR, hL, hop, hsl, hp, hA, hB]; ring
+  refine le_of_mul_le_mul_right ?_ hd
+  rw [split]
+  split_ifs with hz
+  · have op0 : op = 0 := h0 hz
+    have RL : R = c * L := by rw [hR, hz]; ring
+    have Bc : |B| ≤ R := abs_le_of_sq_le_sq (by nlinarith [sq_nonneg A]) R0
+    have : B * sl ≤ R * |sl| := (le_abs_self _).trans
+      (by rw [abs_mul]; exact mul_le_mul_of_nonneg_right Bc (abs_nonneg _))
+    rw [op0, mul_zero, zero_add]
+    rw [RL] at this
+    linarith
+  · obtain ⟨op0, flow⟩ := h1 hz
+    have sp : 0 < s := lt_of_le_of_ne hs0 (Ne.symm hz)
+    have q : 0 < 1 - s ^ 2 := by nlinarith
+    have Ac : |A| ≤ R := abs_le_of_sq_le_sq (by nlinarith [sq_nonneg B]) R0
+    have As : 0 ≤ R - A * s := by
+      have := mul_le_mul (le_abs_self A |>.trans Ac) hs1.le hs0 R0
+      linarith
+    have Bb : B ^ 2 * (1 - s ^ 2) ≤ (R - A * s) ^ 2 := by
+      have h1 : B ^ 2 ≤ R ^ 2 - A ^ 2 := by linarith
+      have h2 := mul_le_mul_of_nonneg_right h1 q.le
+      nlinarith [sq_nonneg (R * s - A)]
+    have key : s * (B * sl) ≤ (R - A * s) * op := by
+      refine le_of_sq_le_sq ?_ (mul_nonneg As op0)
+      have h3 := mul_le_mul Bb flow (by positivity) (sq_nonneg _)
+      refine le_of_mul_le_mul_right ?_ q
+      calc (s * (B * sl)) ^ 2 * (1 - s ^ 2) = B ^ 2 * (1 - s ^ 2) * (s ^ 2 * sl ^ 2) := by ring
+        _ ≤ (R - A * s) ^ 2 * ((1 - s ^ 2) * op ^ 2) := h3
+        _ = ((R - A * s) * op) ^ 2 * (1 - s ^ 2) := by ring
+    have e : c / s * op * L = (p * L + A) * op + (R - A * s) * op / s := by
+      rw [hR]; field_simp; ring
+    have : B * sl ≤ (R - A * s) * op / s := by
+      rw [le_div_iff₀ sp]; linarith
+    linarith
 
-/-- **Within the strength, the work of a stress on a flow that keeps the volume is at most
-`c √((ex − ey)² + g²)`.** -/
-lemma work_le {c sxx syy sxy ex ey g R : ℝ} (hc : 0 ≤ c) (hR : 0 ≤ R)
-    (hy : (sxx - syy) ^ 2 + 4 * sxy ^ 2 ≤ 4 * c ^ 2) (hdiv : ex + ey = 0)
-    (hR2 : (ex - ey) ^ 2 + g ^ 2 ≤ R ^ 2) :
-    sxx * ex + sxy * g + syy * ey ≤ c * R := by
-  have e : sxx * ex + sxy * g + syy * ey = (sxx - syy) / 2 * (ex - ey) + sxy * g := by
-    rw [show ey = -ex by linarith]; ring
-  rw [e]
-  refine le_of_sq_le_sq ?_ (by positivity)
+/-- **Within the strength, the work of a stress on a flow that follows the flow rule is at most
+the plastic work**: `c R` without friction, for a flow that keeps the volume and whose rate of
+shearing is at most `R`; `c / sin φ` times the growth of the volume with friction. -/
+lemma work_le {c s sxx syy sxy ex ey g R : ℝ} (hc : 0 ≤ c) (hs0 : 0 ≤ s)
+    (hroom : 0 ≤ 2 * c - (sxx + syy) * s)
+    (hy : (sxx - syy) ^ 2 + 4 * sxy ^ 2 ≤ (2 * c - (sxx + syy) * s) ^ 2)
+    (h0 : s = 0 → ex + ey = 0 ∧ 0 ≤ R ∧ (ex - ey) ^ 2 + g ^ 2 ≤ R ^ 2)
+    (h1 : s ≠ 0 → 0 ≤ ex + ey ∧ s ^ 2 * ((ex - ey) ^ 2 + g ^ 2) ≤ (ex + ey) ^ 2) :
+    sxx * ex + sxy * g + syy * ey ≤ if s = 0 then c * R else c / s * (ex + ey) := by
+  have e : sxx * ex + sxy * g + syy * ey =
+      (sxx + syy) / 2 * (ex + ey) + ((sxx - syy) / 2 * (ex - ey) + sxy * g) := by ring
   have cs : ((sxx - syy) / 2 * (ex - ey) + sxy * g) ^ 2 ≤
       (((sxx - syy) ^ 2 + 4 * sxy ^ 2) / 4) * ((ex - ey) ^ 2 + g ^ 2) := by
     nlinarith [sq_nonneg ((sxx - syy) / 2 * g - sxy * (ex - ey))]
-  have := mul_le_mul (show ((sxx - syy) ^ 2 + 4 * sxy ^ 2) / 4 ≤ c ^ 2 by linarith) hR2
-    (by positivity) (sq_nonneg c)
-  nlinarith
+  set r := c - (sxx + syy) / 2 * s with hr
+  have r0 : 0 ≤ r := by rw [hr]; linarith
+  have yr : ((sxx - syy) ^ 2 + 4 * sxy ^ 2) / 4 ≤ r ^ 2 := by
+    have e2 : r ^ 2 = (2 * c - (sxx + syy) * s) ^ 2 / 4 := by rw [hr]; ring
+    rw [e2]; linarith
+  rw [e]
+  split_ifs with hz
+  · obtain ⟨div, R0, hR⟩ := h0 hz
+    have rc : r = c := by rw [hr, hz]; ring
+    rw [div, mul_zero, zero_add]
+    refine le_of_sq_le_sq ?_ (mul_nonneg hc R0)
+    have := mul_le_mul yr hR (by positivity) (sq_nonneg r)
+    rw [rc] at this
+    nlinarith
+  · obtain ⟨D0, flow⟩ := h1 hz
+    have sp : 0 < s := lt_of_le_of_ne hs0 (Ne.symm hz)
+    have key : s * ((sxx - syy) / 2 * (ex - ey) + sxy * g) ≤ r * (ex + ey) := by
+      refine le_of_sq_le_sq ?_ (mul_nonneg r0 D0)
+      have h2 := mul_le_mul yr flow (by positivity) (sq_nonneg r)
+      have h3 := mul_le_mul_of_nonneg_left cs (sq_nonneg s)
+      nlinarith
+    have e3 : c / s * (ex + ey) = (sxx + syy) / 2 * (ex + ey) + r * (ex + ey) / s := by
+      rw [hr]; field_simp; ring
+    have : (sxx - syy) / 2 * (ex - ey) + sxy * g ≤ r * (ex + ey) / s := by
+      rw [le_div_iff₀ sp]; linarith
+    linarith
 
 /-- A stress field on the mesh at load factor `lam`: in balance with the loads, within the
 strength everywhere, continuous up to the sides of each triangle. -/
@@ -160,7 +236,9 @@ structure Field (M : Mesh) (lam : ℝ) where
   baly : ∀ k < M.base.n, ∀ z ∈ M.base.T k,
     xy' k z (1, 0) + yy' k z (0, 1) + lam * (M.body k).2 + (M.weight k).2 = 0
   yield : ∀ k < M.base.n, ∀ z ∈ M.base.T k,
-    (xx k z - yy k z) ^ 2 + 4 * xy k z ^ 2 ≤ 4 * (M.c k : ℝ) ^ 2
+    0 ≤ 2 * (M.c k : ℝ) - (xx k z + yy k z) * M.s k ∧
+      (xx k z - yy k z) ^ 2 + 4 * xy k z ^ 2 ≤
+        (2 * (M.c k : ℝ) - (xx k z + yy k z) * M.s k) ^ 2
   shared : ∀ k < M.base.n, ∀ i < 3, M.base.kind k i = 0 → ∀ t ∈ Icc (0 : ℝ) 1,
     forceR (pt (M.d k i)) (xx k (M.base.seg k i t)) (yy k (M.base.seg k i t))
         (xy k (M.base.seg k i t)) =
@@ -249,7 +327,7 @@ lemma fit_seg {k : ℕ} (hJ : M.J k ≠ 0) (f : ℕ → ℚ) {i : ℕ} (hi : i <
 /-- What `stressTriOk` checked on triangle `k`. -/
 structure StressFacts (s : Stresses) (lam : ℚ) (k : ℕ) : Prop where
   J_pos : 0 < M.J k
-  c_nonneg : 0 ≤ M.c k
+  mat : M.materialOk k = true
   balx : (M.fit k fun i => (s k i).1).2.1 + (M.fit k fun i => (s k i).2.2).2.2 +
     lam * (M.body k).1 + (M.weight k).1 = 0
   baly : (M.fit k fun i => (s k i).2.2).2.1 + (M.fit k fun i => (s k i).2.1).2.2 +
@@ -270,53 +348,81 @@ lemma stressFacts {s : Stresses} {lam : ℚ} (h : M.stressOk s lam = true) {k : 
   exact ⟨h1, h2, h3, h4, fun i hi => (h6 i hi).1.1, fun i hi => M.geo (h6 i hi).1.2,
     fun i hi => (h6 i hi).2⟩
 
+lemma mat_facts {k : ℕ} (h : M.materialOk k = true) :
+    (0 : ℝ) ≤ M.c k ∧ (0 : ℝ) ≤ M.s k ∧ (M.s k : ℝ) < 1 := by
+  simp only [materialOk, Bool.and_eq_true, decide_eq_true_eq] at h
+  exact ⟨by exact_mod_cast h.1.1, by exact_mod_cast h.1.2, by exact_mod_cast h.2⟩
+
+/-- A mean, with weights, of vectors each no longer than its own bound is no longer than the
+mean of the bounds. -/
+lemma mean_le {w0 w1 w2 a0 a1 a2 b0 b1 b2 t0 t1 t2 : ℝ} (h0 : 0 ≤ w0) (h1 : 0 ≤ w1)
+    (h2 : 0 ≤ w2) (u0 : 0 ≤ t0) (u1 : 0 ≤ t1) (u2 : 0 ≤ t2) (c0 : a0 ^ 2 + b0 ^ 2 ≤ t0 ^ 2)
+    (c1 : a1 ^ 2 + b1 ^ 2 ≤ t1 ^ 2) (c2 : a2 ^ 2 + b2 ^ 2 ≤ t2 ^ 2) :
+    (w0 * a0 + w1 * a1 + w2 * a2) ^ 2 + (w0 * b0 + w1 * b1 + w2 * b2) ^ 2 ≤
+      (w0 * t0 + w1 * t1 + w2 * t2) ^ 2 := by
+  have pair : ∀ x y p q t u : ℝ, 0 ≤ t → 0 ≤ u → x ^ 2 + y ^ 2 ≤ t ^ 2 →
+      p ^ 2 + q ^ 2 ≤ u ^ 2 → x * p + y * q ≤ t * u := by
+    intro x y p q t u ht hu h h'
+    refine le_of_sq_le_sq ?_ (mul_nonneg ht hu)
+    have := mul_le_mul h h' (by positivity) (sq_nonneg t)
+    nlinarith [sq_nonneg (x * q - y * p)]
+  have p01 := mul_le_mul_of_nonneg_left (pair _ _ _ _ _ _ u0 u1 c0 c1) (mul_nonneg h0 h1)
+  have p02 := mul_le_mul_of_nonneg_left (pair _ _ _ _ _ _ u0 u2 c0 c2) (mul_nonneg h0 h2)
+  have p12 := mul_le_mul_of_nonneg_left (pair _ _ _ _ _ _ u1 u2 c1 c2) (mul_nonneg h1 h2)
+  have q0 := mul_le_mul_of_nonneg_left c0 (sq_nonneg w0)
+  have q1 := mul_le_mul_of_nonneg_left c1 (sq_nonneg w1)
+  have q2 := mul_le_mul_of_nonneg_left c2 (sq_nonneg w2)
+  nlinarith
+
 /-- The yield condition holds inside a triangle when it holds at its corners. -/
 lemma yield_inside {s : Stresses} {lam : ℚ} {k : ℕ} (F : M.StressFacts s lam k) {z : ℝ × ℝ}
     (hz : z ∈ M.base.T k) :
-    (lin3 (M.fit k fun i => (s k i).1) z - lin3 (M.fit k fun i => (s k i).2.1) z) ^ 2 +
-        4 * lin3 (M.fit k fun i => (s k i).2.2) z ^ 2 ≤ 4 * (M.c k : ℝ) ^ 2 := by
+    let X := lin3 (M.fit k fun i => (s k i).1) z
+    let Y := lin3 (M.fit k fun i => (s k i).2.1) z
+    let T := lin3 (M.fit k fun i => (s k i).2.2) z
+    0 ≤ 2 * (M.c k : ℝ) - (X + Y) * M.s k ∧
+      (X - Y) ^ 2 + 4 * T ^ 2 ≤ (2 * (M.c k : ℝ) - (X + Y) * M.s k) ^ 2 := by
   obtain ⟨q, hq, rfl⟩ := hz
   obtain ⟨hs, ht, hst⟩ := hq
   have hJ := F.J_pos.ne'
-  change (lin3 _ (phi (pt (M.p k 0)) (pt (M.p k 1)) (pt (M.p k 2)) (q.1, q.2)) -
-    lin3 _ (phi (pt (M.p k 0)) (pt (M.p k 1)) (pt (M.p k 2)) (q.1, q.2))) ^ 2 +
-    4 * lin3 _ (phi (pt (M.p k 0)) (pt (M.p k 1)) (pt (M.p k 2)) (q.1, q.2)) ^ 2 ≤ _
-  rw [M.fit_phi hJ, M.fit_phi hJ, M.fit_phi hJ]
-  have corner : ∀ i < 3, ((s k i).1 - (s k i).2.1 : ℝ) ^ 2 + (2 * (s k i).2.2 : ℝ) ^ 2 ≤
-      4 * (M.c k : ℝ) ^ 2 := by
+  intro X Y T
+  have val : ∀ f : ℕ → ℚ, lin3 (M.fit k f)
+      (phi (pt (M.base.p k 0)) (pt (M.base.p k 1)) (pt (M.base.p k 2)) q) =
+      (1 - q.1 - q.2) * f 0 + q.1 * f 1 + q.2 * f 2 := fun f => M.fit_phi hJ f q.1 q.2
+  set w0 : ℝ := 1 - q.1 - q.2 with hw0
+  have h0 : 0 ≤ w0 := by rw [hw0]; linarith
+  set t : ℕ → ℝ := fun i => 2 * (M.c k : ℝ) - (((s k i).1 : ℝ) + (s k i).2.1) * M.s k with ht'
+  have corner : ∀ i < 3, 0 ≤ t i ∧
+      (((s k i).1 : ℝ) - (s k i).2.1) ^ 2 + (2 * ((s k i).2.2 : ℝ)) ^ 2 ≤ t i ^ 2 := by
     intro i hi
     have h := F.yield i hi
-    simp only [yieldOk, decide_eq_true_eq] at h
-    have h' : (((s k i).1 - (s k i).2.1) * ((s k i).1 - (s k i).2.1) +
-        4 * ((s k i).2.2 * (s k i).2.2) : ℝ) ≤ 4 * ((M.c k : ℝ) * M.c k) := by
-      exact_mod_cast h
-    nlinarith
+    simp only [yieldOk, Bool.and_eq_true, decide_eq_true_eq] at h
+    have a : (0 : ℝ) ≤ 2 * (M.c k : ℝ) - (((s k i).1 : ℝ) + (s k i).2.1) * M.s k := by
+      exact_mod_cast h.1
+    have b : ((((s k i).1 : ℝ) - (s k i).2.1) * (((s k i).1 : ℝ) - (s k i).2.1) +
+        4 * (((s k i).2.2 : ℝ) * (s k i).2.2)) ≤
+        (2 * (M.c k : ℝ) - (((s k i).1 : ℝ) + (s k i).2.1) * M.s k) *
+          (2 * (M.c k : ℝ) - (((s k i).1 : ℝ) + (s k i).2.1) * M.s k) := by exact_mod_cast h.2
+    exact ⟨a, by simp only [ht']; linarith⟩
   have c0 := corner 0 (by omega)
   have c1 := corner 1 (by omega)
   have c2 := corner 2 (by omega)
-  set w0 : ℝ := 1 - q.1 - q.2 with hw0
-  have h0 : 0 ≤ w0 := by rw [hw0]; linarith
-  have key : ∀ a b d : ℝ, (w0 * a + q.1 * b + q.2 * d) ^ 2 ≤
-      w0 * a ^ 2 + q.1 * b ^ 2 + q.2 * d ^ 2 := by
-    intro a b d
-    have e : w0 * a ^ 2 + q.1 * b ^ 2 + q.2 * d ^ 2 - (w0 * a + q.1 * b + q.2 * d) ^ 2 =
-        w0 * q.1 * (a - b) ^ 2 + w0 * q.2 * (a - d) ^ 2 + q.1 * q.2 * (b - d) ^ 2 := by
-      rw [hw0]; ring
-    have : 0 ≤ w0 * q.1 * (a - b) ^ 2 + w0 * q.2 * (a - d) ^ 2 + q.1 * q.2 * (b - d) ^ 2 := by
-      have := mul_nonneg h0 hs
-      have := mul_nonneg h0 ht
-      have := mul_nonneg hs ht
-      positivity
+  have room : 2 * (M.c k : ℝ) - (X + Y) * M.s k = w0 * t 0 + q.1 * t 1 + q.2 * t 2 := by
+    simp only [X, Y, val, ht', hw0]; ring
+  have diff : X - Y = w0 * (((s k 0).1 : ℝ) - (s k 0).2.1) +
+      q.1 * (((s k 1).1 : ℝ) - (s k 1).2.1) + q.2 * (((s k 2).1 : ℝ) - (s k 2).2.1) := by
+    simp only [X, Y, val]; ring
+  have shear : 2 * T = w0 * (2 * ((s k 0).2.2 : ℝ)) + q.1 * (2 * ((s k 1).2.2 : ℝ)) +
+      q.2 * (2 * ((s k 2).2.2 : ℝ)) := by
+    simp only [T, val]; ring
+  refine ⟨?_, ?_⟩
+  · rw [room]
+    have := mul_nonneg h0 c0.1
+    have := mul_nonneg hs c1.1
+    have := mul_nonneg ht c2.1
     linarith
-  have k1 := key ((s k 0).1 - (s k 0).2.1) ((s k 1).1 - (s k 1).2.1)
-    ((s k 2).1 - (s k 2).2.1)
-  have k2 := key (2 * (s k 0).2.2) (2 * (s k 1).2.2) (2 * (s k 2).2.2)
-  have m0 := mul_le_mul_of_nonneg_left c0 h0
-  have m1 := mul_le_mul_of_nonneg_left c1 hs
-  have m2 := mul_le_mul_of_nonneg_left c2 ht
-  have sum : w0 * (4 * (M.c k : ℝ) ^ 2) + q.1 * (4 * (M.c k : ℝ) ^ 2) +
-      q.2 * (4 * (M.c k : ℝ) ^ 2) = 4 * (M.c k : ℝ) ^ 2 := by rw [hw0]; ring
-  nlinarith
+  · rw [room, show (X - Y) ^ 2 + 4 * T ^ 2 = (X - Y) ^ 2 + (2 * T) ^ 2 by ring, diff, shear]
+    exact mean_le h0 hs ht c0.1 c1.1 c2.1 c0.2 c1.2 c2.2
 
 /-- The force through side `i` of a stress that is linear on triangle `k'`, at a point of the
 side, from the forces at the side's two ends. -/
@@ -400,8 +506,8 @@ theorem nonempty_field {s : Stresses} {lam : ℚ} (h : M.stressOk s lam = true) 
 /-- What `velTriOk` checked on triangle `k`. -/
 structure VelFacts (v : Velocities) (k : ℕ) : Prop where
   J_pos : 0 < M.J k
-  c_nonneg : 0 ≤ M.c k
-  div : (M.fit k fun i => (v k i).1).2.1 + (M.fit k fun i => (v k i).2).2.2 = 0
+  mat : M.materialOk k = true
+  flow : M.flowOk v k = true
   geo : ∀ i < 3, M.Geo k i
   side : ∀ i < 3, M.velSideOk v k i = true
 
@@ -452,19 +558,6 @@ lemma d_sq_pos {k : ℕ} (hJ : 0 < M.J k) {i : ℕ} (hi : i < 3) :
       linarith
   exact_mod_cast this
 
-/-- A velocity across a side of zero normal part does at most the work `c |J · d|` against a
-force whose shear is at most `c |d|²`. -/
-lemma tang_le {tr1 tr2 d1 d2 J1 J2 c : ℝ} (hd : 0 < d1 ^ 2 + d2 ^ 2)
-    (hn : J1 * d2 - J2 * d1 = 0) (hs : |tr1 * d1 + tr2 * d2| ≤ c * (d1 ^ 2 + d2 ^ 2)) :
-    |tr1 * J1 + tr2 * J2| ≤ c * |J1 * d1 + J2 * d2| := by
-  have e : (tr1 * J1 + tr2 * J2) * (d1 ^ 2 + d2 ^ 2) =
-      (tr1 * d1 + tr2 * d2) * (J1 * d1 + J2 * d2) := by
-    linear_combination (tr1 * d2 - tr2 * d1) * hn
-  have h := congrArg abs e
-  rw [abs_mul, abs_mul, abs_of_pos hd] at h
-  have h2 := mul_le_mul_of_nonneg_right hs (abs_nonneg (J1 * d1 + J2 * d2))
-  nlinarith
-
 lemma int_lerp (p q : ℝ) : ∫ t in (0 : ℝ)..1, ((1 - t) * p + t * q) = (p + q) / 2 := by
   have e : (fun t : ℝ => (1 - t) * p + t * q) = fun t => p + t * (q - p) := by ext t; ring
   rw [e, intervalIntegral.integral_add intervalIntegrable_const
@@ -472,22 +565,124 @@ lemma int_lerp (p q : ℝ) : ∫ t in (0 : ℝ)..1, ((1 - t) * p + t * q) = (p +
   simp [intervalIntegral.integral_mul_const]
   ring
 
-lemma int_abs_le {f : ℝ → ℝ} {c a b : ℝ} (hc : 0 ≤ c)
-    (h : ∀ t ∈ Icc (0 : ℝ) 1, |f t| ≤ c * |(1 - t) * a + t * b|) :
-    |∫ t in (0 : ℝ)..1, f t| ≤ c * (|a| + |b|) / 2 := by
-  have e : c * (|a| + |b|) / 2 = ∫ t in (0 : ℝ)..1, ((1 - t) * (c * |a|) + t * (c * |b|)) := by
-    rw [int_lerp]; ring
-  rw [e, ← Real.norm_eq_abs]
-  refine intervalIntegral.norm_integral_le_of_norm_le zero_le_one
-    (Filter.Eventually.of_forall fun t ht => ?_)
-    (Continuous.intervalIntegrable (by fun_prop) _ _)
-  have ht' : t ∈ Icc (0 : ℝ) 1 := ⟨ht.1.le, ht.2⟩
-  rw [Real.norm_eq_abs]
-  refine (h t ht').trans ?_
-  have h1 : 0 ≤ 1 - t := by linarith [ht.2]
-  have := abs_add_le ((1 - t) * a) (t * b)
-  rw [abs_mul, abs_mul, abs_of_nonneg h1, abs_of_nonneg ht'.1] at this
-  nlinarith [mul_le_mul_of_nonneg_left this hc]
+/-- A jump `W` across the side `d` that follows the flow rule of a material with friction
+`sin φ = s`: how far it opens is `W1 d2 − W2 d1`, how far it slips `W · d`. -/
+def FlowsR (s d1 d2 W1 W2 : ℝ) : Prop :=
+  (s = 0 → W1 * d2 - W2 * d1 = 0) ∧ (s ≠ 0 → 0 ≤ W1 * d2 - W2 * d1 ∧
+    s ^ 2 * (W1 * d1 + W2 * d2) ^ 2 ≤ (1 - s ^ 2) * (W1 * d2 - W2 * d1) ^ 2)
+
+/-- The plastic work per time of such a jump. -/
+noncomputable def costR (c s d1 d2 W1 W2 : ℝ) : ℝ :=
+  if s = 0 then c * |W1 * d1 + W2 * d2| else c / s * (W1 * d2 - W2 * d1)
+
+lemma flows_cast {m : ℕ} {k i : ℕ} {own other : ℚ × ℚ}
+    (h : M.flows m (M.jump k i own other) = true) :
+    FlowsR (M.s m) (M.d k i).1 (M.d k i).2 ((other.1 : ℝ) - own.1) ((other.2 : ℝ) - own.2) := by
+  unfold flows jump at h
+  by_cases hz : M.s m = 0
+  · rw [ite_eq_left hz, decide_eq_true_eq] at h
+    refine ⟨fun _ => ?_, fun a => absurd (by exact_mod_cast hz) a⟩
+    exact_mod_cast h
+  · rw [ite_eq_right hz, Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq] at h
+    obtain ⟨h1, h2⟩ := h
+    have hz' : (M.s m : ℝ) ≠ 0 := by exact_mod_cast hz
+    refine ⟨fun a => absurd a hz', fun _ => ⟨by exact_mod_cast h1, ?_⟩⟩
+    have h2' : ((M.s m : ℝ) * M.s m *
+        ((((other.1 : ℝ) - own.1) * (M.d k i).1 + ((other.2 : ℝ) - own.2) * (M.d k i).2) *
+          (((other.1 : ℝ) - own.1) * (M.d k i).1 + ((other.2 : ℝ) - own.2) * (M.d k i).2))) ≤
+        (1 - (M.s m : ℝ) * M.s m) *
+          ((((other.1 : ℝ) - own.1) * (M.d k i).2 - ((other.2 : ℝ) - own.2) * (M.d k i).1) *
+            (((other.1 : ℝ) - own.1) * (M.d k i).2 - ((other.2 : ℝ) - own.2) * (M.d k i).1)) := by
+      have := h2
+      simp only [dot] at this
+      exact_mod_cast this
+    simpa only [sq] using h2'
+
+lemma cost_cast {m : ℕ} {k i : ℕ} {own other : ℚ × ℚ} :
+    ((M.cost m (M.jump k i own other) : ℚ) : ℝ) = costR (M.c m) (M.s m) (M.d k i).1 (M.d k i).2
+      ((other.1 : ℝ) - own.1) ((other.2 : ℝ) - own.2) := by
+  unfold cost costR jump
+  by_cases hz : M.s m = 0
+  · have hz' : (M.s m : ℝ) = 0 := by exact_mod_cast hz
+    rw [ite_eq_left hz, ite_eq_left hz']
+    simp only [absQ, dot, ← abs.eq_1]
+    push_cast
+    rfl
+  · have hz' : (M.s m : ℝ) ≠ 0 := by exact_mod_cast hz
+    rw [ite_eq_right hz, ite_eq_right hz']
+    push_cast
+    rfl
+
+/-- **Along a side, the work of the traction on the jump is at most the plastic work**: the jump
+goes linearly from one end to the other, and follows the flow rule at both. -/
+lemma int_jump {c s d1 d2 : ℝ} (hc : 0 ≤ c) (hs0 : 0 ≤ s) (hs1 : s < 1)
+    (hd : 0 < d1 ^ 2 + d2 ^ 2) {xx yy xy : ℝ → ℝ} (cx : ContinuousOn xx (Icc 0 1))
+    (cy : ContinuousOn yy (Icc 0 1)) (cz : ContinuousOn xy (Icc 0 1))
+    (hy : ∀ t ∈ Icc (0 : ℝ) 1, 0 ≤ 2 * c - (xx t + yy t) * s ∧
+      (xx t - yy t) ^ 2 + 4 * xy t ^ 2 ≤ (2 * c - (xx t + yy t) * s) ^ 2)
+    {a1 a2 b1 b2 : ℝ} (fa : FlowsR s d1 d2 a1 a2) (fb : FlowsR s d1 d2 b1 b2) :
+    ∫ t in (0 : ℝ)..1,
+        ((forceR (d1, d2) (xx t) (yy t) (xy t)).1 * ((1 - t) * a1 + t * b1) +
+          (forceR (d1, d2) (xx t) (yy t) (xy t)).2 * ((1 - t) * a2 + t * b2)) ≤
+      (costR c s d1 d2 a1 a2 + costR c s d1 d2 b1 b2) / 2 := by
+  rw [← int_lerp]
+  refine intervalIntegral.integral_mono_on zero_le_one ?_
+    (Continuous.intervalIntegrable (by fun_prop) _ _) fun t ht => ?_
+  · refine ContinuousOn.intervalIntegrable ?_
+    rw [uIcc_of_le zero_le_one]
+    have f1 : ContinuousOn (fun t => (forceR (d1, d2) (xx t) (yy t) (xy t)).1) (Icc 0 1) :=
+      (cx.mul continuousOn_const).sub (cz.mul continuousOn_const)
+    have f2 : ContinuousOn (fun t => (forceR (d1, d2) (xx t) (yy t) (xy t)).2) (Icc 0 1) :=
+      (cz.mul continuousOn_const).sub (cy.mul continuousOn_const)
+    exact (f1.mul (Continuous.continuousOn (by fun_prop))).add
+      (f2.mul (Continuous.continuousOn (by fun_prop)))
+  have t0 := ht.1
+  have t1 : 0 ≤ 1 - t := by linarith [ht.2]
+  set W1 := (1 - t) * a1 + t * b1 with hW1
+  set W2 := (1 - t) * a2 + t * b2 with hW2
+  have eop : W1 * d2 - W2 * d1 = (1 - t) * (a1 * d2 - a2 * d1) + t * (b1 * d2 - b2 * d1) := by
+    rw [hW1, hW2]; ring
+  have esl : W1 * d1 + W2 * d2 = (1 - t) * (a1 * d1 + a2 * d2) + t * (b1 * d1 + b2 * d2) := by
+    rw [hW1, hW2]; ring
+  have h0 : s = 0 → W1 * d2 - W2 * d1 = 0 := fun hz => by
+    rw [eop, fa.1 hz, fb.1 hz]; ring
+  have h1 : s ≠ 0 → 0 ≤ W1 * d2 - W2 * d1 ∧
+      s ^ 2 * (W1 * d1 + W2 * d2) ^ 2 ≤ (1 - s ^ 2) * (W1 * d2 - W2 * d1) ^ 2 := fun hz => by
+    obtain ⟨oa, qa⟩ := fa.2 hz
+    obtain ⟨ob, qb⟩ := fb.2 hz
+    have o : 0 ≤ W1 * d2 - W2 * d1 := by
+      rw [eop]; exact add_nonneg (mul_nonneg t1 oa) (mul_nonneg t0 ob)
+    refine ⟨o, ?_⟩
+    have q : 0 ≤ 1 - s ^ 2 := by nlinarith
+    set r := Real.sqrt (1 - s ^ 2) with hr
+    have r0 : 0 ≤ r := Real.sqrt_nonneg _
+    have r2 : r ^ 2 = 1 - s ^ 2 := Real.sq_sqrt q
+    have end_ : ∀ x y : ℝ, 0 ≤ y → s ^ 2 * x ^ 2 ≤ (1 - s ^ 2) * y ^ 2 → s * |x| ≤ r * y := by
+      intro x y y0 h
+      refine le_of_sq_le_sq ?_ (mul_nonneg r0 y0)
+      rw [mul_pow, mul_pow, sq_abs, r2]
+      exact h
+    have ha := mul_le_mul_of_nonneg_left (end_ _ _ oa qa) t1
+    have hb := mul_le_mul_of_nonneg_left (end_ _ _ ob qb) t0
+    have tri : s * |W1 * d1 + W2 * d2| ≤ r * (W1 * d2 - W2 * d1) := by
+      have h := abs_add_le ((1 - t) * (a1 * d1 + a2 * d2)) (t * (b1 * d1 + b2 * d2))
+      rw [abs_mul, abs_mul, abs_of_nonneg t1, abs_of_nonneg t0, ← esl] at h
+      have := mul_le_mul_of_nonneg_left h hs0
+      rw [eop]
+      linarith
+    have := pow_le_pow_left₀ (mul_nonneg hs0 (abs_nonneg _)) tri 2
+    rwa [mul_pow, mul_pow, sq_abs, r2] at this
+  obtain ⟨room, y⟩ := hy t ht
+  refine (jump_le hs0 hs1 room y hd h0 h1).trans ?_
+  unfold costR
+  split_ifs with hz
+  · rw [esl]
+    have h := abs_add_le ((1 - t) * (a1 * d1 + a2 * d2)) (t * (b1 * d1 + b2 * d2))
+    rw [abs_mul, abs_mul, abs_of_nonneg t1, abs_of_nonneg t0] at h
+    have := mul_le_mul_of_nonneg_left h hc
+    linarith
+  · rw [eop]
+    exact le_of_eq (by ring)
 
 lemma sqrtUpQ_spec (q : ℚ) : 0 ≤ sqrtUpQ q ∧ q ≤ sqrtUpQ q * sqrtUpQ q := by
   unfold sqrtUpQ
@@ -608,12 +803,19 @@ lemma Sd_load (h : M.velOk v = true) {k i : ℕ} (hk : k < M.base.n) (hi : i < 3
     · have e : (S.tr k i t).1 * (pt (M.d k i)).1 + (S.tr k i t).2 * (pt (M.d k i)).2 =
           L1 * (pt (M.d k i)).1 + L2 * (pt (M.d k i)).2 := S.roller k hk i hi h3 t ht
       have hs := F.side i hi
-      simp only [velSideOk, h3, show (3 : ℕ) ≠ 0 by decide, ite_false, or_true, ite_true,
-        Bool.and_eq_true, across] at hs
+      simp only [velSideOk, h3, show (3 : ℕ) ≠ 0 by decide, show (3 : ℕ) ≠ 2 by decide,
+        ite_false, ite_true, Bool.and_eq_true] at hs
+      have q1 := of_decide_eq_true hs.1
+      have q2 := of_decide_eq_true hs.2
+      simp only [jumps, h3, show (3 : ℕ) ≠ 0 by decide, ite_false, jump] at q1 q2
+      have m1 : (0 - ((v k i).1 : ℝ)) * (M.d k i).2 - (0 - (v k i).2) * (M.d k i).1 = 0 := by
+        exact_mod_cast q1
+      have m2 : (0 - ((v k (nx i)).1 : ℝ)) * (M.d k i).2 -
+          (0 - (v k (nx i)).2) * (M.d k i).1 = 0 := by exact_mod_cast q2
       have n1 : ((v k i).1 : ℝ) * (M.d k i).2 - (v k i).2 * (M.d k i).1 = 0 := by
-        exact_mod_cast of_decide_eq_true hs.1
+        linear_combination -m1
       have n2 : ((v k (nx i)).1 : ℝ) * (M.d k i).2 - (v k (nx i)).2 * (M.d k i).1 = 0 := by
-        exact_mod_cast of_decide_eq_true hs.2
+        linear_combination -m2
       have pos := M.d_sq_pos F.J_pos hi
       simp only [pt] at e
       simp only [ex, ey]
@@ -636,45 +838,117 @@ lemma Sd_load (h : M.velOk v = true) {k i : ℕ} (hk : k < M.base.n) (hi : i < 3
   push_cast
   ring
 
-/-- On a fixed side, the power through the side is at most the work of slipping along it. -/
+/-- On a fixed side, the power through the side is at least minus the plastic work of the jump
+to the support. -/
 lemma Sd_fixed (h : M.velOk v = true) {k i : ℕ} (hk : k < M.base.n) (hi : i < 3)
-    (h2 : M.base.kind k i = 2) : |S.Sd v k i| ≤ (M.slip v k i : ℚ) := by
+    (h2 : M.base.kind k i = 2) : -((M.slip v k i : ℚ) : ℝ) ≤ S.Sd v k i := by
   have F := M.velFacts h hk
   have hs := F.side i hi
-  simp only [velSideOk, h2, show (2 : ℕ) ≠ 0 by decide, ite_false, true_or, ite_true,
-    Bool.and_eq_true, across] at hs
-  have n1 : ((v k i).1 : ℝ) * (M.d k i).2 - (v k i).2 * (M.d k i).1 = 0 := by
-    exact_mod_cast of_decide_eq_true hs.1
-  have n2 : ((v k (nx i)).1 : ℝ) * (M.d k i).2 - (v k (nx i)).2 * (M.d k i).1 = 0 := by
-    exact_mod_cast of_decide_eq_true hs.2
-  have hc : (0 : ℝ) ≤ M.c k := by exact_mod_cast F.c_nonneg
-  rw [S.Sd_eq]
-  have e : ((M.slip v k i : ℚ) : ℝ) = M.c k *
-      (|((v k i).1 : ℝ) * (M.d k i).1 + (v k i).2 * (M.d k i).2| +
-        |((v k (nx i)).1 : ℝ) * (M.d k i).1 + (v k (nx i)).2 * (M.d k i).2|) / 2 := by
-    simp only [slip, h2, show (2 : ℕ) ≠ 0 by decide, ite_false, ite_true, absQ, dot, ← abs.eq_1]
+  simp only [velSideOk, h2, show (2 : ℕ) ≠ 0 by decide, ite_false, ite_true] at hs
+  have ej : M.jumps v k i = (M.jump k i (v k i) (0, 0), M.jump k i (v k (nx i)) (0, 0)) := by
+    simp only [jumps, h2, show (2 : ℕ) ≠ 0 by decide, ite_false]
+  simp only [flowsBoth, ej, Bool.and_eq_true] at hs
+  have fa := M.flows_cast hs.1
+  have fb := M.flows_cast hs.2
+  obtain ⟨c0, s0, s1⟩ := M.mat_facts F.mat
+  have e : ((M.slip v k i : ℚ) : ℝ) =
+      (((M.cost k (M.jump k i (v k i) (0, 0)) : ℚ) : ℝ) +
+        ((M.cost k (M.jump k i (v k (nx i)) (0, 0)) : ℚ) : ℝ)) / 2 := by
+    simp only [slip, h2, show (2 : ℕ) ≠ 0 by decide, ite_false, ite_true, costBoth, ej]
     push_cast
-    ring
-  rw [e]
-  refine int_abs_le hc fun t ht => ?_
+    rfl
+  rw [e, M.cost_cast, M.cost_cast, neg_le]
+  obtain ⟨cx, cy, cz⟩ := S.cont k hk
+  have hseg : Continuous (M.base.seg k i) := by unfold HyperTri.Mesh.seg; fun_prop
+  have mt : MapsTo (M.base.seg k i) (Icc 0 1) (M.base.T k) := fun t ht => M.seg_mem k hi ht
+  have main := Mesh.int_jump c0 s0 s1 (M.d_sq_pos F.J_pos hi)
+    (xx := fun t => S.xx k (M.base.seg k i t)) (yy := fun t => S.yy k (M.base.seg k i t))
+    (xy := fun t => S.xy k (M.base.seg k i t)) (cx.comp hseg.continuousOn mt)
+    (cy.comp hseg.continuousOn mt) (cz.comp hseg.continuousOn mt)
+    (fun t ht => S.yield k hk _ (mt ht)) fa fb
+  refine le_trans (le_of_eq ?_) main
+  rw [S.Sd_eq, ← intervalIntegral.integral_neg]
+  refine intervalIntegral.integral_congr fun t _ => ?_
   obtain ⟨ex, ey⟩ := v_seg (M := M) v F.J_pos.ne' hi t
-  rw [ex, ey]
-  have pos := M.d_sq_pos F.J_pos hi
-  have sh : |(S.tr k i t).1 * (M.d k i).1 + (S.tr k i t).2 * (M.d k i).2| ≤
-      M.c k * (((M.d k i).1 : ℝ) ^ 2 + ((M.d k i).2 : ℝ) ^ 2) :=
-    shear_le hc (S.yield k hk _ (M.seg_mem k hi ht)) _ _
-  refine (tang_le pos (by linear_combination (1 - t) * n1 + t * n2) sh).trans_eq ?_
-  congr 2
+  have etr : S.tr k i t = forceR (((M.d k i).1 : ℝ), ((M.d k i).2 : ℝ))
+      (S.xx k (M.base.seg k i t)) (S.yy k (M.base.seg k i t)) (S.xy k (M.base.seg k i t)) := rfl
+  simp only [ex, ey, etr, Rat.cast_zero]
   ring
 
-/-- On a shared side, the powers of the two triangles add up to at most the work of slipping
-between them. -/
-lemma Sd_shared (h : M.velOk v = true) {k i : ℕ} (hk : k < M.base.n) (hi : i < 3)
-    (h0 : M.base.kind k i = 0) :
-    |S.Sd v k i + S.Sd v (M.base.nbr k i).1 (M.base.nbr k i).2| ≤
-      (M.slip v k i : ℚ) + (M.slip v (M.base.nbr k i).1 (M.base.nbr k i).2 : ℚ) := by
+/-- The two sides of a cut see the same jump. -/
+lemma _root_.Englib.TriCollapse.Mesh.jump_back {k i : ℕ} (h : M.Geo k i) (h0 : M.base.kind k i = 0)
+    (own other : ℚ × ℚ) :
+    M.jump (M.base.nbr k i).1 (M.base.nbr k i).2 own other = M.jump k i other own := by
+  have q : M.p (M.base.nbr k i).1 (nx (M.base.nbr k i).2) = M.p k i := h.nbr_Q h0
+  have r : M.p (M.base.nbr k i).1 (M.base.nbr k i).2 = M.p k (nx i) := h.nbr_P h0
+  have back : M.d (M.base.nbr k i).1 (M.base.nbr k i).2 = (-(M.d k i).1, -(M.d k i).2) := by
+    unfold d
+    rw [q, r, neg_sub, neg_sub]
+  unfold jump
+  rw [back]
+  simp only [dot]
+  ext <;> simp <;> ring
+
+/-- On a shared side, the two triangles count the same work of slipping, in a material whose
+flow rule the jump follows. -/
+lemma _root_.Englib.TriCollapse.Mesh.slip_shared (M : Mesh) (v : Velocities)
+    (h : M.velOk v = true) {k i : ℕ} (hk : k < M.base.n) (hi : i < 3)
+    (h0 : M.base.kind k i = 0) : ∃ m, (m = k ∨ m = (M.base.nbr k i).1) ∧
+      M.flowsBoth m (M.jumps v k i) = true ∧
+      M.slip v k i = M.costBoth m (M.jumps v k i) / 4 ∧
+      M.slip v (M.base.nbr k i).1 (M.base.nbr k i).2 = M.costBoth m (M.jumps v k i) / 4 := by
   have F := M.velFacts h hk
   have G := F.geo i hi
+  set k' := (M.base.nbr k i).1 with hk'
+  set i' := (M.base.nbr k i).2 with hi'
+  have kk : M.base.kind k' i' = 0 := G.nbr_kind h0
+  have nn : M.base.nbr k' i' = (k, i) := G.nbr_nbr h0
+  have q : M.p k' (nx i') = M.p k i := G.nbr_Q h0
+  have swapped : M.jumps v k' i' = ((M.jumps v k i).2, (M.jumps v k i).1) := by
+    have a : (M.base.nbr k' i').1 = k := by rw [nn]
+    have b : (M.base.nbr k' i').2 = i := by rw [nn]
+    simp only [jumps, kk, h0, ite_true, a, b, ← hk', ← hi']
+    have j : ∀ own other, M.jump k' i' own other = M.jump k i other own :=
+      fun own other => M.jump_back G h0 own other
+    rw [j, j]
+  have fb : ∀ m, M.flowsBoth m (M.jumps v k' i') = M.flowsBoth m (M.jumps v k i) := fun m => by
+    rw [swapped]; exact Bool.and_comm _ _
+  have cb : ∀ m, M.costBoth m (M.jumps v k' i') = M.costBoth m (M.jumps v k i) := fun m => by
+    rw [swapped]; exact add_comm _ _
+  have hs := F.side i hi
+  simp only [velSideOk, h0, ite_true, Bool.or_eq_true, ← hk'] at hs
+  have e1 : M.slip v k i = (if M.flowsBoth k (M.jumps v k i) then
+      if M.flowsBoth k' (M.jumps v k i) then
+        min (M.costBoth k (M.jumps v k i)) (M.costBoth k' (M.jumps v k i))
+      else M.costBoth k (M.jumps v k i)
+      else M.costBoth k' (M.jumps v k i)) / 4 := by
+    simp only [slip, h0, ite_true, ← hk']
+  have e2 : M.slip v k' i' = (if M.flowsBoth k' (M.jumps v k i) then
+      if M.flowsBoth k (M.jumps v k i) then
+        min (M.costBoth k' (M.jumps v k i)) (M.costBoth k (M.jumps v k i))
+      else M.costBoth k' (M.jumps v k i)
+      else M.costBoth k (M.jumps v k i)) / 4 := by
+    have a : (M.base.nbr k' i').1 = k := by rw [nn]
+    simp only [slip, kk, ite_true, a, fb, cb]
+  rcases Bool.eq_false_or_eq_true (M.flowsBoth k (M.jumps v k i)) with p | p <;>
+    rcases Bool.eq_false_or_eq_true (M.flowsBoth k' (M.jumps v k i)) with p' | p'
+  · rcases le_total (M.costBoth k (M.jumps v k i)) (M.costBoth k' (M.jumps v k i)) with le | le
+    · exact ⟨k, Or.inl rfl, p, by rw [e1, p, p']; simp [le], by rw [e2, p, p']; simp [le]⟩
+    · exact ⟨k', Or.inr rfl, p', by rw [e1, p, p']; simp [le], by rw [e2, p, p']; simp [le]⟩
+  · exact ⟨k, Or.inl rfl, p, by rw [e1, p, p']; simp, by rw [e2, p, p']; simp⟩
+  · exact ⟨k', Or.inr rfl, p', by rw [e1, p, p']; simp, by rw [e2, p, p']; simp⟩
+  · simp [p, p'] at hs
+
+/-- On a shared side, the powers of the two triangles add up to at least minus the plastic work
+of the jump between them. -/
+lemma Sd_shared (h : M.velOk v = true) {k i : ℕ} (hk : k < M.base.n) (hi : i < 3)
+    (h0 : M.base.kind k i = 0) :
+    -(((M.slip v k i : ℚ) : ℝ) +
+        ((M.slip v (M.base.nbr k i).1 (M.base.nbr k i).2 : ℚ) : ℝ)) ≤
+      S.Sd v k i + S.Sd v (M.base.nbr k i).1 (M.base.nbr k i).2 := by
+  have F := M.velFacts h hk
+  have G := F.geo i hi
+  obtain ⟨m, hm, fm, sk, sk'⟩ := M.slip_shared v h hk hi h0
   set k' := (M.base.nbr k i).1 with hk'
   set i' := (M.base.nbr k i).2 with hi'
   have hkn : k' < M.base.n := (G.nbr_lt h0).1
@@ -703,87 +977,55 @@ lemma Sd_shared (h : M.velOk v = true) {k i : ℕ} (hk : k < M.base.n) (hi : i <
   have vyc : ∀ j : ℕ, Continuous fun t => vy (M := M) v j (M.base.seg k i t) := fun j =>
     (continuous_lin3 _).comp (by unfold HyperTri.Mesh.seg; fun_prop)
   rw [eback, S.Sd_eq, ← sub_eq_add_neg, ← intervalIntegral.integral_sub
-    (S.int_side hk hi (vxc k) (vyc k)) (S.int_side hk hi (vxc k') (vyc k'))]
-  -- the jump of the velocity across the side
-  have hs := F.side i hi
-  simp only [velSideOk, h0, ite_true, Bool.and_eq_true, decide_eq_true_eq, across,
-    ← hk', ← hi'] at hs
-  have n1 : ((v k i).1 : ℝ) * (M.d k i).2 - (v k i).2 * (M.d k i).1 =
-      (v k' (nx i')).1 * (M.d k i).2 - (v k' (nx i')).2 * (M.d k i).1 := by exact_mod_cast hs.1
-  have n2 : ((v k (nx i)).1 : ℝ) * (M.d k i).2 - (v k (nx i)).2 * (M.d k i).1 =
-      (v k' i').1 * (M.d k i).2 - (v k' i').2 * (M.d k i).1 := by exact_mod_cast hs.2
-  set a : ℝ := ((v k i).1 - (v k' (nx i')).1) * (M.d k i).1 +
-    ((v k i).2 - (v k' (nx i')).2) * (M.d k i).2 with ha
-  set b : ℝ := ((v k (nx i)).1 - (v k' i').1) * (M.d k i).1 +
-    ((v k (nx i)).2 - (v k' i').2) * (M.d k i).2 with hb
-  set c : ℝ := min (M.c k : ℝ) (M.c k') with hc
-  have c0 : 0 ≤ c := le_min (by exact_mod_cast F.c_nonneg) (by exact_mod_cast F'.c_nonneg)
-  -- the two shares of the work of slipping
-  have back : M.d k' i' = (-(M.d k i).1, -(M.d k i).2) := by
-    have q : M.p k' (nx i') = M.p k i := G.nbr_Q h0
-    have r : M.p k' i' = M.p k (nx i) := G.nbr_P h0
-    unfold d
-    rw [q, r, neg_sub, neg_sub]
-  have kk : M.base.kind k' i' = 0 := G.nbr_kind h0
-  have nn : M.base.nbr k' i' = (k, i) := G.nbr_nbr h0
-  have s1 : ((M.slip v k i : ℚ) : ℝ) = c * (|a| + |b|) / 4 := by
-    simp only [slip, h0, ite_true, absQ, dot, ← hk', ← hi', ← abs.eq_1]
-    simp only [ha, hb, hc, sub_mul]
+    (S.int_side hk hi (vxc k) (vyc k)) (S.int_side hk hi (vxc k') (vyc k')), neg_le,
+    ← intervalIntegral.integral_neg]
+  -- the material `m`, whose stress gives the same traction on the side
+  have mn : m < M.base.n := by rcases hm with rfl | rfl <;> assumption
+  have Fm := M.velFacts h mn
+  have msg : MapsTo (M.base.seg k i) (Icc 0 1) (M.base.T m) := by
+    intro t ht
+    rcases hm with rfl | rfl
+    · exact M.seg_mem _ hi ht
+    · rw [← rev t]
+      exact M.seg_mem _ hin ⟨by linarith [ht.2], by linarith [ht.1]⟩
+  have trm : ∀ t ∈ Icc (0 : ℝ) 1, S.tr k i t = forceR (((M.d k i).1 : ℝ), ((M.d k i).2 : ℝ))
+      (S.xx m (M.base.seg k i t)) (S.yy m (M.base.seg k i t)) (S.xy m (M.base.seg k i t)) := by
+    intro t ht
+    rcases hm with rfl | rfl
+    · rfl
+    · exact S.shared k hk i hi h0 t ht
+  have ej : M.jumps v k i = (M.jump k i (v k i) (v k' (nx i')),
+      M.jump k i (v k (nx i)) (v k' i')) := by
+    simp only [jumps, h0, ite_true, ← hk', ← hi']
+  have fm' := fm
+  simp only [flowsBoth, ej, Bool.and_eq_true] at fm'
+  have fa := M.flows_cast fm'.1
+  have fb := M.flows_cast fm'.2
+  obtain ⟨c0, s0, s1⟩ := M.mat_facts Fm.mat
+  have e : ((M.slip v k i : ℚ) : ℝ) + ((M.slip v k' i' : ℚ) : ℝ) =
+      (((M.cost m (M.jump k i (v k i) (v k' (nx i'))) : ℚ) : ℝ) +
+        ((M.cost m (M.jump k i (v k (nx i)) (v k' i')) : ℚ) : ℝ)) / 2 := by
+    rw [sk, sk']
+    simp only [costBoth, ej]
     push_cast
-    congr 2
-    ring_nf
-  have s2 : ((M.slip v k' i' : ℚ) : ℝ) = c * (|a| + |b|) / 4 := by
-    have e1 : dot (v k' i') (M.d k' i') - dot (v k (nx i)) (M.d k' i') =
-        (v k (nx i)).1 * (M.d k i).1 + (v k (nx i)).2 * (M.d k i).2 -
-          ((v k' i').1 * (M.d k i).1 + (v k' i').2 * (M.d k i).2) := by
-      rw [back]; simp only [dot]; ring
-    have e2 : dot (v k' (nx i')) (M.d k' i') - dot (v k i) (M.d k' i') =
-        (v k i).1 * (M.d k i).1 + (v k i).2 * (M.d k i).2 -
-          ((v k' (nx i')).1 * (M.d k i).1 + (v k' (nx i')).2 * (M.d k i).2) := by
-      rw [back]; simp only [dot]; ring
-    simp only [slip, kk, ite_true, nn, absQ, ← abs.eq_1, e1, e2]
-    simp only [ha, hb, hc, sub_mul, min_comm (M.c k : ℝ)]
-    push_cast
-    rw [add_comm]
-    congr 3 <;> ring_nf
-  rw [s1, s2, show c * (|a| + |b|) / 4 + c * (|a| + |b|) / 4 = c * (|a| + |b|) / 2 by ring]
-  refine int_abs_le c0 fun t ht => ?_
+    ring
+  rw [e, M.cost_cast, M.cost_cast]
+  obtain ⟨cx, cy, cz⟩ := S.cont m mn
+  have hseg : Continuous (M.base.seg k i) := by unfold HyperTri.Mesh.seg; fun_prop
+  have main := Mesh.int_jump c0 s0 s1 (M.d_sq_pos F.J_pos hi)
+    (xx := fun t => S.xx m (M.base.seg k i t)) (yy := fun t => S.yy m (M.base.seg k i t))
+    (xy := fun t => S.xy m (M.base.seg k i t)) (cx.comp hseg.continuousOn msg)
+    (cy.comp hseg.continuousOn msg) (cz.comp hseg.continuousOn msg)
+    (fun t ht => S.yield m mn _ (msg ht)) fa fb
+  refine le_trans (le_of_eq ?_) main
+  refine intervalIntegral.integral_congr fun t ht => ?_
+  rw [uIcc_of_le zero_le_one] at ht
   obtain ⟨ex, ey⟩ := v_seg (M := M) v F.J_pos.ne' hi t
   have ex' := (v_seg (M := M) v F'.J_pos.ne' hin (1 - t)).1
   have ey' := (v_seg (M := M) v F'.J_pos.ne' hin (1 - t)).2
   rw [rev] at ex' ey'
-  set J1 : ℝ := (1 - t) * ((v k i).1 - (v k' (nx i')).1) +
-    t * ((v k (nx i)).1 - (v k' i').1) with hJ1
-  set J2 : ℝ := (1 - t) * ((v k i).2 - (v k' (nx i')).2) +
-    t * ((v k (nx i)).2 - (v k' i').2) with hJ2
-  have ej : (S.tr k i t).1 * vx (M := M) v k (M.base.seg k i t) +
-        (S.tr k i t).2 * vy (M := M) v k (M.base.seg k i t) -
-      ((S.tr k i t).1 * vx (M := M) v k' (M.base.seg k i t) +
-        (S.tr k i t).2 * vy (M := M) v k' (M.base.seg k i t)) =
-      (S.tr k i t).1 * J1 + (S.tr k i t).2 * J2 := by
-    rw [ex, ey, ex', ey', hJ1, hJ2]; ring
-  have en : (1 - t) * a + t * b = J1 * (M.d k i).1 + J2 * (M.d k i).2 := by
-    rw [ha, hb, hJ1, hJ2]; ring
-  rw [ej, en]
-  have pos := M.d_sq_pos F.J_pos hi
-  have nz : J1 * (M.d k i).2 - J2 * (M.d k i).1 = 0 := by
-    rw [hJ1, hJ2]; linear_combination (1 - t) * n1 + t * n2
-  have m1 := M.seg_mem k hi ht
-  have m2 : M.base.seg k i t ∈ M.base.T k' := by
-    rw [← rev t]
-    exact M.seg_mem k' hin ⟨by linarith [ht.2], by linarith [ht.1]⟩
-  have sh1 : |(S.tr k i t).1 * (M.d k i).1 + (S.tr k i t).2 * (M.d k i).2| ≤
-      M.c k * (((M.d k i).1 : ℝ) ^ 2 + ((M.d k i).2 : ℝ) ^ 2) :=
-    shear_le (by exact_mod_cast F.c_nonneg) (S.yield k hk _ m1) _ _
-  have sh2 : |(S.tr k i t).1 * (M.d k i).1 + (S.tr k i t).2 * (M.d k i).2| ≤
-      M.c k' * (((M.d k i).1 : ℝ) ^ 2 + ((M.d k i).2 : ℝ) ^ 2) := by
-    have tr : S.tr k i t = forceR (pt (M.d k i)) (S.xx k' (M.base.seg k i t))
-        (S.yy k' (M.base.seg k i t)) (S.xy k' (M.base.seg k i t)) := S.shared k hk i hi h0 t ht
-    rw [tr]
-    exact shear_le (by exact_mod_cast F'.c_nonneg) (S.yield k' hkn _ m2) _ _
-  refine tang_le pos nz ?_
-  rw [hc, min_mul_of_nonneg _ _ pos.le]
-  exact le_min sh1 sh2
+  simp only [ex, ey, ex', ey', trm t ht]
+  ring
 
 /-- The divergence theorem for `σ v` on triangle `k`: the power of the stress inside is the
 power through the sides and the power of the loads per area. -/
@@ -890,22 +1132,23 @@ lemma inner_le (h : M.velOk v = true) {k : ℕ} (hk : k < M.base.n) :
           S.xy k z * ((M.fit k fun i => (v k i).1).2.2 + (M.fit k fun i => (v k i).2).2.1) +
           S.yy k z * (M.fit k fun i => (v k i).2).2.2) ≤ (M.inner v k : ℚ) := by
   have F := M.velFacts h hk
+  have fl := F.flow
+  unfold flowOk at fl
   set a := M.fit k fun i => (v k i).1 with ha
   set b := M.fit k fun i => (v k i).2 with hb
   set q : ℚ := (a.2.1 - b.2.2) * (a.2.1 - b.2.2) + (a.2.2 + b.2.1) * (a.2.2 + b.2.1) with hq
   set R := Mesh.sqrtUpQ q with hR
   obtain ⟨R0, Rq⟩ := Mesh.sqrtUpQ_spec q
-  have hc : (0 : ℝ) ≤ M.c k := by exact_mod_cast F.c_nonneg
+  obtain ⟨hc, s0, _⟩ := M.mat_facts F.mat
   obtain ⟨c1, c2, c3⟩ := S.cont k hk
   have K := M.base.T_compact k
-  have e : ((M.inner v k : ℚ) : ℝ) = ∫ _ in M.base.T k, (M.c k : ℝ) * R := by
+  set P : ℚ := if M.s k = 0 then M.c k * R else M.c k / M.s k * (a.2.1 + b.2.2) with hP
+  have e : ((M.inner v k : ℚ) : ℝ) = ∫ _ in M.base.T k, (P : ℝ) := by
     have one : ∫ _ in M.base.T k, (1 : ℝ) = M.intLin k (1, 0, 0) := by
       rw [← M.integral_lin3 F.J_pos]
       exact setIntegral_congr_fun (M.base.T_meas k) fun z _ => by simp [lin3]
-    have i : ((M.inner v k : ℚ) : ℝ) = (M.c k : ℝ) * R * (M.intLin k (1, 0, 0) : ℝ) := by
-      simp only [Mesh.inner, ← ha, ← hb, ← hq, ← hR]
-      push_cast
-      ring
+    have i : ((M.inner v k : ℚ) : ℝ) = (P : ℝ) * (M.intLin k (1, 0, 0) : ℝ) := by
+      simp only [Mesh.inner, ← ha, ← hb, ← hq, ← hR, ← hP, Rat.cast_mul]
     rw [i, ← one, ← integral_const_mul]
     simp
   rw [e]
@@ -913,13 +1156,35 @@ lemma inner_le (h : M.velOk v = true) {k : ℕ} (hk : k < M.base.n) :
     fun z hz => ?_
   · exact (((c1.mul continuousOn_const).add (c3.mul continuousOn_const)).add
       (c2.mul continuousOn_const)).integrableOn_compact K
-  · have hdiv : (a.2.1 : ℝ) + b.2.2 = 0 := by exact_mod_cast F.div
-    have hR2 : ((a.2.1 : ℝ) - b.2.2) ^ 2 + ((a.2.2 : ℝ) + b.2.1) ^ 2 ≤ (R : ℝ) ^ 2 := by
+  · obtain ⟨room, y⟩ := S.yield k hk z hz
+    have h0 : (M.s k : ℝ) = 0 → (a.2.1 : ℝ) + b.2.2 = 0 ∧ (0 : ℝ) ≤ R ∧
+        ((a.2.1 : ℝ) - b.2.2) ^ 2 + ((a.2.2 : ℝ) + b.2.1) ^ 2 ≤ (R : ℝ) ^ 2 := by
+      intro hz
+      have hz' : M.s k = 0 := by exact_mod_cast hz
+      rw [ite_eq_left hz', decide_eq_true_eq] at fl
       have h : ((q : ℚ) : ℝ) ≤ ((R * R : ℚ) : ℝ) := by exact_mod_cast Rq
       rw [hq] at h
       push_cast at h
-      nlinarith
-    exact work_le hc (by exact_mod_cast R0) (S.yield k hk z hz) hdiv hR2
+      exact ⟨by exact_mod_cast fl, by exact_mod_cast R0, by nlinarith⟩
+    have h1 : (M.s k : ℝ) ≠ 0 → (0 : ℝ) ≤ (a.2.1 : ℝ) + b.2.2 ∧
+        (M.s k : ℝ) ^ 2 * (((a.2.1 : ℝ) - b.2.2) ^ 2 + ((a.2.2 : ℝ) + b.2.1) ^ 2) ≤
+          ((a.2.1 : ℝ) + b.2.2) ^ 2 := by
+      intro hz
+      have hz' : M.s k ≠ 0 := by exact_mod_cast hz
+      rw [ite_eq_right hz', Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq] at fl
+      obtain ⟨g, f⟩ := fl
+      have f' : ((M.s k : ℝ) * M.s k * (((a.2.1 : ℝ) - b.2.2) * ((a.2.1 : ℝ) - b.2.2) +
+          ((a.2.2 : ℝ) + b.2.1) * ((a.2.2 : ℝ) + b.2.1))) ≤
+          ((a.2.1 : ℝ) + b.2.2) * ((a.2.1 : ℝ) + b.2.2) := by exact_mod_cast f
+      exact ⟨by exact_mod_cast g, by simpa only [sq] using f'⟩
+    refine (TriCollapse.work_le hc s0 room y h0 h1).trans (le_of_eq ?_)
+    by_cases hz : M.s k = 0
+    · have hz' : (M.s k : ℝ) = 0 := by exact_mod_cast hz
+      rw [ite_eq_left hz', hP, ite_eq_left hz, Rat.cast_mul]
+    · have hz' : (M.s k : ℝ) ≠ 0 := by exact_mod_cast hz
+      rw [ite_eq_right hz', hP, ite_eq_right hz]
+      push_cast
+      rfl
 
 /-- The power of the loads through the sides, beside what is counted as slip. -/
 noncomputable def gap (k i : ℕ) : ℝ :=
@@ -961,7 +1226,7 @@ lemma sum_gap (h : M.velOk v = true) :
     by_cases h0 : M.base.kind x.1 x.2 = 0
     · have e : σ x = M.base.nbr x.1 x.2 := by simp [hσ, h0]
       rw [e, zero _ _ h0, zero _ _ ((G x hx).nbr_kind h0)]
-      exact (abs_le.1 (S.Sd_shared v h hk hi h0)).1
+      exact S.Sd_shared v h hk hi h0
     · have e : σ x = x := by simp [hσ, h0]
       rw [e]
       suffices -((M.slip v x.1 x.2 : ℚ) : ℝ) ≤ S.gap v x.1 x.2 by linarith
@@ -978,7 +1243,7 @@ lemma sum_gap (h : M.velOk v = true) :
       · have z : ∀ f, M.sideW f v x.1 x.2 = 0 := fun f => by
           simp [Mesh.sideW, sideWork, h2]
         rw [gap, z, z, mul_zero, add_zero, sub_zero]
-        exact (abs_le.1 (S.Sd_fixed v h hk hi h2)).1
+        exact S.Sd_fixed v h hk hi h2
       · exact load (Or.inr h3)
   have tot := Finset.sum_le_sum pair
   rw [Finset.sum_neg_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib,

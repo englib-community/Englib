@@ -183,6 +183,15 @@
           }
         }
       }
+    },
+    "friction": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "frictionCells": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      }
     }
   }
 }

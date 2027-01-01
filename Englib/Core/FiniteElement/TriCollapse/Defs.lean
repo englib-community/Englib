@@ -33,8 +33,10 @@ sides are total forces on the side, per unit of thickness. -/
 structure Mesh where
   /-- The triangles and their sides. -/
   base : HyperTri.Mesh
-  /-- Shear strength `c` of each triangle. -/
+  /-- Shear strength `c` of each triangle (with friction: the cohesion times `cos φ`). -/
   c : Nat → Rat
+  /-- The sine of the friction angle `φ` of each triangle: 0 for a material without friction. -/
+  s : Nat → Rat
   /-- The force on side `i` of triangle `k` that the load factor multiplies. -/
   live : Nat → Nat → Rat × Rat
   /-- The force on side `i` of triangle `k` that is always there. -/
@@ -98,11 +100,18 @@ def geoOk (k i : Nat) : Bool :=
       decide (M.p k' (nx i') = M.p k i)
   else decide (M.base.kind k i ≤ 3)
 
-/-- The stress of `s` on triangle `k` does not exceed the shear strength at corner `i`:
-`(σxx − σyy)² + 4 σxy² ≤ 4 c²`. Since the stress is linear, it then holds everywhere. -/
+/-- The stress of `s` on triangle `k` does not exceed the strength at corner `i`:
+`√((σxx − σyy)² + 4 σxy²) ≤ 2 c − (σxx + σyy) sin φ` (Mohr–Coulomb; tension is positive), as a
+comparison of squares. Since the stress is linear, it then holds everywhere. -/
 def yieldOk (s : Stresses) (k i : Nat) : Bool :=
   let v := s k i
-  decide ((v.1 - v.2.1) * (v.1 - v.2.1) + 4 * (v.2.2 * v.2.2) ≤ 4 * (M.c k * M.c k))
+  let room := 2 * M.c k - (v.1 + v.2.1) * M.s k
+  decide (0 ≤ room) &&
+    decide ((v.1 - v.2.1) * (v.1 - v.2.1) + 4 * (v.2.2 * v.2.2) ≤ room * room)
+
+/-- The friction of triangle `k` is a sine of an angle below a right angle, and its strength is
+not negative. -/
+def materialOk (k : Nat) : Bool := decide (0 ≤ M.c k) && decide (0 ≤ M.s k) && decide (M.s k < 1)
 
 /-- The checks of the stress on side `i` of triangle `k`, at load factor `lam`. -/
 def stressSideOk (s : Stresses) (lam : Rat) (k i : Nat) : Bool :=
@@ -124,7 +133,7 @@ def stressTriOk (s : Stresses) (lam : Rat) (k : Nat) : Bool :=
   let xx := M.fit k fun i => (s k i).1
   let yy := M.fit k fun i => (s k i).2.1
   let xy := M.fit k fun i => (s k i).2.2
-  decide (0 < M.J k) && decide (0 ≤ M.c k) &&
+  decide (0 < M.J k) && M.materialOk k &&
     decide (xx.2.1 + xy.2.2 + lam * (M.body k).1 + (M.weight k).1 = 0) &&
     decide (xy.2.1 + yy.2.2 + lam * (M.body k).2 + (M.weight k).2 = 0) &&
     [0, 1, 2].all (fun i => M.yieldOk s k i && M.geoOk k i && M.stressSideOk s lam k i)
@@ -133,29 +142,67 @@ def stressTriOk (s : Stresses) (lam : Rat) (k : Nat) : Bool :=
 def stressOk (s : Stresses) (lam : Rat) : Bool :=
   Par.all (M.stressTriOk s lam) (List.range M.base.n)
 
-/-- How much the velocity `v` of triangle `k` moves across side `i`, times the length of the
-side, at corner `j`. -/
-def across (v : Nat × Nat → Rat × Rat) (k i : Nat) (j : Nat × Nat) : Rat :=
-  (v j).1 * (M.d k i).2 - (v j).2 * (M.d k i).1
+/-- How far the two sides of a cut open (`(other − own) · n`, times the length `|d|` of the side)
+and how far they slip along each other (times `|d|`), when the material of the triangle moves with
+`own` and what is beyond side `i` with `other`. -/
+def jump (k i : Nat) (own other : Rat × Rat) : Rat × Rat :=
+  let w := (other.1 - own.1, other.2 - own.2)
+  (w.1 * (M.d k i).2 - w.2 * (M.d k i).1, dot w (M.d k i))
 
-/-- The checks of the velocity on side `i` of triangle `k`: no opening or overlap of the two
-sides of a shared side, and no movement across a fixed side or a roller. -/
-def velSideOk (v : Velocities) (k i : Nat) : Bool :=
-  let w := fun (j : Nat × Nat) => v j.1 j.2
+/-- A jump follows the flow rule of the material of triangle `m`: without friction it only slips;
+with friction it opens at least `tan φ` times as far as it slips. -/
+def flows (m : Nat) (j : Rat × Rat) : Bool :=
+  if M.s m = 0 then decide (j.1 = 0)
+  else decide (0 ≤ j.1) &&
+    decide (M.s m * M.s m * (j.2 * j.2) ≤ (1 - M.s m * M.s m) * (j.1 * j.1))
+
+/-- The absolute value. -/
+def absQ (x : Rat) : Rat := max x (-x)
+
+/-- The plastic work per time of a jump at one end of a side, in the material of triangle `m`:
+`c` times the slip without friction, `c / sin φ` times the opening with friction. -/
+def cost (m : Nat) (j : Rat × Rat) : Rat :=
+  if M.s m = 0 then M.c m * absQ j.2 else M.c m / M.s m * j.1
+
+/-- The jumps at the two ends of side `i` of triangle `k`: to the triangle on the other side, or
+to the support, which does not move. -/
+def jumps (v : Velocities) (k i : Nat) : (Rat × Rat) × (Rat × Rat) :=
   if M.base.kind k i = 0 then
     let k' := (M.base.nbr k i).1
     let i' := (M.base.nbr k i).2
-    decide (M.across w k i (k, i) = M.across w k i (k', nx i')) &&
-      decide (M.across w k i (k, nx i) = M.across w k i (k', i'))
-  else if M.base.kind k i = 2 ∨ M.base.kind k i = 3 then
-    decide (M.across w k i (k, i) = 0) && decide (M.across w k i (k, nx i) = 0)
+    (M.jump k i (v k i) (v k' (nx i')), M.jump k i (v k (nx i)) (v k' i'))
+  else (M.jump k i (v k i) (0, 0), M.jump k i (v k (nx i)) (0, 0))
+
+/-- The jumps follow the flow rule of the material of triangle `m`, at both ends. -/
+def flowsBoth (m : Nat) (j : (Rat × Rat) × (Rat × Rat)) : Bool := M.flows m j.1 && M.flows m j.2
+
+/-- The plastic work per time along a side in the material of triangle `m`, times 2. -/
+def costBoth (m : Nat) (j : (Rat × Rat) × (Rat × Rat)) : Rat := M.cost m j.1 + M.cost m j.2
+
+/-- The checks of the velocity on side `i` of triangle `k`: between two triangles, the jump
+follows the flow rule of one of the two materials; on a fixed side, that of the triangle; no
+movement through a roller. -/
+def velSideOk (v : Velocities) (k i : Nat) : Bool :=
+  if M.base.kind k i = 0 then
+    M.flowsBoth k (M.jumps v k i) || M.flowsBoth (M.base.nbr k i).1 (M.jumps v k i)
+  else if M.base.kind k i = 2 then M.flowsBoth k (M.jumps v k i)
+  else if M.base.kind k i = 3 then
+    decide ((M.jumps v k i).1.1 = 0) && decide ((M.jumps v k i).2.1 = 0)
   else true
 
-/-- The checks of the velocity on triangle `k`: no change of volume, and its sides. -/
-def velTriOk (v : Velocities) (k : Nat) : Bool :=
+/-- The checks of the flow inside triangle `k`: without friction the volume does not change; with
+friction it grows at least `sin φ` times the rate of shearing. -/
+def flowOk (v : Velocities) (k : Nat) : Bool :=
   let x := M.fit k fun i => (v k i).1
   let y := M.fit k fun i => (v k i).2
-  decide (0 < M.J k) && decide (0 ≤ M.c k) && decide (x.2.1 + y.2.2 = 0) &&
+  let grows := x.2.1 + y.2.2
+  if M.s k = 0 then decide (grows = 0)
+  else decide (0 ≤ grows) && decide (M.s k * M.s k *
+    ((x.2.1 - y.2.2) * (x.2.1 - y.2.2) + (x.2.2 + y.2.1) * (x.2.2 + y.2.1)) ≤ grows * grows)
+
+/-- The checks of the velocity on triangle `k`: its flow and its sides. -/
+def velTriOk (v : Velocities) (k : Nat) : Bool :=
+  decide (0 < M.J k) && M.materialOk k && M.flowOk v k &&
     [0, 1, 2].all (fun i => M.geoOk k i && M.velSideOk v k i)
 
 /-- **The velocity field is a mechanism**: every check, on several cores. -/
@@ -173,29 +220,27 @@ def sqrtUpQ (q : Rat) : Rat :=
 def intLin (k : Nat) (a : Rat × Rat × Rat) : Rat :=
   intTri [[a.1, a.2.2], [a.2.1]] (M.p k 0) (M.p k 1) (M.p k 2)
 
-/-- The plastic work per time inside triangle `k`: `c √((∂x vx − ∂y vy)² + (∂y vx + ∂x vy)²)`
-times the area. -/
+/-- The plastic work per time inside triangle `k`: without friction
+`c √((∂x vx − ∂y vy)² + (∂y vx + ∂x vy)²)` times the area, with friction `c / sin φ` times the
+growth of the volume. -/
 def inner (v : Velocities) (k : Nat) : Rat :=
   let x := M.fit k fun i => (v k i).1
   let y := M.fit k fun i => (v k i).2
-  M.c k * sqrtUpQ ((x.2.1 - y.2.2) * (x.2.1 - y.2.2) + (x.2.2 + y.2.1) * (x.2.2 + y.2.1)) *
-    M.intLin k (1, 0, 0)
+  (if M.s k = 0 then
+    M.c k * sqrtUpQ ((x.2.1 - y.2.2) * (x.2.1 - y.2.2) + (x.2.2 + y.2.1) * (x.2.2 + y.2.1))
+  else M.c k / M.s k * (x.2.1 + y.2.2)) * M.intLin k (1, 0, 0)
 
-/-- The absolute value. -/
-def absQ (x : Rat) : Rat := max x (-x)
-
-/-- The plastic work per time of slip along side `i` of triangle `k`: on a shared side half of it
-(the other half is counted from the other triangle), with the smaller strength; on a fixed side,
-against the support. -/
+/-- The plastic work per time along side `i` of triangle `k`: on a shared side half of it (the
+other half is counted from the other triangle), in the material whose flow rule the jump follows,
+the cheaper one if it follows both; on a fixed side, against the support. -/
 def slip (v : Velocities) (k i : Nat) : Rat :=
   if M.base.kind k i = 0 then
     let k' := (M.base.nbr k i).1
-    let i' := (M.base.nbr k i).2
-    min (M.c k) (M.c k') *
-      (absQ (dot (v k i) (M.d k i) - dot (v k' (nx i')) (M.d k i)) +
-        absQ (dot (v k (nx i)) (M.d k i) - dot (v k' i') (M.d k i))) / 4
-  else if M.base.kind k i = 2 then
-    M.c k * (absQ (dot (v k i) (M.d k i)) + absQ (dot (v k (nx i)) (M.d k i))) / 2
+    let j := M.jumps v k i
+    (if M.flowsBoth k j then
+      if M.flowsBoth k' j then min (M.costBoth k j) (M.costBoth k' j) else M.costBoth k j
+    else M.costBoth k' j) / 4
+  else if M.base.kind k i = 2 then M.costBoth k (M.jumps v k i) / 2
   else 0
 
 /-- The share of triangle `k` in the plastic work of the mechanism, rounded up. -/

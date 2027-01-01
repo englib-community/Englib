@@ -12,17 +12,18 @@ public import Englib.Cert.Core.FiniteElement.TriError
 /-!
 # Certificates: collapse loads of plane bodies on triangle meshes
 
-The model: a body in plane strain, cut into triangles, of a rigid, perfectly plastic material
-with shear strength `c` (Tresca; von Mises with `c = σ_y / √3`) and the associated flow rule,
-under forces on its sides and per area (`Englib.Core.FiniteElement.TriCollapse`). Loads marked
-`live` are multiplied by a load factor; loads marked `dead` are always there. The claim is about
-the **collapse load factor**:
+The model: a body in plane strain, cut into triangles, of a rigid, perfectly plastic material with
+the Mohr–Coulomb strength (`strength` `c`, `friction` `sin φ`; without friction, Tresca with shear
+strength `c`, or von Mises with `c = σ_y / √3`) and the associated flow rule, under forces on its
+sides and per area (`Englib.Core.FiniteElement.TriCollapse`). Loads marked `live` are multiplied by
+a load factor; loads marked `dead` are always there. The claim is about the **collapse load
+factor**:
 
 * `lower`: a stress per triangle, linear, in exact balance with the loads at a factor, nowhere
   above the strength. The body carries that factor.
-* `upper`: a velocity per triangle, linear, free to slip along the sides, with no change of
-  volume. Its plastic work is less than the work the loads would put in above a factor, so no
-  stress field exists there.
+* `upper`: a velocity per triangle, linear, which may jump along the sides, following the flow rule
+  (without friction no change of volume). Its plastic work is less than the work the loads would
+  put in above a factor, so no stress field exists there.
 
 A certificate has either of the two, or both. A solver (linear or cone programming) finds the
 fields; the checker verifies them with fractions and a comparison of squares. It also checks that
@@ -97,10 +98,15 @@ structure PlaneCollapseLit where
   nodes : Array (Array RatLit)
   /-- The triangles: three indices into `nodes`, counterclockwise. -/
   triangles : Array (Array Nat)
-  /-- Shear strength `c` of the material. -/
+  /-- Strength `c` of the material: the shear strength, or with friction the cohesion times
+  `cos φ`. -/
   strength : RatLit
-  /-- Shear strength per triangle (replaces `strength`). -/
+  /-- Strength per triangle (replaces `strength`). -/
   strengthCells : Option (Array RatLit) := none
+  /-- The sine of the friction angle `φ` (0 if left out). -/
+  friction : Option RatLit := none
+  /-- The sine of the friction angle per triangle (replaces `friction`). -/
+  frictionCells : Option (Array RatLit) := none
   /-- The fixed sides, as `[triangle, side]`: no movement through them, and slip against the
   support costs work. -/
   fixed : Option (Array (Array Nat)) := none
@@ -127,6 +133,8 @@ structure PlaneData where
   cor : Array (Array (Rat × Rat))
   /-- The strength per triangle. -/
   c : Array Rat
+  /-- The sine of the friction angle per triangle. -/
+  s : Array Rat
   /-- The live force per side, `3 k + i`. -/
   live : Array (Rat × Rat)
   /-- The dead force per side, `3 k + i`. -/
@@ -160,6 +168,9 @@ def planeData (c : PlaneCollapseLit) : PlaneData :=
     c := match c.strengthCells with
       | some s => s.map RatLit.toRat
       | none => Array.replicate n c.strength.toRat,
+    s := match c.frictionCells with
+      | some s => s.map RatLit.toRat
+      | none => Array.replicate n (c.friction.getD ⟨0, 1⟩).toRat,
     live := forces (·.live), dead := forces (·.dead),
     body := planePair c.body, weight := planePair c.weight, nbr := nb,
     kinds := (Array.range n).map fun k => (Array.range 3).map fun i =>
@@ -175,7 +186,7 @@ def planeMeshOf (d : PlaneData) : TriCollapse.Mesh :=
         a := fun _ => 1, c := fun _ => 0, f := fun _ => [], uh := fun _ => [],
         sx := fun _ => [], sy := fun _ => [], g := [], nbr := fun k i => d.nbr.getD (k, i) (0, 0),
         kind := fun k i => (d.kinds.getD k #[]).getD i 4, fx := fun _ => [], fy := fun _ => [] },
-    c := fun k => d.c.getD k 0,
+    c := fun k => d.c.getD k 0, s := fun k => d.s.getD k 0,
     live := fun k i => d.live.getD (3 * k + i) (0, 0),
     dead := fun k i => d.dead.getD (3 * k + i) (0, 0),
     body := fun _ => d.body, weight := fun _ => d.weight }
@@ -238,6 +249,8 @@ def checkPlaneShape (c : PlaneCollapseLit) : Except String Unit := do
     for j in t do
       unless j < c.nodes.size do throw s!"triangles[{k}]: no node {j}"
   if let some s := c.strengthCells then checkVector "strengthCells" s n
+  if let some s := c.friction then checkVector "friction" #[s] 1
+  if let some s := c.frictionCells then checkVector "frictionCells" s n
   if let some b := c.body then checkVector "body" b 2
   if let some w := c.weight then checkVector "weight" w 2
   let nb := sidesShared c.triangles
@@ -283,14 +296,16 @@ def planeStressError (M : TriCollapse.Mesh) (s : Stresses) (lam : Rat) : Except 
   for k in [0:M.base.n] do
     unless decide (0 < M.J k) do
       throw s!"triangle {k}: its corners must go counterclockwise (and not lie on a line)"
-    unless decide (0 ≤ M.c k) do throw s!"triangle {k}: the strength must be at least 0"
+    unless M.materialOk k do
+      throw s!"triangle {k}: the strength must be at least 0, and the friction (the sine of its \
+        angle) from 0 to below 1"
     for i in [0:3] do
       unless M.geoOk k i do
         throw s!"triangle {k}, side {i}: the triangle on the other side does not match \
           (a side shared by more than two triangles?)"
       unless M.yieldOk s k i do
         throw s!"lower.stress: above the strength in triangle {k}, corner {i}: \
-          (σxx − σyy)² + 4 σxy² > 4 c²"
+          √((σxx − σyy)² + 4 σxy²) > 2 c − (σxx + σyy) sin φ"
       unless M.stressSideOk s lam k i do
         throw s!"lower.stress: the forces do not balance on triangle {k}, side {i} (the \
           traction must match the neighbor's, or the load at the claimed factor)"
@@ -302,16 +317,20 @@ def planeVelocityError (M : TriCollapse.Mesh) (v : Velocities) : Except String U
   for k in [0:M.base.n] do
     unless decide (0 < M.J k) do
       throw s!"triangle {k}: its corners must go counterclockwise (and not lie on a line)"
-    unless decide (0 ≤ M.c k) do throw s!"triangle {k}: the strength must be at least 0"
+    unless M.materialOk k do
+      throw s!"triangle {k}: the strength must be at least 0, and the friction (the sine of its \
+        angle) from 0 to below 1"
     for i in [0:3] do
       unless M.geoOk k i do
         throw s!"triangle {k}, side {i}: the triangle on the other side does not match \
           (a side shared by more than two triangles?)"
       unless M.velSideOk v k i do
-        throw s!"upper.velocity: triangle {k}, side {i}: movement through the side (into the \
-          neighbor or away from it, or through a fixed or roller side)"
-    unless M.velTriOk v k do
-      throw s!"upper.velocity: triangle {k} changes its volume (∂vx/∂x + ∂vy/∂y ≠ 0)"
+        throw s!"upper.velocity: triangle {k}, side {i}: the jump does not follow the flow rule \
+          (without friction no movement through the side; with friction it must open at least \
+          tan φ times as far as it slips; through a roller no movement)"
+    unless M.flowOk v k do
+      throw s!"upper.velocity: triangle {k} does not follow the flow rule (∂vx/∂x + ∂vy/∂y must \
+        be 0 without friction, and at least sin φ times the rate of shearing with it)"
 
 /-- Check the stress field of a certificate. -/
 def verifyPlaneLower (M : TriCollapse.Mesh) (L : PlaneLowerLit) :
@@ -394,8 +413,9 @@ def checkPlaneCollapse : KindCheck := .json fun j => do
     | none, none => "nothing"
   pure ("collapse-bounded",
     s!"  ({claim}, on {V.M.base.n} triangles; ",
-    ["plane strain, and a rigid, perfectly plastic material with shear strength c and the \
-        associated flow rule (for soils with friction this is not the model)",
+    ["plane strain, and a rigid, perfectly plastic material of the stated strength and friction \
+        with the associated flow rule (soils often dilate less than it says: then the upper bound \
+        still holds, the lower one need not)",
       "the triangles make up the shape of the body, and the supports and loads are the right \
         ones (the checker proves that the triangles do not overlap, not that they match the \
         drawing)",

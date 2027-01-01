@@ -202,8 +202,8 @@ gives the order.
    `tet-heat-error`), and steel that saturates on triangles, as in motors and transformers (done:
    `nonlinear-tri-error`), and a conductivity that depends on the temperature (done:
    `nonlinear-tet-error`), and collapse loads of perfectly plastic plane bodies with a lower and an
-   upper bound (done: `plane-collapse`); next: soils with friction, collapse in three dimensions, and
-   contact (arXiv:2602.01636).
+   upper bound, with or without friction (done: `plane-collapse`); next: collapse in three dimensions,
+   and contact (arXiv:2602.01636).
 4. **Reachability and barrier certificates** for control and hybrid systems.
 5. **Recorded signals** checked against requirements with times (signal temporal logic): test logs, and
    models that are validated again while in service.

@@ -6,7 +6,8 @@ equilibrium, and the Lean checker proves both for this model. Plasticity theory 
 value for a strip on a half-plane, ``(2 + pi) c = 257.08`` kPa, which lies between the two.
 
 Half of the footing is modelled, with a roller on the line of symmetry; the block of ground is
-5 m wide and 3 m deep, fixed below and at the side. Needs numpy and scipy.
+5 m wide and 3 m deep, fixed below and at the side. A second run puts the footing on sand with
+friction. Needs numpy and scipy.
 
 Topic: Foundations, soil and slopes
 """
@@ -59,8 +60,9 @@ def mesh(angles=16, rings=6, width=5.0, depth=3.0):
     return nodes, triangles, rays
 
 
-def certificate(strength=50):
-    nodes, triangles, rays = mesh()
+def certificate(strength=50, friction=0, **size):
+    nodes, triangles, rays = mesh(**size)
+    width, depth = max(x for x, _ in nodes), -min(y for _, y in nodes)
     first = rays[0]  # along the ground under the footing, from its edge to its middle
     loads = []
     for a, b in zip(first, first[1:]):
@@ -75,21 +77,32 @@ def certificate(strength=50):
         (xa, ya), (xb, yb) = nodes[a], nodes[b]
         if xa == xb == 0.0:
             rollers.append((a, b))
-        elif ya == yb == -3.0 or xa == xb == 5.0:
+        elif ya == yb == -depth or xa == xb == width:
             fixed.append((a, b))
     return plane_collapse(nodes, triangles, strength, fixed=sorted(fixed),
-                          rollers=sorted(rollers), loads=loads)
+                          rollers=sorted(rollers), loads=loads, friction=friction)
+
+
+def sand():
+    """The same footing on sand with a cohesion of 10 kPa and a friction angle of 30 degrees:
+    ``c cos phi`` is rounded to 10 digits, ``sin phi`` is 1/2. The ground moves much further out,
+    so the block is wider and deeper."""
+    return certificate("8.660254038", "0.5", angles=12, rings=4, width=12.0, depth=5.0)
 
 
 def main() -> int:
-    cert = certificate()
-    lower, upper = (float(Fraction(cert[b]["factor"])) for b in ("lower", "upper"))
-    print(f"triangles: {len(cert['triangles'])}")
-    print(f"carried: {lower:.2f} kPa; not carried above: {upper:.2f} kPa; "
-          f"exact value: {(2 + math.pi) * 50:.2f} kPa")
-    verdict = check([cert])[0]
-    print(verdict)
-    return 0 if verdict.ok else 1
+    nq = math.exp(math.pi * math.tan(math.pi / 6)) * math.tan(math.pi / 3) ** 2
+    cases = [("clay", certificate(), (2 + math.pi) * 50),
+             ("sand", sand(), 10 * (nq - 1) / math.tan(math.pi / 6))]
+    ok = True
+    for name, cert, exact in cases:
+        lower, upper = (float(Fraction(cert[b]["factor"])) for b in ("lower", "upper"))
+        print(f"{name}: {len(cert['triangles'])} triangles; carried: {lower:.2f} kPa; not carried "
+              f"above: {upper:.2f} kPa; value of plasticity theory: {exact:.2f} kPa")
+        verdict = check([cert])[0]
+        print(verdict)
+        ok = ok and verdict.ok
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
