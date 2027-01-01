@@ -193,12 +193,15 @@ gives the order.
    nobody can quote a smaller error than the one proved. See the first case below.
 2. **Importers** of meshes and results: VTK (`.vtu`: done for plane triangles, `vtu_triangles`);
    Abaqus and CalculiX (`.inp`: meshes, sets and surfaces done for plane triangles and for tetrahedra,
-   `inp_triangles`, `inp_tetrahedra`; next: their result files); then FEniCS, and later FMI and SSP Traceability. An importer is a producer: it is never trusted.
+   `inp_triangles`, `inp_tetrahedra`; result files of CalculiX, `.frd` and `.dat`, done: `read_frd`,
+   `read_dat`); then FEniCS, and later FMI and SSP Traceability. An importer is a producer: it is never trusted.
 3. **Finite element bounds at useful sizes**: faster checks (17280 triangles in about 8 seconds on
    several cores: done for `tri-error`), tetrahedra (done: steady heat,
    `tet-error`; elasticity, with average displacements and average stresses over a small region,
    `elastic-tet-error`; heat lost to the air, `exchange` in `tet-error`; heat over time,
-   `tet-heat-error`), next: nonlinear problems (arXiv:2602.01636).
+   `tet-heat-error`), and steel that saturates on triangles, as in motors and transformers (done:
+   `nonlinear-tri-error`); next: materials that depend on the temperature, then plasticity and contact
+   (arXiv:2602.01636).
 4. **Reachability and barrier certificates** for control and hybrid systems.
 5. **Recorded signals** checked against requirements with times (signal temporal logic): test logs, and
    models that are validated again while in service.

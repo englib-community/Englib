@@ -415,6 +415,8 @@ public import Englib.Cert.Core.FiniteElement.ElasticTriError
 public import Englib.Cert.Core.FiniteElement.ElasticTriError.Meaning
 public import Englib.Cert.Core.FiniteElement.MeshQuality
 public import Englib.Cert.Core.FiniteElement.MeshQuality.Meaning
+public import Englib.Cert.Core.FiniteElement.NonlinearTriError
+public import Englib.Cert.Core.FiniteElement.NonlinearTriError.Meaning
 public import Englib.Cert.Core.FiniteElement.PlateError
 public import Englib.Cert.Core.FiniteElement.PlateError.Meaning
 public import Englib.Cert.Core.FiniteElement.TetError
@@ -1328,6 +1330,8 @@ public import Englib.Core.FiniteElement.PlateGoal
 public import Englib.Core.FiniteElement.PlateGoal.Defs
 public import Englib.Core.FiniteElement.Quality
 public import Englib.Core.FiniteElement.Quality.Defs
+public import Englib.Core.FiniteElement.SecantLaw
+public import Englib.Core.FiniteElement.SecantLaw.Defs
 public import Englib.Core.FiniteElement.Tet
 public import Englib.Core.FiniteElement.Tet.Defs
 public import Englib.Core.FiniteElement.TetCover
@@ -1342,6 +1346,8 @@ public import Englib.Core.FiniteElement.TriCover
 public import Englib.Core.FiniteElement.TriCover.Defs
 public import Englib.Core.FiniteElement.TriGoal
 public import Englib.Core.FiniteElement.TriGoal.Defs
+public import Englib.Core.FiniteElement.TriLaw
+public import Englib.Core.FiniteElement.TriLaw.Defs
 public import Englib.Core.FiniteElement.TriLower
 public import Englib.Core.FiniteElement.TriLower.Defs
 public import Englib.Core.FiniteElement.TriScale

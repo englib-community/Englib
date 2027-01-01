@@ -315,6 +315,7 @@
         "neural-loop",
         "niederer-benchmark",
         "noise-dose",
+        "nonlinear-tri-error",
         "normalized-equation",
         "nuclear-steel",
         "nyquist-rate",
@@ -5122,6 +5123,21 @@
       },
       "then": {
         "$ref": "noise-dose.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "nonlinear-tri-error"
+          }
+        }
+      },
+      "then": {
+        "$ref": "nonlinear-tri-error.schema.json"
       }
     },
     {

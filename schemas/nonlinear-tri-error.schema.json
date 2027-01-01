@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/nonlinear-tri-error.schema.json",
+  "title": "Englib nonlinear-tri-error certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "nodes",
+    "triangles",
+    "materials",
+    "material",
+    "f",
+    "u",
+    "flow",
+    "fixed",
+    "tol"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "nonlinear-tri-error"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      }
+    },
+    "triangles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "materials": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "start",
+          "knots"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "start": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "knots": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            }
+          }
+        }
+      }
+    },
+    "material": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "f": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "fCells": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      }
+    },
+    "loads": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      }
+    },
+    "u": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      }
+    },
+    "flow": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      }
+    },
+    "g": {
+      "$ref": "#/$defs/poly2"
+    },
+    "fixed": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "prefixItems": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          }
+        ],
+        "items": false
+      }
+    },
+    "insulated": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "prefixItems": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          }
+        ],
+        "items": false
+      }
+    },
+    "tol": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "energy": {
+      "type": "object",
+      "required": [
+        "lo",
+        "hi"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "lo": {
+          "$ref": "common.schema.json#/$defs/rat"
+        },
+        "hi": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "poly2": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      }
+    }
+  }
+}

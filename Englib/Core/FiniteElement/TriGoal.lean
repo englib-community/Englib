@@ -179,9 +179,9 @@ theorem goal_near (h : M.ok = true)
     intro k z; simp [Mesh.restPoly, Mesh.ev_sub2, ev_add, ev_mul, ev_smul, Fz, D, Mesh.withDual, U]
   -- 1. The dual weak form, tested with `e = u − u_h`.
   have w1 : ∀ k z, (S.u' z - Mesh.dP (M.uh k) z) (1, 0) = S.ex k z := by
-    intro k z; simp only [sub_apply, Mesh.dP_10, ex]
+    intro k z; simp only [sub_apply, Mesh.dP_10, Pre.ex]
   have w2 : ∀ k z, (S.u' z - Mesh.dP (M.uh k) z) (0, 1) = S.ey k z := by
-    intro k z; simp only [sub_apply, Mesh.dP_01, ey]
+    intro k z; simp only [sub_apply, Mesh.dP_01, Pre.ey]
   have admD : Adm D (fun k => S.e k) (fun k z => S.u' z - Mesh.dP (M.uh k) z) := by
     refine ⟨fun k hk => S.e_cont hk,
       fun k hk z hz => (S.diff k hk z hz).sub (hasFDerivAt_ev (M.uh k) z), ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -191,10 +191,10 @@ theorem goal_near (h : M.ok = true)
     · intro k hk; simp only [w2]; exact S.int_ey2 hk
     · intro k hk i hi h0 t _
       rw [hseg, hnbr]
-      simp only [e, ((M.facts h hk).side i hi).nbr_uh h0 t]
+      simp only [Pre.e, ((M.facts h hk).side i hi).nbr_uh h0 t]
     · intro k hk i hi h2 t ht
       rw [hseg]
-      simp only [e, S.fixed k hk i hi h2 t ht, ((M.facts h hk).side i hi).fix h2 t, sub_self]
+      simp only [Pre.e, S.fixed k hk i hi h2 t ht, ((M.facts h hk).side i hi).fix h2 t, sub_self]
   have wD := Z.weak _ _ admD
   simp only [w1, w2] at wD
   -- 2. The weak form of the problem, tested with `z_h`.
@@ -269,7 +269,7 @@ theorem goal_near (h : M.ok = true)
       ← integral_sub (iBuz k hk) (iFz k), ← integral_sub (iBee k hk) a2, ← integral_add a4 a3]
     refine setIntegral_congr_fun (M.T_meas k) fun z _ => ?_
     rw [gP, rP]
-    simp only [Lu, Bee, Bze, Le, Buz, Fz, e, ex, ey, D, Mesh.withDual, U]
+    simp only [Lu, Bee, Bze, Le, Buz, Fz, Pre.e, Pre.ex, Pre.ey, D, Mesh.withDual, U]
     ring
   -- 5. Sum over the triangles: the weak forms make the last two parts vanish.
   have hsum : S.goal D - (M.goalEst D : ℝ) = ∑ k ∈ Finset.range M.n, ∫ z in M.T k, Bee k z := by
@@ -309,7 +309,7 @@ theorem goal_near (h : M.ok = true)
   have hb : |∑ k ∈ Finset.range M.n, ∫ z in M.T k, Bee k z| ≤
       (lam * S.energy + Z.energy / lam) / 2 := by
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-    rw [Sol.energy, show Z.energy = ∑ k ∈ Finset.range M.n, ∫ z in M.T k,
+    rw [Pre.energy, show Z.energy = ∑ k ∈ Finset.range M.n, ∫ z in M.T k,
         ((M.a k : ℝ) * (Z.ex k z ^ 2 + Z.ey k z ^ 2) + (M.c k : ℝ) * Z.e k z ^ 2) from rfl,
       Finset.mul_sum, Finset.sum_div, ← Finset.sum_add_distrib,
       Finset.sum_div]

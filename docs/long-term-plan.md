@@ -329,13 +329,13 @@ claim of the roadmap.
   near the size of the file.
 - **S-6. The flux computed for the user.** Local problems on patches, so that a solver file with only the
   displacements is enough, at a cost close to the solve.
-- **S-7. Result files of open solvers** read without change (CalculiX, FEniCS, and the VTK family); a
+- **S-7. Result files of open solvers** read without change (CalculiX: done for `.frd` and `.dat`; FEniCS, and the VTK family); a
   refusal for what the reader is not sure of.
 - **S-8. The benchmark grows**: plates, 3D parts, vibration, with planted and with natural mistakes.
 
 **S-9 to S-15: 2028 to 2029**
 
-- **S-9. Nonlinear materials** (monotone laws first), plasticity with the static theorem as a lower
+- **S-9. Nonlinear materials** (monotone laws on triangles done: `nonlinear-tri-error`), plasticity with the static theorem as a lower
   bound of the collapse load.
 - **S-10. Contact** with complementarity checked exactly (shared with R14).
 - **S-11. Eigenvalues with two-sided bounds** on real meshes (vibration, buckling).

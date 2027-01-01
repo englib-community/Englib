@@ -1,0 +1,1 @@
+- Python: `read_frd`, `frd_values`, `frd_times` read the result files of CalculiX (`.frd`, text and binary), and `read_dat` the printed tables (`.dat`). With `inp_tetrahedra`, a CalculiX result gets a proved error bound without solving it again: example `calculix_result.py`, made from a real input and result file. A file that is cut short, or a result of another mesh, is refused.

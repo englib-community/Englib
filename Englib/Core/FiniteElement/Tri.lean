@@ -262,16 +262,14 @@ structure Adm (M : Mesh) (v : ℕ → ℝ × ℝ → ℝ) (v' : ℕ → ℝ × �
     v k (M.seg k i t) = v (M.nbr k i).1 (M.seg k i t)
   fixed : ∀ k < M.n, ∀ i < 3, M.kind k i = 2 → ∀ t ∈ Icc (0 : ℝ) 1, v k (M.seg k i t) = 0
 
-/-- A true solution of the model on the mesh: `u` with derivative `u'`.
+/-- A function that could be a true solution: everything a solution of the model on the mesh must
+be, except that it solves it. `u` has the derivative `u'`.
 * `u` is continuous on each closed triangle and has a derivative inside each triangle (it may
   have a kink where two triangles meet, and its slope may blow up near corners and sides);
 * the slope has finite integral and finite energy on each triangle;
-* `u = g` on the fixed sides;
-* `weak`: the model holds in the weak sense, the usual meaning of a solution of
-  `−div (a ∇u) + c u = f` with insulated and fixed sides: for every test function `v`,
-  `Σ ∫ (a ∇u · ∇v + c u v) = Σ ∫ f v`. -/
-structure Sol (M : Mesh) where
-  /-- The true solution. -/
+* `u = g` on the fixed sides. -/
+structure Pre (M : Mesh) where
+  /-- The function. -/
   u : ℝ × ℝ → ℝ
   /-- Its derivative, inside the triangles. -/
   u' : ℝ × ℝ → ℝ × ℝ →L[ℝ] ℝ
@@ -283,6 +281,23 @@ structure Sol (M : Mesh) where
   sqy : ∀ k < M.n, IntegrableOn (fun z => u' z (0, 1) ^ 2) (M.T k)
   fixed : ∀ k < M.n, ∀ i < 3, M.kind k i = 2 → ∀ t ∈ Icc (0 : ℝ) 1,
     u (M.seg k i t) = Poly2.ev M.g (M.seg k i t)
+
+/-- What is missing in the weak form of the model for the function `S`, with the test function `v`:
+`Σ ∫ (a ∇u · ∇v + c u v) − Σ ∫ (f v + F · ∇v)`. It is 0 for every `v` when `S` solves the
+model. -/
+noncomputable def Pre.defect {M : Mesh} (S : Pre M) (v : ℕ → ℝ × ℝ → ℝ)
+    (v' : ℕ → ℝ × ℝ → ℝ × ℝ →L[ℝ] ℝ) : ℝ :=
+  (∑ k ∈ Finset.range M.n, ∫ z in M.T k,
+      ((M.a k : ℝ) * (S.u' z (1, 0) * v' k z (1, 0) + S.u' z (0, 1) * v' k z (0, 1)) +
+        (M.c k : ℝ) * S.u z * v k z)) -
+    ∑ k ∈ Finset.range M.n, ∫ z in M.T k, (Poly2.ev (M.f k) z * v k z +
+      (Poly2.ev (M.fx k) z * v' k z (1, 0) + Poly2.ev (M.fy k) z * v' k z (0, 1)))
+
+/-- A true solution of the model on the mesh: a function of the right kind (`Pre`) for which
+* `weak`: the model holds in the weak sense, the usual meaning of a solution of
+  `−div (a ∇u) + c u = f` with insulated and fixed sides: for every test function `v`,
+  `Σ ∫ (a ∇u · ∇v + c u v) = Σ ∫ f v`. -/
+structure Sol (M : Mesh) extends Pre M where
   weak : ∀ v v', Adm M v v' →
     ∑ k ∈ Finset.range M.n, ∫ z in M.T k,
         ((M.a k : ℝ) * (u' z (1, 0) * v' k z (1, 0) + u' z (0, 1) * v' k z (0, 1)) +
@@ -290,9 +305,9 @@ structure Sol (M : Mesh) where
       ∑ k ∈ Finset.range M.n, ∫ z in M.T k, (Poly2.ev (M.f k) z * v k z +
         (Poly2.ev (M.fx k) z * v' k z (1, 0) + Poly2.ev (M.fy k) z * v' k z (0, 1)))
 
-namespace Sol
+namespace Pre
 
-variable {M : Mesh} (S : Sol M)
+variable {M : Mesh} (S : Pre M)
 
 /-- The error `u − u_h` on triangle `k`. -/
 noncomputable def e (k : ℕ) (z : ℝ × ℝ) : ℝ := S.u z - Poly2.ev (M.uh k) z
@@ -468,34 +483,38 @@ lemma sides_zero (h : M.ok = true) :
       simp only [ite_eq_left h0, F.nbr_kind h0, F.nbr_nbr h0, ite_true]
     · simp only [ite_eq_right h0]
 
-/-- The weak form, used with the error `u − u_h` as the test function. -/
-lemma weak_e (h : M.ok = true) :
-    ∑ k ∈ Finset.range M.n, ∫ z in M.T k,
-        ((M.a k : ℝ) * (S.u' z (1, 0) * S.ex k z + S.u' z (0, 1) * S.ey k z) +
-          (M.c k : ℝ) * S.u z * S.e k z) =
-      ∑ k ∈ Finset.range M.n, ∫ z in M.T k, (Poly2.ev (M.f k) z * S.e k z +
-        (Poly2.ev (M.fx k) z * S.ex k z + Poly2.ev (M.fy k) z * S.ey k z)) := by
+/-- The error `u − u_h` is a test function. -/
+lemma adm_e (h : M.ok = true) :
+    Adm M (fun k => S.e k) (fun k z => S.u' z - Mesh.dP (M.uh k) z) := by
   have w1 : ∀ k z, (S.u' z - Mesh.dP (M.uh k) z) (1, 0) = S.ex k z := by
     intro k z; simp only [sub_apply, Mesh.dP_10, ex]
   have w2 : ∀ k z, (S.u' z - Mesh.dP (M.uh k) z) (0, 1) = S.ey k z := by
     intro k z; simp only [sub_apply, Mesh.dP_01, ey]
-  have adm : Adm M (fun k => S.e k) (fun k z => S.u' z - Mesh.dP (M.uh k) z) := by
-    refine ⟨fun k hk => S.e_cont hk,
-      fun k hk z hz => (S.diff k hk z hz).sub (hasFDerivAt_ev (M.uh k) z), ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · intro k hk; simp only [w1]; exact S.int_ex hk
-    · intro k hk; simp only [w2]; exact S.int_ey hk
-    · intro k hk; simp only [w1]; exact S.int_ex2 hk
-    · intro k hk; simp only [w2]; exact S.int_ey2 hk
-    · intro k hk i hi h0 t _
-      simp only [e, ((M.facts h hk).side i hi).nbr_uh h0 t]
-    · intro k hk i hi h2 t ht
-      simp only [e, S.fixed k hk i hi h2 t ht, ((M.facts h hk).side i hi).fix h2 t, sub_self]
-  have := S.weak _ _ adm
-  simpa only [w1, w2] using this
+  refine ⟨fun k hk => S.e_cont hk,
+    fun k hk z hz => (S.diff k hk z hz).sub (hasFDerivAt_ev (M.uh k) z), ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro k hk; simp only [w1]; exact S.int_ex hk
+  · intro k hk; simp only [w2]; exact S.int_ey hk
+  · intro k hk; simp only [w1]; exact S.int_ex2 hk
+  · intro k hk; simp only [w2]; exact S.int_ey2 hk
+  · intro k hk i hi h0 t _
+    simp only [e, ((M.facts h hk).side i hi).nbr_uh h0 t]
+  · intro k hk i hi h2 t ht
+    simp only [e, S.fixed k hk i hi h2 t ht, ((M.facts h hk).side i hi).fix h2 t, sub_self]
 
-/-- **The error in energy is at most `η²`**: if the checks pass (`ok`), then for the true
-solution `u`, whatever it is, `Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²) ≤ eta2`. -/
-theorem energy_le (h : M.ok = true) : S.energy ≤ M.eta2 := by
+/-- What is missing in the weak form, with the error `u − u_h` as the test function. -/
+noncomputable def defectE : ℝ := S.defect (fun k => S.e k) fun k z => S.u' z - Mesh.dP (M.uh k) z
+
+lemma defectE_eq : S.defectE =
+    (∑ k ∈ Finset.range M.n, ∫ z in M.T k,
+        ((M.a k : ℝ) * (S.u' z (1, 0) * S.ex k z + S.u' z (0, 1) * S.ey k z) +
+          (M.c k : ℝ) * S.u z * S.e k z)) -
+      ∑ k ∈ Finset.range M.n, ∫ z in M.T k, (Poly2.ev (M.f k) z * S.e k z +
+        (Poly2.ev (M.fx k) z * S.ex k z + Poly2.ev (M.fy k) z * S.ey k z)) := by
+  simp only [defectE, defect, sub_apply, Mesh.dP_10, Mesh.dP_01, ex, ey]
+
+/-- **The error in energy of any function of the right kind** is at most `η²` plus twice what is
+missing in its weak form, tested with the error. -/
+theorem energy_le_add (h : M.ok = true) : S.energy ≤ M.eta2 + 2 * S.defectE := by
   -- The parts, per triangle.
   set W : ℕ → ℝ × ℝ → ℝ := fun k z =>
     (M.a k : ℝ) * (S.u' z (1, 0) * S.ex k z + S.u' z (0, 1) * S.ey k z) +
@@ -551,9 +570,10 @@ theorem energy_le (h : M.ok = true) : S.energy ≤ M.eta2 := by
     rw [← S.sides_zero h]
     refine Finset.sum_congr rfl fun k hk => ?_
     exact S.div_k (Finset.mem_range.1 hk) (M.facts h (Finset.mem_range.1 hk))
-  have hWf : ∑ k ∈ Finset.range M.n, ((∫ z in M.T k, W k z) - ∫ z in M.T k, fe k z) = 0 := by
-    rw [Finset.sum_sub_distrib, S.weak_e h, sub_self]
-  have hE : S.energy = ∑ k ∈ Finset.range M.n, ∫ z in M.T k, τ k z := by
+  have hWf : ∑ k ∈ Finset.range M.n, ((∫ z in M.T k, W k z) - ∫ z in M.T k, fe k z) =
+      S.defectE := by
+    rw [Finset.sum_sub_distrib, S.defectE_eq]
+  have hE : S.energy = S.defectE + ∑ k ∈ Finset.range M.n, ∫ z in M.T k, τ k z := by
     have : ∀ k ∈ Finset.range M.n, ∫ z in M.T k, En k z =
         ((∫ z in M.T k, W k z) - ∫ z in M.T k, fe k z) - (∫ z in M.T k, D k z) +
           ∫ z in M.T k, τ k z := by
@@ -605,10 +625,23 @@ theorem energy_le (h : M.ok = true) : S.energy ≤ M.eta2 := by
     refine Finset.sum_congr rfl fun k hk => ?_
     exact (integral_tri _ (M.facts h (Finset.mem_range.1 hk)).J_pos).symm
   have hsum := Finset.sum_le_sum fun k hk => hτ k (Finset.mem_range.1 hk)
-  rw [← hE, Finset.sum_add_distrib, ← Finset.sum_div, ← Finset.sum_div, ← hη] at hsum
+  rw [Finset.sum_add_distrib, ← Finset.sum_div, ← Finset.sum_div, ← hη] at hsum
   have : S.energy = ∑ k ∈ Finset.range M.n, ∫ z in M.T k, En k z := rfl
   rw [← this] at hsum
   linarith
+
+end Pre
+
+namespace Sol
+
+variable {M : Mesh} (S : Sol M)
+
+/-- **The error in energy is at most `η²`**: if the checks pass (`ok`), then for the true
+solution `u`, whatever it is, `Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²) ≤ eta2`. -/
+theorem energy_le (h : M.ok = true) : S.energy ≤ M.eta2 := by
+  have hd : S.defectE = 0 := sub_eq_zero.2 (S.weak _ _ (S.adm_e h))
+  have := S.toPre.energy_le_add h
+  rwa [hd, mul_zero, add_zero] at this
 
 end Sol
 

@@ -94,6 +94,8 @@ inflow, or an average, out over several faces, and `tet_film` gives the exchange
 from a film coefficient. The flux is the closest one of its kind to `a ∇uh`
 when scipy is installed, and one nearly as close otherwise. `inp_tetrahedra` reads the mesh, sets
 and surfaces of an Abaqus or CalculiX input file (`.inp`), and `faces_between` gives the faces of a
-node set. Example:
+node set. `read_frd` and `frd_values` read the temperatures that CalculiX computed on that mesh
+(`.frd`, text or binary), so its own result gets the proved bound:
+[`calculix_result.py`](../../examples/python/calculix_result.py). Other examples:
 [`heat_bracket.py`](../../examples/python/heat_bracket.py), and with air
 [`heat_sink.py`](../../examples/python/heat_sink.py).

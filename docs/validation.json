@@ -1195,6 +1195,9 @@
   "noise-dose": {
    "class": "compliance"
   },
+  "nonlinear-tri-error": {
+    "class": "proof"
+   },
   "normalized-equation": {
    "class": "proof"
   },

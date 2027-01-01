@@ -546,7 +546,7 @@ lemma int_sub {k : ℕ} {g : ℝ × ℝ → ℝ} (hg : IntegrableOn g (M.T k)) (
 lemma sq_sub {k : ℕ} {g : ℝ × ℝ → ℝ} (hg : IntegrableOn g (M.T k))
     (hg2 : IntegrableOn (fun z => g z ^ 2) (M.T k)) (p : List (List ℚ)) :
     IntegrableOn (fun z => (g z - Poly2.ev p z) ^ 2) (M.T k) :=
-  HyperTri.Sol.int_sq (M := M.shape) p hg hg2
+  HyperTri.Pre.int_sq (M := M.shape) p hg hg2
 
 /-- The four partial derivatives of the error: finite integral and finite energy. -/
 lemma parts {k : ℕ} (hk : k < M.n) :

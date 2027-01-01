@@ -205,8 +205,8 @@ lemma cross_eq (h : M.ok = true) (hw : M.testOk w = true) :
     have a1 : IntegrableOn (fun z => Bu k z - Fw k z) (M.T k) := (iBu k hk).sub (iFw k)
     rw [← ev_intTri hk h, ← integral_sub (iBu k hk) (iFw k), ← integral_add a1 (iP k _)]
     refine setIntegral_congr_fun (M.T_meas k) fun z _ => ?_
-    simp only [Mesh.resPoly, Mesh.ev_sub2, ev_add, ev_mul, ev_smul, Bu, Fw, Sol.e, Sol.ex,
-      Sol.ey]
+    simp only [Mesh.resPoly, Mesh.ev_sub2, ev_add, ev_mul, ev_smul, Bu, Fw, Pre.e, Pre.ex,
+      Pre.ey]
     ring
   rw [Finset.sum_congr rfl fun k hk => per k (Finset.mem_range.1 hk),
     Finset.sum_add_distrib, Finset.sum_sub_distrib, Mesh.lowerRes, Rat.cast_sum]
@@ -219,7 +219,7 @@ lemma abs_res_le (h : M.ok = true) (hw : M.testOk w = true) {lam : ℝ} (hl : 0 
     |((M.lowerRes w : ℚ) : ℝ)| ≤ (lam * S.energy + (M.lowerNorm w : ℝ) / lam) / 2 := by
   rw [← S.cross_eq h hw]
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-  rw [Sol.energy, lowerNorm_eq h, Finset.mul_sum, Finset.sum_div, ← Finset.sum_add_distrib,
+  rw [Pre.energy, lowerNorm_eq h, Finset.mul_sum, Finset.sum_div, ← Finset.sum_add_distrib,
     Finset.sum_div]
   refine Finset.sum_le_sum fun k hk => ?_
   have hk := Finset.mem_range.1 hk

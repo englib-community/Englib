@@ -315,6 +315,7 @@ kind                                   producers
 ``neural-loop``                        ``neural_loop_certificate``
 ``niederer-benchmark``                 ``niederer_benchmark_certificate``
 ``noise-dose``                         ``noise_dose_certificate``
+``nonlinear-tri-error``                ``tri_law_certificate``
 ``normalized-equation``                ``normalized_equation_certificate``
 ``nuclear-steel``                      ``nuclear_steel_certificate``
 ``nyquist-rate``                       ``nyquist_rate_certificate``
@@ -783,6 +784,12 @@ from .building import (  # noqa: F401
 from .building_checks import (  # noqa: F401
     egress_width_certificate,
     ventilation_flow_certificate,
+)
+from .calculix import (  # noqa: F401
+    frd_times,
+    frd_values,
+    read_dat,
+    read_frd,
 )
 from .capacity_design import (  # noqa: F401
     capacity_design,
@@ -1820,6 +1827,13 @@ from .tri import (  # noqa: F401
     tri_grid,
     tri_lower,
     tri_recovered,
+)
+from .tri_law import (  # noqa: F401
+    VACUUM_RELUCTIVITY,
+    linear_material,
+    magnetic_curve,
+    tri_law_certificate,
+    tri_law_fem,
 )
 from .uncertainty import (  # noqa: F401
     measurement_uncertainty_certificate,

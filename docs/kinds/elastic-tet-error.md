@@ -75,7 +75,8 @@ The Python producer: `elastic_tet_fem` gives a linear finite element solution,
 `elastic_tet_error_certificate` builds the certificate from node displacements (its own, or those of
 another solver), and `elastic_tet_goal` adds a quantity of interest. `elastic_tet_spread` shares a
 total force, or an average, out over several faces; `elastic_isotropic` gives `C` from Young's
-modulus and Poisson's ratio; `tet_grid` and `inp_tetrahedra` give meshes. The balanced stress needs
+modulus and Poisson's ratio; `tet_grid` and `inp_tetrahedra` give meshes, and `read_frd` and `frd_values` the displacements of a
+CalculiX result file (`.frd`). The balanced stress needs
 numpy and scipy. It is the closest one of its kind (the element of Johnson and Mercier, on each
 tetrahedron cut into four), so the certificate holds four times the solver's tetrahedra. Example:
 [`loaded_bracket.py`](../../examples/python/loaded_bracket.py).

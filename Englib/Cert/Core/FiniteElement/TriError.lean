@@ -166,20 +166,18 @@ structure TriErrorLit where
   recovered : Option TriRecLit := none
   deriving FromJson, ToJson
 
-/-- Node index of corner `i` of triangle `k` (0 if missing). -/
-def triNode (c : TriErrorLit) (k i : Nat) : Nat := (c.triangles.getD k #[]).getD i 0
-
-/-- For each side `(k, i)`, the side of another triangle with the same corners in opposite
-order, if there is one. -/
-def triNeighbours (c : TriErrorLit) : Std.HashMap (Nat × Nat) (Nat × Nat) := Id.run do
+/-- For each side `(k, i)` of the triangles `T`, the side of another triangle with the same corners
+in opposite order, if there is one. -/
+def sidesShared (T : Array (Array Nat)) : Std.HashMap (Nat × Nat) (Nat × Nat) := Id.run do
+  let node := fun k i => (T.getD k #[]).getD i 0
   let mut bySide : Std.HashMap (Nat × Nat) (Nat × Nat) := {}
-  for k in [0:c.triangles.size] do
+  for k in [0:T.size] do
     for i in [0:3] do
-      bySide := bySide.insert (triNode c k i, triNode c k (HyperTri.nx i)) (k, i)
+      bySide := bySide.insert (node k i, node k (HyperTri.nx i)) (k, i)
   let mut nb : Std.HashMap (Nat × Nat) (Nat × Nat) := {}
-  for k in [0:c.triangles.size] do
+  for k in [0:T.size] do
     for i in [0:3] do
-      if let some s := bySide.get? (triNode c k (HyperTri.nx i), triNode c k i) then
+      if let some s := bySide.get? (node k (HyperTri.nx i), node k i) then
         nb := nb.insert (k, i) s
   return nb
 
@@ -210,7 +208,7 @@ structure TriData where
 
 /-- Convert a certificate to fractions. -/
 def triData (c : TriErrorLit) : TriData :=
-  let nb := triNeighbours c
+  let nb := sidesShared c.triangles
   let fix := c.fixed.getD #[]
   let ins := c.insulated.getD #[]
   let n := c.triangles.size
