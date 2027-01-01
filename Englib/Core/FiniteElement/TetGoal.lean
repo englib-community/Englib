@@ -234,16 +234,6 @@ noncomputable def goal (S : Sol M) (D : Mesh) : ℝ :=
     (Poly3.ev (D.f k) z * S.u z + ∑ j, Poly3.ev (D.l k j) z * S.u' z (E j))) +
       D.inflowOf fun _ => S.u
 
-lemma int_prod {k : ℕ} {f g : P3 → ℝ} (hf : IntegrableOn f (M.T k))
-    (hf2 : IntegrableOn (fun z => f z ^ 2) (M.T k)) (hg : IntegrableOn g (M.T k))
-    (hg2 : IntegrableOn (fun z => g z ^ 2) (M.T k)) :
-    IntegrableOn (fun z => f z * g z) (M.T k) := by
-  refine Integrable.mono' ((hf2.add hg2).div_const 2)
-    (hf.aestronglyMeasurable.mul hg.aestronglyMeasurable) (Filter.Eventually.of_forall
-      fun z => ?_)
-  simp only [Real.norm_eq_abs, Pi.add_apply, abs_mul]
-  nlinarith [sq_nonneg (|f z| - |g z|), sq_abs (f z), sq_abs (g z)]
-
 /-- The energy density of the error. -/
 noncomputable def en (S : Sol M) (k : ℕ) (z : P3) : ℝ :=
   (M.a k : ℝ) * ∑ j, S.ed k j z ^ 2 + (M.c k : ℝ) * S.e k z ^ 2
@@ -298,7 +288,7 @@ theorem goal_near (h : M.ok = true) (hd : (M.withDual w0 w ws zh ds).ok = true)
     (M.a k : ℝ) * ∑ j, Z.ed k j z * S.ed k j z + (M.c k : ℝ) * Z.e k z * S.e k z
   -- 1. The dual weak form, tested with `e = u − u_h`.
   have w1 : ∀ k z j, (S.u' z - dP (M.uh k) z) (E j) = S.ed k j z := by
-    intro k z j; simp only [sub_apply, Mesh.dP_der, ed]
+    intro k z j; simp only [sub_apply, Mesh.dP_der, Pre.ed]
   have admD : Adm D (fun k => S.e k) (fun k z => S.u' z - dP (M.uh k) z) := by
     refine ⟨fun k hk => S.e_cont hk,
       fun k hk z hz => (S.diff k hk z hz).sub (Poly3.hasFDerivAt_ev (M.uh k) z), ?_, ?_, ?_, ?_⟩
@@ -307,10 +297,10 @@ theorem goal_near (h : M.ok = true) (hd : (M.withDual w0 w ws zh ds).ok = true)
     · intro k hk i hi h0 t _
       have := ((M.facts h hk).face i hi).nbr_uh h0 t
       change S.e k (M.on k i t) = S.e (M.nbr k i).1 (M.on k i t)
-      simp only [e, this]
+      simp only [Pre.e, this]
     · intro k hk i hi h2 t ht
       change S.e k (M.on k i t) = 0
-      simp only [e, S.fixed k hk i hi h2 t ht, ((M.facts h hk).face i hi).fix h2 t, sub_self]
+      simp only [Pre.e, S.fixed k hk i hi h2 t ht, ((M.facts h hk).face i hi).fix h2 t, sub_self]
   have wD := Z.weak _ _ admD
   simp only [w1] at wD
   -- 2. The weak form of the problem, tested with `z_h`.
@@ -331,14 +321,14 @@ theorem goal_near (h : M.ok = true) (hd : (M.withDual w0 w ws zh ds).ok = true)
     fun p _ => (Poly3.continuous_ev p).continuousOn
   have iBee : ∀ k < M.n, IntegrableOn (Bee k) (M.T k) := fun k hk => by
     have h1 := M.int_sum fun j =>
-      int_prod (Z.int_ed hk j) (Z.int_ed2 hk j) (S.int_ed hk j) (S.int_ed2 hk j)
+      M.int_prod2 (Z.int_ed hk j) (Z.int_ed2 hk j) (S.int_ed hk j) (S.int_ed2 hk j)
     have h2 := M.int_cont ((Z.e_cont hk).mul (S.e_cont hk))
     refine IntegrableOn.congr_fun ((h1.const_mul (M.a k : ℝ)).add (h2.const_mul (M.c k : ℝ)))
       (fun z _ => ?_) (M.T_meas k)
     simp only [Pi.add_apply, Pi.mul_apply, Bee]; ring
   have iBze : ∀ k < M.n, IntegrableOn (Bze k) (M.T k) := fun k hk => by
     have h1 := M.int_sum fun j =>
-      int_prod (Z.int k hk j) (Z.sq k hk j) (S.int_ed hk j) (S.int_ed2 hk j)
+      M.int_prod2 (Z.int k hk j) (Z.sq k hk j) (S.int_ed hk j) (S.int_ed2 hk j)
     have h2 := M.int_cont ((Z.cont k hk).mul (S.e_cont hk))
     refine IntegrableOn.congr_fun ((h1.const_mul (M.a k : ℝ)).add (h2.const_mul (M.c k : ℝ)))
       (fun z _ => ?_) (M.T_meas k)
@@ -374,7 +364,7 @@ theorem goal_near (h : M.ok = true) (hd : (M.withDual w0 w ws zh ds).ok = true)
       ← integral_sub (iBze k hk) (iLe k hk), ← integral_sub (iBuz k hk) (iFz k),
       ← integral_sub (iBee k hk) a2, ← integral_add a4 a3]
     refine setIntegral_congr_fun (M.T_meas k) fun z _ => ?_
-    simp only [Mesh.inR, Lu, Bee, Bze, Le, Buz, Fz, e, ed, D, Mesh.withDual,
+    simp only [Mesh.inR, Lu, Bee, Bze, Le, Buz, Fz, Pre.e, Pre.ed, D, Mesh.withDual,
       Fin.sum_univ_three]
     ring
   -- 5. Sum over the tetrahedra: by the weak forms, only the product of the errors is left.

@@ -55,6 +55,7 @@
 | `Core.FiniteElement.Tet` | error bounds for finite elements on meshes of tetrahedra | **the error in energy is at most a number the checker computes exactly**, whatever the true solution, for a solid part in three dimensions |
 | `Core.FiniteElement.TetCover` | tetrahedra that do not overlap | **if a plane separates each pair of tetrahedra, the integral over the solid is the sum over the tetrahedra** |
 | `Core.FiniteElement.TetGoal` | quantities of interest for finite elements on tetrahedra | **an average over a volume or over a surface of the true solution lies in a proved range** |
+| `Core.FiniteElement.TetTime` | error bounds for heat over time on meshes of tetrahedra | **at every time, the error of a computed temperature is at most a number the checker computes exactly**, and an average temperature stays in a proved range |
 | `Core.FiniteElement.Tri` | error bounds for finite elements on triangle meshes | **the error in energy is at most a number the checker computes exactly**, whatever the true solution; its slope may blow up near corners |
 | `Core.FiniteElement.TriCover` | triangles that do not overlap | **if a line separates each pair of triangles, the integral over the region is the sum over the triangles** |
 | `Core.FiniteElement.TriGoal` | a range for one number on triangle meshes | **a quantity such as a torsion constant or an average stress lies in a range computed exactly**, whatever the true solution |

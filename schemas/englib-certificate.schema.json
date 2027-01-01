@@ -450,6 +450,7 @@
         "switching-power",
         "testability",
         "tet-error",
+        "tet-heat-error",
         "thermal-shock",
         "tolerance",
         "tool-room",
@@ -7146,6 +7147,21 @@
       },
       "then": {
         "$ref": "tet-error.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "tet-heat-error"
+          }
+        }
+      },
+      "then": {
+        "$ref": "tet-heat-error.schema.json"
       }
     },
     {

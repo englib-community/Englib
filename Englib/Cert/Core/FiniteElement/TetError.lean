@@ -197,19 +197,27 @@ def tetRaviart (P : Nat → HyperTet.Pt) (flow : Nat → Rat) (j : Fin 3) : Hype
 
 /-- A field with no flow across the four faces, whose divergence is the linear function with value
 `v i` at corner `i`, less its mean: `Σ (vᵢ − vⱼ) / 4 · λᵢ λⱼ (Pⱼ − Pᵢ)` over the six edges, with
-`λᵢ` the linear function that is 1 at corner `i` and 0 at the others. -/
-def tetInner (P : Nat → HyperTet.Pt) (v : Nat → Rat) (j : Fin 3) : HyperTet.Poly :=
-  let lam (i : Nat) := tetInterp P fun m => if m = i then 1 else 0
-  [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)].foldl (fun acc (e : Nat × Nat) =>
-    Poly3.add acc (Poly3.smul ((v e.1 - v e.2) / 4 *
-      (HyperTet.Mesh.coord j (P e.2) - HyperTet.Mesh.coord j (P e.1)))
-      (Poly3.mul (lam e.1) (lam e.2)))) []
+`λᵢ` the linear function that is 1 at corner `i` and 0 at the others. Its three parts, which share
+the products `λᵢ λⱼ`. -/
+def tetInner (P : Nat → HyperTet.Pt) (v : Nat → Rat) :
+    HyperTet.Poly × HyperTet.Poly × HyperTet.Poly :=
+  if v 0 = v 1 ∧ v 0 = v 2 ∧ v 0 = v 3 then ([], [], []) else
+    let lam := (Array.range 4).map fun i => tetInterp P fun m => if m = i then 1 else 0
+    [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)].foldl (fun acc (e : Nat × Nat) =>
+      let p := Poly3.smul ((v e.1 - v e.2) / 4) (Poly3.mul (lam.getD e.1 []) (lam.getD e.2 []))
+      let x := P e.1
+      let y := P e.2
+      (Poly3.add acc.1 (Poly3.smul (y.1 - x.1) p),
+        Poly3.add acc.2.1 (Poly3.smul (y.2.1 - x.2.1) p),
+        Poly3.add acc.2.2 (Poly3.smul (y.2.2 - x.2.2) p))) ([], [], [])
 
-/-- The balanced field of a tetrahedron, from its flows: its divergence is `c u − f`, with `v i`
-the value of `u` at corner `i`. -/
-def tetField (P : Nat → HyperTet.Pt) (c : Rat) (v flow : Nat → Rat) (j : Fin 3) : HyperTet.Poly :=
-  if c = 0 then tetRaviart P flow j
-  else Poly3.add (tetRaviart P flow j) (tetInner P (fun i => c * v i) j)
+/-- The field of a tetrahedron with the given flows, whose divergence is a linear function with
+value `v i` at corner `i`, up to a constant that the flows decide. -/
+def tetField (P : Nat → HyperTet.Pt) (v flow : Nat → Rat) :
+    HyperTet.Poly × HyperTet.Poly × HyperTet.Poly :=
+  let s := tetInner P v
+  (Poly3.add (tetRaviart P flow 0) s.1, Poly3.add (tetRaviart P flow 1) s.2.1,
+    Poly3.add (tetRaviart P flow 2) s.2.2)
 
 /-! ### The mesh of a certificate -/
 
@@ -303,8 +311,8 @@ def tetMeshOf (c : TetErrorLit) : HyperTet.Mesh :=
   let w := fun k i => (W.getD k #[]).getD i 0
   let U := (Array.range n).map fun k => tetInterp (p k) (v k)
   let S := (Array.range n).map fun k =>
-    let s := tetField (p k) (C.getD k 0) (v k) (w k)
-    (s 0, s 1, s 2)
+    let c := C.getD k 0
+    tetField (p k) (fun i => c * v k i) (w k)
   let K := (Array.range n).map fun k => (Array.range 4).map fun i => F.kind (k, i)
   { n := n, p := p, a := fun k => A.getD k 0, c := fun k => C.getD k 0,
     f := fun k => [[[L.getD k 0]]], uh := fun k => U.getD k [],
@@ -376,9 +384,9 @@ def checkTetSurface (c : TetErrorLit) : Except String Unit := do
     if seen.contains x then throw s!"face {f}: listed twice (fixed, inflow, insulated, exchange)"
     seen := seen.insert x ()
 
-/-- Validate a raw `tet-error` certificate. -/
-def verifyTetError (c : TetErrorLit) : Except String VerifiedTetError := do
-  unless c.kind = "tet-error" do throw s!"kind: expected \"tet-error\", got \"{c.kind}\""
+/-- Check the shape of a raw certificate: every list has the right length, every fraction is a
+fraction, every index exists, and no face of the surface is listed twice. -/
+def checkTetLit (c : TetErrorLit) : Except String Unit := do
   checkVector "a" #[c.a] 1
   checkVector "f" #[c.f] 1
   checkVector "tol" #[c.tol] 1
@@ -408,6 +416,20 @@ def verifyTetError (c : TetErrorLit) : Except String VerifiedTetError := do
     checkVector "exchange: value, outside" #[f.value, f.outside] 2
     checkTetFace "exchange" n f.face
   checkTetSurface c
+
+/-- Say which two tetrahedra overlap, or meet in a hidden crack (for messages). -/
+def tetCoverErrors (M : HyperTet.Mesh) : Except String Unit := do
+  for (k, k') in HyperTet.Mesh.pairs (M.gridEntries M.gridStep) [] do
+    unless M.sep k k' do
+      throw s!"tetrahedra {k'} and {k} overlap (no plane separates them)"
+    unless M.apart k k' do
+      throw s!"tetrahedra {k'} and {k}: a face of one lies on a face of the other, but they do \
+        not have the same three corners there (a hidden crack; make the two meshes match)"
+
+/-- Validate a raw `tet-error` certificate. -/
+def verifyTetError (c : TetErrorLit) : Except String VerifiedTetError := do
+  unless c.kind = "tet-error" do throw s!"kind: expected \"tet-error\", got \"{c.kind}\""
+  checkTetLit c
   let M := tetMeshOf c
   let tol := c.tol.toRat
   unless decide (0 < tol) do throw "tol: must be above 0"
@@ -416,12 +438,7 @@ def verifyTetError (c : TetErrorLit) : Except String VerifiedTetError := do
     tetCellErrors "" M
     throw "the check failed"
   unless M.coverOk do
-    for (k, k') in HyperTet.Mesh.pairs (M.gridEntries M.gridStep) [] do
-      unless M.sep k k' do
-        throw s!"tetrahedra {k'} and {k} overlap (no plane separates them)"
-      unless M.apart k k' do
-        throw s!"tetrahedra {k'} and {k}: a face of one lies on a face of the other, but they do \
-          not have the same three corners there (a hidden crack; make the two meshes match)"
+    tetCoverErrors M
     throw "the check failed"
   let e2 := M.eta2Par
   unless decide (e2 ≤ tol ^ 2) do
@@ -497,9 +514,10 @@ def verifyTetGoal (c : TetErrorLit) (V : VerifiedTetError) :
   let ZH := (Array.range n).map fun k => tetInterp (M.p k) (z k)
   let slope := fun k (j : Fin 3) => (W.getD k #[]).getD j.val 0
   let S := (Array.range n).map fun k =>
-    let s := tetField (M.p k) (M.c k) (z k) (r k)
-    let t (j : Fin 3) := Poly3.add (s j) [[[slope k j]]]
-    (t 0, t 1, t 2)
+    let c := M.c k
+    let s := tetField (M.p k) (fun i => c * z k i) (r k)
+    (Poly3.add s.1 [[[slope k 0]]], Poly3.add s.2.1 [[[slope k 1]]],
+      Poly3.add s.2.2 [[[slope k 2]]])
   let w0 : Nat → HyperTet.Poly := fun k => [[[W0.getD k 0]]]
   let w : Nat → Fin 3 → HyperTet.Poly := fun k j => [[[slope k j]]]
   let ws := fun k i => WS.getD (k, i) 0

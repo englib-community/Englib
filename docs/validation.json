@@ -1750,6 +1750,9 @@
   "tet-error": {
    "class": "proof"
   },
+  "tet-heat-error": {
+   "class": "proof"
+  },
   "thermal-shock": {
    "class": "empirical",
    "range": [

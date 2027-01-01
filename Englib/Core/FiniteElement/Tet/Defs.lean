@@ -168,6 +168,17 @@ def near (k : Nat) : Mesh :=
   { M with p := p.get, kind := kind.get, a := a.get, c := c.get, f := f.get, uh := uh.get,
            s := s.get, l := l.get }
 
+/-- The mesh `M`, with its source, its solution and its flux computed once and kept: the same mesh
+(`tab_eq`). -/
+def tab : Mesh :=
+  let f := Par.tab M.n M.f
+  let uh := Par.tab M.n M.uh
+  let s := Par.tab M.n fun k => (M.s k 0, M.s k 1, M.s k 2)
+  { M with
+    f := f.get
+    uh := uh.get
+    s := fun k j => let t := s.get k; if j = 0 then t.1 else if j = 1 then t.2.1 else t.2.2 }
+
 /-- `ok` checked on several cores (`Par.all`): the same answer (`okPar_eq`). -/
 def okPar : Bool := Par.all (fun k => (M.near k).tetOk k) (List.range M.n)
 

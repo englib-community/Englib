@@ -120,6 +120,14 @@ theorem near4_eq {α : Type*} (k : ℕ) (f : ℕ → ℕ → α) : (near4 k f).g
 theorem near6_eq {α : Type*} (k : ℕ) (f : ℕ → ℕ → α) : (near6 k f).get = f := by
   funext i j; unfold near6 Near6.get; dsimp only; split_ifs <;> simp_all
 
+/-- **A table read is the function.** -/
+theorem tab_eq {α : Type*} (n : ℕ) (f : ℕ → α) : (tab n f).get = f := by
+  funext i
+  simp only [Tab.get, tab, map_eq]
+  split_ifs with h
+  · simp
+  · rfl
+
 end Par
 
 end Englib

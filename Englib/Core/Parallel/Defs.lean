@@ -22,7 +22,7 @@ namespace Par
 /-- How many pieces each task handles: enough that starting a task costs little next to the
 work, few enough that a large certificate gives every core something to do. Any value gives the
 same results; it only changes the speed. -/
-def chunkSize : Nat := 256
+def chunkSize : Nat := 64
 
 /-- `l` cut into pieces of length `c` (the last one shorter); `[]` for an empty list, `[l]`
 when `c = 0`. -/
@@ -152,6 +152,21 @@ structure Near6 (α : Type u) where
 /-- The table `f`, with the first six entries of piece `k` at hand. -/
 @[noinline] def near6 {α : Type u} (k : Nat) (f : Nat → Nat → α) : Near6 α :=
   ⟨k, f k 0, f k 1, f k 2, f k 3, f k 4, f k 5, f⟩
+
+/-- The values of a function at `0, …, n − 1`, computed once. -/
+structure Tab (α : Type u) where
+  /-- The values. -/
+  a : Array α
+  /-- The function. -/
+  f : Nat → α
+
+/-- The function again, read from the table where it can be. -/
+@[noinline] def Tab.get {α : Type u} (L : Tab α) (i : Nat) : α :=
+  if h : i < L.a.size then L.a[i] else L.f i
+
+/-- The table of `f` at `0, …, n − 1`, filled on several cores. -/
+@[noinline] def tab {α : Type u} (n : Nat) (f : Nat → α) : Tab α :=
+  { a := (map chunkSize f (List.range n)).toArray, f := f }
 
 end Par
 

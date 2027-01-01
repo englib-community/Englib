@@ -308,6 +308,8 @@
 | `Cert.Core.FiniteElement.PlateError` | [`"plate-error"`](../kinds/plate-error.md) |
 | `Cert.Core.FiniteElement.TetError.Meaning` | TetError: what a verified one means |
 | `Cert.Core.FiniteElement.TetError` | [`"tet-error"`](../kinds/tet-error.md) |
+| `Cert.Core.FiniteElement.TetHeatError.Meaning` | TetHeatError: what a verified one means |
+| `Cert.Core.FiniteElement.TetHeatError` | [`"tet-error"`](../kinds/tet-error.md), [`"tet-heat-error"`](../kinds/tet-heat-error.md) |
 | `Cert.Core.FiniteElement.TriError.Meaning` | TriError: what a verified one means |
 | `Cert.Core.FiniteElement.TriError` | [`"tri-error"`](../kinds/tri-error.md) |
 | `Cert.Core.Float.Error.Meaning` | Floating-point error bound certificates: what a verified one means |

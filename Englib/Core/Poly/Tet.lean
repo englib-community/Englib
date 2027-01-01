@@ -118,15 +118,62 @@ lemma valLin_eq {p : List (List (List ℚ))} (h : isLin p = true) (z : ℚ × �
     (valLin p z : ℝ) = Poly3.ev p (pt z) := by
   rw [ev_isLin h, valLin]; simp only [pt]; push_cast; ring
 
+/-- What `isQuad` says: `p` has ten coefficients. -/
+lemma ev_isQuad {p : List (List (List ℚ))} (h : isQuad p = true) (w : P3) : Poly3.ev p w =
+    coef p 0 0 0 + w.1 * (coef p 1 0 0 + w.1 * coef p 2 0 0 + w.2.1 * coef p 1 1 0 +
+      w.2.2 * coef p 1 0 1) + w.2.1 * (coef p 0 1 0 + w.2.1 * coef p 0 2 0 +
+        w.2.2 * coef p 0 1 1) + w.2.2 * (coef p 0 0 1 + w.2.2 * coef p 0 0 2) := by
+  simp only [isQuad, Bool.and_eq_true] at h
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h
+  have g : ∀ {α : Type} (l : List α) (n : ℕ) (d : α), (l.drop n).getD 0 d = l.getD n d :=
+    fun l n d => by simp [List.getD]
+  have e1 : ∀ (q : List ℚ) (t : ℝ), Poly.ev q t =
+      q.getD 0 0 + t * (q.getD 1 0 + t * (q.getD 2 0 + t * Poly.ev (q.drop 3) t)) := by
+    intro q t
+    rw [ev1_split q, ev1_split (q.drop 1), g, List.drop_drop, ev1_split (q.drop (1 + 1)), g,
+      List.drop_drop]
+  have e2 : ∀ (q : List (List ℚ)) (v : ℝ × ℝ), Poly2.ev q v = Poly.ev (q.getD 0 []) v.2 +
+      v.1 * (Poly.ev (q.getD 1 []) v.2 + v.1 * (Poly.ev (q.getD 2 []) v.2 +
+        v.1 * Poly2.ev (q.drop 3) v)) := by
+    intro q v
+    rw [ev2_split q, ev2_split (q.drop 1), g, List.drop_drop, ev2_split (q.drop (1 + 1)), g,
+      List.drop_drop]
+  have d1 : ∀ (q : List ℚ) (t : ℝ), Poly.ev q t = q.getD 0 0 + t * Poly.ev (q.drop 1) t :=
+    ev1_split
+  have d2 : ∀ (q : List ℚ) (t : ℝ), Poly.ev q t =
+      q.getD 0 0 + t * (q.getD 1 0 + t * Poly.ev (q.drop 2) t) := by
+    intro q t
+    rw [ev1_split q, ev1_split (q.drop 1), g, List.drop_drop]
+  rw [ev3_split, ev3_split (p.drop 1), g, List.drop_drop, ev3_split (p.drop (1 + 1)), g,
+    List.drop_drop, Poly3.ev_eq_zero_of_isZero _ h10, e2 (p.getD 0 []),
+    Poly2.ev_eq_zero_of_isZero _ h4, e1 ((p.getD 0 []).getD 0 []), ev_zero1 h1,
+    d2 ((p.getD 0 []).getD 1 []), ev_zero1 h2, d1 ((p.getD 0 []).getD 2 []), ev_zero1 h3,
+    ev2_split (p.getD 1 []), ev2_split ((p.getD 1 []).drop 1), g, List.drop_drop,
+    Poly2.ev_eq_zero_of_isZero _ h7, d2 ((p.getD 1 []).getD 0 []), ev_zero1 h5,
+    d1 ((p.getD 1 []).getD 1 []), ev_zero1 h6, ev2_split (p.getD (1 + 1) []),
+    Poly2.ev_eq_zero_of_isZero _ h9, d1 ((p.getD (1 + 1) []).getD 0 []), ev_zero1 h8]
+  simp only [coef]
+  ring
+
+lemma valQuad_eq {p : List (List (List ℚ))} (h : isQuad p = true) (z : ℚ × ℚ × ℚ) :
+    (valQuad p z : ℝ) = Poly3.ev p (pt z) := by
+  rw [ev_isQuad h, valQuad]; simp only [pt]; push_cast; ring
+
 /-- **`onFace` gives the values of `p` on the face with corners `P`, `Q`, `R`.** -/
 theorem ev_onFace (P Q R : ℚ × ℚ × ℚ) (p : List (List (List ℚ))) (v : ℝ × ℝ) :
     Poly2.ev (onFace P Q R p) v = Poly3.ev p (fp (pt P) (pt Q) (pt R) v) := by
   unfold onFace
-  split_ifs with h
+  split_ifs with h h2
   · rw [ev_lin, valLin_eq h, valLin_eq h, valLin_eq h, ev_isLin h, ev_isLin h, ev_isLin h,
       ev_isLin h]
     simp only [fp, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, Prod.fst_sub,
       Prod.snd_sub, smul_eq_mul]
+    ring
+  · simp only [quadOn, Poly2.ev, Poly.ev]
+    push_cast
+    simp only [valQuad_eq h2, ev_isQuad h2, half, pt, fp, Prod.fst_add, Prod.snd_add,
+      Prod.smul_fst, Prod.smul_snd, Prod.fst_sub, Prod.snd_sub, smul_eq_mul]
+    push_cast
     ring
   · rw [ev_sub3, ev_lin, ev_lin, ev_lin]
     rfl
@@ -270,13 +317,86 @@ lemma integral_affine (p0 p1 p2 p3 r0 r1 r2 r3 : ℝ) : ∫ q in DivTet.K0,
   simp [hc, Fin.sum_univ_succ, monoInt]
   ring
 
+/-- The integrals of the products of two monomials of degree 2 at most over the reference
+tetrahedron. -/
+def monoMul : Fin 10 → Fin 10 → ℚ :=
+  ![![1 / 6, 1 / 24, 1 / 24, 1 / 24, 1 / 60, 1 / 60, 1 / 60, 1 / 120, 1 / 120, 1 / 120],
+    ![1 / 24, 1 / 60, 1 / 120, 1 / 120, 1 / 120, 1 / 360, 1 / 360, 1 / 360, 1 / 360, 1 / 720],
+    ![1 / 24, 1 / 120, 1 / 60, 1 / 120, 1 / 360, 1 / 120, 1 / 360, 1 / 360, 1 / 720, 1 / 360],
+    ![1 / 24, 1 / 120, 1 / 120, 1 / 60, 1 / 360, 1 / 360, 1 / 120, 1 / 720, 1 / 360, 1 / 360],
+    ![1 / 60, 1 / 120, 1 / 360, 1 / 360, 1 / 210, 1 / 1260, 1 / 1260, 1 / 840, 1 / 840, 1 / 2520],
+    ![1 / 60, 1 / 360, 1 / 120, 1 / 360, 1 / 1260, 1 / 210, 1 / 1260, 1 / 840, 1 / 2520, 1 / 840],
+    ![1 / 60, 1 / 360, 1 / 360, 1 / 120, 1 / 1260, 1 / 1260, 1 / 210, 1 / 2520, 1 / 840, 1 / 840],
+    ![1 / 120, 1 / 360, 1 / 360, 1 / 720, 1 / 840, 1 / 840, 1 / 2520, 1 / 1260, 1 / 2520,
+      1 / 2520],
+    ![1 / 120, 1 / 360, 1 / 720, 1 / 360, 1 / 840, 1 / 2520, 1 / 840, 1 / 2520, 1 / 1260,
+      1 / 2520],
+    ![1 / 120, 1 / 720, 1 / 360, 1 / 360, 1 / 2520, 1 / 840, 1 / 840, 1 / 2520, 1 / 2520,
+      1 / 1260]]
+
+lemma monoMul_int (i j : Fin 10) :
+    intTet (Poly3.mul (mono i) (mono j)) (0, 0, 0) (1, 0, 0) (0, 1, 0) (0, 0, 1) =
+      monoMul i j := by
+  revert i j; decide +kernel
+
+/-- The coefficients of a polynomial of degree 2 on the reference tetrahedron, from its ten
+values. -/
+def Ten.co (p : Ten) : Fin 10 → ℚ :=
+  ![p.a, 4 * p.ab - 3 * p.a - p.b, 4 * p.ac - 3 * p.a - p.c, 4 * p.ad - 3 * p.a - p.d,
+    2 * (p.a + p.b) - 4 * p.ab, 2 * (p.a + p.c) - 4 * p.ac, 2 * (p.a + p.d) - 4 * p.ad,
+    4 * (p.a - p.ab - p.ac + p.bc), 4 * (p.a - p.ab - p.ad + p.bd),
+    4 * (p.a - p.ac - p.ad + p.cd)]
+
+lemma sum10 {α : Type*} [AddCommMonoid α] (f : Fin 10 → α) :
+    ∑ i, f i = f 0 + f 1 + f 2 + f 3 + f 4 + f 5 + f 6 + f 7 + f 8 + f 9 := by
+  simp only [Fin.sum_univ_castSucc, Fin.sum_univ_zero, zero_add]; rfl
+
+lemma mul_eq (p r : Ten) :
+    ∑ i, ∑ j, p.co i * r.co j * monoMul i j = p.mul r / 2520 := by
+  simp only [sum10, Ten.co, Ten.mul, monoMul, Matrix.cons_val]
+  ring
+
+/-- The integral over the reference tetrahedron of the product of two polynomials of degree 2. -/
+lemma integral_quad (p r : Ten) : ∫ q in DivTet.K0,
+    (∑ i, (p.co i : ℝ) * Poly3.ev (mono i) q) * (∑ j, (r.co j : ℝ) * Poly3.ev (mono j) q) =
+      (p.mul r / 2520 : ℚ) := by
+  have e : ∀ q : P3, (∑ i, (p.co i : ℝ) * Poly3.ev (mono i) q) *
+      (∑ j, (r.co j : ℝ) * Poly3.ev (mono j) q) = ∑ x : Fin 10 × Fin 10,
+        ((p.co x.1 : ℝ) * r.co x.2) * Poly3.ev (Poly3.mul (mono x.1) (mono x.2)) q := by
+    intro q
+    rw [Finset.sum_mul_sum, Fintype.sum_prod_type]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+    rw [Poly3.ev_mul]; ring
+  simp only [e]
+  rw [integral_finsetSum _ fun i _ => ((Poly3.continuous_ev
+    _).continuousOn.integrableOn_compact DivTet.K0_compact).const_mul _]
+  simp only [integral_const_mul, integral_K0, monoMul_int]
+  rw [Fintype.sum_prod_type, ← mul_eq]
+  push_cast
+  rfl
+
+/-- A polynomial of degree 2, on a tetrahedron, from its ten values. -/
+lemma ev_ten {p : List (List (List ℚ))} (h : isQuad p = true) (P0 P1 P2 P3' : ℚ × ℚ × ℚ)
+    (q : P3) : Poly3.ev p (DivTet.phi (pt P0) (pt P1) (pt P2) (pt P3') q) =
+      ∑ i, ((ten p P0 P1 P2 P3').co i : ℝ) * Poly3.ev (mono i) q := by
+  simp only [sum10, Ten.co, ten, mono, Matrix.cons_val, Poly3.ev, Poly2.ev, Poly.ev]
+  push_cast
+  simp only [valQuad_eq h, ev_isQuad h, half, pt, DivTet.phi, DivTet.L_apply, Prod.fst_add,
+    Prod.snd_add, Prod.smul_fst, Prod.smul_snd, Prod.fst_sub, Prod.snd_sub, smul_eq_mul]
+  push_cast
+  ring
+
+lemma J_sixVol (P0 P1 P2 Q3 : ℚ × ℚ × ℚ) :
+    J (pt P0) (pt P1) (pt P2) (pt Q3) = (sixVol P0 P1 P2 Q3 : ℝ) := by
+  simp only [J, DivTet.det3, cross, sixVol, pt, Prod.fst_sub, Prod.snd_sub]; push_cast; ring
+
 /-- **`intMul` is the integral of the product over the tetrahedron**, when `J > 0`. -/
 theorem integral_mul (p r : List (List (List ℚ))) {P0 P1 P2 Q3 : ℚ × ℚ × ℚ}
     (hJ : 0 < J (pt P0) (pt P1) (pt P2) (pt Q3)) :
     ∫ w in tet (pt P0) (pt P1) (pt P2) (pt Q3), Poly3.ev p w * Poly3.ev r w =
       intMul p r P0 P1 P2 Q3 := by
   unfold intMul
-  split_ifs with h
+  split_ifs with h h2
   · rw [Bool.and_eq_true] at h
     have a : ∀ {p : List (List (List ℚ))}, isLin p = true → ∀ q : P3,
         Poly3.ev p (DivTet.phi (pt P0) (pt P1) (pt P2) (pt Q3) q) =
@@ -288,11 +408,15 @@ theorem integral_mul (p r : List (List (List ℚ))) {P0 P1 P2 Q3 : ℚ × ℚ ×
       simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, Prod.fst_sub,
         Prod.snd_sub, smul_eq_mul]
       ring
-    have hv : J (pt P0) (pt P1) (pt P2) (pt Q3) = (sixVol P0 P1 P2 Q3 : ℝ) := by
-      simp only [J, DivTet.det3, cross, sixVol, pt, Prod.fst_sub, Prod.snd_sub]; push_cast; ring
     rw [DivTet.integral_tet hJ.ne', abs_of_pos hJ, integral_const_mul]
     simp only [a h.1, a h.2]
-    rw [integral_affine, hv]
+    rw [integral_affine, J_sixVol]
+    push_cast
+    ring
+  · rw [Bool.and_eq_true] at h2
+    rw [DivTet.integral_tet hJ.ne', abs_of_pos hJ, integral_const_mul]
+    simp only [ev_ten h2.1, ev_ten h2.2]
+    rw [integral_quad, J_sixVol]
     push_cast
     ring
   · rw [← integral_tet _ hJ]

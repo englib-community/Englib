@@ -47,7 +47,7 @@ checkers}: a solver, a planner, a verifier or a training program in any
 language writes a JSON certificate with exact numbers, and a small native
 program accepts it (a Lean value that contains a proof of the claim exists)
 or says what is wrong. The producer is never trusted. The development version
-that follows release 0.9.9 has 491
+that follows release 0.9.9 has 493
 kinds of certificate over 24 fields of engineering, about 327{,}000 lines of
 Lean with 7{,}750 theorems, no \code{sorry} and no \code{native\_decide}, and
 depends only on Lean's standard axioms. The checker is a 21\,MB program with
@@ -906,7 +906,7 @@ required compiling all imported Mathlib modules to object code (about
 
 \paragraph{The native checker (version 0.9.9).} Once the run-time code was
 separated from the theorems (Section~\ref{sec:design}), the checker became
-one native program of 21\,MB for all 491 kinds, built from about 3{,}000
+one native program of 21\,MB for all 493 kinds, built from about 3{,}000
 small modules. A small certificate is checked in a few hundredths of a
 second instead of 1.6\,s. The following times were measured on a shared
 machine with 32 cores, so they are indications. For the finite element
@@ -1117,7 +1117,7 @@ trusted base.
 
 \paragraph{Limitations.} The finite element bounds cover linear problems
 with linear elements, and need a balanced field that today our own producer
-computes. Large networks are out of reach of the exact proofs. Many of the 491 kinds check a formula with its range of
+computes. Large networks are out of reach of the exact proofs. Many of the 493 kinds check a formula with its range of
 validity and are only as good as the review of their statement against its
 source; a record of that review per kind is not yet complete. Run-time
 checking trusts Lean's compiler. Rules of design codes are present only
@@ -1125,8 +1125,8 @@ where a reviewed, cited text exists.
 
 \paragraph{Plan.} The documentation holds a plan to 2032
 (\code{docs/long-term-plan.md}) with the state of research it starts from.
-In short: \emph{simulation}: elasticity and heat over time on tetrahedra,
-meshes of a million elements, nonlinear materials and contact, reduced
+In short: \emph{simulation}, where elasticity and heat over time on tetrahedra
+are done: meshes of a million elements, nonlinear materials and contact, reduced
 models with a proved error. \emph{Dynamics}: reachable sets and barrier
 functions in a format that reachability tools can write, and recorded
 signals against timed requirements. \emph{Robotics}: exact rigid motions,

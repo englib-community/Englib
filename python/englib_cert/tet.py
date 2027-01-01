@@ -284,6 +284,7 @@ class _Mesh:
         self.fixed, self.given = fixed, given        # sets of faces
         self.exchange = exchange or {}               # {face: coefficient}
         self.n = len(tetrahedra)
+        self.factors = None                          # of the matrix of `_closest`, once known
         self.corner = [[P[nd] for nd in t] for t in tetrahedra]
         self.J = [_six_volumes(Q) for Q in self.corner]
         for k, J in enumerate(self.J):
@@ -390,6 +391,9 @@ class _Mesh:
         except ImportError:
             pass
         else:
+            if self.factors is not None:             # the same matrix as last time
+                lu, size = self.factors
+                return [float(v) for v in lu.solve(np.array(b + [v * size for v in res]))[:m]]
             at = {}
             for k in range(n):
                 ids = [self.face_id.get((k, i)) for i in range(4)]
@@ -407,7 +411,9 @@ class _Mesh:
             vals = [v if max(e) < m else v * size for e, v in at.items()]
             A = csc_matrix((vals, (rows, cols)), (m + n, m + n))
             with _one_thread():
-                sol = splu(A).solve(np.array(b + [v * size for v in res]))
+                lu = splu(A)
+                sol = lu.solve(np.array(b + [v * size for v in res]))
+            self.factors = lu, size
             return [float(v) for v in sol[:m]]
         guess, weight = [], []
         for at in self.faces:

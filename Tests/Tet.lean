@@ -6,7 +6,8 @@ Authors: Luca Dall'Olio
 import Englib
 
 /-!
-# Tests: finite elements on tetrahedra (`tet-error`, `elastic-tet-error`), and fractions
+# Tests: finite elements on tetrahedra (`tet-error`, `elastic-tet-error`,
+`tet-heat-error`), and fractions
 
 Checked when `Tests` is built (`lake build Tests` or `lake test`): `#guard` fails the build if
 its Boolean is `false`.
@@ -99,6 +100,48 @@ def elasticCert (u1 : String := "[1,0,0]") (s : String := "[1,0,0,0,0,0]")
 -- a stress `l = C α T` shifts the balance: the same strain, now without the force
 #guard elasticError (elasticCert (force := "[0,0,0]")
   (more := ",\"prestress\":[[1,0,0,0,0,0]]")) = ""
+
+/-! ### Heat over time (`tet-heat-error`)
+
+The same tetrahedron, insulated on all sides, with `m = 2` and a heat source `f = 1`: its
+temperature is `t / 2` everywhere. -/
+
+/-- The error of a refused certificate over time (empty if it passes), goals included. -/
+def heatError (s : String) : String :=
+  let r : Except String Unit := do
+    let c ← Englib.Run.fromJson? (α := TetHeatLit) (← Englib.Run.Json.parse s)
+    let V ← verifyTetHeat c
+    for g in c.goals.getD #[] do discard (verifyTetHeatGoal V "goal" g)
+  match r with
+  | .ok _ => ""
+  | .error e => e
+
+/-- The certificate, with the temperature at the times 0, 1 and 3. -/
+def heatCert (u : String := "[[0,0,0,0],[0.5,0.5,0.5,0.5],[1.5,1.5,1.5,1.5]]")
+    (times : String := "[0,1,3]") (initial : String := "0") (tol : String := "\"1/1000\"")
+    (more : String := "") : String :=
+  s!"\{\"kind\":\"tet-heat-error\",\"nodes\":[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],\
+  \"tetrahedra\":[[0,1,2,3]],\"m\":2,\"a\":1,\"f\":1,\"fixed\":[],\
+  \"insulated\":[[0,0],[0,1],[0,2],[0,3]],\"initial\":{initial},\"times\":{times},\"u\":{u},\
+  \"flow\":[[[0,0,0,0]],[[0,0,0,0]]],\"tol\":{tol}{more}}"
+
+/-- A goal: the average between two of the times. -/
+def average (first last : Nat) (lo hi : String) : String :=
+  s!",\"goals\":[\{\"weight\":[6],\"first\":{first},\"last\":{last},\"lo\":{lo},\"hi\":{hi}}]"
+
+#guard heatError heatCert = ""
+-- too warm at the last time: the heat does not balance
+#guard heatError (heatCert (u := "[[0,0,0,0],[0.5,0.5,0.5,0.5],[2,2,2,2]]")) ≠ ""
+-- time must grow, from 0
+#guard heatError (heatCert (times := "[0,1,1]")) ≠ ""
+#guard heatError (heatCert (times := "[1,2,4]")) ≠ ""
+-- the true start is 1 degree warmer: the error stays at m · volume = 1/3 (0.577² < 1/3 < 0.578²)
+#guard heatError (heatCert (initial := "1") (tol := "\"577/1000\"")) ≠ ""
+#guard heatError (heatCert (initial := "1") (tol := "\"578/1000\"")) = ""
+-- the average (weight 1 / volume) goes from 1/2 to 3/2 between the times 1 and 3
+#guard heatError (heatCert (more := average 1 2 "0.5" "1.5")) = ""
+#guard heatError (heatCert (more := average 1 2 "0.5" "1.4")) ≠ ""
+#guard heatError (heatCert (more := average 2 2 "1.5" "1.5")) = ""
 
 /-! ### The faster fractions agree with Lean's -/
 

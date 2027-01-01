@@ -197,7 +197,8 @@ gives the order.
 3. **Finite element bounds at useful sizes**: faster checks (17280 triangles in about 8 seconds on
    several cores: done for `tri-error`), tetrahedra (done: steady heat,
    `tet-error`; elasticity, with average displacements and average stresses over a small region,
-   `elastic-tet-error`; heat lost to the air, `exchange` in `tet-error`), next: heat over time, then nonlinear problems (arXiv:2602.01636).
+   `elastic-tet-error`; heat lost to the air, `exchange` in `tet-error`; heat over time,
+   `tet-heat-error`), next: nonlinear problems (arXiv:2602.01636).
 4. **Reachability and barrier certificates** for control and hybrid systems.
 5. **Recorded signals** checked against requirements with times (signal temporal logic): test logs, and
    models that are validated again while in service.

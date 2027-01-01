@@ -450,6 +450,7 @@ kind                                   producers
 ``switching-power``                    ``switching_power_certificate``
 ``testability``                        ``testability_certificate``
 ``tet-error``                          ``tet_error_certificate``
+``tet-heat-error``                     ``tet_heat_certificate``
 ``thermal-shock``                      ``thermal_shock_certificate``
 ``tolerance``                          ``linkage_variant``, ``tolerance_certificate``
 ``tool-room``                          ``tool_room_certificate``
@@ -1785,6 +1786,12 @@ from .tet import (  # noqa: F401
     tet_grid,
     tet_orient,
     tet_spread,
+)
+from .tet_heat import (  # noqa: F401
+    heat_times,
+    tet_average,
+    tet_heat_certificate,
+    tet_heat_fem,
 )
 from .therapy_checks import (  # noqa: F401
     bioprint_shear_certificate,

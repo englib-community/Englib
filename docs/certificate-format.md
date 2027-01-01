@@ -240,7 +240,7 @@ written for v0.1 (no `kind` field) remain valid.
 
 <!-- kinds:begin -->
 
-The 492 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 493 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -339,6 +339,7 @@ The 492 kinds, by the field of the module that checks them. Each page gives the 
 | `"sparse-system"` | the same for a large sparse symmetric model (finite elements, networks), with a rounded Cholesky factor | [Sparse system certificates](kinds/sparse-system.md) |
 | `"state-machine"` | a state machine with integer variables is deterministic, has no deadlock, and reaches every state | [State machines: deterministic, free of deadlock, every state reachable](kinds/state-machine.md) |
 | `"tet-error"` | the energy of the error of an approximate solution in a solid made of tetrahedra is at most `tol²` | [Tet-error certificates](kinds/tet-error.md) |
+| `"tet-heat-error"` | at every time after 0, the error in stored heat of a computed temperature in a solid made of tetrahedra is at most `tol²` | [Tet-heat-error certificates](kinds/tet-heat-error.md) |
 | `"tolerance"` | a weighted sum of parts with tolerances stays within limits | [Tolerance certificates](kinds/tolerance.md) |
 | `"trajectory"` | every true solution of a differential equation stays near a solver's path and within limits | [Trajectory certificates](kinds/trajectory.md) |
 | `"tree-ensemble-proof"` | for every input in a box, the outputs of an ensemble of decision trees meet linear claims, one output stays above another, or raising one input never lowers (or raises) an output | [Decision trees, random forests and boosted ensembles: claims for every input of a box](kinds/tree-ensemble-proof.md) |

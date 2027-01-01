@@ -54,8 +54,8 @@ divergence (Raviart–Thomas; when `c` is not 0, plus a part with no flow across
 average of `(u − u_h)²` on it. "Solution" has its usual meaning for this kind of equation (the
 *weak* form): `u` is continuous on each tetrahedron, its slope has finite energy, it takes the given
 values on the fixed faces, and `Σ ∫ (a ∇u · ∇v + c u v) = Σ ∫ f v + (the inflow weighted by v)` for
-every test function `v` that is 0 on the fixed faces (with the exchange on both sides). The slope of `u` may grow without limit near
-edges and corners. This is not a bound at each point.
+every test function `v` that is 0 on the fixed faces (with the exchange on both sides). The
+slope of `u` may grow without limit near edges and corners. This is not a bound at each point.
 
 **The mesh itself.** The checker also proves that no two tetrahedra overlap: for each pair of close
 ones it finds a plane with one of them on each side (`Englib/Core/FiniteElement/TetCover.lean`). So
@@ -84,7 +84,8 @@ prove that the dual problem has a solution.
 
 **Not covered yet**: heat lost by radiation, a film coefficient that depends on the temperature, a
 load that varies inside a tetrahedron, and elements other than linear ones.
-For displacements and stresses, see [`elastic-tet-error`](elastic-tet-error.md).
+For displacements and stresses, see [`elastic-tet-error`](elastic-tet-error.md); for a temperature
+that changes with time, [`tet-heat-error`](tet-heat-error.md).
 
 The Python producer: `tet_grid` cuts a grid of boxes into tetrahedra, `tet_fem` gives a linear
 finite element solution, `tet_error_certificate` builds the certificate from node values (its own, or
