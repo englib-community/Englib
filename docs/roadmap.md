@@ -439,6 +439,65 @@ Each line gives the next methods beyond what the field has today
   resource-constrained schedules with a proved lower bound), requirements coverage and
   hazard logs traced to evidence.
 
+## On site: what goes wrong, and what a check reports
+
+Errors found on a building site are costly because they are found late. For each problem below, a
+check should do four things: **detect** it, or say that the data cannot detect it; **reject** the
+result with the reason in words; **name** what is wrong (which measure, wall, delivery or step);
+and **propose a fix**. The tool outside Englib searches for the fix and the checker verifies it
+like any other claim, so a proposed fix is never applied unseen and never trusted. A check that
+passes states the smallest fault it would have caught, and never that a structure is safe.
+Limits that come from a standard or a contract are inputs with their issuer, edition and clause,
+reviewed before they are written into Englib.
+
+### Measuring and setting out (first)
+
+The kinds, in order: `linear-range` (what the measures force on any quantity, with free
+unknowns and ranges, and the smallest mistake that is always seen), `least-squares` (the adjusted
+values and their uncertainty), `minimal-conflict` (a smallest set of measures and assumptions
+that cannot all hold), `hypothesis-test` (an assumption rejected, or kept with the smallest
+departure that would have shown), then distances between points (not linear).
+
+| What goes wrong | Report and proposed fix | Today |
+|---|---|---|
+| A misread, swapped digits, a wrong unit (cm for mm) | the suspect measures; a corrected value that restores agreement, to be measured again | `robust` for closed formulas, `cone-program` for linear ranges |
+| A distance taken to the wrong face or point | as above, with the offset that would explain it | new |
+| An instrument out of calibration, a wrong reference point of a laser | the common offset or scale that explains the residuals; recalibrate | `calibration-chain`, `uncertainty-budget` |
+| Temperature or sag of a tape; a slope distance taken as horizontal | the correction with its range; apply it | `slope-reduction`, `curvature-correction` |
+| A corner not square, a wall not straight or not plumb, a floor not level, a varying thickness | the assumption rejected, with the departure the measures require | new: `hypothesis-test` |
+| Too few measures: a shape that can still move, or a mirror image that fits as well | the unknowns that are not fixed; which measure to add | new; `testability` has the same idea for tests |
+| A traverse or a levelling loop that does not close | the misclosure against the stated tolerance; the legs to repeat | `traverse`, `levelling-loop` |
+| Points mapped to the wrong system or a moved control point | the control points that land too far | `helmert-fit` |
+| Old and new campaigns mixed, a structure that moved between them | the measures that agree only within one date; split or measure again | new |
+
+### Building as designed
+
+| What goes wrong | Report and proposed fix | Today |
+|---|---|---|
+| As built differs from the drawing beyond tolerance | each element out of tolerance, by how much; the adjustment that keeps neighbours within theirs | `tolerance`, `dimension-chain` for drawings; new for surveys |
+| Errors that add up (storey heights, stairs, prefabricated parts that do not fit) | where the sum leaves its range; which part to change | `tolerance`, `fit` |
+| Two things in the same place (ducts, beams, reinforcement); too little clearance or cover | the two items and the overlap; a free position | new |
+| Quantities ordered or billed that do not match the geometry (area, volume, earth moved) | the item and the difference | `parcel-area`, `map-area`; new for volumes |
+
+### Materials, execution and safety
+
+| What goes wrong | Report and proposed fix | Today |
+|---|---|---|
+| Deliveries and test results that do not meet the specification (strength, grading, certificate of a bar or bolt) | the batch and the criterion it fails; where it was used | new: acceptance rules need a cited source |
+| Loading or removing props before concrete has gained strength | the earliest allowed time from temperature records | new: maturity, needs a cited model |
+| A lift outside the crane's chart, wind above the limit | the lift and the limit; a lighter split or a shorter reach | `lifts` |
+| Compaction, excavation, slopes and shoring outside design assumptions | the assumption that no longer holds; which design check to redo | `footing`, `retaining-wall`, `dry-slope` for the design; new for the link to records |
+| Steps done in the wrong order, or without the inspection that must come first | the step and the missing one; a valid order | `schedule` for durations; new for inspection points |
+| A change on site not carried into the calculations | the checks whose inputs changed, to be run again | new: certificates that name their inputs |
+| Movement or cracks growing over time | the reading from which the trend exceeds its limit | `conformal-shift-monitor` for model scores; new for measurements |
+
+### Records
+
+A claim is only as good as its inputs, so the checks of records come with each group above:
+duplicated or missing readings, units and dates that do not match, a result computed from a
+version of the drawing that is no longer current, and a report that quotes a number other than
+the one certified. Each names the record and refuses the result until it is corrected.
+
 ## Machine learning
 
 The claims worth checking about a learned model are of five kinds, and they need different
