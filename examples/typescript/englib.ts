@@ -365,7 +365,8 @@ export function assertProofs(dir: string): number {
 /** Verdicts of accepted certificates that are bad news: the certificate is right, and what it shows
  * is that something is wrong, or not decided. Those of docs/verdicts.json. */
 const BAD_NEWS: readonly string[] = ["ALARM", "ambiguous", "k-bounded", "mechanism",
-  "passive-with-shortage", "cannot-balance", "no-shakedown", "supercritical", "unsat-over-reals"];
+  "passive-with-shortage", "cannot-balance", "no-shakedown", "supercritical", "unsat-over-reals",
+  "requirement-violated"];
 
 function proved(r: Result, before = "", { verdict: expected }: Expected = {}): Result {
   if (!r.ok) throw new NotProvenError(r.kind ?? "", before + (r.error ?? "refused"));

@@ -209,7 +209,8 @@ gives the order.
    that hold only inside a region, disturbances and inputs, switching between modes, and reachable
    sets over a finite time.
 5. **Recorded signals** checked against requirements with times (signal temporal logic): test logs, and
-   models that are validated again while in service.
+   models that are validated again while in service (done: `signal-requirement`); next: past-time
+   operators, combinations of several signals, and logs checked as they arrive.
 6. **Proof formats of other tools**: VIPR for integer programs, then duals of semidefinite and
    second-order cone programs.
 7. **Uncertainty with a guarantee**: probability boxes, Monte Carlo with a confidence bound, Sobol' indices of

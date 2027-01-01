@@ -413,6 +413,7 @@ kind                                   producers
 ``settling-capture``                   ``settling_capture_certificate``
 ``shaft-strength``                     ``shaft_strength_certificate``
 ``shakedown``                          ``shakedown_certificate``
+``signal-requirement``                 ``signal_requirement_certificate``
 ``silo-pressure``                      ``silo_pressure_certificate``
 ``similitude``                         ``similitude_certificate``
 ``single-points``                      ``single_points_certificate``
@@ -1737,6 +1738,9 @@ from .ship import (  # noqa: F401
     hull_girder_certificate,
     trim_change_certificate,
     voyage_fuel_certificate,
+)
+from .signal_requirement import (  # noqa: F401
+    signal_requirement_certificate,
 )
 from .site_checks import (  # noqa: F401
     crew_duration_certificate,

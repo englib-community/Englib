@@ -151,6 +151,7 @@
 | `Core.Reliability.SinglePoint` | single points of failure in a fault tree | **an event listed causes the top event alone; with the claim, none does** |
 | `Core.Saturation` | saturation kinetics `a s / (K + s)` | bounds, monotonicity, half-saturation, inverse, double-reciprocal form |
 | `Core.Share` | a function over an array, its equal results computed and kept once | **equal to the plain map**, whatever the keys |
+| `Core.Signal.Temporal` | signal temporal logic on recorded signals, by samples or between them with a rate limit | **what the evaluation claims holds, or fails, for every signal within the bounds** |
 | `Core.SparseModel` | sparse models fitted to data from a library of candidate terms | **no model using only excluded terms fits** (Farkas); **irreducible** and **sparsest** models, checked exactly |
 | `Core.StateMachine` | state machines with integer variables, interval guards and affine assignments | **determinism, freedom from deadlock and reachability of every state**, each from a certificate checked in linear time |
 | `Core.Statistics.Binomial` | exact binomial tails `P(X ≤ k)`, their recurrence, Mathlib's binomial distribution | **`P(X ≤ k)` decreases as the failure probability grows**, so one exact value bounds every failure probability beyond it |

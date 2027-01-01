@@ -1,0 +1,1 @@
+- New kind `signal-requirement`: a requirement with times (signal temporal logic: always, eventually, until) holds or is violated on a recorded run. Proved for the samples, or, with rate limits, for every signal through them. Near-linear in the length of the log. Python: `signal_requirement_certificate`; example `stop_request.py`.

@@ -89,6 +89,7 @@ def badNews : List (String × String) := [
   ("cannot-balance", "no contact forces balance the loads: the bodies cannot stay at rest"),
   ("no-shakedown", "the structure never stops yielding when its loads keep coming back"),
   ("supercritical", "the chain reaction grows"),
+  ("requirement-violated", "the recorded run does not meet the requirement"),
   ("unsat-over-reals",
     "the property is about floating-point numbers, and it is shown for real numbers only")]
 

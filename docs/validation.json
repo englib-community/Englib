@@ -1610,6 +1610,9 @@
   "single-points": {
    "class": "proof"
   },
+  "signal-requirement": {
+   "class": "proof"
+  },
   "sliding-mode": {
    "class": "proof"
   },

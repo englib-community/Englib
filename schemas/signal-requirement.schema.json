@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/signal-requirement.schema.json",
+  "title": "Englib signal requirement: a requirement with times on a recorded run",
+  "description": "Structural shape only. Sizes, names and the verdict are checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "times",
+    "signals",
+    "requirement"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "signal-requirement"
+    },
+    "times": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "minItems": 1,
+      "description": "Sample times, increasing."
+    },
+    "signals": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "values"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          },
+          "rate": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "The most the signal changes per unit of time."
+          }
+        }
+      }
+    },
+    "requirement": {
+      "$ref": "#/$defs/formula"
+    },
+    "margin": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "By how much the signals keep, or miss, their limits."
+    }
+  },
+  "$defs": {
+    "formula": {
+      "type": "object",
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "enum": [
+            "atLeast",
+            "atMost",
+            "not",
+            "and",
+            "or",
+            "implies",
+            "always",
+            "eventually",
+            "until"
+          ]
+        },
+        "signal": {
+          "type": "string"
+        },
+        "value": {
+          "$ref": "common.schema.json#/$defs/rat"
+        },
+        "from": {
+          "$ref": "common.schema.json#/$defs/rat"
+        },
+        "to": {
+          "$ref": "common.schema.json#/$defs/rat"
+        },
+        "of": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/formula"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/formula"
+              },
+              "minItems": 1
+            }
+          ]
+        },
+        "if": {
+          "$ref": "#/$defs/formula"
+        },
+        "then": {
+          "$ref": "#/$defs/formula"
+        },
+        "hold": {
+          "$ref": "#/$defs/formula"
+        },
+        "reach": {
+          "$ref": "#/$defs/formula"
+        }
+      }
+    }
+  }
+}

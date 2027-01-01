@@ -512,6 +512,8 @@ public import Englib.Cert.Core.Reliability.FaultTree
 public import Englib.Cert.Core.Reliability.FaultTree.Meaning
 public import Englib.Cert.Core.Reliability.Hierarchy
 public import Englib.Cert.Core.Reliability.Hierarchy.Meaning
+public import Englib.Cert.Core.Signal.Requirement
+public import Englib.Cert.Core.Signal.Requirement.Meaning
 public import Englib.Cert.Core.SparseModel
 public import Englib.Cert.Core.SparseModel.Meaning
 public import Englib.Cert.Core.StateMachine
@@ -1540,6 +1542,8 @@ public import Englib.Core.Saturation
 public import Englib.Core.Saturation.Defs
 public import Englib.Core.Share
 public import Englib.Core.Share.Defs
+public import Englib.Core.Signal.Temporal
+public import Englib.Core.Signal.Temporal.Defs
 public import Englib.Core.SparseModel
 public import Englib.Core.SparseModel.Defs
 public import Englib.Core.StateMachine

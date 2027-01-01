@@ -258,6 +258,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is a nonlinear system (polynomial forces, a hardening spring) stable, and how far can its states go? [`sos_lyapunov.py`](../examples/python/sos_lyapunov.py)
 - Where is a nonlinear system stable (a softening spring near rest), and is a system that moves in steps with polynomial updates stable? [`sos_region.py`](../examples/python/sos_region.py)
 - Can a controller get stuck, choose between two actions, or never reach a state? [`state_machine_tank.py`](../examples/python/state_machine_tank.py)
+- Did the machine stop within two seconds of the button, also between two log entries? [`stop_request.py`](../examples/python/stop_request.py)
 
 ## Cars
 

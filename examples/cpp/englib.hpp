@@ -568,7 +568,8 @@ namespace detail {
 inline const std::set<std::string> badNews = {"ALARM", "ambiguous", "k-bounded", "mechanism",
                                               "passive-with-shortage", "cannot-balance",
                                               "no-shakedown", "supercritical",
-                                              "unsat-over-reals"};
+                                              "unsat-over-reals",
+                                              "requirement-violated"};
 
 /// Throws NotProven unless the certificate is accepted, with the verdict expected, or without one
 /// with a verdict that is not bad news. `before` is put before the reason.

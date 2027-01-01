@@ -413,6 +413,7 @@
         "settling-capture",
         "shaft-strength",
         "shakedown",
+        "signal-requirement",
         "silo-pressure",
         "similitude",
         "single-points",
@@ -6596,6 +6597,21 @@
       },
       "then": {
         "$ref": "shakedown.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "signal-requirement"
+          }
+        }
+      },
+      "then": {
+        "$ref": "signal-requirement.schema.json"
       }
     },
     {

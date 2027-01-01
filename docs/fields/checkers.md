@@ -401,6 +401,8 @@
 | `Cert.Core.Reliability.FaultTree` | [`"fault-tree"`](../kinds/fault-tree.md) |
 | `Cert.Core.Reliability.Hierarchy.Meaning` | Capacity design: what a verified certificate means |
 | `Cert.Core.Reliability.Hierarchy` | [`"capacity-design"`](../kinds/capacity-design.md) |
+| `Cert.Core.Signal.Requirement.Meaning` | Signal requirements: what a verified one means |
+| `Cert.Core.Signal.Requirement` | [`"signal-requirement"`](../kinds/signal-requirement.md) |
 | `Cert.Core.SparseModel.Meaning` | Sparse model certificates: what a verified one means |
 | `Cert.Core.SparseModel` | [`"sparse-model"`](../kinds/sparse-model.md) |
 | `Cert.Core.StateMachine.Meaning` | State machines: what a verified certificate means |

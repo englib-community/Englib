@@ -1,0 +1,1 @@
+{"kind":"signal-requirement","times":[0,1,2,3],"signals":[{"name":"stop","values":[0,1,1,1]},{"name":"speed","values":[2,2,"1/20",0]}],"requirement":{"op":"always","from":0,"to":5,"of":{"op":"implies","if":{"op":"atLeast","signal":"stop","value":1},"then":{"op":"eventually","from":0,"to":2,"of":{"op":"atMost","signal":"speed","value":"1/10"}}}}}
