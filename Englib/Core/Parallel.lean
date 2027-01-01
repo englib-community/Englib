@@ -31,8 +31,8 @@ The order of the sum is kept (chunk by chunk), so an exact sum gives the same fr
 * `Par.flatten_chunks`: the chunks, put back together, give the list.
 * `Par.sum_eq`, `Par.sum_range`: **`Par.sum` is the plain sum**.
 * `Par.all_eq`: **`Par.all` is the plain check**.
-* `Par.near_eq`, `Par.near3_eq`, `Par.near4_eq`: a table with a private copy of a few entries,
-  which keeps the cores from waiting for each other, is the table itself.
+* `Par.near_eq`, `Par.near3_eq`, `Par.near4_eq`, `Par.near6_eq`: a table with a private copy of a
+  few entries, which keeps the cores from waiting for each other, is the table itself.
 
 ## Tags
 
@@ -115,6 +115,10 @@ theorem near3_eq {α : Type*} (k : ℕ) (f : ℕ → Fin 3 → α) : (near3 k f)
 /-- **`near4` is the table itself.** -/
 theorem near4_eq {α : Type*} (k : ℕ) (f : ℕ → ℕ → α) : (near4 k f).get = f := by
   funext i j; unfold near4 Near4.get; dsimp only; split_ifs <;> simp_all
+
+/-- **`near6` is the table itself.** -/
+theorem near6_eq {α : Type*} (k : ℕ) (f : ℕ → ℕ → α) : (near6 k f).get = f := by
+  funext i j; unfold near6 Near6.get; dsimp only; split_ifs <;> simp_all
 
 end Par
 

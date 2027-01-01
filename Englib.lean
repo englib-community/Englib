@@ -409,6 +409,8 @@ public import Englib.Cert.Core.FiniteElement.BrickError
 public import Englib.Cert.Core.FiniteElement.BrickError.Meaning
 public import Englib.Cert.Core.FiniteElement.ElasticBrickError
 public import Englib.Cert.Core.FiniteElement.ElasticBrickError.Meaning
+public import Englib.Cert.Core.FiniteElement.ElasticTetError
+public import Englib.Cert.Core.FiniteElement.ElasticTetError.Meaning
 public import Englib.Cert.Core.FiniteElement.ElasticTriError
 public import Englib.Cert.Core.FiniteElement.ElasticTriError.Meaning
 public import Englib.Cert.Core.FiniteElement.MeshQuality
@@ -1310,6 +1312,10 @@ public import Englib.Core.FiniteElement.DivTet
 public import Englib.Core.FiniteElement.DivTri
 public import Englib.Core.FiniteElement.ElasBrick
 public import Englib.Core.FiniteElement.ElasBrick.Defs
+public import Englib.Core.FiniteElement.ElasTet
+public import Englib.Core.FiniteElement.ElasTet.Defs
+public import Englib.Core.FiniteElement.ElasTetGoal
+public import Englib.Core.FiniteElement.ElasTetGoal.Defs
 public import Englib.Core.FiniteElement.ElasTri
 public import Englib.Core.FiniteElement.ElasTri.Defs
 public import Englib.Core.FiniteElement.ElasTriLower

@@ -16,6 +16,7 @@ counterclockwise. Side ``i`` of a triangle goes from its corner ``i`` to corner 
 from __future__ import annotations
 
 import math
+from contextlib import nullcontext
 from fractions import Fraction
 
 from ._common import read_fraction, _GAUSS4, _grid, _rat
@@ -47,6 +48,18 @@ def _solve(A, b):
 _FULL_MATRIX = 500
 
 
+def _one_thread():
+    """Hold the linear algebra library to one thread, if ``threadpoolctl`` is installed. The sparse
+    solver makes many small calls to it, and with many threads these wait for each other: 75 s
+    instead of 8 s on a machine with 32 processors. Without ``threadpoolctl``, set the environment
+    variable ``OPENBLAS_NUM_THREADS=1`` before Python starts."""
+    try:
+        from threadpoolctl import threadpool_limits
+    except ImportError:
+        return nullcontext()
+    return threadpool_limits(1)
+
+
 def _solve_rows(rows, b):
     """Solve a symmetric positive definite system in floats. ``rows[r]`` is a dict ``{column:
     value}`` of the entries that are not 0. Large systems: scipy's sparse solver if it is installed,
@@ -65,7 +78,8 @@ def _solve_rows(rows, b):
         return _conjugate_gradients(rows, b)
     at = [(r, s, v) for r, row in enumerate(rows) for s, v in row.items()]
     A = csc_matrix(([v for _, _, v in at], ([r for r, _, _ in at], [s for _, s, _ in at])), (n, n))
-    return [float(v) for v in spsolve(A, b)]
+    with _one_thread():
+        return [float(v) for v in spsolve(A, b)]
 
 
 def _conjugate_gradients(rows, b, rel=1e-13):

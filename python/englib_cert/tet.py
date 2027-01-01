@@ -27,7 +27,7 @@ import math
 from fractions import Fraction
 
 from ._common import _GAUSS4, _grid, _rat, read_fraction
-from .tri import _solve_rows
+from .tri import _one_thread, _solve_rows
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
 __all__ = [
@@ -352,7 +352,8 @@ class _Mesh:
             rows, cols = zip(*at)
             vals = [v if max(e) < m else v * size for e, v in at.items()]
             A = csc_matrix((vals, (rows, cols)), (m + n, m + n))
-            sol = splu(A).solve(np.array(b + [v * size for v in res]))
+            with _one_thread():
+                sol = splu(A).solve(np.array(b + [v * size for v in res]))
             return [float(v) for v in sol[:m]]
         guess, weight = [], []
         for at in self.faces:

@@ -195,9 +195,9 @@ gives the order.
    Abaqus and CalculiX (`.inp`: meshes, sets and surfaces done for plane triangles and for tetrahedra,
    `inp_triangles`, `inp_tetrahedra`; next: their result files); then FEniCS, and later FMI and SSP Traceability. An importer is a producer: it is never trusted.
 3. **Finite element bounds at useful sizes**: faster checks (17280 triangles in about 8 seconds on
-   several cores: done for `tri-error`), tetrahedra (steady heat done: `tet-error`; next:
-   elasticity, heat lost to the air), stresses over a small region,
-   heat over time, then nonlinear problems (arXiv:2602.01636).
+   several cores: done for `tri-error`), tetrahedra (done: steady heat,
+   `tet-error`; elasticity, with average displacements and average stresses over a small region,
+   `elastic-tet-error`; next: heat lost to the air), heat over time, then nonlinear problems (arXiv:2602.01636).
 4. **Reachability and barrier certificates** for control and hybrid systems.
 5. **Recorded signals** checked against requirements with times (signal temporal logic): test logs, and
    models that are validated again while in service.

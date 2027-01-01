@@ -164,6 +164,7 @@
         "eirp-limit",
         "elastic-brick-error",
         "elastic-strain",
+        "elastic-tet-error",
         "elastic-tri-error",
         "electrowinning-mass",
         "end-of-life",
@@ -2855,6 +2856,21 @@
       },
       "then": {
         "$ref": "elastic-strain.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "elastic-tet-error"
+          }
+        }
+      },
+      "then": {
+        "$ref": "elastic-tet-error.schema.json"
       }
     },
     {

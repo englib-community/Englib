@@ -240,7 +240,7 @@ written for v0.1 (no `kind` field) remain valid.
 
 <!-- kinds:begin -->
 
-The 491 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 492 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -273,6 +273,7 @@ The 491 kinds, by the field of the module that checks them. Each page gives the 
 | `"dlti-switched-lyapunov"` | `x[k+1] = A_{s(k)} x[k]` is stable for every switching sequence | [Switched-system certificates](kinds/dlti-switched-lyapunov.md) |
 | `"dt-sos-lyapunov"` | a polynomial map `x[k+1] = f(x[k])` is stable, globally or in a region | [Sum-of-squares certificates for polynomial maps in discrete time](kinds/dt-sos-lyapunov.md) |
 | `"elastic-brick-error"` | the energy of the error of an approximate displacement of a 3D elastic solid made of bricks is at most `tol²` | [Elastic-brick-error certificates](kinds/elastic-brick-error.md) |
+| `"elastic-tet-error"` | the energy of the error of a finite element solution of 3D elasticity on tetrahedra is at most `tol²` | [Elastic-tet-error certificates](kinds/elastic-tet-error.md) |
 | `"elastic-tri-error"` | the energy of the error of an approximate displacement of a plane elastic body on a mesh of triangles is at most `tol²` | [Elastic-tri-error certificates](kinds/elastic-tri-error.md) |
 | `"equations"` | a system of equations has exactly one solution in a box, for every value of its parameters | [Equations certificates](kinds/equations.md) |
 | `"error-accumulation"` | an error carried from step to step of a repeated computation, amplified by at most `L` and increased by at most `δ` at each step, stays within a bound | [Error accumulation certificates](kinds/error-accumulation.md) |

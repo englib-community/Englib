@@ -298,6 +298,8 @@
 | `Cert.Core.FiniteElement.BrickError` | [`"brick-error"`](../kinds/brick-error.md) |
 | `Cert.Core.FiniteElement.ElasticBrickError.Meaning` | ElasticBrickError: what a verified one means |
 | `Cert.Core.FiniteElement.ElasticBrickError` | [`"elastic-brick-error"`](../kinds/elastic-brick-error.md) |
+| `Cert.Core.FiniteElement.ElasticTetError.Meaning` | ElasticTetError: what a verified one means |
+| `Cert.Core.FiniteElement.ElasticTetError` | [`"elastic-tet-error"`](../kinds/elastic-tet-error.md) |
 | `Cert.Core.FiniteElement.ElasticTriError.Meaning` | ElasticTriError: what a verified one means |
 | `Cert.Core.FiniteElement.ElasticTriError` | [`"elastic-tri-error"`](../kinds/elastic-tri-error.md) |
 | `Cert.Core.FiniteElement.MeshQuality.Meaning` | What a verified `mesh-quality` certificate means |

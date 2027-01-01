@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 import Englib
 
 /-!
-# Tests: finite elements on tetrahedra (`tet-error`), and the faster fractions
+# Tests: finite elements on tetrahedra (`tet-error`, `elastic-tet-error`), and fractions
 
 Checked when `Tests` is built (`lake build Tests` or `lake test`): `#guard` fails the build if
 its Boolean is `false`.
@@ -44,6 +44,44 @@ def cert (u : String := "[0,1,0,0]") (flow : String := "[[\"1/2\",\"-1/2\",0,0]]
 #guard error (cert (flow := "[[\"1/2\",0,\"-1/2\",0]]")) ≠ ""
 -- corners in the wrong order
 #guard error (cert (corners := "[1,0,2,3]")) ≠ ""
+
+/-! ### Elasticity (`elastic-tet-error`)
+
+The same tetrahedron, with the stiffness 1 (the identity). The true displacement is `(x, 0, 0)`,
+given on the three faces through the origin: the stress is 1 along `x`, and pulls with the force
+`(1/2, 0, 0)` on face 0. -/
+
+/-- The error of a refused certificate (empty if it passes). -/
+def elasticError (s : String) : String := match verifyElasticTetJson s with
+  | .ok _ => ""
+  | .error e => e
+
+/-- A certificate for the tetrahedron: node displacements, stress at each corner, and more. -/
+def elasticCert (u1 : String := "[1,0,0]") (s : String := "[1,0,0,0,0,0]")
+    (c11 : String := "1") (force : String := "[\"1/2\",0,0]") (parts : String := "xyz")
+    (more : String := "") : String :=
+  s!"\{\"kind\":\"elastic-tet-error\",\"nodes\":[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],\
+  \"tetrahedra\":[[0,1,2,3]],\"materials\":[[[{c11},0,0,0,0,0],[0,1,0,0,0,0],[0,0,1,0,0,0],\
+  [0,0,0,1,0,0],[0,0,0,0,1,0],[0,0,0,0,0,1]]],\"u\":[[0,0,0],{u1},[0,0,0],[0,0,0]],\
+  \"stress\":[[{s},{s},{s},{s}]],\"fixed\":[\{\"faces\":[[0,1],[0,2],[0,3]],\
+  \"parts\":\"{parts}\",\"slope\":[[1,0,0],[0,0,0],[0,0,0]]}],\
+  \"forces\":[\{\"face\":[0,0],\"value\":{force}}],\"tol\":\"1/1000\"{more}}"
+
+#guard elasticError elasticCert = ""
+-- a wrong displacement, a stress that does not carry the force, a wrong force
+#guard elasticError (elasticCert (u1 := "[2,0,0]")) ≠ ""
+#guard elasticError (elasticCert (s := "[2,0,0,0,0,0]")) ≠ ""
+#guard elasticError (elasticCert (force := "[\"1/3\",0,0]")) ≠ ""
+-- a stress in balance that is far from `C ε`: the bound is too small
+#guard elasticError (elasticCert (s := "[1,1,0,-1,0,0]") (force := "[\"1/2\",0,0]")) ≠ ""
+#guard elasticError (elasticCert (s := "[2,0,0,0,0,-1]") (force := "[\"1/2\",\"-1/2\",0]")) ≠ ""
+-- a stiffness that is not positive, a part with an unknown name, a face that is listed twice
+#guard elasticError (elasticCert (c11 := "-1")) ≠ ""
+#guard elasticError (elasticCert (parts := "xyw")) ≠ ""
+#guard elasticError (elasticCert (more := ",\"free\":[[0,0]]")) ≠ ""
+-- a stress `l = C α T` shifts the balance: the same strain, now without the force
+#guard elasticError (elasticCert (force := "[0,0,0]")
+  (more := ",\"prestress\":[[1,0,0,0,0,0]]")) = ""
 
 /-! ### The faster fractions agree with Lean's -/
 

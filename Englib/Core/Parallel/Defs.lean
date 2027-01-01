@@ -123,6 +123,36 @@ structure Near4 (α : Type u) where
 @[noinline] def near4 {α : Type u} (k : Nat) (f : Nat → Nat → α) : Near4 α :=
   ⟨k, f k 0, f k 1, f k 2, f k 3, f⟩
 
+/-- A table with several entries per piece, and a copy of the first six of piece `k`. -/
+structure Near6 (α : Type u) where
+  /-- Which piece is copied. -/
+  k : Nat
+  /-- Entry 0. -/
+  v0 : α
+  /-- Entry 1. -/
+  v1 : α
+  /-- Entry 2. -/
+  v2 : α
+  /-- Entry 3. -/
+  v3 : α
+  /-- Entry 4. -/
+  v4 : α
+  /-- Entry 5. -/
+  v5 : α
+  /-- The table. -/
+  f : Nat → Nat → α
+
+/-- Entry `j` of piece `i`, from the copy if possible. -/
+@[noinline] def Near6.get {α : Type u} (L : Near6 α) (i j : Nat) : α :=
+  if i = L.k then
+    if j = 0 then L.v0 else if j = 1 then L.v1 else if j = 2 then L.v2
+    else if j = 3 then L.v3 else if j = 4 then L.v4 else if j = 5 then L.v5 else L.f i j
+  else L.f i j
+
+/-- The table `f`, with the first six entries of piece `k` at hand. -/
+@[noinline] def near6 {α : Type u} (k : Nat) (f : Nat → Nat → α) : Near6 α :=
+  ⟨k, f k 0, f k 1, f k 2, f k 3, f k 4, f k 5, f⟩
+
 end Par
 
 end Englib

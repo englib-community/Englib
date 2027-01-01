@@ -624,6 +624,9 @@
   "elastic-strain": {
    "class": "law"
   },
+  "elastic-tet-error": {
+   "class": "proof"
+  },
   "elastic-tri-error": {
    "class": "proof"
   },

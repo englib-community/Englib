@@ -77,8 +77,8 @@ proves:** for every solution `u` of the model and every solution of the dual pro
 prove that the dual problem has a solution.
 
 **Not covered yet**: a surface that loses heat to the air at a rate that depends on its temperature
-(convection), a load that varies inside a tetrahedron, elements other than linear ones, and
-stresses.
+(convection), a load that varies inside a tetrahedron, and elements other than linear ones.
+For displacements and stresses, see [`elastic-tet-error`](elastic-tet-error.md).
 
 The Python producer: `tet_grid` cuts a grid of boxes into tetrahedra, `tet_fem` gives a linear
 finite element solution, `tet_error_certificate` builds the certificate from node values (its own, or

@@ -319,7 +319,7 @@ claim of the roadmap.
 
 **S-1 to S-8: 2027**
 
-- **S-1. Elasticity on tetrahedra**, with the importers of meshes (`.inp`, `.vtu`) and result files.
+- **S-1. Elasticity on tetrahedra** (done: `elastic-tet-error`), with the importers of meshes (`.inp`, `.vtu`) and result files.
 - **S-2. Heat lost to the air** (convection), and heat over time with a bound at every time.
 - **S-3. Stresses over a small region**: a proved range for the average stress where it matters.
 - **S-4. Higher-order elements and curved boundaries**: the difference between the mesh and the drawing as

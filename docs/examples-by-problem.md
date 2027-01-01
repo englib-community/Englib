@@ -484,6 +484,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - How far can an 8-bit network be from the original, and does it keep its answers? [`integer_cnn_gap.py`](../examples/python/integer_cnn_gap.py)
 - How far can a measurement error move the score of a network with pooling? [`leaky_maxpool_graph.py`](../examples/python/leaky_maxpool_graph.py)
 - Is a floating-point answer close enough to the exact one? [`linear_system.py`](../examples/python/linear_system.py)
+- How far does a loaded bracket bend? [`loaded_bracket.py`](../examples/python/loaded_bracket.py)
 - Is the source term of a manufactured solution right, and does the code reach its order? [`manufactured_solution.py`](../examples/python/manufactured_solution.py)
 - Is any element of my mesh inverted or badly shaped? [`mesh_quality.py`](../examples/python/mesh_quality.py)
 - Does a code reach its formal order, and how large is the numerical error of a result? [`mesh_study.py`](../examples/python/mesh_study.py)

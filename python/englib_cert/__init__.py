@@ -164,6 +164,7 @@ kind                                   producers
 ``eirp-limit``                         ``eirp_limit_certificate``
 ``elastic-brick-error``                ``elastic_brick_error_certificate``
 ``elastic-strain``                     ``elastic_strain_certificate``
+``elastic-tet-error``                  ``elastic_tet_error_certificate``
 ``elastic-tri-error``                  ``elastic_tri_error_certificate``
 ``electrowinning-mass``                ``electrowinning_mass_certificate``
 ``end-of-life``                        ``end_of_life_certificate``
@@ -1045,6 +1046,12 @@ from .elastic_brick import (  # noqa: F401
     elastic_brick_faces,
     elastic_brick_fem,
     elastic_isotropic,
+)
+from .elastic_tet import (  # noqa: F401
+    elastic_tet_error_certificate,
+    elastic_tet_fem,
+    elastic_tet_goal,
+    elastic_tet_spread,
 )
 from .electrical import (  # noqa: F401
     Branch,

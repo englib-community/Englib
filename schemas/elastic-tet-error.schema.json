@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/elastic-tet-error.schema.json",
+  "title": "Englib elastic-tet-error certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "nodes",
+    "tetrahedra",
+    "materials",
+    "u",
+    "stress",
+    "fixed",
+    "tol"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "elastic-tet-error"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      }
+    },
+    "tetrahedra": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minItems": 4,
+        "maxItems": 4
+      },
+      "minItems": 1
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "minItems": 6,
+          "maxItems": 6
+        },
+        "minItems": 6,
+        "maxItems": 6
+      },
+      "minItems": 1
+    },
+    "material": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "b": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "bCells": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      }
+    },
+    "prestress": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        },
+        "minItems": 6,
+        "maxItems": 6
+      }
+    },
+    "u": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      }
+    },
+    "stress": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "minItems": 6,
+          "maxItems": 6
+        },
+        "minItems": 4,
+        "maxItems": 4
+      }
+    },
+    "fixed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "faces",
+          "parts"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "faces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/face"
+            }
+          },
+          "parts": {
+            "type": "string",
+            "pattern": "^[xyz]+$"
+          },
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "slope": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        }
+      }
+    },
+    "forces": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/faceVector"
+      }
+    },
+    "free": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/face"
+      }
+    },
+    "tol": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "goal": {
+      "type": "object",
+      "required": [
+        "z",
+        "stress",
+        "tol",
+        "lo",
+        "hi"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "volumeWeight": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "strainWeight": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 6,
+            "maxItems": 6
+          }
+        },
+        "stressWeight": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 6,
+            "maxItems": 6
+          }
+        },
+        "faceWeight": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/faceVector"
+          }
+        },
+        "z": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "stress": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              },
+              "minItems": 6,
+              "maxItems": 6
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        },
+        "tol": {
+          "$ref": "common.schema.json#/$defs/rat"
+        },
+        "lo": {
+          "$ref": "common.schema.json#/$defs/rat"
+        },
+        "hi": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "face": {
+      "description": "A face, as [tetrahedron, face]; face i is opposite corner i.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "faceVector": {
+      "description": "Three numbers on a face, along x, y and z.",
+      "type": "object",
+      "required": [
+        "face",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "face": {
+          "$ref": "#/$defs/face"
+        },
+        "value": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    }
+  }
+}
