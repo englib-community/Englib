@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: A question or an idea
+    url: https://github.com/englib-community/Englib/discussions
+    about: Ask here when it is not yet a bug or a precise proposal.
   - name: Documentation and API reference
     url: https://englib-community.github.io/Englib/
     about: Guides, certificate formats and the API reference of every module.

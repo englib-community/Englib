@@ -14,7 +14,25 @@ that can occur". Englib checks this again with exact fractions, by rules that ar
 
 You need no Lean to use it. It is free, and it runs on your machine.
 
-## One example
+## Which of these results is right?
+
+Eight programs solve the same problem: how warm does a plate get under a heater? Each runs without a warning and
+draws a smooth temperature field. One is right; each of the others has a single mistake that people do make.
+
+| Program | Reported | Usual mesh refinement study | Englib |
+|---|---|---|---|
+| right | 58.80 K | accepted | **proved within 1 %** |
+| the support is soft, meant to be stiff | 60.46 K | accepted | **proved at least 2.0 % off** |
+| wrong alloy in one strip | 60.88 K | accepted | **proved at least 3.0 % off** |
+| heater area converted from rounded square inches | 57.86 K | accepted | **proved at least 1.4 % off** |
+| the value at the centre reported as the average | 60.89 K | accepted | **proved at least 3.3 % off** |
+
+A refinement study asks whether the mesh is fine enough for the equations that the program solves. Englib compares
+the result with the problem **as you specified it**, and proves a range that holds the exact answer, whatever the
+program did. We wrote these programs and chose their mistakes: it shows how the method works, not how often it finds
+one. [All eight programs, and how to add your own](benchmarks/solver-results/README.md).
+
+## A first check in Python
 
 Is this steel beam (IPE 300, section modulus 557 cm³) strong enough, for every load from 20 to 25 kN/m and every span from 5.8 to 6.2 m?
 
@@ -216,6 +234,9 @@ To build Englib itself, follow the [tutorial](docs/tutorial.md#1-install).
 Englib wants engineers and experts of proofs to work together. Engineers bring models, assumptions and real work; this
 needs no Lean. Experts of Lean bring proofs and tools. See [CONTRIBUTING.md](CONTRIBUTING.md) and the
 [Code of Conduct](CODE_OF_CONDUCT.md).
+
+Questions, ideas and what you would like to check: [GitHub Discussions](https://github.com/englib-community/Englib/discussions).
+To measure how well a program or a model proves statements about engineering: [benchmarks](benchmarks/README.md).
 
 Did you find a statement that could mislead somebody? Open an issue with the label **`soundness`**: it has the highest
 priority.
