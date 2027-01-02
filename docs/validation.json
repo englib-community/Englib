@@ -474,6 +474,9 @@
   "deadweight": {
    "class": "law"
   },
+  "demand-failure-probability": {
+   "class": "proof"
+  },
   "derating": {
    "class": "compliance"
   },

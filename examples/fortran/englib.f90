@@ -866,7 +866,8 @@ contains
       case ('ALARM', 'ambiguous', 'k-bounded', 'mechanism', 'passive-with-shortage', &
             'cannot-balance', 'no-shakedown', 'supercritical', 'unsat-over-reals', &
             'requirement-violated', 'infeasible', &
-            'limits-in-conflict', 'hypothesis-rejected')
+            'limits-in-conflict', 'hypothesis-rejected', &
+            'probability-too-high')
         call finish(englib_not_proven, what // ' (' // rs(i)%kind // ') is right, and its ' // &
                     'verdict is "' // rs(i)%verdict // '" (if you expect this, add verdict="' // &
                     rs(i)%verdict // '")', stat, errmsg)

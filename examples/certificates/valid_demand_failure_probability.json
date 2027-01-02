@@ -1,0 +1,42 @@
+{
+ "kind": "demand-failure-probability",
+ "groups": [
+  {
+   "name": "pressure sensors",
+   "channels": 3,
+   "needed": 2,
+   "undetected": 1e-06,
+   "detected": 4e-06,
+   "beta": 0.05,
+   "betaDetected": 0.02,
+   "testInterval": 8760,
+   "repair": 8,
+   "restore": 8
+  },
+  {
+   "name": "logic unit",
+   "channels": 1,
+   "needed": 1,
+   "undetected": 5e-08,
+   "detected": 0,
+   "beta": 0,
+   "betaDetected": 0,
+   "testInterval": 8760,
+   "repair": 8,
+   "restore": 0
+  },
+  {
+   "name": "valves",
+   "channels": 2,
+   "needed": 1,
+   "undetected": 3e-06,
+   "detected": 0,
+   "beta": 0.05,
+   "betaDetected": 0,
+   "testInterval": 8760,
+   "repair": 24,
+   "restore": 0
+  }
+ ],
+ "atMost": 0.0013797523179648
+}

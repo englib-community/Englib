@@ -210,6 +210,7 @@ public import Englib.Cert.Core.Probability.Sobol
 public import Englib.Cert.Core.Reliability.Exceedance
 public import Englib.Cert.Core.Reliability.FaultTree
 public import Englib.Cert.Core.Reliability.Hierarchy
+public import Englib.Cert.Core.Reliability.ProofTest
 public import Englib.Cert.Core.Signal.Requirement
 public import Englib.Cert.Core.SparseModel
 public import Englib.Cert.Core.StateMachine
@@ -714,6 +715,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.CoreReliabilityExceedance.kinds,
   Englib.Cert.Kinds.CoreReliabilityFaultTree.kinds,
   Englib.Cert.Kinds.CoreReliabilityHierarchy.kinds,
+  Englib.Cert.Kinds.CoreReliabilityProofTest.kinds,
   Englib.Cert.Kinds.CoreSignalRequirement.kinds,
   Englib.Cert.Kinds.CoreSparseModel.kinds,
   Englib.Cert.Kinds.CoreStateMachine.kinds,

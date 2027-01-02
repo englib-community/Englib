@@ -85,6 +85,7 @@ def badNews : List (String × String) := [
     "the bounds of k have 1 between them: neither subcritical nor supercritical is shown"),
   ("hypothesis-rejected",
     "a supposition about the object (square, straight, equal) is contradicted by the measures"),
+  ("probability-too-high", "the probability of failure is above the stated value"),
   ("limits-in-conflict", "some measures and assumptions cannot all be true"),
   ("mechanism", "the structure cannot carry some load"),
   ("passive-with-shortage",

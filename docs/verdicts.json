@@ -4,6 +4,7 @@
   "ALARM": "a change was found in the data of a model in service",
   "ambiguous": "the grammar has a string with two readings",
   "cannot-balance": "no contact forces balance the loads: the bodies cannot stay at rest",
+  "probability-too-high": "the probability of failure is above the stated value",
   "requirement-violated": "the recorded run does not meet the requirement",
   "infeasible": "no point satisfies the constraints: there is no plan",
   "k-bounded": "the bounds of k have 1 between them: neither subcritical nor supercritical is shown",

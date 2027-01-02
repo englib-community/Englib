@@ -401,6 +401,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - How likely is an accident with several causes? [`risk.py`](../examples/python/risk.py)
 - Does a reserve cover the expected cost of the risks? [`risk_reserve.py`](../examples/python/risk_reserve.py)
 - Is a process capable for every mean and spread in range? [`robust_capability.py`](../examples/python/robust_capability.py)
+- Is my redundant protection system reliable enough for its test interval? [`safety_valve.py`](../examples/python/safety_valve.py)
 - Does a plan to accept or refuse batches of parts work? [`sampling.py`](../examples/python/sampling.py)
 - Are the requirements, design items and tests of a life cycle traced in both directions, with nothing untraced but what is declared? [`trace_matrix.py`](../examples/python/trace_matrix.py)
 

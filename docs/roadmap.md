@@ -217,8 +217,10 @@ gives the order.
 7. **Uncertainty with a guarantee**: probability boxes (done: `exceedance-probability`), Monte Carlo with a confidence bound (done for a
    mean: `sample-mean-bound`; for a probability: `failure-probability-bound`), Sobol' indices of
    polynomial models (done: `sobol-indices`).
-8. **Functional safety numbers**: probability of failure of redundant architectures. The formulas need a
-   source that can be cited, and a review.
+8. **Functional safety numbers**: probability of failure of redundant architectures (done for
+   channels proof-tested at intervals with common causes: `demand-failure-probability`, proved from
+   its stated model). Next: tests at staggered times, imperfect proof tests, the frequency of failure
+   in continuous demand, and a review by a functional safety engineer.
 
 After these, three foundations. They are large, other projects work on them too, and each is part of the plan:
 

@@ -19,7 +19,8 @@ import englib_cert as _ec
 BAD_NEWS = ("ALARM", "ambiguous", "k-bounded", "mechanism", "passive-with-shortage",
             "cannot-balance", "no-shakedown", "supercritical", "unsat-over-reals",
             "requirement-violated", "infeasible",
-            "limits-in-conflict", "hypothesis-rejected")
+            "limits-in-conflict", "hypothesis-rejected",
+            "probability-too-high")
 
 #: How many lines of each sort the report of a process keeps (a service may run for months).
 REPORT_LINES = 1000

@@ -1,0 +1,1 @@
+- New certificate kind `demand-failure-probability` (verdicts `probability-bounded`, `probability-too-high`): how often a safety function of redundant channels, proof-tested at intervals, is down on average, with diagnostics and common causes, bounded from both sides. Python: `channel_group`, `demand_failure_certificate`; example `safety_valve.py`.

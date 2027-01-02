@@ -528,6 +528,8 @@ public import Englib.Cert.Core.Reliability.FaultTree
 public import Englib.Cert.Core.Reliability.FaultTree.Meaning
 public import Englib.Cert.Core.Reliability.Hierarchy
 public import Englib.Cert.Core.Reliability.Hierarchy.Meaning
+public import Englib.Cert.Core.Reliability.ProofTest
+public import Englib.Cert.Core.Reliability.ProofTest.Meaning
 public import Englib.Cert.Core.Signal.Requirement
 public import Englib.Cert.Core.Signal.Requirement.Meaning
 public import Englib.Cert.Core.SparseModel
@@ -1566,6 +1568,8 @@ public import Englib.Core.Reliability.FaultTree
 public import Englib.Core.Reliability.FaultTree.Defs
 public import Englib.Core.Reliability.Hierarchy
 public import Englib.Core.Reliability.Hierarchy.Defs
+public import Englib.Core.Reliability.ProofTest
+public import Englib.Core.Reliability.ProofTest.Defs
 public import Englib.Core.Reliability.Redundancy
 public import Englib.Core.Reliability.SinglePoint
 public import Englib.Core.Reliability.SinglePoint.Defs

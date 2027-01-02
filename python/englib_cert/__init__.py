@@ -125,6 +125,7 @@ kind                                   producers
 ``dc-motor-speed``                     ``dc_motor_speed_certificate``
 ``dc-power-flow``                      ``dc_power_flow_certificate``
 ``deadweight``                         ``deadweight_certificate``
+``demand-failure-probability``         ``demand_failure_certificate``
 ``derating``                           ``derating_certificate``
 ``design-code``                        ``design_code_certificate``
 ``design-of-experiments``              ``experiment_certificate``
@@ -1036,6 +1037,10 @@ from .craft_checks import (  # noqa: F401
     light_tie_certificate,
     rocket_thrust_certificate,
     turn_radius_certificate,
+)
+from .demand_failure import (  # noqa: F401
+    channel_group,
+    demand_failure_certificate,
 )
 from .dimensional import (  # noqa: F401
     normalized_equation_certificate,

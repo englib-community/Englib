@@ -240,7 +240,7 @@ written for v0.1 (no `kind` field) remain valid.
 
 <!-- kinds:begin -->
 
-The 508 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 509 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -268,6 +268,7 @@ The 508 kinds, by the field of the module that checks them. Each page gives the 
 | `"controllability"` | the inputs can steer every state; the sensors can see every state | [Controllability certificates](kinds/controllability.md) |
 | `"covering-array"` | every combination of levels of any `strength` factors is in at least one test, or is impossible because of the forbidden combinations | [Tests that hold every combination of a few options](kinds/covering-array.md) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous-time Lyapunov certificates](kinds/ctlti-lyapunov.md) |
+| `"demand-failure-probability"` | a safety function of redundant channels, proof-tested at intervals, is on average down with at most, or more than, a stated probability | [Demand failure probability certificates](kinds/demand-failure-probability.md) |
 | `"design-code"` | demand at most capacity in every check of a cited law or standard, for every input in range (the copy of the rule needs review) | [Design-code certificates](kinds/design-code.md) |
 | `"design-of-experiments"` | which effects of a linear model a plan of tests can estimate, with what variance, and which neglected interactions are confused with each | [What a plan of tests can estimate, and what it confuses](kinds/design-of-experiments.md) |
 | `"dlti-dwell-time"` | `x[k+1] = A_{s(k)} x[k]` is stable when switches are at least `τ` steps apart | [Dwell-time certificates](kinds/dlti-dwell-time.md) |

@@ -125,6 +125,7 @@
         "dc-motor-speed",
         "dc-power-flow",
         "deadweight",
+        "demand-failure-probability",
         "derating",
         "design-code",
         "design-of-experiments",
@@ -2287,6 +2288,21 @@
       },
       "then": {
         "$ref": "deadweight.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "demand-failure-probability"
+          }
+        }
+      },
+      "then": {
+        "$ref": "demand-failure-probability.schema.json"
       }
     },
     {

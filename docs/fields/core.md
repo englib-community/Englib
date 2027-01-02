@@ -153,6 +153,7 @@
 | `Core.Reliability.Exceedance` | inputs known as ranges with probabilities, choices independent or dependent at will | **upper bounds on the probability of an event from the cells where it can happen** |
 | `Core.Reliability.FaultTree` | fault trees: AND and OR gates over basic events | **the top event's probability is within the computed range, for every probability model that fits the data** |
 | `Core.Reliability.Hierarchy` | capacity design, a hierarchy of strengths: fuses with an overstrength, and the parts they protect | a checked design **keeps every protected part within its strength whatever the fuses carry up to their overstrength**; the fuses can all reach their strength first |
+| `Core.Reliability.ProofTest` | redundant channels, proof tests, diagnostics, common causes | **bounds from both sides on the average probability that the function is down** |
 | `Core.Reliability.Redundancy` | redundancy, single failure | `k` out of `n` tolerates `f` failures exactly when `k + f ≤ n` |
 | `Core.Reliability.SinglePoint` | single points of failure in a fault tree | **an event listed causes the top event alone; with the claim, none does** |
 | `Core.Saturation` | saturation kinetics `a s / (K + s)` | bounds, monotonicity, half-saturation, inverse, double-reciprocal form |
