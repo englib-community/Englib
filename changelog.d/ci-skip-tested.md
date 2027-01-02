@@ -1,0 +1,1 @@
+- CI no longer repeats on `main` the jobs that already passed on the same commit.

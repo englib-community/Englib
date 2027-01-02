@@ -72,12 +72,41 @@ permissions:
   contents: read
 
 jobs:
+  already:
+    # A push to main that only moves it to a commit on which this whole workflow already passed
+    # (run by hand on a branch) has nothing new to test. A merge makes a new commit, which no run
+    # has seen, so it is tested in full. Only runs by hand count: a pull request's run tests a
+    # merge with main, not the commit itself. If the question cannot be answered, everything runs.
+    name: Already passed on this commit?
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      passed: ${{ steps.find.outputs.passed }}
+    steps:
+      - id: find
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs="repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs"
+          query="head_sha=$GITHUB_SHA&event=workflow_dispatch&status=success"
+          count=$(gh api "$runs?$query" --jq .total_count) || count=0
+          if [ "$count" -gt 0 ]; then
+            echo "passed=true" >> "$GITHUB_OUTPUT"
+            echo "Passed on this commit already: the other jobs are skipped." \
+              >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   kernel:
     # Lean's kernel checks every proof when it builds a file, but the build files are trusted
     # when they are imported. This job replays every declaration of Englib and of all it
     # imports (Mathlib included) through the kernel again, from scratch (about 10 minutes and
     # 4.5 GB of memory on an 8-core machine, 2026-12).
     name: Kernel replay (leanchecker --fresh)
+    needs: already
+    if: needs.already.outputs.passed != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -92,6 +121,8 @@ jobs:
 
   lean:
     name: Lean build, tests, lints, axiom audit
+    needs: already
+    if: needs.already.outputs.passed != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -142,6 +173,8 @@ jobs:
 
   action:
     name: Reusable GitHub Action (englib-check)
+    needs: already
+    if: needs.already.outputs.passed != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -156,7 +189,8 @@ jobs:
 
   examples:
     name: Certificates from Python, C++, Fortran, Java, Rust, TypeScript
-    needs: lean
+    needs: [already, lean]
+    if: needs.already.outputs.passed != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -191,7 +225,8 @@ jobs:
 
   notebook:
     name: Execute the Jupyter notebook
-    needs: lean
+    needs: [already, lean]
+    if: needs.already.outputs.passed != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -218,6 +253,8 @@ jobs:
 
   paper:
     name: Build the paper
+    needs: already
+    if: needs.already.outputs.passed != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
