@@ -260,6 +260,12 @@
     },
     "jump": {
       "$ref": "common.schema.json#/$defs/rat"
+    },
+    "jointErrors": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      }
     }
   }
 }

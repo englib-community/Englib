@@ -731,7 +731,8 @@ with other noises, data and privacy accounting.
 
 The methods, the state of research and 22 steps are in the
 [long-term plan](long-term-plan.md#robotics-the-steps). Done: links and frames with turning and sliding
-joints, and the clearance of every moving body at every time of a motion (`robot-clearance`, which
+joints, and the clearance of every moving body at every time of a motion (`robot-clearance`: also
+several robots and moving obstacles on one clock, with errors of the joints and delays; it
 reads robot descriptions in URDF and spline paths), and the mass and inertia of each link
 (`robot-inertia`: a real body can have them, or proof that none can), and how far the tool can be
 from its target for every combination of the errors (`robot-pose`), and the speeds of the tool and
@@ -740,7 +741,8 @@ slows down in steps (`robot-separation`: physics only; the formula of a standard
 its edition and clause, after a review), and the torques that the joints need
 (`robot-torque`: no friction and no inertia of the motors yet). Order of the next steps:
 
-1. **Moving obstacles and other robots** on the same clock, and plans with thousands of edges.
+1. **Roadmaps**: thousands of short moves of one robot, each proved clear once, from which a planner
+   then chooses.
 2. **Collision-free regions**: proved once, then any path inside them is clear.
 
 ## Next

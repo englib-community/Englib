@@ -150,6 +150,8 @@ structure RobotClearanceLit where
   limits : Option (Array (Array RatLit)) := none
   /-- The largest jump of a joint from one piece to the next (default 0). -/
   jump : Option RatLit := none
+  /-- How far each joint can be from its path at any time (default 0). -/
+  jointErrors : Option (Array RatLit) := none
   deriving FromJson, ToJson
 
 /-- A number of a certificate, with a nonzero denominator. -/
@@ -254,10 +256,11 @@ def robotFollows (jump : Rat) : List (List (List Rat)) → Bool
 
 /-- Whether a piece passes: its cuts fit, and every part is clear and within the limits. -/
 def robotPieceOk (bodies : List Ready) (pairs : List Pair) (limits : List (Rat × Rat))
-    (p : List (List Rat) × Cuts) : Bool :=
+    (errors : List Rat) (p : List (List Rat) × Cuts) : Bool :=
   match pieceParts p.1 p.2 with
   | none => false
-  | some l => l.all fun t => t.within limits && t.clear bodies pairs
+  | some l => decide (errors.length ≤ p.1.length) &&
+      l.all fun t => t.within limits && t.clear bodies pairs errors
 
 /-- A verified `robot-clearance` certificate. -/
 structure VerifiedRobotClearance where
@@ -273,9 +276,11 @@ structure VerifiedRobotClearance where
   pieces : List (List (List Rat) × Cuts)
   /-- The largest jump between pieces. -/
   jump : Rat
+  /-- How far each joint can be from its path. -/
+  errors : List Rat
   /-- **Proof**: every piece passes. -/
   ok : ((Par.map 1 (robotPieceOk (bodies.map Body.prepare)
-    (robotPairs clearance free bodies) limits) pieces).all id) = true
+    (robotPairs clearance free bodies) limits errors) pieces).all id) = true
   /-- **Proof**: the pieces follow each other. -/
   joined : robotFollows jump (pieces.map (·.1)) = true
 
@@ -287,13 +292,13 @@ def robotTime (q : Rat) : String :=
 
 /-- Why a piece fails, for the refusal. -/
 def robotMiss (names : List String) (joints : Array String) (bodies : List Body)
-    (pairs : List Pair) (limits : List (Rat × Rat)) (k : Nat) (p : List (List Rat) × Cuts) :
-    String :=
+    (pairs : List Pair) (limits : List (Rat × Rat)) (errors : List Rat) (k : Nat)
+    (p : List (List Rat) × Cuts) : String :=
   match pieceParts p.1 p.2 with
   | none => s!"pieces[{k}].cuts: the depths do not fill the piece"
   | some l =>
     let ready := bodies.map Body.prepare
-    match l.find? fun t => !(t.within limits && t.clear ready pairs) with
+    match l.find? fun t => !(t.within limits && t.clear ready pairs errors) with
     | none => s!"pieces[{k}]: not proved"
     | some t =>
       let when_ := s!"pieces[{k}], times {robotTime (t.m - t.h)} to {robotTime (t.m + t.h)}"
@@ -304,7 +309,7 @@ def robotMiss (names : List String) (joints : Array String) (bodies : List Body)
         let alone := fun (k : Nat) => t.planes.filterMap fun q => if q.1 = k then some (0, q.2)
           else none
         match pairs.zipIdx.find? fun e =>
-            !(⟨t.joints, t.m, t.h, alone e.2⟩ : Part).clear ready [e.1] with
+            !(⟨t.joints, t.m, t.h, alone e.2⟩ : Part).clear ready [e.1] errors with
         | some e => s!"{when_}: no plane keeps \"{names.getD e.1.a ""}\" and \
             \"{names.getD e.1.b ""}\" apart by the clearance. They may be too near, or this part \
             of the motion may need more cuts"
@@ -339,15 +344,21 @@ def verifyRobotClearance (c : RobotClearanceLit) : Except String VerifiedRobotCl
   if c.pieces.isEmpty then throw "pieces: give at least one"
   let pieces ← c.pieces.toList.mapM (robotPiece n number)
   let jump ← (c.jump.mapM (robotRat "jump")).map (·.getD 0)
+  let errors ← match c.jointErrors with
+    | none => pure []
+    | some l => do
+      unless l.size == n do throw s!"jointErrors: give one for each of {n} joints"
+      l.toList.mapM (robotRat "jointErrors")
+  if errors.any (· < 0) then throw "jointErrors: negative"
   let ready := bodies.map Body.prepare
-  if h : ((Par.map 1 (robotPieceOk ready pairs limits) pieces).all id) = true then
+  if h : ((Par.map 1 (robotPieceOk ready pairs limits errors) pieces).all id) = true then
     if hj : robotFollows jump (pieces.map (·.1)) = true then
-      pure { bodies, clearance, free, limits, pieces, jump
+      pure { bodies, clearance, free, limits, pieces, jump, errors
              ok := h, joined := hj }
     else throw "pieces: a joint jumps from one piece to the next by more than `jump`"
   else
-    match pieces.zipIdx.find? fun e => !robotPieceOk ready pairs limits e.1 with
-    | some e => throw (robotMiss names c.joints bodies pairs limits e.2 e.1)
+    match pieces.zipIdx.find? fun e => !robotPieceOk ready pairs limits errors e.1 with
+    | some e => throw (robotMiss names c.joints bodies pairs limits errors e.2 e.1)
     | none => throw "pieces: not proved"
 
 /-- `verifyRobotClearance` of a certificate's JSON value. -/
@@ -380,8 +391,11 @@ def checkRobotClearance : KindCheck := .json fun j => do
   pure ("motion-clear",
     s!"  ({pairs} pairs of bodies stay at least {showShort V.clearance}{unit} apart at every time \
       of {V.pieces.length} pieces, proved in {parts} parts; ",
-    ["the bodies hold the real parts, and the robot follows the path: how far it can be from it \
-      belongs in the radius or in the clearance"] ++
+    ["the bodies hold the real parts",
+      if V.errors.any (· ≠ 0) then "at every time, each joint is as near to its path as \
+        `jointErrors` says: this covers delays too"
+      else "every joint follows its path exactly and on time: how far it can be from it belongs in \
+        `jointErrors`"] ++
       (if V.free.isEmpty then [] else
         [s!"{V.free.length} pairs that may touch are not checked: {", ".intercalate
           (V.free.map fun p => s!"{p.1}/{p.2}")}"]) ++

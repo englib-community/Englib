@@ -44,8 +44,7 @@ its error how far each joint can carry it during the part (its distance from the
 times the angle). A plane between the two sets of corners, farther from both than these errors, then
 separates the bodies at every time of the part. Everything is computed on whole numbers.
 
-Rigid bodies, exact joints, and a robot that follows the path: how far the real one is from it
-belongs in the radius.
+Rigid bodies. How far each joint can be from its path is an input (`errors`).
 
 ## Tags
 
@@ -617,12 +616,40 @@ lemma reads_part {t : Part} {s : ℝ} (hs : |s - t.m| ≤ t.h) (j : ℕ) :
   | none => exact reads_read (by simp [evalP])
   | some p => exact reads_read (around_spec hs p)
 
-/-- **Two bodies of a pair keep their clearance at every time of the part**, if the check passes. -/
-theorem clear_sound {bodies : List Body} {pairs : List Pair} {t : Part}
-    (h : t.clear (bodies.map Body.prepare) pairs = true) {P : Pair} (hP : P ∈ pairs) {a b : Body}
+/-- The readings hold every value of the joints near their polynomials. -/
+lemma reads_near {t : Part} {errors : List ℚ} {s : ℝ} (hs : |s - t.m| ≤ t.h) {q : ℕ → ℝ}
+    (hq : ∀ j, |q j - joint t.joints s j| ≤ (errors.getD j 0 : ℚ))
+    (hn : errors.length ≤ t.joints.length) (j : ℕ) :
+    Reads ((t.readingsNear errors).getD j still) (q j) := by
+  have h := hq j
+  unfold joint at h
+  unfold Part.readingsNear
+  rw [List.getD_eq_getElem?_getD] at h
+  rw [Array.getD_eq_getD_getElem?, List.getElem?_toArray, List.getElem?_map, List.getElem?_zipIdx]
+  cases e : t.joints[j]? with
+  | none =>
+    have hj : errors.length ≤ j := hn.trans (List.getElem?_eq_none_iff.1 e)
+    refine reads_read ?_
+    simpa [e, evalP, List.getElem?_eq_none hj] using h
+  | some p =>
+    have k := around_spec hs p
+    rw [e, Option.getD_some] at h
+    refine reads_read ?_
+    have tri := abs_sub_le (q j) (evalP p s) ((around t.m t.h p).1 : ℝ)
+    push_cast
+    simp only [Nat.zero_add]
+    linarith
+
+/-- **Two bodies of a pair keep their clearance at every time of the part**, if the check passes,
+for all values `q` of the joints that are as near to the path as `errors` says. -/
+theorem clear_sound {bodies : List Body} {pairs : List Pair} {errors : List ℚ} {t : Part}
+    (h : t.clear (bodies.map Body.prepare) pairs errors = true) {P : Pair} (hP : P ∈ pairs)
+    {a b : Body}
     (ha : bodies[P.a]? = some a) (hb : bodies[P.b]? = some b) {c : ℚ}
-    (hc : (a.radius + b.radius + c) * grid ≤ P.gap) {s : ℝ} (hs : |s - t.m| ≤ t.h) {X Y : E3}
-    (hX : a.Holds (joint t.joints s) X) (hY : b.Holds (joint t.joints s) Y) :
+    (hc : (a.radius + b.radius + c) * grid ≤ P.gap) {s : ℝ} (hs : |s - t.m| ≤ t.h)
+    (hl : errors.length ≤ t.joints.length) {q : ℕ → ℝ}
+    (hq : ∀ j, |q j - joint t.joints s j| ≤ (errors.getD j 0 : ℚ)) {X Y : E3}
+    (hX : a.Holds q X) (hY : b.Holds q Y) :
     (c : ℝ) ≤ ‖X - Y‖ := by
   unfold Part.clear at h
   simp only [List.all_eq_true] at h
@@ -630,15 +657,17 @@ theorem clear_sound {bodies : List Body} {pairs : List Pair} {t : Part}
   have h1 := h (P, i) (by rw [List.mem_zipIdx_iff_getElem?]; exact hi)
   obtain ⟨n, hn⟩ := exists_split h1
   have e : ∀ {k : ℕ} {d : Body}, bodies[k]? = some d →
-      (((bodies.map Body.prepare).map fun b => b.place fun j => t.readings.getD j
-        still).toArray).getD k [] = d.prepare.place fun j => t.readings.getD j still := by
+      (((bodies.map Body.prepare).map fun b => b.place fun j => (t.readingsNear errors).getD j
+        still).toArray).getD k [] =
+        d.prepare.place fun j => (t.readingsNear errors).getD j still := by
     intro k d hd
     rw [Array.getD_eq_getD_getElem?, List.getElem?_toArray, List.getElem?_map, List.getElem?_map,
       hd]
     rfl
   simp only at hn
   rw [e ha, e hb] at hn
-  exact dist_of_splits hn (covers_place (reads_part hs) a) (covers_place (reads_part hs) b) hc hX hY
+  exact dist_of_splits hn (covers_place (reads_near hs hq hl) a)
+    (covers_place (reads_near hs hq hl) b) hc hX hY
 
 /-- **Every joint is within its limits at every time of the part**, if the check passes. -/
 theorem within_sound {limits : List (ℚ × ℚ)} {t : Part} (h : t.within limits = true) {j : ℕ}

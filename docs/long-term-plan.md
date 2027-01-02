@@ -191,9 +191,10 @@ clearance over a motion (`robot-clearance`), and a test of their inertias (`robo
 - **R5. Collision-free motion** (`robot-clearance`). First version done: bodies as convex hulls with a
   radius (capsules, boxes), on any tree of turning and sliding joints, with polynomial joint paths. The
   checker places the bodies at the middle of each part of the motion, bounds how far they can go during
-  the part, and needs a plane between them [S40]. It proves the clearance at every time. Next: planes
-  that are polynomial in time, with multipliers [S12], where bodies pass very near each other; obstacles
-  that move; then whole regions of configuration space with their
+  the part, and needs a plane between them [S40]. It proves the clearance at every time, for every motion within
+  the errors of the joints, also for several robots and moving obstacles. Next: planes
+  that are polynomial in time, with multipliers [S12], where bodies pass very near each other;
+  then whole regions of configuration space with their
   certificates [S11]: a path that stays inside certified regions is collision-free without a new proof.
   Uses the grid of `Core.FiniteElement.TetCover` to compare only near bodies.
 - **R6. Rigid-body dynamics.** First step done (`robot-inertia`): a real body can have the mass and

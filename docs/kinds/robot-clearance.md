@@ -26,6 +26,9 @@ joints carry.
 - `pieces`: the motion. In each piece a time runs from 0 to 1, and each joint follows a polynomial of
   it (coefficients by rising powers): `[a, b - a]` goes straight from `a` to `b`, and a spline has
   four coefficients. From one piece to the next, a joint may jump by at most `jump` (default 0).
+- `jointErrors`: how far each joint of the real robot can be from its path at any time (default 0). The
+  clearance is then proved for **every** motion that stays this near, so it covers tracking errors and
+  delays.
 - `cuts`: how the checker halves the piece, in the order of time: `depth` 0 is the whole piece, 1 a
   half, 2 a quarter. `planes` gives, for bodies `a` and `b` (numbers in `bodies`, from 0), a
   direction `n` from `b` towards `a`. The checker finds most directions by itself.
@@ -51,13 +54,18 @@ limits and the `collision` shapes of a robot description (boxes, spheres, and cy
 a mesh, give capsules around it). `joint_path` makes the pieces from waypoints, `spline_path` from a
 spline of scipy.
 
-**What it proves**: at every time of every piece, no point of one body is nearer than `clearance` to a
-point of the other, for every pair that is checked (`VerifiedRobotClearance.apart`), and every joint
-is within its limits (`VerifiedRobotClearance.within`).
+**Several robots, and things that move**: put them in one certificate. A cart or another obstacle is a body
+on `slide` and `hinge` joints, with its path as their polynomials. `robot_at` copies a robot to another
+place, `same_clock` joins plans with different timings, and `delay_errors` gives the `jointErrors` for
+robots that can be early or late.
 
-**What it does not prove**: that the bodies hold the real links, cables and tools; that the robot follows
-the path exactly (put its largest error in the radius or in the clearance); that an obstacle or a
-person does not move; or that the robot is safe to work with. That needs a risk assessment and the
+**What it proves**: at every time of every piece, no point of one body is nearer than `clearance` to a
+point of the other, for every pair that is checked (`VerifiedRobotClearance.apart`), and the path of
+every joint is within its limits (`VerifiedRobotClearance.within`).
+
+**What it does not prove**: that the bodies hold the real links, cables and tools; that the robot
+stays as near to its path as `jointErrors` says (measure it); that an obstacle follows its own path; where
+a person is (see [`robot-separation`](robot-separation.md)); or that the robot is safe to work with. That needs a risk assessment and the
 standards for robots.
 
 The idea of a clearance at some times and a bound of the motion between them is known in robotics:

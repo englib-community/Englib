@@ -23,12 +23,13 @@ LONG = 1024
 
 class RobotTooNear(ValueError):
     """Two bodies are nearer than the clearance: ``bodies``, ``piece``, ``time`` and
-    ``distance``."""
+    ``distance``. With ``joint_errors``, the distance allows for them."""
 
-    def __init__(self, bodies, piece, time, distance, clearance, unit):
+    def __init__(self, bodies, piece, time, distance, clearance, unit, errors=False):
         self.bodies, self.piece, self.time, self.distance = bodies, piece, time, distance
-        what = ("overlap" if distance <= 0 else
-                f"are {distance:.4g} {unit} apart, less than {clearance:.4g} {unit}")
+        what = (("can overlap" if errors else "overlap") if distance <= 0 else
+                f"{'can be' if errors else 'are'} {distance:.4g} {unit} apart, less than "
+                f"{clearance:.4g} {unit}")
         super().__init__(f"{bodies[0]} and {bodies[1]} {what}, at time {time:.4g} of piece {piece}")
 
 
@@ -119,7 +120,7 @@ def _nearest(a, b):
 
 
 def robot_clearance_certificate(*, joints, frames, bodies, pieces, clearance, may_touch=(),
-                                limits=None, unit="m", max_depth=16) -> dict:
+                                limits=None, joint_errors=None, unit="m", max_depth=16) -> dict:
     """A ``robot-clearance`` certificate.
 
     ``joints``: their names. ``frames``: dicts with ``name``, ``on`` (the frame it starts from, one
@@ -128,8 +129,10 @@ def robot_clearance_certificate(*, joints, frames, bodies, pieces, clearance, ma
     radians. ``bodies``: dicts with ``name``, ``frame`` (the base if absent), ``points`` and
     ``radius``: every point within ``radius`` of the convex hull of ``points``. ``pieces``: the
     motion, from ``joint_path`` or ``spline_path``. ``may_touch``: pairs of names that are not
-    checked. ``limits``: the least and greatest value of each joint. ``robot_from_urdf`` gives
-    ``joints``, ``frames``, ``bodies`` and ``limits`` from a robot description.
+    checked. ``limits``: the least and greatest value of each joint. ``joint_errors``: how far each
+    joint can be from its path at any time, for the real robot; the clearance then holds for every
+    motion that stays this near (``delay_errors`` computes it for a delay). ``robot_from_urdf``
+    gives ``joints``, ``frames``, ``bodies`` and ``limits`` from a robot description.
 
     Raises ``RobotTooNear`` when two bodies are nearer than ``clearance``. This needs numpy and
     scipy."""
@@ -137,6 +140,9 @@ def robot_clearance_certificate(*, joints, frames, bodies, pieces, clearance, ma
 
     joints = list(joints)
     clearance = _exact(clearance)
+    off = [_exact(v) for v in joint_errors or [0] * len(joints)]
+    if len(off) != len(joints) or min(off, default=0) < 0:
+        raise ValueError("joint_errors: give one for each joint, not negative")
     chains = {None: []}
     for f in frames:
         chains[f["name"]] = chains[f.get("on")] + [
@@ -176,6 +182,7 @@ def robot_clearance_certificate(*, joints, frames, bodies, pieces, clearance, ma
             m = np.array([float(t[0]) for t in todo])
             h = np.array([float(t[1]) for t in todo])
             mid, half = np.zeros((len(m), len(poly))), np.zeros((len(m), len(poly)))
+            half += np.array([float(v) for v in off])
             for j, p in enumerate(poly):
                 for i in range(len(p)):
                     c = sum(p[n] * comb(n, i) * m ** (n - i) for n in range(i, len(p))) * h ** i
@@ -211,6 +218,15 @@ def robot_clearance_certificate(*, joints, frames, bodies, pieces, clearance, ma
                     far = np.linalg.norm(v)
                     if far < gap[q] - ROOM:
                         raise worst(k, poly, pairs[q])
+                    if any(off):        # no shorter part helps against the errors of the joints
+                        alone = [_place(chain[x], corners[x], mid[t:t + 1],
+                                        np.array([[float(y) for y in off]]))[1].max()
+                                 for x in (i, j)]
+                        if far - sum(alone) < gap[q] - ROOM:
+                            radii = sum(float(_exact(bodies[x]["radius"])) for x in (i, j))
+                            raise RobotTooNear(
+                                (bodies[i]["name"], bodies[j]["name"]), k, float(tm),
+                                (far - sum(alone)) / GRID - radii, float(clearance), unit, True)
                     whole = np.rint(v / max(far, 1e-9) * LONG)
                     u = whole / max(np.linalg.norm(whole), 1e-9)
                     room = ((a @ u - e[t, i, :size[i]]).min() - (b @ u + e[t, j, :size[j]]).max())
@@ -219,8 +235,9 @@ def robot_clearance_certificate(*, joints, frames, bodies, pieces, clearance, ma
                         break
                     planes.append({"a": i, "b": j, "n": [int(x) for x in whole]})
                 if fine and limits is not None:
-                    fine = all(float(_exact(lo)) <= mid[t, j] - half[t, j] and
-                               mid[t, j] + half[t, j] <= float(_exact(hi))
+                    own = half[t] - np.array([float(v) for v in off])      # the path itself
+                    fine = all(float(_exact(lo)) <= mid[t, j] - own[j] and
+                               mid[t, j] + own[j] <= float(_exact(hi))
                                for j, (lo, hi) in enumerate(limits)) or depth == max_depth
                 if fine:
                     done[tm] = {"depth": depth, **({"planes": planes} if planes else {})}
@@ -250,6 +267,8 @@ def robot_clearance_certificate(*, joints, frames, bodies, pieces, clearance, ma
         cert["limits"] = [[fraction_text(_exact(v)) for v in p] for p in limits]
     if jump:
         cert["jump"] = fraction_text(jump)
+    if any(off):
+        cert["jointErrors"] = [fraction_text(v) for v in off]
     return cert
 
 

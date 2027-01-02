@@ -280,6 +280,13 @@ structure Part where
 def Part.readings (t : Part) : Array Reading :=
   (t.joints.map fun p => let r := around t.m t.h p; read r.1 r.2).toArray
 
+/-- The reading of every joint over a part, when joint `j` can be as far as `errors[j]` from its
+polynomial. -/
+def Part.readingsNear (errors : List Rat) (t : Part) : Array Reading :=
+  (t.joints.zipIdx.map fun e =>
+    let r := around t.m t.h e.1
+    read r.1 (r.2 + errors.getD e.2 0)).toArray
+
 /-- Whether every joint stays within its limits over a part. -/
 def Part.within (limits : List (Rat × Rat)) (t : Part) : Bool :=
   (t.joints.zip limits).all fun e =>
@@ -289,9 +296,10 @@ def Part.within (limits : List (Rat × Rat)) (t : Part) : Bool :=
 /-- The reading of a joint that the motion does not name: it stays at 0. -/
 def still : Reading := read 0 0
 
-/-- Whether every pair is apart over a part. -/
-def Part.clear (bodies : List Ready) (pairs : List Pair) (t : Part) : Bool :=
-  let q := t.readings
+/-- Whether every pair is apart over a part, when joint `j` can be as far as `errors[j]` from its
+polynomial. -/
+def Part.clear (bodies : List Ready) (pairs : List Pair) (errors : List Rat) (t : Part) : Bool :=
+  let q := t.readingsNear errors
   let at_ := fun j => q.getD j still
   let placed := (bodies.map fun b => b.place at_).toArray
   let planes : Std.HashMap Nat (List (V3 Int)) :=

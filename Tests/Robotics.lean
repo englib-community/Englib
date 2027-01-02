@@ -39,6 +39,10 @@ meta def halves : String := "{\"depth\":1},{\"depth\":1}"
 #guard arm "[0,-1,0]" halves
 -- In the middle of the way: clear at both ends, and refused.
 #guard !arm "[\"7/10\",\"4/10\",0]" halves
+-- Also clear when the joint is up to 1/4 from its path, but not for an error of 2.
+#guard arm "[0,-1,0]" halves ",\"jointErrors\":[\"1/4\"]"
+#guard !arm "[0,-1,0]" halves ",\"jointErrors\":[2]"
+#guard !arm "[0,-1,0]" halves ",\"jointErrors\":[\"-1/4\"]"
 -- At the start, and out of reach above.
 #guard !arm "[1,0,0]" halves
 #guard arm "[1,0,\"3/5\"]" halves

@@ -1738,6 +1738,11 @@ from .road_checks import (  # noqa: F401
     regen_energy_certificate,
     rollover_threshold_certificate,
 )
+from .robot_cell import (  # noqa: F401
+    delay_errors,
+    robot_at,
+    same_clock,
+)
 from .robot_clearance import (  # noqa: F401
     RobotTooNear,
     joint_path,
