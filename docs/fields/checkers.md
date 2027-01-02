@@ -256,6 +256,8 @@
 | `Cert.Control.RobotInertia` | [`"robot-inertia"`](../kinds/robot-inertia.md) |
 | `Cert.Control.RobotPose.Meaning` | Accuracy of a robot: what a verified certificate means |
 | `Cert.Control.RobotPose` | [`"robot-pose"`](../kinds/robot-pose.md) |
+| `Cert.Control.RobotSeparation.Meaning` | Distance between a robot and a person: what a verified certificate means |
+| `Cert.Control.RobotSeparation` | [`"robot-separation"`](../kinds/robot-separation.md) |
 | `Cert.Control.RobotSpeed.Meaning` | Speeds of a robot: what a verified certificate means |
 | `Cert.Control.RobotSpeed` | [`"robot-speed"`](../kinds/robot-speed.md) |
 | `Cert.Control.Sector.Continuous.Meaning` | Continuous: what a verified one means |

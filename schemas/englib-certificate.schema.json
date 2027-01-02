@@ -407,6 +407,7 @@
         "robot-clearance",
         "robot-inertia",
         "robot-pose",
+        "robot-separation",
         "robot-speed",
         "robust",
         "rocket-delta-v",
@@ -6523,6 +6524,21 @@
       },
       "then": {
         "$ref": "robot-pose.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "robot-separation"
+          }
+        }
+      },
+      "then": {
+        "$ref": "robot-separation.schema.json"
       }
     },
     {

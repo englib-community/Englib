@@ -1570,6 +1570,9 @@
   "robot-speed": {
    "class": "proof"
   },
+  "robot-separation": {
+   "class": "proof"
+  },
   "robust": {
    "class": "proof"
   },

@@ -132,6 +132,7 @@ public import Englib.Cert.Control.ResponseTime
 public import Englib.Cert.Control.RobotClearance
 public import Englib.Cert.Control.RobotInertia
 public import Englib.Cert.Control.RobotPose
+public import Englib.Cert.Control.RobotSeparation
 public import Englib.Cert.Control.RobotSpeed
 public import Englib.Cert.Control.Sector
 public import Englib.Cert.Control.Sector.Continuous
@@ -642,6 +643,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.ControlRobotClearance.kinds,
   Englib.Cert.Kinds.ControlRobotInertia.kinds,
   Englib.Cert.Kinds.ControlRobotPose.kinds,
+  Englib.Cert.Kinds.ControlRobotSeparation.kinds,
   Englib.Cert.Kinds.ControlRobotSpeed.kinds,
   Englib.Cert.Kinds.ControlSectorContinuous.kinds,
   Englib.Cert.Kinds.ControlSectorPopov.kinds,

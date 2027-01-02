@@ -60,6 +60,7 @@ A mass-spring-damper with a PID controller. With an integral gain of 10 the clos
 | `Control.Robotics.Inertia` | mass, centre and inertia matrix of a robot link | a real body can have them exactly when the test passes; masses within a box |
 | `Control.Robotics.Motion` | chains of turning and sliding joints; capsules and boxes that they carry | clearance of two bodies at every time of a polynomial motion |
 | `Control.Robotics.Pose` | a point of a tool carried by joints that each have an error | its greatest distance from a target, for every combination of the errors |
+| `Control.Robotics.Separation` | a robot that slows in steps while a person comes nearer | the least distance between them until the robot has slowed down or stopped |
 | `Control.Robotics.Speed` | the velocity of a point carried by turning and sliding joints | a bound of its speed at every time of a polynomial motion |
 | `Control.Sector` | a loop with a nonlinear part known only by a sector (saturation, dead zone, uncertain gain): `x⁺ = A x + B φ`, `y = C x` | `V(x⁺) ≤ ρV(x)` **for every nonlinearity in the sector**, decay, per-state bounds, convergence (circle criterion) |
 | `Control.Sector.Continuous` | the same in continuous time, `ẋ = A x + B φ(t)` | `V̇ ≤ −2αV` **for every nonlinearity in the sector**, decay, per-state bounds, convergence (circle criterion) |

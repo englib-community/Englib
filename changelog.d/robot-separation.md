@@ -1,0 +1,1 @@
+- New certificate kind `robot-separation` (verdict `separation-kept`): a robot slows down in steps, and stands still before a person who comes nearer is too near; each step is finished before the person reaches the next field. Python: `robot_separation_certificate`; example `robot_separation.py`.

@@ -8,13 +8,15 @@ module
 public meta import Englib.Cert.Control.RobotClearance
 public meta import Englib.Cert.Control.RobotInertia
 public meta import Englib.Cert.Control.RobotPose
+public meta import Englib.Cert.Control.RobotSeparation
 public meta import Englib.Cert.Control.RobotSpeed
 
 /-!
 # Tests: robots
 
 An arm of length 1 turns by one radian, from the first axis; the inertia of a link, and
-the end of an arm with errors, and its speed.
+the end of an arm with errors and its speed;
+the fields around a robot.
 -/
 
 namespace Englib.Tests.Robotics
@@ -100,5 +102,21 @@ meta def speed (speed back more : String) : Bool :=
 -- Limits of the joints.
 #guard speed "1" "-1" ",\"jointSpeeds\":[\"1/2\",\"1/2\"],\"jointAccelerations\":[0,0]"
 #guard !speed "1" "-1" ",\"jointSpeeds\":[\"1/2\",\"1/3\"]"
+
+/-- Whether the fields are wide enough for a person of speed 2, a reaction of 1/10 and a
+deceleration of 5, with an error of 1/20 and a clearance of 1/10. -/
+meta def fields (fields : String) : Bool :=
+  (verifyRobotSeparationJson s!"\{\"kind\":\"robot-separation\",\"personSpeed\":2,\
+    \"reaction\":\"1/10\",\"deceleration\":5,\"error\":\"1/20\",\"clearance\":\"1/10\",\
+    \"fields\":[{fields}]}").isOk
+
+-- From 1/2 it stops in 1/5 and moves by 3/40: 1/10 + 1/20 + 2/5 + 3/40 = 5/8.
+#guard fields "{\"distance\":\"5/8\",\"speed\":\"1/2\"}"
+#guard !fields "{\"distance\":\"62/100\",\"speed\":\"1/2\"}"
+-- From 3/2 to 1/2: 3/10 and 7/20, so 5/8 + 1/10 + 3/5 + 7/20 = 67/40.
+#guard fields "{\"distance\":\"67/40\",\"speed\":\"3/2\"},{\"distance\":\"5/8\",\"speed\":\"1/2\"}"
+#guard !fields "{\"distance\":\"167/100\",\"speed\":\"3/2\"},{\"distance\":\"5/8\",\"speed\":\"1/2\"}"
+-- The speeds must not grow towards the robot.
+#guard !fields "{\"distance\":9,\"speed\":\"1/4\"},{\"distance\":\"5/8\",\"speed\":\"1/2\"}"
 
 end Englib.Tests.Robotics

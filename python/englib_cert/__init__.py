@@ -407,6 +407,7 @@ kind                                   producers
 ``robot-clearance``                    ``robot_clearance_certificate``
 ``robot-inertia``                      ``robot_inertia_certificate``
 ``robot-pose``                         ``robot_pose_certificate``
+``robot-separation``                   ``robot_separation_certificate``
 ``robot-speed``                        ``robot_speed_certificate``
 ``robust``                             ``robust_certificate``
 ``rocket-delta-v``                     ``rocket_delta_v_certificate``
@@ -1750,6 +1751,9 @@ from .robot_inertia import (  # noqa: F401
 from .robot_pose import (  # noqa: F401
     robot_pose_certificate,
     tool_points,
+)
+from .robot_separation import (  # noqa: F401
+    robot_separation_certificate,
 )
 from .robot_speed import (  # noqa: F401
     RobotTooFast,

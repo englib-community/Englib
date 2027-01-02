@@ -203,6 +203,7 @@ clearance over a motion (`robot-clearance`), and a test of their inertias (`robo
 - **R7. Speed and separation.** The distance kept from a person given speeds, stopping time and stopping
   distance, with measurement uncertainty: a kinematic theorem with every input named. The formula of a
   standard is added only as cited data after review; until then the kind states the physics only.
+  First version done (`robot-separation`), with fields in steps.
 - **R8. Stopping.** From a certified trajectory and the brake model: a proved stopping time and distance
   for every state on the trajectory, for use in R7.
 
