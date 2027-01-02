@@ -1,0 +1,1 @@
+- `unit-consistency`: conversions with an added constant (`conversions`), for °C, °F and declared gauges (`offset`), which stay refused as factors; US customary and sea units with their exact sizes (`in`, `ft`, `lb`, `lbf`, `psi`, `galUS`, `knot`, …), which a certificate may declare again only with those sizes. Python: `unit_conversion`.

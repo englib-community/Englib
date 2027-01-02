@@ -235,6 +235,49 @@ theorem Term.physical {t : Term} {s : Scale} {d : Dims} (h : t.ok s d = true) (h
   rw [e1, e2, abs_mul (_ - _), abs_mul ((t.target s).val), ← mul_assoc]
   exact mul_le_mul_of_nonneg_right hc (abs_nonneg _)
 
+/-- **If a conversion passes, the two numbers stand for the same physical value**: for every
+number `x`, what the code computes, read in its unit, is `x` read in the first unit, within the
+relative error allowed (exactly, when it is 0). -/
+theorem Conversion.physical {c : Conversion} (h : c.ok = true) (x : ℝ) :
+    (∀ i, c.df.getD i 0 = c.dt.getD i 0) ∧
+    |(c.coef.val * x + c.offset) * c.st.val + c.ot - (x * c.sf.val + c.of)| ≤
+      (c.tol : ℝ) * (|x * c.sf.val| + |(c.of : ℝ) - c.ot|) := by
+  simp only [Conversion.ok, Bool.and_eq_true, Bool.or_eq_true, bne_iff_ne, ne_eq,
+    decide_eq_true_eq, beq_iff_eq] at h
+  obtain ⟨⟨⟨⟨hd, hq⟩, he⟩, hc⟩, ho⟩ := h
+  refine ⟨Dims.eq_sound hd, ?_⟩
+  have coef := close_sound hc
+  have st0 : c.st.val ≠ 0 :=
+    mul_ne_zero (by exact_mod_cast hq) (zpow_ne_zero _ Real.pi_ne_zero)
+  have offset : |(c.offset : ℝ) - c.shift| ≤ (c.tol : ℝ) * |(c.shift : ℝ)| := by
+    have := (Rat.cast_le (K := ℝ)).2 ho
+    rwa [Rat.cast_mul, ratAbs_eq, ratAbs_eq, Rat.cast_sub] at this
+  have back : (c.shift : ℝ) * c.st.val = c.of - c.ot := by
+    rcases he with he | he
+    · simp [Conversion.shift, he]
+    · have : c.st.val = c.st.q := by simp [Scale.val, he]
+      rw [this, Conversion.shift]
+      push_cast
+      field_simp
+  set T := (c.sf.mul c.st.inv).val
+  have hT : T * c.st.val = c.sf.val := by
+    simp only [T, Scale.val_mul, Scale.val_inv]
+    field_simp
+  have split : (c.coef.val * x + c.offset) * c.st.val + c.ot - (x * c.sf.val + c.of) =
+      (c.coef.val - T) * (x * c.st.val) + ((c.offset : ℝ) - c.shift) * c.st.val := by
+    linear_combination x * hT + back
+  have a : |(c.coef.val - T) * (x * c.st.val)| ≤ (c.tol : ℝ) * |x * c.sf.val| := by
+    rw [abs_mul]
+    refine le_trans (mul_le_mul_of_nonneg_right coef (abs_nonneg _)) (le_of_eq ?_)
+    rw [mul_assoc, ← abs_mul, ← hT]
+    ring_nf
+  have b : |((c.offset : ℝ) - c.shift) * c.st.val| ≤ (c.tol : ℝ) * |(c.of : ℝ) - c.ot| := by
+    rw [abs_mul]
+    refine le_trans (mul_le_mul_of_nonneg_right offset (abs_nonneg _)) (le_of_eq ?_)
+    rw [mul_assoc, ← abs_mul, back]
+  rw [split, mul_add]
+  exact le_trans (abs_add_le _ _) (add_le_add a b)
+
 end UnitCheck
 
 end Englib

@@ -141,6 +141,39 @@ structure Equation where
 /-- Every term of the equation passes, and the left side's unit has a size other than 0. -/
 def Equation.ok (q : Equation) : Bool := q.s.q != 0 && q.terms.all (·.ok q.s q.d)
 
+/-- A conversion the code makes: `to = coef · from + offset`, between the numbers of two
+quantities. The number `x` of a quantity stands for `x · s + o` in coherent SI units (`o` is 0
+except for a temperature scale or a gauge). -/
+structure Conversion where
+  /-- The code's coefficient. -/
+  coef : Scale
+  /-- The code's added constant. -/
+  offset : Rat
+  /-- The size of the unit converted from. -/
+  sf : Scale
+  /-- The size of the unit converted to. -/
+  st : Scale
+  /-- Where the unit converted from has its zero, in SI. -/
+  of : Rat
+  /-- Where the unit converted to has its zero, in SI. -/
+  ot : Rat
+  /-- The dimension of the first. -/
+  df : Dims
+  /-- The dimension of the second. -/
+  dt : Dims
+  /-- The relative error allowed on the coefficient and the constant. -/
+  tol : Rat
+
+/-- The constant the units require. -/
+def Conversion.shift (c : Conversion) : Rat := (c.of - c.ot) / c.st.q
+
+/-- A conversion is right: same dimension, the coefficient and the constant the units require.
+With a constant, the size of the unit converted to must be rational. -/
+def Conversion.ok (c : Conversion) : Bool :=
+  Dims.eq c.df c.dt && c.st.q != 0 && (c.of == c.ot || c.st.e == 0) &&
+    close c.coef (c.sf.mul c.st.inv) c.tol &&
+    decide (ratAbs (c.offset - c.shift) ≤ c.tol * ratAbs c.shift)
+
 /-! ### The SI units
 
 From BIPM, *The International System of Units (SI)*, 9th edition (2019), version 4.01 (June
@@ -197,12 +230,38 @@ uncertainty), the nautical mile and the knot (no symbol), and the neper, bel and
   ("eV", ⟨1602176634 / 10 ^ 28, 0⟩, dims (-2) 2 1 0 0 0 0),
   ("var", ⟨1, 0⟩, dims (-3) 2 1 0 0 0 0)]
 
+/-- US customary units and the sea units, with their exact sizes: NIST Special Publication 811
+(2008 edition), Appendix B (<https://doi.org/10.6028/NIST.SP.811e2008>): the international inch,
+foot, yard and mile, the nautical mile and the knot, the avoirdupois pound (a mass) and ounce,
+the pound-force, the pound-force per square inch, the horsepower of `550 ft lbf/s`, the US liquid
+gallon of 231 cubic inches (`galUS`: the imperial gallon differs and is not in the catalogue) and
+the degree Rankine. The US survey foot is not here either. -/
+@[macro_inline] def customaryUnits : List (String × Scale × Dims) := [
+  ("in", ⟨127 / 5000, 0⟩, dims 0 1 0 0 0 0 0), ("ft", ⟨381 / 1250, 0⟩, dims 0 1 0 0 0 0 0),
+  ("yd", ⟨1143 / 1250, 0⟩, dims 0 1 0 0 0 0 0), ("mi", ⟨201168 / 125, 0⟩, dims 0 1 0 0 0 0 0),
+  ("nmi", ⟨1852, 0⟩, dims 0 1 0 0 0 0 0), ("knot", ⟨463 / 900, 0⟩, dims (-1) 1 0 0 0 0 0),
+  ("lb", ⟨45359237 / 10 ^ 8, 0⟩, dims 0 0 1 0 0 0 0),
+  ("oz", ⟨45359237 / (16 * 10 ^ 8), 0⟩, dims 0 0 1 0 0 0 0),
+  ("lbf", ⟨44482216152605 / 10 ^ 13, 0⟩, dims (-2) 1 1 0 0 0 0),
+  ("psi", ⟨44482216152605 / 10 ^ 13 / (127 / 5000) ^ 2, 0⟩, dims (-2) (-1) 1 0 0 0 0),
+  ("hp", ⟨550 * (381 / 1250) * (44482216152605 / 10 ^ 13), 0⟩, dims (-3) 2 1 0 0 0 0),
+  ("galUS", ⟨231 * (127 / 5000) ^ 3, 0⟩, dims 0 3 0 0 0 0 0),
+  ("°R", ⟨5 / 9, 0⟩, dims 0 0 0 0 1 0 0), ("degR", ⟨5 / 9, 0⟩, dims 0 0 0 0 1 0 0)]
+
+/-- The temperature scales that do not start at absolute zero: symbol, size of a degree in kelvin
+and the kelvin at 0 degrees. `t/°C = T/K − 273.15` (SI Brochure, §2.3.1) and
+`T/K = (t/°F + 459.67)/1.8` (NIST SP 811, Appendix B). -/
+@[macro_inline] def affineUnits : List (String × Rat × Rat) := [
+  ("°C", 1, 5463 / 20), ("degC", 1, 5463 / 20),
+  ("°F", 5 / 9, 45967 / 180), ("degF", 5 / 9, 45967 / 180)]
+
 /-- A unit symbol of the catalogue: an SI unit or a unit of Table 8 as written, or a prefix of
-Table 7 followed by an SI unit (or `g`; not `kg`, Table 7 forbids two prefixes). -/
+Table 7 followed by an SI unit (or `g`; not `kg`, Table 7 forbids two prefixes); or a unit of
+`customaryUnits`. -/
 def lookup (sym : String) : Option (Scale × Dims) :=
   match siUnits.find? (·.1 == sym) with
   | some (_, d) => some (.one, d)
-  | none => match otherUnits.find? (·.1 == sym) with
+  | none => match (otherUnits ++ customaryUnits).find? (·.1 == sym) with
     | some (_, s, d) => some (s, d)
     | none =>
       let withPrefix := prefixes.filterMap fun (p, n) =>

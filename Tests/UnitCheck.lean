@@ -44,4 +44,21 @@ def angle (t : String) : String := "{\"kind\": \"unit-consistency\",
 #guard !(Cert.verifyUnitConsistencyJson (angle "{\"coefficient\": {\"num\": 1, \"den\": 1},
   \"factors\": [{\"quantity\": \"a\"}]}")).toBool
 
+-- the customary units have their exact sizes; two are each other's definition
+#guard (lookup "ft").map (·.1.q) == some (3048 / 10000)
+#guard (lookup "lbf").map (·.1.q) ==
+  (lookup "lb").map (·.1.q * (980665 / 100000))
+#guard (lookup "°C").isNone
+
+/-- `t_k = c · t_c + d`, and the same numbers read as °F. -/
+def temperature (from_ c d : String) : String := "{\"kind\": \"unit-consistency\",
+  \"quantities\": [{\"name\": \"t\", \"unit\": \"" ++ from_ ++ "\"},
+    {\"name\": \"k\", \"unit\": \"K\"}],
+  \"equations\": [], \"conversions\": [{\"from\": \"t\", \"to\": \"k\",
+    \"coefficient\": " ++ c ++ ", \"offset\": " ++ d ++ "}]}"
+
+#guard (Cert.verifyUnitConsistencyJson (temperature "°C" "1" "273.15")).toBool
+#guard !(Cert.verifyUnitConsistencyJson (temperature "°C" "1" "273")).toBool
+#guard !(Cert.verifyUnitConsistencyJson (temperature "°F" "1" "273.15")).toBool
+
 end Englib.Tests.UnitCheck

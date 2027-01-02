@@ -16,7 +16,7 @@ checker runs without it.
 
 ## Main statements
 
-* `Cert.VerifiedUnitConsistency.physical`.
+* `Cert.VerifiedUnitConsistency.physical`, `Cert.VerifiedUnitConsistency.converts`.
 -/
 
 @[expose] public section
@@ -39,5 +39,15 @@ theorem VerifiedUnitConsistency.physical (V : VerifiedUnitConsistency) {q : Equa
   have h := List.all_eq_true.1 V.ok q hq
   simp only [Equation.ok, Bool.and_eq_true, bne_iff_ne, ne_eq, List.all_eq_true] at h
   exact Term.physical (h.2 t ht) h.1 l hl
+
+/-- **Every conversion gives the same physical value**: for every number `x` of the quantity
+converted from, the code's number read in its unit is `x` read in its own, within the relative
+error allowed (exactly, with 0). -/
+theorem VerifiedUnitConsistency.converts (V : VerifiedUnitConsistency) {c : Conversion}
+    (hc : c ∈ V.convs) (x : ℝ) :
+    (∀ i, c.df.getD i 0 = c.dt.getD i 0) ∧
+    |(c.coef.val * x + c.offset) * c.st.val + c.ot - (x * c.sf.val + c.of)| ≤
+      (c.tol : ℝ) * (|x * c.sf.val| + |(c.of : ℝ) - c.ot|) :=
+  Conversion.physical (List.all_eq_true.1 V.convOk c hc) x
 
 end Englib.Cert

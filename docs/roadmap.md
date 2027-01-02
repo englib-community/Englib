@@ -224,7 +224,9 @@ gives the order.
 
 After these, three foundations. They are large, other projects work on them too, and each is part of the plan:
 
-9. **A general library of units.** `Core.Units` uses the dimensions of Physlib. Next: units of every field with
+9. **A general library of units.** `Core.Units` uses the dimensions of Physlib. Done in `unit-consistency`:
+   exact US customary and sea units, and conversions from scales that do not start at zero (°C, °F,
+   gauges). Next: units of every field with
    exact conversion factors, each cited; temperatures with an offset, logarithmic units and angles;
    typed quantities in the models themselves, field by field; units in the certificates, checked and
    converted by the checker and not only printed. Missing pieces go to Physlib when they are general.

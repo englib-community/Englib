@@ -23,6 +23,7 @@ __all__ = [
     "UnitMismatch",
     "rat",
     "unit_consistency_certificate",
+    "unit_conversion",
     "unit_factor",
 ]
 
@@ -64,6 +65,24 @@ _OTHER = {
     "eV": ((Fraction(1602176634, 10 ** 28), 0), _d(-2, 2, 1)),
     "var": ((Fraction(1), 0), _d(-3, 2, 1)),
 }
+_LBF = Fraction(44482216152605, 10 ** 13)
+_INCH = Fraction(127, 5000)
+# US customary and sea units (NIST SP 811, Appendix B)
+_CUSTOMARY = {
+    name: ((Fraction(size), 0), dim) for name, size, dim in [
+        ("in", _INCH, _d(m=1)), ("ft", Fraction(381, 1250), _d(m=1)),
+        ("yd", Fraction(1143, 1250), _d(m=1)), ("mi", Fraction(201168, 125), _d(m=1)),
+        ("nmi", 1852, _d(m=1)), ("knot", Fraction(463, 900), _d(-1, 1)),
+        ("lb", Fraction(45359237, 10 ** 8), _d(kg=1)),
+        ("oz", Fraction(45359237, 16 * 10 ** 8), _d(kg=1)), ("lbf", _LBF, _d(-2, 1, 1)),
+        ("psi", _LBF / _INCH ** 2, _d(-2, -1, 1)),
+        ("hp", 550 * Fraction(381, 1250) * _LBF, _d(-3, 2, 1)),
+        ("galUS", 231 * _INCH ** 3, _d(m=3)), ("°R", Fraction(5, 9), _d(k=1)),
+        ("degR", Fraction(5, 9), _d(k=1))]}
+# scales that do not start at zero: size of a degree in K, and the K at 0 degrees
+_AFFINE = {
+    "°C": (Fraction(1), Fraction(5463, 20)), "degC": (Fraction(1), Fraction(5463, 20)),
+    "°F": (Fraction(5, 9), Fraction(45967, 180)), "degF": (Fraction(5, 9), Fraction(45967, 180))}
 _PREFIX = {"Q": 30, "R": 27, "Y": 24, "Z": 21, "E": 18, "P": 15, "T": 12, "G": 9, "M": 6,
            "k": 3, "h": 2, "da": 1, "d": -1, "c": -2, "m": -3, "µ": -6, "μ": -6, "n": -9,
            "p": -12, "f": -15, "a": -18, "z": -21, "y": -24, "r": -27, "q": -30}
@@ -76,6 +95,8 @@ def _lookup(sym):
         return (Fraction(1), 0), _SI[sym]
     if sym in _OTHER:
         return _OTHER[sym]
+    if sym in _CUSTOMARY:
+        return _CUSTOMARY[sym]
     found = []
     for p, n in _PREFIX.items():
         if sym.startswith(p) and len(sym) > len(p):
@@ -109,13 +130,34 @@ class _Units:
         self.declared = {}
         for j, b in enumerate(bases):
             self.declared[b] = ((Fraction(1), 0), (0,) * (7 + j) + (1,))
+        self.affine = {name: (((size, 0), _d(k=1)), zero)
+                       for name, (size, zero) in _AFFINE.items()}
         for u in units:
             v = read_fraction(u["value"])
-            self.declared[u["symbol"]] = _mul(((v, u.get("pi", 0)), ()), self.parse(u["unit"]))
+            base = self.parse(u["unit"])
+            size = _mul(((v, u.get("pi", 0)), ()), base)
+            zero = read_fraction(u.get("offset", 0)) * base[0][0]
+            name = u["symbol"]
+            known = self.affine.get(name) or (
+                (_CUSTOMARY[name], 0) if name in _CUSTOMARY else None)
+            if known is not None:
+                if known != (size, zero):
+                    raise ValueError(f"{name!r} is in the catalogue with another value")
+            elif zero:
+                self.affine[name] = (size, zero)
+            else:
+                self.declared[name] = size
+
+    def quantity(self, text):
+        """The unit of a quantity and where its zero is, in SI."""
+        return self.affine[text] if text in self.affine else (self.parse(text), Fraction(0))
 
     def look(self, sym):
         u = self.declared.get(sym) or _lookup(sym)
         if u is None:
+            if sym in self.affine:
+                raise UnitMismatch(f"{sym!r} does not start at zero: use it as a whole unit in a "
+                                   "conversion, and write a difference of temperatures in K")
             raise ValueError(f"{sym!r} is not a unit")
         return u
 
@@ -189,6 +231,20 @@ def unit_factor(from_unit: str, to_unit: str, bases=(), units=()):
     return sa[0] / sb[0], sa[1] - sb[1]
 
 
+def unit_conversion(from_unit: str, to_unit: str, units=()):
+    """``(coefficient, power of π, offset)`` with ``to = coefficient · π^power · from + offset``,
+    for scales that may not start at zero: ``unit_conversion("°C", "°F")`` is ``(Fraction(9, 5),
+    0, Fraction(32))``."""
+    U = _Units((), units)
+    ((sa, da), za), ((sb, db), zb) = U.quantity(from_unit), U.quantity(to_unit)
+    n = max(len(da), len(db))
+    if tuple(da) + (0,) * (n - len(da)) != tuple(db) + (0,) * (n - len(db)):
+        raise UnitMismatch(f"{from_unit} and {to_unit} have different dimensions")
+    if za != zb and sb[1]:
+        raise UnitMismatch(f"a constant needs a unit of rational size, not {to_unit}")
+    return sa[0] / sb[0], sa[1] - sb[1], (za - zb) / sb[0]
+
+
 def rat(x) -> dict:
     """An exact fraction as the certificates write it (``fraction_text``)."""
     f = Fraction(x)
@@ -201,14 +257,26 @@ def _dims_text(names, d):
 
 
 def unit_consistency_certificate(quantities: list, equations: list, units=(), bases=(),
-                                 strict: bool = True, name: str | None = None) -> dict:
+                                 strict: bool = True, name: str | None = None,
+                                 conversions=()) -> dict:
     """A ``unit-consistency`` certificate; with ``strict``, raises ``UnitMismatch`` at the first
-    wrong term."""
+    wrong term.
+
+    ``conversions``: ``{"from": quantity, "to": quantity, "coefficient": c, "offset": d}`` for
+    code that computes ``to = c · from + d``, as between °C and K; a quantity in a unit that does
+    not start at zero (``°C``, ``°F``, or one declared with ``offset``) may only appear there."""
     U = _Units(bases, units)
-    qs = {q["name"]: U.parse(q["unit"]) for q in quantities}
+    full = {q["name"]: U.quantity(q["unit"]) for q in quantities}
+    qs = {n: u for n, (u, _) in full.items()}
+    zeros = {n: z for n, (_, z) in full.items() if z}
     if strict:
         for i, e in enumerate(equations):
             label = f"equations[{i}]" + (f" ({e['name']})" if e.get("name") else "")
+            for n in [e["lhs"]] + [f["quantity"] for t in e["terms"]
+                                   for f in t.get("factors", [])]:
+                if n in zeros:
+                    raise UnitMismatch(f"{label}: {n} is on a scale that does not start at zero: "
+                                       "convert it first, with a conversion")
             ls = qs[e["lhs"]]
             for k, t in enumerate(e["terms"]):
                 acc = ((Fraction(1), 0), ())
@@ -229,6 +297,19 @@ def unit_consistency_certificate(quantities: list, equations: list, units=(), ba
                     raise UnitMismatch(f"{label}, term {k}: the coefficient is {coef[0]}"
                                        f"{'·π^%d' % coef[1] if coef[1] else ''}, the units "
                                        f"require {s[0]}{'·π^%d' % s[1] if s[1] else ''}", s)
+    if strict:
+        for i, c in enumerate(conversions):
+            (sa, da), za = full[c["from"]]
+            (sb, db), zb = full[c["to"]]
+            if any(_mul((sa, da), _pow((sb, db), -1))[1]):
+                raise UnitMismatch(f"conversions[{i}]: not the same dimension")
+            want = (sa[0] / sb[0], sa[1] - sb[1])
+            shift = (za - zb) / sb[0]
+            got = (read_fraction(c["coefficient"]), c.get("pi", 0))
+            offset = read_fraction(c.get("offset", 0))
+            if c.get("tolerance") is None and (got, offset) != (want, shift):
+                raise UnitMismatch(f"conversions[{i}]: the units require to = {want[0]} · from "
+                                   f"+ {shift}", want)
     cert = {"kind": "unit-consistency"}
     if bases:
         cert["bases"] = list(bases)
@@ -236,6 +317,8 @@ def unit_consistency_certificate(quantities: list, equations: list, units=(), ba
         cert["units"] = list(units)
     cert["quantities"] = quantities
     cert["equations"] = equations
+    if conversions:
+        cert["conversions"] = list(conversions)
     if name:
         cert["name"] = name
     return cert

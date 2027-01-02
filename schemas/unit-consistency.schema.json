@@ -43,6 +43,9 @@
           },
           "unit": {
             "type": "string"
+          },
+          "offset": {
+            "$ref": "common.schema.json#/$defs/rat"
           }
         }
       },
@@ -75,6 +78,41 @@
     },
     "name": {
       "type": "string"
+    },
+    "conversions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "coefficient"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "coefficient": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "pi": {
+            "type": "integer"
+          },
+          "offset": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "tolerance": {
+            "$ref": "common.schema.json#/$defs/rat"
+          }
+        }
+      }
     }
   },
   "$defs": {

@@ -66,6 +66,8 @@ structure UcUnitLit where
   pi : Option Int := none
   /-- The unit its size is given in. -/
   unit : String
+  /-- For a scale that does not start at zero: where its 0 is, in `unit`. -/
+  offset : Option RatLit := none
   deriving FromJson, ToJson
 
 /-- A quantity of the program: a name and the unit its number is in. -/
@@ -118,6 +120,24 @@ structure UcEquationLit where
   terms : Array UcTermLit
   deriving FromJson, ToJson
 
+/-- A conversion of the code: `to = coefficient · π^pi · from + offset`. -/
+structure UcConversionLit where
+  /-- A name (optional). -/
+  name : Option String := none
+  /-- The quantity converted from. -/
+  «from» : String
+  /-- The quantity converted to. -/
+  «to» : String
+  /-- The code's coefficient. -/
+  coefficient : RatLit
+  /-- The power of `π` in the coefficient (0 by default). -/
+  pi : Option Int := none
+  /-- The code's added constant (0 by default). -/
+  offset : Option RatLit := none
+  /-- The relative error allowed on both (0 by default). -/
+  tolerance : Option RatLit := none
+  deriving FromJson, ToJson
+
 /-- Raw (untrusted) `unit-consistency` certificate. -/
 structure UnitConsistencyLit where
   /-- Must be `"unit-consistency"`. -/
@@ -130,6 +150,8 @@ structure UnitConsistencyLit where
   quantities : Array UcQuantityLit
   /-- The equations. -/
   equations : Array UcEquationLit
+  /-- Conversions between quantities (optional). -/
+  conversions : Option (Array UcConversionLit) := none
   /-- A name for the program (optional). -/
   name : Option String := none
   deriving FromJson, ToJson
@@ -237,17 +259,27 @@ def ucDimsText (names : Array String) (d : Dims) : String :=
 structure VerifiedUnitConsistency where
   /-- The equations. -/
   eqs : List Equation
+  /-- The conversions. -/
+  convs : List Conversion
   /-- The number of units declared by the certificate. -/
   declared : Nat
   /-- **Proof**: every equation passes. -/
   ok : eqs.all Equation.ok = true
+  /-- **Proof**: every conversion passes. -/
+  convOk : convs.all Conversion.ok = true
+
+/-- Why a scale that does not start at zero cannot be a factor. -/
+def ucAffineText (s : String) : String :=
+  s!"\"{s}\" does not start at zero (a Celsius temperature is not a multiple of the kelvin): \
+    use it as a whole unit in a conversion, and write a difference of temperatures in K"
 
 /-- Validate a raw `unit-consistency` certificate. -/
 def verifyUnitConsistency (cert : UnitConsistencyLit) :
     Except String VerifiedUnitConsistency := do
   unless cert.kind = "unit-consistency" do
     throw s!"kind: expected \"unit-consistency\", got \"{cert.kind}\""
-  needSome "equations" "equation" cert.equations.size
+  let conversions := cert.conversions.getD #[]
+  needSome "equations" "equation or conversion" (cert.equations.size + conversions.size)
   let bases := cert.bases.getD #[]
   let names := baseSymbols ++ bases
   let mut declared : Std.HashMap String UcUnit := {}
@@ -256,32 +288,61 @@ def verifyUnitConsistency (cert : UnitConsistencyLit) :
       throw s!"bases[{j}]: \"{b}\" is already a unit"
     declared := declared.insert b (.one, (Array.replicate (7 + j) 0).push 1)
   let units := cert.units.getD #[]
+  let mut affine : Std.HashMap String (UcUnit × Rat) := {}
+  for (s, size, zero) in affineUnits do
+    affine := affine.insert s ((⟨size, 0⟩, dims 0 0 0 0 1 0 0), zero)
   for u in units, j in [0:units.size] do
     let w := s!"units[{j}]"
-    if (lookup u.symbol).isSome || declared.contains u.symbol then
-      throw s!"{w}: \"{u.symbol}\" is already a unit"
     let d := declared
+    let a := affine
     let look (s : String) : Except String UcUnit := match d[s]?, lookup s with
       | some x, _ => pure x
       | none, some x => pure x
-      | none, none => throw s!"\"{s}\" is not a unit"
+      | none, none =>
+        if a.contains s then throw (ucAffineText s) else throw s!"\"{s}\" is not a unit"
     let base ← match ucParse look u.unit with
       | .ok x => pure x
       | .error e => throw s!"{w}.unit: {e}"
     let v := u.value.toRat
     unless 0 < v do throw s!"{w}.value: a unit's size must be positive"
-    declared := declared.insert u.symbol (ucMul (⟨v, u.pi.getD 0⟩, #[]) base)
+    let size := ucMul (⟨v, u.pi.getD 0⟩, #[]) base
+    let zero ← match u.offset with
+      | none => pure (0 : Rat)
+      | some o =>
+        unless base.1.e == 0 do throw s!"{w}.offset: the unit must have a rational size"
+        pure (o.toRat * base.1.q)
+    -- a symbol of the customary units or of the temperature scales may be declared again only
+    -- with its exact value
+    let known : Option (UcUnit × Rat) := match affine[u.symbol]? with
+      | some x => some x
+      | none => (customaryUnits.find? (·.1 == u.symbol)).map fun (_, s, dd) => ((s, dd), 0)
+    match known with
+    | some ((s, dd), z) =>
+      unless s == size.1 && Dims.eq dd size.2 && z == zero do
+        throw s!"{w}: \"{u.symbol}\" is in the catalogue with another value ({ucScaleText s} in SI)"
+    | none =>
+      if (lookup u.symbol).isSome || declared.contains u.symbol then
+        throw s!"{w}: \"{u.symbol}\" is already a unit"
+      if zero == 0 then declared := declared.insert u.symbol size
+      else affine := affine.insert u.symbol (size, zero)
   let d := declared
+  let a := affine
   let look (s : String) : Except String UcUnit := match d[s]?, lookup s with
     | some x, _ => pure x
     | none, some x => pure x
-    | none, none => throw s!"\"{s}\" is not a unit"
+    | none, none =>
+      if a.contains s then throw (ucAffineText s) else throw s!"\"{s}\" is not a unit"
   let mut qs : Std.HashMap String UcUnit := {}
+  let mut zeros : Std.HashMap String Rat := {}
   for q in cert.quantities, j in [0:cert.quantities.size] do
     if qs.contains q.name then throw s!"quantities[{j}]: \"{q.name}\" is listed twice"
-    match ucParse look q.unit with
-    | .ok u => qs := qs.insert q.name u
-    | .error e => throw s!"quantities[{j}].unit: {e}"
+    match affine[q.unit]? with
+    | some (u, z) =>
+      qs := qs.insert q.name u
+      zeros := zeros.insert q.name z
+    | none => match ucParse look q.unit with
+      | .ok u => qs := qs.insert q.name u
+      | .error e => throw s!"quantities[{j}].unit: {e}"
   let quantity (w s : String) : Except String UcUnit := match qs[s]? with
     | some u => pure u
     | none => throw s!"{w}: \"{s}\" is not a quantity"
@@ -291,6 +352,10 @@ def verifyUnitConsistency (cert : UnitConsistencyLit) :
     let label := match e.name with
       | some n => s!"{w} ({n})"
       | none => w
+    for n in #[e.lhs] ++ e.terms.flatMap fun t => (t.factors.getD #[]).map (·.quantity) do
+      if zeros.contains n then
+        throw s!"{label}: \"{n}\" is on a scale that does not start at zero: convert it first, \
+          with a conversion"
     let (ls, ld) ← quantity s!"{w}.lhs" e.lhs
     let mut terms : List Term := []
     for t in e.terms, k in [0:e.terms.size] do
@@ -319,7 +384,29 @@ def verifyUnitConsistency (cert : UnitConsistencyLit) :
             s!" (within {term.tol.num}/{term.tol.den})"}"
       terms := terms ++ [term]
     eqs := eqs ++ [⟨ls, ld, terms⟩]
-  if h : eqs.all Equation.ok = true then return ⟨eqs, units.size, h⟩
+  let mut convs : List Conversion := []
+  for c in conversions, i in [0:conversions.size] do
+    let w := match c.name with
+      | some n => s!"conversions[{i}] ({n})"
+      | none => s!"conversions[{i}]"
+    let (sf, df) ← quantity s!"{w}.from" c.«from»
+    let (st, dt) ← quantity s!"{w}.to" c.«to»
+    let conv : Conversion :=
+      { coef := ⟨c.coefficient.toRat, c.pi.getD 0⟩, offset := (c.offset.map RatLit.toRat).getD 0
+        sf, st, of := zeros.getD c.«from» 0, ot := zeros.getD c.«to» 0, df, dt
+        tol := (c.tolerance.map RatLit.toRat).getD 0 }
+    unless Dims.eq df dt do
+      throw s!"{w}: from {ucDimsText names df} to {ucDimsText names dt}: not the same dimension"
+    unless conv.of == conv.ot || st.e == 0 do
+      throw s!"{w}: a constant needs a unit of rational size to convert to"
+    unless conv.ok do
+      throw s!"{w}: the units require to = {ucScaleText (sf.mul st.inv)} · from + \
+        {conv.shift.num}/{conv.shift.den}, the code has {ucScaleText conv.coef} · from + \
+        {conv.offset.num}/{conv.offset.den}"
+    convs := convs ++ [conv]
+  if h : eqs.all Equation.ok = true then
+    if hc : convs.all Conversion.ok = true then return ⟨eqs, convs, units.size, h, hc⟩
+    else throw "the check failed"
   else throw "the check failed"
 
 /-- `verifyUnitConsistency` of a certificate's JSON value. -/
@@ -347,7 +434,8 @@ def checkUnitConsistency : KindCheck := .json fun j => do
   let n := V.eqs.foldl (fun a q => a + q.terms.length) 0
   pure ("consistent",
     s!"  (dimensions agree and every coefficient is the one its units require; \
-      {V.eqs.length} equations, {n} terms; ",
+      {V.eqs.length} equations, {n} terms{if V.convs.isEmpty then "" else
+        s!", {V.convs.length} conversions"}; ",
     ["the equations and units are those of the code: that they are is not checked"] ++
     (if V.declared == 0 then [] else
       ["the sizes of the units declared in the certificate are not checked"]))

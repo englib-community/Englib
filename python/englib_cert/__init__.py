@@ -1902,6 +1902,7 @@ from .units import (  # noqa: F401
     UnitMismatch,
     rat,
     unit_consistency_certificate,
+    unit_conversion,
     unit_factor,
 )
 from .variety import (  # noqa: F401
