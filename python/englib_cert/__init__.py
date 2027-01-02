@@ -409,6 +409,7 @@ kind                                   producers
 ``robot-pose``                         ``robot_pose_certificate``
 ``robot-separation``                   ``robot_separation_certificate``
 ``robot-speed``                        ``robot_speed_certificate``
+``robot-torque``                       ``robot_torque_certificate``
 ``robust``                             ``robust_certificate``
 ``rocket-delta-v``                     ``rocket_delta_v_certificate``
 ``rocket-thrust``                      ``rocket_thrust_certificate``
@@ -1758,6 +1759,12 @@ from .robot_separation import (  # noqa: F401
 from .robot_speed import (  # noqa: F401
     RobotTooFast,
     robot_speed_certificate,
+)
+from .robot_torque import (  # noqa: F401
+    RobotTooWeak,
+    joint_torques,
+    masses_from_urdf,
+    robot_torque_certificate,
 )
 from .rotor import (  # noqa: F401
     critical_speeds,

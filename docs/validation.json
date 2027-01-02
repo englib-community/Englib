@@ -1573,6 +1573,9 @@
   "robot-separation": {
    "class": "proof"
   },
+  "robot-torque": {
+   "class": "proof"
+  },
   "robust": {
    "class": "proof"
   },

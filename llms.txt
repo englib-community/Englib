@@ -12,7 +12,7 @@ the safety of a real structure or device.
 - Python: `pip install "englib-cert[numpy,check]"`, then `import englib`.
 - Command line: `englib-check certificate.json` (native, no Lean needed).
 - Lean: in `lakefile.toml`, `[[require]]` with `name = "englib"`, `scope = "englib-community"`, `rev` a release tag; then `lake exe cache get`.
-- 504 certificate kinds: [list](https://github.com/englib-community/Englib/blob/main/docs/certificate-kinds.md)
+- 505 certificate kinds: [list](https://github.com/englib-community/Englib/blob/main/docs/certificate-kinds.md)
 
 ## Guides
 
@@ -206,7 +206,7 @@ Import a module as `import Englib.<name>`.
 - Mechatronics hardware design and architecture: Control.GearRatio
 - Medical robotics: Control.MotionScaling
 - Micro-manipulation: Control.Flexure
-- Simulation, modelling, and programming of mechatronics systems: Control.Robotics.Arm Control.Robotics.Inertia Control.Robotics.Motion Control.Robotics.Pose Control.Robotics.Separation Control.Robotics.Speed
+- Simulation, modelling, and programming of mechatronics systems: Control.Robotics.Arm Control.Robotics.Inertia Control.Robotics.Motion Control.Robotics.Pose Control.Robotics.Separation Control.Robotics.Speed Control.Robotics.Torque
 - Control engineering, mechatronics and robotics not elsewhere classified: Control.RateLimiter
 
 ### Electrical engineering (ANZSRC 4008)

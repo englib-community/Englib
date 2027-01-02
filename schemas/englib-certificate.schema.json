@@ -409,6 +409,7 @@
         "robot-pose",
         "robot-separation",
         "robot-speed",
+        "robot-torque",
         "robust",
         "rocket-delta-v",
         "rocket-thrust",
@@ -6554,6 +6555,21 @@
       },
       "then": {
         "$ref": "robot-speed.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "robot-torque"
+          }
+        }
+      },
+      "then": {
+        "$ref": "robot-torque.schema.json"
       }
     },
     {

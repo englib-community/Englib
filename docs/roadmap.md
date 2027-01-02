@@ -737,11 +737,11 @@ reads robot descriptions in URDF and spline paths), and the mass and inertia of 
 from its target for every combination of the errors (`robot-pose`), and the speeds of the tool and
 of the joints at every time of a motion (`robot-speed`), and the distance to a person while the robot
 slows down in steps (`robot-separation`: physics only; the formula of a standard comes later, with
-its edition and clause, after a review). Order of the next steps:
+its edition and clause, after a review), and the torques that the joints need
+(`robot-torque`: no friction and no inertia of the motors yet). Order of the next steps:
 
-1. **Torques** of the joints within limits at every time of the path, from the masses and inertias.
-2. **Moving obstacles and other robots** on the same clock, and plans with thousands of edges.
-3. **Collision-free regions**: proved once, then any path inside them is clear.
+1. **Moving obstacles and other robots** on the same clock, and plans with thousands of edges.
+2. **Collision-free regions**: proved once, then any path inside them is clear.
 
 ## Next
 

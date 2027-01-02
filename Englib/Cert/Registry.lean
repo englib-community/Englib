@@ -134,6 +134,7 @@ public import Englib.Cert.Control.RobotInertia
 public import Englib.Cert.Control.RobotPose
 public import Englib.Cert.Control.RobotSeparation
 public import Englib.Cert.Control.RobotSpeed
+public import Englib.Cert.Control.RobotTorque
 public import Englib.Cert.Control.Sector
 public import Englib.Cert.Control.Sector.Continuous
 public import Englib.Cert.Control.Sector.Popov
@@ -645,6 +646,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.ControlRobotPose.kinds,
   Englib.Cert.Kinds.ControlRobotSeparation.kinds,
   Englib.Cert.Kinds.ControlRobotSpeed.kinds,
+  Englib.Cert.Kinds.ControlRobotTorque.kinds,
   Englib.Cert.Kinds.ControlSectorContinuous.kinds,
   Englib.Cert.Kinds.ControlSectorPopov.kinds,
   Englib.Cert.Kinds.ControlSector.kinds,

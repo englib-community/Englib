@@ -240,7 +240,7 @@ written for v0.1 (no `kind` field) remain valid.
 
 <!-- kinds:begin -->
 
-The 515 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 516 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -565,6 +565,7 @@ The 515 kinds, by the field of the module that checks them. Each page gives the 
 | `"robot-pose"` | points of a robot's tool stay within a tolerance of their targets for every combination of the errors of its joints and lengths | [Accuracy of a robot](kinds/robot-pose.md) |
 | `"robot-separation"` | a robot slows down in steps, and stands still before a person who comes nearer is too near | [Distance between a robot and a person](kinds/robot-separation.md) |
 | `"robot-speed"` | points of a robot, and its joints, stay within their largest speeds and accelerations at every time of a motion | [Speeds of a robot over a motion](kinds/robot-speed.md) |
+| `"robot-torque"` | at every time of a motion, no joint of a robot needs more than its largest torque to move the links against gravity | [Torques that a robot needs for a motion](kinds/robot-torque.md) |
 | `"servo-tracking"` | a servo's following error and command correction stay within their limits at every step, for every planned motion of the model, under bounded loads and feedforward errors | [Position control (servo) certificates](kinds/servo-tracking.md) |
 | `"sliding-mode"` | a sliding-mode design reaches its boundary layer in time and keeps the tracking error bounded, for every model error within a bound | [Sliding-mode control certificates](kinds/sliding-mode.md) |
 

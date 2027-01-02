@@ -1,0 +1,1 @@
+- New certificate kind `robot-torque` (verdict `torque-within-limits`): at every time of a motion, no joint needs more than its largest torque to move the links against gravity, from their masses and inertias. Python: `robot_torque_certificate`, `joint_torques`, `masses_from_urdf`; example `robot_torque.py`.

@@ -197,9 +197,10 @@ clearance over a motion (`robot-clearance`), and a test of their inertias (`robo
   certificates [S11]: a path that stays inside certified regions is collision-free without a new proof.
   Uses the grid of `Core.FiniteElement.TetCover` to compare only near bodies.
 - **R6. Rigid-body dynamics.** First step done (`robot-inertia`): a real body can have the mass and
-  inertia of each link, proved in both directions [S42]. Next: mass matrices proved positive definite
-  from inertias that satisfy the triangle inequalities; inverse dynamics by the recursive Newton–Euler
-  method proved equal to the Lagrange equations; torque bounds along R4.
+  inertia of each link, proved in both directions [S42]. Torques along a path done
+  (`robot-torque`): each link as seven masses with the same mass, centre and inertia, the principle of
+  d'Alembert, and the balance of energy proved. Next: friction and the inertia of motors and gears; mass
+  matrices proved positive definite; one pass over the joints for all torques, which is faster.
 - **R7. Speed and separation.** The distance kept from a person given speeds, stopping time and stopping
   distance, with measurement uncertainty: a kinematic theorem with every input named. The formula of a
   standard is added only as cited data after review; until then the kind states the physics only.

@@ -260,6 +260,8 @@
 | `Cert.Control.RobotSeparation` | [`"robot-separation"`](../kinds/robot-separation.md) |
 | `Cert.Control.RobotSpeed.Meaning` | Speeds of a robot: what a verified certificate means |
 | `Cert.Control.RobotSpeed` | [`"robot-speed"`](../kinds/robot-speed.md) |
+| `Cert.Control.RobotTorque.Meaning` | The torques that a robot needs for a motion: what a verified certificate means |
+| `Cert.Control.RobotTorque` | [`"robot-torque"`](../kinds/robot-torque.md) |
 | `Cert.Control.Sector.Continuous.Meaning` | Continuous: what a verified one means |
 | `Cert.Control.Sector.Continuous` | [`"ctlti-sector"`](../kinds/dlti-sector.md) |
 | `Cert.Control.Sector.Meaning` | Certificates: stability for every nonlinearity in a sector: what they mean |

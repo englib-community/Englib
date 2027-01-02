@@ -62,6 +62,7 @@ A mass-spring-damper with a PID controller. With an integral gain of 10 the clos
 | `Control.Robotics.Pose` | a point of a tool carried by joints that each have an error | its greatest distance from a target, for every combination of the errors |
 | `Control.Robotics.Separation` | a robot that slows in steps while a person comes nearer | the least distance between them until the robot has slowed down or stopped |
 | `Control.Robotics.Speed` | the velocity of a point carried by turning and sliding joints | a bound of its speed at every time of a polynomial motion |
+| `Control.Robotics.Torque` | the torque of each joint for a motion of a chain of links with mass | a bound at every time of a polynomial motion; the balance of energy |
 | `Control.Sector` | a loop with a nonlinear part known only by a sector (saturation, dead zone, uncertain gain): `x⁺ = A x + B φ`, `y = C x` | `V(x⁺) ≤ ρV(x)` **for every nonlinearity in the sector**, decay, per-state bounds, convergence (circle criterion) |
 | `Control.Sector.Continuous` | the same in continuous time, `ẋ = A x + B φ(t)` | `V̇ ≤ −2αV` **for every nonlinearity in the sector**, decay, per-state bounds, convergence (circle criterion) |
 | `Control.Sector.Popov` | a loop with a fixed, continuous nonlinearity `f(y)` in the sector `[0, k]`: `ẋ = A x + B f(C x)` | Lur'e–Postnikov function `xᵀPx + 2Σηᵢ∫₀^{yᵢ}fᵢ`; `V̇ ≤ −2αV`, decay, per-state bounds, convergence (Popov criterion) |

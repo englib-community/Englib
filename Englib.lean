@@ -371,6 +371,8 @@ public import Englib.Cert.Control.RobotSeparation
 public import Englib.Cert.Control.RobotSeparation.Meaning
 public import Englib.Cert.Control.RobotSpeed
 public import Englib.Cert.Control.RobotSpeed.Meaning
+public import Englib.Cert.Control.RobotTorque
+public import Englib.Cert.Control.RobotTorque.Meaning
 public import Englib.Cert.Control.Sector
 public import Englib.Cert.Control.Sector.Continuous
 public import Englib.Cert.Control.Sector.Continuous.Meaning
@@ -1280,6 +1282,8 @@ public import Englib.Control.Robotics.Separation
 public import Englib.Control.Robotics.Separation.Defs
 public import Englib.Control.Robotics.Speed
 public import Englib.Control.Robotics.Speed.Defs
+public import Englib.Control.Robotics.Torque
+public import Englib.Control.Robotics.Torque.Defs
 public import Englib.Control.Sector
 public import Englib.Control.Sector.Continuous
 public import Englib.Control.Sector.Continuous.Defs

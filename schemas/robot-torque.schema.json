@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/robot-torque.schema.json",
+  "title": "Englib robot-torque certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "joints",
+    "frames",
+    "links",
+    "gravity",
+    "torques",
+    "pieces"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "robot-torque"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "timeUnit": {
+      "type": "string"
+    },
+    "joints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "moves"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "on": {
+            "type": "string"
+          },
+          "moves": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [],
+              "additionalProperties": false,
+              "properties": {
+                "shift": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  }
+                },
+                "turn": {
+                  "type": "object",
+                  "required": [
+                    "axis",
+                    "angle"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "axis": {
+                      "enum": [
+                        "x",
+                        "y",
+                        "z"
+                      ]
+                    },
+                    "angle": {
+                      "$ref": "common.schema.json#/$defs/rat"
+                    }
+                  }
+                },
+                "hinge": {
+                  "type": "object",
+                  "required": [
+                    "axis",
+                    "joint"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "axis": {
+                      "enum": [
+                        "x",
+                        "y",
+                        "z"
+                      ]
+                    },
+                    "joint": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "slide": {
+                  "type": "object",
+                  "required": [
+                    "axis",
+                    "joint"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "axis": {
+                      "enum": [
+                        "x",
+                        "y",
+                        "z"
+                      ]
+                    },
+                    "joint": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              },
+              "minProperties": 1,
+              "maxProperties": 1
+            }
+          }
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "mass",
+          "centre",
+          "inertia"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "frame": {
+            "type": "string"
+          },
+          "mass": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "centre": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          },
+          "inertia": {
+            "type": "object",
+            "required": [
+              "xx",
+              "yy",
+              "zz",
+              "xy",
+              "xz",
+              "yz"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "xx": {
+                "$ref": "common.schema.json#/$defs/rat"
+              },
+              "yy": {
+                "$ref": "common.schema.json#/$defs/rat"
+              },
+              "zz": {
+                "$ref": "common.schema.json#/$defs/rat"
+              },
+              "xy": {
+                "$ref": "common.schema.json#/$defs/rat"
+              },
+              "xz": {
+                "$ref": "common.schema.json#/$defs/rat"
+              },
+              "yz": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            }
+          }
+        }
+      }
+    },
+    "gravity": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      }
+    },
+    "torques": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      }
+    },
+    "pieces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "joints",
+          "time",
+          "cuts"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "joints": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            }
+          },
+          "time": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "cuts": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "jump": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "speedJump": {
+      "$ref": "common.schema.json#/$defs/rat"
+    }
+  }
+}

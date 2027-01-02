@@ -10,6 +10,7 @@ public meta import Englib.Cert.Control.RobotInertia
 public meta import Englib.Cert.Control.RobotPose
 public meta import Englib.Cert.Control.RobotSeparation
 public meta import Englib.Cert.Control.RobotSpeed
+public meta import Englib.Cert.Control.RobotTorque
 
 /-!
 # Tests: robots
@@ -118,5 +119,22 @@ meta def fields (fields : String) : Bool :=
 #guard !fields "{\"distance\":\"167/100\",\"speed\":\"3/2\"},{\"distance\":\"5/8\",\"speed\":\"1/2\"}"
 -- The speeds must not grow towards the robot.
 #guard !fields "{\"distance\":9,\"speed\":\"1/4\"},{\"distance\":\"5/8\",\"speed\":\"1/2\"}"
+
+/-- Whether a level arm of mass 2, with its centre at 1/2 and the moment 1/6 about it, needs at most
+`limit` at its joint while the angle follows `path` during 1/10 of time. Downwards is positive. -/
+meta def heavy (path limit : String) : Bool :=
+  (verifyRobotTorqueJson s!"\{\"kind\":\"robot-torque\",\"joints\":[\"a\"],\
+    \"frames\":[\{\"name\":\"arm\",\"moves\":[\{\"hinge\":\{\"axis\":\"y\",\"joint\":0}}]}],\
+    \"links\":[\{\"name\":\"arm\",\"frame\":\"arm\",\"mass\":2,\"centre\":[\"1/2\",0,0],\
+      \"inertia\":\{\"xx\":0,\"yy\":\"1/6\",\"zz\":\"1/6\",\"xy\":0,\"xz\":0,\"yz\":0}}],\
+    \"gravity\":[0,0,-10],\"torques\":[{limit}],\
+    \"pieces\":[\{\"joints\":[{path}],\"time\":\"1/10\",\"cuts\":[0]}]}").isOk
+
+-- At rest: 2 · 10 · 1/2 = 10.
+#guard heavy "[0]" "\"1001/100\""
+#guard !heavy "[0]" "\"999/100\""
+-- Starting upwards with the acceleration 1/50: (1/6 + 2/4) / 50 = 1/75 more.
+#guard heavy "[0,0,\"-1/10000\"]" "\"1002/100\""
+#guard !heavy "[0,0,\"-1/10000\"]" "\"1001/100\""
 
 end Englib.Tests.Robotics
