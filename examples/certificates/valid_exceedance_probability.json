@@ -1,0 +1,93 @@
+{
+ "kind": "exceedance-probability",
+ "formula": {
+  "op": "sub",
+  "args": [
+   {
+    "op": "add",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "input": 1
+     }
+    ]
+   },
+   {
+    "input": 2
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "part",
+   "ranges": [
+    {
+     "lo": 400,
+     "hi": 600,
+     "mass": 0.7
+    },
+    {
+     "lo": 600,
+     "hi": 800,
+     "mass": 0.25
+    },
+    {
+     "lo": 800,
+     "hi": 900,
+     "mass": 0.05
+    }
+   ]
+  },
+  {
+   "name": "gear",
+   "ranges": [
+    {
+     "lo": 20,
+     "hi": 40,
+     "mass": 0.9
+    },
+    {
+     "lo": 40,
+     "hi": 120,
+     "mass": 0.1
+    }
+   ]
+  },
+  {
+   "name": "capacity",
+   "ranges": [
+    {
+     "lo": 950,
+     "hi": 1000,
+     "mass": 0.85
+    },
+    {
+     "lo": 850,
+     "hi": 950,
+     "mass": 0.15
+    }
+   ]
+  }
+ ],
+ "independent": false,
+ "split": 4,
+ "high": 0,
+ "potentials": [
+  [
+   0,
+   0,
+   1
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   0
+  ]
+ ],
+ "atMost": 0.15
+}

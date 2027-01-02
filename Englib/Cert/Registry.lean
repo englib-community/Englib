@@ -207,6 +207,7 @@ public import Englib.Cert.Core.Optimization.LeastSquares
 public import Englib.Cert.Core.Optimization.LinearRange
 public import Englib.Cert.Core.Optimization.Vipr
 public import Englib.Cert.Core.Probability.Sobol
+public import Englib.Cert.Core.Reliability.Exceedance
 public import Englib.Cert.Core.Reliability.FaultTree
 public import Englib.Cert.Core.Reliability.Hierarchy
 public import Englib.Cert.Core.Signal.Requirement
@@ -710,6 +711,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.CoreOptimizationLinearRange.kinds,
   Englib.Cert.Kinds.CoreOptimizationVipr.kinds,
   Englib.Cert.Kinds.CoreProbabilitySobol.kinds,
+  Englib.Cert.Kinds.CoreReliabilityExceedance.kinds,
   Englib.Cert.Kinds.CoreReliabilityFaultTree.kinds,
   Englib.Cert.Kinds.CoreReliabilityHierarchy.kinds,
   Englib.Cert.Kinds.CoreSignalRequirement.kinds,

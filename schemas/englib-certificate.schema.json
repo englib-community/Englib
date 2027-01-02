@@ -184,6 +184,7 @@
         "escape-speed",
         "ev-range",
         "evacuation",
+        "exceedance-probability",
         "expected-loss",
         "explicit-step",
         "failure-probability-bound",
@@ -3171,6 +3172,21 @@
       },
       "then": {
         "$ref": "evacuation.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "exceedance-probability"
+          }
+        }
+      },
+      "then": {
+        "$ref": "exceedance-probability.schema.json"
       }
     },
     {

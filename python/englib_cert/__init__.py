@@ -184,6 +184,7 @@ kind                                   producers
 ``escape-speed``                       ``escape_speed_certificate``
 ``ev-range``                           ``ev_range_certificate``
 ``evacuation``                         ``evacuation_certificate``
+``exceedance-probability``             ``exceedance_probability_certificate``
 ``expected-loss``                      ``expected_loss_certificate``
 ``explicit-step``                      ``explicit_step_certificate``
 ``failure-probability-bound``          ``failure_probability_bound_certificate``
@@ -1125,6 +1126,9 @@ from .error_accumulation import (  # noqa: F401
 from .evacuation import (  # noqa: F401
     evacuation,
     evacuation_certificate,
+)
+from .exceedance_probability import (  # noqa: F401
+    exceedance_probability_certificate,
 )
 from .experiments import (  # noqa: F401
     ExperimentConfused,

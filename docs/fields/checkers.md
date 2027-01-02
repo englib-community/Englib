@@ -411,6 +411,8 @@
 | `Cert.Core.Optimization.Vipr` | [`"vipr"`](../kinds/vipr.md) |
 | `Cert.Core.Probability.Sobol.Meaning` | Sobol' indices: what a verified certificate means |
 | `Cert.Core.Probability.Sobol` | [`"sobol-indices"`](../kinds/sobol-indices.md) |
+| `Cert.Core.Reliability.Exceedance.Meaning` | Exceedance probabilities: what a verified certificate means |
+| `Cert.Core.Reliability.Exceedance` | [`"exceedance-probability"`](../kinds/exceedance-probability.md) |
 | `Cert.Core.Reliability.FaultTree.Meaning` | FaultTree: what a verified one means |
 | `Cert.Core.Reliability.FaultTree` | [`"fault-tree"`](../kinds/fault-tree.md) |
 | `Cert.Core.Reliability.Hierarchy.Meaning` | Capacity design: what a verified certificate means |

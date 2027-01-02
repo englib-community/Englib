@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/exceedance-probability.schema.json",
+  "title": "Englib exceedance-probability certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "formula",
+    "inputs",
+    "independent",
+    "atMost"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "exceedance-probability"
+    },
+    "formula": {},
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "ranges"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "ranges": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "lo",
+                "hi",
+                "mass"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "lo": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                },
+                "hi": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                },
+                "mass": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "low": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "high": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "independent": {
+      "type": "boolean"
+    },
+    "atMost": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "potentials": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      }
+    },
+    "split": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

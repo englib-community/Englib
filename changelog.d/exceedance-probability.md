@@ -1,0 +1,1 @@
+- New certificate kind `exceedance-probability`: how probable it is that a formula passes a limit, from inputs known only as ranges with probabilities, with or without assuming them independent.

@@ -522,6 +522,8 @@ public import Englib.Cert.Core.Optimization.Vipr
 public import Englib.Cert.Core.Optimization.Vipr.Meaning
 public import Englib.Cert.Core.Probability.Sobol
 public import Englib.Cert.Core.Probability.Sobol.Meaning
+public import Englib.Cert.Core.Reliability.Exceedance
+public import Englib.Cert.Core.Reliability.Exceedance.Meaning
 public import Englib.Cert.Core.Reliability.FaultTree
 public import Englib.Cert.Core.Reliability.FaultTree.Meaning
 public import Englib.Cert.Core.Reliability.Hierarchy
@@ -1559,6 +1561,7 @@ public import Englib.Core.QuadForm.Deriv
 public import Englib.Core.RankTree
 public import Englib.Core.RankTree.Defs
 public import Englib.Core.Reliability
+public import Englib.Core.Reliability.Exceedance
 public import Englib.Core.Reliability.FaultTree
 public import Englib.Core.Reliability.FaultTree.Defs
 public import Englib.Core.Reliability.Hierarchy

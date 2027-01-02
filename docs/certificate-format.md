@@ -240,7 +240,7 @@ written for v0.1 (no `kind` field) remain valid.
 
 <!-- kinds:begin -->
 
-The 507 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 508 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -280,6 +280,7 @@ The 507 kinds, by the field of the module that checks them. Each page gives the 
 | `"equations"` | a system of equations has exactly one solution in a box, for every value of its parameters | [Equations certificates](kinds/equations.md) |
 | `"error-accumulation"` | an error carried from step to step of a repeated computation, amplified by at most `L` and increased by at most `δ` at each step, stays within a bound | [Error accumulation certificates](kinds/error-accumulation.md) |
 | `"error-rate-bound"` | a test set with `k` errors in `n` items shows, at confidence `1 − α`, that a model's error rate is at most a bound | [Error rate bound certificates](kinds/error-rate-bound.md) |
+| `"exceedance-probability"` | a formula passes a limit with at most a stated probability, from inputs known as ranges with probabilities, independent or not | [Exceedance probability certificates](kinds/exceedance-probability.md) |
 | `"explicit-step"` | a time step is stable for the central difference scheme with lumped masses | [Explicit time step certificates](kinds/explicit-step.md) |
 | `"failure-probability-bound"` | `n` independent trials with `k` failures show, at confidence `1 − α`, that the failure probability is at most a bound | [Failure probability bound certificates](kinds/failure-probability-bound.md) |
 | `"failure-rate-bound"` | `k` failures in an exposure `T` show, at confidence `1 − α`, that a constant failure rate is at most a bound (a lower bound on the MTBF) | [Failure rate bound certificates](kinds/failure-rate-bound.md) |

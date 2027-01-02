@@ -699,6 +699,9 @@
   "evacuation": {
    "class": "proof"
   },
+  "exceedance-probability": {
+   "class": "proof"
+  },
   "expected-loss": {
    "class": "proof"
   },

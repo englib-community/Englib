@@ -150,6 +150,7 @@
 | `Core.QuadForm`, `Core.QuadForm.Deriv`, `Core.QuadForm.Convex` | quadratic forms, exact positive-semidefiniteness certificates (`LDLᵀ`), derivatives along trajectories, convexity | transfer from `ℚ` to `ℝ`; **bound on one component** `xᵢ² ≤ (P⁻¹)ᵢᵢ xᵀPx`; a bound `xᵀPx ≤ c` at a few points **holds on their convex hull** |
 | `Core.RankTree` | a search tree that counts its items, for ranking each item of a log among the earlier ones | **the rank given is the number of earlier items below, and an item already present is always reported** |
 | `Core.Reliability` | systems of parts that fail independently | weakest link; spare parts; **voting helps only if each part works more often than not** |
+| `Core.Reliability.Exceedance` | inputs known as ranges with probabilities, choices independent or dependent at will | **upper bounds on the probability of an event from the cells where it can happen** |
 | `Core.Reliability.FaultTree` | fault trees: AND and OR gates over basic events | **the top event's probability is within the computed range, for every probability model that fits the data** |
 | `Core.Reliability.Hierarchy` | capacity design, a hierarchy of strengths: fuses with an overstrength, and the parts they protect | a checked design **keeps every protected part within its strength whatever the fuses carry up to their overstrength**; the fuses can all reach their strength first |
 | `Core.Reliability.Redundancy` | redundancy, single failure | `k` out of `n` tolerates `f` failures exactly when `k + f ≤ n` |

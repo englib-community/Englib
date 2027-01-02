@@ -214,7 +214,7 @@ gives the order.
 6. **Proof formats of other tools**: VIPR for integer programs (done: `vipr`), then duals of
    semidefinite and second-order cone programs (done: `cone-program`), and larger VIPR files read
    from disk.
-7. **Uncertainty with a guarantee**: probability boxes, Monte Carlo with a confidence bound (done for a
+7. **Uncertainty with a guarantee**: probability boxes (done: `exceedance-probability`), Monte Carlo with a confidence bound (done for a
    mean: `sample-mean-bound`; for a probability: `failure-probability-bound`), Sobol' indices of
    polynomial models (done: `sobol-indices`).
 8. **Functional safety numbers**: probability of failure of redundant architectures. The formulas need a
