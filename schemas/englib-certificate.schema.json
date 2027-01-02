@@ -300,6 +300,7 @@
         "mercator-scale",
         "mesh-quality",
         "microchannel-flow",
+        "minimal-conflict",
         "mix-ups",
         "modal-combination",
         "mode-frequencies",
@@ -4908,6 +4909,21 @@
       },
       "then": {
         "$ref": "microchannel-flow.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "minimal-conflict"
+          }
+        }
+      },
+      "then": {
+        "$ref": "minimal-conflict.schema.json"
       }
     },
     {

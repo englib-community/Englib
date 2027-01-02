@@ -555,7 +555,8 @@ public final class Englib {
    */
   private static final Set<String> BAD_NEWS = Set.of("ALARM", "ambiguous", "k-bounded", "mechanism",
       "passive-with-shortage", "cannot-balance", "no-shakedown", "supercritical", "unsat-over-reals",
-      "requirement-violated", "infeasible");
+      "requirement-violated", "infeasible",
+      "limits-in-conflict");
 
   /** The answer, if it is accepted with the expected verdict (null: any that is not bad news). */
   private static Result proved(Result r, String before, String expected) {

@@ -300,6 +300,7 @@ kind                                   producers
 ``mercator-scale``                     ``mercator_scale_certificate``
 ``mesh-quality``                       ``mesh_quality_certificate``
 ``microchannel-flow``                  ``microchannel_flow_certificate``
+``minimal-conflict``                   ``minimal_conflict_certificate``
 ``mix-ups``                            ``mix_ups_certificate``
 ``modal-combination``                  ``modal_combination_certificate``
 ``mode-frequencies``                   ``mode_frequencies_certificate``
@@ -1418,6 +1419,9 @@ from .metal_checks import (  # noqa: F401
     dry_slope_certificate,
     electrowinning_mass_certificate,
     wash_stages_certificate,
+)
+from .minimal_conflict import (  # noqa: F401
+    minimal_conflict_certificate,
 )
 from .modal import (  # noqa: F401
     cqc,

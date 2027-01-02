@@ -83,6 +83,7 @@ def badNews : List (String × String) := [
   ("ambiguous", "the grammar has a string with two readings"),
   ("k-bounded",
     "the bounds of k have 1 between them: neither subcritical nor supercritical is shown"),
+  ("limits-in-conflict", "some measures and assumptions cannot all be true"),
   ("mechanism", "the structure cannot carry some load"),
   ("passive-with-shortage",
     "the system may give back more energy than it received; only the shortage is bounded"),

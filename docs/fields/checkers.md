@@ -399,6 +399,8 @@
 | `Cert.Core.ODE.Trajectory` | [`"trajectory"`](../kinds/trajectory.md) |
 | `Cert.Core.Optimization.Cone.Meaning` | Cone programs: what a verified one means |
 | `Cert.Core.Optimization.Cone` | [`"cone-program"`](../kinds/cone-program.md) |
+| `Cert.Core.Optimization.Conflict.Meaning` | Minimal conflicts: what a verified certificate means |
+| `Cert.Core.Optimization.Conflict` | [`"minimal-conflict"`](../kinds/minimal-conflict.md) |
 | `Cert.Core.Optimization.LeastSquares.Meaning` | Least-squares adjustment: what a verified certificate means |
 | `Cert.Core.Optimization.LeastSquares` | [`"least-squares"`](../kinds/least-squares.md) |
 | `Cert.Core.Optimization.LinearRange.Meaning` | Linear ranges: what a verified certificate means |

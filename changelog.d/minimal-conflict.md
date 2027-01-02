@@ -1,0 +1,1 @@
+- New certificate kind `minimal-conflict` (verdict `limits-in-conflict`): smallest sets of measures and assumptions that cannot all be true, each shown to have no member to spare, and what to drop so that the rest agree.

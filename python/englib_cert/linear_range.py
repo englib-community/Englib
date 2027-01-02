@@ -27,7 +27,8 @@ def _divide(a, b):
 
 
 class _Unbounded(Exception):
-    """The dual program grows without limit along ``columns``: the limits conflict."""
+    """The dual program grows without limit along ``columns`` (column to size): the limits
+    conflict."""
 
     def __init__(self, columns):
         super().__init__(columns)
@@ -101,7 +102,7 @@ def _simplex(n, columns, costs, rhs):
             if not ratios:
                 ray = {entering: Fraction(1)}
                 ray.update({basis[r]: -d for r, d in direction.items() if basis[r] < count})
-                raise _Unbounded([k for k, v in ray.items() if v])
+                raise _Unbounded({k: v for k, v in ray.items() if v})
             ratio, _, leaving = min(ratios)
             stall = stall + 1 if ratio == 0 else 0
             pivot(entering, direction, leaving)

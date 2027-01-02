@@ -201,6 +201,7 @@ public import Englib.Cert.Core.NeuralNetSlopes
 public import Englib.Cert.Core.NeuralNetVnnlib
 public import Englib.Cert.Core.ODE.Trajectory
 public import Englib.Cert.Core.Optimization.Cone
+public import Englib.Cert.Core.Optimization.Conflict
 public import Englib.Cert.Core.Optimization.LeastSquares
 public import Englib.Cert.Core.Optimization.LinearRange
 public import Englib.Cert.Core.Optimization.Vipr
@@ -701,6 +702,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.CoreNeuralNetVnnlib.kinds,
   Englib.Cert.Kinds.CoreTrajectory.kinds,
   Englib.Cert.Kinds.CoreOptimizationCone.kinds,
+  Englib.Cert.Kinds.CoreOptimizationConflict.kinds,
   Englib.Cert.Kinds.CoreOptimizationLeastSquares.kinds,
   Englib.Cert.Kinds.CoreOptimizationLinearRange.kinds,
   Englib.Cert.Kinds.CoreOptimizationVipr.kinds,

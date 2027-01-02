@@ -510,6 +510,8 @@ public import Englib.Cert.Core.ODE.Trajectory
 public import Englib.Cert.Core.ODE.Trajectory.Meaning
 public import Englib.Cert.Core.Optimization.Cone
 public import Englib.Cert.Core.Optimization.Cone.Meaning
+public import Englib.Cert.Core.Optimization.Conflict
+public import Englib.Cert.Core.Optimization.Conflict.Meaning
 public import Englib.Cert.Core.Optimization.LeastSquares
 public import Englib.Cert.Core.Optimization.LeastSquares.Meaning
 public import Englib.Cert.Core.Optimization.LinearRange
