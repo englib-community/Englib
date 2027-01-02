@@ -1,0 +1,1 @@
+- README: the first example in Python is now a fan whose speed range passes at both ends and fails in between, instead of a beam where one corner decides.

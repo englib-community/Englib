@@ -50,6 +50,33 @@ def label(s: Svg, x, y, w, lines, stroke=ORANGE):
         s.text(x + 7, y + 17 + 17 * i, t, 13, bold=i == 0)
 
 
+def fan_speed() -> Svg:
+    s = Svg(344, "Both ends of the speed range pass, and the fan shakes too much in between")
+    fx, fy = axes(s, (54, 34, 424, 268), (500, 1900), (0, 1.1), range(600, 1801, 300),
+                  (0, 0.25, 0.5, 0.75, 1.0), "speed (rpm)", "Movement (mm)", (0, 2))
+
+    def move(rpm):
+        r = rpm / 1200
+        return 0.1 * r**2 / math.sqrt((1 - r**2)**2 + (0.1 * r)**2)
+
+    speeds = range(600, 1801, 5)
+    high = [v for v in speeds if move(v) > 0.25]
+    s.path([(fx(high[0]), fy(0.25))] + [(fx(v), fy(move(v))) for v in high]
+           + [(fx(high[-1]), fy(0.25))], "none", 0, "url(#h)", close=True)
+    s.rect(fx(600), fy(0.25), fx(1000) - fx(600), fy(0) - fy(0.25), PALE, BLUE, 2.5, 0)
+    s.text(fx(760), fy(0.17), "proved", 14, "middle", bold=True)
+    s.line(fx(500), fy(0.25), fx(1900), fy(0.25), INK, 1.5, "6 4")
+    s.text(fx(520), fy(0.28), "limit 0.25 mm", 13)
+    s.path([(fx(v), fy(move(v))) for v in speeds], ORANGE, 2.5)
+    for v in (600, 1800):
+        s.dot(fx(v), fy(move(v)), 6, INK)
+    s.text(fx(620), fy(0.08), "fine", 13)
+    s.text(fx(1800), fy(0.31), "fine", 13, "middle")
+    label(s, fx(1290), fy(1.0), 150, ["1.00 mm here", "near 1200 rpm"])
+    s.text(8, 326, "Hatched: too much. The two ends alone would not show it.", 13, fill=SOFT)
+    return s
+
+
 def every_case() -> Svg:
     s = Svg(344, "Every load and span in the ranges is proved; a longer span breaks the claim")
     fx, fy = axes(s, (54, 34, 424, 268), (5.6, 6.8), (18, 28), (5.6, 5.8, 6.0, 6.2, 6.4, 6.6, 6.8),
@@ -413,7 +440,7 @@ def gate() -> Svg:
 
 
 FIGURES = {
-    "every-case": every_case, "how-it-works": how_it_works, "guard": guard,
+    "fan-speed": fan_speed, "every-case": every_case, "how-it-works": how_it_works, "guard": guard,
     "pump-head": pump_head, "storeys": storeys, "tank": tank, "dispatch": dispatch,
     "switching": switching, "simulation": simulation, "rod": rod, "contribution": contribution,
     "layers": layers, "certificate": certificate, "noise-dose": noise_dose,

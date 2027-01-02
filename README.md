@@ -34,45 +34,59 @@ one. [All eight programs, and how to add your own](benchmarks/solver-results/REA
 
 ## A first check in Python
 
-Is this steel beam (IPE 300, section modulus 557 cm³) strong enough, for every load from 20 to 25 kN/m and every span from 5.8 to 6.2 m?
+A fan turns at 600 to 1800 rpm. Does it shake by more than 0.25 mm? Here is the usual formula for a small unbalance,
+with the two ends of the range:
 
 ```python
 import englib
 
-@englib.proved(w=(20e3, 25e3), L=(5.8, 6.2),
-               ensures=lambda s: s <= 235e6)
-def stress(w, L):
-    """Bending stress in Pa: load w in N/m, span L in m."""
-    return w * L**2 / 8 / 557e-6
+def vibration(rpm):
+    """Movement in mm: natural frequency 1200 rpm, damping ratio 5 %."""
+    r = rpm / 1200
+    return 0.1 * r**2 / ((1 - r**2)**2 + (0.1 * r)**2)**0.5
 
-print(round(stress(22e3, 6.0) / 1e6), "MPa")
+print(round(vibration(600), 2), "and", round(vibration(1800), 2), "mm")
 ```
 
 ```text
-178 MPa
+0.03 and 0.18 mm
 ```
 
-The claim is true, so nothing else happens: the function gives its result, as always. But it was **proved for the
-whole blue area**, not tested at a few points. A call with a span of 6.5 m stops with an error, because nothing was
-proved there.
-
-![Every load and span in the ranges is proved; a longer span breaks the claim](docs/figures/every-case.svg)
-
-What if the span can reach 6.6 m? Then the claim is false, and you see where, with a change that works:
+Both ends are fine. But a speed in between is not. Englib looks at **every** speed:
 
 ```python
 try:
-    englib.prove(stress, lambda s: s <= 235e6,
-                 w=(20e3, 25e3), L=(5.8, 6.6))
+    englib.prove(vibration, lambda mm: mm <= 0.25, rpm=(600, 1800))
 except englib.Disproved as e:
-    print(e.counterexample)
+    print("at", round(e.counterexample["rpm"]), "rpm:",
+          round(vibration(e.counterexample["rpm"]), 2), "mm")
     print(str(e).split(". ")[1])
 ```
 
 ```text
-{'w': 25000.0, 'L': 6.6}
-A fix that passes the check: keep L at 6.471 or less (now up to 6.6).
+at 1201 rpm: 1.0 mm
+A fix that passes the check: keep rpm at 1017 or less (now up to 1800).
 ```
+
+![Both ends of the speed range pass, and the fan shakes too much in between](docs/figures/fan-speed.svg)
+
+You get a speed that fails, and a limit that works. So the fan runs at 600 to 1000 rpm. Write this claim above your
+function, and it stays there:
+
+```python
+@englib.proved(rpm=(600, 1000), ensures=lambda mm: mm <= 0.25)
+def fan(rpm):
+    return vibration(rpm)
+
+print(round(fan(900), 2), "mm")
+```
+
+```text
+0.13 mm
+```
+
+This claim is true, so nothing else happens: the function gives its result, as always. A call with 1300 rpm stops with an
+error, because nothing was proved there.
 
 **Install**: `pip install "englib-cert[numpy,check]"`, with Python 3.10 or later.
 
