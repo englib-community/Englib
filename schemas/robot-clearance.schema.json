@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/robot-clearance.schema.json",
+  "title": "Englib robot-clearance certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "joints",
+    "frames",
+    "bodies",
+    "pieces",
+    "clearance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "robot-clearance"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "joints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "moves"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "on": {
+            "type": "string"
+          },
+          "moves": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [],
+              "additionalProperties": false,
+              "properties": {
+                "shift": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  }
+                },
+                "turn": {
+                  "type": "object",
+                  "required": [
+                    "axis",
+                    "angle"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "axis": {
+                      "enum": [
+                        "x",
+                        "y",
+                        "z"
+                      ]
+                    },
+                    "angle": {
+                      "$ref": "common.schema.json#/$defs/rat"
+                    }
+                  }
+                },
+                "hinge": {
+                  "type": "object",
+                  "required": [
+                    "axis",
+                    "joint"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "axis": {
+                      "enum": [
+                        "x",
+                        "y",
+                        "z"
+                      ]
+                    },
+                    "joint": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "slide": {
+                  "type": "object",
+                  "required": [
+                    "axis",
+                    "joint"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "axis": {
+                      "enum": [
+                        "x",
+                        "y",
+                        "z"
+                      ]
+                    },
+                    "joint": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              },
+              "minProperties": 1,
+              "maxProperties": 1
+            }
+          }
+        }
+      }
+    },
+    "bodies": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "points",
+          "radius"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "frame": {
+            "type": "string"
+          },
+          "points": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            }
+          },
+          "radius": {
+            "$ref": "common.schema.json#/$defs/rat"
+          }
+        }
+      }
+    },
+    "mayTouch": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "pieces": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "joints",
+          "cuts"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "joints": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            }
+          },
+          "cuts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "depth"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "depth": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "planes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "a",
+                      "b",
+                      "n"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "a": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "b": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "n": {
+                        "type": "array",
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "items": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "clearance": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "limits": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      }
+    },
+    "jump": {
+      "$ref": "common.schema.json#/$defs/rat"
+    }
+  }
+}

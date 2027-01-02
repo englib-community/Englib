@@ -1558,6 +1558,12 @@
     "speed"
    ]
   },
+  "robot-clearance": {
+   "class": "proof"
+  },
+  "robot-inertia": {
+   "class": "proof"
+  },
   "robust": {
    "class": "proof"
   },

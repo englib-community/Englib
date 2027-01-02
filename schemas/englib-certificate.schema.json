@@ -404,6 +404,8 @@
         "risk-informed-credibility",
         "risk-reserve",
         "road-power",
+        "robot-clearance",
+        "robot-inertia",
         "robust",
         "rocket-delta-v",
         "rocket-thrust",
@@ -6474,6 +6476,36 @@
       },
       "then": {
         "$ref": "road-power.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "robot-clearance"
+          }
+        }
+      },
+      "then": {
+        "$ref": "robot-clearance.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "robot-inertia"
+          }
+        }
+      },
+      "then": {
+        "$ref": "robot-inertia.schema.json"
       }
     },
     {

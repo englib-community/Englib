@@ -79,7 +79,8 @@ Englib. The sources are numbered at the end of the page.
   checking most used, a rise of formal synthesis and of probabilistic verification, and learning-based
   parts as the main open problem [S10]. Motion plans can carry certificates: collision-free regions of
   configuration space proved by sums of squares, and polynomial trajectories certified in about a second
-  [S11, S12].
+  [S11, S12]. A simpler way became practical in 2026: the clearance at some times and a bound of the
+  motion between them, halving the time only where this is not enough [S40, S41].
 - **Moving.** Learned certificates (neural Lyapunov, barrier and contraction functions) checked after
   training [S13, S14]; shields and runtime assurance, where an unverified controller is overridden when a
   proved monitor says so [S15, S16]; conformal prediction for perception and prediction errors inside a
@@ -168,7 +169,8 @@ Field: ANZSRC 4007 (control engineering, mechatronics and robotics), folder `Eng
 specific to robots, `Core` for geometry and dynamics that other fields share. Today Englib has linkages
 with forces and tolerances, motion profiles and trajectories, clashes of boxes, Lyapunov and
 sum-of-squares certificates, closed loops with neural controllers, programs of machine tools, and
-conformal monitors. What is missing is the robot as a chain of bodies in space.
+conformal monitors. Since January 2027 it also has the robot as a chain of bodies in space, and their
+clearance over a motion (`robot-clearance`), and a test of their inertias (`robot-inertia`).
 
 **R1 to R8: 2027 (geometry and motion)**
 
@@ -185,14 +187,18 @@ conformal monitors. What is missing is the robot as a chain of bodies in space.
 - **R4. Joint limits along a trajectory** (`robot-trajectory`). Polynomial or spline joint trajectories:
   position, speed, acceleration, jerk and torque (R6) within limits at **every** time, by Bernstein
   coefficients or sums of squares, not at samples. Extends `trajectory` and `motion-profile`.
-- **R5. Collision-free motion** (`robot-clearance`). Bodies as convex polytopes and capsules. A separating
-  plane per pair of bodies and per piece of trajectory, polynomial in time, with its multipliers [S12]: the
-  checker proves a clearance at every time. Then whole regions of configuration space with their
+- **R5. Collision-free motion** (`robot-clearance`). First version done: bodies as convex hulls with a
+  radius (capsules, boxes), on any tree of turning and sliding joints, with polynomial joint paths. The
+  checker places the bodies at the middle of each part of the motion, bounds how far they can go during
+  the part, and needs a plane between them [S40]. It proves the clearance at every time. Next: planes
+  that are polynomial in time, with multipliers [S12], where bodies pass very near each other; obstacles
+  that move; then whole regions of configuration space with their
   certificates [S11]: a path that stays inside certified regions is collision-free without a new proof.
   Uses the grid of `Core.FiniteElement.TetCover` to compare only near bodies.
-- **R6. Rigid-body dynamics.** Mass matrices proved positive definite from inertias that satisfy the
-  triangle inequalities; inverse dynamics by the recursive Newton–Euler method proved equal to the
-  Lagrange equations; torque bounds along R4.
+- **R6. Rigid-body dynamics.** First step done (`robot-inertia`): a real body can have the mass and
+  inertia of each link, proved in both directions [S42]. Next: mass matrices proved positive definite
+  from inertias that satisfy the triangle inequalities; inverse dynamics by the recursive Newton–Euler
+  method proved equal to the Lagrange equations; torque bounds along R4.
 - **R7. Speed and separation.** The distance kept from a person given speeds, stopping time and stopping
   distance, with measurement uncertainty: a kinematic theorem with every input named. The formula of a
   standard is added only as cited data after review; until then the kind states the physics only.
@@ -500,3 +506,9 @@ arXiv number is a preprint: its claims are the authors'.
   <https://arxiv.org/abs/2602.24273>
 - [S39] Agents for long Lean developments (2026 preprints): <https://arxiv.org/abs/2606.05400>,
   <https://arxiv.org/abs/2606.03303>
+- [S40] Lazy adaptive reachability certification of robot manipulator trajectories:
+  <https://arxiv.org/abs/2608.29767>
+- [S41] Sampling-based certified planning with graphs of convex sets: <https://arxiv.org/abs/2608.29770>
+- [S42] Linear matrix inequalities for physically consistent inertial parameter identification:
+  <https://arxiv.org/abs/1701.04395>; an audit of identified parameters for a low-cost arm:
+  <https://arxiv.org/abs/2605.15949>

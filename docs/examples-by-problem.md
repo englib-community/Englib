@@ -10,7 +10,7 @@ formula for every input in a range; `root_…` check a solution of an equation;
 `trajectory_…` check a simulation over time. The [daily usage guide](daily-usage.md)
 shows how to do the same for your own calculations.
 
-Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams-columns-frames-and-trusses) · [Foundations, soil and slopes](#foundations-soil-and-slopes) · [Pipes, pumps, tanks and water](#pipes-pumps-tanks-and-water) · [Heating, buildings and comfort](#heating-buildings-and-comfort) · [Steam, turbines and heat exchangers](#steam-turbines-and-heat-exchangers) · [Machines and mechanical parts](#machines-and-mechanical-parts) · [Vibration](#vibration) · [Electrical power and wiring](#electrical-power-and-wiring) · [Electronics](#electronics) · [Logic circuits](#logic-circuits) · [Control](#control) · [Cars](#cars) · [Aircraft and satellites](#aircraft-and-satellites) · [Ships](#ships) · [Chemical and food processes](#chemical-and-food-processes) · [Biotechnology and health](#biotechnology-and-health) · [Environment and waste](#environment-and-waste) · [Nuclear and radiation](#nuclear-and-radiation) · [Reliability, risk and quality](#reliability-risk-and-quality) · [Surveying and drawings](#surveying-and-drawings) · [Materials, light and thin films](#materials-light-and-thin-films) · [Communications](#communications) · [Money, projects and planning](#money-projects-and-planning) · [How wrong can a computer model be?](#how-wrong-can-a-computer-model-be) · [Several fields at once](#several-fields-at-once)
+Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams-columns-frames-and-trusses) · [Foundations, soil and slopes](#foundations-soil-and-slopes) · [Pipes, pumps, tanks and water](#pipes-pumps-tanks-and-water) · [Heating, buildings and comfort](#heating-buildings-and-comfort) · [Steam, turbines and heat exchangers](#steam-turbines-and-heat-exchangers) · [Machines and mechanical parts](#machines-and-mechanical-parts) · [Vibration](#vibration) · [Electrical power and wiring](#electrical-power-and-wiring) · [Electronics](#electronics) · [Logic circuits](#logic-circuits) · [Control](#control) · [Robots](#robots) · [Cars](#cars) · [Aircraft and satellites](#aircraft-and-satellites) · [Ships](#ships) · [Chemical and food processes](#chemical-and-food-processes) · [Biotechnology and health](#biotechnology-and-health) · [Environment and waste](#environment-and-waste) · [Nuclear and radiation](#nuclear-and-radiation) · [Reliability, risk and quality](#reliability-risk-and-quality) · [Surveying and drawings](#surveying-and-drawings) · [Materials, light and thin films](#materials-light-and-thin-films) · [Communications](#communications) · [Money, projects and planning](#money-projects-and-planning) · [How wrong can a computer model be?](#how-wrong-can-a-computer-model-be) · [Several fields at once](#several-fields-at-once)
 
 ## Start here
 
@@ -261,6 +261,11 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Where is a nonlinear system stable (a softening spring near rest), and is a system that moves in steps with polynomial updates stable? [`sos_region.py`](../examples/python/sos_region.py)
 - Can a controller get stuck, choose between two actions, or never reach a state? [`state_machine_tank.py`](../examples/python/state_machine_tank.py)
 - Did the machine stop within two seconds of the button, also between two log entries? [`stop_request.py`](../examples/python/stop_request.py)
+
+## Robots
+
+- Does my robot hit something between two positions that I checked? [`robot_clearance.py`](../examples/python/robot_clearance.py)
+- Are the masses and inertias in my robot model possible? [`robot_inertia.py`](../examples/python/robot_inertia.py)
 
 ## Cars
 

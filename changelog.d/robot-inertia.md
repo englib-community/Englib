@@ -1,0 +1,1 @@
+- New certificate kind `robot-inertia` (verdict `inertia-possible`): a real body can have the mass, the centre of mass and the inertia given for each link of a robot, and the mass fits within the size of the link. Proved in both directions: refused values belong to no body. Python: `robot_inertia_certificate`, `links_from_urdf`; example `robot_inertia.py`.

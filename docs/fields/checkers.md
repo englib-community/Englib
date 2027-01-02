@@ -250,6 +250,10 @@
 | `Cert.Control.Passivity` | [`"dlti-passivity"`](../kinds/dlti-passivity.md), [`"ctlti-passivity"`](../kinds/dlti-passivity.md) |
 | `Cert.Control.ResponseTime.Meaning` | Response-time certificates: what they mean |
 | `Cert.Control.ResponseTime` | [`"response-time-jitter"`](../kinds/response-time-jitter.md) |
+| `Cert.Control.RobotClearance.Meaning` | Robot clearance: what a verified certificate means |
+| `Cert.Control.RobotClearance` | [`"robot-clearance"`](../kinds/robot-clearance.md) |
+| `Cert.Control.RobotInertia.Meaning` | Mass and inertia of robot links: what a verified certificate means |
+| `Cert.Control.RobotInertia` | [`"robot-inertia"`](../kinds/robot-inertia.md) |
 | `Cert.Control.Sector.Continuous.Meaning` | Continuous: what a verified one means |
 | `Cert.Control.Sector.Continuous` | [`"ctlti-sector"`](../kinds/dlti-sector.md) |
 | `Cert.Control.Sector.Meaning` | Certificates: stability for every nonlinearity in a sector: what they mean |

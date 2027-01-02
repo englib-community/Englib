@@ -129,6 +129,8 @@ public import Englib.Cert.Control.NeuralLoop
 public import Englib.Cert.Control.PID
 public import Englib.Cert.Control.Passivity
 public import Englib.Cert.Control.ResponseTime
+public import Englib.Cert.Control.RobotClearance
+public import Englib.Cert.Control.RobotInertia
 public import Englib.Cert.Control.Sector
 public import Englib.Cert.Control.Sector.Continuous
 public import Englib.Cert.Control.Sector.Popov
@@ -635,6 +637,8 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.ControlPID.kinds,
   Englib.Cert.Kinds.ControlPassivity.kinds,
   Englib.Cert.Kinds.ControlResponseTime.kinds,
+  Englib.Cert.Kinds.ControlRobotClearance.kinds,
+  Englib.Cert.Kinds.ControlRobotInertia.kinds,
   Englib.Cert.Kinds.ControlSectorContinuous.kinds,
   Englib.Cert.Kinds.ControlSectorPopov.kinds,
   Englib.Cert.Kinds.ControlSector.kinds,

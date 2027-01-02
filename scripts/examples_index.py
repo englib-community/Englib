@@ -35,6 +35,7 @@ TOPICS: list[str] = [
     "Electronics",
     "Logic circuits",
     "Control",
+    "Robots",
     "Cars",
     "Aircraft and satellites",
     "Ships",

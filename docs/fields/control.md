@@ -57,6 +57,8 @@ A mass-spring-damper with a PID controller. With an integral gain of 10 the clos
 | `Control.RateLimiter` | rate limiter | **each step moves by at most `d`; a target within `d` is reached at once** |
 | `Control.ResponseTime` | from a bound on the response time of a control task to the delays of the loop: the latest command ready is applied at each sample | **a response time in `(0, R]` gives a delay of `1` to `⌈R / h⌉` samples at every step**, also when commands overtake each other; **a certificate for those delays bounds every state** for every sequence of response times |
 | `Control.Robotics.Arm` | robot arm with two links | reach; lost directions |
+| `Control.Robotics.Inertia` | mass, centre and inertia matrix of a robot link | a real body can have them exactly when the test passes; masses within a box |
+| `Control.Robotics.Motion` | chains of turning and sliding joints; capsules and boxes that they carry | clearance of two bodies at every time of a polynomial motion |
 | `Control.Sector` | a loop with a nonlinear part known only by a sector (saturation, dead zone, uncertain gain): `x⁺ = A x + B φ`, `y = C x` | `V(x⁺) ≤ ρV(x)` **for every nonlinearity in the sector**, decay, per-state bounds, convergence (circle criterion) |
 | `Control.Sector.Continuous` | the same in continuous time, `ẋ = A x + B φ(t)` | `V̇ ≤ −2αV` **for every nonlinearity in the sector**, decay, per-state bounds, convergence (circle criterion) |
 | `Control.Sector.Popov` | a loop with a fixed, continuous nonlinearity `f(y)` in the sector `[0, k]`: `ẋ = A x + B f(C x)` | Lur'e–Postnikov function `xᵀPx + 2Σηᵢ∫₀^{yᵢ}fᵢ`; `V̇ ≤ −2αV`, decay, per-state bounds, convergence (Popov criterion) |

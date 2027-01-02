@@ -404,6 +404,8 @@ kind                                   producers
 ``risk-informed-credibility``          ``risk_informed_credibility_certificate``
 ``risk-reserve``                       ``risk_reserve_certificate``
 ``road-power``                         ``road_power_certificate``
+``robot-clearance``                    ``robot_clearance_certificate``
+``robot-inertia``                      ``robot_inertia_certificate``
 ``robust``                             ``robust_certificate``
 ``rocket-delta-v``                     ``rocket_delta_v_certificate``
 ``rocket-thrust``                      ``rocket_thrust_certificate``
@@ -1731,6 +1733,17 @@ from .road_checks import (  # noqa: F401
     crash_pulse_certificate,
     regen_energy_certificate,
     rollover_threshold_certificate,
+)
+from .robot_clearance import (  # noqa: F401
+    RobotTooNear,
+    joint_path,
+    robot_clearance_certificate,
+    robot_from_urdf,
+    spline_path,
+)
+from .robot_inertia import (  # noqa: F401
+    links_from_urdf,
+    robot_inertia_certificate,
 )
 from .rotor import (  # noqa: F401
     critical_speeds,

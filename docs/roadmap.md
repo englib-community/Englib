@@ -727,7 +727,30 @@ products), and bounds of the difference of two networks that are nearly the same
 Also open: equivalence of networks of different shapes and exporter identities on graphs, smoothing
 with other noises, data and privacy accounting.
 
+## Robotics
+
+The methods, the state of research and 22 steps are in the
+[long-term plan](long-term-plan.md#robotics-the-steps). Done: links and frames with turning and sliding
+joints, and the clearance of every moving body at every time of a motion (`robot-clearance`, which
+reads robot descriptions in URDF and spline paths), and the mass and inertia of each link
+(`robot-inertia`: a real body can have them, or proof that none can). Order of the next steps:
+
+1. **Where the tool can be** (`robot-pose`): a box that holds it for every error of the joints, the
+   lengths and the calibration.
+2. **Distance to a person** (`robot-separation`): from speeds, reaction time and braking, as physics.
+   The formula of a standard comes later, with its edition and clause, after a review.
+3. **Speeds, accelerations and torques** within limits at every time of the path.
+4. **Moving obstacles and other robots** on the same clock, and plans with thousands of edges.
+5. **Collision-free regions**: proved once, then any path inside them is clear.
+
 ## Next
+
+- **Excel.** Many engineers calculate in spreadsheets. First a small add-in for desktop Excel that
+  sends a table to `englib-check` and writes the answer beside it, for checks whose data are already
+  in the sheet (crane lifts, footings, load combinations); it shows whether people want this. If
+  they do, an Office Add-in, which also works on a Mac and in a browser and can be distributed in
+  Microsoft's marketplace. It needs the checker as WebAssembly, which Lean does not support
+  officially yet, so a trial comes first.
 - **Compliance** (`Core.Compliance`, done: foundation; first Eurocode clauses in
   `Civil.Steel.EN1993Compression`, not yet independently reviewed): more clauses,
   national annexes from their official texts, the 2022 edition;

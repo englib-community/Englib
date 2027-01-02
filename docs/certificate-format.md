@@ -240,7 +240,7 @@ written for v0.1 (no `kind` field) remain valid.
 
 <!-- kinds:begin -->
 
-The 510 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 512 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -560,6 +560,8 @@ The 510 kinds, by the field of the module that checks them. Each page gives the 
 | `"neural-loop"` | the state of a plant steered by a neural network, linear or not, stays in a chain of regions, and meets its limits, at every step (at every instant for a differential equation), whatever the disturbances and errors within their bounds | [A plant steered by a neural network, at every step or at every instant](kinds/neural-loop.md) |
 | `"pid"` | a controller with three actions keeps a mass stable | [PID certificates](kinds/pid.md) |
 | `"response-time-jitter"` | a control loop is stable for every sequence of response times of its task up to a bound, the delay changing at every step | [Response-time certificates](kinds/response-time-jitter.md) |
+| `"robot-clearance"` | the bodies of a robot keep a distance from each other and from what is around them at every time of a motion | [Clearance of a robot over its motion](kinds/robot-clearance.md) |
+| `"robot-inertia"` | a real body can have the mass, the centre of mass and the inertia given for each link of a robot | [Mass and inertia of robot links](kinds/robot-inertia.md) |
 | `"servo-tracking"` | a servo's following error and command correction stay within their limits at every step, for every planned motion of the model, under bounded loads and feedforward errors | [Position control (servo) certificates](kinds/servo-tracking.md) |
 | `"sliding-mode"` | a sliding-mode design reaches its boundary layer in time and keeps the tracking error bounded, for every model error within a bound | [Sliding-mode control certificates](kinds/sliding-mode.md) |
 

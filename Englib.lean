@@ -361,6 +361,10 @@ public import Englib.Cert.Control.Passivity
 public import Englib.Cert.Control.Passivity.Meaning
 public import Englib.Cert.Control.ResponseTime
 public import Englib.Cert.Control.ResponseTime.Meaning
+public import Englib.Cert.Control.RobotClearance
+public import Englib.Cert.Control.RobotClearance.Meaning
+public import Englib.Cert.Control.RobotInertia
+public import Englib.Cert.Control.RobotInertia.Meaning
 public import Englib.Cert.Control.Sector
 public import Englib.Cert.Control.Sector.Continuous
 public import Englib.Cert.Control.Sector.Continuous.Meaning
@@ -1260,6 +1264,10 @@ public import Englib.Control.RateLimiter
 public import Englib.Control.ResponseTime
 public import Englib.Control.ResponseTime.Defs
 public import Englib.Control.Robotics.Arm
+public import Englib.Control.Robotics.Inertia
+public import Englib.Control.Robotics.Inertia.Defs
+public import Englib.Control.Robotics.Motion
+public import Englib.Control.Robotics.Motion.Defs
 public import Englib.Control.Sector
 public import Englib.Control.Sector.Continuous
 public import Englib.Control.Sector.Continuous.Defs
