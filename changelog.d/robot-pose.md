@@ -1,0 +1,1 @@
+- New certificate kind `robot-pose` (verdict `pose-within-tolerance`): points of a robot tool stay within a tolerance of their targets for every combination of the errors of joints, lengths and mounting; the message names the largest shares. Python: `robot_pose_certificate`, `tool_points`; example `robot_pose.py`.

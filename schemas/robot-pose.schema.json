@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/robot-pose.schema.json",
+  "title": "Englib robot-pose certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "joints",
+    "errors",
+    "frames",
+    "points",
+    "poses",
+    "tolerance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "robot-pose"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "joints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      }
+    },
+    "frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "moves"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "on": {
+            "type": "string"
+          },
+          "moves": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [],
+              "additionalProperties": false,
+              "properties": {
+                "shift": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/rat"
+                  }
+                },
+                "turn": {
+                  "type": "object",
+                  "required": [
+                    "axis",
+                    "angle"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "axis": {
+                      "enum": [
+                        "x",
+                        "y",
+                        "z"
+                      ]
+                    },
+                    "angle": {
+                      "$ref": "common.schema.json#/$defs/rat"
+                    }
+                  }
+                },
+                "hinge": {
+                  "type": "object",
+                  "required": [
+                    "axis",
+                    "joint"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "axis": {
+                      "enum": [
+                        "x",
+                        "y",
+                        "z"
+                      ]
+                    },
+                    "joint": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "slide": {
+                  "type": "object",
+                  "required": [
+                    "axis",
+                    "joint"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "axis": {
+                      "enum": [
+                        "x",
+                        "y",
+                        "z"
+                      ]
+                    },
+                    "joint": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              },
+              "minProperties": 1,
+              "maxProperties": 1
+            }
+          }
+        }
+      }
+    },
+    "points": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "frame": {
+            "type": "string"
+          },
+          "at": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          }
+        }
+      }
+    },
+    "poses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "joints",
+          "targets"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "joints": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          },
+          "targets": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            }
+          }
+        }
+      }
+    },
+    "tolerance": {
+      "$ref": "common.schema.json#/$defs/rat"
+    }
+  }
+}

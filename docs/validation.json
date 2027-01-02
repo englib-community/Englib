@@ -1564,6 +1564,9 @@
   "robot-inertia": {
    "class": "proof"
   },
+  "robot-pose": {
+   "class": "proof"
+  },
   "robust": {
    "class": "proof"
   },

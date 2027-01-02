@@ -406,6 +406,7 @@
         "road-power",
         "robot-clearance",
         "robot-inertia",
+        "robot-pose",
         "robust",
         "rocket-delta-v",
         "rocket-thrust",
@@ -6506,6 +6507,21 @@
       },
       "then": {
         "$ref": "robot-inertia.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "robot-pose"
+          }
+        }
+      },
+      "then": {
+        "$ref": "robot-pose.schema.json"
       }
     },
     {

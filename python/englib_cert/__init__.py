@@ -406,6 +406,7 @@ kind                                   producers
 ``road-power``                         ``road_power_certificate``
 ``robot-clearance``                    ``robot_clearance_certificate``
 ``robot-inertia``                      ``robot_inertia_certificate``
+``robot-pose``                         ``robot_pose_certificate``
 ``robust``                             ``robust_certificate``
 ``rocket-delta-v``                     ``rocket_delta_v_certificate``
 ``rocket-thrust``                      ``rocket_thrust_certificate``
@@ -1744,6 +1745,10 @@ from .robot_clearance import (  # noqa: F401
 from .robot_inertia import (  # noqa: F401
     links_from_urdf,
     robot_inertia_certificate,
+)
+from .robot_pose import (  # noqa: F401
+    robot_pose_certificate,
+    tool_points,
 )
 from .rotor import (  # noqa: F401
     critical_speeds,

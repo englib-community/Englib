@@ -22,7 +22,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4004 Chemical engineering | `Englib/Chemical/` | 12 of 12 | 27 |
 | 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 67 |
 | 4006 Communications engineering | `Englib/Communications/` | 9 of 9 | 23 |
-| 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 68 |
+| 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 70 |
 | 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 31 |
 | 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 14 of 14 | 43 |
 | 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 55 |
@@ -146,7 +146,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400708 Mechatronics hardware design and architecture | `Control.GearRatio` |
 | 400709 Medical robotics | `Control.MotionScaling` |
 | 400710 Micro-manipulation | `Control.Flexure` |
-| 400711 Simulation, modelling, and programming of mechatronics systems | `Control.Robotics.Arm`, `Control.Robotics.Inertia`, `Control.Robotics.Inertia.Defs`, `Control.Robotics.Motion`, `Control.Robotics.Motion.Defs` |
+| 400711 Simulation, modelling, and programming of mechatronics systems | `Control.Robotics.Arm`, `Control.Robotics.Inertia`, `Control.Robotics.Inertia.Defs`, `Control.Robotics.Motion`, `Control.Robotics.Motion.Defs`, `Control.Robotics.Pose`, `Control.Robotics.Pose.Defs` |
 | 400799 Control engineering, mechatronics and robotics not elsewhere classified | `Control.RateLimiter` |
 
 ## 4008 Electrical engineering

@@ -62,6 +62,7 @@
   "motion-clear",
   "never-reached",
   "optimum-bounded",
+  "pose-within-tolerance",
   "range-bounded",
   "sensitivity-bounded",
   "requirement-holds",

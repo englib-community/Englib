@@ -266,6 +266,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 - Does my robot hit something between two positions that I checked? [`robot_clearance.py`](../examples/python/robot_clearance.py)
 - Are the masses and inertias in my robot model possible? [`robot_inertia.py`](../examples/python/robot_inertia.py)
+- How accurately can my robot place a part? [`robot_pose.py`](../examples/python/robot_pose.py)
 
 ## Cars
 

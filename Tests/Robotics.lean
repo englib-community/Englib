@@ -7,11 +7,13 @@ module
 
 public meta import Englib.Cert.Control.RobotClearance
 public meta import Englib.Cert.Control.RobotInertia
+public meta import Englib.Cert.Control.RobotPose
 
 /-!
 # Tests: robots
 
-An arm of length 1 turns by one radian, from the first axis; and the inertia of a link.
+An arm of length 1 turns by one radian, from the first axis; the inertia of a link, and
+the end of an arm with errors.
 -/
 
 namespace Englib.Tests.Robotics
@@ -61,5 +63,21 @@ meta def dumbbell : String := "\"xx\":0,\"yy\":2,\"zz\":2,\"xy\":0,\"xz\":0,\"yz
 -- The moments fit, a product of inertia does not.
 #guard link "\"xx\":2,\"yy\":2,\"zz\":2,\"xy\":1,\"xz\":0,\"yz\":0" "+9,+9,+9"
 #guard !link "\"xx\":2,\"yy\":2,\"zz\":2,\"xy\":\"11/10\",\"xz\":0,\"yz\":0" "+9,+9,+9"
+
+/-- Whether the end of an arm of length 500 stays within `tolerance` of `target`, when its joint has
+an error of 1/1000 (1/2 at the end) and its length one of 1/10. -/
+meta def reach (target tolerance : String) : Bool :=
+  (verifyRobotPoseJson s!"\{\"kind\":\"robot-pose\",\"joints\":[\"turn\",\"length\"],\
+    \"errors\":[\"1/1000\",\"1/10\"],\"frames\":[\{\"name\":\"arm\",\"moves\":[\
+    \{\"hinge\":\{\"axis\":\"z\",\"joint\":0}},\{\"slide\":\{\"axis\":\"x\",\"joint\":1}}]}],\
+    \"points\":[\{\"name\":\"tip\",\"frame\":\"arm\",\"at\":[500,0,0]}],\
+    \"poses\":[\{\"joints\":[0,0],\"targets\":[[{target}]]}],\
+    \"tolerance\":\"{tolerance}\"}").isOk
+
+#guard reach "500,0,0" "61/100"
+#guard !reach "500,0,0" "59/100"
+-- The target is 1 away: this counts too.
+#guard reach "501,0,0" "161/100"
+#guard !reach "501,0,0" "159/100"
 
 end Englib.Tests.Robotics
