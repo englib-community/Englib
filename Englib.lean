@@ -503,6 +503,8 @@ public import Englib.Cert.Core.NeuralNetQuantized
 public import Englib.Cert.Core.NeuralNetQuantized.Meaning
 public import Englib.Cert.Core.NeuralNetSlopes
 public import Englib.Cert.Core.NeuralNetSlopes.Meaning
+public import Englib.Cert.Core.NeuralNetTraining
+public import Englib.Cert.Core.NeuralNetTraining.Meaning
 public import Englib.Cert.Core.NeuralNetVnnlib
 public import Englib.Cert.Core.NeuralNetVnnlib.Meaning
 public import Englib.Cert.Core.ODE.AutoCoord
@@ -1517,6 +1519,9 @@ public import Englib.Core.NeuralNet.Sweep
 public import Englib.Core.NeuralNet.Sweep.Defs
 public import Englib.Core.NeuralNet.Tangent
 public import Englib.Core.NeuralNet.Tangent.Defs
+public import Englib.Core.NeuralNet.Training
+public import Englib.Core.NeuralNet.Training.Defs
+public import Englib.Core.NeuralNet.Training.Map
 public import Englib.Core.NeuralNet.TrigLine
 public import Englib.Core.NeuralNet.TrigLine.Defs
 public import Englib.Core.NeuralNet.Vnnlib

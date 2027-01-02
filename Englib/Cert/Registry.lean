@@ -198,6 +198,7 @@ public import Englib.Cert.Core.NeuralNetProof
 public import Englib.Cert.Core.NeuralNetQuantGap
 public import Englib.Cert.Core.NeuralNetQuantized
 public import Englib.Cert.Core.NeuralNetSlopes
+public import Englib.Cert.Core.NeuralNetTraining
 public import Englib.Cert.Core.NeuralNetVnnlib
 public import Englib.Cert.Core.ODE.Trajectory
 public import Englib.Cert.Core.Optimization.Cone
@@ -703,6 +704,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.CoreNeuralNetQuantGap.kinds,
   Englib.Cert.Kinds.CoreNeuralNetQuantized.kinds,
   Englib.Cert.Kinds.CoreNeuralNetSlopes.kinds,
+  Englib.Cert.Kinds.CoreNeuralNetTraining.kinds,
   Englib.Cert.Kinds.CoreNeuralNetVnnlib.kinds,
   Englib.Cert.Kinds.CoreTrajectory.kinds,
   Englib.Cert.Kinds.CoreOptimizationCone.kinds,

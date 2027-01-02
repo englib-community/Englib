@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/training-step.schema.json",
+  "title": "Englib training-step certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "layers",
+    "inputs",
+    "targets",
+    "rate",
+    "newLayers",
+    "tolerance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "training-step"
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "weights",
+          "bias"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "weights": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            }
+          },
+          "bias": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          }
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      }
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      }
+    },
+    "rate": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "newLayers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "weights",
+          "bias"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "weights": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            }
+          },
+          "bias": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          }
+        }
+      }
+    },
+    "tolerance": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "momentum": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "velocity": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "weights",
+          "bias"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "weights": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            }
+          },
+          "bias": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          }
+        }
+      }
+    },
+    "newVelocity": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "weights",
+          "bias"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "weights": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            }
+          },
+          "bias": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          }
+        }
+      }
+    },
+    "weightDecay": {
+      "$ref": "common.schema.json#/$defs/rat"
+    }
+  }
+}

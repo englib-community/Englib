@@ -1,0 +1,1 @@
+- New certificate kind `training-step` (verdict `step-verified`): one step of gradient descent on a ReLU network (squared loss, momentum, weight decay) recomputed exactly, with a proof that its backpropagation is the derivative of the loss. Python: `training_step_certificate`; example `training_step.py`.

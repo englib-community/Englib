@@ -392,6 +392,8 @@
 | `Cert.Core.NeuralNetQuantized` | [`"quantized-net-bounds"`](../kinds/quantized-net-bounds.md) |
 | `Cert.Core.NeuralNetSlopes.Meaning` | What a verified `net-graph-slopes` certificate proves |
 | `Cert.Core.NeuralNetSlopes` | [`"net-graph-slopes"`](../kinds/net-graph-slopes.md) |
+| `Cert.Core.NeuralNetTraining.Meaning` | Training steps: what a verified certificate means |
+| `Cert.Core.NeuralNetTraining` | [`"training-step"`](../kinds/training-step.md) |
 | `Cert.Core.NeuralNetVnnlib.Meaning` | NeuralNetVnnlib: what a verified one means |
 | `Cert.Core.NeuralNetVnnlib` | [`"vnnlib-proof"`](../kinds/vnnlib-proof.md) |
 | `Cert.Core.ODE.AutoCoord` | Finding new coordinates for a trajectory |

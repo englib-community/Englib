@@ -230,9 +230,9 @@ After these, three foundations. They are large, other projects work on them too,
    exact conversion factors, each cited; temperatures with an offset, logarithmic units and angles;
    typed quantities in the models themselves, field by field; units in the certificates, checked and
    converted by the checker and not only printed. Missing pieces go to Physlib when they are general.
-10. **Training of neural networks.** Englib checks trained networks. Next: a proof that a recorded training step is the
-    one stated (gradient by the chain rule, optimizer update, in exact numbers and then with
-    rounding); that the data for training, calibration and test are disjoint; training that carries a
+10. **Training of neural networks.** Englib checks trained networks, and one recorded step of gradient descent
+    (`training-step`, squared loss). Next: cross-entropy and Adam; a bound from the rounding of the
+    training arithmetic in place of the stated tolerance; that the data for training, calibration and test are disjoint; training that carries a
     certificate (interval and slope bounds in the loss, checked at the end); bounds on what one
     example can change, for privacy and unlearning. See also "What the training did" below, and TorchLean
     (arXiv:2602.22631), whose definitions we should share where we can.
@@ -240,8 +240,10 @@ After these, three foundations. They are large, other projects work on them too,
     Next: every IEEE 754 operation and rounding direction, with infinities, NaN, signed zeros
     and subnormal numbers; fused multiply-add, division and square root; error-free transformations and compensated sums;
     elementary functions with a stated error; bounds for the loops of numerical
-    linear algebra; a link to the binary the compiler makes. Compare with Flocq, and with FloatSpec and
-    Flean in Lean, before writing: a shared theory is better than a third one.
+    linear algebra; a link to the binary the compiler makes. A shared theory is better than another one:
+    compared in January 2027, [FloatLib](https://github.com/lean-dojo/FloatLib) (arXiv:2609.19352, MIT)
+    already covers most of this list, and FloatSpec ports Flocq. Preferred next step: prove in an
+    optional package that `Core.Float`'s rounding is FloatLib's, rather than write the theory again.
 
 Next to all of these: a public **benchmark** of right and wrong solver results, showing what Englib
 finds and what a grid study misses (started: [`benchmarks/solver-results`](../benchmarks/solver-results/README.md),

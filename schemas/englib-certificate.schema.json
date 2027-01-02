@@ -474,6 +474,7 @@
         "trace-matrix",
         "tractive-force",
         "trade-off",
+        "training-step",
         "trajectory",
         "transformer-efficiency",
         "traverse",
@@ -7523,6 +7524,21 @@
       },
       "then": {
         "$ref": "trade-off.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "training-step"
+          }
+        }
+      },
+      "then": {
+        "$ref": "training-step.schema.json"
       }
     },
     {

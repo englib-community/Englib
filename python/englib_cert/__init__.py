@@ -474,6 +474,7 @@ kind                                   producers
 ``trace-matrix``                       ``trace_matrix_certificate``
 ``tractive-force``                     ``tractive_force_certificate``
 ``trade-off``                          ``trade_off_certificate``
+``training-step``                      ``training_step_certificate``
 ``trajectory``                         ``trajectory_certificate``
 ``transformer-efficiency``             ``transformer_efficiency_certificate``
 ``traverse``                           ``traverse_certificate``
@@ -1869,6 +1870,9 @@ from .therapy_checks import (  # noqa: F401
 from .trace_matrix import (  # noqa: F401
     mcdc_coverage_certificate,
     trace_matrix_certificate,
+)
+from .training_step import (  # noqa: F401
+    training_step_certificate,
 )
 from .tree_ensemble import (  # noqa: F401
     TreeCounterexample,
