@@ -82,6 +82,7 @@ jobs:
         run: |
           python3 -m pip install --quiet markdown
           python3 scripts/build_site.py --out site
+          python3 scripts/gen_llms_txt.py --site site
 
       # The guides as PDFs for a reMarkable 2 (Chrome is on the runner).
       - name: Build the PDFs of the guides

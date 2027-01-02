@@ -1,0 +1,1 @@
+- `bridges/floatlib`: a separate project proves that the rounding of the checkers (to nearest, up and down) is the rounding of FloatLib. Englib and the checker do not depend on it.

@@ -1,0 +1,31 @@
+name: Propose a certificate kind
+description: A result of a program that a small proved checker could accept or refuse.
+title: "[kind] "
+labels: ["new-domain"]
+body:
+  - type: textarea
+    id: claim
+    attributes:
+      label: The claim
+      description: One sentence that a pass would prove.
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Example data
+      description: The inputs and the computed result, as JSON with exact numbers if you can.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why checking is cheaper than computing
+      description: The witness, bound or identity that the checker would use.
+  - type: textarea
+    id: limits
+    attributes:
+      label: What a pass would NOT show
+    validations:
+      required: true

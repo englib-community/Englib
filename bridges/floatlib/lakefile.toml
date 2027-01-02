@@ -1,0 +1,28 @@
+# Englib's floating-point rounding is FloatLib's. A project of its own, so that neither Englib nor
+# the checker depends on FloatLib.
+name = "englib-floatlib"
+version = "0.1.0"
+license = "Apache-2.0"
+defaultTargets = ["EnglibFloatLib"]
+
+[leanOptions]
+autoImplicit = false
+weak.linter.mathlibStandardSet = true
+
+[[require]]
+name = "englib"
+path = "../.."
+
+[[require]]
+name = "floatlib"
+git = "https://github.com/lean-dojo/FloatLib.git"
+rev = "fdbbf09499c5693bbbdb49c3d3e32ec414521a89"
+
+# FloatLib asks for Mathlib v4.37.0; the version of Englib wins.
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "EnglibFloatLib"

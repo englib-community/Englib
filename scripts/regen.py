@@ -10,7 +10,7 @@ Generated: Englib.lean and Englib/Cert/Registry.lean (mk_all.py), docs/classific
 (classification.py), docs/validation.md and Englib/Cert/Range/Required.lean
 (validation.py), schemas/englib-certificate.schema.json and Englib/Cert/Fields.lean (schemas.py), python/englib_cert/__init__.py (py_exports.py), the table of kinds in
 docs/certificate-format.md (kinds_index.py), the tables of docs/fields/ (field_tables.py),
-docs/examples-by-problem.md (examples_index.py).
+docs/examples-by-problem.md (examples_index.py), llms.txt (gen_llms_txt.py).
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STEPS = ["mk_all.py", "classification.py", "validation.py", "schemas.py", "py_exports.py", "kinds_index.py",
-         "field_tables.py", "examples_index.py"]
+         "field_tables.py", "examples_index.py", "gen_llms_txt.py"]
 
 
 def main() -> int:

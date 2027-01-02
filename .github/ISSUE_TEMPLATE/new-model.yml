@@ -1,0 +1,42 @@
+name: Propose an engineering model
+description: A model, equation or check from your field. No Lean needed.
+title: "[model] "
+labels: ["new-domain"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Engineers who do not write Lean are very welcome: the assumptions and limits you know
+        are the hard part. Please do not paste text from a paid standard; cite it instead.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The engineering question
+      description: Who asks it, and which programs produce the numbers?
+    validations:
+      required: true
+  - type: textarea
+    id: model
+    attributes:
+      label: Equations, units and sign conventions
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: Assumptions and limits
+      description: When is the model wrong? What would a pass NOT show?
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Issuer or author, title, edition, clause or page. Public ones help most.
+    validations:
+      required: true
+  - type: input
+    id: field
+    attributes:
+      label: Field (ANZSRC 2020, six digits, if you know it)
+      description: See docs/classification.md.

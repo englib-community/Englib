@@ -1,0 +1,382 @@
+# Englib
+
+> Englib is a Lean 4 library of engineering models with proved theorems, and checkers for
+> results computed by other programs. A solver in any language writes a JSON certificate
+> with exact fractions; a checker proved in Lean accepts it or says what is wrong.
+
+The solver is never trusted. A proof is about the stated model and numbers, never about
+the safety of a real structure or device.
+
+## Use it
+
+- Python: `pip install "englib-cert[numpy,check]"`, then `import englib`.
+- Command line: `englib-check certificate.json` (native, no Lean needed).
+- Lean: in `lakefile.toml`, `[[require]]` with `name = "englib"`, `scope = "englib-community"`, `rev` a release tag; then `lake exe cache get`.
+- 499 certificate kinds: [list](https://github.com/englib-community/Englib/blob/main/docs/certificate-kinds.md)
+
+## Guides
+
+- [Daily usage](https://github.com/englib-community/Englib/blob/main/docs/daily-usage.md)
+- [Tutorial: from zero to a verified truss](https://github.com/englib-community/Englib/blob/main/docs/tutorial.md)
+- [Certificate formats](https://github.com/englib-community/Englib/blob/main/docs/certificate-format.md)
+- [Methods: which part of Core to build on](https://github.com/englib-community/Englib/blob/main/docs/methods.md)
+- [How Englib is organised](https://github.com/englib-community/Englib/blob/main/docs/organization.md)
+- [Examples by problem](https://github.com/englib-community/Englib/blob/main/docs/examples-by-problem.md)
+- [Contributing to Englib](https://github.com/englib-community/Englib/blob/main/CONTRIBUTING.md)
+- [Disclaimer and responsible use](https://github.com/englib-community/Englib/blob/main/DISCLAIMER.md)
+
+- [All text in one file](https://englib-community.github.io/Englib/llms-full.txt)
+- [API reference](https://englib-community.github.io/Englib/docs/)
+
+## Examples
+
+### A model in Lean (from docs/tutorial.md)
+
+```lean
+import Englib
+import Mathlib.LinearAlgebra.Matrix.Notation
+open Englib
+
+-- A two-bar truss: nodes (0,0), (2,0), (1,1); bars 0–2 and 1–2; no bottom chord.
+def m : Mesh 3 2 ℤ :=
+  Mesh.ofDecide ![![0, 0], ![2, 0], ![1, 1]] [⟨0, 2, by decide⟩, ⟨1, 2, by decide⟩]
+
+def bc : Boundary m where
+  supports := [Support.pinned 0 (by decide), Support.pinned 1 (by decide)]
+  nonempty := by simp
+  attached := by decide
+
+-- Load (0, -2) at the apex; both bars in compression (q = -1).
+def sol : TrussSolution bc where
+  q := ![-1, -1]
+  P := ![0, 0, ![0, -2]]
+  r := ![![1, 1], ![-1, 1], 0]
+
+theorem sol_valid : sol.Valid := by decide +kernel
+
+-- A free consequence from the library:
+example : ∑ i, (sol.P i + sol.r i) = 0 := sol_valid.1.force_balance
+```
+
+### `examples/certificates/valid_stability_triangle.json` (check it: `scripts/englib-check examples/certificates/valid_stability_triangle.json`)
+
+```json
+{"kind": "truss-stability", "dim": 2, "coords": [[0, 0], [2, 0], [1, 1]], "elements": [{"u": 0, "v": 2}, {"u": 1, "v": 2}, {"u": 0, "v": 1}], "supports": [{"node": 0, "restrained": [true, true]}, {"node": 1, "restrained": [false, true]}], "rightInverse": [[0, 0, 0, 0, -0.5, -0.5], [0, 0, 0, 0, 0.5, -0.5], [0, 0, -0.5, 0, -0.25, 0.25], [1, 0, 1, 0, 1, 0], [0, 1, 0, 0, 0.5, 0.5], [0, 0, 0, 1, -0.5, 0.5]]}
+```
+
+### `examples/certificates/valid_lyapunov_mass_spring_damper.json` (check it: `scripts/englib-check examples/certificates/valid_lyapunov_mass_spring_damper.json`)
+
+```json
+{"kind": "dlti-lyapunov", "A": [[1, 0.1], [-0.1, 0.95]], "P": [["10875/391", "2450/391"], ["2450/391", "9900/391"]], "epsilon": 0.5, "rho": "41159/41550", "L1": [[1, 0], ["4900/21359", 1]], "D1": ["21359/782", "998841/42718"], "L2": [[1, 0], ["-98/1227", 1]], "D2": ["409/554", "771889/1019637"]}
+```
+
+### `examples/certificates/valid_column.json` (check it: `scripts/englib-check examples/certificates/valid_column.json`)
+
+```json
+{"kind": "column", "volatility": 2.5, "reflux": 2, "feed": 0.5, "top": 0.95, "share": 0.5, "above": 5, "stages": 11}
+```
+
+## Models by field
+
+Import a module as `import Englib.<name>`.
+
+### Industrial biotechnology (ANZSRC 3106)
+
+- Biocatalysis and enzyme technology: IndustrialBiotech.EnzymeKinetics IndustrialBiotech.EnzymeStability
+- Bioprocessing, bioproduction and bioproducts: IndustrialBiotech.Aeration IndustrialBiotech.ColumnCapacity IndustrialBiotech.Diafiltration IndustrialBiotech.Recovery IndustrialBiotech.YieldBalance
+- Fermentation: IndustrialBiotech.Growth
+- Industrial biotechnology diagnostics (incl. biosensors): IndustrialBiotech.Biosensor
+- Industrial microbiology (incl. biofeedstocks): IndustrialBiotech.Monod
+- Industrial molecular engineering of nucleic acids and proteins: IndustrialBiotech.PCR
+- Nanobiotechnology: IndustrialBiotech.Nanocarrier
+- Industrial biotechnology not elsewhere classified: IndustrialBiotech.Fermenter IndustrialBiotech.Sterilization
+
+### Building (ANZSRC 3302)
+
+- Automation and technology in building and construction: Building.Lighting
+- Building construction management and project planning: Building.EarnedValue
+- Building industry studies: Building.CostIndex
+- Building information modelling and management: Building.Clash Building.ModelReferences
+- Building organisational studies: Building.Crew
+- Building science, technologies and systems: Building.HeatLoss Building.HotWater Building.RainHarvest Building.SolarGain Building.Ventilation
+- Quantity surveying: Building.Quantities
+- Building not elsewhere classified: Building.Egress Building.Reverberation
+
+### Banking, finance and investment (ANZSRC 3502)
+
+- Environment and climate finance: Finance.CarbonPrice
+- Finance: Finance.Bond Finance.RealRate
+- Financial econometrics: Finance.Returns
+- Financial institutions (incl. banking): Finance.CapitalRatio Finance.ExpectedLoss
+- Household finance and financial literacy: Finance.Savings
+- Insurance studies: Finance.Insurance
+- International finance: Finance.Parity
+- Investment and risk management: Finance.DiscountedCashFlow Finance.Loan Finance.Portfolio
+- Not-for-profit finance and risk: Finance.Endowment
+- Banking, finance and investment not elsewhere classified: Finance.BreakEven
+
+### Aerospace engineering (ANZSRC 4001)
+
+- Aerospace materials: Aerospace.LightTie
+- Aerospace structures: Aerospace.ThinWall
+- Aircraft performance and flight control systems: Aerospace.Range Aerospace.StallSpeed
+- Avionics: Aerospace.AirData
+- Flight dynamics: Aerospace.Flight Aerospace.Glide Aerospace.TurnRadius
+- Hypersonic propulsion and hypersonic aerothermodynamics: Aerospace.Stagnation
+- Satellite, space vehicle and missile design and testing: Aerospace.EclipseBattery Aerospace.RocketThrust Aerospace.Transfer
+- Aerospace engineering not elsewhere classified: Aerospace.WeightBalance
+
+### Automotive engineering (ANZSRC 4002)
+
+- Automotive combustion and fuel engineering: Automotive.FuelUse
+- Automotive engineering materials: Automotive.Lightweight
+- Automotive mechatronics and autonomous systems: Automotive.Following
+- Automotive safety engineering: Automotive.Braking Automotive.Cornering Automotive.CrashPulse Automotive.Rollover
+- Hybrid and electric vehicles and powertrains: Automotive.ChargeTime Automotive.Electric Automotive.Regen Automotive.RoadLoad
+- Automotive engineering not elsewhere classified: Automotive.Gearing Automotive.Grade Automotive.Tyre
+
+### Biomedical engineering (ANZSRC 4003)
+
+- Biofabrication: Biomedical.Bioprinting
+- Biomaterials: Biomedical.StressShielding
+- Biomechanical engineering: Biomedical.Biomechanics Biomedical.Guccione
+- Biomedical imaging: Biomedical.Imaging
+- Biomedical instrumentation: Biomedical.HeartRate
+- Computational physiology: Biomedical.ActionPotential Biomedical.BloodFlow Biomedical.CardiacTestProblems Biomedical.Dosing Biomedical.NiedererBenchmark Biomedical.Pharmacokinetics
+- Mechanobiology: Biomedical.Mechanostat
+- Medical devices: Biomedical.Infusion
+- Neural engineering: Biomedical.StrengthDuration
+- Rehabilitation engineering: Biomedical.Ramp
+- Tissue engineering: Biomedical.ScaffoldOxygen
+- Biomedical engineering not elsewhere classified: Biomedical.Dilution
+
+### Chemical engineering (ANZSRC 4004)
+
+- Carbon capture engineering (excl. sequestration): Chemical.CarbonCapture
+- Chemical and thermal processes in energy and combustion: Chemical.Combustion Chemical.FlameTemperature
+- Chemical engineering design: Chemical.CostScaling
+- Electrochemical energy storage and conversion: Chemical.BatteryPack
+- Food engineering: Chemical.Food.ThermalProcessing
+- Powder and particle technology: Chemical.PackedBed
+- Process control and simulation: Chemical.FirstOrder
+- Reaction engineering (excl. nuclear reactions): Chemical.Equilibrium Chemical.HotReactor Chemical.Reactor Chemical.Stoichiometry
+- Separation technologies: Chemical.Distillation Chemical.Flash
+- Wastewater treatment processes: Chemical.Sludge
+- Water treatment processes: Chemical.WaterTreatment
+- Chemical engineering not elsewhere classified: Chemical.Mixing
+
+### Civil engineering (ANZSRC 4005)
+
+- Architectural engineering: Civil.Stair
+- Civil geotechnical engineering: Civil.Geotech.Consolidation Civil.Geotech.EarthPressure Civil.Geotech.Footing Civil.Geotech.Seepage
+- Complex civil systems: Civil.Resilience
+- Construction engineering: Civil.Construction.Earthwork Civil.Construction.Lifts
+- Construction materials: Civil.Materials.ConcreteMix
+- Earthquake engineering: Civil.Seismic.Storeys
+- Fire safety engineering: Civil.Evacuation Civil.Fire.SteelHeating
+- Infrastructure engineering and asset management: Civil.Asset.Depreciation
+- Structural dynamics: Civil.Dynamics.Spectrum
+- Structural engineering: Civil.Beam.Bending Civil.Beam.Buckling Civil.Beam.Design Civil.Beam.Section Civil.Cable.Cable Civil.Concrete.Interaction Civil.Concrete.Section Civil.Frame.CapacityDesign Civil.Frame.Ductile Civil.Frame.Equilibrium Civil.Frame.Plastic Civil.Frame.Space Civil.Plate.Circular Civil.Steel.EN1993Compression Civil.Steel.Profiles Civil.Truss.Assembly Civil.Truss.Boundary Civil.Truss.Determinacy Civil.Truss.Equilibrium Civil.Truss.Mesh Civil.Truss.Statics Civil.Truss.Strength
+- Timber engineering: Civil.Timber.Joist
+- Transport engineering: Civil.Traffic.Flow
+- Water resources engineering: Civil.Hydraulic.HeadLossLaw Civil.Hydraulic.OpenChannel Civil.Hydraulic.PipeNetwork Civil.Hydraulic.PipeNetwork.SteadyState Civil.Hydrology.Reservoir
+- Civil engineering not elsewhere classified: Civil.Pavement
+
+### Communications engineering (ANZSRC 4006)
+
+- Antennas and propagation: Communications.Antenna
+- Data communications: Communications.Aloha Communications.Nyquist Communications.Repetition Communications.Window
+- Molecular, biological, and multi-scale communications: Communications.Diffusion
+- Network engineering: Communications.Queue Communications.Routing
+- Optical fibre communication systems and technologies: Communications.FibreLink
+- Satellite communications: Communications.Orbit
+- Signal processing: Communications.Signal.Digital
+- Wireless communication systems and technologies (incl. microwave and millimetrewave): Communications.Radio
+- Communications engineering not elsewhere classified: Communications.ErlangB
+
+### Control engineering, mechatronics and robotics (ANZSRC 4007)
+
+- Assistive robots and technology: Control.GravityBalance
+- Automation engineering: Control.Interlock
+- Autonomous vehicle systems: Control.PurePursuit
+- Biomechatronics: Control.Myoelectric
+- Control engineering: Control.Adaptive Control.Contraction Control.Delay Control.Drift Control.Feedback Control.FeedbackLinearization Control.FixedPoint Control.HInfinity Control.HInfinity.Continuous Control.HTwo Control.HTwo.Continuous Control.InvariantEllipsoid Control.InvariantEllipsoid.Continuous Control.InvariantEllipsoid.DwellTime Control.InvariantEllipsoid.Switched Control.Kalman Control.LQR Control.NeuralLoop Control.NeuralLoop.Flow Control.NeuralLoop.Plant Control.PID Control.Passivity Control.Passivity.Continuous Control.ResponseTime Control.Sector Control.Sector.Continuous Control.Sector.Popov Control.Servo Control.SlidingMode Control.SmallGain
+- Field robotics: Control.DiffDrive
+- Manufacturing robotics: Control.MotionProfile
+- Mechatronics hardware design and architecture: Control.GearRatio
+- Medical robotics: Control.MotionScaling
+- Micro-manipulation: Control.Flexure
+- Simulation, modelling, and programming of mechatronics systems: Control.Robotics.Arm
+- Control engineering, mechatronics and robotics not elsewhere classified: Control.RateLimiter
+
+### Electrical engineering (ANZSRC 4008)
+
+- Circuits and systems: Electrical.Circuits.MaxPower
+- Electrical circuits and systems: Electrical.Circuits.Network Electrical.Circuits.Transient Electrical.Circuits.Waveform
+- Electrical energy generation (incl. renewables, excl. photovoltaics): Electrical.Generation.Hydro
+- Electrical energy storage: Electrical.Power.Storage
+- Electrical energy transmission, networks and systems: Electrical.Power.ACGrid Electrical.Power.Cascade Electrical.Power.CircuitTopology Electrical.Power.DCPowerFlow Electrical.Power.Line Electrical.Power.PowerFlow Electrical.Power.ThreePhase
+- Electrical machines and drives: Electrical.Machines.DCMotor Electrical.Machines.Transformer
+- Engineering electromagnetics: Electrical.Electromagnetics
+- Photovoltaic power systems: Electrical.Power.Photovoltaic
+- Electrical engineering not elsewhere classified: Electrical.Cable.VoltageDrop
+
+### Electronics, sensors and digital hardware (ANZSRC 4009)
+
+- Analog electronics and interfaces: Electronics.Amplifier Electronics.Diode Electronics.Filter
+- Digital electronic devices: Electronics.ArithAdder Electronics.Arithmetic Electronics.Equivalence Electronics.Logic Electronics.Netlist Electronics.Property Electronics.SeqEquivalence
+- Digital processor architectures: Electronics.Parallel
+- Electronic device and system performance evaluation, testing and simulation: Electronics.TestCoverage
+- Electronic instrumentation: Electronics.Quantizer
+- Electronic sensors: Electronics.Sensor
+- Industrial electronics: Electronics.CurrentLoop
+- Microelectronics: Electronics.Switching
+- Photonic and electro-optical devices, sensors and systems (excl. communications): Electronics.Photodiode
+- Photovoltaic devices (solar cells): Electronics.SolarCell
+- Power electronics: Electronics.Converter
+- Quantum engineering systems (incl. computing and communications): Electronics.QuantumGates
+- Radio frequency engineering: Electronics.Matching
+- Electronics, sensors and digital hardware not elsewhere classified: Electronics.Components Electronics.Divider Electronics.ESeries Electronics.LogicLevels
+
+### Engineering practice and education (ANZSRC 4010)
+
+- Engineering design: Practice.Tolerance
+- Engineering education: Practice.Grading
+- Engineering practice: Practice.Estimate Practice.Margin Practice.McDc Practice.TraceMatrix
+- Humanitarian engineering: Practice.WaterSupply
+- Risk engineering: Practice.Assembly Practice.AssuranceCase Practice.Availability Practice.Budget Practice.CalibrationChain Practice.Contingency Practice.Derating Practice.EndOfLife Practice.FMEA Practice.FailureTolerance Practice.FaultSpread Practice.MixUps Practice.OperatingRange Practice.Requirements Practice.Risk Practice.SinglePoints Practice.SpannerSwing Practice.Spares Practice.Testability Practice.ToolRoom Practice.TradeOff Practice.UncertaintyBudget
+- Systems engineering: Practice.Decision Practice.Pareto
+- Engineering practice and education not elsewhere classified: Practice.Rounding
+
+### Environmental engineering (ANZSRC 4011)
+
+- Air pollution modelling and control: Environmental.AirQuality Environmental.BoxModel Environmental.Combustion Environmental.Plume
+- Environmentally sustainable engineering: Environmental.EnergyPayback Environmental.Runoff
+- Global and planetary environmental engineering: Environmental.PlanetBalance
+- Health and ecological risk assessment: Environmental.CancerRisk Environmental.HazardQuotient
+- Life cycle assessment and industrial ecology: Environmental.LifeCycle
+- Waste management, reduction, reuse and recycling: Environmental.CarbonNitrogen Environmental.Landfill Environmental.Recycling
+- Environmental engineering not elsewhere classified: Environmental.DrinkingWater Environmental.LakeBalance Environmental.River
+
+### Fluid mechanics and thermal engineering (ANZSRC 4012)
+
+- Aerodynamics (excl. hypersonic aerodynamics): FluidThermal.Fluid.Drag
+- Bio-fluids: FluidThermal.Fluid.Osmosis
+- Biomedical fluid mechanics: FluidThermal.Fluid.Murray
+- Computational methods in fluid flow, heat and mass transfer (incl. computational fluid dynamics): FluidThermal.Numerics.Upwind
+- Experimental methods in fluid flow, heat and mass transfer: FluidThermal.Fluid.Venturi
+- Fluid-structure interaction and aeroacoustics: FluidThermal.Fluid.VortexShedding
+- Fundamental and theoretical fluid dynamics: FluidThermal.Fluid.Gas FluidThermal.Fluid.Pipe
+- Geophysical and environmental fluid flows: FluidThermal.Fluid.LapseRate
+- Hydrodynamics and hydraulic engineering: FluidThermal.Fluid.Pump
+- Microfluidics and nanofluidics: FluidThermal.Fluid.Microchannel
+- Multiphysics flows (incl. multiphase and reacting flows): FluidThermal.Fluid.Settling
+- Non-Newtonian fluid flows (incl. rheology): FluidThermal.Fluid.PowerLaw
+- Turbulent flows: FluidThermal.Fluid.Turbulent
+- Fluid mechanics and thermal engineering not elsewhere classified: FluidThermal.Heat.Conduction FluidThermal.Heat.HeatExchanger FluidThermal.Heat.Radiation
+
+### Geomatic engineering (ANZSRC 4013)
+
+- Cartography and digital mapping: Geomatic.Mercator Geomatic.Scale
+- Geospatial information systems and geospatial data modelling: Geomatic.Contour Geomatic.Shoelace
+- Navigation and position fixing: Geomatic.Horizon Geomatic.Position
+- Photogrammetry and remote sensing: Geomatic.Overlap Geomatic.Photogrammetry
+- Satellite-based positioning: Geomatic.Satellite
+- Surveying (incl. hydrographic surveying): Geomatic.Curvature Geomatic.DistanceNetwork Geomatic.Levelling Geomatic.SlopeDistance Geomatic.Traverse
+- Geomatic engineering not elsewhere classified: Geomatic.Helmert
+
+### Manufacturing engineering (ANZSRC 4014)
+
+- Additive manufacturing: Manufacturing.Additive
+- CAD/CAM systems: Manufacturing.Bezier Manufacturing.DimensionChain Manufacturing.FeatureControl
+- Flexible manufacturing systems: Manufacturing.Makespan
+- Industrial engineering: Manufacturing.Maintenance Manufacturing.Queue Manufacturing.Schedule
+- Machine tools: Manufacturing.Capability Manufacturing.Turning
+- Machining: Manufacturing.Machining
+- Manufacturing management: Manufacturing.Inventory
+- Manufacturing processes and technologies (excl. textiles): Core.Clearance Core.Clearance.Cone Manufacturing.Casting Manufacturing.Cnc Manufacturing.Mold Manufacturing.Mold.Surface Manufacturing.Print Manufacturing.Print.Rest
+- Manufacturing safety and quality: Manufacturing.Quality
+- Microtechnology: Manufacturing.Lithography
+- Packaging, storage and transportation (excl. food and agricultural products): Manufacturing.Packaging
+- Precision engineering: Manufacturing.Precision
+- Textile technology: Manufacturing.Yarn
+- Manufacturing engineering not elsewhere classified: Manufacturing.OEE
+
+### Maritime engineering (ANZSRC 4015)
+
+- Marine engineering: Maritime.Endurance Maritime.Propulsion Maritime.SlowSteaming
+- Naval architecture: Maritime.Deadweight Maritime.Floating Maritime.Trim
+- Ocean engineering: Maritime.Mooring Maritime.Waves
+- Ship and platform structures (incl. maritime hydrodynamics): Maritime.HullGirder
+- Special vehicles: Maritime.DiveDepth Maritime.Submersible
+- Maritime engineering not elsewhere classified: Maritime.FreshWater Maritime.Passage
+
+### Materials engineering (ANZSRC 4016)
+
+- Ceramics: Materials.Ceramics
+- Composite and hybrid materials: Materials.Composites Materials.Laminate
+- Compound semiconductors: Materials.Vegard
+- Elemental semiconductors: Materials.Semiconductor
+- Functional materials: Materials.Piezo
+- Glass: Materials.ThermalShock
+- Metals and alloy materials: Materials.GrainSize
+- Organic semiconductors: Materials.SpaceCharge
+- Polymers and plastics: Materials.Viscoelastic
+- Timber, pulp and paper: Materials.WoodMoisture
+- Wearable materials: Materials.Stretchable
+- Materials engineering not elsewhere classified: Materials.CrackGrowth Materials.Elasticity Materials.Fatigue Materials.FatigueHistory Materials.Fracture Materials.Rainflow
+
+### Mechanical engineering (ANZSRC 4017)
+
+- Acoustics and noise control (excl. architectural acoustics): Mechanical.Acoustics Mechanical.NoiseExposure
+- Dynamics, vibration and vibration control: Mechanical.Linkage Mechanical.Linkage.Force Mechanical.Linkage.Force.Search Mechanical.Linkage.FourBar Mechanical.Linkage.Path Mechanical.Linkage.Search Mechanical.Linkage.Speed Mechanical.Rotor.CriticalSpeed Mechanical.Vibration.Decay Mechanical.Vibration.Forced Mechanical.Vibration.Linear Mechanical.Vibration.Response Mechanical.Vibration.Response.Search
+- Energy generation, conversion and storage (excl. chemical and electrical): Mechanical.Thermal.Engine Mechanical.Thermal.Rankine Mechanical.Thermal.Refrigeration Mechanical.Wind.Betz
+- Mechanical engineering asset management: Mechanical.Asset
+- Microelectromechanical systems (MEMS): Mechanical.MEMS
+- Numerical modelling and mechanical characterisation: Mechanical.Numerics.Quadrature
+- Solid mechanics: Mechanical.Contact.Friction Mechanical.Machine.Fasteners Mechanical.Machine.Fits Mechanical.Machine.Group Mechanical.Machine.Parts Mechanical.Machine.Spring Mechanical.Machine.Tools Mechanical.Pressure.ThinVessel Mechanical.Statics.Wrench Mechanical.Strength.PlaneStress Mechanical.Strength.Shaft Mechanical.Strength.ShaftStress Mechanical.Strength.StressField Mechanical.Strength.StressField.Combination Mechanical.Strength.StressField.Principal
+- Tribology: Mechanical.Machine.Bearing Mechanical.Machine.Belt
+- Mechanical engineering not elsewhere classified: Mechanical.Flywheel
+
+### Nanotechnology (ANZSRC 4018)
+
+- Micro- and nanosystems: Nanotechnology.MassSensor
+- Molecular and organic electronics: Nanotechnology.Landauer
+- Nanoelectromechanical systems: Nanotechnology.Cantilever
+- Nanoelectronics: Nanotechnology.Box Nanotechnology.CoulombBlockade
+- Nanofabrication, growth and self assembly: Nanotechnology.AtomicLayer Nanotechnology.Deposition
+- Nanomanufacturing: Nanotechnology.ChipYield
+- Nanomaterials: Nanotechnology.Laplace Nanotechnology.SizeEffects
+- Nanometrology: Nanotechnology.Scherrer
+- Nanophotonics: Nanotechnology.Bragg
+- Nanoscale characterisation: Nanotechnology.Tunneling
+- Nanotechnology not elsewhere classified: Nanotechnology.SurfaceArea
+
+### Resources engineering and extractive metallurgy (ANZSRC 4019)
+
+- Electrometallurgy: Resources.Electrowinning
+- Geomechanics and resources geotechnical engineering: Resources.Geomechanics.Slope
+- Hydrometallurgy: Resources.Washing
+- Mineral processing/beneficiation: Resources.Mining.Balance
+- Mining engineering: Resources.Mining.Cutoff
+- Nuclear engineering (incl. fuel enrichment and waste processing and storage): Resources.Nuclear.Containment Resources.Nuclear.ContainmentTests Resources.Nuclear.CoreCooling Resources.Nuclear.CoreDesign Resources.Nuclear.CriticalitySafety Resources.Nuclear.Decay Resources.Nuclear.DecayHeat Resources.Nuclear.DoseLimits Resources.Nuclear.FuelRod Resources.Nuclear.FuelUse Resources.Nuclear.Guide22 Resources.Nuclear.KEff Resources.Nuclear.LatticeBenchmarks Resources.Nuclear.Multiplication Resources.Nuclear.Plant Resources.Nuclear.PointKinetics Resources.Nuclear.PressureEquipment Resources.Nuclear.PublishedBenchmarks Resources.Nuclear.RodBenchmarks Resources.Nuclear.Shielding Resources.Nuclear.SteamGenerator Resources.Nuclear.ThermalBenchmarks Resources.Nuclear.Validation Resources.Nuclear.Xenon
+- Petroleum and reservoir engineering: Resources.Petroleum.Inflow
+- Pyrometallurgy: Resources.Ellingham
+- Resources engineering and extractive metallurgy not elsewhere classified: Resources.Blending
+
+### Other engineering (ANZSRC 4099)
+
+- Agricultural engineering: OtherEngineering.Drying OtherEngineering.FieldCapacity OtherEngineering.Irrigation OtherEngineering.Sprayer OtherEngineering.Tractive
+- Engineering instrumentation: OtherEngineering.Calibration OtherEngineering.Instrument OtherEngineering.Rtd OtherEngineering.StrainGauge OtherEngineering.Wheatstone
+- Granular mechanics: OtherEngineering.Chute OtherEngineering.Conveyor OtherEngineering.Packing OtherEngineering.Silo
+- Other engineering not elsewhere classified: OtherEngineering.Similitude
+
+### Environmental biotechnology (ANZSRC 4103)
+
+- Biodiscovery: EnvironmentalBiotech.Screening
+- Biological control: EnvironmentalBiotech.PredatorPrey EnvironmentalBiotech.SterileInsect
+- Bioremediation: EnvironmentalBiotech.Biofilter EnvironmentalBiotech.Biogas EnvironmentalBiotech.Bioremediation EnvironmentalBiotech.Lagoon EnvironmentalBiotech.Langmuir EnvironmentalBiotech.Wetland
+- Environmental biotechnology diagnostics (incl. biosensors): EnvironmentalBiotech.Detection
+- Environmental marine biotechnology: EnvironmentalBiotech.LightDepth
+- Environmental nanotechnology and nanometrology: EnvironmentalBiotech.NanoDiffusion
+- Environmental biotechnology not elsewhere classified: EnvironmentalBiotech.Chemostat EnvironmentalBiotech.Compost

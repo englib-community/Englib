@@ -242,8 +242,10 @@ After these, three foundations. They are large, other projects work on them too,
     elementary functions with a stated error; bounds for the loops of numerical
     linear algebra; a link to the binary the compiler makes. A shared theory is better than another one:
     compared in January 2027, [FloatLib](https://github.com/lean-dojo/FloatLib) (arXiv:2609.19352, MIT)
-    already covers most of this list, and FloatSpec ports Flocq. Preferred next step: prove in an
-    optional package that `Core.Float`'s rounding is FloatLib's, rather than write the theory again.
+    already covers most of this list, and FloatSpec ports Flocq. Done: a separate project,
+    [`bridges/floatlib`](../bridges/floatlib/README.md), proves that `Core.Float`'s rounding (to
+    nearest, up and down) is FloatLib's. Next: infinities and overflow there, and the checkers that
+    can use FloatLib's theorems about operations, rather than write the theory again.
 
 Next to all of these: a public **benchmark** of right and wrong solver results, showing what Englib
 finds and what a grid study misses (started: [`benchmarks/solver-results`](../benchmarks/solver-results/README.md),

@@ -1,0 +1,1 @@
+- `llms.txt` (regenerated with the other files) and `llms-full.txt` on the website index Englib for language models; `AGENTS.md` points coding agents to the instructions; issue forms to propose a model or a certificate kind.
