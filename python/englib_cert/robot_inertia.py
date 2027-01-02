@@ -77,7 +77,7 @@ def links_from_urdf(source) -> list:
 
 def robot_inertia_certificate(links) -> dict:
     """A ``robot-inertia`` certificate. ``links``: dicts with ``name``, ``mass``, ``centre`` (of
-    mass), ``inertia`` (``xx``, ``yy``, ``zz`` and, if not 0, ``xy``, ``xz``, ``yz``: about the centre
+    mass), ``inertia`` (``xx``, ``yy``, ``zz``; if not 0, ``xy``, ``xz``, ``yz``: about the centre
     of mass, with the signs of URDF, where ``xy`` is minus the sum of ``m x y``) and, if known,
     ``box`` (``low`` and ``high`` corners of a box that holds the link, in the same axes). Use units
     that fit together, such as kg, m and kg m². ``links_from_urdf`` reads them from a file."""

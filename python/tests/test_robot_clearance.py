@@ -1,6 +1,7 @@
 import copy
 import math
 import unittest
+from importlib.util import find_spec
 
 from englib_cert import (RobotTooNear, check, joint_path, robot_clearance_certificate,
                          robot_from_urdf, spline_path)
@@ -24,6 +25,7 @@ def result(cert):
     return check([cert])[0]
 
 
+@unittest.skipUnless(find_spec("scipy"), "needs numpy and scipy")
 class RobotClearanceTest(unittest.TestCase):
     def test_arm_passes_beside_a_post(self):
         # the arm turns from 0 to 1 rad; the post is at -0.2 rad

@@ -1,6 +1,7 @@
 import math
 import random
 import unittest
+from importlib.util import find_spec
 
 from englib_cert import check, robot_pose_certificate, tool_points
 
@@ -17,6 +18,7 @@ def result(**changes):
     return check([robot_pose_certificate(**fields)])[0]
 
 
+@unittest.skipUnless(find_spec("numpy"), "needs numpy")
 class RobotPoseTest(unittest.TestCase):
     def test_forward_kinematics(self):
         frames = [{"name": "arm", "moves": [("hinge", "z", "a"), ("shift", [100, 0, 0])]}]

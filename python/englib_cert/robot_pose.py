@@ -39,8 +39,8 @@ def robot_pose_certificate(*, joints, errors, frames, points, poses, tolerance, 
     """A ``robot-pose`` certificate.
 
     ``joints`` and ``frames`` are as in ``robot_clearance_certificate`` (angles in radians). A
-    length or a mounting angle with an error is a joint too: a ``slide`` or a ``hinge`` with the value 0
-    in every pose. ``errors``: the largest error of each joint. ``points``: dicts with ``name``,
+    length or a mounting angle with an error is a joint too: a ``slide`` or a ``hinge`` with the
+    value 0 in every pose. ``errors``: the largest of each joint. ``points``: dicts with ``name``,
     ``frame`` and ``at`` (coordinates in the frame); three points, not on a line, also fix the
     direction of the tool. ``poses``: the values of the joints in each pose. ``targets``: where
     the points should be in each pose, from the base; if absent, where they are without errors.
