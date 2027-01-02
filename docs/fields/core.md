@@ -135,6 +135,7 @@
 | `Core.NeuralNet.Vnnlib` | properties of ReLU networks as VNN-LIB writes them, their normal form, and the query of each disjunct | **a passing check shows that no input and output of the network meet all the assertions** |
 | `Core.ODE`, `Core.ODE.Check`, `Core.ODE.Euclid`, `Core.ODE.Coord`, `Core.ODE.Path`, `Core.ODE.Matrix` | trajectories of differential equations | **every true solution stays within the Grönwall bound of a solver's path; errors shrink when the system damps them, also when it swings (in new coordinates); one path covers a range of parameters** |
 | `Core.Optimization.Cone` | bounds and infeasibility of linear, second-order cone and semidefinite programs | **a dual point in the cones shows that no feasible point costs less than the bound** |
+| `Core.Optimization.LeastSquares` | weighted least-squares adjustment of redundant linear measures, checked exactly | **the normal equations give the minimiser; the variance of a derived quantity** |
 | `Core.Optimization.LinearRange` | guaranteed ranges of a linear expression under linear limits with free unknowns | **the multipliers prove the range; a large enough mistake in one limit must conflict** |
 | `Core.Optimization.Vipr` | proofs of mixed-integer linear programs in the VIPR format | **an accepted proof shows that no point is feasible, or that the optimum lies within the claimed bounds** |
 | `Core.Parallel` | sums and checks over a list, one task per chunk | **equal to the plain sum and check, by proof** |

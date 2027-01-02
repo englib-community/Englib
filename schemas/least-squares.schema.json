@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/least-squares.schema.json",
+  "title": "Englib least-squares certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "unknowns",
+    "rows",
+    "unit",
+    "x",
+    "mu",
+    "factor",
+    "tolerance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "least-squares"
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "terms",
+          "value",
+          "weight"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "value": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "weight": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "unit": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "variance of a measure of weight 1"
+    },
+    "x": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "adjusted values"
+    },
+    "mu": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "stiffness shown by the factor"
+    },
+    "factor": {
+      "type": "object",
+      "required": [
+        "cols"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cols": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "tolerance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "bound on the error of x"
+    },
+    "variances": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "of",
+          "z",
+          "atMost"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "of": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "$ref": "common.schema.json#/$defs/rat"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "z": {
+            "type": "object",
+            "required": [
+              "num"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "den": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "num": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "atMost": {
+            "$ref": "common.schema.json#/$defs/rat"
+          }
+        }
+      }
+    },
+    "fit": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "largest residual in standard deviations"
+    }
+  }
+}

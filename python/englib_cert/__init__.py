@@ -265,6 +265,7 @@ kind                                   producers
 ``laplace-pressure``                   ``laplace_pressure_certificate``
 ``lapse-stability``                    ``lapse_stability_certificate``
 ``lattice-match``                      ``lattice_match_certificate``
+``least-squares``                      ``least_squares_certificate``
 ``levelling-loop``                     ``levelling_loop_certificate``
 ``lifts``                              ``lifts_certificate``
 ``light-depth``                        ``light_depth_certificate``
@@ -1322,6 +1323,9 @@ from .laminate import (  # noqa: F401
     laminate_peak,
     laminate_stiffness,
     ply_direction,
+)
+from .least_squares import (  # noqa: F401
+    least_squares_certificate,
 )
 from .linear_range import (  # noqa: F401
     linear_range_certificate,

@@ -399,6 +399,8 @@
 | `Cert.Core.ODE.Trajectory` | [`"trajectory"`](../kinds/trajectory.md) |
 | `Cert.Core.Optimization.Cone.Meaning` | Cone programs: what a verified one means |
 | `Cert.Core.Optimization.Cone` | [`"cone-program"`](../kinds/cone-program.md) |
+| `Cert.Core.Optimization.LeastSquares.Meaning` | Least-squares adjustment: what a verified certificate means |
+| `Cert.Core.Optimization.LeastSquares` | [`"least-squares"`](../kinds/least-squares.md) |
 | `Cert.Core.Optimization.LinearRange.Meaning` | Linear ranges: what a verified certificate means |
 | `Cert.Core.Optimization.LinearRange` | [`"linear-range"`](../kinds/linear-range.md) |
 | `Cert.Core.Optimization.Vipr.Meaning` | VIPR proofs: what a verified one means |

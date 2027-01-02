@@ -1022,6 +1022,9 @@
   "lattice-match": {
    "class": "law"
   },
+  "least-squares": {
+   "class": "proof"
+  },
   "levelling-loop": {
    "class": "law"
   },

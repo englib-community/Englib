@@ -15,6 +15,7 @@
  },
  "good": [
   "above-stall",
+  "adjustment-bounded",
   "air-ok",
   "all-combinations",
   "amplitude-ok",

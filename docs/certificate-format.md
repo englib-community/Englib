@@ -240,7 +240,7 @@ written for v0.1 (no `kind` field) remain valid.
 
 <!-- kinds:begin -->
 
-The 503 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 504 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -293,6 +293,7 @@ The 503 kinds, by the field of the module that checks them. Each page gives the 
 | `"grid-convergence"` | a claimed numerical uncertainty is at least the grid convergence index, with the rule `gci-v1` | [Solution verification: grid convergence index](kinds/grid-convergence.md) |
 | `"integer-cases"` | a table of cases over integer variables has exactly one case at every point of its domain | [Integer case tables: no gap, no overlap](kinds/integer-cases.md) |
 | `"integer-ranges"` | an integer computation, or a loop, keeps every value within its type (or a range claimed), for every input within its range | [Integer ranges: no overflow, for every input](kinds/integer-ranges.md) |
+| `"least-squares"` | the weighted least-squares values of redundant linear measures are within a tolerance of those given, with the variances of derived quantities and the size of the residuals | [Least-squares adjustment certificates](kinds/least-squares.md) |
 | `"linear-range"` | what limits on linear expressions force on other expressions, and the smallest mistake in one limit that is certain to show | [Linear range certificates](kinds/linear-range.md) |
 | `"linear-system"` | the floating-point answer of a linear model is close to the exact one, and within limits | [Linear system certificates](kinds/linear-system.md) |
 | `"lp-optimal"` | a plan is the cheapest within a gap, among all plans that meet the constraints | [Optimal plan certificates](kinds/lp-optimal.md) |

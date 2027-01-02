@@ -1,0 +1,1 @@
+- New certificate kind `least-squares`: weighted adjustment of redundant linear measures, with a proved bound on the error of the adjusted values, the variances of derived quantities, and the residuals in standard deviations; a measure that fits badly is named.

@@ -265,6 +265,7 @@
         "laplace-pressure",
         "lapse-stability",
         "lattice-match",
+        "least-squares",
         "levelling-loop",
         "lifts",
         "light-depth",
@@ -4382,6 +4383,21 @@
       },
       "then": {
         "$ref": "lattice-match.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "least-squares"
+          }
+        }
+      },
+      "then": {
+        "$ref": "least-squares.schema.json"
       }
     },
     {

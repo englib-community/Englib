@@ -453,8 +453,8 @@ reviewed before they are written into Englib.
 ### Measuring and setting out (first)
 
 The kinds, in order: `linear-range` (done: what the measures force on any quantity, with free
-unknowns and ranges, and the smallest mistake that is always seen), `least-squares` (the adjusted
-values and their uncertainty), `minimal-conflict` (a smallest set of measures and assumptions
+unknowns and ranges, and the smallest mistake that is always seen), `least-squares` (done: the
+adjusted values and their uncertainty), `minimal-conflict` (a smallest set of measures and assumptions
 that cannot all hold), `hypothesis-test` (an assumption rejected, or kept with the smallest
 departure that would have shown), then distances between points (not linear).
 
