@@ -1057,7 +1057,7 @@ fit cannot give you.
 
 Tests cost time and money. From three tests, and an assumption on how fast the error of your model can change,
 Englib proves a limit for the error in the **whole** range. It also says where the next test helps most. This is
-explained with a drawing in the [guide for civil engineers](civil-engineering.md#17-a-model-and-a-few-real-tests), and on the page
+explained with a drawing in the [guide for civil engineers](civil-engineering.md#23-a-few-load-tests), and on the page
 [`few-tests-validation`](kinds/few-tests-validation.md).
 
 Before you test: [`design-of-experiments`](kinds/design-of-experiments.md) says what your plan of tests can find out, and

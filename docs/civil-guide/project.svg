@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 374" width="440" height="374" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>When Englib helps, from the first sketch to the years of service</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="374" fill="#ffffff"/><line x1="20.0" y1="20.0" x2="20.0" y2="340.0" stroke="#1f5fa8" stroke-width="3"/>
+<circle cx="20.0" cy="35.0" r="9" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<rect x="42.0" y="4.0" width="392.0" height="62.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="54.0" y="29.0" font-size="16" text-anchor="start" fill="#191919" font-weight="700">First design</text>
+<text x="424.0" y="29.0" font-size="13" text-anchor="end" fill="#555555">sizes are not fixed yet</text>
+<text x="54.0" y="52.0" font-size="14" text-anchor="start" fill="#191919">prove the formula for the whole range</text>
+<circle cx="20.0" cy="107.0" r="9" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<rect x="42.0" y="76.0" width="392.0" height="62.0" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="54.0" y="101.0" font-size="16" text-anchor="start" fill="#191919" font-weight="700">Calculation note</text>
+<text x="424.0" y="101.0" font-size="13" text-anchor="end" fill="#555555">results of a big program</text>
+<text x="54.0" y="124.0" font-size="14" text-anchor="start" fill="#191919">check its result, and keep the proof</text>
+<circle cx="20.0" cy="179.0" r="9" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<rect x="42.0" y="148.0" width="392.0" height="62.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="54.0" y="173.0" font-size="16" text-anchor="start" fill="#191919" font-weight="700">A change</text>
+<text x="424.0" y="173.0" font-size="13" text-anchor="end" fill="#555555">a load, a span, a crane</text>
+<text x="54.0" y="196.0" font-size="14" text-anchor="start" fill="#191919">run it again: it stops if a claim fails</text>
+<circle cx="20.0" cy="251.0" r="9" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<rect x="42.0" y="220.0" width="392.0" height="62.0" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="54.0" y="245.0" font-size="16" text-anchor="start" fill="#191919" font-weight="700">On the site</text>
+<text x="424.0" y="245.0" font-size="13" text-anchor="end" fill="#555555">lifts, as-built sizes</text>
+<text x="54.0" y="268.0" font-size="14" text-anchor="start" fill="#191919">is the real value inside the range?</text>
+<circle cx="20.0" cy="323.0" r="9" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+<rect x="42.0" y="292.0" width="392.0" height="62.0" rx="6" fill="#e8f0f9" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="54.0" y="317.0" font-size="16" text-anchor="start" fill="#191919" font-weight="700">In service</text>
+<text x="424.0" y="317.0" font-size="13" text-anchor="end" fill="#555555">drains, scour, tendons</text>
+<text x="54.0" y="340.0" font-size="14" text-anchor="start" fill="#191919">compare each measurement with the proof</text></svg>

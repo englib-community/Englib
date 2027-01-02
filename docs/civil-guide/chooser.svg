@@ -2,41 +2,41 @@
 <text x="432.0" y="18.0" font-size="14" text-anchor="end" fill="#191919" font-weight="700">section</text>
 <rect x="4.0" y="28.0" width="432.0" height="44.0" rx="5" fill="#e8f0f9" stroke="#d9d9d9" stroke-width="1"/>
 <text x="14.0" y="46.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">I have a formula and ranges</text>
-<text x="14.0" y="64.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">englib.proved</text>
-<text x="424.0" y="56.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">4</text>
+<text x="14.0" y="64.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">englib.prove, englib.proved</text>
+<text x="424.0" y="56.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">2</text>
 <rect x="4.0" y="78.0" width="432.0" height="44.0" rx="5" fill="#ffffff" stroke="#d9d9d9" stroke-width="1"/>
-<text x="14.0" y="96.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">I solved K u = f</text>
+<text x="14.0" y="96.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">My program solved K u = f</text>
 <text x="14.0" y="114.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">englib.solve</text>
 <text x="424.0" y="106.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">13</text>
 <rect x="4.0" y="128.0" width="432.0" height="44.0" rx="5" fill="#e8f0f9" stroke="#d9d9d9" stroke-width="1"/>
-<text x="14.0" y="146.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Many load cases act together</text>
-<text x="14.0" y="164.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">combinations</text>
-<text x="424.0" y="156.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">7</text>
+<text x="14.0" y="146.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">My program gives stresses</text>
+<text x="14.0" y="164.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">stress-field</text>
+<text x="424.0" y="156.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">13</text>
 <rect x="4.0" y="178.0" width="432.0" height="44.0" rx="5" fill="#ffffff" stroke="#d9d9d9" stroke-width="1"/>
-<text x="14.0" y="196.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Will it buckle?</text>
-<text x="14.0" y="214.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">proved, englib.buckling</text>
-<text x="424.0" y="206.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">8</text>
+<text x="14.0" y="196.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Many loads act together</text>
+<text x="14.0" y="214.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">combinations</text>
+<text x="424.0" y="206.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">14</text>
 <rect x="4.0" y="228.0" width="432.0" height="44.0" rx="5" fill="#e8f0f9" stroke="#d9d9d9" stroke-width="1"/>
-<text x="14.0" y="246.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">A truss or a frame</text>
-<text x="14.0" y="264.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">truss-design, frame</text>
+<text x="14.0" y="246.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Will it shake?</text>
+<text x="14.0" y="264.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">englib.frequencies</text>
 <text x="424.0" y="256.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">9</text>
 <rect x="4.0" y="278.0" width="432.0" height="44.0" rx="5" fill="#ffffff" stroke="#d9d9d9" stroke-width="1"/>
-<text x="14.0" y="296.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">How much can it carry at most?</text>
-<text x="14.0" y="314.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">frame-collapse</text>
-<text x="424.0" y="306.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">10</text>
+<text x="14.0" y="296.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Will it buckle?</text>
+<text x="14.0" y="314.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">englib.proved, englib.buckling</text>
+<text x="424.0" y="306.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">17</text>
 <rect x="4.0" y="328.0" width="432.0" height="44.0" rx="5" fill="#e8f0f9" stroke="#d9d9d9" stroke-width="1"/>
-<text x="14.0" y="346.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Concrete (11), soil and walls (12)</text>
-<text x="14.0" y="364.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">concrete-section, footing</text>
-<text x="424.0" y="356.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">12</text>
+<text x="14.0" y="346.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">A truss or a frame</text>
+<text x="14.0" y="364.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">truss-design, frame-collapse</text>
+<text x="424.0" y="356.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">18</text>
 <rect x="4.0" y="378.0" width="432.0" height="44.0" rx="5" fill="#ffffff" stroke="#d9d9d9" stroke-width="1"/>
-<text x="14.0" y="396.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Will it shake?</text>
-<text x="14.0" y="414.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">englib.frequencies</text>
-<text x="424.0" y="406.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">14</text>
+<text x="14.0" y="396.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Concrete, soil and walls</text>
+<text x="14.0" y="414.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">concrete-section, footing</text>
+<text x="424.0" y="406.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">20</text>
 <rect x="4.0" y="428.0" width="432.0" height="44.0" rx="5" fill="#e8f0f9" stroke="#d9d9d9" stroke-width="1"/>
 <text x="14.0" y="446.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Pipes and flows</text>
 <text x="14.0" y="464.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">pipe-network</text>
-<text x="424.0" y="456.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">15</text>
+<text x="424.0" y="456.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">22</text>
 <rect x="4.0" y="478.0" width="432.0" height="44.0" rx="5" fill="#ffffff" stroke="#d9d9d9" stroke-width="1"/>
 <text x="14.0" y="496.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">I have a few real tests</text>
 <text x="14.0" y="514.0" font-size="13" text-anchor="start" fill="#555555" font-family="ui-monospace, DejaVu Sans Mono, monospace">englib.few_tests</text>
-<text x="424.0" y="506.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">17</text></svg>
+<text x="424.0" y="506.0" font-size="16" text-anchor="end" fill="#191919" font-weight="700">23</text></svg>

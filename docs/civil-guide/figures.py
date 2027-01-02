@@ -20,7 +20,8 @@ sys.path[:0] = [str(HERE.parent), str(HERE.parents[1] / "python")]
 
 from englib_cert import (PipeNetwork, pipe_network_certificate, solve_exact,  # noqa: E402
                          warren_truss)
-from guide_svg import BLUE, GRID, INK, ORANGE, PALE, SOFT, Svg, num, write  # noqa: E402
+from guide_svg import (BLUE, GRID, INK, ORANGE, PALE, SOFT, WARM, Svg, num,  # noqa: E402
+                       write)
 
 #: The floor beam: section modulus (m³), greatest stress (Pa).
 MODULUS, LIMIT = 557e-6, 235e6
@@ -44,7 +45,7 @@ def pin(s: Svg, x: float, y: float, roller: bool = False) -> None:
 
 
 def hall() -> Svg:
-    s = Svg(404, "The hall of this guide, and the section that checks each part")
+    s = Svg(404, "The hall, and the section that checks each part")
     ground(s, 4, 436, 300)
     # roof truss
     top, bottom = [(75 + 58 * i, 38) for i in range(5)], [(46 + 58 * i, 74) for i in range(6)]
@@ -62,8 +63,9 @@ def hall() -> Svg:
     # retaining wall
     s.path([(392, 300), (398, 214), (410, 214), (416, 300)], INK, 2, PALE, close=True)
     s.line(410, 226, 436, 226, INK, 2)
-    marks = ((190, 208, "4", "floor beam"), (68, 246, "8", "column"), (190, 98, "9", "roof truss"),
-             (190, 258, "10", "whole frame"), (64, 334, "12", "footing"), (392, 200, "12", "wall"))
+    marks = ((190, 208, "2", "floor beam"), (68, 246, "17", "column"),
+             (190, 98, "18", "roof truss"), (190, 258, "19", "whole frame"),
+             (64, 334, "21", "footing"), (392, 200, "21", "wall"))
     for x, y, n, t in marks:
         s.dot(x, y, 11, BLUE)
         s.text(x, y + 5, n, 14, "middle", "#ffffff", bold=True)
@@ -141,38 +143,6 @@ def pipeline() -> Svg:
     s.box(240, 310, 180, 56, ["Not proved", "the reason, often a fix"], "#ffffff", ORANGE, "6 4")
     s.text(220, 400, "The rules of englib-check are proved in Lean:", 14, "middle")
     s.text(220, 420, "if it says “proved”, the claim is true.", 14, "middle", bold=True)
-    return s
-
-
-def beam() -> Svg:
-    s = Svg(330, "A floor beam: the load, the bending moment and the stress in the section")
-    s.text(8, 18, "load w", 14, bold=True)
-    for x in range(40, 291, 25):
-        s.line(x, 28, x, 60, BLUE, 1.5, arrow=True)
-    s.line(40, 28, 290, 28, BLUE, 1.5)
-    s.rect(36, 62, 258, 14, PALE, INK, 1.5, 0)
-    pin(s, 40, 76)
-    pin(s, 290, 76, True)
-    s.line(40, 112, 290, 112, SOFT, 1)
-    s.text(165, 130, "span L", 14, "middle")
-    s.text(8, 164, "bending moment", 14, bold=True)
-    curve = [(40 + 250 * t / 40, 176 + 84 * 4 * (t / 40) * (1 - t / 40)) for t in range(41)]
-    s.path(curve + [(40, 176)], BLUE, 2, PALE, close=True)
-    s.line(165, 178, 165, 256, INK, 1.5, arrow=True)
-    s.text(165, 282, "largest in the middle: w L² / 8", 14, "middle")
-    # section with its stress
-    s.text(332, 18, "section", 14, bold=True)
-    for r in ((336, 36, 60, 8), (362, 44, 8, 72), (336, 116, 60, 8)):
-        s.rect(*r, PALE, INK, 1.5, 0)
-    s.line(326, 80, 432, 80, SOFT, 1, "4 3")
-    s.path([(416, 80), (432, 36), (416, 36)], ORANGE, 1.5, "url(#h)", close=True)
-    s.path([(416, 80), (400, 124), (416, 124)], ORANGE, 1.5, "url(#h)", close=True)
-    s.text(332, 146, "The stress is", 13)
-    s.text(332, 163, "largest at the", 13)
-    s.text(332, 180, "top and the", 13)
-    s.text(332, 197, "bottom.", 13)
-    s.text(8, 318, "The largest stress is the moment divided by the section modulus W.", 13,
-           fill=SOFT)
     return s
 
 
@@ -398,29 +368,6 @@ def sway() -> Svg:
     return s
 
 
-def frequencies() -> Svg:
-    s = Svg(196, "Natural frequencies of the building, and the frequencies of two machines")
-    x0, x1, y = 30, 420, 108
-    px = lambda f: x0 + (x1 - x0) * f / 11      # noqa: E731
-    s.text(8, 18, "Hz: how many times per second", 14, bold=True)
-    s.line(x0, y, x1, y, INK, 2)
-    for f in range(0, 12, 2):
-        s.line(px(f), y, px(f), y + 6, INK, 1.5)
-        s.text(px(f), y + 22, str(f), 13, "middle", SOFT)
-    s.rect(px(4.5), y - 46, px(5.5) - px(4.5), 46, PALE, BLUE, 2, 0)
-    s.text(px(5.0), y - 54, "fan A", 13, "middle")
-    s.rect(px(6.5), y - 46, px(7.1) - px(6.5), 46, "url(#h)", ORANGE, 2, 0)
-    s.text(px(6.8), y - 54, "fan B", 13, "middle")
-    for f in (2.575, 6.808, 9.757):
-        s.line(px(f), y - 34, px(f), y, INK, 4)
-    s.text(px(2.575), y - 42, "2.57", 14, "middle", bold=True)
-    s.text(px(9.757), y - 42, "9.76", 14, "middle", bold=True)
-    s.text(px(7.1) + 8, y - 14, "6.81", 14, bold=True)
-    s.text(8, 164, "Fan A is away from all of them. Fan B hits the second", 13)
-    s.text(8, 182, "one: the building could shake strongly.", 13)
-    return s
-
-
 def water() -> Svg:
     s = Svg(330, "A water network with two loops: flows in litres per second")
     net = PipeNetwork(7, [(0, 1, F(400)), (1, 2, F(2600)), (2, 3, F(2600)), (1, 4, F(2600)),
@@ -510,16 +457,16 @@ def meshes() -> Svg:
 
 
 def chooser() -> Svg:
-    rows = (("I have a formula and ranges", "englib.proved", 4),
-            ("I solved K u = f", "englib.solve", 13),
-            ("Many load cases act together", "combinations", 7),
-            ("Will it buckle?", "proved, englib.buckling", 8),
-            ("A truss or a frame", "truss-design, frame", 9),
-            ("How much can it carry at most?", "frame-collapse", 10),
-            ("Concrete (11), soil and walls (12)", "concrete-section, footing", 12),
-            ("Will it shake?", "englib.frequencies", 14),
-            ("Pipes and flows", "pipe-network", 15),
-            ("I have a few real tests", "englib.few_tests", 17))
+    rows = (("I have a formula and ranges", "englib.prove, englib.proved", 2),
+            ("My program solved K u = f", "englib.solve", 13),
+            ("My program gives stresses", "stress-field", 13),
+            ("Many loads act together", "combinations", 14),
+            ("Will it shake?", "englib.frequencies", 9),
+            ("Will it buckle?", "englib.proved, englib.buckling", 17),
+            ("A truss or a frame", "truss-design, frame-collapse", 18),
+            ("Concrete, soil and walls", "concrete-section, footing", 20),
+            ("Pipes and flows", "pipe-network", 22),
+            ("I have a few real tests", "englib.few_tests", 23))
     s = Svg(50 * len(rows) + 28, "Your question, the check, and the section that explains it")
     s.text(8, 18, "Your question", 14, bold=True)
     s.text(432, 18, "section", 14, "end", bold=True)
@@ -529,24 +476,6 @@ def chooser() -> Svg:
         s.text(14, y + 18, q, 14, bold=True)
         s.text(14, y + 36, c, 13, mono=True, fill=SOFT)
         s.text(424, y + 28, str(n), 16, "end", bold=True)
-    return s
-
-
-def workflow() -> Svg:
-    s = Svg(330, "Proofs in the daily work of an office")
-    rows = (("1  Calculate", "as you do today"),
-            ("2  Write the claim", "ranges and limits, beside the calculation"),
-            ("3  Run it", "it stops if a claim is not proved"),
-            ("4  Keep the report", "what was proved, and what was assumed"))
-    for i, r in enumerate(rows):
-        s.box(84, 8 + 80 * i, 348, 56, r, PALE if i == 2 else "#ffffff", BLUE if i == 2 else INK,
-              size=15)
-        if i:
-            s.line(258, 8 + 80 * i - 24, 258, 8 + 80 * i - 2, arrow=True)
-    s.path([(84, 196), (30, 196), (30, 36)], ORANGE, 2, dash="6 4")
-    s.line(30, 36, 82, 36, ORANGE, 2, "6 4", True)
-    s.text(8, 216, "a load", 13)
-    s.text(8, 233, "changes", 13)
     return s
 
 
@@ -615,12 +544,270 @@ def combinations() -> Svg:
     return s
 
 
-FIGURES = {"hall": hall, "too-much-sag": too_much_sag, "combinations": combinations,
-           "points-or-all": points_or_all, "claims": claims, "pipeline": pipeline,
-           "beam": beam, "buckling": buckling, "truss": truss, "mechanism": mechanism,
+WATER = "#cfe2f5"
+#: The dam, the turbine and the containment wall of the guide: the last value that still passes.
+UPLIFT_LAST, LENGTH_LAST, LOSS_LAST = 0.831, 160.62, 0.2335
+
+
+def gauge(s: Svg, y: float, lo: float, hi: float, proved: tuple, last: float, title: str,
+          show) -> None:
+    """A bar with three parts: proved, room that is left, and where the claim is false."""
+    x0, x1 = 12, 428
+    px = lambda v: x0 + (x1 - x0) * (v - lo) / (hi - lo)      # noqa: E731
+    s.text(x0, y - 12, title, 14, bold=True)
+    s.rect(x0, y, x1 - x0, 30, "#ffffff", INK, 1.5, 0)
+    s.rect(px(proved[0]), y, px(proved[1]) - px(proved[0]), 30, PALE, BLUE, 2.5, 0)
+    s.rect(px(last), y, x1 - px(last), 30, "url(#h)", ORANGE, 2, 0)
+    s.text((px(proved[0]) + px(proved[1])) / 2, y + 20, "proved", 14, "middle", bold=True)
+    s.line(px(last), y - 4, px(last), y + 38, INK, 2.5)
+    for v in proved:
+        s.text(px(v), y + 48, show(v), 13, "middle", SOFT)
+    s.text(px(last), y + 54, show(last), 15, "middle", bold=True)
+    s.text(px(last), y + 71, "the limit", 13, "middle")
+
+
+def turbine(s: Svg, x: float, top: float, foot: float, blade: float, width: float = 4) -> None:
+    """A wind turbine: a tower from ``foot`` to ``top`` and three blades."""
+    s.line(x, foot, x, top, INK, width)
+    for a in (-90, 30, 150):
+        s.line(x, top, x + blade * math.cos(math.radians(a)),
+               top + blade * math.sin(math.radians(a)), INK, 2.5)
+    s.dot(x, top, 4, INK)
+
+
+def energy() -> Svg:
+    """The four works of part B in one landscape, with the section of each."""
+    s = Svg(262, "Four energy works, and the section that checks each")
+    s.rect(4, 168, 132, 34, WATER, r=0)                                     # sea
+    s.path([(0, 202), (136, 202), (150, 160), (440, 160)], INK, 2)
+    turbine(s, 46, 62, 226, 38)
+    turbine(s, 104, 92, 222, 28, 3)
+    s.path([(182, 160), (182, 84), (234, 84), (234, 160)], INK, 2.5, "#ffffff")     # containment
+    s.path([(182 + 26 - 26 * math.cos(math.pi * i / 20), 84 - 26 * math.sin(math.pi * i / 20))
+            for i in range(21)], INK, 2.5, "#ffffff")
+    s.rect(246, 112, 72, 48, "#ffffff", INK, 2.5, 0)                        # turbine hall
+    s.rect(262, 138, 40, 8, PALE, INK, 1.5, 0)
+    s.line(268, 146, 268, 160, INK, 3)
+    s.line(296, 146, 296, 160, INK, 3)
+    s.rect(266, 126, 32, 12, BLUE, INK, 1, 3)
+    s.path([(374, 160), (380, 78), (440, 78), (440, 160)], "none", 0, WATER, close=True)
+    s.path([(338, 160), (374, 70), (382, 70), (382, 160)], INK, 2.5, PALE, close=True)     # dam
+    s.line(382, 78, 440, 78, BLUE, 2)
+    marks = ((74, 18, "7", "offshore wind"), (196, 42, "8", "containment"),
+             (258, 94, "9", "turbine"), (366, 50, "6", "dam"))
+    for x, y, n, t in marks:
+        s.dot(x, y, 11, BLUE)
+        s.text(x, y + 5, n, 14, "middle", "#ffffff", bold=True)
+        s.text(x + 16, y + 5, t, 14, bold=True)
+    s.text(8, 252, "The numbers are the sections of the guide. All data are invented.", 13,
+           fill=SOFT)
+    return s
+
+
+def minute() -> Svg:
+    """What Englib does, in three steps and two answers."""
+    s = Svg(300, "Englib in one minute")
+    s.box(8, 8, 424, 52, ["You calculate, as today",
+                           "Excel, Python, MATLAB, a finite element program"],
+          "#ffffff", INK, size=16)
+    s.line(220, 60, 220, 82, arrow=True)
+    s.box(8, 84, 424, 52, ["You say what must hold, and for which range",
+                           "“safety at least 1.2, for every water level from 40 to 48 m”"],
+          "#ffffff", INK, size=16)
+    s.line(220, 136, 220, 158, arrow=True)
+    s.box(8, 160, 424, 34, ["Englib checks every case in the range"], BLUE, BLUE, size=16)
+    s.parts[-1] = s.parts[-1].replace(f'fill="{INK}"', 'fill="#ffffff"')
+    s.line(112, 194, 112, 216, arrow=True)
+    s.line(328, 194, 328, 216, arrow=True)
+    s.box(8, 218, 208, 76, ["Proved", "for all of them,", "not only those you tried"], size=17)
+    s.box(224, 218, 208, 76, ["Refused", "a case that fails, and", "often a fix"],
+          WARM, ORANGE, size=17)
+    return s
+
+
+def dam() -> Svg:
+    s = Svg(392, "Forces on a gravity dam, and how far the uplift may rise")
+    base, top = 232, 52                                # 50 m of concrete
+    level = base - (base - top) * 48 / 50
+    heel, toe = 170, 322                               # 42 m at the base
+    s.path([(10, base), (heel, base), (heel, level), (10, level)], "none", 0, WATER, close=True)
+    s.line(10, level, heel, level, BLUE, 2)
+    s.text(16, level - 8, "water, 40 to 48 m", 13)
+    s.path([(heel, base), (heel, top), (heel + 10, top), (toe, base)], INK, 2.5, "#ffffff",
+           close=True)
+    ground(s, 4, 436, base)
+    for i in range(2, 6):
+        y = level + (base - level) * i / 5.3
+        s.line(heel - 78 * i / 5.3, y, heel - 2, y, BLUE, 2, arrow=True)
+    s.text(18, 156, "push", 14, bold=True)
+    s.line(212, 128, 212, 196, INK, 3, arrow=True)
+    s.text(221, 176, "weight", 14, bold=True)
+    for i in range(6):
+        x, h = heel + 6 + 26 * i, 38 * (1 - i / 6)
+        s.line(x, base + 10 + h, x, base + 8, ORANGE, 2)
+        s.path([(x - 4, base + 13), (x, base + 6), (x + 4, base + 13)], ORANGE, 2)
+    s.text(heel + 84, base + 42, "uplift: water under the dam", 13, bold=True)
+    s.text(334, 196, "friction holds", 13)
+    s.line(430, 216, 334, 216, INK, 2.5, arrow=True)
+    gauge(s, 314, 0, 1, (0.2, 0.6), UPLIFT_LAST, "Uplift: 0 is a dry base, 1 is no working drain",
+          lambda v: num(v).rstrip("0"))
+    return s
+
+
+def offshore() -> Svg:
+    s = Svg(372, "Keep the natural frequency between the two beats of the rotor")
+    s.rect(4, 132, 186, 54, WATER, r=0)
+    s.line(4, 132, 190, 132, BLUE, 2)
+    turbine(s, 92, 54, 230, 46, 6)
+    s.path([(4, 186), (62, 186), (82, 202), (102, 202), (122, 186), (190, 186)], INK, 2)
+    s.line(112, 54, 168, 54, SOFT, 1, "3 3")
+    s.line(104, 218, 168, 218, SOFT, 1, "3 3")
+    s.line(160, 136, 160, 56, INK, 1.5, arrow=True)
+    s.line(160, 136, 160, 216, INK, 1.5, arrow=True)
+    s.text(170, 104, "free length", 13, bold=True)
+    s.text(170, 121, "130 to 145 m", 13)
+    s.text(8, 222, "scour", 14, bold=True)
+    s.line(50, 214, 80, 202, INK, 1.5, arrow=True)
+    s.text(206, 180, "It grows when the sea digs a", 13)
+    s.text(206, 197, "hole round the foot (scour).", 13)
+    x0, x1, y = 14, 426, 316
+    px = lambda f: x0 + (x1 - x0) * f / 0.5      # noqa: E731
+    s.text(8, 254, "Swings per second (Hz)", 14, bold=True)
+    for lo, hi, t in ((0.10, 0.16, "1 × rotor"), (0.30, 0.48, "3 × rotor: blades")):
+        s.rect(px(lo), y - 36, px(hi) - px(lo), 36, "url(#h)", ORANGE, 2, 0)
+        s.text((px(lo) + px(hi)) / 2, y - 42, t, 13, "middle")
+    s.rect(px(0.2098), y - 36, px(0.2643) - px(0.2098), 36, PALE, BLUE, 2.5, 0)
+    s.text(px(0.237), y - 13, "ours", 14, "middle", bold=True)
+    s.line(x0, y, x1, y, INK, 2)
+    for f in (0, 0.1, 0.2, 0.3, 0.4, 0.5):
+        s.line(px(f), y, px(f), y + 6, INK, 1.5)
+        s.text(px(f), y + 22, f"{f:g}", 13, "middle", SOFT)
+    s.text(8, 364, "With more scour, our bar moves to the left, to the first beat.", 13, fill=SOFT)
+    return s
+
+
+def containment() -> Svg:
+    s = Svg(346, "Tendons press the concrete together; the pressure pulls it apart")
+    x0, x1, top, foot, t = 34, 194, 92, 226, 16
+    mid, r = (x0 + x1) / 2, (x1 - x0) / 2
+    arc = lambda q: [(mid - q * math.cos(math.pi * i / 24),      # noqa: E731
+                      top - 0.72 * q * math.sin(math.pi * i / 24)) for i in range(25)]
+    s.path([(x0, foot)] + arc(r) + [(x1, foot), (x1 - t, foot)] + arc(r - t)[::-1]
+           + [(x0 + t, foot)], INK, 2, PALE, close=True)
+    ground(s, 4, 232, foot)
+    for y in (112, 136, 160, 184, 208):
+        s.dot(x0 + t / 2, y, 3.5, ORANGE, INK)
+        s.dot(x1 - t / 2, y, 3.5, ORANGE, INK)
+    for y in (124, 160, 196):
+        s.line(mid + 12, y, x1 - t - 3, y, INK, 2, arrow=True)
+        s.line(mid - 12, y, x0 + t + 3, y, INK, 2, arrow=True)
+    s.text(mid, 104, "pressure", 14, "middle", bold=True)
+    s.line(252, 108, x1 - 2, 112, SOFT, 1.5, arrow=True)
+    s.text(258, 104, "steel tendons pull", 13, bold=True)
+    s.text(258, 121, "round the wall and press", 13)
+    s.text(258, 138, "the concrete", 13)
+    s.text(258, 174, "Each year they lose", 13)
+    s.text(258, 191, "a little of their force.", 13)
+    gauge(s, 272, 0, 0.3, (0.05, 0.20), LOSS_LAST, "Force lost by the tendons",
+          lambda v: f"{100 * v:.0f} %")
+    return s
+
+
+def turbine_table() -> Svg:
+    s = Svg(338, "A turbine on its concrete table, and its frequencies")
+    ground(s, 30, 410, 176)
+    s.rect(70, 84, 300, 22, PALE, INK, 2.5, 0)
+    for x in (82, 208, 334):
+        s.rect(x, 106, 24, 70, PALE, INK, 2, 0)
+    s.path([(96, 78), (96, 48), (168, 34), (168, 78)], INK, 2, "#ffffff", close=True)
+    s.path([(178, 78), (178, 34), (250, 48), (250, 78)], INK, 2, "#ffffff", close=True)
+    s.rect(270, 42, 76, 36, "#ffffff", INK, 2, 3)
+    s.line(84, 62, 356, 62, INK, 4)
+    s.text(132, 24, "turbine", 13, "middle")
+    s.text(308, 32, "generator", 13, "middle")
+    x0, x1, y = 20, 424, 278
+    px = lambda f: x0 + (x1 - x0) * f / 60      # noqa: E731
+    s.text(8, 206, "Natural frequencies of the table (Hz)", 14, bold=True)
+    s.rect(px(22.5), y - 40, px(27.5) - px(22.5), 40, "url(#h)", ORANGE, 2, 0)
+    s.text(px(25), y - 46, "1500 rpm", 13, "middle")
+    s.rect(px(45), y - 40, px(55) - px(45), 40, PALE, BLUE, 2, 0)
+    s.text(px(50), y - 46, "3000 rpm", 13, "middle")
+    s.line(x0, y, x1, y, INK, 2)
+    for f, v in ((7.12, "7.1"), (17.0, "17.0"), (25.79, "25.8")):
+        s.line(px(f), y - 30, px(f), y, INK, 4.5)
+        if f < 20:
+            s.text(px(f), y - 36, v, 14, "middle", bold=True)
+        else:
+            s.text(px(27.5) + 6, y - 12, v, 14, bold=True)
+    for f in range(0, 61, 10):
+        s.line(px(f), y, px(f), y + 6, INK, 1.5)
+        s.text(px(f), y + 22, str(f), 13, "middle", SOFT)
+    s.text(8, 328, "3000 rpm: no frequency is near. 1500 rpm: one is in the band.", 13, fill=SOFT)
+    return s
+
+
+def lift() -> Svg:
+    s = Svg(330, "Two places for the crane: one lift is allowed, the other is not")
+    x0, x1, y0, y1 = 52, 424, 30, 262
+    px = lambda r: x0 + (x1 - x0) * (r - 15) / 37      # noqa: E731
+    py = lambda w: y1 - (y1 - y0) * w / 450            # noqa: E731
+    chart = ((20, 420), (30, 300), (40, 210), (50, 150))
+    s.text(8, 18, "Load (t)", 14, bold=True)
+    for w in (0, 100, 200, 300, 400):
+        s.line(x0, py(w), x1, py(w), GRID, 1)
+        s.text(x0 - 8, py(w) + 5, str(w), 13, "end", SOFT)
+    steps, last = [], 15
+    for r, w in chart:
+        steps += [(px(last), py(w)), (px(r), py(w))]
+        last = r
+    s.path([(px(15), y1)] + steps + [(px(50), y1)], "none", 0, PALE, close=True)
+    s.path(steps + [(px(50), y1)], BLUE, 2.5)
+    s.text(px(17), py(60), "allowed by the crane's chart", 14, bold=True)
+    for r, t, ok in ((28, "28 m: proved", True), (34, "34 m: refused", False)):
+        s.dot(px(r), py(280), 8, BLUE if ok else ORANGE, INK)
+        if ok:
+            s.text(px(r) - 12, py(280) + 24, t, 14, "end", bold=True)
+        else:
+            s.text(px(r) + 14, py(280) + 5, t, 14, bold=True)
+    s.line(px(33.2), py(300), px(30.4), py(300), INK, 2, arrow=True)
+    s.text(px(31), py(322), "fix: within 30 m", 13)
+    for r in (20, 30, 40, 50):
+        s.text(px(r), y1 + 18, str(r), 13, "middle", SOFT)
+    s.text((x0 + x1) / 2, y1 + 37, "distance from the crane to the hook (m)", 13, "middle", SOFT)
+    s.text(8, 324, "A nacelle of 280 t. The chart is read at the next larger distance.", 13,
+           fill=SOFT)
+    return s
+
+
+def project() -> Svg:
+    """When Englib helps, from the first sketch to the years of service."""
+    s = Svg(366, "When Englib helps, from the first sketch to the years of service")
+    rows = (("First design", "sizes are not fixed yet", "prove the formula for the whole range"),
+            ("Calculation note", "results of a big program",
+             "check its result, and keep the proof"),
+            ("A change", "a load, a span, a crane", "run it again: it stops if a claim fails"),
+            ("On the site", "lifts, as-built sizes", "is the real value inside the range?"),
+            ("In service", "drains, scour, tendons", "compare each measurement with the proof"))
+    s.line(20, 20, 20, 340, BLUE, 3)
+    for i, (when, what, how) in enumerate(rows):
+        y = 4 + 72 * i
+        s.dot(20, y + 31, 9, BLUE)
+        s.rect(42, y, 392, 62, PALE if i % 2 == 0 else "#ffffff", BLUE, 1.5, 6)
+        s.text(54, y + 25, when, 16, bold=True)
+        s.text(424, y + 25, what, 13, "end", SOFT)
+        s.text(54, y + 48, how, 14)
+    return s
+
+
+FIGURES = {"energy": energy, "minute": minute, "dam": dam, "offshore": offshore,
+           "containment": containment, "turbine-table": turbine_table, "lift": lift,
+           "project": project, "hall": hall, "too-much-sag": too_much_sag,
+           "combinations": combinations, "points-or-all": points_or_all,
+           "claims": claims, "pipeline": pipeline, "buckling": buckling,
+           "truss": truss, "mechanism": mechanism,
            "collapse": collapse, "concrete": concrete, "footing": footing, "wall": wall,
-           "sway": sway, "frequencies": frequencies, "water": water, "load-tests": load_tests,
-           "meshes": meshes, "chooser": chooser, "workflow": workflow}
+           "sway": sway, "water": water, "load-tests": load_tests,
+           "meshes": meshes, "chooser": chooser}
 
 
 if __name__ == "__main__":

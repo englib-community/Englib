@@ -1,158 +1,104 @@
-# Englib for civil engineers and researchers
+# Englib for civil engineers
 
-You calculate a beam, a frame, a footing. You get numbers from a spreadsheet, a Python script or a finite element
-program. This guide shows how to go one step further: to have the result **proved**, for every load and every span
-in the ranges that you choose.
+You calculate a dam, a foundation, a frame. Englib checks the calculation for **every** case in the ranges that you
+give, not only for the cases that you tried. Its answer is a proof, or the case that fails.
 
-You need to know the basics of structures and a little Python. You do not need to know Lean, or any logic.
-
-**Three ways to read it**
+You do not need logic or mathematics for this guide, only the basics of structures. The examples are a few lines of
+Python each; you can read the answers and skip the code.
 
 | You have | Read |
 |---|---|
-| 10 minutes | sections [1](#1-the-problem) to [5](#5-when-the-claim-is-false) |
-| an hour, as an engineer | also part B, then [21](#21-in-the-daily-work-of-an-office) to [24](#24-limits) |
-| an hour, as a researcher | also sections [13](#13-is-the-answer-of-my-program-right) to [20](#20-results-that-others-can-check) |
+| 5 minutes | sections [1](#1-englib-in-one-minute) to [4](#4-what-is-proved-and-what-stays-your-task) |
+| 20 minutes | also [energy works](#b-energy-works) and [every day](#c-every-day). **You can stop there** |
+| a question | the examples to [look up](#d-look-it-up), by part of the structure |
 
-## Contents
+All data in this guide are invented. The answers shown are the real answers of Englib.
 
-**A. Start here**: [1 The problem](#1-the-problem) · [2 What is proved, and what is not](#2-what-is-proved-and-what-is-not) ·
-[3 Install](#3-install) · [4 The floor beam: a first proof](#4-the-floor-beam-a-first-proof) ·
-[5 When the claim is false](#5-when-the-claim-is-false) · [6 How it works](#6-how-it-works)
+**A. The idea**: [1 Englib in one minute](#1-englib-in-one-minute) · [2 A first proof](#2-a-first-proof) ·
+[3 When the claim is false](#3-when-the-claim-is-false) ·
+[4 What is proved, and what stays your task](#4-what-is-proved-and-what-stays-your-task) ·
+[5 Why you can trust the answer](#5-why-you-can-trust-the-answer)
 
-**B. A small hall, part by part**: [7 Loads that act together](#7-loads-that-act-together) ·
-[8 The column: does it buckle?](#8-the-column-does-it-buckle) · [9 The roof truss](#9-the-roof-truss) ·
-[10 The whole frame: how much can it carry?](#10-the-whole-frame-how-much-can-it-carry) ·
-[11 Reinforced concrete](#11-reinforced-concrete) · [12 Footing and retaining wall](#12-footing-and-retaining-wall)
+**B. Energy works**: [6 A dam](#6-a-dam-how-far-may-the-uplift-rise) ·
+[7 An offshore wind turbine](#7-an-offshore-wind-turbine-does-it-swing-with-the-rotor) ·
+[8 A nuclear containment](#8-a-nuclear-containment-how-much-force-may-the-tendons-lose) ·
+[9 A power plant](#9-a-power-plant-does-the-turbine-shake-its-foundation) ·
+[10 A heavy lift](#10-a-heavy-lift) · [11 More checks for energy works](#11-more-checks-for-energy-works)
 
-**C. Results of your programs**: [13 Is the answer of my program right?](#13-is-the-answer-of-my-program-right) ·
-[14 Will it shake?](#14-will-it-shake) · [15 A water network](#15-a-water-network) ·
-[16 More checks](#16-more-checks)
+**C. Every day**: [12 When it helps](#12-when-it-helps) ·
+[13 Results of a finite element program](#13-results-of-a-finite-element-program) ·
+[14 Loads that act together](#14-loads-that-act-together) · [15 The record](#15-the-record) ·
+[16 Design codes](#16-design-codes)
 
-**D. For researchers**: [17 A model and a few real tests](#17-a-model-and-a-few-real-tests) ·
-[18 Is the mesh fine enough?](#18-is-the-mesh-fine-enough) ·
-[19 One simulation, one experiment](#19-one-simulation-one-experiment) ·
-[20 Results that others can check](#20-results-that-others-can-check)
+**D. Look it up**: [17 Column](#17-a-column) · [18 Truss](#18-a-truss) · [19 Frame](#19-a-frame-how-much-can-it-carry) ·
+[20 Reinforced concrete](#20-reinforced-concrete) · [21 Footing and retaining wall](#21-footing-and-retaining-wall) ·
+[22 Water network](#22-a-water-network) · [23 A few load tests](#23-a-few-load-tests) ·
+[24 Is the mesh fine enough?](#24-is-the-mesh-fine-enough)
 
-**E. In practice**: [21 In the daily work of an office](#21-in-the-daily-work-of-an-office) ·
-[22 Design codes](#22-design-codes) · [23 Which check do I need?](#23-which-check-do-i-need) · [24 Limits](#24-limits) ·
-[25 Common questions](#25-common-questions) · [26 Words](#26-words)
+**E. Reference**: [25 Which check do I need?](#25-which-check-do-i-need) · [26 Limits](#26-limits) ·
+[27 Common questions](#27-common-questions) · [28 Words](#28-words)
 
 ---
 
-# A. Start here
+# A. The idea
 
-## 1 The problem
+## 1 Englib in one minute
 
-A floor beam carries between 20 and 25 kN/m. Its span is between 5.8 and 6.2 m: the drawings are not final. Is the
-stress always below the limit?
+![What Englib does: you calculate, you say what must hold, Englib checks every case](civil-guide/minute.svg)
 
-You could try a few cases. Nine cases are the nine dots in this drawing:
+Your way of working does not change. You add one sentence to a calculation: *what must be true, and for which
+range*. Englib is free, runs on your computer, and sends nothing outside.
+
+## 2 A first proof
+
+A floor beam carries 20 to 25 kN/m. Its span is 5.8 to 6.2 m, because the drawings are not final. Is the stress always
+below 235 MPa? You could calculate nine cases, the nine dots. Englib proves the whole blue area:
 
 ![A few cases, or every load and span in the ranges](civil-guide/points-or-all.svg)
 
-The dots are fine. But what about the points between them? For one beam you know the answer: the worst case is a
-corner. For a frame with twenty load cases, a water network, or a formula with ten inputs, it is not so easy to know.
+In Python, you write your formula as always, and the claim above it:
 
-Englib gives another kind of answer: **every** load and **every** span in the blue rectangle is fine. This is not
-tested, it is **proved**, as a theorem is proved in mathematics.
+```python
+import englib
 
-There is a second problem. Your program calculates with rounded numbers, and programs have errors. Englib does not
-trust your program. It takes the result, and checks it again with exact fractions.
+W = 557e-6      # section modulus of the beam (IPE 300), in m³
 
-## 2 What is proved, and what is not
+@englib.proved(w=(20e3, 25e3), L=(5.8, 6.2),
+               ensures=lambda s: s <= 235e6)
+def stress(w, L):
+    """The largest bending stress, in Pa (N and m)."""
+    return w * L**2 / 8 / W
 
-This is the most important drawing of this guide:
+print(round(stress(22e3, 6.0) / 1e6), "MPa")
+```
 
-![What is proved, and what stays the engineer's task](civil-guide/claims.svg)
+```text
+178 MPa
+```
 
-- **Proved**: the calculation. If the formula is `w L² / 8 / W`, then its value stays below the limit, for all
-  values in the ranges.
-- **Proved**: the result of your program. The displacements really solve the equations of your model.
-- **Not proved**: that the model fits. Is the beam really on two simple supports? Is the load right?
-- **Not proved**: that the real structure is safe. This needs a design code, drawings, inspections, and you.
+The claim is true, so nothing else happens: you get your number, as before. For one beam you know which case is the
+worst. For a formula with ten inputs, or a frame with twenty load cases, you may not.
 
-> Englib checks the calculation, so that you have more time for the questions that only an engineer can answer.
-
-## 3 Install
-
-You need Python 3.10 or later. In a terminal:
+**To try it**, install it once (Python 3.10 or later; this guide was tested with release 0.9.9):
 
 ```bash
 pip install "englib-cert[numpy,check]"
 ```
 
-This installs two Python packages, `englib` and `englib_cert`, and the checker, a program of a few megabytes. This
-guide needs release 0.9.5 or later.
+## 3 When the claim is false
 
-**Units.** Englib works with plain numbers. Choose one set of units and keep it: here newtons and metres, unless a
-section says otherwise. All data in this guide are invented.
-
-## 4 The floor beam: a first proof
-
-This is the hall of our examples. The numbers are the sections that check each part:
-
-![The hall of this guide, and the section that checks each part](civil-guide/hall.svg)
-
-We start with the floor beam. It is a steel beam, IPE 300, on two supports, with the same load `w` on each metre:
-
-![A floor beam: the load, the bending moment and the stress in the section](civil-guide/beam.svg)
-
-Write the formula of the stress as a normal Python function. Then say above it what must be true:
+The beam is strong enough. Does it sag by more than its span divided by 250?
 
 ```python
-import englib
-
-W = 557e-6      # section modulus of the IPE 300, in m³
 I = 8356e-8     # second moment of area, in m⁴
 
-@englib.proved(w=(20e3, 25e3), L=(5.8, 6.2),
-               ensures=lambda s: s <= 235e6)
-def stress(w, L):
-    """The largest bending stress, in Pa."""
-    return w * L**2 / 8 / W
-
-print(round(stress(22e3, 6.0) / 1e6, 1), "MPa")
-```
-
-```text
-177.7 MPa
-```
-
-**Read the code.** `w` goes from 20 to 25 kN/m, and `L` from 5.8 to 6.2 m. The part after `ensures` is the
-**claim**: the stress `s` is at most 235 MPa. You choose this limit. Englib does not choose it for you.
-
-**What happened?** At the first call, Englib proved the claim for every load and every span in the two ranges. Then
-the function gave its result, as always. *If the claim is true, nothing else happens.*
-
-**The proof also guards the function.** Somebody changes the span to 6.5 m. Nothing was proved for this span, so the
-call stops:
-
-```python
-try:
-    stress(22e3, 6.5)
-except englib.OutsideProof as e:
-    print(e)
-```
-
-```text
-L = 6.5 is outside the proved range, 5.8 to 6.2: nothing is proved for this call
-```
-
-## 5 When the claim is false
-
-The beam is strong enough. Does it bend too much? The middle of the beam goes down by `5 w L⁴ / (384 E I)`. We want
-at most the span divided by 250, so we look at the deflection divided by the span:
-
-```python
-@englib.proved(w=(20e3, 25e3), L=(5.8, 6.2),
-               ensures=lambda r: r <= 1/250)
 def sag(w, L):
     """Deflection divided by the span."""
     return 5 * w * L**3 / (384 * 210e9 * I)
 
 try:
-    sag(22e3, 6.0)
+    englib.prove(sag, lambda r: r <= 1/250,
+                 w=(20e3, 25e3), L=(5.8, 6.2))
 except englib.Disproved as e:
     print(e.counterexample)
     print(str(e).split(". ")[1])
@@ -163,46 +109,355 @@ except englib.Disproved as e:
 A fix that passes the check: keep w at 22610 or less (now up to 25000).
 ```
 
-**Read the answer.** The claim is **false**, and Englib says where: at the largest load and the longest span. It also
-gives a change that works:
+You get a case that fails, and a change that passes. This second line is often the most useful one: it is the limit that
+you were looking for. It is on the safe side: the exact limit can be a little further.
 
 ![The claim on the deflection is false in one corner of the ranges](civil-guide/too-much-sag.svg)
-
-You can now decide: a lower load, a stiffer beam, or another limit.
-
-Three answers are possible, and they are different:
 
 | Answer | Meaning |
 |---|---|
 | nothing happens | the claim is **proved** |
-| `Disproved` | the claim is **false**. You get the values that break it |
+| `Disproved` | the claim is **false**, and you see where |
 | `NotProven` | Englib found **no proof**. The claim may be true or false |
 
-Both `Disproved` and `NotProven` stop your program, so that you cannot miss them.
+The last two stop your program, so that you cannot miss them.
 
-## 6 How it works
+## 4 What is proved, and what stays your task
+
+![What is proved, and what stays the engineer's task](civil-guide/claims.svg)
+
+Englib proves that the **calculation** is right for the whole range. It cannot know whether the **model** fits: the
+loads, the supports, the soil. And it never says that a real structure is safe. That needs a design code, inspections,
+and you.
+
+## 5 Why you can trust the answer
 
 ![From your calculation to a proved answer](civil-guide/pipeline.svg)
 
-1. Your calculation is done with any tool. Nobody has to trust it.
-2. Englib writes a **certificate**: a small file with the claim, and the numbers that show why it is true.
-3. The checker, `englib-check`, calculates again with exact fractions. It says "proved", or it says what is wrong.
-
-Why trust the checker? Its rules are proved in [Lean](https://lean-lang.org), a program that verifies mathematical
-proofs. The theorem says: *if the checker accepts, the claim is true.* So a mistake in your program can
-cause a refusal. It cannot cause a false "proved".
-
-You will meet two styles in this guide:
-
-- **the short way**, `englib.…`, for formulas and for results from numpy;
-- **the long way**: a function that ends in `_certificate` writes the certificate for one kind of problem, and
-  `englib.require` checks it. If it is not proved, you get an exception, as before.
+Englib does not trust your program, and not its own search either. The result goes into a small file, the
+**certificate**. A separate program, the **checker**, calculates it again with exact fractions. The rules of the checker
+are proved in [Lean](https://lean-lang.org), a program that verifies mathematical proofs. So a mistake in your program
+can cause a refusal. It cannot cause a false "proved".
 
 ---
 
-# B. A small hall, part by part
+# B. Energy works
 
-## 7 Loads that act together
+![Four energy works, and the section that checks each](civil-guide/energy.svg)
+
+Each section has the same three parts: the question, the answer, and **what you do with it**.
+
+## 6 A dam: how far may the uplift rise?
+
+**Question.** Water pushes a concrete dam, and friction on the ground holds it. Water also gets under the dam and lifts
+it a little: the *uplift*. Drains keep it low. Is the safety against sliding at least 1.2 for every water level from 40
+to 48 m? And what if the drains clog?
+
+![Forces on a gravity dam, and how far the uplift may rise](civil-guide/dam.svg)
+
+```python
+def sliding(level, uplift):
+    """Friction divided by push, for one metre of dam (kN, m)."""
+    weight = 24 * 50 * 42 / 2                  # 50 m high, 42 m at the base
+    push = 9.81 * level**2 / 2
+    lift = uplift * 9.81 * level * 42 / 2      # 1: no drain works
+    return 0.8 * (weight - lift) / push
+
+dam = englib.proved(level=(40, 48), uplift=(0.2, 0.6),
+                    ensures=lambda s: s >= 1.2)(sliding)
+print("today:", round(dam(46, 0.35), 2))
+
+try:
+    englib.prove(sliding, lambda s: s >= 1.2, level=(40, 48), uplift=(0.2, 1))
+except englib.Disproved as e:
+    print(e.counterexample)
+    print(str(e).split(". ")[1])
+```
+
+```text
+today: 1.69
+{'level': 48.0, 'uplift': 1.0}
+A fix that passes the check: keep uplift at 0.831 or less (now up to 1).
+```
+
+**Answer.** Proved for every level, as long as the uplift stays between 0.2 and 0.6 of its greatest value. With clogged
+drains the claim is false. The limit is **0.83**.
+
+**What you do with it.** Now you know what to watch, and the limit for the alarm, which you set below it. Give each
+new measurement to the same function. It stops when the value leaves the range of the proof:
+
+```python
+for measured in (0.41, 0.55, 0.68):
+    try:
+        print(measured, "-> safety", round(dam(46, measured), 2))
+    except englib.OutsideProof as e:
+        print(measured, "->", str(e).split(":")[0])
+```
+
+```text
+0.41 -> safety 1.64
+0.55 -> safety 1.54
+0.68 -> uplift = 0.68 is outside the proved range, 0.2 to 0.6
+```
+
+**Not covered.** Earthquake, ice, silt, cracks at the base, and the strength of the rock. Friction is an input.
+
+## 7 An offshore wind turbine: does it swing with the rotor?
+
+**Question.** The rotor makes 6 to 9.6 turns per minute: 0.10 to 0.16 per second. Each blade passes the tower too, so
+there is a second beat, three times faster. If the tower swings at one of these beats, the movements grow and the steel
+tires. The tower must stay between them, with 10 % to spare: from 0.176 to 0.27 Hz. Its free length is not known
+exactly, because of the soil. And the sea may dig a hole round the foot, which makes it longer.
+
+![Keep the natural frequency between the two beats of the rotor](civil-guide/offshore.svg)
+
+```python
+def frequency(length, top_mass):
+    """Swings per second of the tower on its pile (m, kg)."""
+    stiffness = 3 * 210e9 * 9.4 / length**3        # second moment 9.4 m⁴
+    mass = top_mass + 0.24 * 12_100 * length       # 12.1 t for each metre
+    return (stiffness / mass)**0.5 / (2 * 3.14159265)
+
+between = lambda f: (f >= 0.176) & (f <= 0.27)
+tower = englib.prove(frequency, between,
+                     length=(130, 145), top_mass=(600e3, 700e3))
+print("proved:", tower.ok)
+
+try:                                               # the sea digs
+    englib.prove(frequency, between,
+                 length=(130, 165), top_mass=(600e3, 700e3))
+except englib.Disproved as e:
+    print(str(e).split(". ")[1])
+```
+
+```text
+proved: True
+A fix that passes the check: keep length at 160.62 or less (now up to 165).
+```
+
+**Answer.** Proved for every length from 130 to 145 m and every mass of the turbine from 600 to 700 t. If the sea digs,
+the limit is a free length of **160.6 m**.
+
+**What you do with it.** Before each survey of the sea bed you know which depth is a problem. When the supplier changes
+the turbine, change two numbers and run it again.
+
+**Not covered.** This is a formula for a first design: one equal tube, held at one point in the ground. For the final
+design, take the matrices of your finite element program, as in section 9.
+
+## 8 A nuclear containment: how much force may the tendons lose?
+
+**Question.** Steel tendons run round the containment wall and press the concrete together. In an accident, the pressure
+inside pulls it apart. The concrete must stay pressed by at least 1 MPa. But tendons lose force over the years.
+
+![Tendons press the concrete together; the pressure pulls it apart](civil-guide/containment.svg)
+
+```python
+def pressed(loss, thickness):
+    """What stays of the compression round the wall, in MPa."""
+    tendons = 16 * (1 - loss)          # MN for each metre of height
+    pressure = 0.5 * 22                # 0.5 MPa inside, radius 22 m
+    return (tendons - pressure) / thickness
+
+wall = englib.prove(pressed, lambda c: c >= 1,
+                    loss=(0.05, 0.20), thickness=(1.15, 1.25))
+print("proved:", wall.ok)
+try:
+    englib.prove(pressed, lambda c: c >= 1,
+                 loss=(0.05, 0.30), thickness=(1.15, 1.25))
+except englib.Disproved as e:
+    print(str(e).split(". ")[1])
+```
+
+```text
+proved: True
+A fix that passes the check: keep loss at 0.2335 or less (now up to 0.3).
+```
+
+**Answer.** Proved up to a loss of 20 %, for every thickness within the tolerance of the building. The limit is **23 %**.
+
+**What you do with it.** At each inspection, compare the measured loss with the 20 % of the proof and the 23 % of the
+limit. If the trend goes there, you know it years before.
+
+**Not covered.** The dome, the openings, the base of the wall, heat, and the steel liner. They need a finite element
+model: section 13 checks its stresses.
+
+## 9 A power plant: does the turbine shake its foundation?
+
+**Question.** A steam turbine stands on a concrete table and turns at 3000 rpm, 50 times per second. No natural
+frequency of the table may be near, here from 45 to 55 Hz. Is it still true for a machine at 1500 rpm, the usual speed
+in many nuclear plants?
+
+![A turbine on its concrete table, and its frequencies](civil-guide/turbine-table.svg)
+
+`K` and `M` are the stiffness and the mass from your finite element program (here very small, in N/m and kg):
+
+```python
+import numpy as np
+
+K = 1e9 * np.array([[6, -3, 0], [-3, 5, -2], [0, -2, 2]])
+M = np.diag([400e3, 300e3, 250e3])
+
+fast = englib.frequencies(K, M, avoid=[(45, 55)])
+print(fast.summary.split("; counted")[0])
+try:
+    englib.frequencies(K, M, avoid=[(22.5, 27.5)])       # 1500 rpm
+except englib.NotProven as e:
+    print(str(e).split(": ")[-1])
+```
+
+```text
+frequency 1 in [7.122814, 7.122829) Hz; frequency 2 in [17.000896, 17.000931) Hz; frequency 3 in [25.787621, 25.787674) Hz
+some natural frequency may lie in the band [22.500000, 27.500000] Hz
+```
+
+**Answer.** Each natural frequency is caught between two close numbers, and they are *counted*: none is missing. A
+program that searches for frequencies can overlook one. At 3000 rpm the table is fine. At 1500 rpm it is not.
+
+**What you do with it.** Run it each time the table or the machine changes. The same line works for a pump, a fan or a
+footbridge.
+
+**Not covered.** How strongly it shakes, and the soil if it is not in `K`. A model with three masses has three frequencies;
+a real table needs a finer one.
+
+## 10 A heavy lift
+
+**Question.** A crane lifts a nacelle of 280 t. Is it within the load chart of the crane, at the place where it will
+really stand?
+
+![Two places for the crane: one lift is allowed, the other is not](civil-guide/lift.svg)
+
+```python
+from englib_cert import lifts_certificate
+
+chart = {"crawler crane": [(20, 420), (30, 300), (40, 210), (50, 150)]}
+
+def lift(distance):
+    """Distance in m from the crane to the hook; loads in t."""
+    return englib.require(lifts_certificate(chart, [
+        dict(name="nacelle", crane="crawler crane", radius=distance, load=280),
+        dict(name="blade", crane="crawler crane", radius=45, load=60)]))
+
+print("proved:", lift(28).ok)
+try:
+    lift(34)
+except englib.NotProven as e:
+    print(e)
+```
+
+```text
+proved: True
+lifts: "nacelle": 280 t at 34 m is more than the 210 t "crawler crane" may lift there, read at 40 m (33.4% too high). Fix: bring it within 30 m of the crane
+```
+
+**Answer.** At 28 m the lift is allowed. At 34 m it is not, and you see why and how to correct it.
+
+**What you do with it.** Put all lifts of a site in one list. When a crane moves, run the list again.
+
+**Not covered.** The wind, the ground under the crane, and whether the chart is the one for this set-up of the crane.
+
+## 11 More checks for energy works
+
+Each name leads to a page with the exact claim, its limits and the data to give.
+
+| Work | Question | Check |
+|---|---|---|
+| **Dams and hydro** | water that seeps through the ground, from a network model | [`potential-network`](kinds/potential-network.md) |
+| | the power of a small plant at a given flow | [`hydro-power`](kinds/hydro-power.md) |
+| | the head that a penstock loses | [`pipe-loss`](kinds/pipe-loss.md) |
+| **Offshore wind** | the damage of years of waves and wind, from a load record | [`fatigue-history`](kinds/fatigue-history.md) |
+| | a tower or a chimney that swings in a steady wind | [`vortex-shedding`](kinds/vortex-shedding.md) |
+| | a few load tests on piles, and a model | section [23](#23-a-few-load-tests) |
+| **Nuclear** | the pressure in a containment after steam is released | [`containment`](kinds/containment.md) |
+| | the peaks of an earthquake analysis, mode by mode | [`modal-combination`](kinds/modal-combination.md) |
+| | how long to wait before waste is below a limit | [`radioactive-decay`](kinds/radioactive-decay.md) |
+| **Plants** | pressure and heat that come and go for years | [`shakedown`](kinds/shakedown.md) |
+| | parts of a building model in the same place | [`clash`](kinds/clash.md) |
+| | a building that loses one column | [`frame-removal`](kinds/frame-removal.md) |
+
+**In the next release** (already on [GitHub](https://github.com/englib-community/Englib)): how wrong a computed temperature
+in a concrete block can be while it cools, [`tet-heat-error`](kinds/tet-heat-error.md); the collapse load of soil and
+other plane bodies, [`plane-collapse`](kinds/plane-collapse.md); how often a safety system with several channels is
+down, [`demand-failure-probability`](kinds/demand-failure-probability.md).
+
+---
+
+# C. Every day
+
+## 12 When it helps
+
+![When Englib helps, from the first sketch to the years of service](civil-guide/project.svg)
+
+Start with **one** calculation that you repeat often, and one limit that matters. This takes a few minutes: copy the
+formula, write the ranges, write the limit.
+
+**You work with a spreadsheet?** It stays as it is. Copy the formula and the ranges from it, as in section 2.
+**MATLAB or Octave?** A claim beside a formula works there [without Python](matlab.md).
+**A finite element program?** See the next section.
+
+## 13 Results of a finite element program
+
+**Question 1.** The program solved `K u = f`. Are the movements `u` right, and below the limit? Here the wind pushes an
+office building with three floors. The top may move by 18 mm:
+
+![How far each floor moves in the wind](civil-guide/sway.svg)
+
+```python
+K = 1e6 * np.array([[60, -30, 0], [-30, 55, -25], [0, -25, 25]])
+wind = np.array([30e3, 45e3, 60e3])
+u = np.linalg.solve(K, wind)                  # or from your program
+
+englib.solve(K, wind, u, limit=9 / 500)       # silent: proved
+try:
+    englib.solve(K, wind, u, limit=0.010)
+except englib.NotProven as e:
+    print(e)
+```
+
+```text
+K u = f (3 unknowns) within limits: entry 3: |v| plus the error bound is 0.010400; the limit is 0.010000
+```
+
+Englib does not solve the system again. It proves how far `u` can be from the exact solution, and adds this before it
+compares. `K` may be large and sparse: see [`sparse-system`](kinds/sparse-system.md).
+
+**Question 2.** The program gives stresses for each load case. Do they stay within the strength of the concrete at every
+point, for **every** mix of the loads? Here are three points of a dam, in MPa: its own weight, a reservoir from empty to
+full, and the seasons, from a warm summer (−1) to a cold winter (1):
+
+```python
+from englib_cert import stress_field_certificate
+
+#          across, up, shear: one line for each point
+weight = [[0.0, -1.2, 0.0], [0.0, -0.9, 0.1], [-0.1, -0.5, 0.0]]
+water = [[0.0, 0.7, 0.3], [0.0, -1.5, 0.5], [0.0, -0.3, 0.1]]
+season = [[0.1, 0.4, 0.0], [0.1, 0.3, 0.0], [0.2, 0.3, 0.1]]
+
+def dam_stress(coldest):
+    return englib.require(stress_field_certificate(
+        "principal", {"own weight": weight, "water": (water, (0, 1)),
+                      "season": (season, (-1, coldest))},
+        tension="0.35", compression=10, unit="MPa",
+        components=["xx", "yy", "xy"], ids=[101, 102, 103]))
+
+print("proved:", dam_stress(1).ok)
+try:
+    dam_stress(1.5)                           # a much colder winter
+except englib.NotProven as e:
+    print(str(e).split(". Fix")[0])
+```
+
+```text
+proved: True
+stress-field: greatest principal stress 0.42604 MPa (limit 0.35 MPa): 1.217257 times the limit at the worst of 1 points above it (of 3): point 0 (id 101) with the factors own weight 1, water 1, season 1.5
+```
+
+The refusal names the point of your model and the mix of loads that is the worst there. A model with many thousands of
+points works in the same way: see [`stress-field`](kinds/stress-field.md).
+
+**Not covered.** That the mesh is fine enough (section [24](#24-is-the-mesh-fine-enough)) and that the model describes the
+structure.
+
+## 14 Loads that act together
 
 **Question.** The roof carries its own weight, people, wind and snow. Each load has a factor, and each factor may be
 large or small. Which combination is the worst, and does the structure still hold?
@@ -210,7 +465,7 @@ large or small. Which combination is the worst, and does the structure still hol
 With four loads there are already 16 corners. For each part of the structure, another one may be the worst: wind can
 even help in one place and harm in another.
 
-We look at two places of the frame. For each load, a frame program gave the bending moment there, in kNm:
+We look at two places of a frame. For each load, a frame program gave the bending moment there, in kNm:
 
 | Place | own weight | people | wind | snow |
 |---|---|---|---|---|
@@ -254,11 +509,55 @@ place, the foot of the column.) This is how the worst combination there is made:
 
 **Not covered.** The factors are your input. Which factors a design code asks for is your decision.
 
-`F("1.35")` is the exact fraction 135/100. Use it, or a text such as `"1.35"`, where a number must be exact.
+`F("1.35")` is the exact fraction 135/100.
 
-## 8 The column: does it buckle?
+## 15 The record
 
-**Question.** A thin column under a load can bend out suddenly. This is *buckling*. Is our load far enough from it?
+At the end of a calculation, print what was proved and what was **taken for granted**:
+
+```python
+report = englib.report()
+print(len(report.proved), "proved,", len(report.failed), "not proved")
+for line in report.assumed[:3]:
+    print("-", line)
+```
+
+```text
+9 proved, 9 not proved
+- the calculation in exact arithmetic: the rounding of the program that computes the formula is not covered
+- the formula is the right model
+- the input ranges cover the real values
+```
+
+(The claims that are not proved are the ones that this guide made false on purpose.) Read the assumptions with a
+colleague. They are the questions that no program can answer for you.
+
+`result.save("lift.json")` writes the certificate. Put it beside the calculation note: the client, the reviewer or the
+authority can check it again in seconds with `englib-check lift.json`, without your program and without trusting it.
+
+## 16 Design codes
+
+**Englib does not replace Eurocode, ACI or any other design code.** A proof says that a calculation is right. A design
+code says which calculation you must do, and with which factors.
+
+Two things are possible:
+
+- **use the numbers of your code as inputs**, as in this guide: factors, limits, strengths;
+- **write a rule of the code as a check**, with [`design-code`](kinds/design-code.md). You give the standard, its
+  edition and the clause. The check then holds for every input in the ranges. *The copy of the rule must be reviewed
+  by a qualified person.* The checker cannot know if you copied it correctly.
+
+---
+
+# D. Look it up
+
+The parts of a small hall. Each section stands alone: read only the one that you need.
+
+![The hall, and the section that checks each part](civil-guide/hall.svg)
+
+## 17 A column
+
+A thin column under a load can bend out suddenly. This is *buckling*. Is our load far enough from it?
 
 ![A column buckles when its load reaches the Euler load](civil-guide/buckling.svg)
 
@@ -289,9 +588,9 @@ design code reduces the strength further. The Euler load alone is not a design.
 For a whole structure, your program gives the stiffness matrix `K` and the geometric matrix `KG`. Then
 `englib.buckling(K, KG, factor=2.5)` proves that nothing buckles up to 2.5 times the loads.
 
-## 9 The roof truss
+## 18 A truss
 
-**Question 1.** Does the truss hold its shape at all? Four bars with pins at the corners fold like a cardboard box. A
+Does the truss hold its shape at all? Four bars with pins at the corners fold like a cardboard box. A
 fifth bar makes them stiff:
 
 ![Four bars fold, one more bar makes them stiff](civil-guide/mechanism.svg)
@@ -322,7 +621,7 @@ mechanism: some load cannot be carried; nodes = 4, dim = 2, elements = 4
 **Read the answer.** A truss that moves without any change of length of its bars is a **mechanism**. For this answer
 too, there is a proof: the checker verified the movement itself.
 
-**Question 2.** Is each bar strong enough? This is the roof truss, 8 m long and 1 m high, with 50 kN at each upper
+Is each bar strong enough? This is the roof truss, 8 m long and 1 m high, with 50 kN at each upper
 joint:
 
 ![Forces in the roof truss: pushed members may buckle](civil-guide/truss.svg)
@@ -370,9 +669,9 @@ program counts the bars from 0). It is the first diagonal at the left, which is 
 
 **Not covered.** The joints, the welds and the bending of the bars. The model has perfect pins.
 
-## 10 The whole frame: how much can it carry?
+## 19 A frame: how much can it carry?
 
-**Question.** Steel can bend a lot before it breaks. So a frame does not fall when *one* point reaches its limit. How
+Steel can bend a lot before it breaks. So a frame does not fall when *one* point reaches its limit. How
 many times can the loads grow until it really falls?
 
 When a point of a member reaches its full strength in bending, it turns like a rusty hinge. This is a **plastic
@@ -414,9 +713,9 @@ later: the two sides meet.
 **Not covered.** The members must be able to bend enough without breaking or buckling, and the movements must stay
 small. This is a question about sections and joints, and the design code has rules for it.
 
-## 11 Reinforced concrete
+## 20 Reinforced concrete
 
-**Question.** How large a moment does a concrete section carry? And does it warn before it fails?
+How large a moment does a concrete section carry? And does it warn before it fails?
 
 Concrete is strong when it is pushed, and weak when it is pulled. So steel bars take the pull:
 
@@ -457,9 +756,9 @@ steel, the section is refused, because now the concrete fails first. *More steel
 
 For columns, with a moment and a push together, see [`rc-interaction`](kinds/rc-interaction.md).
 
-## 12 Footing and retaining wall
+## 21 Footing and retaining wall
 
-**Question.** Can the ground carry the column? The load does not stand exactly in the middle, so it presses more on
+Can the ground carry the column? The load does not stand exactly in the middle, so it presses more on
 one side:
 
 ![A load with a moment presses more on one side of the footing](civil-guide/footing.svg)
@@ -519,77 +818,9 @@ neither slides nor tips over. A wall of 70 kN slides.
 
 **Not covered.** Water behind the wall, which can push much more than dry soil. Drain it, or calculate it.
 
----
+## 22 A water network
 
-# C. Results of your programs
-
-## 13 Is the answer of my program right?
-
-**Question.** Your program solved `K u = f` and gives the movements `u`. Are they right? Are they below the limit?
-
-Beside the hall stands an office building with three floors. The wind pushes it:
-
-![How far each floor moves in the wind](civil-guide/sway.svg)
-
-`K` is the stiffness matrix from your program, here in N/m. The top may move by at most 9 m / 500 = 18 mm:
-
-```python
-import numpy as np
-
-K = 1e6 * np.array([[60, -30, 0], [-30, 55, -25], [0, -25, 25]])
-wind = np.array([30e3, 45e3, 60e3])
-u = np.linalg.solve(K, wind)
-print(np.round(1000 * u, 1), "mm")
-
-englib.solve(K, wind, u, limit=9 / 500)       # silent: proved
-try:
-    englib.solve(K, wind, u, limit=0.010)
-except englib.NotProven as e:
-    print(e)
-```
-
-```text
-[ 4.5  8.  10.4] mm
-K u = f (3 unknowns) within limits: entry 3: |v| plus the error bound is 0.010400; the limit is 0.010000
-```
-
-**Read the answer.** Englib does not solve the system again. It proves how far `u` can be from the exact solution, adds
-this to `u`, and compares the sum with the limit. So 18 mm is proved. A limit of 10 mm is refused, because the top moves by 10.4 mm.
-
-**Try it on your own program.** Any program that gives you `K`, `f` and `u` can be checked in this way.
-`K` may also be a large sparse matrix; see [`sparse-system`](kinds/sparse-system.md).
-
-**Not covered.** That `K` describes the building. This is the "model" in the drawing of section 2.
-
-## 14 Will it shake?
-
-**Question.** A fan turns all day on the roof. If it turns as fast as the building likes to swing, the movements can
-grow very large. Is every **natural frequency** far enough from the fan?
-
-![Natural frequencies of the building, and the frequencies of two machines](civil-guide/frequencies.svg)
-
-```python
-M = np.diag([25e3, 25e3, 20e3])               # mass of each floor, kg
-
-fan_a = englib.frequencies(K, M, avoid=[(4.5, 5.5)])
-print(fan_a.summary.split("; counted")[0])
-try:
-    englib.frequencies(K, M, avoid=[(6.5, 7.1)])
-except englib.NotProven as e:
-    print(str(e).split(": ")[-1])
-```
-
-```text
-frequency 1 in [2.574802, 2.574808) Hz; frequency 2 in [6.808170, 6.808184) Hz; frequency 3 in [9.757107, 9.757127) Hz
-some natural frequency may lie in the band [6.500000, 7.100000] Hz
-```
-
-**Read the answer.** Each natural frequency is caught between two close numbers. Because they are *counted*, you also
-know that none is missing: a program that searches for frequencies can overlook one. Fan A is fine. Fan B is not.
-
-## 15 A water network
-
-**Question.** A tank feeds a network of pipes with two loops. Do the calculated flows really fit?
+A tank feeds a network of pipes with two loops. Do the calculated flows really fit?
 
 ![A water network with two loops: flows in litres per second](civil-guide/water.svg)
 
@@ -619,29 +850,9 @@ lowest head: 57.2 m
 
 **Not covered.** The resistance of old pipes: measure it, or use a range.
 
-## 16 More checks
+## 23 A few load tests
 
-Englib has many more checks for civil engineering. Each has a page with its claim, its limits and an example:
-
-| Topic | Checks |
-|---|---|
-| Beams and floors | [`beam`](kinds/beam.md), [`joists`](kinds/joists.md), [`polygon-section`](kinds/polygon-section.md) (area and stiffness of any section) |
-| Frames | [`frame`](kinds/frame.md), [`space-frame`](kinds/space-frame.md), [`frame-removal`](kinds/frame-removal.md) (one column is lost), [`plastic-collapse`](kinds/plastic-collapse.md) |
-| Earthquakes | [`storeys`](kinds/storeys.md), [`frame-ductile`](kinds/frame-ductile.md), [`frame-capacity-design`](kinds/frame-capacity-design.md), [`modal-combination`](kinds/modal-combination.md) |
-| Cables and slopes | [`cable`](kinds/cable.md), [`dry-slope`](kinds/dry-slope.md) |
-| On the site | [`lifts`](kinds/lifts.md) (crane loads), [`clash`](kinds/clash.md) (parts of a building model in the same place), [`crew-duration`](kinds/crew-duration.md) |
-| People | [`evacuation`](kinds/evacuation.md), [`egress-width`](kinds/egress-width.md) |
-| Surveying | [`levelling-loop`](kinds/levelling-loop.md), [`helmert-fit`](kinds/helmert-fit.md), [`trilateration`](kinds/trilateration.md) |
-
-[Examples by problem](examples-by-problem.md) lists all examples, by the question they answer.
-
----
-
-# D. For researchers
-
-## 17 A model and a few real tests
-
-**Question.** I have a model for the settlement of a footing, and money for three load tests. What can I claim about
+I have a model for the settlement of a footing, and money for three load tests. What can I claim about
 **all** loads between 100 and 600 kN?
 
 With so few tests, statistics say almost nothing. But you know some physics: the error of the model does not jump. Say
@@ -676,14 +887,12 @@ not enough, Englib says which next test helps most.
 check refuses. They cannot prove it. The page [`few-tests-validation`](kinds/few-tests-validation.md) says where such a
 number can come from, and how the number of tests grows with the number of inputs.
 
-**Many inputs, and few tests?** First find the inputs that matter. Seven settings can be screened with eight tests, if
-you change several at once in the right way. The price is that some effects cannot be told apart.
-[`design-of-experiments`](kinds/design-of-experiments.md) says exactly which ones, *before* you make the tests.
-[`optimal-design`](kinds/optimal-design.md) says how far your plan is from the best one.
+**Many inputs, and few tests?** [Verification and validation](research-vv.md) shows how to choose the tests, and how to
+compare one simulation with one experiment.
 
-## 18 Is the mesh fine enough?
+## 24 Is the mesh fine enough?
 
-**Question.** My finite element result changes when I refine the mesh. How far is it still from the exact value?
+A finite element result changes when you refine the mesh. How far is it still from the exact value?
 
 ![Three meshes show how far the result still is from the exact one](civil-guide/meshes.svg)
 
@@ -705,116 +914,34 @@ three meshes: observed order ≈ 1.893: observed and formal orders agree within 
 **Read the answer.** The error falls with the *order* 1.89, close to the 2 that the theory gives for these elements. This is a
 good sign. The estimate of the exact value is 17.57, with an uncertainty `U` of 0.06.
 
-**This is an estimate, not a proved limit.** The checker proves that the calculation follows the published rule. For real,
-proved limits of the error of some elements, see [`elastic-tri-error`](kinds/elastic-tri-error.md) (plane parts) and
+**This is an estimate, not a proved limit.** The checker proves that the calculation follows the published rule. For some
+elements there are **proved** limits of the error: [`elastic-tri-error`](kinds/elastic-tri-error.md) (plane parts) and
 [`elastic-brick-error`](kinds/elastic-brick-error.md) (solids).
-
-## 19 One simulation, one experiment
-
-**Question.** The simulation gives 17.5 mm, the experiment 18.1 mm. How wrong can the *model* be?
-
-The difference of 0.6 mm is not the whole answer. The mesh, the inputs and the measurement have errors too:
-
-```python
-from englib_cert import validation_comparison_certificate
-
-def compare(limit):
-    return englib.require(validation_comparison_certificate(
-        simulation="17.5", data="18.1", u_num="0.06",
-        u_input="0.4", u_data="0.3", max_model_error=limit))
-
-print("proved:", compare("1.4").ok)
-try:
-    compare("1.0")
-except englib.NotProven as e:
-    print(str(e).split("; ")[0])
-```
-
-```text
-proved: True
-validation-comparison: model error bound: U_val + |E| ≈ 1.160000 (U_val ≈ 0.560000, E = -0.6), above maxModelError = 1
-```
-
-**Read the answer.** The error of the model is at most the difference plus all the uncertainties. So the simulation
-cannot claim more than this one experiment allows. The page
-[`validation-comparison`](kinds/validation-comparison.md) gives the rule and its source.
-
-## 20 Results that others can check
-
-A paper says "the frame carries 1.99 times the load". Can the reader check it? Usually only by doing all the work again.
-
-Put the certificate beside the paper. Any reader can then check the result in seconds, without your program:
-
-```bash
-englib-check frame.json
-```
-
-Three habits help:
-
-- save the certificate with your data: `result.save("frame.json")`;
-- say in the paper which claim was proved, and **what was assumed**: `print(englib.report())` lists both;
-- give the version of Englib that you used.
-
-Your own program, in any language, can write certificates too. They are JSON files with fractions such as `"3/4"`. See the
-[certificate format](certificate-format.md) and the [examples](../examples/README.md) in C++, Fortran, Java, Rust and
-TypeScript. You can also [add a model](beginners-guide.md) with its proof.
 
 ---
 
-# E. In practice
+# E. Reference
 
-## 21 In the daily work of an office
-
-![Proofs in the daily work of an office](civil-guide/workflow.svg)
-
-You keep your way of working. You add the claims beside the calculation. When a load changes, you run it again. If a
-claim is not true any more, the program stops.
-
-At the end, print the report:
-
-```python
-report = englib.report()
-print(len(report.proved), "proved,", len(report.failed), "not proved")
-for line in report.assumed[:3]:
-    print("-", line)
-```
-
-```text
-15 proved, 12 not proved
-- the calculation in exact arithmetic: the rounding of the program that computes the formula is not covered
-- the formula is the right model
-- the input ranges cover the real values
-```
-
-The refused claims here are the ones that this guide made false on purpose. The last lines are what the proofs
-**take for granted**. Read them with a colleague: they are the questions that no program can answer for you.
-
-**A colleague uses a spreadsheet?** Take the formula and the ranges from it, and write them as in section 4. The
-spreadsheet stays as it is.
-
-**MATLAB or Octave?** The functions `englib.solve`, `englib.frequencies` and others exist there too: see
-[daily usage](daily-usage.md#matlab-and-octave).
-
-## 22 Design codes
-
-**Englib does not replace Eurocode, ACI or any other design code.** A proof says that a calculation is right. A design
-code says which calculation you must do, and with which factors.
-
-Two things are possible:
-
-- **use the numbers of your code as inputs**, as in this guide: factors, limits, strengths;
-- **write a rule of the code as a check**, with [`design-code`](kinds/design-code.md). You give the standard, its
-  edition and the clause. The check then holds for every input in the ranges. *The copy of the rule must be reviewed
-  by a qualified person.* The checker cannot know if you copied it correctly.
-
-## 23 Which check do I need?
+## 25 Which check do I need?
 
 ![Your question, the check, and the section that explains it](civil-guide/chooser.svg)
 
 If your problem is not there, look at [examples by problem](examples-by-problem.md). If you have a formula, you can
 always start with `englib.proved`.
 
-## 24 Limits
+More checks for civil works:
+
+| Topic | Checks |
+|---|---|
+| Beams and floors | [`beam`](kinds/beam.md), [`joists`](kinds/joists.md), [`polygon-section`](kinds/polygon-section.md) (area and stiffness of any section) |
+| Frames | [`frame`](kinds/frame.md), [`space-frame`](kinds/space-frame.md), [`frame-removal`](kinds/frame-removal.md) (one column is lost), [`plastic-collapse`](kinds/plastic-collapse.md) |
+| Earthquakes | [`storeys`](kinds/storeys.md), [`frame-ductile`](kinds/frame-ductile.md), [`frame-capacity-design`](kinds/frame-capacity-design.md), [`modal-combination`](kinds/modal-combination.md) |
+| Cables and slopes | [`cable`](kinds/cable.md), [`dry-slope`](kinds/dry-slope.md) |
+| On the site | [`lifts`](kinds/lifts.md) (crane loads), [`clash`](kinds/clash.md) (parts of a building model in the same place), [`crew-duration`](kinds/crew-duration.md) |
+| People | [`evacuation`](kinds/evacuation.md), [`egress-width`](kinds/egress-width.md) |
+| Surveying | [`levelling-loop`](kinds/levelling-loop.md), [`helmert-fit`](kinds/helmert-fit.md), [`trilateration`](kinds/trilateration.md) |
+
+## 26 Limits
 
 - **The model is yours.** Loads, supports, connections and material laws are inputs. A proof about a wrong model is a
   proof about nothing useful.
@@ -828,7 +955,7 @@ always start with `englib.proved`.
 > A proved certificate means that the stated model and numbers meet the claim. It never means that a real structure is
 > safe. See the [disclaimer](../DISCLAIMER.md).
 
-## 25 Common questions
+## 27 Common questions
 
 **Is it slow?** The examples of this guide take between a hundredth of a second and a few seconds. A claim beside a
 function is proved once. After that, each call only compares the inputs with the ranges.
@@ -849,7 +976,7 @@ engineer who signs, as with any other program.
 **I found an error, or a check is missing.** Please [tell us](https://github.com/englib-community/Englib/issues). An engineer who
 says "this model is misleading" helps as much as one who writes code.
 
-## 26 Words
+## 28 Words
 
 | Word | Meaning here |
 |---|---|

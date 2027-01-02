@@ -37,8 +37,10 @@ issue lists each command, what it printed, and every place where the instruction
 
 Add the acre and the short ton to `customaryUnits`. **Files**:
 `Englib/Core/UnitCheck/Defs.lean`, `python/englib_cert/units.py`, `Tests/UnitCheck.lean`, the kind
-page. **Done when**: the factors are exact fractions, each with its table of NIST SP 811
-(<https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication811e2008.pdf>) in a comment,
+page. Use the international acre, 4046.8564224 m² exactly (43 560 square feet of 0.3048 m): the
+table of NIST SP 811 gives the acre of the US survey foot, which is slightly larger. **Done when**:
+the factors are exact fractions, each with its source (NIST SP 811,
+<https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication811e2008.pdf>) in a comment,
 and the tests pass.
 
 ## 7. Rounding of `-x` (Lean, easy)

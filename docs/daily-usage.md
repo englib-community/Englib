@@ -399,7 +399,7 @@ make the next test at {'flow': 10.0}
 ```
 
 The `slopes` are what you assume about reality: Englib cannot check them. The
-[guide for civil engineers](civil-engineering.md#17-a-model-and-a-few-real-tests) shows a complete case, and
+[guide for civil engineers](civil-engineering.md#23-a-few-load-tests) shows a complete case, and
 [`few-tests-validation`](kinds/few-tests-validation.md) the conditions.
 
 ---

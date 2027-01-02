@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Englib for civil engineers: calculations that are proved (slides)</title>
-<meta name="description" content="Englib slides for civil engineers: a floor beam, a column, a truss,
-a frame, a footing and a water network, each with its proof. The text version of
-civil-engineering.pdf.">
+<meta name="description" content="Englib slides for civil engineers: a dam, an offshore wind turbine, a
+nuclear containment, a turbine foundation and a crane lift, and how to use Englib every day. The
+text version of civil-engineering.pdf.">
 <!--
   The HTML version of docs/slides/civil-engineering.tex. No outside fonts, scripts
-  or styles; the figures are those of docs/civil-guide (the style and script are those of index.html). Keep the <h2> titles equal to the
+  or styles; the figures are those of docs/civil-guide (the style and script are those of
+  index.html). Keep the <h2> titles equal to the
   frame titles of the .tex, in order: scripts/check_slides.py checks it in CI.
 -->
 <style>
@@ -206,7 +207,7 @@ thead th { border-bottom: 2px solid var(--blue); }
 <body>
 <a class="skip" href="#2">Skip to the slides</a>
 <div class="topbar" role="banner">
-  <span class="brand">Englib slides: machine learning</span>
+  <span class="brand">Englib slides: civil engineering</span>
   <nav aria-label="Links">
     <a href="civil-engineering.pdf">PDF (for offline use)</a>
     <a href="./">General slides</a>
@@ -225,26 +226,50 @@ phone they follow one another as cards. The typeset deck, for offline use, is
   <div class="band"><h1>Englib for civil engineers</h1></div>
   <div class="cols wc">
   <div>
-  <p class="tag">Calculations that are proved, from a floor beam to a whole hall</p>
+  <p class="tag">Every case checked, from a dam to a crane lift</p>
   <p class="meta">An open library of checked engineering models. Free and open source (Apache 2.0).<br>
   <a href="../civil-engineering.html">The guide</a> · <a href="civil-engineering.pdf">These slides as PDF</a></p>
   </div>
-  <img class="fig" src="../civil-guide/hall.svg" alt="The hall of this guide, and the section that checks each part">
+  <img class="fig" src="../civil-guide/energy.svg" alt="Four energy works, and the section that checks each">
   </div>
 </section>
 
 <section class="slide" id="2" aria-label="Slide 2">
-  <header><h2>Is it fine for every load, or for the few that you tried?</h2></header>
+  <header><h2>Englib in one minute</h2></header>
   <div class="body">
   <div class="cols">
   <div class="small">
-<p>A floor beam carries 20 to 25 kN/m. Its span is 5.8 to 6.2 m.</p>
 <ul>
-<li><strong>Nine cases</strong> calculated: nine dots. What about the points between them?</li>
-<li><strong>One proof</strong>: every load and every span in the blue rectangle.</li>
+<li>Your way of working does not change.</li>
+<li>You add <strong>one sentence</strong>: what must be true, and for which range.</li>
+<li>Englib answers for <strong>every</strong> case in the range.</li>
+<li>It is free. It runs on your computer and sends nothing outside.</li>
 </ul>
-<p>For one beam you know the worst case. For a frame with twenty load cases, you may not.</p>
-<div class="box ok"><p>Englib proves the claim for the whole range, as a theorem in mathematics.</p></div>
+<div class="box ok"><p>“Proved” is meant as in mathematics: no case in the range is forgotten.</p></div>
+  </div>
+  <div class="figs">
+<img class="fig" src="../civil-guide/minute.svg" alt="Englib in one minute">
+  </div>
+  </div>
+  </div>
+</section>
+
+<section class="slide" id="3" aria-label="Slide 3">
+  <header><h2>Every case, not only the cases that you tried</h2></header>
+  <div class="body">
+  <div class="cols">
+  <div class="small">
+<p>A floor beam. Is the stress always below 235 MPa? You write your formula, and the claim above it:</p>
+<pre class="tight" tabindex="0">@englib.proved(w=(20e3, 25e3),
+               L=(5.8, 6.2),
+        ensures=lambda s: s &lt;= 235e6)
+def stress(w, L):
+    return w * L**2 / 8 / W</pre>
+<ul>
+<li>Nine dots: nine cases calculated.</li>
+<li>Blue area: <strong>all</strong> loads and spans, one proof.</li>
+</ul>
+<p>The claim is true, so nothing else happens.</p>
   </div>
   <div class="figs">
 <img class="fig" src="../civil-guide/points-or-all.svg" alt="A few cases, or every load and span in the ranges">
@@ -253,65 +278,42 @@ phone they follow one another as cards. The typeset deck, for offline use, is
   </div>
 </section>
 
-<section class="slide" id="3" aria-label="Slide 3">
-  <header><h2>What is proved, and what stays your task</h2></header>
-  <div class="body">
-  <div class="cols">
-  <div class="small">
-<ul>
-<li><strong>Proved</strong>: the calculation, and the result of your program.</li>
-<li><strong>Your task</strong>: does the model fit? Is the real structure safe?</li>
-</ul>
-<div class="box ok"><p>Englib checks the calculation, so that you have more time for the questions that only an engineer can answer.</p></div>
-  </div>
-  <div class="figs">
-<img class="fig" src="../civil-guide/claims.svg" alt="What is proved, and what stays the engineer&#x27;s task">
-  </div>
-  </div>
-  </div>
-</section>
-
 <section class="slide" id="4" aria-label="Slide 4">
-  <header><h2>Say the claim beside the formula</h2></header>
+  <header><h2>When the claim is false, you see where</h2></header>
   <div class="body">
   <div class="cols">
   <div class="small">
-<pre class="tight" tabindex="0">@englib.proved(w=(20e3, 25e3),
-               L=(5.8, 6.2),
-        ensures=lambda s: s &lt;= 235e6)
-def stress(w, L):
-    return w * L**2 / 8 / W</pre>
+<p>Does the beam sag by more than span / 250?</p>
+<pre class="tight" tabindex="0">Disproved: at w = 25000, L = 6.2
+the result is 0.00442.
+A fix that passes the check:
+keep w at 22610 or less.</pre>
 <ul>
-<li>The function works as before.</li>
-<li>The claim is true: <strong>nothing happens</strong>.</li>
-<li>A span of 6.5 m: the call <strong>stops</strong>, because nothing was proved there.</li>
+<li>You get a <strong>case that fails</strong>.</li>
+<li>You get the <strong>limit</strong> that you were looking for.</li>
 </ul>
+<p>Your program stops, so you cannot miss it.</p>
   </div>
   <div class="figs">
-<img class="fig" src="../civil-guide/beam.svg" alt="A floor beam: the load, the bending moment and the stress in the section">
+<img class="fig" src="../civil-guide/too-much-sag.svg" alt="The claim on the deflection is false in one corner of the ranges">
   </div>
   </div>
   </div>
 </section>
 
 <section class="slide" id="5" aria-label="Slide 5">
-  <header><h2>When the claim is false, you see where</h2></header>
+  <header><h2>What is proved, and what stays your task</h2></header>
   <div class="body">
   <div class="cols">
   <div class="small">
-<p>Does the beam sag by at most span / 250?</p>
-<pre class="tight" tabindex="0">Disproved: at w = 25000, L = 6.2
-the result is 0.00442.
-A fix that passes the check:
-keep w at 22610 or less.</pre>
 <ul>
-<li><strong>Disproved</strong>: false, with the values that break it.</li>
-<li><strong>NotProven</strong>: no proof was found. It may be true.</li>
+<li><strong>Proved</strong>: the calculation is right, for the whole range.</li>
+<li><strong>Your task</strong>: does the model fit? The loads, the supports, the soil.</li>
 </ul>
-<p>Both stop your program. You cannot miss them.</p>
+<div class="box ok"><p>Englib never says that a real structure is safe. That needs a design code, inspections, and you.</p></div>
   </div>
   <div class="figs">
-<img class="fig" src="../civil-guide/too-much-sag.svg" alt="The claim on the deflection is false in one corner of the ranges">
+<img class="fig" src="../civil-guide/claims.svg" alt="What is proved, and what stays the engineer&#x27;s task">
   </div>
   </div>
   </div>
@@ -323,10 +325,10 @@ keep w at 22610 or less.</pre>
   <div class="cols">
   <div class="small">
 <ul>
-<li>Your program is <strong>not trusted</strong>. Its result is checked again, with exact fractions.</li>
+<li>Your program is <strong>not trusted</strong>. A separate program, the checker, calculates again with exact fractions.</li>
 <li>The rules of the checker are <strong>proved</strong> in Lean, a program that verifies mathematical proofs.</li>
-<li>A mistake in your program can cause a refusal. It cannot cause a false “proved”.</li>
 </ul>
+<div class="box ok"><p>A mistake in your program can cause a refusal. It cannot cause a false “proved”.</p></div>
   </div>
   <div class="figs">
 <img class="fig" src="../civil-guide/pipeline.svg" alt="From your calculation to a proved answer">
@@ -336,197 +338,144 @@ keep w at 22610 or less.</pre>
 </section>
 
 <section class="slide" id="7" aria-label="Slide 7">
-  <header><h2>A small hall, part by part</h2></header>
+  <header><h2>A dam: how far may the uplift rise?</h2></header>
   <div class="body">
   <div class="cols">
   <div class="small">
-<p>The guide follows one building. Each part asks a question:</p>
+<p>Water pushes the dam. Water under it lifts it. Drains keep this uplift low.</p>
 <ul>
-<li>the beam: too much stress? too much sag?</li>
-<li>the column: does it buckle?</li>
-<li>the truss: does it hold its shape? is each bar strong enough?</li>
-<li>the frame: when does it fall?</li>
-<li>the footing and the wall: does the ground hold?</li>
+<li><strong>Claim</strong>: safety against sliding at least 1.2, for every level from 40 to 48 m.</li>
+<li><strong>Proved</strong> for an uplift from 0.2 to 0.6.</li>
+<li><strong>Refused</strong> if the drains clog. The limit is <strong>0.83</strong>.</li>
 </ul>
-<p>All data are invented.</p>
+<div class="box ok"><p>Every day: give each new measurement to the same function. It stops when the value leaves the proved range.</p></div>
   </div>
   <div class="figs">
-<img class="fig" src="../civil-guide/hall.svg" alt="The hall of this guide, and the section that checks each part">
+<img class="fig" src="../civil-guide/dam.svg" alt="Forces on a gravity dam, and how far the uplift may rise">
   </div>
   </div>
   </div>
 </section>
 
 <section class="slide" id="8" aria-label="Slide 8">
-  <header><h2>Which combination of loads is the worst?</h2></header>
+  <header><h2>Offshore wind: does the tower swing with the rotor?</h2></header>
   <div class="body">
   <div class="cols">
   <div class="small">
-<p>Own weight, people, wind, snow: each has a factor in a range. With 4 loads there are already 16 corners.</p>
+<p>The rotor and its blades give two beats. The tower must stay between them, with 10 % to spare.</p>
 <ul>
-<li>Englib proves that <strong>every</strong> combination holds.</li>
-<li>If not, it names the place and what it needs: “the worst combination gives 189.75; the capacity is 170”.</li>
+<li><strong>Claim</strong>: 0.176 to 0.27 swings per second.</li>
+<li><strong>Proved</strong> for a free length of 130 to 145 m and a turbine of 600 to 700 t.</li>
+<li><strong>Refused</strong> if the sea digs too deep. The limit is <strong>160.6 m</strong>.</li>
 </ul>
-<div class="box ok"><p>Which factors to use is your decision, or that of your design code.</p></div>
-<p>Check: <code>combinations</code>.</p>
+<div class="box ok"><p>Every day: a new turbine from the supplier? Change two numbers and run it again.</p></div>
   </div>
   <div class="figs">
-<img class="fig" src="../civil-guide/combinations.svg" alt="Each load adds its worst part to the moment at the foot of the column">
+<img class="fig" src="../civil-guide/offshore.svg" alt="Keep the natural frequency between the two beats of the rotor">
   </div>
   </div>
   </div>
 </section>
 
 <section class="slide" id="9" aria-label="Slide 9">
-  <header><h2>The column: far enough from buckling?</h2></header>
+  <header><h2>Nuclear: how much force may the tendons lose?</h2></header>
   <div class="body">
   <div class="cols">
   <div class="small">
-<p>A thin column under a load can bend out suddenly.</p>
+<p>Tendons press the containment wall together. The pressure of an accident pulls it apart.</p>
 <ul>
-<li>The Euler load falls with the <strong>square</strong> of the height.</li>
-<li>Blue bar: all our loads and heights. It stays below the dashed line.</li>
-<li>Proved: at least 2.5 times the load, for heights from 3.0 to 3.5 m.</li>
+<li><strong>Claim</strong>: at least 1 MPa of compression stays.</li>
+<li><strong>Proved</strong> for a loss of 5 to 20 % and every thickness within the tolerance.</li>
+<li>The limit is a loss of <strong>23 %</strong>.</li>
 </ul>
-<div class="box ok"><p>A real column is never perfectly straight. The design code asks for more.</p></div>
+<div class="box ok"><p>Every day: compare the loss measured at each inspection with these two numbers.</p></div>
   </div>
   <div class="figs">
-<img class="fig" src="../civil-guide/buckling.svg" alt="A column buckles when its load reaches the Euler load">
+<img class="fig" src="../civil-guide/containment.svg" alt="Tendons press the concrete together; the pressure pulls it apart">
   </div>
   </div>
   </div>
 </section>
 
 <section class="slide" id="10" aria-label="Slide 10">
-  <header><h2>Does the truss hold its shape?</h2></header>
+  <header><h2>Power plant: does the turbine shake its foundation?</h2></header>
   <div class="body">
   <div class="cols">
   <div class="small">
+<pre class="tight" tabindex="0">englib.frequencies(K, M,
+                   avoid=[(45, 55)])</pre>
+<p>K and M come from your finite element program.</p>
 <ul>
-<li>Four bars with pins fold like a cardboard box: a <strong>mechanism</strong>.</li>
-<li>One more bar makes them stiff.</li>
-<li>Englib proves one or the other. For a mechanism, it verifies the movement itself.</li>
+<li><strong>Proved</strong> at 3000 rpm: no natural frequency between 45 and 55 Hz.</li>
+<li><strong>Refused</strong> at 1500 rpm: 25.8 Hz is in the band.</li>
+<li>The frequencies are <strong>counted</strong>: none is missing.</li>
 </ul>
-<p>Check: <code>truss-stability</code>.</p>
+<div class="box ok"><p>Every day: the same line for a pump, a fan, a footbridge.</p></div>
   </div>
   <div class="figs">
-<img class="fig" src="../civil-guide/mechanism.svg" alt="Four bars fold, one more bar makes them stiff">
+<img class="fig" src="../civil-guide/turbine-table.svg" alt="A turbine on its concrete table, and its frequencies">
   </div>
   </div>
   </div>
 </section>
 
 <section class="slide" id="11" aria-label="Slide 11">
-  <header><h2>Is each bar of the roof strong enough?</h2></header>
+  <header><h2>On the site: is this lift allowed?</h2></header>
   <div class="body">
   <div class="cols">
   <div class="small">
+<p>A nacelle of 280 t, and the load chart of the crane.</p>
 <ul>
-<li>A <strong>pulled</strong> bar must not be stretched too much.</li>
-<li>A <strong>pushed</strong> bar must also not buckle.</li>
-<li>Safety factor 2 against buckling: all 15 bars are fine.</li>
-<li>Safety factor 3: refused. The first diagonal, pushed with 141 kN, would fail.</li>
+<li>At 28 m: <strong>proved</strong>.</li>
+<li>At 34 m: <strong>refused</strong>, with the way to correct it:</li>
 </ul>
-<p>Check: <code>truss-design</code>.</p>
+<pre class="tight" tabindex="0">280 t at 34 m is more than the 210 t
+"crawler crane" may lift there,
+read at 40 m.
+Fix: bring it within 30 m of the crane</pre>
+<div class="box ok"><p>Every day: all lifts of the site in one list. A crane moves? Run the list again.</p></div>
   </div>
   <div class="figs">
-<img class="fig" src="../civil-guide/truss.svg" alt="Forces in the roof truss: pushed members may buckle">
+<img class="fig" src="../civil-guide/lift.svg" alt="Two places for the crane: one lift is allowed, the other is not">
   </div>
   </div>
   </div>
 </section>
 
 <section class="slide" id="12" aria-label="Slide 12">
-  <header><h2>When does the frame really fall?</h2></header>
+  <header><h2>When it helps, in the life of a project</h2></header>
   <div class="body">
   <div class="cols">
   <div class="small">
-<p>Steel bends a lot before it breaks. The frame falls when enough <strong>plastic hinges</strong> let a part of it move.</p>
+<p>Start with <strong>one</strong> calculation that you repeat often, and one limit that matters.</p>
 <ul>
-<li>Forces in balance show: <em>at least</em> this load.</li>
-<li>A movement shows: <em>at most</em> this load.</li>
-<li>Both are proved, and they meet: 1.99 times the loads.</li>
+<li><strong>A spreadsheet?</strong> It stays. Copy the formula and its ranges.</li>
+<li><strong>MATLAB or Octave?</strong> A claim beside a formula works there without Python.</li>
+<li><strong>A finite element program?</strong> See the next slide.</li>
 </ul>
-<p>Check: <code>frame-collapse</code>.</p>
+<div class="box ok"><p>The proof is a small file. Put it beside the calculation note: anyone can check it again in seconds.</p></div>
   </div>
   <div class="figs">
-<img class="fig" src="../civil-guide/collapse.svg" alt="The collapse load is caught between two numbers">
+<img class="fig" src="../civil-guide/project.svg" alt="When Englib helps, from the first sketch to the years of service">
   </div>
   </div>
   </div>
 </section>
 
 <section class="slide" id="13" aria-label="Slide 13">
-  <header><h2>Concrete: more steel is not always better</h2></header>
+  <header><h2>Is the result of my finite element program right?</h2></header>
   <div class="body">
   <div class="cols">
   <div class="small">
-<p>Steel that yields first gives a warning: the beam bends and cracks. Crushed concrete gives none.</p>
+<pre class="tight" tabindex="0">englib.solve(K, wind, u, limit=9/500)</pre>
 <ul>
-<li>1200 mm² of steel: carries 200 kNm. <strong>Proved</strong>.</li>
-<li>The same, with 220 kNm: refused.</li>
-<li>4500 mm² of steel: refused, because <strong>the concrete fails first</strong>.</li>
+<li><strong>Movements</strong>: proved below 18 mm. Englib bounds the error of u, it does not solve again.</li>
+<li><strong>Stresses</strong>: every point, for <strong>every</strong> mix of the load cases. A refusal names the point and the mix:</li>
 </ul>
-<p>Check: <code>concrete-section</code>.</p>
-  </div>
-  <div class="figs">
-<img class="fig" src="../civil-guide/concrete.svg" alt="Forces in a reinforced concrete section in bending">
-  </div>
-  </div>
-  </div>
-</section>
-
-<section class="slide" id="14" aria-label="Slide 14">
-  <header><h2>The footing: a load that is not in the middle</h2></header>
-  <div class="body">
-  <div class="cols">
-  <div class="small">
-<ul>
-<li>The load presses more on one side: 225 kPa, and the limit is 250. <strong>Proved</strong>.</li>
-<li>With 900 kN: refused, with two ways to correct it: 2.32 m wide, or 2.40 m long.</li>
-<li>The settlement is checked too.</li>
-</ul>
-<p>Check: <code>footing</code>.</p>
-  </div>
-  <div class="figs">
-<img class="fig" src="../civil-guide/footing.svg" alt="A load with a moment presses more on one side of the footing">
-  </div>
-  </div>
-  </div>
-</section>
-
-<section class="slide" id="15" aria-label="Slide 15">
-  <header><h2>The wall: does it slide, does it tip over?</h2></header>
-  <div class="body">
-  <div class="cols">
-  <div class="small">
-<ul>
-<li>The soil pushes with 27 kN. With the safety factor of 1.5: 40.5 kN.</li>
-<li>A wall of 120 kN holds.</li>
-<li>A wall of 70 kN <strong>slides</strong>: its base holds only 35 kN.</li>
-</ul>
-<div class="box ok"><p>Water behind the wall pushes much more. It is not in this model.</p></div>
-<p>Check: <code>retaining-wall</code>.</p>
-  </div>
-  <div class="figs">
-<img class="fig" src="../civil-guide/wall.svg" alt="The soil pushes the wall, the weight holds it">
-  </div>
-  </div>
-  </div>
-</section>
-
-<section class="slide" id="16" aria-label="Slide 16">
-  <header><h2>Is the answer of my program right?</h2></header>
-  <div class="body">
-  <div class="cols">
-  <div class="small">
-<pre class="tight" tabindex="0">u = np.linalg.solve(K, f)
-englib.solve(K, f, u, limit=9/500)</pre>
-<ul>
-<li>Silent: every floor moves by less than 18 mm. <strong>Proved</strong>.</li>
-<li>It works for the <code>K</code>, <code>f</code> and <code>u</code> of <em>any</em> finite element program.</li>
-<li>Englib does not solve again. It bounds the error of <code>u</code>.</li>
-</ul>
+<pre class="tight" tabindex="0">0.426 MPa (limit 0.35 MPa)
+point 101: own weight 1, water 1,
+season 1.5</pre>
+<p>It works with any finite element program.</p>
   </div>
   <div class="figs">
 <img class="fig" src="../civil-guide/sway.svg" alt="How far each floor moves in the wind">
@@ -535,55 +484,56 @@ englib.solve(K, f, u, limit=9/500)</pre>
   </div>
 </section>
 
-<section class="slide" id="17" aria-label="Slide 17">
-  <header><h2>Will the building shake with the fan?</h2></header>
+<section class="slide" id="14" aria-label="Slide 14">
+  <header><h2>Which combination of loads is the worst?</h2></header>
   <div class="body">
   <div class="cols">
   <div class="small">
-<pre class="tight" tabindex="0">englib.frequencies(K, M,
-                   avoid=[(4.5, 5.5)])</pre>
+<p>Own weight, people, wind, snow: each has a factor in a range. Four loads already give 16 corners.</p>
 <ul>
-<li>Each natural frequency is caught between two close numbers.</li>
-<li>They are <strong>counted</strong>: none is missing.</li>
-<li>Fan A is fine. Fan B hits the second frequency: refused.</li>
+<li>Englib proves that <strong>every</strong> combination holds.</li>
+<li>If not: “the worst combination gives 189.75; the capacity is 170”.</li>
 </ul>
+<div class="box ok"><p>Which factors to use is your decision, or that of your design code.</p></div>
   </div>
   <div class="figs">
-<img class="fig" src="../civil-guide/frequencies.svg" alt="Natural frequencies of the building, and the frequencies of two machines">
+<img class="fig" src="../civil-guide/combinations.svg" alt="Each load adds its worst part to the moment at the foot of the column">
   </div>
   </div>
   </div>
 </section>
 
-<section class="slide" id="18" aria-label="Slide 18">
-  <header><h2>A water network with loops</h2></header>
+<section class="slide" id="15" aria-label="Slide 15">
+  <header><h2>The parts of a building</h2></header>
   <div class="body">
   <div class="cols">
   <div class="small">
-<p>Two rules must hold:</p>
+<p>Each part has its own check, and a section in the guide with a drawing:</p>
 <ul>
-<li>at each point, what comes in goes out;</li>
-<li>along each pipe, the head falls by <code>r Q²</code>.</li>
+<li><strong>column</strong>: does it buckle?</li>
+<li><strong>truss</strong>: does it hold its shape? Is each bar strong enough?</li>
+<li><strong>frame</strong>: how much can it carry before it falls?</li>
+<li><strong>concrete section</strong>: does the steel yield first?</li>
+<li><strong>footing and wall</strong>: does the ground hold?</li>
 </ul>
-<p>Englib verifies the calculated state of the network, exactly or within a stated tolerance.</p>
-<p>Check: <code>pipe-network</code>.</p>
+<div class="box ok"><p>You need this only when you need it. The guide is made to look things up.</p></div>
   </div>
   <div class="figs">
-<img class="fig" src="../civil-guide/water.svg" alt="A water network with two loops: flows in litres per second">
+<img class="fig" src="../civil-guide/hall.svg" alt="The hall, and the section that checks each part">
   </div>
   </div>
   </div>
 </section>
 
-<section class="slide" id="19" aria-label="Slide 19">
+<section class="slide" id="16" aria-label="Slide 16">
   <header><h2>Three load tests: what can I claim?</h2></header>
   <div class="body">
   <div class="cols">
   <div class="small">
-<p>With three tests, statistics say almost nothing. So use some physics: the error of the model changes slowly.</p>
+<p>With three tests, statistics say almost nothing. Use some physics: the error of a model changes slowly.</p>
 <ul>
 <li>Each test then speaks for the loads around it.</li>
-<li>Proved: at most 3 mm wrong, for <strong>every</strong> load from 100 to 600 kN.</li>
+<li><strong>Proved</strong>: at most 3 mm wrong, for <strong>every</strong> load from 100 to 600 kN.</li>
 <li>Not enough tests? Englib says where to make the next one.</li>
 </ul>
 <div class="box ok"><p>How slowly it changes is your assumption. The tests cannot prove it.</p></div>
@@ -595,40 +545,41 @@ englib.solve(K, f, u, limit=9/500)</pre>
   </div>
 </section>
 
-<section class="slide" id="20" aria-label="Slide 20">
-  <header><h2>Is the mesh fine enough?</h2></header>
+<section class="slide" id="17" aria-label="Slide 17">
+  <header><h2>What it does not do</h2></header>
   <div class="body">
   <div class="cols">
   <div class="small">
 <ul>
-<li>Calculate on three meshes, each twice as fine.</li>
-<li>The checker verifies the published rule: order 1.89, exact value about 17.57 mm, uncertainty 0.06 mm.</li>
-<li>This is an <em>estimate</em>. For some elements there are <strong>proved</strong> limits of the error.</li>
+<li><strong>No design code is built in.</strong> You write its formulas and factors, with the clause beside them.</li>
+<li><strong>Mostly not covered</strong>: cracks, creep, large movements, contact.</li>
+<li><strong>The model is yours.</strong> A proof about a wrong model is a proof about nothing useful.</li>
 </ul>
-<p>Checks: <code>grid-convergence</code>, <code>elastic-tri-error</code>.</p>
+<p>Inside these limits there are many checks. The table shows where to start.</p>
   </div>
   <div class="figs">
-<img class="fig" src="../civil-guide/meshes.svg" alt="Three meshes show how far the result still is from the exact one">
+<img class="fig" src="../civil-guide/chooser.svg" alt="Your question, the check, and the section that explains it">
   </div>
   </div>
   </div>
 </section>
 
-<section class="slide" id="21" aria-label="Slide 21">
-  <header><h2>Get started</h2></header>
+<section class="slide" id="18" aria-label="Slide 18">
+  <header><h2>Try it, and tell us</h2></header>
   <div class="body">
   <div class="cols">
   <div class="small">
 <pre class="tight" tabindex="0">pip install "englib-cert[numpy,check]"</pre>
+<p>Read parts A, B and C of the guide: about 20 minutes. Then tell us:</p>
 <ul>
-<li>The <strong>guide</strong> goes through every example of these slides, step by step. Also as a PDF.</li>
-<li>It needs release 0.9.5 or later.</li>
-<li>Free and open source. It runs on your computer: no data leave it.</li>
-<li>It does not replace a design code, or the engineer who signs.</li>
+<li>Which calculation do you repeat most often?</li>
+<li>Which example here is not realistic, and why?</li>
+<li>Where would you not trust it?</li>
 </ul>
+<div class="box ok"><p>An engineer who says “this model is misleading” helps as much as one who writes code.</p></div>
   </div>
   <div class="figs">
-<img class="fig" src="../civil-guide/chooser.svg" alt="Your question, the check, and the section that explains it">
+<img class="fig" src="../civil-guide/energy.svg" alt="Four energy works, and the section that checks each">
   </div>
   </div>
   </div>
@@ -638,7 +589,7 @@ englib.solve(K, f, u, limit=9/500)</pre>
 
 <div class="controls" role="navigation" aria-label="Slide navigation">
   <button type="button" id="prev" aria-label="Previous slide">‹ Prev</button>
-  <span id="counter" aria-live="polite">1 / 21</span>
+  <span id="counter" aria-live="polite">1 / 18</span>
   <button type="button" id="next" aria-label="Next slide">Next ›</button>
   <a href="civil-engineering.pdf">PDF</a>
   <a href="./">General slides</a>

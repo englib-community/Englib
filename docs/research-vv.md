@@ -143,7 +143,7 @@ Experiments are expensive. Three checks help to plan them, *before* you make the
   tests can contradict it, but they cannot prove it. If the tests are not enough, `englib.few_tests` says which next test
   helps most.
 
-[Section 17 of the civil engineering guide](civil-engineering.md#17-a-model-and-a-few-real-tests) shows a complete case with
+[Section 23 of the civil engineering guide](civil-engineering.md#23-a-few-load-tests) shows a complete case with
 a drawing. These three checks, and `manufactured-solution`, need release 0.9.5 or later.
 
 ## Computational fluid dynamics and multiphysics

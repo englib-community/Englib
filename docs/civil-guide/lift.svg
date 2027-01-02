@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 338" width="440" height="338" role="img" font-family="system-ui, Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"><title>Two places for the crane: one lift is allowed, the other is not</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#191919"/></marker><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbeade"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d9702b" stroke-width="2"/></pattern></defs><rect width="440" height="338" fill="#ffffff"/><text x="8.0" y="18.0" font-size="14" text-anchor="start" fill="#191919" font-weight="700">Load (t)</text>
+<line x1="52.0" y1="262.0" x2="424.0" y2="262.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="44.0" y="267.0" font-size="13" text-anchor="end" fill="#555555">0</text>
+<line x1="52.0" y1="210.4" x2="424.0" y2="210.4" stroke="#d9d9d9" stroke-width="1"/>
+<text x="44.0" y="215.4" font-size="13" text-anchor="end" fill="#555555">100</text>
+<line x1="52.0" y1="158.9" x2="424.0" y2="158.9" stroke="#d9d9d9" stroke-width="1"/>
+<text x="44.0" y="163.9" font-size="13" text-anchor="end" fill="#555555">200</text>
+<line x1="52.0" y1="107.3" x2="424.0" y2="107.3" stroke="#d9d9d9" stroke-width="1"/>
+<text x="44.0" y="112.3" font-size="13" text-anchor="end" fill="#555555">300</text>
+<line x1="52.0" y1="55.8" x2="424.0" y2="55.8" stroke="#d9d9d9" stroke-width="1"/>
+<text x="44.0" y="60.8" font-size="13" text-anchor="end" fill="#555555">400</text>
+<path d="M52.0 262.0 L52.0 45.5 L102.3 45.5 L102.3 107.3 L202.8 107.3 L202.8 153.7 L303.4 153.7 L303.4 184.7 L403.9 184.7 L403.9 262.0 Z" fill="#e8f0f9" stroke="none" stroke-width="0"/>
+<path d="M52.0 45.5 L102.3 45.5 L102.3 107.3 L202.8 107.3 L202.8 153.7 L303.4 153.7 L303.4 184.7 L403.9 184.7 L403.9 262.0" fill="none" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="72.1" y="231.1" font-size="14" text-anchor="start" fill="#191919" font-weight="700">allowed by the crane&#x27;s chart</text>
+<circle cx="182.7" cy="117.6" r="8" fill="#1f5fa8" stroke="#191919" stroke-width="1.5"/>
+<text x="170.7" y="141.6" font-size="14" text-anchor="end" fill="#191919" font-weight="700">28 m: proved</text>
+<circle cx="243.0" cy="117.6" r="8" fill="#d9702b" stroke="#191919" stroke-width="1.5"/>
+<text x="257.0" y="122.6" font-size="14" text-anchor="start" fill="#191919" font-weight="700">34 m: refused</text>
+<line x1="235.0" y1="107.3" x2="206.8" y2="107.3" stroke="#191919" stroke-width="2" marker-end="url(#a)"/>
+<text x="212.9" y="96.0" font-size="13" text-anchor="start" fill="#191919">fix: within 30 m</text>
+<text x="102.3" y="280.0" font-size="13" text-anchor="middle" fill="#555555">20</text>
+<text x="202.8" y="280.0" font-size="13" text-anchor="middle" fill="#555555">30</text>
+<text x="303.4" y="280.0" font-size="13" text-anchor="middle" fill="#555555">40</text>
+<text x="403.9" y="280.0" font-size="13" text-anchor="middle" fill="#555555">50</text>
+<text x="238.0" y="299.0" font-size="13" text-anchor="middle" fill="#555555">distance from the crane to the hook (m)</text>
+<text x="8.0" y="324.0" font-size="13" text-anchor="start" fill="#555555">A nacelle of 280 t. The chart is read at the next larger distance.</text></svg>

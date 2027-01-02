@@ -1,0 +1,1 @@
+- Guide and slides for civil engineers, rewritten to be read once: the idea in a few minutes, then a dam, an offshore wind turbine, a nuclear containment, a turbine foundation and a crane lift, and how to use Englib every day. The parts of a building are now sections to look up.
