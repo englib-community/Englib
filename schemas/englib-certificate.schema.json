@@ -245,6 +245,7 @@
         "hover-cushion",
         "hull-girder",
         "hydro-power",
+        "hypothesis-test",
         "implant-share",
         "infusion-dose",
         "instrument-lag",
@@ -4084,6 +4085,21 @@
       },
       "then": {
         "$ref": "hydro-power.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "hypothesis-test"
+          }
+        }
+      },
+      "then": {
+        "$ref": "hypothesis-test.schema.json"
       }
     },
     {

@@ -455,8 +455,8 @@ reviewed before they are written into Englib.
 The kinds, in order: `linear-range` (done: what the measures force on any quantity, with free
 unknowns and ranges, and the smallest mistake that is always seen), `least-squares` (done: the
 adjusted values and their uncertainty), `minimal-conflict` (done: a smallest set of measures and
-assumptions that cannot all hold), `hypothesis-test` (an assumption rejected, or kept with the smallest
-departure that would have shown), then distances between points (not linear).
+assumptions that cannot all hold), `hypothesis-test` (done: an assumption rejected, or kept with a
+departure that would certainly have shown), then distances between points (not linear).
 
 | What goes wrong | Report and proposed fix | Today |
 |---|---|---|

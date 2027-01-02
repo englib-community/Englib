@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/hypothesis-test.schema.json",
+  "title": "Englib hypothesis-test certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "unknowns",
+    "rows",
+    "hypotheses",
+    "tests"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "hypothesis-test"
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "names of the unknowns"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "terms"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "$ref": "common.schema.json#/$defs/rat"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "description": "[unknown, coefficient]"
+          },
+          "low": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "high": {
+            "$ref": "common.schema.json#/$defs/rat"
+          }
+        }
+      },
+      "description": "limits on linear expressions"
+    },
+    "hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "hypothesis"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "hypothesis": {
+            "type": "string"
+          },
+          "rejected": {
+            "type": "object",
+            "required": [
+              "using",
+              "point"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "using": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "common.schema.json#/$defs/rat"
+                    }
+                  ],
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "point": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "common.schema.json#/$defs/rat"
+                    }
+                  ],
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            }
+          },
+          "consistent": {
+            "type": "object",
+            "required": [
+              "point"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "point": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "common.schema.json#/$defs/rat"
+                    }
+                  ],
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            }
+          },
+          "detect": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "$ref": "common.schema.json#/$defs/rat"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "blind": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "$ref": "common.schema.json#/$defs/rat"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        }
+      }
+    }
+  }
+}

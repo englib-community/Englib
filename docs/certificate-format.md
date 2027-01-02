@@ -240,7 +240,7 @@ written for v0.1 (no `kind` field) remain valid.
 
 <!-- kinds:begin -->
 
-The 505 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 506 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -291,6 +291,7 @@ The 505 kinds, by the field of the module that checks them. Each page gives the 
 | `"frequency-bands"` | every natural frequency of a structure is above a limit and outside given bands | [Frequency-bands certificates](kinds/frequency-bands.md) |
 | `"gas-heating"` | a flow of an ideal gas mixture warmed or cooled at constant pressure takes a given heat (and has a given entropy change), within a tolerance | [Gas heating certificates](kinds/gas-heating.md) |
 | `"grid-convergence"` | a claimed numerical uncertainty is at least the grid convergence index, with the rule `gci-v1` | [Solution verification: grid convergence index](kinds/grid-convergence.md) |
+| `"hypothesis-test"` | each supposition about an object is rejected by the measures, or consistent with them, with the departure above which a rejection is certain, or that none can show | [Hypothesis test certificates](kinds/hypothesis-test.md) |
 | `"integer-cases"` | a table of cases over integer variables has exactly one case at every point of its domain | [Integer case tables: no gap, no overlap](kinds/integer-cases.md) |
 | `"integer-ranges"` | an integer computation, or a loop, keeps every value within its type (or a range claimed), for every input within its range | [Integer ranges: no overflow, for every input](kinds/integer-ranges.md) |
 | `"least-squares"` | the weighted least-squares values of redundant linear measures are within a tolerance of those given, with the variances of derived quantities and the size of the residuals | [Least-squares adjustment certificates](kinds/least-squares.md) |

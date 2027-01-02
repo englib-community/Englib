@@ -1,0 +1,1 @@
+- New certificate kind `hypothesis-test`: whether the measures reject a supposition (square, straight, equal) or only agree with it, how large a departure is certain to show, and when no measure can show one.

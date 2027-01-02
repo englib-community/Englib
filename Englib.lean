@@ -512,6 +512,8 @@ public import Englib.Cert.Core.Optimization.Cone
 public import Englib.Cert.Core.Optimization.Cone.Meaning
 public import Englib.Cert.Core.Optimization.Conflict
 public import Englib.Cert.Core.Optimization.Conflict.Meaning
+public import Englib.Cert.Core.Optimization.Hypothesis
+public import Englib.Cert.Core.Optimization.Hypothesis.Meaning
 public import Englib.Cert.Core.Optimization.LeastSquares
 public import Englib.Cert.Core.Optimization.LeastSquares.Meaning
 public import Englib.Cert.Core.Optimization.LinearRange

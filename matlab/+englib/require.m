@@ -45,7 +45,8 @@ function r = require(certificate, varargin)
   answers = englib.internal.answers(certificate);
   badNews = {'ALARM', 'ambiguous', 'k-bounded', 'mechanism', 'passive-with-shortage', ...
              'cannot-balance', 'no-shakedown', 'supercritical', 'unsat-over-reals', ...
-             'requirement-violated', 'infeasible', 'limits-in-conflict'};                                                       % those of docs/verdicts.json
+             'requirement-violated', 'infeasible', 'limits-in-conflict', ...
+             'hypothesis-rejected'};                                                       % those of docs/verdicts.json
   for k = 1:numel(answers)
     a = answers(k);
     what = a.kind;

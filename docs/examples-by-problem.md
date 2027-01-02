@@ -421,6 +421,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is a traverse corrected by the Bowditch rule? [`traverse.py`](../examples/python/traverse.py)
 - I measured more than I needed: which values do I keep, and how sure are they? [`wall_adjustment.py`](../examples/python/wall_adjustment.py)
 - My measures contradict each other: which ones should I go and check? [`wall_conflict.py`](../examples/python/wall_conflict.py)
+- Do my measures contradict the square, straight or equal that I assumed? [`wall_hypotheses.py`](../examples/python/wall_hypotheses.py)
 - If one of my measures were wrong, would the others show it? [`wall_measures.py`](../examples/python/wall_measures.py)
 
 ## Materials, light and thin films

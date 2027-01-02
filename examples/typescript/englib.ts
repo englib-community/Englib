@@ -367,7 +367,7 @@ export function assertProofs(dir: string): number {
 const BAD_NEWS: readonly string[] = ["ALARM", "ambiguous", "k-bounded", "mechanism",
   "passive-with-shortage", "cannot-balance", "no-shakedown", "supercritical", "unsat-over-reals",
   "requirement-violated", "infeasible",
-  "limits-in-conflict"];
+  "limits-in-conflict", "hypothesis-rejected"];
 
 function proved(r: Result, before = "", { verdict: expected }: Expected = {}): Result {
   if (!r.ok) throw new NotProvenError(r.kind ?? "", before + (r.error ?? "refused"));

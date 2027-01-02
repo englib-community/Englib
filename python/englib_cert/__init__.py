@@ -245,6 +245,7 @@ kind                                   producers
 ``hover-cushion``                      ``hover_cushion_certificate``
 ``hull-girder``                        ``hull_girder_certificate``
 ``hydro-power``                        ``hydro_power_certificate``
+``hypothesis-test``                    ``hypothesis_test_certificate``
 ``implant-share``                      ``implant_share_certificate``
 ``infusion-dose``                      ``infusion_dose_certificate``
 ``instrument-lag``                     ``instrument_lag_certificate``
@@ -1293,6 +1294,9 @@ from .house_checks import (  # noqa: F401
     hot_water_certificate,
     rain_harvest_certificate,
     solar_gain_certificate,
+)
+from .hypothesis_test import (  # noqa: F401
+    hypothesis_test_certificate,
 )
 from .implementation import (  # noqa: F401
     fixed_point_controller_certificate,
