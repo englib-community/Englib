@@ -417,6 +417,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is a horizontal distance within tolerance for every measuring error? [`robust_slope_distance.py`](../examples/python/robust_slope_distance.py)
 - Is a building height measured by angle within its tolerance? [`robust_survey_height.py`](../examples/python/robust_survey_height.py)
 - Is an angle found from three measured sides within its tolerance? [`robust_triangle_angle.py`](../examples/python/robust_triangle_angle.py)
+- I cannot measure that diagonal: how long is it, from what I did measure? [`room_diagonals.py`](../examples/python/room_diagonals.py)
 - Does my levelling loop close, do my control points fit, are my drone pixels small enough? [`survey_checks.py`](../examples/python/survey_checks.py)
 - Is a traverse corrected by the Bowditch rule? [`traverse.py`](../examples/python/traverse.py)
 - I measured more than I needed: which values do I keep, and how sure are they? [`wall_adjustment.py`](../examples/python/wall_adjustment.py)

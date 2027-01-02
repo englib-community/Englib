@@ -132,6 +132,7 @@ kind                                   producers
 ``diafiltration``                      ``diafiltration_certificate``
 ``diffusion-time``                     ``diffusion_time_certificate``
 ``dimension-chain``                    ``dimension_chain_certificate``
+``distance-network``                   ``distance_network_certificate``
 ``dive-depth``                         ``dive_depth_certificate``
 ``divider``                            ``divider_certificate``
 ``dlti-bounded-real``                  ``bounded_real_certificate``
@@ -1040,6 +1041,9 @@ from .dimensional import (  # noqa: F401
     pi_groups,
     pi_groups_certificate,
     similitude_certificate,
+)
+from .distance_network import (  # noqa: F401
+    distance_network_certificate,
 )
 from .drawing import (  # noqa: F401
     cable_currents,

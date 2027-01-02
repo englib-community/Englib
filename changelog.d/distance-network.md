@@ -1,0 +1,1 @@
+- New certificate kind `distance-network`: from measured distances between points near their drawing positions, proved limits on any other distance (such as an unmeasured diagonal), or the proof that no shape fits.

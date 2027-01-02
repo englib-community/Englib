@@ -327,6 +327,7 @@ public import Englib.Cert.FluidThermal.UpwindCourant
 public import Englib.Cert.Geomatic.ClockBias
 public import Englib.Cert.Geomatic.Contour
 public import Englib.Cert.Geomatic.CurvatureCorrection
+public import Englib.Cert.Geomatic.DistanceNetwork
 public import Englib.Cert.Geomatic.GroundSample
 public import Englib.Cert.Geomatic.Helmert
 public import Englib.Cert.Geomatic.HorizonRange
@@ -829,6 +830,7 @@ def allKinds : List (List KindEntry) := [
   Englib.Cert.Kinds.GeomaticClockBias.kinds,
   Englib.Cert.Kinds.GeomaticContour.kinds,
   Englib.Cert.Kinds.GeomaticCurvatureCorrection.kinds,
+  Englib.Cert.Kinds.GeomaticDistanceNetwork.kinds,
   Englib.Cert.Kinds.GeomaticGroundSample.kinds,
   Englib.Cert.Kinds.GeomaticHelmert.kinds,
   Englib.Cert.Kinds.GeomaticHorizonRange.kinds,

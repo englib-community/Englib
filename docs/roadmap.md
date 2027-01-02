@@ -456,7 +456,8 @@ The kinds, in order: `linear-range` (done: what the measures force on any quanti
 unknowns and ranges, and the smallest mistake that is always seen), `least-squares` (done: the
 adjusted values and their uncertainty), `minimal-conflict` (done: a smallest set of measures and
 assumptions that cannot all hold), `hypothesis-test` (done: an assumption rejected, or kept with a
-departure that would certainly have shown), then distances between points (not linear).
+departure that would certainly have shown), and
+`distance-network` (done: distances between points near their drawing positions, in 2D or 3D).
 
 | What goes wrong | Report and proposed fix | Today |
 |---|---|---|

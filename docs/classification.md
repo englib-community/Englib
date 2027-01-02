@@ -28,7 +28,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 55 |
 | 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 29 |
 | 4012 Fluid mechanics and thermal engineering | `Englib/FluidThermal/` | 14 of 14 | 26 |
-| 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 25 |
+| 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 27 |
 | 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 44 |
 | 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 25 |
 | 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 32 |
@@ -234,7 +234,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401303 Navigation and position fixing | `Geomatic.Horizon`, `Geomatic.Horizon.Defs`, `Geomatic.Position`, `Geomatic.Position.Defs` |
 | 401304 Photogrammetry and remote sensing | `Geomatic.Overlap`, `Geomatic.Overlap.Defs`, `Geomatic.Photogrammetry`, `Geomatic.Photogrammetry.Defs` |
 | 401305 Satellite-based positioning | `Geomatic.Satellite` |
-| 401306 Surveying (incl. hydrographic surveying) | `Geomatic.Curvature`, `Geomatic.Curvature.Defs`, `Geomatic.Levelling`, `Geomatic.Levelling.Defs`, `Geomatic.SlopeDistance`, `Geomatic.Traverse`, `Geomatic.Traverse.Defs` |
+| 401306 Surveying (incl. hydrographic surveying) | `Geomatic.Curvature`, `Geomatic.Curvature.Defs`, `Geomatic.DistanceNetwork`, `Geomatic.DistanceNetwork.Defs`, `Geomatic.Levelling`, `Geomatic.Levelling.Defs`, `Geomatic.SlopeDistance`, `Geomatic.Traverse`, `Geomatic.Traverse.Defs` |
 | 401399 Geomatic engineering not elsewhere classified | `Geomatic.Helmert`, `Geomatic.Helmert.Defs` |
 
 ## 4014 Manufacturing engineering

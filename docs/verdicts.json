@@ -54,6 +54,7 @@
   "climbs",
   "closes",
   "collapse-bounded",
+  "distances-bounded",
   "hypotheses-consistent",
   "mean-bounded",
   "never-reached",

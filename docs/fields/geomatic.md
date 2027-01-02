@@ -27,6 +27,7 @@ A parcel with five corners (m). Its area is 1162.5 mÂ²; a stated area of 1200 mÂ
 |---|---|---|
 | `Geomatic.Contour` | height between two points (contours) | **a height interpolated between two points lies between their heights** |
 | `Geomatic.Curvature` | curvature and refraction correction of a sight | **a longer sight, a larger correction** |
+| `Geomatic.DistanceNetwork` | points near drawing positions, joined by measured distances in 2D or 3D | **linear bounds on the displacements with exact fractions and no square roots** |
 | `Geomatic.Helmert` | moving coordinates between two systems (Helmert) | **the transformation multiplies every distance by the same scale**: shapes are kept |
 | `Geomatic.Horizon` | how far the horizon is | **a higher eye sees farther** |
 | `Geomatic.Levelling` | closing a levelling loop | **the loop closes exactly** |

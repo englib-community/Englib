@@ -652,6 +652,8 @@
 | `Cert.Geomatic.Contour` | [`"contour"`](../kinds/contour.md) |
 | `Cert.Geomatic.CurvatureCorrection.Meaning` | Levelling curvature correction certificates: what a verified one means |
 | `Cert.Geomatic.CurvatureCorrection` | [`"curvature-correction"`](../kinds/curvature-correction.md) |
+| `Cert.Geomatic.DistanceNetwork.Meaning` | Distance networks: what a verified certificate means |
+| `Cert.Geomatic.DistanceNetwork` | [`"distance-network"`](../kinds/distance-network.md) |
 | `Cert.Geomatic.GroundSample.Meaning` | Ground sample distance certificates: what a verified one means |
 | `Cert.Geomatic.GroundSample` | [`"ground-sample"`](../kinds/ground-sample.md) |
 | `Cert.Geomatic.Helmert.Meaning` | Helmert transformation certificates: what a verified one means |

@@ -132,6 +132,7 @@
         "diafiltration",
         "diffusion-time",
         "dimension-chain",
+        "distance-network",
         "dive-depth",
         "divider",
         "dlti-bounded-real",
@@ -2390,6 +2391,21 @@
       },
       "then": {
         "$ref": "dimension-chain.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "distance-network"
+          }
+        }
+      },
+      "then": {
+        "$ref": "distance-network.schema.json"
       }
     },
     {

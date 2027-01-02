@@ -763,6 +763,8 @@ public import Englib.Cert.Geomatic.Contour
 public import Englib.Cert.Geomatic.Contour.Meaning
 public import Englib.Cert.Geomatic.CurvatureCorrection
 public import Englib.Cert.Geomatic.CurvatureCorrection.Meaning
+public import Englib.Cert.Geomatic.DistanceNetwork
+public import Englib.Cert.Geomatic.DistanceNetwork.Meaning
 public import Englib.Cert.Geomatic.GroundSample
 public import Englib.Cert.Geomatic.GroundSample.Meaning
 public import Englib.Cert.Geomatic.Helmert
@@ -1832,6 +1834,8 @@ public import Englib.Geomatic.Contour
 public import Englib.Geomatic.Contour.Defs
 public import Englib.Geomatic.Curvature
 public import Englib.Geomatic.Curvature.Defs
+public import Englib.Geomatic.DistanceNetwork
+public import Englib.Geomatic.DistanceNetwork.Defs
 public import Englib.Geomatic.Helmert
 public import Englib.Geomatic.Helmert.Defs
 public import Englib.Geomatic.Horizon

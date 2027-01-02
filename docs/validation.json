@@ -503,6 +503,9 @@
   "dimension-chain": {
    "class": "proof"
   },
+  "distance-network": {
+   "class": "proof"
+  },
   "dive-depth": {
    "class": "law"
   },

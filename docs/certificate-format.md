@@ -240,7 +240,7 @@ written for v0.1 (no `kind` field) remain valid.
 
 <!-- kinds:begin -->
 
-The 506 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 507 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -695,6 +695,7 @@ The 506 kinds, by the field of the module that checks them. Each page gives the 
 | `"clock-bias"` | the clock error of a satellite receiver, from a pseudorange to a known distance, is at most a value | [Receiver clock bias certificates](kinds/clock-bias.md) |
 | `"contour"` | the height of a point between two surveyed points is the interpolated one | [Contour certificates](kinds/contour.md) |
 | `"curvature-correction"` | the curvature and refraction correction of a level sight is at most a value, and so for any shorter sight | [Levelling curvature correction certificates](kinds/curvature-correction.md) |
+| `"distance-network"` | the distances between points that stand near drawing positions and are joined by measured distances lie within stated limits, or no such positions exist | [Distance network certificates](kinds/distance-network.md) |
 | `"ground-sample"` | an aerial camera at a height sees the ground with pixels at most a given size, and at any lower height | [Ground sample distance certificates](kinds/ground-sample.md) |
 | `"helmert-fit"` | a plane Helmert transformation maps every control point within a tolerance of its known coordinates | [Helmert transformation certificates](kinds/helmert-fit.md) |
 | `"horizon-range"` | a point at a distance is within the geometric horizon from a height, and so from any higher eye | [Horizon distance certificates](kinds/horizon-range.md) |
