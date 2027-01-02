@@ -63,6 +63,7 @@
   "never-reached",
   "optimum-bounded",
   "pose-within-tolerance",
+  "speed-within-limits",
   "range-bounded",
   "sensitivity-bounded",
   "requirement-holds",

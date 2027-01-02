@@ -360,8 +360,7 @@ lemma near_turn {s : Spot} {X : E3} (a : Axis) {r : Reading} {θ : ℝ} (h : Nea
 
 /-- **A slide on the grid.** -/
 lemma near_slide {s : Spot} {X : E3} (a : Axis) {r : Reading} {v : ℝ} (h : Near s X)
-    (hr : Reads r v) : Near (s.slide a r) (slideBy a v X) := by
-  obtain ⟨-, -, hr⟩ := hr
+    (hr : |v * grid - r.mid| ≤ r.off) : Near (s.slide a r) (slideBy a v X) := by
   have h0 : (0 : ℝ) ≤ r.off := (abs_nonneg _).trans hr
   have hq : (v * grid - r.mid) ^ 2 ≤ (r.off : ℝ) ^ 2 := sq_le_sq' (abs_le.1 hr).1 (abs_le.1 hr).2
   cases a
@@ -398,7 +397,7 @@ lemma near_apply {q : ℕ → ℝ} {r : ℕ → Reading} (hr : ∀ j, Reads (r j
     refine ext3 ?_ ?_ ?_ <;> simp [Move.act, V3.onR, V3.real] <;> ring
   | turn a t => exact near_turn a h (reads_read (by simp))
   | hinge a j => exact near_turn a h (hr j)
-  | slide a j => exact near_slide a h (hr j)
+  | slide a j => exact near_slide a h (hr j).2.2
 
 /-- **A point computed on the grid is as near to the true one as its error says**, for every value
 of the joints within their readings. -/

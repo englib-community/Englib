@@ -8,12 +8,13 @@ module
 public meta import Englib.Cert.Control.RobotClearance
 public meta import Englib.Cert.Control.RobotInertia
 public meta import Englib.Cert.Control.RobotPose
+public meta import Englib.Cert.Control.RobotSpeed
 
 /-!
 # Tests: robots
 
 An arm of length 1 turns by one radian, from the first axis; the inertia of a link, and
-the end of an arm with errors.
+the end of an arm with errors, and its speed.
 -/
 
 namespace Englib.Tests.Robotics
@@ -79,5 +80,25 @@ meta def reach (target tolerance : String) : Bool :=
 -- The target is 1 away: this counts too.
 #guard reach "501,0,0" "161/100"
 #guard !reach "501,0,0" "159/100"
+
+/-- Whether the end of an arm of length 1 stays below `speed` while the arm turns by one radian in
+the time 2, and a second joint at its end turns by `back` the other way. -/
+meta def speed (speed back more : String) : Bool :=
+  (verifyRobotSpeedJson s!"\{\"kind\":\"robot-speed\",\"joints\":[\"a\",\"b\"],\
+    \"frames\":[\{\"name\":\"arm\",\"moves\":[\{\"hinge\":\{\"axis\":\"z\",\"joint\":0}},\
+    \{\"shift\":[\"1/2\",0,0]},\{\"hinge\":\{\"axis\":\"z\",\"joint\":1}}]}],\
+    \"points\":[\{\"name\":\"tip\",\"frame\":\"arm\",\"at\":[\"1/2\",0,0],\
+    \"speed\":\"{speed}\"}],\"pieces\":[\{\"joints\":[[0,1],[0,{back}]],\"time\":2,\
+    \"cuts\":[6{String.join (List.replicate 63 ",6")}]}]{more}}").isOk
+
+-- Turning as one: 1 radian in the time 2 at the distance 1.
+#guard speed "51/100" "0" ""
+#guard !speed "49/100" "0" ""
+-- The second joint turns back: the outer half only moves along, and the speeds do not add up.
+#guard speed "26/100" "-1" ""
+#guard !speed "24/100" "-1" ""
+-- Limits of the joints.
+#guard speed "1" "-1" ",\"jointSpeeds\":[\"1/2\",\"1/2\"],\"jointAccelerations\":[0,0]"
+#guard !speed "1" "-1" ",\"jointSpeeds\":[\"1/2\",\"1/3\"]"
 
 end Englib.Tests.Robotics

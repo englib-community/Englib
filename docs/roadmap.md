@@ -734,11 +734,12 @@ The methods, the state of research and 22 steps are in the
 joints, and the clearance of every moving body at every time of a motion (`robot-clearance`, which
 reads robot descriptions in URDF and spline paths), and the mass and inertia of each link
 (`robot-inertia`: a real body can have them, or proof that none can), and how far the tool can be
-from its target for every combination of the errors (`robot-pose`). Order of the next steps:
+from its target for every combination of the errors (`robot-pose`), and the speeds of the tool and
+of the joints at every time of a motion (`robot-speed`). Order of the next steps:
 
 1. **Distance to a person** (`robot-separation`): from speeds, reaction time and braking, as physics.
    The formula of a standard comes later, with its edition and clause, after a review.
-2. **Speeds, accelerations and torques** within limits at every time of the path.
+2. **Torques** of the joints within limits at every time of the path, from the masses and inertias.
 3. **Moving obstacles and other robots** on the same clock, and plans with thousands of edges.
 4. **Collision-free regions**: proved once, then any path inside them is clear.
 

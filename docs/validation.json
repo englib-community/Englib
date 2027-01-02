@@ -1567,6 +1567,9 @@
   "robot-pose": {
    "class": "proof"
   },
+  "robot-speed": {
+   "class": "proof"
+  },
   "robust": {
    "class": "proof"
   },

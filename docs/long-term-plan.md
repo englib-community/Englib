@@ -187,6 +187,7 @@ clearance over a motion (`robot-clearance`), and a test of their inertias (`robo
 - **R4. Joint limits along a trajectory** (`robot-trajectory`). Polynomial or spline joint trajectories:
   position, speed, acceleration, jerk and torque (R6) within limits at **every** time, by Bernstein
   coefficients or sums of squares, not at samples. Extends `trajectory` and `motion-profile`.
+  Done for speeds and accelerations of joints and for the speed of points of the tool (`robot-speed`).
 - **R5. Collision-free motion** (`robot-clearance`). First version done: bodies as convex hulls with a
   radius (capsules, boxes), on any tree of turning and sliding joints, with polynomial joint paths. The
   checker places the bodies at the middle of each part of the motion, bounds how far they can go during

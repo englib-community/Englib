@@ -1,0 +1,1 @@
+- New certificate kind `robot-speed` (verdict `speed-within-limits`): points of a robot, and its joints, stay within their largest speeds and accelerations at every time of a motion. Python: `robot_speed_certificate`, `RobotTooFast`; example `robot_speed.py`.

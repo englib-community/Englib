@@ -367,6 +367,8 @@ public import Englib.Cert.Control.RobotInertia
 public import Englib.Cert.Control.RobotInertia.Meaning
 public import Englib.Cert.Control.RobotPose
 public import Englib.Cert.Control.RobotPose.Meaning
+public import Englib.Cert.Control.RobotSpeed
+public import Englib.Cert.Control.RobotSpeed.Meaning
 public import Englib.Cert.Control.Sector
 public import Englib.Cert.Control.Sector.Continuous
 public import Englib.Cert.Control.Sector.Continuous.Meaning
@@ -1272,6 +1274,8 @@ public import Englib.Control.Robotics.Motion
 public import Englib.Control.Robotics.Motion.Defs
 public import Englib.Control.Robotics.Pose
 public import Englib.Control.Robotics.Pose.Defs
+public import Englib.Control.Robotics.Speed
+public import Englib.Control.Robotics.Speed.Defs
 public import Englib.Control.Sector
 public import Englib.Control.Sector.Continuous
 public import Englib.Control.Sector.Continuous.Defs
